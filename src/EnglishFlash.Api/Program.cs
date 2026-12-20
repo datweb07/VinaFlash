@@ -3,6 +3,7 @@ using EnglishFlash.Application.Validators;
 using EnglishFlash.Infrastructure.Server;
 using EnglishFlash.Infrastructure.Server.Persistence;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using Serilog;
 
@@ -86,11 +87,18 @@ if (!app.Environment.IsEnvironment("Testing"))
 
     try
     {
+        if (app.Configuration.GetValue<bool>("Database:AutoMigrate"))
+        {
+            using var scope = app.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Database.MigrateAsync();
+        }
+
         await RoleSeeder.SeedRolesAsync(app.Services);
     }
     catch (Exception ex)
     {
-        app.Logger.LogWarning(ex, "Chưa thể seed Roles (có thể database chưa chạy migration).");
+        app.Logger.LogWarning(ex, "Chưa thể khởi tạo Database/Roles (hãy kiểm tra kết nối PostgreSQL).");
     }
 }
 

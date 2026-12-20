@@ -1,0 +1,36 @@
+name: EnglishFlash CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDKs (8.0 for API/Tests + 10.0 for global.json)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Restore Backend & Test projects
+        run: |
+          dotnet restore src/EnglishFlash.Api/EnglishFlash.Api.csproj
+          dotnet restore tests/EnglishFlash.Tests/EnglishFlash.Tests.csproj
+
+      - name: Build Backend API (Release)
+        run: dotnet build src/EnglishFlash.Api/EnglishFlash.Api.csproj --configuration Release --no-restore
+
+      - name: Run Unit & Integration Tests
+        run: dotnet test tests/EnglishFlash.Tests/EnglishFlash.Tests.csproj --configuration Release --no-restore --verbosity normal
+
+      - name: Verify Docker Image Build
+        run: docker build -f src/EnglishFlash.Api/Dockerfile -t englishflash-api:ci .
