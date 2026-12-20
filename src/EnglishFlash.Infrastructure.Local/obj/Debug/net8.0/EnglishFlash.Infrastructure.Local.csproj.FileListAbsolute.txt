@@ -15,3 +15,4 @@ D:\VinaFlash\src\EnglishFlash.Infrastructure.Local\obj\Debug\net8.0\EnglishFlash
 D:\VinaFlash\src\EnglishFlash.Infrastructure.Local\obj\Debug\net8.0\refint\EnglishFlash.Infrastructure.Local.dll
 D:\VinaFlash\src\EnglishFlash.Infrastructure.Local\obj\Debug\net8.0\EnglishFlash.Infrastructure.Local.pdb
 D:\VinaFlash\src\EnglishFlash.Infrastructure.Local\obj\Debug\net8.0\ref\EnglishFlash.Infrastructure.Local.dll
+D:\VinaFlash\src\EnglishFlash.Infrastructure.Local\obj\Debug\net8.0\EnglishFlash.Infrastructure.Local.sourcelink.json

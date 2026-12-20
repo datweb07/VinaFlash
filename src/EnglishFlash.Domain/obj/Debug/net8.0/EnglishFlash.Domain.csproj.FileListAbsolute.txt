@@ -9,3 +9,4 @@ D:\VinaFlash\src\EnglishFlash.Domain\obj\Debug\net8.0\EnglishFlash.Domain.dll
 D:\VinaFlash\src\EnglishFlash.Domain\obj\Debug\net8.0\refint\EnglishFlash.Domain.dll
 D:\VinaFlash\src\EnglishFlash.Domain\obj\Debug\net8.0\EnglishFlash.Domain.pdb
 D:\VinaFlash\src\EnglishFlash.Domain\obj\Debug\net8.0\ref\EnglishFlash.Domain.dll
+D:\VinaFlash\src\EnglishFlash.Domain\obj\Debug\net8.0\EnglishFlash.Domain.sourcelink.json

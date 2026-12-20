@@ -37,3 +37,4 @@ D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\refint\EnglishFlash.Api.dll
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\EnglishFlash.Api.pdb
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\EnglishFlash.Api.genruntimeconfig.cache
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\ref\EnglishFlash.Api.dll
+D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\EnglishFlash.Api.sourcelink.json

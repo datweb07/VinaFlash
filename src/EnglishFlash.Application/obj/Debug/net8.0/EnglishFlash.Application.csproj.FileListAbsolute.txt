@@ -13,3 +13,4 @@ D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\EnglishFlash.Applicat
 D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\refint\EnglishFlash.Application.dll
 D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\EnglishFlash.Application.pdb
 D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\ref\EnglishFlash.Application.dll
+D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\EnglishFlash.Application.sourcelink.json
