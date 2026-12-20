@@ -1,10 +1,21 @@
+using EnglishFlash.Api.Middleware;
 using EnglishFlash.Application.Validators;
 using EnglishFlash.Infrastructure.Server;
 using EnglishFlash.Infrastructure.Server.Persistence;
 using FluentValidation;
 using Microsoft.OpenApi.Models;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// 0. Cấu hình Serilog structured logging
+builder.Host.UseSerilog((context, loggerConfig) =>
+{
+    loggerConfig
+        .ReadFrom.Configuration(context.Configuration)
+        .Enrich.FromLogContext()
+        .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} {Properties:j}{NewLine}{Exception}");
+});
 
 // 1. Tầng Infrastructure Server (EF Core + PostgreSQL + Identity + JWT)
 builder.Services.AddServerInfrastructure(builder.Configuration);
@@ -12,9 +23,10 @@ builder.Services.AddServerInfrastructure(builder.Configuration);
 // 2. Đăng ký toàn bộ FluentValidation validators từ EnglishFlash.Application
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
 
-// 3. Controllers & ProblemDetails
+// 3. Controllers, Global Exception Handling & ProblemDetails
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 // 4. CORS có kiểm soát theo cấu hình
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
@@ -66,9 +78,12 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// Đảm bảo roles User / Admin tồn tại khi khởi động (trừ khi chạy trong môi trường design-time)
+app.UseExceptionHandler();
+
 if (!app.Environment.IsEnvironment("Testing"))
 {
+    app.UseSerilogRequestLogging();
+
     try
     {
         await RoleSeeder.SeedRolesAsync(app.Services);
@@ -89,6 +104,9 @@ app.UseHttpsRedirection();
 app.UseCors("DefaultCors");
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", utcNow = DateTime.UtcNow }))
+   .AllowAnonymous();
 
 app.MapControllers();
 
