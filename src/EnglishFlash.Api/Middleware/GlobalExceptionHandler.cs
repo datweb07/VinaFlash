@@ -1,0 +1,73 @@
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+
+namespace EnglishFlash.Api.Middleware;
+
+/// <summary>
+/// Xử lý ngoại lệ toàn cục theo chuẩn .NET 8 IExceptionHandler + RFC 7807 ProblemDetails.
+/// Không bao giờ lộ stack trace ở môi trường Production và luôn đính kèm TraceId để tra cứu log.
+/// </summary>
+public sealed class GlobalExceptionHandler : IExceptionHandler
+{
+    private readonly ILogger<GlobalExceptionHandler> _logger;
+    private readonly IHostEnvironment _environment;
+
+    public GlobalExceptionHandler(
+        ILogger<GlobalExceptionHandler> logger,
+        IHostEnvironment environment)
+    {
+        _logger = logger;
+        _environment = environment;
+    }
+
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken)
+    {
+        var (statusCode, title) = exception switch
+        {
+            UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+            ArgumentOutOfRangeException or ArgumentException => (StatusCodes.Status400BadRequest, "Bad Request"),
+            KeyNotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
+            OperationCanceledException => (499, "Client Closed Request"),
+            _ => (StatusCodes.Status500InternalServerError, "Internal Server Error")
+        };
+
+        if (statusCode >= 500)
+        {
+            _logger.LogError(
+                exception,
+                "Unhandled exception for {Method} {Path} (TraceId: {TraceId})",
+                httpContext.Request.Method,
+                httpContext.Request.Path,
+                httpContext.TraceIdentifier);
+        }
+        else
+        {
+            _logger.LogWarning(
+                exception,
+                "Handled domain/request exception ({StatusCode}) for {Method} {Path}",
+                statusCode,
+                httpContext.Request.Method,
+                httpContext.Request.Path);
+        }
+
+        var detail = statusCode >= 500 && !_environment.IsDevelopment()
+            ? "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."
+            : exception.Message;
+
+        var problem = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = title,
+            Detail = detail,
+            Instance = httpContext.Request.Path
+        };
+        problem.Extensions["traceId"] = httpContext.TraceIdentifier;
+
+        httpContext.Response.StatusCode = statusCode;
+        await httpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
+        return true;
+    }
+}
