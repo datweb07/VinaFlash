@@ -1,0 +1,57 @@
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio & Rider
+.vs/
+.idea/
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# .NET Test & Coverage
+TestResults/
+coverage*.xml
+coverage*.json
+
+# MAUI / Android / Windows artifacts
+*.apk
+*.aab
+*.msix
+*.appx
+*.jks
+*.keystore
+
+# Local SQLite databases
+*.db
+*.db3
+*.db3-shm
+*.db3-wal
+*.sqlite
+*.sqlite3
+
+# Secrets & Environment files
+.env
+.env.*
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+# OS files
+.DS_Store
+Thumbs.db

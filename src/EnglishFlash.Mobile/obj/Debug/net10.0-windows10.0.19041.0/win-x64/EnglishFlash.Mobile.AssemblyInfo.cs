@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EnglishFlash.Mobile")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+d12d3451f72af297520d0d56eb99f4812c9d6659")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+a0fe88fe67406fdf8bbfc57c0140223105e98d48")]
 [assembly: System.Reflection.AssemblyProductAttribute("EnglishFlash.Mobile")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EnglishFlash.Mobile")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
