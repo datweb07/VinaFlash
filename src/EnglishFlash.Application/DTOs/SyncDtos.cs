@@ -57,3 +57,15 @@ public record SyncPushResponse(
     int CardsUpserted,
     int ReviewLogsInserted,
     int ConflictsResolvedByServer);
+
+public record SyncSummaryDto(
+    bool IsSuccess,
+    string Message,
+    DateTime? SyncedAtUtc,
+    int PushedDecks = 0,
+    int PushedCards = 0,
+    int PushedLogs = 0,
+    int PulledDecks = 0,
+    int PulledCards = 0,
+    int PulledLogs = 0,
+    int ConflictsResolved = 0);

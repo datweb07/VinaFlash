@@ -16,6 +16,10 @@
             Title="Thống kê"
             ContentTemplate="{DataTemplate views:StatsPage}"
             Route="stats" />
+        <ShellContent
+            Title="Tài khoản"
+            ContentTemplate="{DataTemplate views:AccountPage}"
+            Route="account" />
     </TabBar>
 
 </Shell>

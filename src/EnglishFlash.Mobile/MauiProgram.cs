@@ -24,6 +24,8 @@ public static class MauiProgram
         // 1. Đăng ký tầng Application + SQLite Local Infrastructure + Platform Services
         var dbPath = Path.Combine(FileSystem.AppDataDirectory, "englishflash.db3");
         builder.Services.AddLocalInfrastructure(dbPath);
+        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
+        builder.Services.AddSingleton<ITokenStorageService, MauiSecureTokenStorageService>();
         builder.Services.AddSingleton<ITextToSpeechService, MauiTextToSpeechService>();
 
         // 2. Đăng ký Shell & App
@@ -33,6 +35,7 @@ public static class MauiProgram
         // 3. Đăng ký ViewModels
         builder.Services.AddSingleton<DecksViewModel>();
         builder.Services.AddSingleton<StatsViewModel>();
+        builder.Services.AddSingleton<AccountViewModel>();
         builder.Services.AddTransient<DeckDetailViewModel>();
         builder.Services.AddTransient<CardEditorViewModel>();
         builder.Services.AddTransient<StudyViewModel>();
@@ -40,6 +43,7 @@ public static class MauiProgram
         // 4. Đăng ký Views
         builder.Services.AddSingleton<DecksPage>();
         builder.Services.AddSingleton<StatsPage>();
+        builder.Services.AddSingleton<AccountPage>();
         builder.Services.AddTransient<DeckDetailPage>();
         builder.Services.AddTransient<CardEditorPage>();
         builder.Services.AddTransient<StudyPage>();

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="EnglishFlash.Mobile.Views.AccountPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:EnglishFlash.Mobile.ViewModels"
+    x:DataType="vm:AccountViewModel"
+    Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,12" Spacing="14">
+
+            <!-- Tiêu đề -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Tài khoản &amp; Đồng bộ" Style="{StaticResource HeadlineStyle}" />
+                <Label Text="Đăng nhập để đồng bộ bộ thẻ và tiến độ SM-2 giữa nhiều thiết bị."
+                       Style="{StaticResource MutedLabelStyle}" />
+            </VerticalStackLayout>
+
+            <!-- Lỗi -->
+            <Border IsVisible="{Binding HasError}"
+                    Stroke="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="12">
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+            </Border>
+
+            <!-- Thông báo thành công -->
+            <Border IsVisible="{Binding SyncStatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                    Stroke="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="12">
+                <Label Text="{Binding SyncStatusMessage}"
+                       TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
+            </Border>
+
+            <!-- Cấu hình địa chỉ Backend API -->
+            <Border Style="{StaticResource CardContainerStyle}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Địa chỉ máy chủ API" Style="{StaticResource CardTitleStyle}" />
+                    <Label Text="Windows: http://localhost:5279 • Android Emulator: http://10.0.2.2:5279"
+                           Style="{StaticResource MutedLabelStyle}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Grid.Column="0"
+                               Style="{StaticResource FormEntryStyle}"
+                               Text="{Binding ApiBaseUrl}"
+                               Placeholder="http://localhost:5279" />
+                        <Button Grid.Column="1"
+                                Text="Lưu"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding SaveServerUrlCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- FORM ĐĂNG NHẬP / ĐĂNG KÝ (khi chưa đăng nhập) -->
+            <Border Style="{StaticResource CardContainerStyle}"
+                    IsVisible="{Binding IsLoggedIn, Converter={StaticResource InvertedBoolConverter}}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{Binding AuthSubmitText}" Style="{StaticResource CardTitleStyle}" />
+
+                    <VerticalStackLayout Spacing="6" IsVisible="{Binding IsRegisterMode}">
+                        <Label Text="Tên hiển thị" FontAttributes="Bold" />
+                        <Entry Style="{StaticResource FormEntryStyle}"
+                               Placeholder="Ví dụ: Nguyễn Văn A"
+                               Text="{Binding DisplayName}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Email" FontAttributes="Bold" />
+                        <Entry Style="{StaticResource FormEntryStyle}"
+                               Keyboard="Email"
+                               Placeholder="email@example.com"
+                               Text="{Binding Email}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Mật khẩu" FontAttributes="Bold" />
+                        <Entry Style="{StaticResource FormEntryStyle}"
+                               IsPassword="True"
+                               Placeholder="Tối thiểu 8 ký tự (hoa, thường, số)"
+                               Text="{Binding Password}" />
+                    </VerticalStackLayout>
+
+                    <Button Text="{Binding AuthSubmitText}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
+                            Command="{Binding SubmitAuthCommand}" />
+
+                    <Button Text="{Binding SwitchModeText}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding ToggleAuthModeCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- THÔNG TIN TÀI KHOẢN & ĐỒNG BỘ (khi đã đăng nhập) -->
+            <VerticalStackLayout Spacing="14" IsVisible="{Binding IsLoggedIn}">
+                <Border Style="{StaticResource CardContainerStyle}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding UserDisplayName}" Style="{StaticResource CardTitleStyle}" />
+                        <Label Text="{Binding UserEmail}" Style="{StaticResource MutedLabelStyle}" />
+                        <Label Text="{Binding UserRolesText, StringFormat='Vai trò: {0}'}"
+                               Style="{StaticResource MutedLabelStyle}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardContainerStyle}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Đồng bộ đám mây (Offline-First)" Style="{StaticResource CardTitleStyle}" />
+                        <Label Text="{Binding LastSyncText}" Style="{StaticResource MutedLabelStyle}" />
+
+                        <Button Text="🔄 Đồng bộ ngay (Push &amp; Pull)"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                IsEnabled="{Binding IsSyncing, Converter={StaticResource InvertedBoolConverter}}"
+                                Command="{Binding SyncNowCommand}" />
+
+                        <ActivityIndicator IsRunning="{Binding IsSyncing}"
+                                           IsVisible="{Binding IsSyncing}"
+                                           HorizontalOptions="Center"
+                                           Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="Đăng xuất"
+                        Style="{StaticResource DangerOutlineButtonStyle}"
+                        Command="{Binding LogoutCommand}" />
+            </VerticalStackLayout>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               HorizontalOptions="Center"
+                               Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -2,6 +2,7 @@ using EnglishFlash.Application.Interfaces;
 using EnglishFlash.Application.Services;
 using EnglishFlash.Infrastructure.Local.Persistence;
 using EnglishFlash.Infrastructure.Local.Repositories;
+using EnglishFlash.Infrastructure.Local.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EnglishFlash.Infrastructure.Local;
@@ -26,6 +27,9 @@ public static class DependencyInjection
         services.AddSingleton<ICardRepository, SqliteCardRepository>();
         services.AddSingleton<IReviewLogRepository, SqliteReviewLogRepository>();
         services.AddSingleton<ILocalDatabaseSeeder, LocalDatabaseSeeder>();
+
+        services.AddSingleton<IApiClient, EnglishFlashApiClient>();
+        services.AddSingleton<ISyncService, LocalSyncService>();
 
         return services;
     }

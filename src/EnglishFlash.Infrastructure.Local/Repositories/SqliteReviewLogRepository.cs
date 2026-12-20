@@ -88,4 +88,19 @@ public sealed class SqliteReviewLogRepository : IReviewLogRepository
             .Distinct()
             .Count();
     }
+
+    public async Task<IReadOnlyList<ReviewLog>> GetUpdatedSinceAsync(DateTime? sinceUtc, CancellationToken ct = default)
+    {
+        var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
+        var query = conn.Table<ReviewLogRecord>();
+
+        if (sinceUtc.HasValue)
+        {
+            var threshold = sinceUtc.Value.ToUniversalTime();
+            query = query.Where(l => l.UpdatedAt > threshold);
+        }
+
+        var records = await query.OrderBy(l => l.UpdatedAt).ToListAsync().ConfigureAwait(false);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
 }
