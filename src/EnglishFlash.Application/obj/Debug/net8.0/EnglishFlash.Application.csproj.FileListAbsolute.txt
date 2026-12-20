@@ -1,0 +1,15 @@
+D:\VinaFlash\src\EnglishFlash.Application\bin\Debug\net8.0\EnglishFlash.Application.deps.json
+D:\VinaFlash\src\EnglishFlash.Application\bin\Debug\net8.0\EnglishFlash.Application.dll
+D:\VinaFlash\src\EnglishFlash.Application\bin\Debug\net8.0\EnglishFlash.Application.pdb
+D:\VinaFlash\src\EnglishFlash.Application\bin\Debug\net8.0\EnglishFlash.Domain.dll
+D:\VinaFlash\src\EnglishFlash.Application\bin\Debug\net8.0\EnglishFlash.Domain.pdb
+D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\EnglishFlash.Application.csproj.AssemblyReference.cache
+D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\EnglishFlash.Application.GeneratedMSBuildEditorConfig.editorconfig
+D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\EnglishFlash.Application.AssemblyInfoInputs.cache
+D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\EnglishFlash.Application.AssemblyInfo.cs
+D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\EnglishFlash.Application.csproj.CoreCompileInputs.cache
+D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\EnglishF.506E1C7E.Up2Date
+D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\EnglishFlash.Application.dll
+D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\refint\EnglishFlash.Application.dll
+D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\EnglishFlash.Application.pdb
+D:\VinaFlash\src\EnglishFlash.Application\obj\Debug\net8.0\ref\EnglishFlash.Application.dll
