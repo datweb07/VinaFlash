@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EnglishFlash.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+efeea3925251f54bae9c46562a4e36d29297635a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d12d3451f72af297520d0d56eb99f4812c9d6659")]
 [assembly: System.Reflection.AssemblyProductAttribute("EnglishFlash.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EnglishFlash.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -25,11 +25,6 @@ D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\EnglishFlash.Api.MvcApplicati
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\EnglishFlash.Api.MvcApplicationPartsAssemblyInfo.cache
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\staticwebassets.build.json
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\staticwebassets.development.json
-D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\staticwebassets\msbuild.EnglishFlash.Api.Microsoft.AspNetCore.StaticWebAssets.props
-D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\staticwebassets\msbuild.build.EnglishFlash.Api.props
-D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\staticwebassets\msbuild.buildMultiTargeting.EnglishFlash.Api.props
-D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\staticwebassets\msbuild.buildTransitive.EnglishFlash.Api.props
-D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\staticwebassets.pack.json
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\scopedcss\bundle\EnglishFlash.Api.styles.css
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\EnglishF.2CF172A3.Up2Date
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\EnglishFlash.Api.dll
@@ -38,3 +33,11 @@ D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\EnglishFlash.Api.pdb
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\EnglishFlash.Api.genruntimeconfig.cache
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\ref\EnglishFlash.Api.dll
 D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\EnglishFlash.Api.sourcelink.json
+D:\VinaFlash\src\EnglishFlash.Api\bin\Debug\net8.0\EnglishFlash.Api.staticwebassets.endpoints.json
+D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\rpswa.dswa.cache.json
+D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\rjimswa.dswa.cache.json
+D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\staticwebassets.build.json.cache
+D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+D:\VinaFlash\src\EnglishFlash.Api\obj\Debug\net8.0\swae.build.ex.cache
