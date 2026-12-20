@@ -12,6 +12,10 @@
             Title="Bộ thẻ"
             ContentTemplate="{DataTemplate views:DecksPage}"
             Route="decks" />
+        <ShellContent
+            Title="Thống kê"
+            ContentTemplate="{DataTemplate views:StatsPage}"
+            Route="stats" />
     </TabBar>
 
 </Shell>

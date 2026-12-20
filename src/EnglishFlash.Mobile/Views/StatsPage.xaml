@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="EnglishFlash.Mobile.Views.StatsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:EnglishFlash.Mobile.ViewModels"
+    x:DataType="vm:StatsViewModel"
+    Title="{Binding Title}">
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing}"
+                 Command="{Binding LoadStatsCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,12" Spacing="14">
+
+                <!-- Tiêu đề -->
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Tiến độ học tập" Style="{StaticResource HeadlineStyle}" />
+                    <Label Text="{Binding StreakMessage}" Style="{StaticResource MutedLabelStyle}" />
+                </VerticalStackLayout>
+
+                <!-- Lỗi -->
+                <Border IsVisible="{Binding HasError}"
+                        Stroke="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="12">
+                    <Label Text="{Binding ErrorMessage}"
+                           TextColor="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                </Border>
+
+                <!-- 4 KPI Cards (2x2) -->
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+
+                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardContainerStyle}">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Hôm nay" Style="{StaticResource MutedLabelStyle}" />
+                            <Label Text="{Binding ReviewedTodayCount}"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                            <Label Text="lượt ôn tập" Style="{StaticResource MutedLabelStyle}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource CardContainerStyle}">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Chuỗi Streak" Style="{StaticResource MutedLabelStyle}" />
+                            <Label Text="{Binding CurrentStreakDays, StringFormat='{0} ngày'}"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}" />
+                            <Label Text="liên tiếp" Style="{StaticResource MutedLabelStyle}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardContainerStyle}">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Tỷ lệ nhớ" Style="{StaticResource MutedLabelStyle}" />
+                            <Label Text="{Binding RetentionRatePercent, StringFormat='{0:0.#}%'}"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
+                            <Label Text="không bấm Again" Style="{StaticResource MutedLabelStyle}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardContainerStyle}">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Tổng lượt ôn" Style="{StaticResource MutedLabelStyle}" />
+                            <Label Text="{Binding TotalReviews}"
+                                   FontSize="28"
+                                   FontAttributes="Bold" />
+                            <Label Text="từ trước tới nay" Style="{StaticResource MutedLabelStyle}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Biểu đồ 7 ngày gần nhất -->
+                <Border Style="{StaticResource CardContainerStyle}">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Hoạt động 7 ngày gần nhất" Style="{StaticResource CardTitleStyle}" />
+                            <Label Grid.Column="1" Text="Lượt ôn / ngày" Style="{StaticResource MutedLabelStyle}" VerticalOptions="Center" />
+                        </Grid>
+
+                        <GraphicsView x:Name="WeeklyChartView"
+                                      Drawable="{Binding ChartDrawable}"
+                                      HeightRequest="190" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Mức độ thuộc từ vựng -->
+                <Border Style="{StaticResource CardContainerStyle}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding TotalCardsCount, StringFormat='Tổng quan kho từ ({0} thẻ)'}"
+                               Style="{StaticResource CardTitleStyle}" />
+
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center">
+                                <Label Text="{Binding MasteredCardsCount}"
+                                       FontSize="22"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="Đã thuộc (≥7d)" Style="{StaticResource MutedLabelStyle}" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
+                                <Label Text="{Binding LearningCardsCount}"
+                                       FontSize="22"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="Đang học" Style="{StaticResource MutedLabelStyle}" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center">
+                                <Label Text="{Binding NewCardsCount}"
+                                       FontSize="22"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="Thẻ mới" Style="{StaticResource MutedLabelStyle}" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Phân bố 4 mức đánh giá -->
+                <Border Style="{StaticResource CardContainerStyle}" Margin="0,0,0,12">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Phân bố đánh giá SM-2" Style="{StaticResource CardTitleStyle}" />
+
+                        <Grid ColumnDefinitions="64,*,44" ColumnSpacing="10" VerticalOptions="Center">
+                            <Label Grid.Column="0" Text="Again" FontAttributes="Bold" TextColor="{StaticResource DangerLight}" />
+                            <ProgressBar Grid.Column="1" Progress="{Binding AgainRatio}" ProgressColor="{StaticResource DangerLight}" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="{Binding AgainCount}" HorizontalTextAlignment="End" Style="{StaticResource MutedLabelStyle}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="64,*,44" ColumnSpacing="10" VerticalOptions="Center">
+                            <Label Grid.Column="0" Text="Hard" FontAttributes="Bold" TextColor="{StaticResource WarningLight}" />
+                            <ProgressBar Grid.Column="1" Progress="{Binding HardRatio}" ProgressColor="{StaticResource WarningLight}" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="{Binding HardCount}" HorizontalTextAlignment="End" Style="{StaticResource MutedLabelStyle}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="64,*,44" ColumnSpacing="10" VerticalOptions="Center">
+                            <Label Grid.Column="0" Text="Good" FontAttributes="Bold" TextColor="{StaticResource PrimaryLight}" />
+                            <ProgressBar Grid.Column="1" Progress="{Binding GoodRatio}" ProgressColor="{StaticResource PrimaryLight}" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="{Binding GoodCount}" HorizontalTextAlignment="End" Style="{StaticResource MutedLabelStyle}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="64,*,44" ColumnSpacing="10" VerticalOptions="Center">
+                            <Label Grid.Column="0" Text="Easy" FontAttributes="Bold" TextColor="{StaticResource SuccessLight}" />
+                            <ProgressBar Grid.Column="1" Progress="{Binding EasyRatio}" ProgressColor="{StaticResource SuccessLight}" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="{Binding EasyCount}" HorizontalTextAlignment="End" Style="{StaticResource MutedLabelStyle}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

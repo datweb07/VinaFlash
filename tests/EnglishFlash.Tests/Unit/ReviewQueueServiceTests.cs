@@ -131,4 +131,26 @@ public class ReviewQueueServiceTests
         stats.ReviewedTodayCount.Should().Be(0);
         stats.CurrentStreakDays.Should().Be(2);
     }
+
+    [Fact]
+    public void BuildDailyActivity_ReturnsContinuousSevenDaySeriesWithZeroesForMissingDays()
+    {
+        var logs = new[]
+        {
+            new ReviewLog { Rating = ReviewRating.Good, ReviewedAt = _now.AddHours(-1) },
+            new ReviewLog { Rating = ReviewRating.Again, ReviewedAt = _now.AddHours(-2) },
+            new ReviewLog { Rating = ReviewRating.Easy, ReviewedAt = _now.AddDays(-3) },
+            new ReviewLog { Rating = ReviewRating.Good, ReviewedAt = _now.AddDays(-10) } // Ngoài cửa sổ 7 ngày
+        };
+
+        var series = _service.BuildDailyActivity(logs, days: 7, utcNow: _now);
+
+        series.Should().HaveCount(7);
+        series.First().Date.Should().Be(DateOnly.FromDateTime(_now.AddDays(-6)));
+        series.Last().Date.Should().Be(DateOnly.FromDateTime(_now));
+        series.Last().TotalReviews.Should().Be(2);
+        series.Last().RememberedCount.Should().Be(1);
+        series.Single(d => d.Date == DateOnly.FromDateTime(_now.AddDays(-3))).TotalReviews.Should().Be(1);
+        series.Count(d => d.TotalReviews == 0).Should().Be(5);
+    }
 }

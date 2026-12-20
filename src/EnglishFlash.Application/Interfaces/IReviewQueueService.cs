@@ -14,4 +14,9 @@ public interface IReviewQueueService
     StudyStatsDto CalculateStats(
         IEnumerable<ReviewLog> logs,
         DateTime utcNow);
+
+    IReadOnlyList<DailyActivityDto> BuildDailyActivity(
+        IEnumerable<ReviewLog> logs,
+        int days,
+        DateTime utcNow);
 }

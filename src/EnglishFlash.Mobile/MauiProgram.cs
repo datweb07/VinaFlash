@@ -32,12 +32,14 @@ public static class MauiProgram
 
         // 3. Đăng ký ViewModels
         builder.Services.AddSingleton<DecksViewModel>();
+        builder.Services.AddSingleton<StatsViewModel>();
         builder.Services.AddTransient<DeckDetailViewModel>();
         builder.Services.AddTransient<CardEditorViewModel>();
         builder.Services.AddTransient<StudyViewModel>();
 
         // 4. Đăng ký Views
         builder.Services.AddSingleton<DecksPage>();
+        builder.Services.AddSingleton<StatsPage>();
         builder.Services.AddTransient<DeckDetailPage>();
         builder.Services.AddTransient<CardEditorPage>();
         builder.Services.AddTransient<StudyPage>();

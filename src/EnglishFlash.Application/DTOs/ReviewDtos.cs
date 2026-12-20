@@ -25,3 +25,8 @@ public record StudyStatsDto(
     int CurrentStreakDays,
     double RetentionRatePercent,
     int TotalReviews);
+
+public record DailyActivityDto(
+    DateOnly Date,
+    int TotalReviews,
+    int RememberedCount);
