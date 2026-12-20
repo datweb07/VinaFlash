@@ -8,8 +8,9 @@ public partial class AppShell : Shell
     {
         InitializeComponent();
 
-        // Đăng ký route điều hướng chi tiết (sẽ thêm route StudyPage ở Bước 4)
+        // Đăng ký route điều hướng chi tiết
         Routing.RegisterRoute(nameof(DeckDetailPage), typeof(DeckDetailPage));
         Routing.RegisterRoute(nameof(CardEditorPage), typeof(CardEditorPage));
+        Routing.RegisterRoute(nameof(StudyPage), typeof(StudyPage));
     }
 }

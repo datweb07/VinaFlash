@@ -210,15 +210,12 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
     [RelayCommand]
     private async Task StartStudyAsync()
     {
-        if (Shell.Current is null)
+        if (Shell.Current is null || _deckId == Guid.Empty)
         {
             return;
         }
 
-        await Shell.Current.DisplayAlertAsync(
-            "Sắp ra mắt ở Bước 4",
-            $"Bộ thẻ \"{Title}\" hiện có {DueCards} thẻ đến hạn và {NewCards} thẻ mới. Màn hình học với animation lật thẻ + phát âm TTS sẽ được nối ngay ở Bước 4!",
-            "OK");
+        await Shell.Current.GoToAsync($"{nameof(StudyPage)}?deckId={_deckId}");
     }
 
     private void ApplySearchFilter()
