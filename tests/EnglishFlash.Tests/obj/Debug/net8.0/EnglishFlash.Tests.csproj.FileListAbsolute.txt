@@ -159,3 +159,6 @@ D:\VinaFlash\tests\EnglishFlash.Tests\bin\Debug\net8.0\runtimes\win-arm64\native
 D:\VinaFlash\tests\EnglishFlash.Tests\bin\Debug\net8.0\runtimes\win-x64\native\e_sqlite3.dll
 D:\VinaFlash\tests\EnglishFlash.Tests\bin\Debug\net8.0\runtimes\win-x86\native\e_sqlite3.dll
 D:\VinaFlash\tests\EnglishFlash.Tests\obj\Debug\net8.0\EnglishFlash.Tests.sourcelink.json
+D:\VinaFlash\tests\EnglishFlash.Tests\bin\Debug\net8.0\EnglishFlash.Api.staticwebassets.endpoints.json
+D:\VinaFlash\tests\EnglishFlash.Tests\bin\Debug\net8.0\runtimes\linux-musl-riscv64\native\libe_sqlite3.so
+D:\VinaFlash\tests\EnglishFlash.Tests\bin\Debug\net8.0\runtimes\linux-riscv64\native\libe_sqlite3.so

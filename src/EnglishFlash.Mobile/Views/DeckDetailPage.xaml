@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="EnglishFlash.Mobile.Views.DeckDetailPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:EnglishFlash.Mobile.ViewModels"
+    xmlns:domain="clr-namespace:EnglishFlash.Domain.Entities;assembly=EnglishFlash.Domain"
+    x:DataType="vm:DeckDetailViewModel"
+    Title="{Binding Title}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Sửa" Command="{Binding EditDeckSettingsCommand}" />
+        <ToolbarItem Text="+ Thẻ" Command="{Binding AddCardCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16,12" RowSpacing="12">
+
+        <!-- Thẻ tổng quan bộ thẻ + nút Bắt đầu ôn tập -->
+        <Border Grid.Row="0" Style="{StaticResource CardContainerStyle}">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="{Binding DeckDescription}" Style="{StaticResource MutedLabelStyle}" />
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center">
+                        <Label Text="{Binding TotalCards}" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <Label Text="Tổng thẻ" Style="{StaticResource MutedLabelStyle}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
+                        <Label Text="{Binding DueCards}" FontSize="20" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="Cần ôn" Style="{StaticResource MutedLabelStyle}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center">
+                        <Label Text="{Binding NewCards}" FontSize="20" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="Thẻ mới" Style="{StaticResource MutedLabelStyle}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Label Text="{Binding DailyNewCardLimit, StringFormat='Giới hạn thẻ mới mỗi ngày: {0} thẻ'}"
+                       Style="{StaticResource MutedLabelStyle}"
+                       HorizontalTextAlignment="Center" />
+
+                <Button Text="Bắt đầu ôn tập"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding StartStudyCommand}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Thanh tìm kiếm từ vựng -->
+        <SearchBar Grid.Row="1"
+                   Placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..."
+                   Text="{Binding SearchText}" />
+
+        <!-- Lỗi -->
+        <Border Grid.Row="2"
+                IsVisible="{Binding HasError}"
+                Stroke="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}"
+                StrokeShape="RoundRectangle 12"
+                Padding="12">
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+        </Border>
+
+        <!-- Danh sách thẻ -->
+        <Grid Grid.Row="3">
+            <CollectionView ItemsSource="{Binding FilteredCards}" SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="domain:Card">
+                        <Border Style="{StaticResource CardContainerStyle}" Padding="14">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="{Binding FrontText}" Style="{StaticResource CardTitleStyle}" />
+                                        <Label Text="{Binding Phonetic}"
+                                               Style="{StaticResource MutedLabelStyle}"
+                                               VerticalOptions="Center"
+                                               IsVisible="{Binding Phonetic, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                                    </HorizontalStackLayout>
+
+                                    <Label Text="{Binding BackText}" FontSize="14" />
+
+                                    <Label Text="{Binding ExampleSentence}"
+                                           Style="{StaticResource MutedLabelStyle}"
+                                           FontAttributes="Italic"
+                                           LineBreakMode="TailTruncation"
+                                           MaxLines="2"
+                                           IsVisible="{Binding ExampleSentence, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                    <Button Text="Sửa"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Padding="10,6"
+                                            FontSize="12"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DeckDetailViewModel}}, Path=EditCardCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="Xóa"
+                                            Style="{StaticResource DangerOutlineButtonStyle}"
+                                            Padding="10,6"
+                                            FontSize="12"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DeckDetailViewModel}}, Path=DeleteCardCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Empty -->
+            <VerticalStackLayout IsVisible="{Binding IsEmpty}"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="10"
+                                 Padding="24">
+                <Label Text="Không có thẻ nào"
+                       Style="{StaticResource CardTitleStyle}"
+                       HorizontalTextAlignment="Center" />
+                <Button Text="+ Thêm thẻ mới"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding AddCardCommand}" />
+            </VerticalStackLayout>
+
+            <!-- Loading -->
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+        </Grid>
+    </Grid>
+</ContentPage>
