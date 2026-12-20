@@ -74,4 +74,42 @@ public sealed class ReviewQueueService : IReviewQueueService
             RetentionRatePercent: retentionRate,
             TotalReviews: activeLogs.Count);
     }
+
+    public IReadOnlyList<DailyActivityDto> BuildDailyActivity(
+        IEnumerable<ReviewLog> logs,
+        int days,
+        DateTime utcNow)
+    {
+        ArgumentNullException.ThrowIfNull(logs);
+        if (days <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(days), "Days must be greater than 0.");
+        }
+
+        var today = DateOnly.FromDateTime(utcNow);
+        var startDate = today.AddDays(-(days - 1));
+
+        var grouped = logs
+            .Where(l => !l.IsDeleted)
+            .GroupBy(l => DateOnly.FromDateTime(l.ReviewedAt))
+            .ToDictionary(
+                g => g.Key,
+                g => (Total: g.Count(), Remembered: g.Count(x => x.Rating != ReviewRating.Again)));
+
+        var result = new List<DailyActivityDto>(days);
+        for (int i = 0; i < days; i++)
+        {
+            var date = startDate.AddDays(i);
+            if (grouped.TryGetValue(date, out var counts))
+            {
+                result.Add(new DailyActivityDto(date, counts.Total, counts.Remembered));
+            }
+            else
+            {
+                result.Add(new DailyActivityDto(date, 0, 0));
+            }
+        }
+
+        return result;
+    }
 }
