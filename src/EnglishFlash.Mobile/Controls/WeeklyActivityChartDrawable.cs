@@ -3,7 +3,7 @@ using EnglishFlash.Application.DTOs;
 namespace EnglishFlash.Mobile.Controls;
 
 /// <summary>
-/// Vẽ biểu đồ cột 7 ngày gần nhất bằng Microsoft.Maui.Graphics (IDrawable) — nhẹ, sắc nét, hỗ trợ Light/Dark mode.
+/// Vẽ biểu đồ cột 7 ngày gần nhất bằng Microsoft.Maui.Graphics (IDrawable) - nhẹ, sắc nét, hỗ trợ Light/Dark mode.
 /// </summary>
 public sealed class WeeklyActivityChartDrawable : IDrawable
 {
