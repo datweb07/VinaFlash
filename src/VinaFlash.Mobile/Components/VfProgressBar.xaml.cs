@@ -48,16 +48,16 @@ public partial class VfProgressBar : ContentView
 
     private void ApplyColor()
     {
-        // Mặc định & Accent dùng xanh lục #58CC02 chuẩn VinaFlash ProgressBar; các tone đặc biệt giữ màu tương ứng
         Color fillColor = Tone switch
         {
             ComponentTone.Error => ThemeTokenHelper.GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#FF4B4B")),
-            ComponentTone.Warning => ThemeTokenHelper.GetColor("WarningLight", "WarningDark", Color.FromArgb("#FF9600")),
+            ComponentTone.Warning => ThemeTokenHelper.GetColor("GoldLight", "GoldDark", Color.FromArgb("#FFC800")),
+            ComponentTone.Accent => ThemeTokenHelper.GetColor("SecondaryLight", "SecondaryDark", Color.FromArgb("#1CB0F6")),
             _ => ThemeTokenHelper.GetColor("PrimaryLight", "PrimaryDark", Color.FromArgb("#58CC02"))
         };
 
         FillBorder.BackgroundColor = fillColor;
-        HighlightStrip.IsVisible = Tone is ComponentTone.Success or ComponentTone.Accent or ComponentTone.Neutral;
+        HighlightStrip.IsVisible = Tone is ComponentTone.Success or ComponentTone.Neutral;
     }
 
     private void UpdateBar()

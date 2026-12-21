@@ -18,6 +18,15 @@ public sealed class UnitRoadmapViewModel
         : Description;
     public string ProgressLabel { get; init; } = string.Empty;
     public List<LessonNodeViewModel> Lessons { get; init; } = new();
+
+    // Chương lẻ màu xanh lục (#58CC02 / #58A700), Chương chẵn màu xanh lam (#1CB0F6 / #1899D6)
+    public Color BannerFaceColor => UnitNumber % 2 == 1
+        ? Color.FromArgb("#58CC02")
+        : Color.FromArgb("#1CB0F6");
+
+    public Color BannerShadowColor => UnitNumber % 2 == 1
+        ? Color.FromArgb("#58A700")
+        : Color.FromArgb("#1899D6");
 }
 
 public sealed class LessonNodeViewModel
@@ -76,6 +85,9 @@ public sealed partial class LearnViewModel : BaseViewModel
     private string _courseTitle = "Tiếng Anh";
 
     [ObservableProperty]
+    private string _courseFullTitle = "Tiếng Anh cơ bản cho người Việt";
+
+    [ObservableProperty]
     private string _courseLevel = "A1 - Cơ bản";
 
     [ObservableProperty]
@@ -96,6 +108,7 @@ public sealed partial class LearnViewModel : BaseViewModel
     [ObservableProperty]
     private string _dailyGoalHeaderText = "Mục tiêu ngày: 0/30 XP";
 
+    // Trạng thái Đồng bộ & Ngoại tuyến
     [ObservableProperty]
     private string _syncBadgeText = "✓ Đã đồng bộ";
 
@@ -103,10 +116,35 @@ public sealed partial class LearnViewModel : BaseViewModel
     private ComponentTone _syncBadgeTone = ComponentTone.Success;
 
     [ObservableProperty]
-    private bool _isSyncingContent;
+    private bool _isOfflineBannerVisible;
 
     [ObservableProperty]
+    private bool _isSyncingContent;
+
+    // Trạng thái hiển thị màn hình (Loading / Empty / Full-screen Error / Content)
+    [ObservableProperty]
     private bool _isEmpty;
+
+    [ObservableProperty]
+    private bool _isLoadError;
+
+    public bool ShowRoadmapContent => !IsBusy && !IsEmpty && !IsLoadError;
+
+    // Nhiệm vụ hằng ngày trên màn Học
+    [ObservableProperty]
+    private string _questXpTitle = "Kiếm 20 XP";
+
+    [ObservableProperty]
+    private string _questXpLabel = "0/20 XP";
+
+    [ObservableProperty]
+    private double _questXpProgress;
+
+    [ObservableProperty]
+    private string _questLessonsLabel = "0/2";
+
+    [ObservableProperty]
+    private double _questLessonsProgress;
 
     // 4 BottomSheets chuẩn VinaFlash
     [ObservableProperty]
@@ -145,14 +183,31 @@ public sealed partial class LearnViewModel : BaseViewModel
         Title = "Học";
     }
 
+    partial void OnIsEmptyChanged(bool value) => OnPropertyChanged(nameof(ShowRoadmapContent));
+    partial void OnIsLoadErrorChanged(bool value) => OnPropertyChanged(nameof(ShowRoadmapContent));
+
+    protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.PropertyName == nameof(IsBusy))
+        {
+            OnPropertyChanged(nameof(ShowRoadmapContent));
+        }
+    }
+
     partial void OnDailyGoalXpChanged(int value)
     {
         OnPropertyChanged(nameof(Goal10State));
         OnPropertyChanged(nameof(Goal20State));
         OnPropertyChanged(nameof(Goal30State));
         OnPropertyChanged(nameof(Goal50State));
-        DailyGoalProgress = Math.Clamp((double)TodayXp / Math.Max(1, value), 0.0, 1.0);
-        DailyGoalHeaderText = $"Mục tiêu ngày: {TodayXp}/{value} XP";
+
+        int safeGoal = Math.Max(1, value);
+        DailyGoalProgress = Math.Clamp((double)TodayXp / safeGoal, 0.0, 1.0);
+        DailyGoalHeaderText = $"Mục tiêu ngày: {TodayXp}/{safeGoal} XP";
+        QuestXpTitle = $"Kiếm {safeGoal} XP";
+        QuestXpLabel = $"{Math.Min(TodayXp, safeGoal)}/{safeGoal} XP";
+        QuestXpProgress = DailyGoalProgress;
     }
 
     [RelayCommand]
@@ -160,6 +215,7 @@ public sealed partial class LearnViewModel : BaseViewModel
     {
         if (IsBusy) return;
         IsBusy = true;
+        IsLoadError = false;
         ErrorMessage = null;
 
         try
@@ -175,9 +231,21 @@ public sealed partial class LearnViewModel : BaseViewModel
             DailyGoalProgress = Math.Clamp((double)TodayXp / DailyGoalXp, 0.0, 1.0);
             DailyGoalHeaderText = $"Mục tiêu ngày: {TodayXp}/{DailyGoalXp} XP";
 
-            if (stats.UnsyncedAttemptsCount > 0)
+            QuestXpTitle = $"Kiếm {DailyGoalXp} XP";
+            QuestXpLabel = $"{Math.Min(TodayXp, DailyGoalXp)}/{DailyGoalXp} XP";
+            QuestXpProgress = DailyGoalProgress;
+
+            bool isNetworkOffline = Connectivity.Current.NetworkAccess != NetworkAccess.Internet;
+            IsOfflineBannerVisible = isNetworkOffline;
+
+            if (IsSyncingContent)
             {
-                SyncBadgeText = $"{stats.UnsyncedAttemptsCount} chờ đồng bộ";
+                SyncBadgeText = "• Đang đồng bộ";
+                SyncBadgeTone = ComponentTone.Accent;
+            }
+            else if (isNetworkOffline || stats.UnsyncedAttemptsCount > 0)
+            {
+                SyncBadgeText = "• Chờ đồng bộ";
                 SyncBadgeTone = ComponentTone.Warning;
             }
             else
@@ -197,12 +265,21 @@ public sealed partial class LearnViewModel : BaseViewModel
             var activeCourse = courses[0];
             _activeCourseId = activeCourse.Id;
             CourseTitle = "Tiếng Anh";
+            CourseFullTitle = activeCourse.Title;
             CourseLevel = activeCourse.Level;
 
             var detail = await _learningRepository.GetCourseDetailAsync(activeCourse.Id);
-            if (detail is null) return;
+            if (detail is null)
+            {
+                IsLoadError = true;
+                return;
+            }
 
-            // Tìm bài học hiện tại (bài đầu tiên đã mở khóa nhưng chưa hoàn thành)
+            int completedCount = detail.Units.SelectMany(u => u.Lessons).Count(l => l.IsCompleted);
+            int questLessonsDone = Math.Min(completedCount, 2);
+            QuestLessonsLabel = $"{questLessonsDone}/2";
+            QuestLessonsProgress = Math.Clamp(questLessonsDone / 2.0, 0.0, 1.0);
+
             Guid? currentLessonId = detail.Units
                 .SelectMany(u => u.Lessons)
                 .FirstOrDefault(l => l.IsUnlocked && !l.IsCompleted)?.Id;
@@ -220,7 +297,6 @@ public sealed partial class LearnViewModel : BaseViewModel
                     var l = unit.Lessons[i];
                     bool isCurrent = currentLessonId.HasValue && l.Id == currentLessonId.Value;
 
-                    // Tạo đường cong uốn lượn (zig-zag) chuẩn lộ trình VinaFlash
                     Thickness margin = (i % 4) switch
                     {
                         0 => new Thickness(0, 0, 0, 0),
@@ -263,6 +339,7 @@ public sealed partial class LearnViewModel : BaseViewModel
         catch (Exception ex)
         {
             ErrorMessage = $"Không thể tải lộ trình học: {ex.Message}";
+            IsLoadError = Units.Count == 0;
         }
         finally
         {
@@ -349,6 +426,8 @@ public sealed partial class LearnViewModel : BaseViewModel
     {
         if (IsSyncingContent) return;
         IsSyncingContent = true;
+        SyncBadgeText = "• Đang đồng bộ";
+        SyncBadgeTone = ComponentTone.Accent;
         ErrorMessage = null;
 
         try
@@ -367,13 +446,22 @@ public sealed partial class LearnViewModel : BaseViewModel
 
             if (!syncSummary.IsSuccess)
             {
-                SyncBadgeText = "Chế độ offline";
-                SyncBadgeTone = ComponentTone.Neutral;
+                IsOfflineBannerVisible = true;
+                SyncBadgeText = "• Chờ đồng bộ";
+                SyncBadgeTone = ComponentTone.Warning;
+            }
+            else
+            {
+                IsOfflineBannerVisible = false;
+                SyncBadgeText = "✓ Đã đồng bộ";
+                SyncBadgeTone = ComponentTone.Success;
             }
         }
-        catch (Exception ex)
+        catch
         {
-            ErrorMessage = $"Đồng bộ chưa hoàn tất (bạn vẫn học offline bình thường): {ex.Message}";
+            IsOfflineBannerVisible = true;
+            SyncBadgeText = "• Chờ đồng bộ";
+            SyncBadgeTone = ComponentTone.Warning;
         }
         finally
         {
