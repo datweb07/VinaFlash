@@ -5,7 +5,6 @@ import "./globals.css";
 
 const nunito = Nunito({
   subsets: ["latin", "vietnamese"],
-  weight: ["600", "700", "800", "900"],
   display: "swap",
   variable: "--font-nunito",
 });
