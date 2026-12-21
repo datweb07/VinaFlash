@@ -9,18 +9,18 @@
          Dùng chung định nghĩa với Web Admin (web/admin)
          ================================================================ -->
 
-    <!-- Surfaces & Canvas -->
+    <!-- Surfaces & Canvas (không dùng nền xám bao quanh; dùng nền sạch + viền hairline mảnh) -->
     <Color x:Key="CanvasLight">#FFFFFF</Color>
     <Color x:Key="CanvasDark">#202124</Color>
 
-    <Color x:Key="SurfaceLight">#F8F9FA</Color>
-    <Color x:Key="SurfaceDark">#303134</Color>
+    <Color x:Key="SurfaceLight">#FFFFFF</Color>
+    <Color x:Key="SurfaceDark">#202124</Color>
 
-    <Color x:Key="SurfaceHoverLight">#F1F3F4</Color>
-    <Color x:Key="SurfaceHoverDark">#3C4043</Color>
+    <Color x:Key="SurfaceHoverLight">#F8F9FA</Color>
+    <Color x:Key="SurfaceHoverDark">#2D2E30</Color>
 
-    <Color x:Key="BorderLight">#DADCE0</Color>
-    <Color x:Key="BorderDark">#5F6368</Color>
+    <Color x:Key="BorderLight">#E8EAED</Color>
+    <Color x:Key="BorderDark">#3C4043</Color>
 
     <!-- Typography (WCAG AA+) -->
     <Color x:Key="TextPrimaryLight">#202124</Color>
@@ -65,10 +65,10 @@
     <!-- Semantic Aliases (tương thích ngược với các key cũ) -->
     <Color x:Key="PageBackgroundLight">#FFFFFF</Color>
     <Color x:Key="PageBackgroundDark">#202124</Color>
-    <Color x:Key="CardSurfaceLight">#F8F9FA</Color>
-    <Color x:Key="CardSurfaceDark">#303134</Color>
-    <Color x:Key="InputSurfaceLight">#F8F9FA</Color>
-    <Color x:Key="InputSurfaceDark">#303134</Color>
+    <Color x:Key="CardSurfaceLight">#FFFFFF</Color>
+    <Color x:Key="CardSurfaceDark">#202124</Color>
+    <Color x:Key="InputSurfaceLight">#FFFFFF</Color>
+    <Color x:Key="InputSurfaceDark">#202124</Color>
     <Color x:Key="DangerLight">#D93025</Color>
     <Color x:Key="DangerDark">#F28B82</Color>
 

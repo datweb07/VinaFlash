@@ -61,8 +61,8 @@ public class SurfaceCard : Border
 
     private void ApplyThemeColors()
     {
-        BackgroundColor = ThemeTokenHelper.GetColor("SurfaceLight", "SurfaceDark", Color.FromArgb("#F8F9FA"));
-        Stroke = new SolidColorBrush(ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#DADCE0")));
+        BackgroundColor = ThemeTokenHelper.GetColor("SurfaceLight", "SurfaceDark", Colors.White);
+        Stroke = new SolidColorBrush(ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E8EAED")));
     }
 
     private void SyncTapGesture()
