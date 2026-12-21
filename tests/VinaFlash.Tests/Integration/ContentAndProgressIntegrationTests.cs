@@ -186,4 +186,27 @@ public sealed class ContentAndProgressIntegrationTests : IClassFixture<VinaFlash
         ok2.Should().BeTrue();
         msg2.Should().Contain("Bỏ qua");
     }
+
+    [Fact]
+    public async Task PlacementTest_HighScore_ShouldUnlockUnit2WithoutGrantingFakeXp()
+    {
+        var client = await CreateAuthenticatedClientAsync();
+
+        var test = await client.GetFromJsonAsync<PlacementTestDto>("/api/placement-test");
+        test.Should().NotBeNull();
+        test!.Questions.Should().HaveCount(6);
+
+        var submitRes = await client.PostAsJsonAsync("/api/progress/placement",
+            new SubmitPlacementRequest(test.CourseId, 6, 5));
+        submitRes.StatusCode.Should().Be(HttpStatusCode.OK);
+        var result = await submitRes.Content.ReadFromJsonAsync<PlacementResultDto>();
+        result!.UnlockedLessonsCount.Should().Be(3);
+
+        var detail = await client.GetFromJsonAsync<CourseDetailDto>($"/api/courses/{test.CourseId}");
+        detail!.Units[1].Lessons[0].IsUnlocked.Should().BeTrue();
+
+        var summary = await client.GetFromJsonAsync<UserProgressSummaryDto>("/api/progress/summary");
+        summary!.TotalXp.Should().Be(0); // Chống gian lận XP qua placement test
+        summary.HeartsEnabled.Should().BeFalse(); // Feature flag Hearts mặc định TẮT
+    }
 }

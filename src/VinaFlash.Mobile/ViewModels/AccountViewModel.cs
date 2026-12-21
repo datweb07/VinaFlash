@@ -2,6 +2,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Services;
 
 namespace VinaFlash.Mobile.ViewModels;
 
@@ -10,6 +12,9 @@ public partial class AccountViewModel : BaseViewModel
     private readonly IApiClient _apiClient;
     private readonly ITokenStorageService _tokenStorage;
     private readonly ISyncService _syncService;
+    private readonly ILocalLearningRepository _learningRepository;
+    private readonly IAppPreferencesService _appPreferences;
+    private readonly IDailyReminderService _reminderService;
 
     [ObservableProperty]
     private bool _isLoggedIn;
@@ -44,18 +49,48 @@ public partial class AccountViewModel : BaseViewModel
     [ObservableProperty]
     private bool _isSyncing;
 
+    // Cài đặt học tập & trải nghiệm (Giai đoạn 6)
+    [ObservableProperty]
+    private int _selectedDailyGoalXp = 20;
+
+    [ObservableProperty]
+    private bool _hapticEnabled = true;
+
+    [ObservableProperty]
+    private bool _soundEnabled = true;
+
+    [ObservableProperty]
+    private bool _dailyReminderEnabled;
+
+    [ObservableProperty]
+    private string _dailyReminderTime = "20:00";
+
+    [ObservableProperty]
+    private string _reminderStatusMessage = string.Empty;
+
     public string AuthSubmitText => IsRegisterMode ? "Tạo tài khoản" : "Đăng nhập";
     public string SwitchModeText => IsRegisterMode ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký ngay";
+
+    public ComponentTone Goal10Tone => SelectedDailyGoalXp == 10 ? ComponentTone.Accent : ComponentTone.Neutral;
+    public ComponentTone Goal20Tone => SelectedDailyGoalXp == 20 ? ComponentTone.Accent : ComponentTone.Neutral;
+    public ComponentTone Goal30Tone => SelectedDailyGoalXp == 30 ? ComponentTone.Accent : ComponentTone.Neutral;
+    public ComponentTone Goal50Tone => SelectedDailyGoalXp == 50 ? ComponentTone.Accent : ComponentTone.Neutral;
 
     public AccountViewModel(
         IApiClient apiClient,
         ITokenStorageService tokenStorage,
-        ISyncService syncService)
+        ISyncService syncService,
+        ILocalLearningRepository learningRepository,
+        IAppPreferencesService appPreferences,
+        IDailyReminderService reminderService)
     {
         _apiClient = apiClient;
         _tokenStorage = tokenStorage;
         _syncService = syncService;
-        Title = "Tài khoản & Đồng bộ";
+        _learningRepository = learningRepository;
+        _appPreferences = appPreferences;
+        _reminderService = reminderService;
+        Title = "Hồ sơ";
     }
 
     partial void OnIsRegisterModeChanged(bool value)
@@ -64,6 +99,17 @@ public partial class AccountViewModel : BaseViewModel
         OnPropertyChanged(nameof(SwitchModeText));
         ErrorMessage = null;
     }
+
+    partial void OnSelectedDailyGoalXpChanged(int value)
+    {
+        OnPropertyChanged(nameof(Goal10Tone));
+        OnPropertyChanged(nameof(Goal20Tone));
+        OnPropertyChanged(nameof(Goal30Tone));
+        OnPropertyChanged(nameof(Goal50Tone));
+    }
+
+    partial void OnHapticEnabledChanged(bool value) => _appPreferences.HapticEnabled = value;
+    partial void OnSoundEnabledChanged(bool value) => _appPreferences.SoundEnabled = value;
 
     [RelayCommand]
     public async Task LoadStateAsync()
@@ -79,23 +125,51 @@ public partial class AccountViewModel : BaseViewModel
             UserRolesText = string.Join(", ", user.Roles);
         }
 
+        var localStats = await _learningRepository.GetProfileStatsAsync();
+        SelectedDailyGoalXp = localStats.DailyGoalXp;
+        HapticEnabled = _appPreferences.HapticEnabled;
+        SoundEnabled = _appPreferences.SoundEnabled;
+        DailyReminderEnabled = _appPreferences.DailyReminderEnabled;
+        DailyReminderTime = _appPreferences.DailyReminderTime;
+
         UpdateLastSyncLabel();
     }
 
     [RelayCommand]
-    private void ToggleAuthMode()
+    private async Task SelectDailyGoalAsync(string? goalText)
     {
-        IsRegisterMode = !IsRegisterMode;
+        if (!int.TryParse(goalText, out int goal)) return;
+        SelectedDailyGoalXp = goal;
+
+        await _learningRepository.UpdatePreferencesLocallyAsync(goal, "Asia/Ho_Chi_Minh");
+
+        if (IsLoggedIn)
+        {
+            await _apiClient.UpdateLearningPreferencesAsync(
+                new UpdateLearningPreferencesRequest(goal, "Asia/Ho_Chi_Minh"));
+        }
+
+        SyncStatusMessage = $"Đã lưu mục tiêu hằng ngày: {goal} XP.";
     }
+
+    [RelayCommand]
+    private async Task ToggleDailyReminderAsync()
+    {
+        bool next = !DailyReminderEnabled;
+        var (granted, msg) = await _reminderService.ConfigureDailyReminderAsync(next, DailyReminderTime);
+        DailyReminderEnabled = granted && next;
+        _appPreferences.DailyReminderEnabled = DailyReminderEnabled;
+        _appPreferences.DailyReminderTime = DailyReminderTime;
+        ReminderStatusMessage = msg;
+    }
+
+    [RelayCommand]
+    private void ToggleAuthMode() => IsRegisterMode = !IsRegisterMode;
 
     [RelayCommand]
     private async Task SubmitAuthAsync()
     {
-        if (IsBusy)
-        {
-            return;
-        }
-
+        if (IsBusy) return;
         ErrorMessage = null;
         SyncStatusMessage = string.Empty;
 
@@ -131,16 +205,12 @@ public partial class AccountViewModel : BaseViewModel
     [RelayCommand]
     private async Task SyncNowAsync()
     {
-        if (IsSyncing || IsBusy)
-        {
-            return;
-        }
-
+        if (IsSyncing || IsBusy) return;
         ErrorMessage = null;
+
         try
         {
             IsSyncing = true;
-
             var summary = await _syncService.SyncNowAsync();
             if (!summary.IsSuccess)
             {
@@ -164,10 +234,7 @@ public partial class AccountViewModel : BaseViewModel
     [RelayCommand]
     private async Task LogoutAsync()
     {
-        if (IsBusy)
-        {
-            return;
-        }
+        if (IsBusy) return;
 
         try
         {

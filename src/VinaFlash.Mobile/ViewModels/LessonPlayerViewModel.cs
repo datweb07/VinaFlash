@@ -56,6 +56,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private readonly IAnswerGradingService _gradingService;
     private readonly ITextToSpeechService _tts;
     private readonly IApiClient _apiClient;
+    private readonly Services.IAppPreferencesService _appPreferences;
     private readonly Stopwatch _stopwatch = new();
 
     private LessonDetailDto? _lesson;
@@ -165,6 +166,13 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     [ObservableProperty]
     private bool _hasVocabulary;
 
+    // Feature flag hệ thống tim (MẶC ĐỊNH TẮT)
+    [ObservableProperty]
+    private bool _isHeartsEnabled;
+
+    [ObservableProperty]
+    private int _heartsRemaining = 5;
+
     public ObservableCollection<ChoiceOptionItem> ChoiceItems { get; } = new();
     public ObservableCollection<string> QuickFillChoices { get; } = new();
     public ObservableCollection<WordTokenItem> WordBank { get; } = new();
@@ -179,12 +187,15 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         ILocalLearningRepository learningRepository,
         IAnswerGradingService gradingService,
         ITextToSpeechService tts,
-        IApiClient apiClient)
+        IApiClient apiClient,
+        Services.IAppPreferencesService appPreferences)
     {
         _learningRepository = learningRepository;
         _gradingService = gradingService;
         _tts = tts;
         _apiClient = apiClient;
+        _appPreferences = appPreferences;
+        IsHeartsEnabled = appPreferences.HeartsEnabled;
         Title = "Bài học";
     }
 
@@ -570,7 +581,13 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         else
         {
             _wrongCount++;
-            FeedbackTitle = "Chưa chính xác";
+            if (IsHeartsEnabled && HeartsRemaining > 0)
+            {
+                HeartsRemaining--;
+            }
+            FeedbackTitle = IsHeartsEnabled && HeartsRemaining == 0
+                ? "Hết tim cho lượt học này"
+                : "Chưa chính xác";
             FeedbackTone = ComponentTone.Error;
             PerformHaptic(HapticFeedbackType.LongPress);
         }
@@ -679,8 +696,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         await Shell.Current.GoToAsync("..");
     }
 
-    private static void PerformHaptic(HapticFeedbackType type)
+    private void PerformHaptic(HapticFeedbackType type)
     {
+        if (!_appPreferences.HapticEnabled) return;
         try
         {
             if (HapticFeedback.Default.IsSupported)

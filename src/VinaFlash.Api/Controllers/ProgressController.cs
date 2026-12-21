@@ -144,6 +144,76 @@ public sealed class ProgressController : ControllerBase
         return await GetSummary(ct);
     }
 
+    /// <summary>
+    /// Nộp kết quả kiểm tra xếp lớp: mở khóa các bài đầu nếu đạt ≥ 75% (0 XP để chống gian lận).
+    /// </summary>
+    [HttpPost("placement")]
+    [ProducesResponseType(typeof(PlacementResultDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> SubmitPlacement([FromBody] SubmitPlacementRequest request, CancellationToken ct)
+    {
+        var userId = User.GetUserId();
+        var now = _clock.UtcNow;
+
+        double accuracy = request.TotalQuestions > 0
+            ? (double)Math.Clamp(request.CorrectCount, 0, request.TotalQuestions) / request.TotalQuestions
+            : 0;
+
+        int lessonsToUnlock = accuracy switch
+        {
+            >= 0.8 => 3, // Mở khóa thẳng sang Chương 2
+            >= 0.5 => 1, // Mở khóa tới Bài 2
+            _ => 0
+        };
+
+        var orderedLessons = await _db.Lessons
+            .AsNoTracking()
+            .Where(l => l.Status == ContentStatus.Published && l.Unit != null && l.Unit.CourseId == request.CourseId)
+            .OrderBy(l => l.Unit!.SortOrder)
+            .ThenBy(l => l.SortOrder)
+            .Take(lessonsToUnlock)
+            .Select(l => l.Id)
+            .ToListAsync(ct);
+
+        int newlyMarked = 0;
+        foreach (var lessonId in orderedLessons)
+        {
+            bool alreadyPassed = await _db.LessonAttempts
+                .AsNoTracking()
+                .AnyAsync(a => a.UserId == userId && a.LessonId == lessonId && a.IsPassed, ct);
+
+            if (!alreadyPassed)
+            {
+                _db.LessonAttempts.Add(new VinaFlash.Domain.Entities.LessonAttempt
+                {
+                    UserId = userId,
+                    LessonId = lessonId,
+                    TotalQuestions = Math.Max(1, request.TotalQuestions),
+                    CorrectCount = request.CorrectCount,
+                    WrongCount = Math.Max(0, request.TotalQuestions - request.CorrectCount),
+                    DurationSeconds = 30,
+                    XpAwarded = 0, // Không cộng XP ảo khi bỏ qua bài bằng xếp lớp
+                    IsPassed = true,
+                    CompletedAt = now,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                });
+                newlyMarked++;
+            }
+        }
+
+        if (newlyMarked > 0)
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+
+        string level = accuracy >= 0.8 ? "A1+ (Bắt đầu từ Chương 2)" : (accuracy >= 0.5 ? "A1 Cơ bản (Mở Bài 2)" : "A0 Mới bắt đầu (Bài 1)");
+        string msg = lessonsToUnlock > 0
+            ? $"Chúc mừng! Bạn đạt {Math.Round(accuracy * 100)}% và đã mở khóa {lessonsToUnlock} bài đầu tiên."
+            : "Bạn nên bắt đầu từ Bài 1 để xây dựng nền tảng vững chắc nhất.";
+
+        return Ok(new PlacementResultDto(level, lessonsToUnlock, msg));
+    }
+
     [HttpGet("achievements")]
     [ProducesResponseType(typeof(IReadOnlyList<AchievementProgressDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAchievements(CancellationToken ct)

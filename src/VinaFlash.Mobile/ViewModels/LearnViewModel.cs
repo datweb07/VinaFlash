@@ -194,6 +194,12 @@ public sealed partial class LearnViewModel : BaseViewModel
     }
 
     [RelayCommand]
+    private async Task OpenPlacementTestAsync()
+    {
+        await Shell.Current.GoToAsync("placement");
+    }
+
+    [RelayCommand]
     private async Task SyncAndRefreshContentAsync()
     {
         if (IsSyncingContent) return;

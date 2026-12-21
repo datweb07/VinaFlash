@@ -114,6 +114,9 @@ public sealed class VinaFlashApiClient : IApiClient
     public Task<Result<UserProgressSummaryDto>> UpdateLearningPreferencesAsync(UpdateLearningPreferencesRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<UserProgressSummaryDto>(HttpMethod.Put, "/api/progress/preferences", request, expectBody: true, ct);
 
+    public Task<Result<PlacementResultDto>> SubmitPlacementAsync(SubmitPlacementRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PlacementResultDto>(HttpMethod.Post, "/api/progress/placement", request, expectBody: true, ct);
+
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,
         string relativePath,
