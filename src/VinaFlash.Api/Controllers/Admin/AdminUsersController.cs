@@ -1,0 +1,313 @@
+using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VinaFlash.Api.Extensions;
+using VinaFlash.Application.Common;
+using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Interfaces;
+using VinaFlash.Infrastructure.Server.Identity;
+using VinaFlash.Infrastructure.Server.Persistence;
+using VinaFlash.Infrastructure.Server.Services;
+
+namespace VinaFlash.Api.Controllers.Admin;
+
+[ApiController]
+[Authorize(Roles = AppRoles.Admin)]
+[Route("api/admin/users")]
+public sealed class AdminUsersController : ControllerBase
+{
+    private readonly AppDbContext _db;
+    private readonly UserManager<AppUser> _userManager;
+    private readonly IAuditLogService _audit;
+    private readonly IDateTimeProvider _clock;
+    private readonly IValidator<UpdateUserRoleRequest> _roleValidator;
+
+    public AdminUsersController(
+        AppDbContext db,
+        UserManager<AppUser> userManager,
+        IAuditLogService audit,
+        IDateTimeProvider clock,
+        IValidator<UpdateUserRoleRequest> roleValidator)
+    {
+        _db = db;
+        _userManager = userManager;
+        _audit = audit;
+        _clock = clock;
+        _roleValidator = roleValidator;
+    }
+
+    [HttpGet]
+    [ProducesResponseType(typeof(PagedResult<AdminUserListItemDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetUsers(
+        [FromQuery] string? search,
+        [FromQuery] string? role,
+        [FromQuery] bool? isLocked,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken ct = default)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = _db.Users.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var kw = search.Trim().ToLower();
+            query = query.Where(u =>
+                (u.Email != null && u.Email.ToLower().Contains(kw)) ||
+                u.DisplayName.ToLower().Contains(kw));
+        }
+
+        if (isLocked.HasValue)
+        {
+            query = query.Where(u => u.IsLocked == isLocked.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(role))
+        {
+            var roleId = await _db.Roles
+                .AsNoTracking()
+                .Where(r => r.Name == role)
+                .Select(r => r.Id)
+                .FirstOrDefaultAsync(ct);
+
+            if (roleId == Guid.Empty)
+            {
+                return Ok(new PagedResult<AdminUserListItemDto>([], page, pageSize, 0, 0));
+            }
+
+            var userIdsInRole = _db.UserRoles
+                .AsNoTracking()
+                .Where(ur => ur.RoleId == roleId)
+                .Select(ur => ur.UserId);
+
+            query = query.Where(u => userIdsInRole.Contains(u.Id));
+        }
+
+        int totalCount = await query.CountAsync(ct);
+        var users = await query
+            .OrderByDescending(u => u.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        var userIds = users.Select(u => u.Id).ToList();
+
+        var statsMap = await _db.UserProfileStats
+            .AsNoTracking()
+            .Where(s => userIds.Contains(s.UserId))
+            .ToDictionaryAsync(s => s.UserId, ct);
+
+        var rolePairs = await (
+            from ur in _db.UserRoles.AsNoTracking()
+            join r in _db.Roles.AsNoTracking() on ur.RoleId equals r.Id
+            where userIds.Contains(ur.UserId) && r.Name != null
+            select new { ur.UserId, RoleName = r.Name! }
+        ).ToListAsync(ct);
+
+        var rolesByUser = rolePairs
+            .GroupBy(x => x.UserId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(x => x.RoleName).ToList());
+
+        var items = users.Select(u =>
+        {
+            statsMap.TryGetValue(u.Id, out var s);
+            return new AdminUserListItemDto(
+                u.Id,
+                u.Email ?? string.Empty,
+                u.DisplayName,
+                rolesByUser.GetValueOrDefault(u.Id, Array.Empty<string>()),
+                u.IsLocked,
+                s?.TotalXp ?? 0,
+                s?.CurrentStreak ?? 0,
+                u.CreatedAt,
+                u.LastActiveAt);
+        }).ToList();
+
+        int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        return Ok(new PagedResult<AdminUserListItemDto>(items, page, pageSize, totalCount, totalPages));
+    }
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(AdminUserDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetUserDetail(Guid id, CancellationToken ct)
+    {
+        var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user is null) return NotFound();
+
+        var roles = (await _userManager.GetRolesAsync(user)).ToList();
+        var stats = await _db.UserProfileStats.AsNoTracking().FirstOrDefaultAsync(s => s.UserId == id, ct);
+
+        int completedLessons = await _db.LessonAttempts.AsNoTracking()
+            .Where(a => a.UserId == id && a.IsPassed)
+            .Select(a => a.LessonId).Distinct().CountAsync(ct);
+
+        int decksCount = await _db.Decks.AsNoTracking().CountAsync(d => d.UserId == id, ct);
+        int cardsCount = await _db.Cards.AsNoTracking().CountAsync(c => c.Deck != null && c.Deck.UserId == id, ct);
+        int reviewsCount = await _db.ReviewLogs.AsNoTracking().CountAsync(r => r.UserId == id, ct);
+
+        var recentAttempts = await _db.LessonAttempts
+            .AsNoTracking()
+            .Where(a => a.UserId == id)
+            .OrderByDescending(a => a.CompletedAt)
+            .Take(10)
+            .Select(a => new AdminUserRecentAttemptDto(
+                a.Id,
+                a.LessonId,
+                a.Lesson != null ? a.Lesson.Title : "Bài học",
+                a.CorrectCount,
+                a.TotalQuestions,
+                a.XpAwarded,
+                a.IsPassed,
+                a.CompletedAt))
+            .ToListAsync(ct);
+
+        return Ok(new AdminUserDetailDto(
+            user.Id,
+            user.Email ?? string.Empty,
+            user.DisplayName,
+            roles,
+            user.IsLocked,
+            user.CreatedAt,
+            user.LastActiveAt,
+            stats?.TotalXp ?? 0,
+            stats?.CurrentStreak ?? 0,
+            stats?.LongestStreak ?? 0,
+            stats?.DailyGoalXp ?? 20,
+            stats?.TimeZoneId ?? "Asia/Ho_Chi_Minh",
+            completedLessons,
+            decksCount,
+            cardsCount,
+            reviewsCount,
+            recentAttempts));
+    }
+
+    [HttpPost("{id:guid}/lock")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> LockUser(Guid id, CancellationToken ct)
+    {
+        var actorId = User.GetUserId();
+        if (id == actorId)
+        {
+            return Problem(title: "CANNOT_LOCK_SELF", detail: "Admin không thể tự khóa tài khoản của chính mình.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user is null) return NotFound();
+
+        if (await _userManager.IsInRoleAsync(user, AppRoles.Admin))
+        {
+            var admins = await _userManager.GetUsersInRoleAsync(AppRoles.Admin);
+            int otherActiveAdmins = admins.Count(a => a.Id != id && !a.IsLocked);
+            if (otherActiveAdmins == 0)
+            {
+                return Problem(title: "LAST_ADMIN_PROTECTED", detail: "Không thể khóa tài khoản Admin hoạt động cuối cùng.", statusCode: StatusCodes.Status400BadRequest);
+            }
+        }
+
+        var now = _clock.UtcNow;
+        user.IsLocked = true;
+
+        // Thu hồi toàn bộ refresh token đang hoạt động
+        var activeTokens = await _db.RefreshTokens
+            .Where(rt => rt.UserId == id && rt.RevokedAt == null)
+            .ToListAsync(ct);
+        foreach (var token in activeTokens)
+        {
+            token.RevokedAt = now;
+        }
+
+        await _db.SaveChangesAsync(ct);
+        await _audit.RecordAsync(actorId, "USER_LOCK", "User", id.ToString(), new { email = user.Email, revokedTokens = activeTokens.Count }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
+        return NoContent();
+    }
+
+    [HttpPost("{id:guid}/unlock")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UnlockUser(Guid id, CancellationToken ct)
+    {
+        var actorId = User.GetUserId();
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user is null) return NotFound();
+
+        user.IsLocked = false;
+        await _db.SaveChangesAsync(ct);
+        await _audit.RecordAsync(actorId, "USER_UNLOCK", "User", id.ToString(), new { email = user.Email }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
+        return NoContent();
+    }
+
+    [HttpPut("{id:guid}/role")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateRole(Guid id, [FromBody] UpdateUserRoleRequest request, CancellationToken ct)
+    {
+        var validation = await _roleValidator.ValidateAsync(request, ct);
+        if (!validation.IsValid)
+        {
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+        }
+
+        var actorId = User.GetUserId();
+        var user = await _userManager.FindByIdAsync(id.ToString());
+        if (user is null) return NotFound();
+
+        bool currentlyAdmin = await _userManager.IsInRoleAsync(user, AppRoles.Admin);
+        bool demotingAdmin = currentlyAdmin && request.Role != AppRoles.Admin;
+
+        if (demotingAdmin && id == actorId)
+        {
+            return Problem(title: "CANNOT_SELF_DEMOTE", detail: "Admin không thể tự hạ quyền của chính mình.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        if (demotingAdmin)
+        {
+            var admins = await _userManager.GetUsersInRoleAsync(AppRoles.Admin);
+            int otherActiveAdmins = admins.Count(a => a.Id != id && !a.IsLocked);
+            if (otherActiveAdmins == 0)
+            {
+                return Problem(title: "LAST_ADMIN_PROTECTED", detail: "Không thể hạ quyền Admin cuối cùng của hệ thống.", statusCode: StatusCodes.Status400BadRequest);
+            }
+        }
+
+        var currentRoles = await _userManager.GetRolesAsync(user);
+        if (currentRoles.Count > 0)
+        {
+            await _userManager.RemoveFromRolesAsync(user, currentRoles);
+        }
+
+        await _userManager.AddToRoleAsync(user, request.Role);
+        await _audit.RecordAsync(actorId, "USER_ROLE_CHANGE", "User", id.ToString(), new { email = user.Email, previousRoles = currentRoles, newRole = request.Role }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
+        return NoContent();
+    }
+
+    [HttpPost("{id:guid}/revoke-tokens")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RevokeTokens(Guid id, CancellationToken ct)
+    {
+        var exists = await _db.Users.AnyAsync(u => u.Id == id, ct);
+        if (!exists) return NotFound();
+
+        var now = _clock.UtcNow;
+        var activeTokens = await _db.RefreshTokens
+            .Where(rt => rt.UserId == id && rt.RevokedAt == null)
+            .ToListAsync(ct);
+
+        foreach (var token in activeTokens)
+        {
+            token.RevokedAt = now;
+        }
+
+        await _db.SaveChangesAsync(ct);
+        await _audit.RecordAsync(User.GetUserId(), "USER_REVOKE_TOKENS", "User", id.ToString(), new { revokedCount = activeTokens.Count }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
+        return Ok(new { revokedCount = activeTokens.Count });
+    }
+}

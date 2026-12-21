@@ -1,0 +1,176 @@
+using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VinaFlash.Api.Extensions;
+using VinaFlash.Application.Common;
+using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Validators;
+using VinaFlash.Domain.Entities;
+using VinaFlash.Infrastructure.Server.Persistence;
+using VinaFlash.Infrastructure.Server.Services;
+using VinaFlash.Infrastructure.Server.Storage;
+
+namespace VinaFlash.Api.Controllers.Admin;
+
+[ApiController]
+[Authorize(Roles = AppRoles.Admin)]
+[Route("api/admin/media")]
+public sealed class AdminMediaController : ControllerBase
+{
+    private readonly AppDbContext _db;
+    private readonly IMediaStorageService _storage;
+    private readonly IAuditLogService _audit;
+    private readonly IDateTimeProvider _clock;
+    private readonly IValidator<PresignMediaRequest> _presignValidator;
+
+    public AdminMediaController(
+        AppDbContext db,
+        IMediaStorageService storage,
+        IAuditLogService audit,
+        IDateTimeProvider clock,
+        IValidator<PresignMediaRequest> presignValidator)
+    {
+        _db = db;
+        _storage = storage;
+        _audit = audit;
+        _clock = clock;
+        _presignValidator = presignValidator;
+    }
+
+    [HttpGet]
+    [ProducesResponseType(typeof(PagedResult<MediaAssetDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMedia([FromQuery] int page = 1, [FromQuery] int pageSize = 24, CancellationToken ct = default)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = _db.MediaAssets.AsNoTracking();
+        int totalCount = await query.CountAsync(ct);
+
+        var items = await query
+            .OrderByDescending(m => m.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(m => new MediaAssetDto(m.Id, m.StorageKey, m.Url, m.ContentType, m.SizeBytes, m.UploadedByUserId, m.CreatedAt))
+            .ToListAsync(ct);
+
+        int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        return Ok(new PagedResult<MediaAssetDto>(items, page, pageSize, totalCount, totalPages));
+    }
+
+    [HttpPost("presign")]
+    [ProducesResponseType(typeof(PresignMediaResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Presign([FromBody] PresignMediaRequest request, CancellationToken ct)
+    {
+        var validation = await _presignValidator.ValidateAsync(request, ct);
+        if (!validation.IsValid) return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+
+        var now = _clock.UtcNow;
+        var assetId = Guid.NewGuid();
+        var ext = Path.GetExtension(request.FileName).ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(ext) || ext.Length > 10) ext = ".bin";
+
+        var folder = PresignMediaRequestValidator.AllowedImageTypes.Contains(request.ContentType) ? "images" : "audio";
+        var storageKey = $"media/{folder}/{now:yyyy/MM}/{assetId}{ext}";
+        var fallbackBaseUrl = $"{Request.Scheme}://{Request.Host}";
+
+        var presigned = _storage.CreatePresignedPutUrl(assetId, storageKey, request.ContentType, fallbackBaseUrl, now);
+
+        var asset = new MediaAsset
+        {
+            Id = assetId,
+            StorageKey = storageKey,
+            Url = presigned.PublicUrl,
+            ContentType = request.ContentType.Trim(),
+            SizeBytes = request.SizeBytes,
+            UploadedByUserId = User.GetUserId(),
+            CreatedAt = now,
+            UpdatedAt = now
+        };
+
+        _db.MediaAssets.Add(asset);
+        await _db.SaveChangesAsync(ct);
+
+        await _audit.RecordAsync(User.GetUserId(), "MEDIA_PRESIGN", "MediaAsset", asset.Id.ToString(),
+            new { asset.StorageKey, asset.ContentType, asset.SizeBytes, presigned.Provider },
+            HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
+
+        return Ok(new PresignMediaResponse(
+            asset.Id,
+            asset.StorageKey,
+            presigned.UploadUrl,
+            presigned.PublicUrl,
+            "PUT",
+            presigned.ExpiresAtUtc,
+            presigned.Provider));
+    }
+
+    /// <summary>
+    /// Fallback upload cục bộ khi dev chưa cấu hình Cloudflare R2.
+    /// </summary>
+    [HttpPut("local-upload/{id:guid}")]
+    [RequestSizeLimit(PresignMediaRequestValidator.MaxAudioBytes)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> LocalUpload(Guid id, CancellationToken ct)
+    {
+        if (_storage.IsCloudConfigured)
+        {
+            return Problem(title: "CLOUD_ENABLED", detail: "Hệ thống đang dùng Cloudflare R2, vui lòng upload bằng presigned URL.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var asset = await _db.MediaAssets.FirstOrDefaultAsync(m => m.Id == id, ct);
+        if (asset is null) return NotFound();
+
+        var localDir = GetLocalMediaDirectory();
+        Directory.CreateDirectory(localDir);
+
+        var ext = Path.GetExtension(asset.StorageKey);
+        var filePath = Path.Combine(localDir, $"{id}{ext}");
+
+        await using var fs = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
+        await Request.Body.CopyToAsync(fs, ct);
+
+        asset.SizeBytes = fs.Length;
+        asset.MarkUpdated(_clock.UtcNow);
+        await _db.SaveChangesAsync(ct);
+
+        return NoContent();
+    }
+
+    [HttpGet("local-file/{id:guid}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetLocalFile(Guid id, CancellationToken ct)
+    {
+        var asset = await _db.MediaAssets.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id, ct);
+        if (asset is null) return NotFound();
+
+        var ext = Path.GetExtension(asset.StorageKey);
+        var filePath = Path.Combine(GetLocalMediaDirectory(), $"{id}{ext}");
+        if (!System.IO.File.Exists(filePath)) return NotFound();
+
+        return PhysicalFile(filePath, asset.ContentType);
+    }
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteMedia(Guid id, CancellationToken ct)
+    {
+        var asset = await _db.MediaAssets.FirstOrDefaultAsync(m => m.Id == id, ct);
+        if (asset is null) return NotFound();
+
+        asset.SoftDelete(_clock.UtcNow);
+        await _db.SaveChangesAsync(ct);
+
+        await _audit.RecordAsync(User.GetUserId(), "MEDIA_DELETE", "MediaAsset", id.ToString(),
+            new { asset.StorageKey }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
+
+        return NoContent();
+    }
+
+    private static string GetLocalMediaDirectory() =>
+        Path.Combine(AppContext.BaseDirectory, "AppData", "media");
+}
