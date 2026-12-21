@@ -80,10 +80,10 @@
                 <!-- Bảng xếp hạng tuần (Top 20) -->
                 <components:SurfaceCard>
                     <VerticalStackLayout Spacing="12">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Grid.Column="0" Text="Bảng xếp hạng tuần" Style="{StaticResource SectionTitleStyle}" />
-                            <Label Grid.Column="1" Text="{Binding LeaderboardNote}" Style="{StaticResource CaptionStyle}" VerticalOptions="Center" />
-                        </Grid>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Bảng xếp hạng tuần" Style="{StaticResource SectionTitleStyle}" />
+                            <Label Text="{Binding LeaderboardNote}" Style="{StaticResource CaptionStyle}" />
+                        </VerticalStackLayout>
 
                         <Label IsVisible="{Binding HasLeaderboard, Converter={StaticResource InvertedBoolConverter}}"
                                Text="Chưa có dữ liệu bảng xếp hạng. Hãy đăng nhập và hoàn thành bài học để lên hạng!"
