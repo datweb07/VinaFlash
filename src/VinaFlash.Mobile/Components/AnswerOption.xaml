@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="VinaFlash.Mobile.Components.AnswerOption"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Name="Root">
+
+    <Border
+        x:Name="OptionBorder"
+        StrokeThickness="1.5"
+        StrokeShape="RoundRectangle 12"
+        Padding="14,12">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer
+                Command="{Binding Command, Source={x:Reference Root}}"
+                CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}" />
+        </Border.GestureRecognizers>
+
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+            <Border
+                x:Name="BadgeBorder"
+                Grid.Column="0"
+                IsVisible="{Binding LeadingBadge, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 8"
+                WidthRequest="28"
+                HeightRequest="28"
+                VerticalOptions="Center">
+                <Label
+                    x:Name="BadgeLabel"
+                    Text="{Binding LeadingBadge, Source={x:Reference Root}}"
+                    FontFamily="InterSemiBold"
+                    FontSize="12"
+                    HorizontalTextAlignment="Center"
+                    VerticalTextAlignment="Center" />
+            </Border>
+
+            <Label
+                x:Name="TextLabel"
+                Grid.Column="1"
+                Text="{Binding Text, Source={x:Reference Root}}"
+                FontFamily="InterMedium"
+                FontSize="15"
+                VerticalOptions="Center" />
+
+            <Label
+                x:Name="StatusLabel"
+                Grid.Column="2"
+                FontFamily="InterBold"
+                FontSize="14"
+                VerticalOptions="Center"
+                IsVisible="False" />
+        </Grid>
+    </Border>
+
+</ContentView>

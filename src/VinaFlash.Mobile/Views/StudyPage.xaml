@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.StudyPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:enums="clr-namespace:VinaFlash.Domain.Enums;assembly=VinaFlash.Domain"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:StudyViewModel"
+    Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="16,12,16,16" RowSpacing="14">
+
+        <!-- Thanh tiến độ & tùy chọn tự phát âm -->
+        <VerticalStackLayout Grid.Row="0" Spacing="8">
+            <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                <Label Grid.Column="0"
+                       Text="{Binding ProgressText, StringFormat='Tiến độ: {0}'}"
+                       FontFamily="InterSemiBold"
+                       FontSize="14"
+                       VerticalOptions="Center" />
+
+                <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                    <Label Text="Tự phát âm"
+                           Style="{StaticResource CaptionStyle}"
+                           VerticalOptions="Center" />
+                    <Switch IsToggled="{Binding AutoSpeakOnFlip}"
+                            OnColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                </HorizontalStackLayout>
+            </Grid>
+
+            <components:VfProgressBar Progress="{Binding ProgressRatio}" Tone="Accent" />
+        </VerticalStackLayout>
+
+        <!-- Thông báo lỗi -->
+        <Border Grid.Row="1"
+                IsVisible="{Binding HasError}"
+                Style="{StaticResource ErrorBannerStyle}">
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+        </Border>
+
+        <!-- Khu vực thẻ Flashcard chính -->
+        <Grid Grid.Row="2">
+
+            <!-- Thẻ đang học -->
+            <Border x:Name="FlashcardContainer"
+                    IsVisible="{Binding HasActiveCard}"
+                    Style="{StaticResource CardContainerStyle}"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="24"
+                    VerticalOptions="Fill"
+                    HorizontalOptions="Fill">
+
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding FlipCardCommand}" />
+                    <SwipeGestureRecognizer Direction="Left" Swiped="OnCardSwipedLeft" />
+                    <SwipeGestureRecognizer Direction="Right" Swiped="OnCardSwipedRight" />
+                </Border.GestureRecognizers>
+
+                <Grid>
+                    <!-- MẶT TRƯỚC -->
+                    <VerticalStackLayout IsVisible="{Binding IsFlipped, Converter={StaticResource InvertedBoolConverter}}"
+                                         VerticalOptions="Center"
+                                         HorizontalOptions="Center"
+                                         Spacing="14">
+                        <components:Chip Text="MẶT TRƯỚC" Tone="Accent" HorizontalOptions="Center" />
+
+                        <Label Text="{Binding CurrentCard.FrontText}"
+                               FontFamily="InterBold"
+                               FontSize="32"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Text="{Binding CurrentCard.Phonetic}"
+                               FontSize="16"
+                               Style="{StaticResource MutedLabelStyle}"
+                               HorizontalTextAlignment="Center"
+                               IsVisible="{Binding CurrentCard.Phonetic, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+
+                        <components:OutlinedButton
+                            Text="Phát âm"
+                            Tone="Accent"
+                            HorizontalOptions="Center"
+                            Command="{Binding SpeakWordCommand}" />
+
+                        <Label Text="Chạm vào thẻ để lật xem nghĩa"
+                               Style="{StaticResource CaptionStyle}"
+                               HorizontalTextAlignment="Center"
+                               Margin="0,16,0,0" />
+                    </VerticalStackLayout>
+
+                    <!-- MẶT SAU -->
+                    <ScrollView IsVisible="{Binding IsFlipped}" VerticalOptions="Center">
+                        <VerticalStackLayout Spacing="14" VerticalOptions="Center">
+                            <components:Chip Text="NGHĨA &amp; VÍ DỤ" Tone="Success" HorizontalOptions="Center" />
+
+                            <Label Text="{Binding CurrentCard.FrontText}"
+                                   FontFamily="InterSemiBold"
+                                   FontSize="18"
+                                   Style="{StaticResource MutedLabelStyle}"
+                                   HorizontalTextAlignment="Center" />
+
+                            <Label Text="{Binding CurrentCard.BackText}"
+                                   FontFamily="InterBold"
+                                   FontSize="24"
+                                   HorizontalTextAlignment="Center" />
+
+                            <Border IsVisible="{Binding CurrentCard.ExampleSentence, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}"
+                                    Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 12"
+                                    Padding="14">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label Text="Ví dụ" Style="{StaticResource CaptionStyle}" />
+                                    <Label Text="{Binding CurrentCard.ExampleSentence}"
+                                           FontSize="14"
+                                           FontAttributes="Italic" />
+                                    <components:OutlinedButton
+                                        Text="Nghe câu ví dụ"
+                                        Tone="Accent"
+                                        IsCompact="True"
+                                        HorizontalOptions="Start"
+                                        Command="{Binding SpeakExampleCommand}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border IsVisible="{Binding CurrentCard.Notes, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}"
+                                    Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 12"
+                                    Padding="12">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="Ghi chú" Style="{StaticResource CaptionStyle}" />
+                                    <Label Text="{Binding CurrentCard.Notes}" FontSize="14" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Label Text="Vuốt trái (Again) • Vuốt phải (Good) hoặc chọn mức đánh giá bên dưới"
+                                   Style="{StaticResource CaptionStyle}"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </Grid>
+            </Border>
+
+            <!-- Hàng đợi trống -->
+            <components:EmptyState
+                IsVisible="{Binding IsEmptyQueue}"
+                Glyph="✓"
+                Title="Tuyệt vời!"
+                Description="Hôm nay không còn thẻ nào đến hạn hoặc thẻ mới trong hạn mức của bộ thẻ này."
+                ActionText="Quay lại bộ thẻ"
+                ActionCommand="{Binding FinishCommand}" />
+
+            <!-- Hoàn thành phiên ôn tập -->
+            <components:SurfaceCard
+                IsVisible="{Binding IsCompleted}"
+                VerticalOptions="Center"
+                CardPadding="24">
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="Hoàn thành phiên ôn tập!"
+                           Style="{StaticResource HeadlineStyle}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding ReviewedCount, StringFormat='Bạn đã hoàn thành {0} lượt ôn tập.'}"
+                           Style="{StaticResource MutedLabelStyle}"
+                           HorizontalTextAlignment="Center" />
+
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                        <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
+                            <Label Text="{Binding AgainCount}" FontFamily="InterBold" FontSize="20"
+                                   TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="Again" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
+                            <Label Text="{Binding HardCount}" FontFamily="InterBold" FontSize="20"
+                                   TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="Hard" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
+                            <Label Text="{Binding GoodCount}" FontFamily="InterBold" FontSize="20"
+                                   TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="Good" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="3" HorizontalOptions="Center" Spacing="2">
+                            <Label Text="{Binding EasyCount}" FontFamily="InterBold" FontSize="20"
+                                   TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="Easy" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <components:PrimaryButton
+                        Text="Quay lại bộ thẻ"
+                        Command="{Binding FinishCommand}" />
+                </VerticalStackLayout>
+            </components:SurfaceCard>
+
+            <!-- Skeleton Loading -->
+            <components:SkeletonBox IsVisible="{Binding IsBusy}" BoxHeight="320" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Thanh hành động phía dưới -->
+        <Grid Grid.Row="3" IsVisible="{Binding HasActiveCard}">
+
+            <components:PrimaryButton
+                Text="Lật thẻ xem nghĩa"
+                IsVisible="{Binding IsFlipped, Converter={StaticResource InvertedBoolConverter}}"
+                Command="{Binding FlipCardCommand}" />
+
+            <Grid ColumnDefinitions="*,*,*,*"
+                  ColumnSpacing="8"
+                  IsVisible="{Binding IsFlipped}">
+
+                <Button Grid.Column="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource ErrorSoftLight}, Dark={StaticResource ErrorSoftDark}}"
+                        BorderColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
+                        BorderWidth="1"
+                        TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
+                        CornerRadius="12"
+                        Padding="4,10"
+                        FontFamily="InterSemiBold"
+                        FontSize="12"
+                        LineBreakMode="WordWrap"
+                        Text="{Binding AgainIntervalLabel, StringFormat='Again&#10;{0}'}"
+                        Command="{Binding RateCardCommand}"
+                        CommandParameter="{x:Static enums:ReviewRating.Again}" />
+
+                <Button Grid.Column="1"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource WarningSoftLight}, Dark={StaticResource WarningSoftDark}}"
+                        BorderColor="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}"
+                        BorderWidth="1"
+                        TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"
+                        CornerRadius="12"
+                        Padding="4,10"
+                        FontFamily="InterSemiBold"
+                        FontSize="12"
+                        LineBreakMode="WordWrap"
+                        Text="{Binding HardIntervalLabel, StringFormat='Hard&#10;{0}'}"
+                        Command="{Binding RateCardCommand}"
+                        CommandParameter="{x:Static enums:ReviewRating.Hard}" />
+
+                <Button Grid.Column="2"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource PrimarySoftLight}, Dark={StaticResource PrimarySoftDark}}"
+                        BorderColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                        BorderWidth="1"
+                        TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                        CornerRadius="12"
+                        Padding="4,10"
+                        FontFamily="InterSemiBold"
+                        FontSize="12"
+                        LineBreakMode="WordWrap"
+                        Text="{Binding GoodIntervalLabel, StringFormat='Good&#10;{0}'}"
+                        Command="{Binding RateCardCommand}"
+                        CommandParameter="{x:Static enums:ReviewRating.Good}" />
+
+                <Button Grid.Column="3"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SuccessSoftLight}, Dark={StaticResource SuccessSoftDark}}"
+                        BorderColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
+                        BorderWidth="1"
+                        TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
+                        CornerRadius="12"
+                        Padding="4,10"
+                        FontFamily="InterSemiBold"
+                        FontSize="12"
+                        LineBreakMode="WordWrap"
+                        Text="{Binding EasyIntervalLabel, StringFormat='Easy&#10;{0}'}"
+                        Command="{Binding RateCardCommand}"
+                        CommandParameter="{x:Static enums:ReviewRating.Easy}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>

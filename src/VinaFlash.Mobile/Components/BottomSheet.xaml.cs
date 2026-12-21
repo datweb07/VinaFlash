@@ -1,0 +1,88 @@
+using System.Windows.Input;
+
+namespace VinaFlash.Mobile.Components;
+
+[ContentProperty(nameof(SheetContent))]
+public partial class BottomSheet : ContentView
+{
+    public static readonly BindableProperty IsOpenProperty = BindableProperty.Create(
+        nameof(IsOpen), typeof(bool), typeof(BottomSheet), false);
+
+    public static readonly BindableProperty TitleProperty = BindableProperty.Create(
+        nameof(Title), typeof(string), typeof(BottomSheet), string.Empty);
+
+    public static readonly BindableProperty SubtitleProperty = BindableProperty.Create(
+        nameof(Subtitle), typeof(string), typeof(BottomSheet), string.Empty);
+
+    public static readonly BindableProperty ToneProperty = BindableProperty.Create(
+        nameof(Tone), typeof(ComponentTone), typeof(BottomSheet), ComponentTone.Neutral,
+        propertyChanged: (b, _, _) => ((BottomSheet)b).ApplyTone());
+
+    public static readonly BindableProperty SheetContentProperty = BindableProperty.Create(
+        nameof(SheetContent), typeof(View), typeof(BottomSheet));
+
+    public static readonly BindableProperty DismissCommandProperty = BindableProperty.Create(
+        nameof(DismissCommand), typeof(ICommand), typeof(BottomSheet));
+
+    public bool IsOpen
+    {
+        get => (bool)GetValue(IsOpenProperty);
+        set => SetValue(IsOpenProperty, value);
+    }
+
+    public string Title
+    {
+        get => (string)GetValue(TitleProperty);
+        set => SetValue(TitleProperty, value);
+    }
+
+    public string Subtitle
+    {
+        get => (string)GetValue(SubtitleProperty);
+        set => SetValue(SubtitleProperty, value);
+    }
+
+    public ComponentTone Tone
+    {
+        get => (ComponentTone)GetValue(ToneProperty);
+        set => SetValue(ToneProperty, value);
+    }
+
+    public View? SheetContent
+    {
+        get => (View?)GetValue(SheetContentProperty);
+        set => SetValue(SheetContentProperty, value);
+    }
+
+    public ICommand? DismissCommand
+    {
+        get => (ICommand?)GetValue(DismissCommandProperty);
+        set => SetValue(DismissCommandProperty, value);
+    }
+
+    public BottomSheet()
+    {
+        InitializeComponent();
+        ApplyTone();
+        if (Microsoft.Maui.Controls.Application.Current is not null)
+        {
+            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => ApplyTone();
+        }
+    }
+
+    private void ApplyTone()
+    {
+        if (Tone == ComponentTone.Neutral)
+        {
+            SheetBorder.BackgroundColor = ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
+            SheetBorder.Stroke = ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#DADCE0"));
+            TitleLabel.TextColor = ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#202124"));
+            return;
+        }
+
+        var (bg, fg, border) = ThemeTokenHelper.GetTonePalette(Tone);
+        SheetBorder.BackgroundColor = bg;
+        SheetBorder.Stroke = border;
+        TitleLabel.TextColor = fg;
+    }
+}

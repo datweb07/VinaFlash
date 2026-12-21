@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="VinaFlash.Mobile.Components.BottomSheet"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Name="Root"
+    IsVisible="{Binding IsOpen, Source={x:Reference Root}}">
+
+    <Grid>
+        <!-- Nền mờ phía sau -->
+        <BoxView
+            BackgroundColor="#66000000"
+            InputTransparent="False">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding DismissCommand, Source={x:Reference Root}}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <!-- Bảng trượt dưới đáy -->
+        <Border
+            x:Name="SheetBorder"
+            VerticalOptions="End"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 20,20,0,0"
+            Padding="20,16,20,24">
+            <VerticalStackLayout Spacing="12">
+                <!-- Thanh kéo nhỏ -->
+                <BoxView
+                    WidthRequest="36"
+                    HeightRequest="4"
+                    CornerRadius="2"
+                    HorizontalOptions="Center"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+
+                <VerticalStackLayout Spacing="4"
+                                     IsVisible="{Binding Title, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}">
+                    <Label
+                        x:Name="TitleLabel"
+                        Text="{Binding Title, Source={x:Reference Root}}"
+                        FontFamily="InterSemiBold"
+                        FontSize="17" />
+                    <Label
+                        Text="{Binding Subtitle, Source={x:Reference Root}}"
+                        Style="{StaticResource MutedLabelStyle}"
+                        IsVisible="{Binding Subtitle, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                </VerticalStackLayout>
+
+                <ContentPresenter Content="{Binding SheetContent, Source={x:Reference Root}}" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+
+</ContentView>

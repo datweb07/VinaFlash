@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.AccountPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:AccountViewModel"
+    Title="Hồ sơ">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,16,16,24" Spacing="16">
+
+            <!-- Tiêu đề -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Hồ sơ &amp; Đồng bộ" Style="{StaticResource HeadlineStyle}" />
+                <Label Text="Đăng nhập để đồng bộ bộ thẻ, tiến độ học và thành tích giữa các thiết bị."
+                       Style="{StaticResource MutedLabelStyle}" />
+            </VerticalStackLayout>
+
+            <!-- Lỗi -->
+            <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+            </Border>
+
+            <!-- Thông báo thành công -->
+            <Border IsVisible="{Binding SyncStatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                    Style="{StaticResource SuccessBannerStyle}">
+                <Label Text="{Binding SyncStatusMessage}"
+                       TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
+            </Border>
+
+            <!-- FORM ĐĂNG NHẬP / ĐĂNG KÝ -->
+            <components:SurfaceCard IsVisible="{Binding IsLoggedIn, Converter={StaticResource InvertedBoolConverter}}">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="{Binding AuthSubmitText}" Style="{StaticResource SectionTitleStyle}" />
+
+                    <VerticalStackLayout Spacing="6" IsVisible="{Binding IsRegisterMode}">
+                        <Label Text="Tên hiển thị" Style="{StaticResource FieldLabelStyle}" />
+                        <Border Style="{StaticResource InputWrapperStyle}">
+                            <Entry Style="{StaticResource FormEntryStyle}"
+                                   Placeholder="Ví dụ: Nguyễn Văn A"
+                                   Text="{Binding DisplayName}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Email" Style="{StaticResource FieldLabelStyle}" />
+                        <Border Style="{StaticResource InputWrapperStyle}">
+                            <Entry Style="{StaticResource FormEntryStyle}"
+                                   Keyboard="Email"
+                                   Placeholder="email@example.com"
+                                   Text="{Binding Email}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Mật khẩu" Style="{StaticResource FieldLabelStyle}" />
+                        <Border Style="{StaticResource InputWrapperStyle}">
+                            <Entry Style="{StaticResource FormEntryStyle}"
+                                   IsPassword="True"
+                                   Placeholder="Tối thiểu 8 ký tự (hoa, thường, số)"
+                                   Text="{Binding Password}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <components:PrimaryButton
+                        Text="{Binding AuthSubmitText}"
+                        IsLoading="{Binding IsBusy}"
+                        Command="{Binding SubmitAuthCommand}" />
+
+                    <components:OutlinedButton
+                        Text="{Binding SwitchModeText}"
+                        Tone="Accent"
+                        IsTextOnly="True"
+                        Command="{Binding ToggleAuthModeCommand}" />
+                </VerticalStackLayout>
+            </components:SurfaceCard>
+
+            <!-- THÔNG TIN TÀI KHOẢN & ĐỒNG BỘ -->
+            <VerticalStackLayout Spacing="14" IsVisible="{Binding IsLoggedIn}">
+                <components:SurfaceCard>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding UserDisplayName}" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="{Binding UserEmail}" Style="{StaticResource MutedLabelStyle}" />
+                        <components:Chip
+                            Margin="0,4,0,0"
+                            Text="{Binding UserRolesText, StringFormat='Vai trò: {0}'}"
+                            Tone="Accent" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <components:SurfaceCard>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Đồng bộ đám mây (Offline-First)" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="{Binding LastSyncText}" Style="{StaticResource MutedLabelStyle}" />
+
+                        <components:PrimaryButton
+                            Text="Đồng bộ ngay (Push &amp; Pull)"
+                            IsLoading="{Binding IsSyncing}"
+                            Command="{Binding SyncNowCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <components:OutlinedButton
+                    Text="Đăng xuất"
+                    Tone="Error"
+                    Command="{Binding LogoutCommand}" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
