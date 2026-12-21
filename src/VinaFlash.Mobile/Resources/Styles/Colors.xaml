@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ================================================================
+         VINAFLASH DESIGN TOKENS (Google / Material 3 Minimalist)
+         Dùng chung định nghĩa với Web Admin (web/admin)
+         ================================================================ -->
+
+    <!-- Surfaces & Canvas -->
+    <Color x:Key="CanvasLight">#FFFFFF</Color>
+    <Color x:Key="CanvasDark">#202124</Color>
+
+    <Color x:Key="SurfaceLight">#F8F9FA</Color>
+    <Color x:Key="SurfaceDark">#303134</Color>
+
+    <Color x:Key="SurfaceHoverLight">#F1F3F4</Color>
+    <Color x:Key="SurfaceHoverDark">#3C4043</Color>
+
+    <Color x:Key="BorderLight">#DADCE0</Color>
+    <Color x:Key="BorderDark">#5F6368</Color>
+
+    <!-- Typography (WCAG AA+) -->
+    <Color x:Key="TextPrimaryLight">#202124</Color>
+    <Color x:Key="TextPrimaryDark">#E8EAED</Color>
+
+    <Color x:Key="TextSecondaryLight">#5F6368</Color>
+    <Color x:Key="TextSecondaryDark">#9AA0A6</Color>
+
+    <!-- Single Brand Accent (Google Blue) -->
+    <Color x:Key="PrimaryLight">#1A73E8</Color>
+    <Color x:Key="PrimaryDark">#8AB4F8</Color>
+
+    <!-- Chữ trên nút chính: Dark mode dùng #202124 trên #8AB4F8 để đạt độ tương phản 9.4:1 -->
+    <Color x:Key="OnPrimaryLight">#FFFFFF</Color>
+    <Color x:Key="OnPrimaryDark">#202124</Color>
+
+    <Color x:Key="PrimarySoftLight">#E8F0FE</Color>
+    <Color x:Key="PrimarySoftDark">#1E3A5F</Color>
+
+    <!-- Semantic Colors (chỉ dùng cho đúng / sai / cảnh báo) -->
+    <Color x:Key="SuccessLight">#1E8E3E</Color>
+    <Color x:Key="SuccessDark">#81C995</Color>
+    <Color x:Key="SuccessSoftLight">#E6F4EA</Color>
+    <Color x:Key="SuccessSoftDark">#1E3526</Color>
+
+    <Color x:Key="ErrorLight">#D93025</Color>
+    <Color x:Key="ErrorDark">#F28B82</Color>
+    <Color x:Key="ErrorSoftLight">#FCE8E6</Color>
+    <Color x:Key="ErrorSoftDark">#3C2220</Color>
+
+    <Color x:Key="WarningLight">#F9AB00</Color>
+    <Color x:Key="WarningDark">#FDD663</Color>
+    <Color x:Key="WarningTextLight">#B06000</Color>
+    <Color x:Key="WarningTextDark">#FDD663</Color>
+    <Color x:Key="WarningSoftLight">#FEF7E0</Color>
+    <Color x:Key="WarningSoftDark">#3B3119</Color>
+
+    <!-- Skeleton Placeholder -->
+    <Color x:Key="SkeletonLight">#E8EAED</Color>
+    <Color x:Key="SkeletonDark">#3C4043</Color>
+
+    <!-- Semantic Aliases (tương thích ngược với các key cũ) -->
+    <Color x:Key="PageBackgroundLight">#FFFFFF</Color>
+    <Color x:Key="PageBackgroundDark">#202124</Color>
+    <Color x:Key="CardSurfaceLight">#F8F9FA</Color>
+    <Color x:Key="CardSurfaceDark">#303134</Color>
+    <Color x:Key="InputSurfaceLight">#F8F9FA</Color>
+    <Color x:Key="InputSurfaceDark">#303134</Color>
+    <Color x:Key="DangerLight">#D93025</Color>
+    <Color x:Key="DangerDark">#F28B82</Color>
+
+</ResourceDictionary>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.DecksPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:DecksViewModel"
+    Title="Ôn tập">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{Binding ThemeToggleText}" Command="{Binding ToggleThemeCommand}" />
+        <ToolbarItem Text="+ Bộ thẻ" Command="{Binding CreateDeckCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16,16,16,12" RowSpacing="16">
+
+        <!-- Tiêu đề -->
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+            <Label Text="Ôn tập từ vựng" Style="{StaticResource HeadlineStyle}" />
+            <Label Text="Chọn một bộ thẻ để quản lý từ vựng hoặc bắt đầu ôn lặp lại ngắt quãng (SM-2)."
+                   Style="{StaticResource MutedLabelStyle}" />
+        </VerticalStackLayout>
+
+        <!-- Trạng thái lỗi -->
+        <Border Grid.Row="1"
+                IsVisible="{Binding HasError}"
+                Style="{StaticResource ErrorBannerStyle}">
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+        </Border>
+
+        <!-- Danh sách bộ thẻ + Skeleton + Empty -->
+        <Grid Grid.Row="2">
+            <RefreshView IsRefreshing="{Binding IsRefreshing}"
+                         Command="{Binding LoadDecksCommand}">
+                <CollectionView ItemsSource="{Binding Decks}"
+                                SelectionMode="None">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+                    </CollectionView.ItemsLayout>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DeckItemViewModel">
+                            <components:SurfaceCard
+                                TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:DecksViewModel}}, Path=OpenDeckCommand}"
+                                TapCommandParameter="{Binding .}">
+                                <VerticalStackLayout Spacing="12">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                            <Label Text="{Binding Name}" Style="{StaticResource CardTitleStyle}" />
+                                            <Label Text="{Binding Description}"
+                                                   Style="{StaticResource MutedLabelStyle}"
+                                                   IsVisible="{Binding Description, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                                                   LineBreakMode="TailTruncation"
+                                                   MaxLines="2" />
+                                        </VerticalStackLayout>
+
+                                        <components:OutlinedButton
+                                            Grid.Column="1"
+                                            Text="Xóa"
+                                            Tone="Error"
+                                            IsCompact="True"
+                                            VerticalOptions="Start"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DecksViewModel}}, Path=DeleteDeckCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Grid>
+
+                                    <!-- Chip thống kê nhanh chuẩn Light/Dark -->
+                                    <HorizontalStackLayout Spacing="8">
+                                        <components:Chip
+                                            Text="{Binding TotalCards, StringFormat='{0} thẻ'}"
+                                            Tone="Accent" />
+                                        <components:Chip
+                                            Text="{Binding DueCards, StringFormat='{0} đến hạn'}"
+                                            Tone="Warning" />
+                                        <components:Chip
+                                            Text="{Binding NewCards, StringFormat='{0} thẻ mới'}"
+                                            Tone="Success" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </components:SurfaceCard>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <!-- Trạng thái rỗng -->
+            <components:EmptyState
+                IsVisible="{Binding IsEmpty}"
+                Glyph="+"
+                Title="Chưa có bộ thẻ nào"
+                Description="Tạo bộ thẻ đầu tiên để bắt đầu học và ôn từ vựng tiếng Anh với SM-2."
+                ActionText="+ Tạo bộ thẻ đầu tiên"
+                ActionCommand="{Binding CreateDeckCommand}" />
+
+            <!-- Skeleton Loading -->
+            <VerticalStackLayout IsVisible="{Binding IsBusy}" Spacing="12">
+                <components:SkeletonBox BoxHeight="104" />
+                <components:SkeletonBox BoxHeight="104" />
+                <components:SkeletonBox BoxHeight="104" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,4 +1,4 @@
-name: EnglishFlash CI
+name: VinaFlash CI
 
 on:
   push:
@@ -23,14 +23,14 @@ jobs:
 
       - name: Restore Backend & Test projects
         run: |
-          dotnet restore src/EnglishFlash.Api/EnglishFlash.Api.csproj
-          dotnet restore tests/EnglishFlash.Tests/EnglishFlash.Tests.csproj
+          dotnet restore src/VinaFlash.Api/VinaFlash.Api.csproj
+          dotnet restore tests/VinaFlash.Tests/VinaFlash.Tests.csproj
 
       - name: Build Backend API (Release)
-        run: dotnet build src/EnglishFlash.Api/EnglishFlash.Api.csproj --configuration Release --no-restore
+        run: dotnet build src/VinaFlash.Api/VinaFlash.Api.csproj --configuration Release --no-restore
 
       - name: Run Unit & Integration Tests
-        run: dotnet test tests/EnglishFlash.Tests/EnglishFlash.Tests.csproj --configuration Release --no-restore --verbosity normal
+        run: dotnet test tests/VinaFlash.Tests/VinaFlash.Tests.csproj --configuration Release --no-restore --verbosity normal
 
       - name: Verify Docker Image Build
-        run: docker build -f src/EnglishFlash.Api/Dockerfile -t englishflash-api:ci .
+        run: docker build -f src/VinaFlash.Api/Dockerfile -t vinaflash-api:ci .

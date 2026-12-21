@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>VinaFlash.Mobile</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- Display name -->
+		<ApplicationTitle>VinaFlash</ApplicationTitle>
+
+		<!-- App Identifier -->
+		<ApplicationId>com.vinaflash.mobile</ApplicationId>
+
+		<!-- Versions -->
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+		<WindowsPackageType>None</WindowsPackageType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- App Icon -->
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1A73E8" />
+
+		<!-- Splash Screen -->
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1A73E8" BaseSize="128,128" />
+
+		<!-- Images -->
+		<MauiImage Include="Resources\Images\*" />
+
+		<!-- Custom Fonts (Inter hỗ trợ đầy đủ dấu tiếng Việt) -->
+		<MauiFont Include="Resources\Fonts\*" Alias="%(Filename)%(Extension)" />
+
+		<!-- Raw Assets -->
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="CommunityToolkit.Maui" Version="13.0.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\VinaFlash.Application\VinaFlash.Application.csproj" />
+		<ProjectReference Include="..\VinaFlash.Infrastructure.Local\VinaFlash.Infrastructure.Local.csproj" />
+	</ItemGroup>
+
+	<!-- Đọc API_BASE_URL từ biến môi trường hoặc file .env ở thư mục gốc lúc build (không hard-code URL trong C#) -->
+	<Target Name="InjectApiBaseUrlFromEnv" BeforeTargets="GetAssemblyAttributes">
+		<PropertyGroup>
+			<_RootEnvFile>$(MSBuildThisFileDirectory)..\..\.env</_RootEnvFile>
+			<_ResolvedApiBaseUrl>$(API_BASE_URL)</_ResolvedApiBaseUrl>
+		</PropertyGroup>
+		<PropertyGroup Condition="'$(_ResolvedApiBaseUrl)' == '' And Exists('$(_RootEnvFile)')">
+			<_EnvContent>$([System.IO.File]::ReadAllText('$(_RootEnvFile)'))</_EnvContent>
+			<_ApiUrlMatch>$([System.Text.RegularExpressions.Regex]::Match('$(_EnvContent)', '(?m)^API_BASE_URL\s*=\s*(.+)$').Groups[1].Value.Trim().Trim('"').Trim("'"))</_ApiUrlMatch>
+			<_ResolvedApiBaseUrl>$(_ApiUrlMatch)</_ResolvedApiBaseUrl>
+		</PropertyGroup>
+		<ItemGroup Condition="'$(_ResolvedApiBaseUrl)' != ''">
+			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+				<_Parameter1>ApiBaseUrl</_Parameter1>
+				<_Parameter2>$(_ResolvedApiBaseUrl)</_Parameter2>
+			</AssemblyAttribute>
+		</ItemGroup>
+	</Target>
+
+</Project>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.LearnPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    Title="Học">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,16,16,24" Spacing="16">
+
+            <!-- Header mục tiêu ngày (placeholder cho Giai đoạn 5 & 6) -->
+            <components:SurfaceCard>
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="Lộ trình học" Style="{StaticResource HeadlineStyle}" />
+                            <Label Text="Tiếng Anh cơ bản cho người Việt" Style="{StaticResource MutedLabelStyle}" />
+                        </VerticalStackLayout>
+                        <components:Chip Grid.Column="1" Text="Sắp ra mắt" Tone="Accent" />
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Mục tiêu hôm nay" Style="{StaticResource CaptionStyle}" />
+                            <Label Grid.Column="1" Text="0 / 20 XP" Style="{StaticResource CaptionStyle}" />
+                        </Grid>
+                        <components:VfProgressBar Progress="0.0" Tone="Accent" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </components:SurfaceCard>
+
+            <!-- Empty state dẫn sang Ôn tập trong lúc chờ Giai đoạn 5 -->
+            <components:SurfaceCard CardPadding="8">
+                <components:EmptyState
+                    Glyph="VF"
+                    Title="Lộ trình bài học đang được xây dựng"
+                    Description="Các chương học tương tác (nghe, dịch, ghép cặp, sắp xếp câu) sẽ có mặt ở Giai đoạn 5. Trong lúc đó, bạn có thể ôn từ vựng bằng Flashcard SM-2."
+                    ActionText="Đi tới Ôn tập từ vựng"
+                    ActionCommand="{Binding GoToReviewCommand}" />
+            </components:SurfaceCard>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

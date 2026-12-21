@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="VinaFlash.Mobile.Components.VfProgressBar"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Name="Root">
+
+    <Border
+        x:Name="TrackBorder"
+        BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceHoverLight}, Dark={StaticResource SurfaceHoverDark}}"
+        StrokeThickness="0"
+        StrokeShape="RoundRectangle 999"
+        HeightRequest="{Binding BarHeight, Source={x:Reference Root}}"
+        SizeChanged="OnTrackSizeChanged">
+
+        <Border
+            x:Name="FillBorder"
+            HorizontalOptions="Start"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 999"
+            HeightRequest="{Binding BarHeight, Source={x:Reference Root}}"
+            WidthRequest="0" />
+    </Border>
+
+</ContentView>

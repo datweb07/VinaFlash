@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.CardEditorPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:CardEditorViewModel"
+    Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,16,16,24" Spacing="16">
+
+            <!-- Lỗi validation -->
+            <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+            </Border>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Từ vựng tiếng Anh *" Style="{StaticResource FieldLabelStyle}" />
+                <Border Style="{StaticResource InputWrapperStyle}">
+                    <Entry Style="{StaticResource FormEntryStyle}"
+                           Placeholder="Ví dụ: resilient"
+                           Text="{Binding FrontText}" />
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Nghĩa tiếng Việt *" Style="{StaticResource FieldLabelStyle}" />
+                <Border Style="{StaticResource InputWrapperStyle}">
+                    <Entry Style="{StaticResource FormEntryStyle}"
+                           Placeholder="Ví dụ: kiên cường, có khả năng phục hồi"
+                           Text="{Binding BackText}" />
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Phiên âm IPA" Style="{StaticResource FieldLabelStyle}" />
+                <Border Style="{StaticResource InputWrapperStyle}">
+                    <Entry Style="{StaticResource FormEntryStyle}"
+                           Placeholder="Ví dụ: /rɪˈzɪl.jənt/"
+                           Text="{Binding Phonetic}" />
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Câu ví dụ" Style="{StaticResource FieldLabelStyle}" />
+                <Border Style="{StaticResource InputWrapperStyle}" Padding="12,8">
+                    <Editor Style="{StaticResource FormEditorStyle}"
+                            Placeholder="Ví dụ: Small businesses proved resilient during the downturn."
+                            Text="{Binding ExampleSentence}" />
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Ghi chú" Style="{StaticResource FieldLabelStyle}" />
+                <Border Style="{StaticResource InputWrapperStyle}" Padding="12,8">
+                    <Editor Style="{StaticResource FormEditorStyle}"
+                            Placeholder="Từ loại, collocation hoặc mẹo nhớ..."
+                            Text="{Binding Notes}" />
+                </Border>
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,8,0,0">
+                <components:OutlinedButton
+                    Grid.Column="0"
+                    Text="Hủy"
+                    Tone="Neutral"
+                    Command="{Binding CancelCommand}" />
+                <components:PrimaryButton
+                    Grid.Column="1"
+                    Text="{Binding SaveButtonText}"
+                    IsLoading="{Binding IsBusy}"
+                    Command="{Binding SaveCommand}" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

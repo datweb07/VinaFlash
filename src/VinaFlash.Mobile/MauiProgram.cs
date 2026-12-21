@@ -1,0 +1,61 @@
+using CommunityToolkit.Maui;
+using Microsoft.Extensions.Logging;
+using VinaFlash.Application.Interfaces;
+using VinaFlash.Infrastructure.Local;
+using VinaFlash.Mobile.Services;
+using VinaFlash.Mobile.ViewModels;
+using VinaFlash.Mobile.Views;
+
+namespace VinaFlash.Mobile;
+
+public static class MauiProgram
+{
+    public static MauiApp CreateMauiApp()
+    {
+        var builder = MauiApp.CreateBuilder();
+        builder
+            .UseMauiApp<App>()
+            .UseMauiCommunityToolkit()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("Inter-Regular.ttf", "InterRegular");
+                fonts.AddFont("Inter-Medium.ttf", "InterMedium");
+                fonts.AddFont("Inter-SemiBold.ttf", "InterSemiBold");
+                fonts.AddFont("Inter-Bold.ttf", "InterBold");
+            });
+
+#if DEBUG
+        builder.Logging.AddDebug();
+#endif
+
+        // 1. Đăng ký tầng Application + SQLite Local Infrastructure + Platform Services
+        var dbPath = Path.Combine(FileSystem.AppDataDirectory, "vinaflash.db3");
+        builder.Services.AddLocalInfrastructure(dbPath);
+        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(90) });
+        builder.Services.AddSingleton<ITokenStorageService, MauiSecureTokenStorageService>();
+        builder.Services.AddSingleton<ITextToSpeechService, MauiTextToSpeechService>();
+
+        // 2. Đăng ký Shell & App
+        builder.Services.AddSingleton<AppShell>();
+        builder.Services.AddSingleton<App>();
+
+        // 3. Đăng ký ViewModels
+        builder.Services.AddSingleton<DecksViewModel>();
+        builder.Services.AddSingleton<StatsViewModel>();
+        builder.Services.AddSingleton<AccountViewModel>();
+        builder.Services.AddTransient<DeckDetailViewModel>();
+        builder.Services.AddTransient<CardEditorViewModel>();
+        builder.Services.AddTransient<StudyViewModel>();
+
+        // 4. Đăng ký Views
+        builder.Services.AddSingleton<LearnPage>();
+        builder.Services.AddSingleton<DecksPage>();
+        builder.Services.AddSingleton<StatsPage>();
+        builder.Services.AddSingleton<AccountPage>();
+        builder.Services.AddTransient<DeckDetailPage>();
+        builder.Services.AddTransient<CardEditorPage>();
+        builder.Services.AddTransient<StudyPage>();
+
+        return builder.Build();
+    }
+}

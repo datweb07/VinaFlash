@@ -6,7 +6,7 @@
 **/bin/
 **/obj/
 TestResults/
-src/EnglishFlash.Mobile/
+src/VinaFlash.Mobile/
 tests/
 *.db3
 *.user

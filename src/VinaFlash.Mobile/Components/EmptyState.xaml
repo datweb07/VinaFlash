@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="VinaFlash.Mobile.Components.EmptyState"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:Name="Root">
+
+    <VerticalStackLayout
+        VerticalOptions="Center"
+        HorizontalOptions="Center"
+        Spacing="12"
+        Padding="24"
+        MaximumWidthRequest="320">
+
+        <Border
+            IsVisible="{Binding Glyph, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+            BackgroundColor="{AppThemeBinding Light={StaticResource PrimarySoftLight}, Dark={StaticResource PrimarySoftDark}}"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 999"
+            WidthRequest="56"
+            HeightRequest="56"
+            HorizontalOptions="Center">
+            <Label
+                Text="{Binding Glyph, Source={x:Reference Root}}"
+                FontFamily="InterSemiBold"
+                FontSize="22"
+                TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                HorizontalTextAlignment="Center"
+                VerticalTextAlignment="Center" />
+        </Border>
+
+        <Label
+            Text="{Binding Title, Source={x:Reference Root}}"
+            Style="{StaticResource SectionTitleStyle}"
+            HorizontalTextAlignment="Center" />
+
+        <Label
+            Text="{Binding Description, Source={x:Reference Root}}"
+            Style="{StaticResource MutedLabelStyle}"
+            HorizontalTextAlignment="Center"
+            IsVisible="{Binding Description, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+
+        <components:PrimaryButton
+            Margin="0,4,0,0"
+            Text="{Binding ActionText, Source={x:Reference Root}}"
+            Command="{Binding ActionCommand, Source={x:Reference Root}}"
+            IsVisible="{Binding ActionText, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+    </VerticalStackLayout>
+
+</ContentView>
