@@ -1,4 +1,4 @@
-using Microsoft.Maui.Controls.Shapes;
+﻿using Microsoft.Maui.Controls.Shapes;
 using VinaFlash.Application.Interfaces;
 
 namespace VinaFlash.Mobile.Components;

@@ -12,6 +12,7 @@ public partial class DecksViewModel : BaseViewModel
 {
     private readonly IDeckRepository _deckRepository;
     private readonly ICardRepository _cardRepository;
+    private readonly ILocalLearningRepository _learningRepository;
     private readonly ILocalDatabaseSeeder _seeder;
     private readonly IDateTimeProvider _clock;
     private bool _hasSeeded;
@@ -25,19 +26,39 @@ public partial class DecksViewModel : BaseViewModel
     private bool _isEmpty;
 
     [ObservableProperty]
+    private int _currentStreak;
+
+    [ObservableProperty]
+    private int _totalXp;
+
+    [ObservableProperty]
+    private int _heartsCount = 5;
+
+    [ObservableProperty]
+    private DeckItemViewModel? _featuredDeck;
+
+    [ObservableProperty]
+    private bool _hasFeaturedDeck;
+
+    [ObservableProperty]
+    private string _featuredDeckSummary = "Sẵn sàng thử trí nhớ với thẻ từ vựng hôm nay chưa?";
+
+    [ObservableProperty]
     private string _themeToggleText = "Dark";
 
     public DecksViewModel(
         IDeckRepository deckRepository,
         ICardRepository cardRepository,
+        ILocalLearningRepository learningRepository,
         ILocalDatabaseSeeder seeder,
         IDateTimeProvider clock)
     {
         _deckRepository = deckRepository;
         _cardRepository = cardRepository;
+        _learningRepository = learningRepository;
         _seeder = seeder;
         _clock = clock;
-        Title = "VinaFlash";
+        Title = "Ôn tập";
         SyncThemeLabel();
     }
 
@@ -80,6 +101,10 @@ public partial class DecksViewModel : BaseViewModel
                     NewCards: newCount));
             }
 
+            var stats = await _learningRepository.GetProfileStatsAsync();
+            CurrentStreak = stats.CurrentStreak;
+            TotalXp = stats.TotalXp;
+
             Decks.Clear();
             foreach (var item in items)
             {
@@ -87,6 +112,15 @@ public partial class DecksViewModel : BaseViewModel
             }
 
             IsEmpty = Decks.Count == 0;
+            FeaturedDeck = items.FirstOrDefault(d => d.DueCards > 0) ?? items.FirstOrDefault();
+            HasFeaturedDeck = FeaturedDeck is not null;
+            if (FeaturedDeck is not null)
+            {
+                int count = FeaturedDeck.DueCards > 0 ? FeaturedDeck.DueCards : FeaturedDeck.TotalCards;
+                FeaturedDeckSummary = FeaturedDeck.DueCards > 0
+                    ? $"Bạn có {count} từ cần ôn hôm nay. Sẵn sàng thử trí nhớ chưa?"
+                    : $"Bộ thẻ gồm {count} từ vựng. Chạm để bắt đầu luyện tập ngay!";
+            }
         }
         catch (Exception ex)
         {
@@ -97,6 +131,13 @@ public partial class DecksViewModel : BaseViewModel
             IsBusy = false;
             IsRefreshing = false;
         }
+    }
+
+    [RelayCommand]
+    private async Task StudyFeaturedDeckAsync()
+    {
+        if (FeaturedDeck is null || Shell.Current is null) return;
+        await Shell.Current.GoToAsync($"{nameof(StudyPage)}?deckId={FeaturedDeck.Id}");
     }
 
     [RelayCommand]

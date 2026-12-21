@@ -70,6 +70,18 @@ public partial class StatsViewModel : BaseViewModel
     private int _currentStreakDays;
 
     [ObservableProperty]
+    private int _totalXp;
+
+    [ObservableProperty]
+    private int _heartsCount = 5;
+
+    [ObservableProperty]
+    private string _featuredAchievementTitle = "Một tuần chăm chỉ";
+
+    [ObservableProperty]
+    private string _featuredAchievementDescription = "Duy trì thói quen học mỗi ngày để mở khóa huy hiệu đầu tiên!";
+
+    [ObservableProperty]
     private double _retentionRatePercent;
 
     [ObservableProperty]
@@ -204,11 +216,25 @@ public partial class StatsViewModel : BaseViewModel
             NewCardsCount = fresh;
             TotalCardsCount = mastered + learning + fresh;
 
+            TotalXp = localLearningStats.TotalXp;
+
             // Mặc định offline cho Nhiệm vụ ngày & Huy hiệu cơ bản
             PopulateLocalGamification(localLearningStats, ReviewedTodayCount);
 
             // Best-effort cập nhật từ Backend (Nhiệm vụ, Feature Flag Hearts, Huy hiệu & Top 20 tuần)
             await TryLoadOnlineGamificationAsync();
+
+            var featured = Achievements.FirstOrDefault(a => a.IsUnlocked) ?? Achievements.FirstOrDefault();
+            if (featured is not null)
+            {
+                FeaturedAchievementTitle = featured.Title;
+                FeaturedAchievementDescription = featured.Description;
+            }
+            else if (CurrentStreakDays > 0)
+            {
+                FeaturedAchievementTitle = "Một tuần chăm chỉ";
+                FeaturedAchievementDescription = $"Bạn đã học {CurrentStreakDays} ngày liên tiếp. Giữ vững phong độ nhé!";
+            }
 
             ChartDataUpdated?.Invoke();
         }
@@ -221,6 +247,12 @@ public partial class StatsViewModel : BaseViewModel
             IsBusy = false;
             IsRefreshing = false;
         }
+    }
+
+    [RelayCommand]
+    private async Task GoToLearnAsync()
+    {
+        await Shell.Current.GoToAsync("//learn");
     }
 
     private void PopulateLocalGamification(LocalProfileStatsDto local, int reviewsToday)
