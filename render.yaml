@@ -1,0 +1,37 @@
+# Blueprint tham khảo cho Render Web Service (Docker)
+# Toàn bộ bí mật (DB Neon, JWT, Cloudflare R2) để sync: false -> nhập trên Render Dashboard
+services:
+  - type: web
+    name: vinaflash-api
+    runtime: docker
+    dockerfilePath: ./src/VinaFlash.Api/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Database__AutoMigrate
+        value: "true"
+      - key: Swagger__Enabled
+        value: "true"
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Jwt__Issuer
+        value: VinaFlash.Api
+      - key: Jwt__Audience
+        value: VinaFlash.Clients
+      - key: Jwt__SecretKey
+        sync: false
+      - key: Cors__AllowedOrigins__0
+        sync: false
+      - key: R2__AccountId
+        sync: false
+      - key: R2__AccessKeyId
+        sync: false
+      - key: R2__SecretAccessKey
+        sync: false
+      - key: R2__BucketName
+        sync: false
+      - key: R2__PublicBaseUrl
+        sync: false
