@@ -19,7 +19,14 @@ public partial class BottomSheet : ContentView
         propertyChanged: (b, _, _) => ((BottomSheet)b).ApplyTone());
 
     public static readonly BindableProperty SheetContentProperty = BindableProperty.Create(
-        nameof(SheetContent), typeof(View), typeof(BottomSheet));
+        nameof(SheetContent), typeof(View), typeof(BottomSheet),
+        propertyChanged: (b, _, newValue) =>
+        {
+            if (b is BottomSheet sheet && sheet.SheetContentHost is not null)
+            {
+                sheet.SheetContentHost.Content = newValue as View;
+            }
+        });
 
     public static readonly BindableProperty DismissCommandProperty = BindableProperty.Create(
         nameof(DismissCommand), typeof(ICommand), typeof(BottomSheet));

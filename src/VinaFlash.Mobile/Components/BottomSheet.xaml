@@ -45,7 +45,7 @@
                         IsVisible="{Binding Subtitle, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                 </VerticalStackLayout>
 
-                <ContentPresenter Content="{Binding SheetContent, Source={x:Reference Root}}" />
+                <ContentView x:Name="SheetContentHost" />
             </VerticalStackLayout>
         </Border>
     </Grid>

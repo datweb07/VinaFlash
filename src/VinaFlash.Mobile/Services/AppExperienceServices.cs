@@ -82,6 +82,7 @@ public sealed class MauiDailyReminderService : IDailyReminderService
     }
 
 #if ANDROID
+    [System.Runtime.Versioning.SupportedOSPlatform("android33.0")]
     private sealed class AndroidPostNotificationsPermission : Permissions.BasePlatformPermission
     {
         public override (string androidPermission, bool isRuntime)[] RequiredPermissions =>

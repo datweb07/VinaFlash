@@ -8,13 +8,6 @@
     <Border
         x:Name="CardBorder"
         Style="{StaticResource CardContainerStyle}"
-        Padding="{Binding CardPadding, Source={x:Reference Root}}">
-        <Border.GestureRecognizers>
-            <TapGestureRecognizer
-                Command="{Binding TapCommand, Source={x:Reference Root}}"
-                CommandParameter="{Binding TapCommandParameter, Source={x:Reference Root}}" />
-        </Border.GestureRecognizers>
-        <ContentPresenter Content="{Binding CardContent, Source={x:Reference Root}}" />
-    </Border>
+        Padding="{Binding CardPadding, Source={x:Reference Root}}" />
 
 </ContentView>
