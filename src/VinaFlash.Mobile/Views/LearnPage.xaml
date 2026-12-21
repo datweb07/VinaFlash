@@ -11,45 +11,56 @@
     Title="Học">
 
     <Grid RowDefinitions="Auto,*">
-        <components:AppTopBar Grid.Row="0" Subtitle="Lộ trình học" />
 
+        <!-- 1. Top Stats Bar (Tiếng Anh • Streak • XP) -->
+        <components:TopStatsBar
+            Grid.Row="0"
+            ShowLanguage="True"
+            LanguageLabel="{Binding CourseTitle}"
+            Streak="{Binding CurrentStreak}"
+            Xp="{Binding TotalXp}" />
+
+        <!-- 2. Nội dung lộ trình học -->
         <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
             <ScrollView>
-                <VerticalStackLayout Padding="16,16,16,104" Spacing="16">
+                <VerticalStackLayout Padding="16,14,16,104" Spacing="16">
 
-                    <!-- Thẻ tổng quan khóa học + Mục tiêu ngày -->
-                    <components:SurfaceCard>
-                        <VerticalStackLayout Spacing="12">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" VerticalOptions="Center">
-                                <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                    <Label Text="{Binding CourseTitle}" Style="{StaticResource SectionTitleStyle}" />
-                                    <Label Text="{Binding CourseLevel}" Style="{StaticResource CaptionStyle}" />
-                                </VerticalStackLayout>
-                                <components:Chip Grid.Column="1" Text="{Binding SyncBadgeText}" Tone="{Binding SyncBadgeTone}" />
+                    <!-- Thẻ Mục tiêu ngày (chạm để mở BottomSheet chọn mục tiêu) -->
+                    <components:SurfaceCard IsElevated="True"
+                                            CardPadding="14,12"
+                                            TapCommand="{Binding OpenGoalSheetCommand}">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                                <Label Grid.Column="0"
+                                       Text="{Binding DailyGoalHeaderText}"
+                                       FontFamily="NunitoExtraBold"
+                                       FontSize="15" />
+                                <Label Grid.Column="1"
+                                       Text="›"
+                                       FontFamily="NunitoExtraBold"
+                                       FontSize="20"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                                       VerticalTextAlignment="Center" />
                             </Grid>
-
-                            <HorizontalStackLayout Spacing="8">
-                                <components:Chip Text="{Binding CurrentStreak, StringFormat='Streak {0} ngày'}" Tone="Warning" />
-                                <components:Chip Text="{Binding TotalXp, StringFormat='{0} XP'}" Tone="Accent" />
-                            </HorizontalStackLayout>
-
-                            <VerticalStackLayout Spacing="6">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <Label Grid.Column="0" Text="Mục tiêu hằng ngày" Style="{StaticResource CaptionStyle}" />
-                                    <Label Grid.Column="1" Text="{Binding DailyGoalLabel}" Style="{StaticResource CaptionStyle}" />
-                                </Grid>
-                                <components:VfProgressBar Progress="{Binding DailyGoalProgress}" Tone="Accent" />
-                            </VerticalStackLayout>
-
-                            <!-- Hành động phụ gọn gàng bên trong trang (không làm rối thanh trên cùng) -->
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
-                                <components:OutlinedButton Grid.Column="0" Text="Kiểm tra xếp lớp" Tone="Accent" IsCompact="True"
-                                                           Command="{Binding OpenPlacementTestCommand}" />
-                                <components:OutlinedButton Grid.Column="1" Text="Đồng bộ" Tone="Neutral" IsCompact="True"
-                                                           Command="{Binding SyncAndRefreshContentCommand}" />
-                            </Grid>
+                            <components:VfProgressBar Progress="{Binding DailyGoalProgress}" Tone="Warning" BarHeight="14" />
                         </VerticalStackLayout>
                     </components:SurfaceCard>
+
+                    <!-- Tiêu đề Lộ trình học + Chip Đã đồng bộ -->
+                    <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                        <Label Grid.Column="0"
+                               Text="Lộ trình học"
+                               FontFamily="NunitoExtraBold"
+                               FontSize="18"
+                               VerticalOptions="Center" />
+                        <components:Chip Grid.Column="1"
+                                         Text="{Binding SyncBadgeText}"
+                                         Tone="{Binding SyncBadgeTone}">
+                            <components:Chip.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SyncAndRefreshContentCommand}" />
+                            </components:Chip.GestureRecognizers>
+                        </components:Chip>
+                    </Grid>
 
                     <!-- Thông báo lỗi -->
                     <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
@@ -59,70 +70,160 @@
 
                     <!-- Skeleton Loading -->
                     <VerticalStackLayout IsVisible="{Binding IsBusy}" Spacing="12">
-                        <components:SkeletonBox BoxHeight="88" />
-                        <components:SkeletonBox BoxHeight="88" />
+                        <components:SkeletonBox BoxHeight="84" />
+                        <components:SkeletonBox BoxHeight="84" />
                     </VerticalStackLayout>
 
-                    <!-- Lộ trình theo Chương > Bài học -->
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Units}" Spacing="20">
+                    <!-- Danh sách Chương & Đường học uốn lượn -->
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Units}" Spacing="24">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:UnitRoadmapViewModel">
-                                <VerticalStackLayout Spacing="10">
-                                    <!-- Tiêu đề Chương -->
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                        <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                            <Label Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" />
-                                            <Label Text="{Binding Description}"
-                                                   Style="{StaticResource MutedLabelStyle}"
-                                                   IsVisible="{Binding Description, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
-                                        </VerticalStackLayout>
-                                        <components:Chip Grid.Column="1" Text="{Binding ProgressLabel}" Tone="Neutral" VerticalOptions="Start" />
+                                <VerticalStackLayout Spacing="20">
+
+                                    <!-- Banner Chương màu xanh lục #58CC02 + bóng đáy #58A700 + nút HƯỚNG DẪN -->
+                                    <Grid>
+                                        <Border BackgroundColor="{StaticResource PrimaryShadowLight}"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 16"
+                                                Margin="0,4,0,0" />
+                                        <Border BackgroundColor="{StaticResource PrimaryLight}"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 16"
+                                                Margin="0,0,0,4"
+                                                Padding="16,14">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                                    <Label Text="{Binding Title}"
+                                                           FontFamily="NunitoExtraBold"
+                                                           FontSize="18"
+                                                           TextColor="{StaticResource OnPrimaryLight}" />
+                                                    <Label Text="{Binding Description}"
+                                                           FontFamily="NunitoBold"
+                                                           FontSize="13"
+                                                           TextColor="{StaticResource OnPrimaryLight}"
+                                                           Opacity="0.85"
+                                                           IsVisible="{Binding Description, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                                                </VerticalStackLayout>
+
+                                                <Border Grid.Column="1"
+                                                        BackgroundColor="{StaticResource CanvasLight}"
+                                                        Stroke="{StaticResource PrimaryShadowLight}"
+                                                        StrokeThickness="2"
+                                                        StrokeShape="RoundRectangle 14"
+                                                        Padding="12,8"
+                                                        VerticalOptions="Center">
+                                                    <Border.GestureRecognizers>
+                                                        <TapGestureRecognizer
+                                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LearnViewModel}}, Path=OpenGuideSheetCommand}"
+                                                            CommandParameter="{Binding .}" />
+                                                    </Border.GestureRecognizers>
+                                                    <Label Text="HƯỚNG DẪN"
+                                                           FontFamily="NunitoExtraBold"
+                                                           FontSize="12"
+                                                           CharacterSpacing="0.6"
+                                                           TextColor="{StaticResource OnPrimaryLight}" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
                                     </Grid>
 
-                                    <!-- Danh sách Bài học trong Chương (nhấn để vào học ngay) -->
-                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Lessons}" Spacing="10">
+                                    <!-- Các LessonNode uốn lượn -->
+                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Lessons}" Spacing="18">
                                         <BindableLayout.ItemTemplate>
                                             <DataTemplate x:DataType="vm:LessonNodeViewModel">
-                                                <components:SurfaceCard
-                                                    Opacity="{Binding NodeOpacity}"
-                                                    TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:LearnViewModel}}, Path=OpenLessonCommand}"
-                                                    TapCommandParameter="{Binding .}">
-                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
-                                                        <!-- Số thứ tự bài học (LessonNode badge chuẩn VinaFlash) -->
-                                                        <Border Grid.Column="0"
-                                                                BackgroundColor="{StaticResource SecondaryLight}"
-                                                                Stroke="{StaticResource SecondaryShadowLight}"
+                                                <Grid HorizontalOptions="Fill">
+                                                    <!-- Linh vật Flashy vẫy tay bên cạnh bài hiện tại -->
+                                                    <components:HeroIllustrationView
+                                                        Kind="Flashy"
+                                                        WidthRequest="116"
+                                                        HeightRequest="108"
+                                                        HorizontalOptions="End"
+                                                        VerticalOptions="Center"
+                                                        Margin="0,0,12,0"
+                                                        IsVisible="{Binding ShowMascotBeside}"
+                                                        InputTransparent="True" />
+
+                                                    <!-- Nút bài học tròn 3D + Nhãn BẮT ĐẦU + Tên bài -->
+                                                    <VerticalStackLayout HorizontalOptions="Center"
+                                                                         Margin="{Binding PathMargin}"
+                                                                         Spacing="6">
+                                                        <!-- Tooltip BẮT ĐẦU cho bài hiện tại -->
+                                                        <Border IsVisible="{Binding IsCurrent}"
+                                                                BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                                                Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
                                                                 StrokeThickness="2"
-                                                                StrokeShape="RoundRectangle 22"
-                                                                WidthRequest="44"
-                                                                HeightRequest="44"
-                                                                VerticalOptions="Center">
-                                                            <Label Text="{Binding LeadingBadge}"
+                                                                StrokeShape="RoundRectangle 12"
+                                                                Padding="12,5"
+                                                                HorizontalOptions="Center">
+                                                            <Label Text="BẮT ĐẦU"
                                                                    FontFamily="NunitoExtraBold"
-                                                                   FontSize="15"
-                                                                   TextColor="{StaticResource OnNodeIcon}"
-                                                                   HorizontalTextAlignment="Center"
-                                                                   VerticalTextAlignment="Center" />
+                                                                   FontSize="12"
+                                                                   CharacterSpacing="0.8"
+                                                                   TextColor="{StaticResource PrimaryShadowLight}" />
                                                         </Border>
 
-                                                        <VerticalStackLayout Grid.Column="1" Spacing="3">
-                                                            <Label Text="{Binding Title}" Style="{StaticResource CardTitleStyle}" />
-                                                            <Label Text="{Binding MetaText}" Style="{StaticResource CaptionStyle}" />
-                                                        </VerticalStackLayout>
+                                                        <!-- Vòng tròn LessonNode 3D (64x60 + bóng 4dp + vòng ngoài 78x80 nếu hiện tại) -->
+                                                        <Border WidthRequest="80"
+                                                                HeightRequest="80"
+                                                                HorizontalOptions="Center"
+                                                                BackgroundColor="Transparent"
+                                                                Stroke="{Binding NodeRingColor}"
+                                                                StrokeThickness="3"
+                                                                StrokeShape="RoundRectangle 40"
+                                                                Padding="6">
+                                                            <Border.GestureRecognizers>
+                                                                <TapGestureRecognizer
+                                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LearnViewModel}}, Path=OpenLessonCommand}"
+                                                                    CommandParameter="{Binding .}" />
+                                                            </Border.GestureRecognizers>
 
-                                                        <components:Chip Grid.Column="2"
-                                                                         Text="{Binding StatusText}"
-                                                                         Tone="{Binding StatusTone}"
-                                                                         VerticalOptions="Center" />
-                                                    </Grid>
-                                                </components:SurfaceCard>
+                                                            <Grid WidthRequest="64" HeightRequest="64" HorizontalOptions="Center" VerticalOptions="Center">
+                                                                <Border WidthRequest="64"
+                                                                        HeightRequest="58"
+                                                                        VerticalOptions="End"
+                                                                        BackgroundColor="{Binding NodeShadowColor}"
+                                                                        StrokeThickness="0"
+                                                                        StrokeShape="RoundRectangle 30" />
+                                                                <Border WidthRequest="64"
+                                                                        HeightRequest="58"
+                                                                        VerticalOptions="Start"
+                                                                        BackgroundColor="{Binding NodeFaceColor}"
+                                                                        StrokeThickness="0"
+                                                                        StrokeShape="RoundRectangle 30">
+                                                                    <Label Text="{Binding NodeGlyph}"
+                                                                           FontFamily="NunitoBlack"
+                                                                           FontSize="22"
+                                                                           TextColor="{Binding NodeIconColor}"
+                                                                           HorizontalTextAlignment="Center"
+                                                                           VerticalTextAlignment="Center" />
+                                                                </Border>
+                                                            </Grid>
+                                                        </Border>
+
+                                                        <!-- Tên bài học gọn bên dưới node -->
+                                                        <Label Text="{Binding Title}"
+                                                               FontFamily="NunitoBold"
+                                                               FontSize="13"
+                                                               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                                                               HorizontalTextAlignment="Center"
+                                                               MaximumWidthRequest="140" />
+                                                    </VerticalStackLayout>
+                                                </Grid>
                                             </DataTemplate>
                                         </BindableLayout.ItemTemplate>
                                     </VerticalStackLayout>
+
                                 </VerticalStackLayout>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
+
+                    <!-- Nút Kiểm tra xếp lớp gọn ở cuối lộ trình -->
+                    <components:OutlinedButton
+                        Margin="0,8,0,0"
+                        Text="KIỂM TRA XẾP LỚP"
+                        Tone="Neutral"
+                        Command="{Binding OpenPlacementTestCommand}" />
 
                     <!-- Empty -->
                     <components:EmptyState
@@ -130,14 +231,124 @@
                         Glyph="VF"
                         Title="Chưa có khóa học nào"
                         Description="Kéo xuống để tải lại lộ trình học."
-                        ActionText="Tải lại"
+                        ActionText="TẢI LẠI"
                         ActionCommand="{Binding LoadCommand}" />
 
                 </VerticalStackLayout>
             </ScrollView>
         </RefreshView>
 
+        <!-- 3. Floating Bottom Nav Bar (giữ nguyên bản gốc) -->
         <components:FloatingNavBar Grid.Row="0" Grid.RowSpan="2" ActiveTab="Learn" />
+
+        <!-- ================================================================
+             4 BOTTOM SHEETS CHUẨN VINAFLASH DESIGN SYSTEM
+             ================================================================ -->
+
+        <!-- Sheet 1: Chọn mục tiêu ngày (10 / 20 / 30 / 50 XP) -->
+        <components:BottomSheet
+            Grid.Row="0" Grid.RowSpan="2"
+            IsOpen="{Binding IsGoalSheetOpen}"
+            DismissCommand="{Binding CloseGoalSheetCommand}">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Chọn mục tiêu ngày"
+                       Style="{StaticResource SectionTitleStyle}"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="Bạn muốn kiếm bao nhiêu XP mỗi ngày?"
+                       Style="{StaticResource MutedLabelStyle}"
+                       HorizontalTextAlignment="Center" />
+
+                <components:AnswerOption Text="10 XP" State="{Binding Goal10State}"
+                                         Command="{Binding SelectDailyGoalCommand}" CommandParameter="10" />
+                <components:AnswerOption Text="20 XP" State="{Binding Goal20State}"
+                                         Command="{Binding SelectDailyGoalCommand}" CommandParameter="20" />
+                <components:AnswerOption Text="30 XP" State="{Binding Goal30State}"
+                                         Command="{Binding SelectDailyGoalCommand}" CommandParameter="30" />
+                <components:AnswerOption Text="50 XP" State="{Binding Goal50State}"
+                                         Command="{Binding SelectDailyGoalCommand}" CommandParameter="50" />
+            </VerticalStackLayout>
+        </components:BottomSheet>
+
+        <!-- Sheet 2: Chi tiết bài học (Bắt đầu +10 XP) -->
+        <components:BottomSheet
+            Grid.Row="0" Grid.RowSpan="2"
+            IsOpen="{Binding IsLessonSheetOpen}"
+            DismissCommand="{Binding CloseLessonSheetCommand}">
+            <VerticalStackLayout Spacing="12" HorizontalOptions="Fill">
+                <Label Text="{Binding SelectedLesson.SheetUnitLabel}"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="13"
+                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="{Binding SelectedLesson.Title}"
+                       Style="{StaticResource HeadlineStyle}"
+                       HorizontalTextAlignment="Center" />
+                <Border BackgroundColor="{StaticResource GoldLight}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="14,5"
+                        HorizontalOptions="Center">
+                    <Label Text="{Binding SelectedLesson.RewardPillText}"
+                           FontFamily="NunitoExtraBold"
+                           FontSize="13"
+                           TextColor="{StaticResource OnPrimaryLight}" />
+                </Border>
+                <components:PrimaryButton
+                    Margin="0,6,0,0"
+                    Text="{Binding SelectedLesson.StartButtonText}"
+                    Command="{Binding StartSelectedLessonCommand}" />
+            </VerticalStackLayout>
+        </components:BottomSheet>
+
+        <!-- Sheet 3: Bài đã khóa -->
+        <components:BottomSheet
+            Grid.Row="0" Grid.RowSpan="2"
+            IsOpen="{Binding IsLockedSheetOpen}"
+            DismissCommand="{Binding CloseLockedSheetCommand}">
+            <VerticalStackLayout Spacing="12" HorizontalOptions="Fill">
+                <Label Text="{Binding SelectedLesson.SheetUnitLabel}"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="13"
+                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="{Binding SelectedLesson.Title}"
+                       Style="{StaticResource HeadlineStyle}"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="Hoàn thành bài trước để mở khóa."
+                       Style="{StaticResource MutedLabelStyle}"
+                       HorizontalTextAlignment="Center" />
+                <components:PrimaryButton
+                    Margin="0,6,0,0"
+                    Text="ĐÃ HIỂU"
+                    Command="{Binding CloseLockedSheetCommand}" />
+            </VerticalStackLayout>
+        </components:BottomSheet>
+
+        <!-- Sheet 4: Hướng dẫn Chương -->
+        <components:BottomSheet
+            Grid.Row="0" Grid.RowSpan="2"
+            IsOpen="{Binding IsGuideSheetOpen}"
+            DismissCommand="{Binding CloseGuideSheetCommand}">
+            <VerticalStackLayout Spacing="12" HorizontalOptions="Fill">
+                <Label Text="HƯỚNG DẪN"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="13"
+                       CharacterSpacing="0.8"
+                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="{Binding SelectedGuideUnit.Title}"
+                       Style="{StaticResource HeadlineStyle}"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="{Binding SelectedGuideUnit.GuideBody}"
+                       Style="{StaticResource MutedLabelStyle}"
+                       HorizontalTextAlignment="Center" />
+                <components:PrimaryButton
+                    Margin="0,6,0,0"
+                    Text="ĐÃ HIỂU"
+                    Command="{Binding CloseGuideSheetCommand}" />
+            </VerticalStackLayout>
+        </components:BottomSheet>
+
     </Grid>
 
 </ContentPage>

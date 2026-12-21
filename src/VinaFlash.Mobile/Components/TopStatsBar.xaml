@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="VinaFlash.Mobile.Components.TopStatsBar"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Name="Root">
+
+    <VerticalStackLayout Spacing="0"
+                         BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+
+        <!-- Mode A: Học (Tiếng Anh bên trái • Streak + XP bên phải) -->
+        <Grid IsVisible="{Binding ShowLanguage, Source={x:Reference Root}}"
+              ColumnDefinitions="*,Auto,Auto"
+              ColumnSpacing="14"
+              Padding="16,12"
+              VerticalOptions="Center">
+
+            <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                <Border BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
+                        Stroke="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}"
+                        StrokeThickness="1.5"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="6,3"
+                        VerticalOptions="Center">
+                    <Label Text="EN"
+                           FontFamily="NunitoBlack"
+                           FontSize="11"
+                           TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                           VerticalTextAlignment="Center" />
+                </Border>
+                <Label Text="{Binding LanguageLabel, Source={x:Reference Root}}"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="15"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                <Label Text="🔥" FontSize="15" VerticalOptions="Center" />
+                <Label Text="{Binding Streak, Source={x:Reference Root}}"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="15"
+                       TextColor="{StaticResource WarningLight}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
+                <Label Text="⚡" FontSize="15" VerticalOptions="Center" />
+                <Label Text="{Binding Xp, Source={x:Reference Root}, StringFormat='{0} XP'}"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="15"
+                       TextColor="{StaticResource GoldLight}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Grid>
+
+        <!-- Mode B: Ôn tập / Thành tích / Hồ sơ (Streak • XP • Tim căn đều 3 cột) -->
+        <Grid IsVisible="{Binding ShowLanguage, Source={x:Reference Root}, Converter={StaticResource InvertedBoolConverter}}"
+              ColumnDefinitions="*,*,*"
+              Padding="16,12"
+              VerticalOptions="Center">
+
+            <HorizontalStackLayout Grid.Column="0" Spacing="5" HorizontalOptions="Start" VerticalOptions="Center">
+                <Label Text="🔥" FontSize="16" VerticalOptions="Center" />
+                <Label Text="{Binding Streak, Source={x:Reference Root}}"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="15"
+                       TextColor="{StaticResource WarningLight}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout Grid.Column="1" Spacing="5" HorizontalOptions="Center" VerticalOptions="Center">
+                <Label Text="⚡" FontSize="16" VerticalOptions="Center" />
+                <Label Text="{Binding Xp, Source={x:Reference Root}, StringFormat='{0} XP'}"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="15"
+                       TextColor="{StaticResource GoldLight}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout Grid.Column="2" Spacing="5" HorizontalOptions="End" VerticalOptions="Center"
+                                   IsVisible="{Binding ShowHearts, Source={x:Reference Root}}">
+                <Label Text="♥"
+                       FontFamily="NunitoBlack"
+                       FontSize="17"
+                       TextColor="{StaticResource ErrorLight}"
+                       VerticalOptions="Center" />
+                <Label Text="{Binding Hearts, Source={x:Reference Root}}"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="15"
+                       TextColor="{StaticResource ErrorLight}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Grid>
+
+        <BoxView HeightRequest="2"
+                 BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+    </VerticalStackLayout>
+
+</ContentView>

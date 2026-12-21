@@ -11,167 +11,238 @@
     Title="Hồ sơ">
 
     <Grid RowDefinitions="Auto,*">
-        <components:AppTopBar Grid.Row="0" Subtitle="Hồ sơ &amp; Cài đặt" />
 
+        <!-- 1. Top Stats Bar (Streak • XP • Tim) -->
+        <components:TopStatsBar
+            Grid.Row="0"
+            ShowLanguage="False"
+            Streak="{Binding CurrentStreak}"
+            Xp="{Binding TotalXp}"
+            Hearts="{Binding HeartsCount}"
+            ShowHearts="{Binding ShowHeartsEnabled}" />
+
+        <!-- 2. Nội dung Hồ sơ -->
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="16,16,16,104" Spacing="16">
+            <VerticalStackLayout Padding="16,18,16,104" Spacing="18">
 
-            <!-- Lỗi -->
-            <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
-                <Label Text="{Binding ErrorMessage}"
-                       TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
-            </Border>
-
-            <!-- Thông báo thành công -->
-            <Border IsVisible="{Binding SyncStatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
-                    Style="{StaticResource SuccessBannerStyle}">
-                <Label Text="{Binding SyncStatusMessage}"
-                       TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
-            </Border>
-
-            <!-- Mục tiêu học tập hằng ngày (10 / 20 / 30 / 50 XP) -->
-            <components:SurfaceCard>
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="Mục tiêu XP hằng ngày" Style="{StaticResource SectionTitleStyle}" />
-                    <Label Text="Chọn mức XP phù hợp để duy trì chuỗi streak đều đặn." Style="{StaticResource MutedLabelStyle}" />
-
-                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
-                        <components:OutlinedButton Grid.Column="0" Text="10 XP" Tone="{Binding Goal10Tone}" IsCompact="True"
-                                                   Command="{Binding SelectDailyGoalCommand}" CommandParameter="10" />
-                        <components:OutlinedButton Grid.Column="1" Text="20 XP" Tone="{Binding Goal20Tone}" IsCompact="True"
-                                                   Command="{Binding SelectDailyGoalCommand}" CommandParameter="20" />
-                        <components:OutlinedButton Grid.Column="2" Text="30 XP" Tone="{Binding Goal30Tone}" IsCompact="True"
-                                                   Command="{Binding SelectDailyGoalCommand}" CommandParameter="30" />
-                        <components:OutlinedButton Grid.Column="3" Text="50 XP" Tone="{Binding Goal50Tone}" IsCompact="True"
-                                                   Command="{Binding SelectDailyGoalCommand}" CommandParameter="50" />
-                    </Grid>
+                <!-- Tiêu đề Hồ sơ căn giữa + Mascot Flashy + Tên người dùng -->
+                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                    <Label Text="Hồ sơ"
+                           Style="{StaticResource DisplayTitleStyle}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Thông tin và cài đặt"
+                           Style="{StaticResource MutedLabelStyle}"
+                           HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
-            </components:SurfaceCard>
 
-            <!-- Trải nghiệm & Nhắc học hằng ngày -->
-            <components:SurfaceCard>
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="Trải nghiệm &amp; Nhắc học" Style="{StaticResource SectionTitleStyle}" />
+                <components:HeroIllustrationView
+                    Kind="Flashy"
+                    WidthRequest="148"
+                    HeightRequest="140"
+                    HorizontalOptions="Center" />
 
+                <Label Text="{Binding ProfileHeaderName}"
+                       Style="{StaticResource HeadlineStyle}"
+                       HorizontalTextAlignment="Center" />
+
+                <!-- 3 ô StatTile vuông (Ngày liên tiếp • Điểm XP • Trái tim) chuẩn VinaFlash -->
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <Border Grid.Column="0" Style="{StaticResource CardContainerStyle}" Padding="10,14">
+                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                            <Label Text="🔥" FontSize="24" HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding CurrentStreak}" FontFamily="NunitoExtraBold" FontSize="22" HorizontalTextAlignment="Center" />
+                            <Label Text="Ngày liên tiếp" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource CardContainerStyle}" Padding="10,14">
+                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                            <Label Text="⚡" FontSize="24" HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding TotalXp}" FontFamily="NunitoExtraBold" FontSize="22" HorizontalTextAlignment="Center" />
+                            <Label Text="Điểm XP" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="2" Style="{StaticResource CardContainerStyle}" Padding="10,14">
+                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                            <Label Text="♥" FontFamily="NunitoBlack" FontSize="24" TextColor="{StaticResource ErrorLight}" HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding HeartsCount}" FontFamily="NunitoExtraBold" FontSize="22" HorizontalTextAlignment="Center" />
+                            <Label Text="Trái tim" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Lỗi & Thông báo -->
+                <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                    <Label Text="{Binding ErrorMessage}"
+                           TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                </Border>
+
+                <Border IsVisible="{Binding SyncStatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                        Style="{StaticResource SuccessBannerStyle}">
+                    <Label Text="{Binding SyncStatusMessage}"
+                           FontFamily="NunitoBold"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                </Border>
+
+                <!-- Mục Cài đặt nhanh (Chế độ tối • Hiển thị trái tim • Haptic • Âm thanh • Nhắc học) -->
+                <Label Text="Cài đặt" Style="{StaticResource SectionTitleStyle}" Margin="0,4,0,-6" />
+
+                <components:SurfaceCard IsElevated="True" CardPadding="16,12">
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
-                        <VerticalStackLayout Grid.Column="0">
-                            <Label Text="Phản hồi rung nhẹ (Haptic)" FontFamily="InterMedium" FontSize="14" />
-                            <Label Text="Rung nhẹ khi trả lời đúng hoặc sai" Style="{StaticResource CaptionStyle}" />
-                        </VerticalStackLayout>
-                        <Switch Grid.Column="1" IsToggled="{Binding HapticEnabled}"
-                                OnColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                        <Label Grid.Column="0" Text="Chế độ tối" FontFamily="NunitoExtraBold" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding IsDarkMode}"
+                                OnColor="{StaticResource PrimaryLight}" />
                     </Grid>
+                </components:SurfaceCard>
 
+                <components:SurfaceCard IsElevated="True" CardPadding="16,12">
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
-                        <VerticalStackLayout Grid.Column="0">
-                            <Label Text="Âm thanh phản hồi" FontFamily="InterMedium" FontSize="14" />
-                            <Label Text="Tắt/bật âm báo đúng/sai trong bài học" Style="{StaticResource CaptionStyle}" />
-                        </VerticalStackLayout>
-                        <Switch Grid.Column="1" IsToggled="{Binding SoundEnabled}"
-                                OnColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                        <Label Grid.Column="0" Text="Hiển thị trái tim" FontFamily="NunitoExtraBold" FontSize="16" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding ShowHeartsEnabled}"
+                                OnColor="{StaticResource PrimaryLight}" />
                     </Grid>
+                </components:SurfaceCard>
 
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalOptions="Center">
-                        <VerticalStackLayout Grid.Column="0">
-                            <Label Text="Nhắc học hằng ngày" FontFamily="InterMedium" FontSize="14" />
-                            <Label Text="{Binding DailyReminderTime, StringFormat='Giờ nhắc dự kiến: {0} (Android 13+)'}"
-                                   Style="{StaticResource CaptionStyle}" />
-                        </VerticalStackLayout>
-                        <components:OutlinedButton
-                            Grid.Column="1"
-                            Text="{Binding DailyReminderEnabled, StringFormat='{0}'}"
-                            Tone="Accent"
-                            IsCompact="True"
-                            Command="{Binding ToggleDailyReminderCommand}" />
-                    </Grid>
+                <components:SurfaceCard IsElevated="True" CardPadding="16,12">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="Phản hồi rung nhẹ" FontFamily="NunitoExtraBold" FontSize="15" />
+                                <Label Text="Rung nhẹ khi trả lời đúng hoặc sai" Style="{StaticResource CaptionStyle}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1" IsToggled="{Binding HapticEnabled}"
+                                    OnColor="{StaticResource PrimaryLight}" />
+                        </Grid>
 
-                    <Label Text="{Binding ReminderStatusMessage}"
-                           Style="{StaticResource CaptionStyle}"
-                           IsVisible="{Binding ReminderStatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
-                </VerticalStackLayout>
-            </components:SurfaceCard>
+                        <BoxView HeightRequest="1.5" BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
 
-            <!-- FORM ĐĂNG NHẬP / ĐĂNG KÝ -->
-            <components:SurfaceCard IsVisible="{Binding IsLoggedIn, Converter={StaticResource InvertedBoolConverter}}">
-                <VerticalStackLayout Spacing="14">
-                    <Label Text="{Binding AuthSubmitText}" Style="{StaticResource SectionTitleStyle}" />
+                        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="Âm thanh phản hồi" FontFamily="NunitoExtraBold" FontSize="15" />
+                                <Label Text="Bật/tắt âm báo đúng/sai trong bài học" Style="{StaticResource CaptionStyle}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1" IsToggled="{Binding SoundEnabled}"
+                                    OnColor="{StaticResource PrimaryLight}" />
+                        </Grid>
 
-                    <VerticalStackLayout Spacing="6" IsVisible="{Binding IsRegisterMode}">
-                        <Label Text="Tên hiển thị" Style="{StaticResource FieldLabelStyle}" />
-                        <Border Style="{StaticResource InputWrapperStyle}">
-                            <Entry Style="{StaticResource FormEntryStyle}"
-                                   Placeholder="Ví dụ: Nguyễn Văn A"
-                                   Text="{Binding DisplayName}" />
-                        </Border>
-                    </VerticalStackLayout>
+                        <BoxView HeightRequest="1.5" BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
 
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Email" Style="{StaticResource FieldLabelStyle}" />
-                        <Border Style="{StaticResource InputWrapperStyle}">
-                            <Entry Style="{StaticResource FormEntryStyle}"
-                                   Keyboard="Email"
-                                   Placeholder="email@example.com"
-                                   Text="{Binding Email}" />
-                        </Border>
-                    </VerticalStackLayout>
-
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Mật khẩu" Style="{StaticResource FieldLabelStyle}" />
-                        <Border Style="{StaticResource InputWrapperStyle}">
-                            <Entry Style="{StaticResource FormEntryStyle}"
-                                   IsPassword="True"
-                                   Placeholder="Tối thiểu 8 ký tự (hoa, thường, số)"
-                                   Text="{Binding Password}" />
-                        </Border>
-                    </VerticalStackLayout>
-
-                    <components:PrimaryButton
-                        Text="{Binding AuthSubmitText}"
-                        IsLoading="{Binding IsBusy}"
-                        Command="{Binding SubmitAuthCommand}" />
-
-                    <components:OutlinedButton
-                        Text="{Binding SwitchModeText}"
-                        Tone="Accent"
-                        IsTextOnly="True"
-                        Command="{Binding ToggleAuthModeCommand}" />
-                </VerticalStackLayout>
-            </components:SurfaceCard>
-
-            <!-- THÔNG TIN TÀI KHOẢN & ĐỒNG BỘ -->
-            <VerticalStackLayout Spacing="14" IsVisible="{Binding IsLoggedIn}">
-                <components:SurfaceCard>
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="{Binding UserDisplayName}" Style="{StaticResource SectionTitleStyle}" />
-                        <Label Text="{Binding UserEmail}" Style="{StaticResource MutedLabelStyle}" />
-                        <components:Chip
-                            Margin="0,4,0,0"
-                            Text="{Binding UserRolesText, StringFormat='Vai trò: {0}'}"
-                            Tone="Accent" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="Nhắc học hằng ngày" FontFamily="NunitoExtraBold" FontSize="15" />
+                                <Label Text="{Binding DailyReminderTime, StringFormat='Giờ nhắc: {0}'}" Style="{StaticResource CaptionStyle}" />
+                            </VerticalStackLayout>
+                            <components:OutlinedButton
+                                Grid.Column="1"
+                                Text="{Binding DailyReminderEnabled, StringFormat='{0}'}"
+                                Tone="Accent"
+                                IsCompact="True"
+                                Command="{Binding ToggleDailyReminderCommand}" />
+                        </Grid>
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Mục tiêu XP hằng ngày -->
                 <components:SurfaceCard>
                     <VerticalStackLayout Spacing="12">
-                        <Label Text="Đồng bộ đám mây (Offline-First)" Style="{StaticResource SectionTitleStyle}" />
-                        <Label Text="{Binding LastSyncText}" Style="{StaticResource MutedLabelStyle}" />
-
-                        <components:PrimaryButton
-                            Text="Đồng bộ ngay (Push &amp; Pull)"
-                            IsLoading="{Binding IsSyncing}"
-                            Command="{Binding SyncNowCommand}" />
+                        <Label Text="Mục tiêu XP hằng ngày" Style="{StaticResource SectionTitleStyle}" />
+                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                            <components:OutlinedButton Grid.Column="0" Text="10 XP" Tone="{Binding Goal10Tone}" IsCompact="True"
+                                                       Command="{Binding SelectDailyGoalCommand}" CommandParameter="10" />
+                            <components:OutlinedButton Grid.Column="1" Text="20 XP" Tone="{Binding Goal20Tone}" IsCompact="True"
+                                                       Command="{Binding SelectDailyGoalCommand}" CommandParameter="20" />
+                            <components:OutlinedButton Grid.Column="2" Text="30 XP" Tone="{Binding Goal30Tone}" IsCompact="True"
+                                                       Command="{Binding SelectDailyGoalCommand}" CommandParameter="30" />
+                            <components:OutlinedButton Grid.Column="3" Text="50 XP" Tone="{Binding Goal50Tone}" IsCompact="True"
+                                                       Command="{Binding SelectDailyGoalCommand}" CommandParameter="50" />
+                        </Grid>
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
-                <components:OutlinedButton
-                    Text="Đăng xuất"
-                    Tone="Error"
-                    Command="{Binding LogoutCommand}" />
+                <!-- FORM ĐĂNG NHẬP / ĐĂNG KÝ -->
+                <components:SurfaceCard IsVisible="{Binding IsLoggedIn, Converter={StaticResource InvertedBoolConverter}}">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="{Binding AuthSubmitText}" Style="{StaticResource SectionTitleStyle}" />
+
+                        <VerticalStackLayout Spacing="6" IsVisible="{Binding IsRegisterMode}">
+                            <Label Text="Tên hiển thị" Style="{StaticResource FieldLabelStyle}" />
+                            <Border Style="{StaticResource InputWrapperStyle}">
+                                <Entry Style="{StaticResource FormEntryStyle}"
+                                       Placeholder="Ví dụ: Minh Anh"
+                                       Text="{Binding DisplayName}" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Email" Style="{StaticResource FieldLabelStyle}" />
+                            <Border Style="{StaticResource InputWrapperStyle}">
+                                <Entry Style="{StaticResource FormEntryStyle}"
+                                       Keyboard="Email"
+                                       Placeholder="email@example.com"
+                                       Text="{Binding Email}" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Mật khẩu" Style="{StaticResource FieldLabelStyle}" />
+                            <Border Style="{StaticResource InputWrapperStyle}">
+                                <Entry Style="{StaticResource FormEntryStyle}"
+                                       IsPassword="True"
+                                       Placeholder="Tối thiểu 8 ký tự (hoa, thường, số)"
+                                       Text="{Binding Password}" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <components:PrimaryButton
+                            Text="{Binding AuthSubmitText}"
+                            IsLoading="{Binding IsBusy}"
+                            Command="{Binding SubmitAuthCommand}" />
+
+                        <components:OutlinedButton
+                            Text="{Binding SwitchModeText}"
+                            Tone="Accent"
+                            IsTextOnly="True"
+                            Command="{Binding ToggleAuthModeCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <!-- THÔNG TIN TÀI KHOẢN & ĐỒNG BỘ -->
+                <VerticalStackLayout Spacing="14" IsVisible="{Binding IsLoggedIn}">
+                    <components:SurfaceCard>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding UserDisplayName}" Style="{StaticResource SectionTitleStyle}" />
+                            <Label Text="{Binding UserEmail}" Style="{StaticResource MutedLabelStyle}" />
+                            <components:Chip
+                                Margin="0,4,0,0"
+                                Text="{Binding UserRolesText, StringFormat='Vai trò: {0}'}"
+                                Tone="Accent" />
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <components:SurfaceCard>
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Đồng bộ đám mây" Style="{StaticResource SectionTitleStyle}" />
+                            <Label Text="{Binding LastSyncText}" Style="{StaticResource MutedLabelStyle}" />
+
+                            <components:PrimaryButton
+                                Text="ĐỒNG BỘ NGAY"
+                                Tone="Accent"
+                                IsLoading="{Binding IsSyncing}"
+                                Command="{Binding SyncNowCommand}" />
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <components:PrimaryButton
+                        Text="ĐĂNG XUẤT"
+                        Tone="Error"
+                        Command="{Binding LogoutCommand}" />
+                </VerticalStackLayout>
+
             </VerticalStackLayout>
+        </ScrollView>
 
-        </VerticalStackLayout>
-    </ScrollView>
-
+        <!-- 3. Floating Bottom Nav Bar (giữ nguyên bản gốc) -->
         <components:FloatingNavBar Grid.Row="0" Grid.RowSpan="2" ActiveTab="Profile" />
     </Grid>
 </ContentPage>

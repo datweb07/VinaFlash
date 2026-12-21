@@ -11,150 +11,166 @@
     Title="Thành tích">
 
     <Grid RowDefinitions="Auto,*">
-        <components:AppTopBar Grid.Row="0" Subtitle="Thành tích &amp; Thống kê" />
 
-        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}"
+        <!-- 1. Top Stats Bar (Streak • XP • Tim) -->
+        <components:TopStatsBar
+            Grid.Row="0"
+            ShowLanguage="False"
+            Streak="{Binding CurrentStreakDays}"
+            Xp="{Binding TotalXp}"
+            Hearts="{Binding HeartsCount}" />
+
+        <!-- 2. Nội dung Thành tích -->
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsRefreshing}"
                      Command="{Binding LoadStatsCommand}">
             <ScrollView>
-                <VerticalStackLayout Padding="16,16,16,104" Spacing="16">
+                <VerticalStackLayout Padding="16,18,16,104" Spacing="18">
 
-                    <!-- Lời nhắc streak -->
-                    <Label Text="{Binding StreakMessage}" Style="{StaticResource MutedLabelStyle}" />
+                    <!-- Tiêu đề căn giữa -->
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="Thành tích"
+                               Style="{StaticResource DisplayTitleStyle}"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="Mỗi ngày một bước tiến!"
+                               Style="{StaticResource MutedLabelStyle}"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
 
-                <!-- Lỗi -->
-                <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
-                    <Label Text="{Binding ErrorMessage}"
-                           TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
-                </Border>
+                    <!-- Lỗi -->
+                    <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                    </Border>
 
-                <!-- 4 KPI StatTile (2x2) -->
-                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                    <components:StatTile Grid.Row="0" Grid.Column="0" Label="Hôm nay" Value="{Binding ReviewedTodayCount}" Subtitle="lượt ôn thẻ" Tone="Accent" />
-                    <components:StatTile Grid.Row="0" Grid.Column="1" Label="Chuỗi Streak" Value="{Binding CurrentStreakDays, StringFormat='{0} ngày'}" Subtitle="liên tiếp" Tone="Warning" />
-                    <components:StatTile Grid.Row="1" Grid.Column="0" Label="Tỷ lệ nhớ" Value="{Binding RetentionRatePercent, StringFormat='{0:0.#}%'}" Subtitle="không bấm Again" Tone="Success" />
-                    <components:StatTile Grid.Row="1" Grid.Column="1" Label="Tổng lượt ôn" Value="{Binding TotalReviews}" Subtitle="từ trước tới nay" Tone="Neutral" />
-                </Grid>
+                    <!-- Hero Huy hiệu nổi bật (Cúp vàng + Pill tím HUY HIỆU ĐẦU + Nút xanh lục VÀO HỌC) -->
+                    <VerticalStackLayout Spacing="12" HorizontalOptions="Fill">
+                        <components:HeroIllustrationView
+                            Kind="Trophy"
+                            WidthRequest="168"
+                            HeightRequest="168"
+                            HorizontalOptions="Center" />
 
-                <!-- Nhiệm vụ hằng ngày -->
-                <components:SurfaceCard>
-                    <VerticalStackLayout Spacing="12">
-                        <Label Text="Nhiệm vụ hằng ngày" Style="{StaticResource SectionTitleStyle}" />
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding DailyQuests}" Spacing="12">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="vm:DailyQuestItemViewModel">
-                                    <VerticalStackLayout Spacing="6">
-                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                            <Label Grid.Column="0" Text="{Binding Title}" FontFamily="InterMedium" FontSize="14" VerticalOptions="Center" />
-                                            <components:Chip Grid.Column="1" Text="{Binding BadgeText}" Tone="{Binding Tone}" />
+                        <Border BackgroundColor="{AppThemeBinding Light=#F3E4FF, Dark=#2E1E3D}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 14"
+                                Padding="14,5"
+                                HorizontalOptions="Center">
+                            <Label Text="HUY HIỆU ĐẦU"
+                                   FontFamily="NunitoExtraBold"
+                                   FontSize="12"
+                                   CharacterSpacing="0.8"
+                                   TextColor="{StaticResource AchievementLight}" />
+                        </Border>
+
+                        <Label Text="{Binding FeaturedAchievementTitle}"
+                               Style="{StaticResource HeadlineStyle}"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Text="{Binding FeaturedAchievementDescription}"
+                               Style="{StaticResource MutedLabelStyle}"
+                               HorizontalTextAlignment="Center"
+                               MaximumWidthRequest="300"
+                               HorizontalOptions="Center" />
+
+                        <components:PrimaryButton
+                            Margin="0,6,0,0"
+                            Text="VÀO HỌC"
+                            Command="{Binding GoToLearnCommand}" />
+                    </VerticalStackLayout>
+
+                    <!-- Nhiệm vụ hằng ngày -->
+                    <components:SurfaceCard Margin="0,8,0,0">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Nhiệm vụ hằng ngày" Style="{StaticResource SectionTitleStyle}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding DailyQuests}" Spacing="12">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DailyQuestItemViewModel">
+                                        <VerticalStackLayout Spacing="6">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <Label Grid.Column="0" Text="{Binding Title}" FontFamily="NunitoBold" FontSize="14" VerticalOptions="Center" />
+                                                <components:Chip Grid.Column="1" Text="{Binding BadgeText}" Tone="{Binding Tone}" />
+                                            </Grid>
+                                            <components:VfProgressBar Progress="{Binding Ratio}" Tone="{Binding Tone}" BarHeight="14" />
+                                            <Label Text="{Binding ProgressText}" Style="{StaticResource CaptionStyle}" />
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <!-- Danh sách Huy hiệu -->
+                    <components:SurfaceCard>
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Huy hiệu thành tích" Style="{StaticResource SectionTitleStyle}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Achievements}" Spacing="10">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AchievementItemViewModel">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                                <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
+                                                <Label Text="{Binding Description}" Style="{StaticResource MutedLabelStyle}" FontSize="13" />
+                                                <Label Text="{Binding ProgressText, StringFormat='Tiến độ: {0}'}" Style="{StaticResource CaptionStyle}" />
+                                            </VerticalStackLayout>
+                                            <components:Chip Grid.Column="1" Text="{Binding StatusText}" Tone="{Binding Tone}" VerticalOptions="Center" />
                                         </Grid>
-                                        <components:VfProgressBar Progress="{Binding Ratio}" Tone="{Binding Tone}" />
-                                        <Label Text="{Binding ProgressText}" Style="{StaticResource CaptionStyle}" />
-                                    </VerticalStackLayout>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
-                    </VerticalStackLayout>
-                </components:SurfaceCard>
-
-                <!-- Huy hiệu & Thành tích -->
-                <components:SurfaceCard>
-                    <VerticalStackLayout Spacing="12">
-                        <Label Text="Huy hiệu thành tích" Style="{StaticResource SectionTitleStyle}" />
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Achievements}" Spacing="10">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="vm:AchievementItemViewModel">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                        <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                            <Label Text="{Binding Title}" FontFamily="InterSemiBold" FontSize="14" />
-                                            <Label Text="{Binding Description}" Style="{StaticResource MutedLabelStyle}" FontSize="12" />
-                                            <Label Text="{Binding ProgressText, StringFormat='Tiến độ: {0}'}" Style="{StaticResource CaptionStyle}" />
-                                        </VerticalStackLayout>
-                                        <components:Chip Grid.Column="1" Text="{Binding StatusText}" Tone="{Binding Tone}" VerticalOptions="Center" />
-                                    </Grid>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
-                    </VerticalStackLayout>
-                </components:SurfaceCard>
-
-                <!-- Bảng xếp hạng tuần (Top 20) -->
-                <components:SurfaceCard>
-                    <VerticalStackLayout Spacing="12">
-                        <VerticalStackLayout Spacing="2">
-                            <Label Text="Bảng xếp hạng tuần" Style="{StaticResource SectionTitleStyle}" />
-                            <Label Text="{Binding LeaderboardNote}" Style="{StaticResource CaptionStyle}" />
-                        </VerticalStackLayout>
-
-                        <Label IsVisible="{Binding HasLeaderboard, Converter={StaticResource InvertedBoolConverter}}"
-                               Text="Chưa có dữ liệu bảng xếp hạng. Hãy đăng nhập và hoàn thành bài học để lên hạng!"
-                               Style="{StaticResource MutedLabelStyle}" />
-
-                        <VerticalStackLayout IsVisible="{Binding HasLeaderboard}"
-                                             BindableLayout.ItemsSource="{Binding LeaderboardEntries}"
-                                             Spacing="8">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="vm:LeaderboardItemViewModel">
-                                    <Grid ColumnDefinitions="36,*,Auto" ColumnSpacing="8" Padding="0,4">
-                                        <Label Grid.Column="0" Text="{Binding RankText}" FontFamily="InterBold" FontSize="14" VerticalOptions="Center" />
-                                        <VerticalStackLayout Grid.Column="1" Spacing="1">
-                                            <Label Text="{Binding DisplayName}" FontFamily="InterMedium" FontSize="14" />
-                                            <Label Text="{Binding SubText}" Style="{StaticResource CaptionStyle}" />
-                                        </VerticalStackLayout>
-                                        <components:Chip Grid.Column="2" Text="{Binding WeeklyXp, StringFormat='{0} XP'}" Tone="{Binding XpTone}" VerticalOptions="Center" />
-                                    </Grid>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
-                    </VerticalStackLayout>
-                </components:SurfaceCard>
-
-                <!-- Biểu đồ 7 ngày gần nhất -->
-                <components:SurfaceCard>
-                    <VerticalStackLayout Spacing="12">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Grid.Column="0" Text="Hoạt động ôn thẻ 7 ngày gần nhất" Style="{StaticResource SectionTitleStyle}" />
-                            <Label Grid.Column="1" Text="Lượt ôn / ngày" Style="{StaticResource CaptionStyle}" VerticalOptions="Center" />
-                        </Grid>
-
-                        <GraphicsView x:Name="WeeklyChartView"
-                                      Drawable="{Binding ChartDrawable}"
-                                      HeightRequest="190" />
-                    </VerticalStackLayout>
-                </components:SurfaceCard>
-
-                <!-- Tổng quan kho từ vựng SM-2 -->
-                <components:SurfaceCard>
-                    <VerticalStackLayout Spacing="12">
-                        <Label Text="{Binding TotalCardsCount, StringFormat='Kho từ vựng SM-2 ({0} thẻ)'}"
-                               Style="{StaticResource SectionTitleStyle}" />
-
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                            <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
-                                <Label Text="{Binding MasteredCardsCount}" FontFamily="InterBold" FontSize="22"
-                                       TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
-                                       HorizontalTextAlignment="Center" />
-                                <Label Text="Đã thuộc (≥7d)" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
-                                <Label Text="{Binding LearningCardsCount}" FontFamily="InterBold" FontSize="22"
-                                       TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"
-                                       HorizontalTextAlignment="Center" />
-                                <Label Text="Đang học" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
-                                <Label Text="{Binding NewCardsCount}" FontFamily="NunitoExtraBold" FontSize="22"
-                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}"
-                                       HorizontalTextAlignment="Center" />
-                                <Label Text="Thẻ mới" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
-                            </VerticalStackLayout>
-                        </Grid>
-                    </VerticalStackLayout>
-                </components:SurfaceCard>
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
 
-            </VerticalStackLayout>
-        </ScrollView>
-    </RefreshView>
+                    <!-- Bảng xếp hạng tuần -->
+                    <components:SurfaceCard>
+                        <VerticalStackLayout Spacing="12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Bảng xếp hạng tuần" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{Binding LeaderboardNote}" Style="{StaticResource CaptionStyle}" />
+                            </VerticalStackLayout>
 
+                            <Label IsVisible="{Binding HasLeaderboard, Converter={StaticResource InvertedBoolConverter}}"
+                                   Text="Chưa có dữ liệu bảng xếp hạng. Hãy đăng nhập và hoàn thành bài học để lên hạng!"
+                                   Style="{StaticResource MutedLabelStyle}" />
+
+                            <VerticalStackLayout IsVisible="{Binding HasLeaderboard}"
+                                                 BindableLayout.ItemsSource="{Binding LeaderboardEntries}"
+                                                 Spacing="8">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LeaderboardItemViewModel">
+                                        <Grid ColumnDefinitions="36,*,Auto" ColumnSpacing="8" Padding="0,4">
+                                            <Label Grid.Column="0" Text="{Binding RankText}" FontFamily="NunitoExtraBold" FontSize="15" VerticalOptions="Center" />
+                                            <VerticalStackLayout Grid.Column="1" Spacing="1">
+                                                <Label Text="{Binding DisplayName}" FontFamily="NunitoBold" FontSize="14" />
+                                                <Label Text="{Binding SubText}" Style="{StaticResource CaptionStyle}" />
+                                            </VerticalStackLayout>
+                                            <components:Chip Grid.Column="2" Text="{Binding WeeklyXp, StringFormat='{0} XP'}" Tone="{Binding XpTone}" VerticalOptions="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <!-- Biểu đồ 7 ngày gần nhất -->
+                    <components:SurfaceCard>
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" Text="Hoạt động 7 ngày gần nhất" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Grid.Column="1" Text="Lượt ôn / ngày" Style="{StaticResource CaptionStyle}" VerticalOptions="Center" />
+                            </Grid>
+
+                            <GraphicsView x:Name="WeeklyChartView"
+                                          Drawable="{Binding ChartDrawable}"
+                                          HeightRequest="190" />
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <!-- 3. Floating Bottom Nav Bar (giữ nguyên bản gốc) -->
         <components:FloatingNavBar Grid.Row="0" Grid.RowSpan="2" ActiveTab="Achievements" />
     </Grid>
 </ContentPage>

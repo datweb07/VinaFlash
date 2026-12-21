@@ -68,6 +68,25 @@ public partial class AccountViewModel : BaseViewModel
     [ObservableProperty]
     private string _reminderStatusMessage = string.Empty;
 
+    [ObservableProperty]
+    private int _currentStreak;
+
+    [ObservableProperty]
+    private int _totalXp;
+
+    [ObservableProperty]
+    private int _heartsCount = 5;
+
+    [ObservableProperty]
+    private bool _isDarkMode;
+
+    [ObservableProperty]
+    private bool _showHeartsEnabled = true;
+
+    public string ProfileHeaderName => IsLoggedIn && !string.IsNullOrWhiteSpace(UserDisplayName)
+        ? UserDisplayName
+        : "Học viên VinaFlash";
+
     public string AuthSubmitText => IsRegisterMode ? "Tạo tài khoản" : "Đăng nhập";
     public string SwitchModeText => IsRegisterMode ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký ngay";
 
@@ -111,6 +130,22 @@ public partial class AccountViewModel : BaseViewModel
     partial void OnHapticEnabledChanged(bool value) => _appPreferences.HapticEnabled = value;
     partial void OnSoundEnabledChanged(bool value) => _appPreferences.SoundEnabled = value;
 
+    partial void OnIsDarkModeChanged(bool value)
+    {
+        var app = Microsoft.Maui.Controls.Application.Current;
+        if (app is not null)
+        {
+            var desired = value ? AppTheme.Dark : AppTheme.Light;
+            if (app.UserAppTheme != desired)
+            {
+                app.UserAppTheme = desired;
+            }
+        }
+    }
+
+    partial void OnIsLoggedInChanged(bool value) => OnPropertyChanged(nameof(ProfileHeaderName));
+    partial void OnUserDisplayNameChanged(string value) => OnPropertyChanged(nameof(ProfileHeaderName));
+
     [RelayCommand]
     public async Task LoadStateAsync()
     {
@@ -126,7 +161,10 @@ public partial class AccountViewModel : BaseViewModel
         }
 
         var localStats = await _learningRepository.GetProfileStatsAsync();
+        CurrentStreak = localStats.CurrentStreak;
+        TotalXp = localStats.TotalXp;
         SelectedDailyGoalXp = localStats.DailyGoalXp;
+        IsDarkMode = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
         HapticEnabled = _appPreferences.HapticEnabled;
         SoundEnabled = _appPreferences.SoundEnabled;
         DailyReminderEnabled = _appPreferences.DailyReminderEnabled;
