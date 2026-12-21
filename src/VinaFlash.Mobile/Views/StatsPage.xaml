@@ -6,18 +6,19 @@
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:StatsViewModel"
+    Shell.NavBarIsVisible="False"
     Title="Thành tích">
 
-    <RefreshView IsRefreshing="{Binding IsRefreshing}"
-                 Command="{Binding LoadStatsCommand}">
-        <ScrollView>
-            <VerticalStackLayout Padding="16,16,16,28" Spacing="16">
+    <Grid RowDefinitions="Auto,*">
+        <components:AppTopBar Grid.Row="0" Subtitle="Thành tích &amp; Thống kê" />
 
-                <!-- Tiêu đề -->
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="Thành tích &amp; Thống kê" Style="{StaticResource HeadlineStyle}" />
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding LoadStatsCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,16,16,28" Spacing="16">
+
+                    <!-- Lời nhắc streak -->
                     <Label Text="{Binding StreakMessage}" Style="{StaticResource MutedLabelStyle}" />
-                </VerticalStackLayout>
 
                 <!-- Lỗi -->
                 <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
@@ -152,4 +153,5 @@
             </VerticalStackLayout>
         </ScrollView>
     </RefreshView>
+    </Grid>
 </ContentPage>

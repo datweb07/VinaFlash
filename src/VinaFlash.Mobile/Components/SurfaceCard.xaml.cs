@@ -2,21 +2,21 @@ using System.Windows.Input;
 
 namespace VinaFlash.Mobile.Components;
 
-[ContentProperty(nameof(CardContent))]
-public partial class SurfaceCard : ContentView
+/// <summary>
+/// Card tối giản chuẩn Material 3 (phẳng, viền 1dp, bo góc 12) kế thừa trực tiếp từ Border
+/// để giữ nguyên BindingContext kế thừa và đảm bảo render ổn định trên cả Android & Windows.
+/// </summary>
+public class SurfaceCard : Border
 {
-    public static readonly BindableProperty CardContentProperty = BindableProperty.Create(
-        nameof(CardContent), typeof(View), typeof(SurfaceCard),
+    public static readonly BindableProperty CardPaddingProperty = BindableProperty.Create(
+        nameof(CardPadding), typeof(Thickness), typeof(SurfaceCard), new Thickness(16),
         propertyChanged: (b, _, newValue) =>
         {
-            if (b is SurfaceCard card && card.CardBorder is not null)
+            if (b is SurfaceCard card && newValue is Thickness t)
             {
-                card.CardBorder.Content = newValue as View;
+                card.Padding = t;
             }
         });
-
-    public static readonly BindableProperty CardPaddingProperty = BindableProperty.Create(
-        nameof(CardPadding), typeof(Thickness), typeof(SurfaceCard), new Thickness(16));
 
     public static readonly BindableProperty TapCommandProperty = BindableProperty.Create(
         nameof(TapCommand), typeof(ICommand), typeof(SurfaceCard),
@@ -27,12 +27,6 @@ public partial class SurfaceCard : ContentView
         propertyChanged: (b, _, _) => ((SurfaceCard)b).SyncTapGesture());
 
     private TapGestureRecognizer? _tapGesture;
-
-    public View? CardContent
-    {
-        get => (View?)GetValue(CardContentProperty);
-        set => SetValue(CardContentProperty, value);
-    }
 
     public Thickness CardPadding
     {
@@ -54,18 +48,30 @@ public partial class SurfaceCard : ContentView
 
     public SurfaceCard()
     {
-        InitializeComponent();
+        StrokeThickness = 1;
+        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(12) };
+        Padding = new Thickness(16);
+
+        ApplyThemeColors();
+        if (Microsoft.Maui.Controls.Application.Current is not null)
+        {
+            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => ApplyThemeColors();
+        }
+    }
+
+    private void ApplyThemeColors()
+    {
+        BackgroundColor = ThemeTokenHelper.GetColor("SurfaceLight", "SurfaceDark", Color.FromArgb("#F8F9FA"));
+        Stroke = new SolidColorBrush(ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#DADCE0")));
     }
 
     private void SyncTapGesture()
     {
-        if (CardBorder is null) return;
-
         if (TapCommand is null)
         {
             if (_tapGesture is not null)
             {
-                CardBorder.GestureRecognizers.Remove(_tapGesture);
+                GestureRecognizers.Remove(_tapGesture);
                 _tapGesture = null;
             }
             return;
@@ -74,7 +80,7 @@ public partial class SurfaceCard : ContentView
         if (_tapGesture is null)
         {
             _tapGesture = new TapGestureRecognizer();
-            CardBorder.GestureRecognizers.Add(_tapGesture);
+            GestureRecognizers.Add(_tapGesture);
         }
 
         _tapGesture.Command = TapCommand;

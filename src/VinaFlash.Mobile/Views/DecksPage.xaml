@@ -6,24 +6,25 @@
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:DecksViewModel"
+    Shell.NavBarIsVisible="False"
     Title="Ôn tập">
 
-    <ContentPage.ToolbarItems>
-        <ToolbarItem Text="{Binding ThemeToggleText}" Command="{Binding ToggleThemeCommand}" />
-        <ToolbarItem Text="+ Bộ thẻ" Command="{Binding CreateDeckCommand}" />
-    </ContentPage.ToolbarItems>
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <components:AppTopBar Grid.Row="0" Subtitle="Ôn tập từ vựng SM-2" />
 
-    <Grid RowDefinitions="Auto,Auto,*" Padding="16,16,16,12" RowSpacing="16">
-
-        <!-- Tiêu đề -->
-        <VerticalStackLayout Grid.Row="0" Spacing="4">
-            <Label Text="Ôn tập từ vựng" Style="{StaticResource HeadlineStyle}" />
-            <Label Text="Chọn một bộ thẻ để quản lý từ vựng hoặc bắt đầu ôn lặp lại ngắt quãng (SM-2)."
-                   Style="{StaticResource MutedLabelStyle}" />
-        </VerticalStackLayout>
+        <!-- Thanh tiêu đề + nút tạo bộ thẻ duy nhất -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Padding="16,14,16,8" ColumnSpacing="12" VerticalOptions="Center">
+            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                <Label Text="Bộ thẻ của bạn" Style="{StaticResource SectionTitleStyle}" />
+                <Label Text="Chạm vào bộ thẻ để ôn tập lặp lại ngắt quãng" Style="{StaticResource CaptionStyle}" />
+            </VerticalStackLayout>
+            <components:OutlinedButton Grid.Column="1" Text="+ Bộ thẻ" Tone="Accent" IsCompact="True"
+                                       VerticalOptions="Center" Command="{Binding CreateDeckCommand}" />
+        </Grid>
 
         <!-- Trạng thái lỗi -->
-        <Border Grid.Row="1"
+        <Border Grid.Row="2"
+                Margin="16,0,16,8"
                 IsVisible="{Binding HasError}"
                 Style="{StaticResource ErrorBannerStyle}">
             <Label Text="{Binding ErrorMessage}"
@@ -31,7 +32,7 @@
         </Border>
 
         <!-- Danh sách bộ thẻ + Skeleton + Empty -->
-        <Grid Grid.Row="2">
+        <Grid Grid.Row="3" Padding="16,4,16,12">
             <RefreshView IsRefreshing="{Binding IsRefreshing}"
                          Command="{Binding LoadDecksCommand}">
                 <CollectionView ItemsSource="{Binding Decks}"
@@ -66,17 +67,10 @@
                                             CommandParameter="{Binding .}" />
                                     </Grid>
 
-                                    <!-- Chip thống kê nhanh chuẩn Light/Dark -->
                                     <HorizontalStackLayout Spacing="8">
-                                        <components:Chip
-                                            Text="{Binding TotalCards, StringFormat='{0} thẻ'}"
-                                            Tone="Accent" />
-                                        <components:Chip
-                                            Text="{Binding DueCards, StringFormat='{0} đến hạn'}"
-                                            Tone="Warning" />
-                                        <components:Chip
-                                            Text="{Binding NewCards, StringFormat='{0} thẻ mới'}"
-                                            Tone="Success" />
+                                        <components:Chip Text="{Binding TotalCards, StringFormat='{0} thẻ'}" Tone="Accent" />
+                                        <components:Chip Text="{Binding DueCards, StringFormat='{0} đến hạn'}" Tone="Warning" />
+                                        <components:Chip Text="{Binding NewCards, StringFormat='{0} thẻ mới'}" Tone="Success" />
                                     </HorizontalStackLayout>
                                 </VerticalStackLayout>
                             </components:SurfaceCard>
@@ -85,7 +79,6 @@
                 </CollectionView>
             </RefreshView>
 
-            <!-- Trạng thái rỗng -->
             <components:EmptyState
                 IsVisible="{Binding IsEmpty}"
                 Glyph="+"
@@ -94,9 +87,7 @@
                 ActionText="+ Tạo bộ thẻ đầu tiên"
                 ActionCommand="{Binding CreateDeckCommand}" />
 
-            <!-- Skeleton Loading -->
             <VerticalStackLayout IsVisible="{Binding IsBusy}" Spacing="12">
-                <components:SkeletonBox BoxHeight="104" />
                 <components:SkeletonBox BoxHeight="104" />
                 <components:SkeletonBox BoxHeight="104" />
             </VerticalStackLayout>
