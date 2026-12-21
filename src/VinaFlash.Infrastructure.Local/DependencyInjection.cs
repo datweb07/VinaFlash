@@ -22,10 +22,13 @@ public static class DependencyInjection
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
         services.AddSingleton<ISm2Scheduler, Sm2Scheduler>();
         services.AddSingleton<IReviewQueueService, ReviewQueueService>();
+        services.AddSingleton<VinaFlash.Application.Exercises.IAnswerGradingService, VinaFlash.Application.Exercises.AnswerGradingService>();
+        services.AddSingleton<IXpStreakCalculator, XpStreakCalculator>();
 
         services.AddSingleton<IDeckRepository, SqliteDeckRepository>();
         services.AddSingleton<ICardRepository, SqliteCardRepository>();
         services.AddSingleton<IReviewLogRepository, SqliteReviewLogRepository>();
+        services.AddSingleton<ILocalLearningRepository, SqliteLearningRepository>();
         services.AddSingleton<ILocalDatabaseSeeder, LocalDatabaseSeeder>();
 
         services.AddSingleton<IApiClient, VinaFlashApiClient>();

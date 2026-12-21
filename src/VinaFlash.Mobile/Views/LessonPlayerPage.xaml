@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.LessonPlayerPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:ex="clr-namespace:VinaFlash.Application.Exercises;assembly=VinaFlash.Application"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:LessonPlayerViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,14,16,16" RowSpacing="14">
+
+        <!-- Thanh tiến độ & nút Thoát -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center"
+              IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
+            <components:OutlinedButton
+                Grid.Column="0"
+                Text="✕"
+                Tone="Neutral"
+                IsCompact="True"
+                Command="{Binding ExitLessonCommand}" />
+
+            <components:VfProgressBar
+                Grid.Column="1"
+                Progress="{Binding ProgressRatio}"
+                Tone="Accent"
+                VerticalOptions="Center" />
+
+            <Label Grid.Column="2"
+                   Text="{Binding ProgressText}"
+                   Style="{StaticResource CaptionStyle}"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <!-- NỘI DUNG BÀI TẬP -->
+        <ScrollView Grid.Row="1"
+                    IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
+            <VerticalStackLayout Spacing="16">
+
+                <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                    <Label Text="{Binding ErrorMessage}"
+                           TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                </Border>
+
+                <components:Chip Text="{Binding ExerciseTypeLabel}" Tone="Accent" />
+
+                <Label Text="{Binding Prompt}" Style="{StaticResource HeadlineStyle}" />
+
+                <!-- Nút phát âm (TTS) cho bài Nghe / Trắc nghiệm có audio -->
+                <components:OutlinedButton
+                    IsVisible="{Binding HasAudio}"
+                    Text="Nghe phát âm"
+                    Tone="Accent"
+                    HorizontalOptions="Start"
+                    Command="{Binding PlayAudioCommand}" />
+
+                <!-- Câu gốc / Câu điền từ -->
+                <components:SurfaceCard
+                    IsVisible="{Binding SourceText, Converter={StaticResource StringNotNullOrEmptyConverter}}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding SourceText}"
+                               FontFamily="InterSemiBold"
+                               FontSize="17" />
+                        <Label Text="{Binding HintText, StringFormat='Gợi ý: {0}'}"
+                               Style="{StaticResource CaptionStyle}"
+                               IsVisible="{Binding HintText, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <!-- 1. MULTIPLE CHOICE / LISTEN CHOOSE -->
+                <VerticalStackLayout IsVisible="{Binding IsChoiceMode}"
+                                     BindableLayout.ItemsSource="{Binding ChoiceItems}"
+                                     Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChoiceOptionItem">
+                            <components:AnswerOption
+                                LeadingBadge="{Binding Badge}"
+                                Text="{Binding Text}"
+                                State="{Binding State}"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LessonPlayerViewModel}}, Path=SelectChoiceCommand}"
+                                CommandParameter="{Binding .}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- 2. TRANSLATE / FILL BLANK / LISTEN & TYPE -->
+                <VerticalStackLayout IsVisible="{Binding IsTextInputMode}" Spacing="12">
+                    <FlexLayout Wrap="Wrap"
+                                JustifyContent="Start"
+                                BindableLayout.ItemsSource="{Binding QuickFillChoices}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <components:OutlinedButton
+                                    Margin="0,0,8,8"
+                                    Text="{Binding .}"
+                                    Tone="Accent"
+                                    IsCompact="True"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LessonPlayerViewModel}}, Path=PickQuickFillCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <Border Style="{StaticResource InputWrapperStyle}">
+                        <Entry Style="{StaticResource FormEntryStyle}"
+                               Placeholder="Nhập câu trả lời của bạn..."
+                               IsEnabled="{Binding IsChecked, Converter={StaticResource InvertedBoolConverter}}"
+                               Text="{Binding UserTextAnswer}" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- 3. WORD ORDER -->
+                <VerticalStackLayout IsVisible="{Binding IsWordOrderMode}" Spacing="12">
+                    <components:SurfaceCard>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Câu bạn đã ghép:" Style="{StaticResource CaptionStyle}" />
+                            <Label Text="{Binding SelectedSentencePreview}"
+                                   FontFamily="InterSemiBold"
+                                   FontSize="16"
+                                   MinimumHeightRequest="28" />
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <FlexLayout Wrap="Wrap"
+                                JustifyContent="Start"
+                                BindableLayout.ItemsSource="{Binding WordBank}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:WordTokenItem">
+                                <components:OutlinedButton
+                                    Margin="0,0,8,8"
+                                    Text="{Binding Word}"
+                                    Tone="{Binding Tone}"
+                                    IsCompact="True"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LessonPlayerViewModel}}, Path=ToggleWordTokenCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                </VerticalStackLayout>
+
+                <!-- 4. MATCH PAIRS -->
+                <Grid IsVisible="{Binding IsMatchPairsMode}" ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <VerticalStackLayout Grid.Column="0"
+                                         BindableLayout.ItemsSource="{Binding LeftMatchItems}"
+                                         Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MatchPairNode">
+                                <components:AnswerOption
+                                    Text="{Binding Text}"
+                                    State="{Binding State}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LessonPlayerViewModel}}, Path=TapMatchNodeCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1"
+                                         BindableLayout.ItemsSource="{Binding RightMatchItems}"
+                                         Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MatchPairNode">
+                                <components:AnswerOption
+                                    Text="{Binding Text}"
+                                    State="{Binding State}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LessonPlayerViewModel}}, Path=TapMatchNodeCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </Grid>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- MÀN HÌNH TỔNG KẾT BÀI HỌC -->
+        <ScrollView Grid.Row="0" Grid.RowSpan="3" IsVisible="{Binding IsCompleted}">
+            <VerticalStackLayout Padding="0,20,0,24" Spacing="16">
+
+                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                    <components:Chip Text="HOÀN THÀNH BÀI HỌC" Tone="Success" HorizontalOptions="Center" />
+                    <Label Text="{Binding LessonTitle}" Style="{StaticResource HeadlineStyle}" HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding SummarySyncStatus}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <components:StatTile Grid.Row="0" Grid.Column="0" Label="XP nhận được" Value="{Binding EarnedXp, StringFormat='+{0} XP'}" Tone="Accent" />
+                    <components:StatTile Grid.Row="0" Grid.Column="1" Label="Độ chính xác" Value="{Binding AccuracyPercent, StringFormat='{0:0.#}%'}" Tone="Success" />
+                    <components:StatTile Grid.Row="1" Grid.Column="0" Label="Thời gian" Value="{Binding DurationText}" Tone="Neutral" />
+                    <components:StatTile Grid.Row="1" Grid.Column="1" Label="Chuỗi Streak" Value="{Binding CurrentStreak, StringFormat='{0} ngày'}" Tone="Warning" />
+                </Grid>
+
+                <!-- Cầu nối từ vựng -> Flashcard SM-2 -->
+                <components:SurfaceCard IsVisible="{Binding HasVocabulary}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Từ vựng mới trong bài" Style="{StaticResource SectionTitleStyle}" />
+
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding LessonVocabulary}" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="ex:VocabularyItemDto">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <VerticalStackLayout Grid.Column="0">
+                                            <Label Text="{Binding FrontText}" FontFamily="InterSemiBold" FontSize="14" />
+                                            <Label Text="{Binding BackText}" Style="{StaticResource MutedLabelStyle}" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1"
+                                               Text="{Binding Phonetic}"
+                                               Style="{StaticResource CaptionStyle}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <Label Text="{Binding VocabularyAddedMessage}"
+                               IsVisible="{Binding VocabularyAddedMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                               TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
+                               FontSize="12" />
+
+                        <components:OutlinedButton
+                            Text="+ Lưu từ mới vào Ôn tập (SM-2)"
+                            Tone="Accent"
+                            Command="{Binding AddVocabularyToFlashcardsCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <components:PrimaryButton
+                    Text="Quay lại lộ trình học"
+                    Command="{Binding ExitLessonCommand}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- THANH HÀNH ĐỘNG & PHẢN HỒI ĐÚNG/SAI Ở ĐÁY -->
+        <VerticalStackLayout Grid.Row="2" Spacing="10"
+                             IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
+
+            <!-- Panel phản hồi sau khi kiểm tra -->
+            <components:SurfaceCard IsVisible="{Binding IsChecked}">
+                <VerticalStackLayout Spacing="6">
+                    <components:Chip Text="{Binding FeedbackTitle}" Tone="{Binding FeedbackTone}" />
+                    <Label Text="{Binding FeedbackMessage}" FontFamily="InterMedium" FontSize="14" />
+                    <Label Text="{Binding ExplanationText}"
+                           Style="{StaticResource MutedLabelStyle}"
+                           IsVisible="{Binding ExplanationText, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                </VerticalStackLayout>
+            </components:SurfaceCard>
+
+            <components:PrimaryButton
+                Text="Kiểm tra đáp án"
+                IsVisible="{Binding IsChecked, Converter={StaticResource InvertedBoolConverter}}"
+                Command="{Binding CheckAnswerCommand}" />
+
+            <components:PrimaryButton
+                Text="Tiếp tục"
+                IsVisible="{Binding IsChecked}"
+                Command="{Binding NextExerciseCommand}" />
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

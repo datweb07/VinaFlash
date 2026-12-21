@@ -1,0 +1,696 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Text.Json;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Exercises;
+using VinaFlash.Application.Interfaces;
+using VinaFlash.Domain.Enums;
+using VinaFlash.Mobile.Components;
+
+namespace VinaFlash.Mobile.ViewModels;
+
+public sealed partial class ChoiceOptionItem : ObservableObject
+{
+    public int Index { get; init; }
+    public string Badge { get; init; } = string.Empty;
+    public string Text { get; init; } = string.Empty;
+
+    [ObservableProperty]
+    private AnswerOptionState _state = AnswerOptionState.Default;
+}
+
+public sealed partial class WordTokenItem : ObservableObject
+{
+    public int Id { get; init; }
+    public string Word { get; init; } = string.Empty;
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    public ComponentTone Tone => IsSelected ? ComponentTone.Accent : ComponentTone.Neutral;
+
+    partial void OnIsSelectedChanged(bool value) => OnPropertyChanged(nameof(Tone));
+}
+
+public sealed partial class MatchPairNode : ObservableObject
+{
+    public string Key { get; init; } = string.Empty;
+    public string Text { get; init; } = string.Empty;
+    public bool IsLeft { get; init; }
+
+    [ObservableProperty]
+    private AnswerOptionState _state = AnswerOptionState.Default;
+}
+
+[QueryProperty(nameof(LessonIdString), "lessonId")]
+public sealed partial class LessonPlayerViewModel : BaseViewModel
+{
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+
+    private readonly ILocalLearningRepository _learningRepository;
+    private readonly IAnswerGradingService _gradingService;
+    private readonly ITextToSpeechService _tts;
+    private readonly IApiClient _apiClient;
+    private readonly Stopwatch _stopwatch = new();
+
+    private LessonDetailDto? _lesson;
+    private int _currentIndex;
+    private int _correctCount;
+    private int _wrongCount;
+
+    // Parsed payload state for current exercise
+    private MultipleChoicePayload? _mcPayload;
+    private TranslatePayload? _translatePayload;
+    private WordOrderPayload? _wordOrderPayload;
+    private FillBlankPayload? _fillBlankPayload;
+    private ListenAndTypePayload? _listenTypePayload;
+    private ListenChoosePayload? _listenChoosePayload;
+    private MatchPairsPayload? _matchPairsPayload;
+
+    private MatchPairNode? _selectedLeftMatch;
+    private readonly Dictionary<string, string> _matchedPairs = new();
+
+    [ObservableProperty]
+    private string _lessonIdString = string.Empty;
+
+    [ObservableProperty]
+    private string _lessonTitle = string.Empty;
+
+    [ObservableProperty]
+    private double _progressRatio;
+
+    [ObservableProperty]
+    private string _progressText = "0 / 0";
+
+    [ObservableProperty]
+    private string _exerciseTypeLabel = string.Empty;
+
+    [ObservableProperty]
+    private string _prompt = string.Empty;
+
+    [ObservableProperty]
+    private string _sourceText = string.Empty;
+
+    [ObservableProperty]
+    private string _hintText = string.Empty;
+
+    [ObservableProperty]
+    private string _audioTtsText = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasAudio;
+
+    // Exercise mode visibility flags
+    [ObservableProperty]
+    private bool _isChoiceMode;
+
+    [ObservableProperty]
+    private bool _isTextInputMode;
+
+    [ObservableProperty]
+    private bool _isWordOrderMode;
+
+    [ObservableProperty]
+    private bool _isMatchPairsMode;
+
+    [ObservableProperty]
+    private string _userTextAnswer = string.Empty;
+
+    [ObservableProperty]
+    private string _selectedSentencePreview = string.Empty;
+
+    // Feedback state
+    [ObservableProperty]
+    private bool _isChecked;
+
+    [ObservableProperty]
+    private string _feedbackTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _feedbackMessage = string.Empty;
+
+    [ObservableProperty]
+    private string _explanationText = string.Empty;
+
+    [ObservableProperty]
+    private ComponentTone _feedbackTone = ComponentTone.Success;
+
+    // Completion / Summary state
+    [ObservableProperty]
+    private bool _isCompleted;
+
+    [ObservableProperty]
+    private int _earnedXp;
+
+    [ObservableProperty]
+    private double _accuracyPercent;
+
+    [ObservableProperty]
+    private string _durationText = "00:00";
+
+    [ObservableProperty]
+    private int _currentStreak;
+
+    [ObservableProperty]
+    private string _summarySyncStatus = string.Empty;
+
+    [ObservableProperty]
+    private string _vocabularyAddedMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasVocabulary;
+
+    public ObservableCollection<ChoiceOptionItem> ChoiceItems { get; } = new();
+    public ObservableCollection<string> QuickFillChoices { get; } = new();
+    public ObservableCollection<WordTokenItem> WordBank { get; } = new();
+    public ObservableCollection<WordTokenItem> SelectedWordTokens { get; } = new();
+    public ObservableCollection<MatchPairNode> LeftMatchItems { get; } = new();
+    public ObservableCollection<MatchPairNode> RightMatchItems { get; } = new();
+    public ObservableCollection<VocabularyItemDto> LessonVocabulary { get; } = new();
+
+    private int? _selectedChoiceIndex;
+
+    public LessonPlayerViewModel(
+        ILocalLearningRepository learningRepository,
+        IAnswerGradingService gradingService,
+        ITextToSpeechService tts,
+        IApiClient apiClient)
+    {
+        _learningRepository = learningRepository;
+        _gradingService = gradingService;
+        _tts = tts;
+        _apiClient = apiClient;
+        Title = "Bài học";
+    }
+
+    partial void OnLessonIdStringChanged(string value)
+    {
+        if (Guid.TryParse(value, out var id))
+        {
+            _ = LoadLessonAsync(id);
+        }
+    }
+
+    public async Task LoadLessonAsync(Guid lessonId)
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        ErrorMessage = null;
+        IsCompleted = false;
+
+        try
+        {
+            _lesson = await _learningRepository.GetLessonDetailAsync(lessonId);
+            if (_lesson is null || _lesson.Exercises.Count == 0)
+            {
+                ErrorMessage = "Không tìm thấy nội dung bài học.";
+                return;
+            }
+
+            LessonTitle = _lesson.Title;
+            Title = _lesson.Title;
+            _currentIndex = 0;
+            _correctCount = 0;
+            _wrongCount = 0;
+
+            LessonVocabulary.Clear();
+            foreach (var v in _lesson.Vocabulary)
+            {
+                LessonVocabulary.Add(v);
+            }
+            HasVocabulary = LessonVocabulary.Count > 0;
+            VocabularyAddedMessage = string.Empty;
+
+            _stopwatch.Restart();
+            LoadCurrentExercise();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Không thể mở bài học: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private void LoadCurrentExercise()
+    {
+        if (_lesson is null || _currentIndex >= _lesson.Exercises.Count) return;
+
+        var ex = _lesson.Exercises[_currentIndex];
+        ProgressText = $"{_currentIndex + 1} / {_lesson.Exercises.Count}";
+        ProgressRatio = (double)_currentIndex / _lesson.Exercises.Count;
+
+        Prompt = ex.Prompt;
+        ExplanationText = ex.Explanation ?? string.Empty;
+        SourceText = string.Empty;
+        HintText = string.Empty;
+        AudioTtsText = string.Empty;
+        HasAudio = false;
+        UserTextAnswer = string.Empty;
+        SelectedSentencePreview = string.Empty;
+        _selectedChoiceIndex = null;
+        _selectedLeftMatch = null;
+        _matchedPairs.Clear();
+
+        IsChecked = false;
+        IsChoiceMode = false;
+        IsTextInputMode = false;
+        IsWordOrderMode = false;
+        IsMatchPairsMode = false;
+
+        ChoiceItems.Clear();
+        QuickFillChoices.Clear();
+        WordBank.Clear();
+        SelectedWordTokens.Clear();
+        LeftMatchItems.Clear();
+        RightMatchItems.Clear();
+
+        _mcPayload = null;
+        _translatePayload = null;
+        _wordOrderPayload = null;
+        _fillBlankPayload = null;
+        _listenTypePayload = null;
+        _listenChoosePayload = null;
+        _matchPairsPayload = null;
+
+        switch (ex.Type)
+        {
+            case ExerciseType.MultipleChoice:
+            {
+                ExerciseTypeLabel = "TRẮC NGHIỆM";
+                _mcPayload = JsonSerializer.Deserialize<MultipleChoicePayload>(ex.PayloadJson, JsonOptions);
+                IsChoiceMode = true;
+                if (_mcPayload is not null)
+                {
+                    if (!string.IsNullOrWhiteSpace(_mcPayload.AudioText))
+                    {
+                        AudioTtsText = _mcPayload.AudioText;
+                        HasAudio = true;
+                    }
+                    for (int i = 0; i < _mcPayload.Options.Count; i++)
+                    {
+                        ChoiceItems.Add(new ChoiceOptionItem
+                        {
+                            Index = i,
+                            Badge = ((char)('A' + i)).ToString(),
+                            Text = _mcPayload.Options[i]
+                        });
+                    }
+                }
+                break;
+            }
+            case ExerciseType.ListenChoose:
+            {
+                ExerciseTypeLabel = "NGHE & CHỌN";
+                _listenChoosePayload = JsonSerializer.Deserialize<ListenChoosePayload>(ex.PayloadJson, JsonOptions);
+                IsChoiceMode = true;
+                if (_listenChoosePayload is not null)
+                {
+                    AudioTtsText = _listenChoosePayload.TtsText;
+                    HasAudio = true;
+                    for (int i = 0; i < _listenChoosePayload.Options.Count; i++)
+                    {
+                        ChoiceItems.Add(new ChoiceOptionItem
+                        {
+                            Index = i,
+                            Badge = ((char)('A' + i)).ToString(),
+                            Text = _listenChoosePayload.Options[i]
+                        });
+                    }
+                    _ = PlayAudioAsync();
+                }
+                break;
+            }
+            case ExerciseType.TranslateEnToVi:
+            case ExerciseType.TranslateViToEn:
+            {
+                ExerciseTypeLabel = ex.Type == ExerciseType.TranslateEnToVi ? "DỊCH ANH → VIỆT" : "DỊCH VIỆT → ANH";
+                _translatePayload = JsonSerializer.Deserialize<TranslatePayload>(ex.PayloadJson, JsonOptions);
+                IsTextInputMode = true;
+                if (_translatePayload is not null)
+                {
+                    SourceText = _translatePayload.SourceText;
+                    HintText = _translatePayload.Hint ?? string.Empty;
+                    if (ex.Type == ExerciseType.TranslateEnToVi)
+                    {
+                        AudioTtsText = _translatePayload.SourceText;
+                        HasAudio = true;
+                    }
+                }
+                break;
+            }
+            case ExerciseType.FillBlank:
+            {
+                ExerciseTypeLabel = "ĐIỀN VÀO CHỖ TRỐNG";
+                _fillBlankPayload = JsonSerializer.Deserialize<FillBlankPayload>(ex.PayloadJson, JsonOptions);
+                IsTextInputMode = true;
+                if (_fillBlankPayload is not null)
+                {
+                    SourceText = _fillBlankPayload.SentenceWithBlank;
+                    HintText = _fillBlankPayload.Hint ?? string.Empty;
+                    foreach (var c in _fillBlankPayload.Choices ?? [])
+                    {
+                        QuickFillChoices.Add(c);
+                    }
+                }
+                break;
+            }
+            case ExerciseType.ListenAndType:
+            {
+                ExerciseTypeLabel = "NGHE & GÕ LẠI";
+                _listenTypePayload = JsonSerializer.Deserialize<ListenAndTypePayload>(ex.PayloadJson, JsonOptions);
+                IsTextInputMode = true;
+                if (_listenTypePayload is not null)
+                {
+                    AudioTtsText = _listenTypePayload.TtsText;
+                    HasAudio = true;
+                    SourceText = "Nhấn nút Phát âm để nghe và gõ lại chính xác câu tiếng Anh.";
+                    _ = PlayAudioAsync();
+                }
+                break;
+            }
+            case ExerciseType.WordOrder:
+            {
+                ExerciseTypeLabel = "SẮP XẾP TỪ THÀNH CÂU";
+                _wordOrderPayload = JsonSerializer.Deserialize<WordOrderPayload>(ex.PayloadJson, JsonOptions);
+                IsWordOrderMode = true;
+                if (_wordOrderPayload is not null)
+                {
+                    SourceText = _wordOrderPayload.SourceText;
+                    var allTokens = _wordOrderPayload.CorrectTokens
+                        .Concat(_wordOrderPayload.DistractorTokens ?? [])
+                        .OrderBy(_ => Random.Shared.Next())
+                        .ToList();
+                    for (int i = 0; i < allTokens.Count; i++)
+                    {
+                        WordBank.Add(new WordTokenItem { Id = i, Word = allTokens[i] });
+                    }
+                }
+                break;
+            }
+            case ExerciseType.MatchPairs:
+            {
+                ExerciseTypeLabel = "GHÉP CẶP TỪ";
+                _matchPairsPayload = JsonSerializer.Deserialize<MatchPairsPayload>(ex.PayloadJson, JsonOptions);
+                IsMatchPairsMode = true;
+                if (_matchPairsPayload is not null)
+                {
+                    foreach (var p in _matchPairsPayload.Pairs)
+                    {
+                        LeftMatchItems.Add(new MatchPairNode { Key = p.Left, Text = p.Left, IsLeft = true });
+                    }
+                    foreach (var p in _matchPairsPayload.Pairs.OrderBy(_ => Random.Shared.Next()))
+                    {
+                        RightMatchItems.Add(new MatchPairNode { Key = p.Right, Text = p.Right, IsLeft = false });
+                    }
+                }
+                break;
+            }
+        }
+    }
+
+    [RelayCommand]
+    private async Task PlayAudioAsync()
+    {
+        if (string.IsNullOrWhiteSpace(AudioTtsText)) return;
+        try
+        {
+            await _tts.SpeakAsync(AudioTtsText);
+        }
+        catch
+        {
+            // Bỏ qua nếu thiết bị chưa cài TTS
+        }
+    }
+
+    [RelayCommand]
+    private void SelectChoice(ChoiceOptionItem? item)
+    {
+        if (item is null || IsChecked) return;
+        _selectedChoiceIndex = item.Index;
+        foreach (var opt in ChoiceItems)
+        {
+            opt.State = opt.Index == item.Index ? AnswerOptionState.Selected : AnswerOptionState.Default;
+        }
+    }
+
+    [RelayCommand]
+    private void PickQuickFill(string? word)
+    {
+        if (string.IsNullOrWhiteSpace(word) || IsChecked) return;
+        UserTextAnswer = word;
+    }
+
+    [RelayCommand]
+    private void ToggleWordToken(WordTokenItem? token)
+    {
+        if (token is null || IsChecked) return;
+        if (token.IsSelected)
+        {
+            token.IsSelected = false;
+            SelectedWordTokens.Remove(token);
+        }
+        else
+        {
+            token.IsSelected = true;
+            SelectedWordTokens.Add(token);
+        }
+
+        SelectedSentencePreview = string.Join(" ", SelectedWordTokens.Select(t => t.Word));
+    }
+
+    [RelayCommand]
+    private void TapMatchNode(MatchPairNode? node)
+    {
+        if (node is null || IsChecked || node.State == AnswerOptionState.Correct) return;
+
+        if (node.IsLeft)
+        {
+            foreach (var l in LeftMatchItems.Where(x => x.State == AnswerOptionState.Selected))
+            {
+                l.State = AnswerOptionState.Default;
+            }
+            node.State = AnswerOptionState.Selected;
+            _selectedLeftMatch = node;
+            return;
+        }
+
+        if (_selectedLeftMatch is null || _matchPairsPayload is null) return;
+
+        var expected = _matchPairsPayload.Pairs.FirstOrDefault(p => p.Left == _selectedLeftMatch.Key);
+        if (expected is not null && string.Equals(expected.Right, node.Key, StringComparison.OrdinalIgnoreCase))
+        {
+            _selectedLeftMatch.State = AnswerOptionState.Correct;
+            node.State = AnswerOptionState.Correct;
+            _matchedPairs[_selectedLeftMatch.Key] = node.Key;
+            _selectedLeftMatch = null;
+            PerformHaptic(HapticFeedbackType.Click);
+
+            if (_matchedPairs.Count == _matchPairsPayload.Pairs.Count)
+            {
+                CheckAnswer();
+            }
+        }
+        else
+        {
+            _selectedLeftMatch.State = AnswerOptionState.Default;
+            _selectedLeftMatch = null;
+            PerformHaptic(HapticFeedbackType.LongPress);
+        }
+    }
+
+    [RelayCommand]
+    private void CheckAnswer()
+    {
+        if (_lesson is null || IsChecked) return;
+        var ex = _lesson.Exercises[_currentIndex];
+        AnswerGradeResult grade;
+
+        switch (ex.Type)
+        {
+            case ExerciseType.MultipleChoice when _mcPayload is not null:
+                grade = _gradingService.GradeMultipleChoice(_selectedChoiceIndex ?? -1, _mcPayload.CorrectIndex, _mcPayload.Options);
+                MarkChoiceStates(_mcPayload.CorrectIndex);
+                break;
+
+            case ExerciseType.ListenChoose when _listenChoosePayload is not null:
+                grade = _gradingService.GradeMultipleChoice(_selectedChoiceIndex ?? -1, _listenChoosePayload.CorrectIndex, _listenChoosePayload.Options);
+                MarkChoiceStates(_listenChoosePayload.CorrectIndex);
+                break;
+
+            case ExerciseType.TranslateEnToVi or ExerciseType.TranslateViToEn when _translatePayload is not null:
+                grade = _gradingService.GradeTextAnswer(UserTextAnswer, _translatePayload.AcceptedAnswers);
+                break;
+
+            case ExerciseType.FillBlank when _fillBlankPayload is not null:
+                grade = _gradingService.GradeTextAnswer(UserTextAnswer, _fillBlankPayload.AcceptedAnswers);
+                break;
+
+            case ExerciseType.ListenAndType when _listenTypePayload is not null:
+                grade = _gradingService.GradeTextAnswer(UserTextAnswer, _listenTypePayload.AcceptedAnswers);
+                break;
+
+            case ExerciseType.WordOrder when _wordOrderPayload is not null:
+                grade = _gradingService.GradeWordOrder(
+                    SelectedWordTokens.Select(t => t.Word).ToList(),
+                    _wordOrderPayload.CorrectTokens);
+                break;
+
+            case ExerciseType.MatchPairs when _matchPairsPayload is not null:
+                grade = _gradingService.GradeMatchPairs(_matchedPairs, _matchPairsPayload.Pairs);
+                break;
+
+            default:
+                grade = new AnswerGradeResult(AnswerGradeStatus.Correct, "", "Đã ghi nhận.");
+                break;
+        }
+
+        IsChecked = true;
+        if (grade.Status == AnswerGradeStatus.Correct)
+        {
+            _correctCount++;
+            FeedbackTitle = "Chính xác!";
+            FeedbackTone = ComponentTone.Success;
+            PerformHaptic(HapticFeedbackType.Click);
+        }
+        else if (grade.Status == AnswerGradeStatus.AlmostCorrect)
+        {
+            _correctCount++;
+            FeedbackTitle = "Gần đúng (chú ý chính tả)";
+            FeedbackTone = ComponentTone.Warning;
+            PerformHaptic(HapticFeedbackType.Click);
+        }
+        else
+        {
+            _wrongCount++;
+            FeedbackTitle = "Chưa chính xác";
+            FeedbackTone = ComponentTone.Error;
+            PerformHaptic(HapticFeedbackType.LongPress);
+        }
+
+        FeedbackMessage = grade.FeedbackMessage;
+    }
+
+    private void MarkChoiceStates(int correctIndex)
+    {
+        foreach (var opt in ChoiceItems)
+        {
+            if (opt.Index == correctIndex)
+                opt.State = AnswerOptionState.Correct;
+            else if (opt.Index == _selectedChoiceIndex)
+                opt.State = AnswerOptionState.Wrong;
+            else
+                opt.State = AnswerOptionState.Default;
+        }
+    }
+
+    [RelayCommand]
+    private async Task NextExerciseAsync()
+    {
+        if (_lesson is null) return;
+
+        if (_currentIndex + 1 < _lesson.Exercises.Count)
+        {
+            _currentIndex++;
+            LoadCurrentExercise();
+            return;
+        }
+
+        await CompleteLessonAsync();
+    }
+
+    private async Task CompleteLessonAsync()
+    {
+        if (_lesson is null) return;
+        _stopwatch.Stop();
+        int durationSec = Math.Max(3, (int)_stopwatch.Elapsed.TotalSeconds);
+        DurationText = TimeSpan.FromSeconds(durationSec).ToString(@"mm\:ss");
+        ProgressRatio = 1.0;
+
+        // 1. Lưu kết quả vào SQLite cục bộ ngay lập tức (Offline-First)
+        var localResult = await _learningRepository.RecordAttemptLocallyAsync(
+            _lesson.Id,
+            _lesson.Exercises.Count,
+            _correctCount,
+            _wrongCount,
+            durationSec);
+
+        EarnedXp = localResult.ProvisionalXpAwarded;
+        AccuracyPercent = localResult.AccuracyPercent;
+        CurrentStreak = localResult.UpdatedStats.CurrentStreak;
+        SummarySyncStatus = "Đã lưu offline • Sẽ tự động đồng bộ khi có mạng";
+        IsCompleted = true;
+
+        // 2. Best-effort gửi lên Backend nếu đang online & đã đăng nhập
+        try
+        {
+            var apiRes = await _apiClient.SubmitLessonAttemptAsync(new SubmitLessonAttemptRequest(
+                AttemptId: localResult.AttemptId,
+                LessonId: _lesson.Id,
+                TotalQuestions: _lesson.Exercises.Count,
+                CorrectCount: _correctCount,
+                WrongCount: _wrongCount,
+                DurationSeconds: durationSec));
+
+            if (apiRes.IsSuccess && apiRes.Value is not null)
+            {
+                await _learningRepository.MarkAttemptsSyncedAsync([localResult.AttemptId]);
+                EarnedXp = apiRes.Value.XpAwarded;
+                CurrentStreak = apiRes.Value.CurrentStreak;
+                SummarySyncStatus = "Đã đồng bộ với máy chủ";
+            }
+        }
+        catch
+        {
+            // Giữ trạng thái offline queue, không làm gián đoạn người học
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddVocabularyToFlashcardsAsync()
+    {
+        if (LessonVocabulary.Count == 0) return;
+        int added = await _learningRepository.AddVocabularyToLearnedDeckAsync(LessonVocabulary);
+        VocabularyAddedMessage = added > 0
+            ? $"Đã thêm {added} từ mới vào bộ thẻ \"{VinaFlash.Infrastructure.Local.Repositories.SqliteLearningRepository.LearnedVocabularyDeckName}\" để ôn SM-2."
+            : "Tất cả từ vựng bài này đã có sẵn trong bộ thẻ Ôn tập.";
+    }
+
+    [RelayCommand]
+    private async Task ExitLessonAsync()
+    {
+        if (!IsCompleted)
+        {
+            bool confirm = await Shell.Current.DisplayAlertAsync(
+                "Thoát bài học?",
+                "Tiến độ của bài học hiện tại sẽ không được lưu nếu bạn thoát giữa chừng.",
+                "Thoát",
+                "Học tiếp");
+            if (!confirm) return;
+        }
+
+        await Shell.Current.GoToAsync("..");
+    }
+
+    private static void PerformHaptic(HapticFeedbackType type)
+    {
+        try
+        {
+            if (HapticFeedback.Default.IsSupported)
+            {
+                HapticFeedback.Default.Perform(type);
+            }
+        }
+        catch
+        {
+            // Bỏ qua trên Windows desktop
+        }
+    }
+}

@@ -10,6 +10,11 @@
     <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="..\VinaFlash.Infrastructure.Server\Persistence\Seed\sample-course-vi.json"
+                      Link="Persistence\sample-course-vi.json" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

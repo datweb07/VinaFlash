@@ -66,6 +66,54 @@ public sealed class VinaFlashApiClient : IApiClient
     public Task<Result<SyncPushResponse>> PushAsync(SyncPushRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<SyncPushResponse>(HttpMethod.Post, "/api/sync/push", request, expectBody: true, ct);
 
+    public Task<Result<IReadOnlyList<CourseSummaryDto>>> GetCoursesAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<CourseSummaryDto>>(HttpMethod.Get, "/api/courses", body: null, expectBody: true, ct);
+
+    public async Task<Result<CourseBundleDto?>> GetCourseBundleAsync(Guid courseId, string? ifNoneMatchETag = null, CancellationToken ct = default)
+    {
+        try
+        {
+            var accessToken = await EnsureFreshAccessTokenAsync(ct).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(accessToken))
+            {
+                return Result<CourseBundleDto?>.Failure("NOT_AUTHENTICATED", "Vui lòng đăng nhập để tải khóa học mới nhất.");
+            }
+
+            using var req = BuildRequest(HttpMethod.Get, $"/api/courses/{courseId}/bundle", body: null, accessToken);
+            if (!string.IsNullOrWhiteSpace(ifNoneMatchETag))
+            {
+                req.Headers.TryAddWithoutValidation("If-None-Match", ifNoneMatchETag);
+            }
+
+            using var res = await _httpClient.SendAsync(req, ct).ConfigureAwait(false);
+            if (res.StatusCode == HttpStatusCode.NotModified)
+            {
+                return Result<CourseBundleDto?>.Success(null);
+            }
+
+            return await ParseResponseAsync<CourseBundleDto?>(res, expectBody: true, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return Result<CourseBundleDto?>.Failure("NETWORK_ERROR", $"Không kết nối được tới máy chủ: {ex.Message}");
+        }
+    }
+
+    public Task<Result<LessonAttemptResultDto>> SubmitLessonAttemptAsync(SubmitLessonAttemptRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<LessonAttemptResultDto>(HttpMethod.Post, "/api/progress/attempts", request, expectBody: true, ct);
+
+    public Task<Result<UserProgressSummaryDto>> GetProgressSummaryAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<UserProgressSummaryDto>(HttpMethod.Get, "/api/progress/summary", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<AchievementProgressDto>>> GetAchievementsAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<AchievementProgressDto>>(HttpMethod.Get, "/api/progress/achievements", body: null, expectBody: true, ct);
+
+    public Task<Result<WeeklyLeaderboardDto>> GetWeeklyLeaderboardAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<WeeklyLeaderboardDto>(HttpMethod.Get, "/api/leaderboard/weekly", body: null, expectBody: true, ct);
+
+    public Task<Result<UserProgressSummaryDto>> UpdateLearningPreferencesAsync(UpdateLearningPreferencesRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<UserProgressSummaryDto>(HttpMethod.Put, "/api/progress/preferences", request, expectBody: true, ct);
+
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,
         string relativePath,

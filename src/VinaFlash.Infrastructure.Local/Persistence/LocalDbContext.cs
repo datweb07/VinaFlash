@@ -54,6 +54,12 @@ public sealed class LocalDbContext : IAsyncDisposable
                 await _connection.CreateTableAsync<DeckRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<CardRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<ReviewLogRecord>().ConfigureAwait(false);
+                await _connection.CreateTableAsync<CourseRecord>().ConfigureAwait(false);
+                await _connection.CreateTableAsync<UnitRecord>().ConfigureAwait(false);
+                await _connection.CreateTableAsync<LessonRecord>().ConfigureAwait(false);
+                await _connection.CreateTableAsync<ExerciseRecord>().ConfigureAwait(false);
+                await _connection.CreateTableAsync<LessonAttemptRecord>().ConfigureAwait(false);
+                await _connection.CreateTableAsync<UserProfileStatsRecord>().ConfigureAwait(false);
 
                 _initialized = true;
             }
