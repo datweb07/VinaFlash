@@ -1,15 +1,21 @@
-using System.Windows.Input;
+using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Views;
 
 public partial class LearnPage : ContentPage
 {
-    public ICommand GoToReviewCommand { get; }
+    private readonly LearnViewModel _viewModel;
 
-    public LearnPage()
+    public LearnPage(LearnViewModel viewModel)
     {
-        GoToReviewCommand = new Command(async () => await Shell.Current.GoToAsync("//review"));
         InitializeComponent();
-        BindingContext = this;
+        _viewModel = viewModel;
+        BindingContext = _viewModel;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await _viewModel.LoadCommand.ExecuteAsync(null);
     }
 }

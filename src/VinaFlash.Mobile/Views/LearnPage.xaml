@@ -3,44 +3,118 @@
     x:Class="VinaFlash.Mobile.Views.LearnPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:LearnViewModel"
     Title="Học">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16,16,16,24" Spacing="16">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Đồng bộ" Command="{Binding SyncAndRefreshContentCommand}" />
+    </ContentPage.ToolbarItems>
 
-            <!-- Header mục tiêu ngày (placeholder cho Giai đoạn 5 & 6) -->
-            <components:SurfaceCard>
-                <VerticalStackLayout Spacing="12">
-                    <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
-                        <VerticalStackLayout Grid.Column="0" Spacing="2">
-                            <Label Text="Lộ trình học" Style="{StaticResource HeadlineStyle}" />
-                            <Label Text="Tiếng Anh cơ bản cho người Việt" Style="{StaticResource MutedLabelStyle}" />
-                        </VerticalStackLayout>
-                        <components:Chip Grid.Column="1" Text="Sắp ra mắt" Tone="Accent" />
-                    </Grid>
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,16,16,28" Spacing="16">
 
-                    <VerticalStackLayout Spacing="6">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Grid.Column="0" Text="Mục tiêu hôm nay" Style="{StaticResource CaptionStyle}" />
-                            <Label Grid.Column="1" Text="0 / 20 XP" Style="{StaticResource CaptionStyle}" />
+                <!-- Header mục tiêu ngày + Streak + XP -->
+                <components:SurfaceCard>
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="{Binding CourseTitle}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{Binding CourseLevel}" Style="{StaticResource CaptionStyle}" />
+                            </VerticalStackLayout>
+                            <components:Chip Grid.Column="1" Text="{Binding SyncBadgeText}" Tone="{Binding SyncBadgeTone}" />
                         </Grid>
-                        <components:VfProgressBar Progress="0.0" Tone="Accent" />
+
+                        <HorizontalStackLayout Spacing="8">
+                            <components:Chip Text="{Binding CurrentStreak, StringFormat='Streak: {0} ngày'}" Tone="Warning" />
+                            <components:Chip Text="{Binding TotalXp, StringFormat='{0} XP'}" Tone="Accent" />
+                        </HorizontalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" Text="Mục tiêu hằng ngày" Style="{StaticResource CaptionStyle}" />
+                                <Label Grid.Column="1" Text="{Binding DailyGoalLabel}" Style="{StaticResource CaptionStyle}" />
+                            </Grid>
+                            <components:VfProgressBar Progress="{Binding DailyGoalProgress}" Tone="Accent" />
+                        </VerticalStackLayout>
                     </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <!-- Thông báo lỗi -->
+                <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                    <Label Text="{Binding ErrorMessage}"
+                           TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                </Border>
+
+                <!-- Skeleton Loading -->
+                <VerticalStackLayout IsVisible="{Binding IsBusy}" Spacing="12">
+                    <components:SkeletonBox BoxHeight="96" />
+                    <components:SkeletonBox BoxHeight="96" />
+                    <components:SkeletonBox BoxHeight="96" />
                 </VerticalStackLayout>
-            </components:SurfaceCard>
 
-            <!-- Empty state dẫn sang Ôn tập trong lúc chờ Giai đoạn 5 -->
-            <components:SurfaceCard CardPadding="8">
+                <!-- Lộ trình theo Chương > Bài học -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Units}" Spacing="20">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:UnitRoadmapViewModel">
+                            <VerticalStackLayout Spacing="10">
+                                <!-- Tiêu đề Chương -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                        <Label Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" />
+                                        <Label Text="{Binding Description}"
+                                               Style="{StaticResource MutedLabelStyle}"
+                                               IsVisible="{Binding Description, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                                    </VerticalStackLayout>
+                                    <components:Chip Grid.Column="1" Text="{Binding ProgressLabel}" Tone="Neutral" />
+                                </Grid>
+
+                                <!-- Danh sách Bài học trong Chương -->
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Lessons}" Spacing="10">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:LessonNodeViewModel">
+                                            <components:SurfaceCard
+                                                Opacity="{Binding NodeOpacity}"
+                                                TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:LearnViewModel}}, Path=OpenLessonCommand}"
+                                                TapCommandParameter="{Binding .}">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                                                    <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                                        <Label Text="{Binding Title}" Style="{StaticResource CardTitleStyle}" />
+                                                        <Label Text="{Binding Description}"
+                                                               Style="{StaticResource MutedLabelStyle}"
+                                                               LineBreakMode="TailTruncation"
+                                                               MaxLines="2"
+                                                               IsVisible="{Binding Description, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                                                        <Label Text="{Binding MetaText}" Style="{StaticResource CaptionStyle}" />
+                                                    </VerticalStackLayout>
+
+                                                    <components:Chip Grid.Column="1"
+                                                                     Text="{Binding StatusText}"
+                                                                     Tone="{Binding StatusTone}"
+                                                                     VerticalOptions="Center" />
+                                                </Grid>
+                                            </components:SurfaceCard>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- Empty -->
                 <components:EmptyState
+                    IsVisible="{Binding IsEmpty}"
                     Glyph="VF"
-                    Title="Lộ trình bài học đang được xây dựng"
-                    Description="Các chương học tương tác (nghe, dịch, ghép cặp, sắp xếp câu) sẽ có mặt ở Giai đoạn 5. Trong lúc đó, bạn có thể ôn từ vựng bằng Flashcard SM-2."
-                    ActionText="Đi tới Ôn tập từ vựng"
-                    ActionCommand="{Binding GoToReviewCommand}" />
-            </components:SurfaceCard>
+                    Title="Chưa có khóa học nào"
+                    Description="Kéo xuống để tải lại lộ trình học."
+                    ActionText="Tải lại"
+                    ActionCommand="{Binding LoadCommand}" />
 
-        </VerticalStackLayout>
-    </ScrollView>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
 
 </ContentPage>

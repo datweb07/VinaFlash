@@ -17,6 +17,7 @@ public sealed class LocalSyncService : ISyncService
     private readonly IDeckRepository _deckRepository;
     private readonly ICardRepository _cardRepository;
     private readonly IReviewLogRepository _reviewLogRepository;
+    private readonly ILocalLearningRepository _learningRepository;
     private readonly IApiClient _apiClient;
     private readonly ITokenStorageService _tokenStorage;
 
@@ -27,6 +28,7 @@ public sealed class LocalSyncService : ISyncService
         IDeckRepository deckRepository,
         ICardRepository cardRepository,
         IReviewLogRepository reviewLogRepository,
+        ILocalLearningRepository learningRepository,
         IApiClient apiClient,
         ITokenStorageService tokenStorage)
     {
@@ -34,6 +36,7 @@ public sealed class LocalSyncService : ISyncService
         _deckRepository = deckRepository;
         _cardRepository = cardRepository;
         _reviewLogRepository = reviewLogRepository;
+        _learningRepository = learningRepository;
         _apiClient = apiClient;
         _tokenStorage = tokenStorage;
     }
@@ -52,10 +55,11 @@ public sealed class LocalSyncService : ISyncService
         var localDecks = await _deckRepository.GetUpdatedSinceAsync(sinceUtc, ct).ConfigureAwait(false);
         var localCards = await _cardRepository.GetUpdatedSinceAsync(sinceUtc, ct).ConfigureAwait(false);
         var localLogs = await _reviewLogRepository.GetUpdatedSinceAsync(sinceUtc, ct).ConfigureAwait(false);
+        var unsyncedAttempts = await _learningRepository.GetUnsyncedAttemptsAsync(ct).ConfigureAwait(false);
 
-        int pushedDecks = 0, pushedCards = 0, pushedLogs = 0, conflicts = 0;
+        int pushedDecks = 0, pushedCards = 0, pushedLogs = 0, pushedAttempts = 0, conflicts = 0;
 
-        if (localDecks.Count > 0 || localCards.Count > 0 || localLogs.Count > 0)
+        if (localDecks.Count > 0 || localCards.Count > 0 || localLogs.Count > 0 || unsyncedAttempts.Count > 0)
         {
             var pushRequest = new SyncPushRequest(
                 Decks: localDecks.Select(d => new SyncDeckDto(
@@ -66,7 +70,8 @@ public sealed class LocalSyncService : ISyncService
                     c.CreatedAt, c.UpdatedAt, c.IsDeleted)).ToList(),
                 ReviewLogs: localLogs.Select(l => new SyncReviewLogDto(
                     l.Id, l.CardId, l.Rating, l.PreviousIntervalDays, l.NewIntervalDays,
-                    l.NewEaseFactor, l.ReviewedAt, l.CreatedAt, l.UpdatedAt, l.IsDeleted)).ToList());
+                    l.NewEaseFactor, l.ReviewedAt, l.CreatedAt, l.UpdatedAt, l.IsDeleted)).ToList(),
+                LessonAttempts: unsyncedAttempts);
 
             var pushResult = await _apiClient.PushAsync(pushRequest, ct).ConfigureAwait(false);
             if (!pushResult.IsSuccess || pushResult.Value is null)
@@ -77,7 +82,13 @@ public sealed class LocalSyncService : ISyncService
             pushedDecks = pushResult.Value.DecksUpserted;
             pushedCards = pushResult.Value.CardsUpserted;
             pushedLogs = pushResult.Value.ReviewLogsInserted;
+            pushedAttempts = pushResult.Value.LessonAttemptsInserted;
             conflicts = pushResult.Value.ConflictsResolvedByServer;
+
+            if (unsyncedAttempts.Count > 0)
+            {
+                await _learningRepository.MarkAttemptsSyncedAsync(unsyncedAttempts.Select(a => a.Id), ct).ConfigureAwait(false);
+            }
         }
 
         // 2. Kéo delta từ Server về
@@ -168,11 +179,21 @@ public sealed class LocalSyncService : ISyncService
             }
         }
 
+        if (pulled.LessonAttempts is { Count: > 0 })
+        {
+            await _learningRepository.ApplyRemoteAttemptsAsync(pulled.LessonAttempts, ct).ConfigureAwait(false);
+        }
+
+        if (pulled.ProfileStats is not null)
+        {
+            await _learningRepository.ApplyRemoteProfileStatsAsync(pulled.ProfileStats, ct).ConfigureAwait(false);
+        }
+
         // 4. Lưu mốc đồng bộ mới do Server cấp (tránh lệch đồng hồ thiết bị)
         _tokenStorage.SetLastSyncedAtUtc(pulled.ServerTimestampUtc);
 
         var summaryMessage =
-            $"Đồng bộ thành công! Đẩy lên: {pushedDecks} bộ thẻ, {pushedCards} thẻ, {pushedLogs} log • Kéo về: {appliedDecks} bộ thẻ, {appliedCards} thẻ, {appliedLogs} log.";
+            $"Đồng bộ thành công! Đẩy lên: {pushedDecks} bộ thẻ, {pushedCards} thẻ, {pushedAttempts} bài học • Kéo về: {appliedDecks} bộ thẻ, {appliedCards} thẻ.";
 
         return new SyncSummaryDto(
             IsSuccess: true,
