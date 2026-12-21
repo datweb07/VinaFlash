@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.LeaderboardPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:LeaderboardViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="Bảng xếp hạng">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Header Giải đấu (Nút quay lại + Tên giải + Thời gian còn lại) -->
+        <VerticalStackLayout Grid.Row="0"
+                             Padding="16,14,16,16"
+                             Spacing="14"
+                             BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}">
+
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                <Border Grid.Column="0"
+                        WidthRequest="38"
+                        HeightRequest="38"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}"
+                        Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                        StrokeThickness="2"
+                        StrokeShape="RoundRectangle 12">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                    </Border.GestureRecognizers>
+                    <Path Data="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"
+                          Fill="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                          Aspect="Uniform" WidthRequest="18" HeightRequest="18"
+                          HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True" />
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                    <Label Text="{Binding CurrentLeagueName}" Style="{StaticResource HeadlineStyle}" FontSize="22" />
+                    <Label Text="{Binding LeagueSubtitle}" Style="{StaticResource CaptionStyle}" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="2"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource WarningSoftLight}, Dark={StaticResource WarningSoftDark}}"
+                        Stroke="{StaticResource WarningLight}"
+                        StrokeThickness="1.5"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="10,5"
+                        VerticalOptions="Center">
+                    <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                        <Path Data="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"
+                              Fill="{StaticResource WarningLight}"
+                              Aspect="Uniform" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                        <Label Text="{Binding RemainingDaysText}"
+                               FontFamily="NunitoExtraBold"
+                               FontSize="12"
+                               TextColor="{StaticResource WarningLight}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Hàng 5 bậc Giải đấu (Đồng • Bạc • Vàng • Ngọc Bích • Hồng Ngọc) -->
+            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Tiers}"
+                                   Spacing="14"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LeagueTierViewModel">
+                        <Border WidthRequest="{Binding Size}"
+                                HeightRequest="{Binding Size}"
+                                BackgroundColor="{Binding BadgeColor}"
+                                Stroke="{Binding RingColor}"
+                                StrokeThickness="3"
+                                StrokeShape="RoundRectangle 16"
+                                Opacity="{Binding Opacity}"
+                                VerticalOptions="Center">
+                            <Grid HorizontalOptions="Center" VerticalOptions="Center">
+                                <Path IsVisible="{Binding IsUnlocked}"
+                                      Data="M18,2C17.1,2 16,3 16,4H8C8,3 6.9,2 6,2H2V11C2,12 3,13 4,13H6.2C6.6,15 7.9,16.7 11,17V19.08C8,19.54 8,22 8,22H16C16,22 16,19.54 13,19.08V17C16.1,16.7 17.4,15 17.8,13H20C21,13 22,12 22,11V2H18Z"
+                                      Fill="#FFFFFF"
+                                      Aspect="Uniform"
+                                      WidthRequest="{Binding IconSize}"
+                                      HeightRequest="{Binding IconSize}" />
+                                <Path IsVisible="{Binding IsLocked}"
+                                      Data="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"
+                                      Fill="#FFFFFF"
+                                      Aspect="Uniform"
+                                      WidthRequest="18"
+                                      HeightRequest="18" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+
+        <!-- Danh sách Xếp hạng thành viên trong giải -->
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,14,16,32" Spacing="10">
+
+                    <!-- Nhãn Nhóm thăng hạng -->
+                    <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" Margin="0,0,0,4">
+                        <Path Data="M7,14L12,9L17,14H7Z"
+                              Fill="{StaticResource PrimaryLight}"
+                              Aspect="Uniform" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                        <Label Text="NHÓM THĂNG HẠNG TOP 3"
+                               FontFamily="NunitoExtraBold"
+                               FontSize="12"
+                               CharacterSpacing="0.8"
+                               TextColor="{StaticResource PrimaryLight}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Players}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LeaguePlayerViewModel">
+                                <Border BackgroundColor="{Binding RowBackground}"
+                                        Stroke="{Binding RowBorder}"
+                                        StrokeThickness="2"
+                                        StrokeShape="RoundRectangle 16"
+                                        Padding="12,10">
+                                    <Grid ColumnDefinitions="36,Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+
+                                        <!-- Huy chương Top 3 hoặc số thứ hạng -->
+                                        <Grid Grid.Column="0" HorizontalOptions="Center" VerticalOptions="Center">
+                                            <Border IsVisible="{Binding IsTopThree}"
+                                                    WidthRequest="30" HeightRequest="30"
+                                                    BackgroundColor="{Binding MedalColor}"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 15">
+                                                <Label Text="{Binding Rank}"
+                                                       FontFamily="NunitoBlack"
+                                                       FontSize="14"
+                                                       TextColor="#FFFFFF"
+                                                       HorizontalTextAlignment="Center"
+                                                       VerticalTextAlignment="Center" />
+                                            </Border>
+                                            <Label IsVisible="{Binding IsNotTopThree}"
+                                                   Text="{Binding Rank}"
+                                                   FontFamily="NunitoExtraBold"
+                                                   FontSize="15"
+                                                   TextColor="{Binding RankNumberColor}"
+                                                   HorizontalTextAlignment="Center"
+                                                   VerticalTextAlignment="Center" />
+                                        </Grid>
+
+                                        <!-- Avatar chữ cái đầu -->
+                                        <Border Grid.Column="1"
+                                                WidthRequest="42" HeightRequest="42"
+                                                BackgroundColor="{Binding AvatarColor}"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 21">
+                                            <Label Text="{Binding Initial}"
+                                                   FontFamily="NunitoBlack"
+                                                   FontSize="17"
+                                                   TextColor="#FFFFFF"
+                                                   HorizontalTextAlignment="Center"
+                                                   VerticalTextAlignment="Center" />
+                                        </Border>
+
+                                        <!-- Tên & Streak -->
+                                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="1">
+                                            <Label Text="{Binding DisplayName}"
+                                                   FontFamily="NunitoExtraBold"
+                                                   FontSize="15"
+                                                   TextColor="{Binding NameColor}"
+                                                   LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding CurrentStreak, StringFormat='Chuỗi {0} ngày'}"
+                                                   Style="{StaticResource CaptionStyle}"
+                                                   FontSize="12" />
+                                        </VerticalStackLayout>
+
+                                        <!-- Điểm XP tuần -->
+                                        <Label Grid.Column="3"
+                                               Text="{Binding WeeklyXp, StringFormat='{0} XP'}"
+                                               FontFamily="NunitoExtraBold"
+                                               FontSize="15"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+    </Grid>
+</ContentPage>

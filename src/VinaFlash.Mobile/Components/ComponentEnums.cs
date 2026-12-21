@@ -82,7 +82,7 @@ internal static class ThemeTokenHelper
 
     public static (Color Face, Color Shadow, Color Text) GetFilledButtonPalette(ComponentTone tone)
     {
-        var onColor = GetColor("OnPrimaryLight", "OnPrimaryDark", Color.FromArgb("#101B20"));
+        var onColor = GetColor("OnPrimaryLight", "OnPrimaryDark", Colors.White);
         return tone switch
         {
             ComponentTone.Accent => (

@@ -46,11 +46,6 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
     public async Task EnsureSeededAsync(CancellationToken ct = default)
     {
         var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
-        int existingCourses = await conn.Table<CourseRecord>().CountAsync().ConfigureAwait(false);
-        if (existingCourses > 0)
-        {
-            return;
-        }
 
         var assembly = Assembly.GetExecutingAssembly();
         var resourceName = assembly.GetManifestResourceNames()
@@ -62,6 +57,13 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
 
         var seed = await JsonSerializer.DeserializeAsync<SeedCourse>(stream, JsonOptions, ct).ConfigureAwait(false);
         if (seed is null) return;
+
+        int existingCourses = await conn.Table<CourseRecord>().CountAsync().ConfigureAwait(false);
+        int existingUnits = await conn.Table<UnitRecord>().Where(u => u.CourseId == seed.Id).CountAsync().ConfigureAwait(false);
+        if (existingCourses > 0 && existingUnits >= seed.Units.Count)
+        {
+            return;
+        }
 
         var now = _clock.UtcNow;
         var units = seed.Units.Select(u => new UnitBundleDto(

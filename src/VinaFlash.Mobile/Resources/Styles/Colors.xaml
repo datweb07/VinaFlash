@@ -49,9 +49,9 @@
     <Color x:Key="PrimaryShadowLight">#58A700</Color>
     <Color x:Key="PrimaryShadowDark">#58A700</Color>
 
-    <!-- Chữ trên nút màu (Chính / Phụ / Cảnh báo): #101B20 độ tương phản cao -->
-    <Color x:Key="OnPrimaryLight">#101B20</Color>
-    <Color x:Key="OnPrimaryDark">#101B20</Color>
+    <!-- Chữ trên nút màu (Chính / Phụ / Cảnh báo): #FFFFFF sáng rõ -->
+    <Color x:Key="OnPrimaryLight">#FFFFFF</Color>
+    <Color x:Key="OnPrimaryDark">#FFFFFF</Color>
 
     <Color x:Key="PrimarySoftLight">#D7FFB8</Color>
     <Color x:Key="PrimarySoftDark">#1F3A12</Color>
@@ -104,7 +104,7 @@
 
     <!-- Thanh tiến độ (Ánh sáng) & Icon trên LessonNode -->
     <Color x:Key="ProgressHighlight">#91E957</Color>
-    <Color x:Key="OnNodeIcon">#172B32</Color>
+    <Color x:Key="OnNodeIcon">#FFFFFF</Color>
 
     <!-- Skeleton Placeholder -->
     <Color x:Key="SkeletonLight">#E5E5E5</Color>

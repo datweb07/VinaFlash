@@ -255,6 +255,12 @@ public partial class StatsViewModel : BaseViewModel
         await Shell.Current.GoToAsync("//learn");
     }
 
+    [RelayCommand]
+    private async Task OpenLeaderboardAsync()
+    {
+        await Shell.Current.GoToAsync("leaderboard");
+    }
+
     private void PopulateLocalGamification(LocalProfileStatsDto local, int reviewsToday)
     {
         DailyQuests.Clear();
@@ -268,7 +274,7 @@ public partial class StatsViewModel : BaseViewModel
         });
         DailyQuests.Add(new DailyQuestItemViewModel
         {
-            Title = "Ôn tập 5 thẻ từ vựng SM-2",
+            Title = "Ôn tập 5 thẻ từ vựng",
             ProgressText = $"{Math.Min(reviewsToday, 5)} / 5 thẻ",
             Ratio = Math.Clamp(reviewsToday / 5.0, 0, 1),
             IsCompleted = reviewsToday >= 5

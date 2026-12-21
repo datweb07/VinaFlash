@@ -1,4 +1,4 @@
-﻿using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Controls.Shapes;
 using VinaFlash.Application.Interfaces;
 
 namespace VinaFlash.Mobile.Components;
@@ -137,6 +137,12 @@ public partial class FloatingNavBar : ContentView
         DrawerOverlay.IsVisible = false;
         VerticalOptions = LayoutOptions.End;
         ApplyAppearance();
+    }
+
+    private async void OnDrawerLeaderboardTapped(object? sender, TappedEventArgs e)
+    {
+        await CloseDrawerAsync();
+        await Shell.Current.GoToAsync("leaderboard");
     }
 
     private async void OnDrawerPlacementTapped(object? sender, TappedEventArgs e)

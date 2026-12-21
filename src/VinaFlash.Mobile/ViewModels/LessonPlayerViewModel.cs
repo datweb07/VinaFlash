@@ -57,6 +57,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private readonly ITextToSpeechService _tts;
     private readonly IApiClient _apiClient;
     private readonly Services.IAppPreferencesService _appPreferences;
+    private readonly Services.IAutoSyncCoordinator _autoSync;
     private readonly Stopwatch _stopwatch = new();
 
     private LessonDetailDto? _lesson;
@@ -188,13 +189,15 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         IAnswerGradingService gradingService,
         ITextToSpeechService tts,
         IApiClient apiClient,
-        Services.IAppPreferencesService appPreferences)
+        Services.IAppPreferencesService appPreferences,
+        Services.IAutoSyncCoordinator autoSync)
     {
         _learningRepository = learningRepository;
         _gradingService = gradingService;
         _tts = tts;
         _apiClient = apiClient;
         _appPreferences = appPreferences;
+        _autoSync = autoSync;
         IsHeartsEnabled = appPreferences.HeartsEnabled;
         Title = "Bài học";
     }
@@ -666,8 +669,11 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         }
         catch
         {
-            // Giữ trạng thái offline queue, không làm gián đoạn người học
+            // Tự động xếp lịch đồng bộ ngầm lại khi mạng ổn định
+            _autoSync.ScheduleSync(3000);
         }
+
+        _autoSync.ScheduleSync(1500);
     }
 
     [RelayCommand]

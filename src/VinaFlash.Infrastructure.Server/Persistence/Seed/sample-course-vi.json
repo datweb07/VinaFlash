@@ -537,6 +537,399 @@
           ]
         }
       ]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000003",
+      "title": "Chương 3: Mua sắm & Tiền bạc",
+      "description": "Hỏi giá cả, chọn kích cỡ, màu sắc và thanh toán khi đi mua sắm.",
+      "sortOrder": 3,
+      "lessons": [
+        {
+          "id": "30000000-0000-0000-0000-000000000007",
+          "title": "Bài 1: Hỏi giá & Thanh toán",
+          "description": "Mẫu câu hỏi giá và thanh toán thông dụng tại cửa hàng.",
+          "sortOrder": 1,
+          "xpReward": 20,
+          "vocabulary": [
+            { "frontText": "How much", "backText": "Bao nhiêu tiền", "phonetic": "/haʊ mʌtʃ/", "exampleSentence": "How much is this shirt?" },
+            { "frontText": "Cheap", "backText": "Rẻ", "phonetic": "/tʃiːp/", "exampleSentence": "This bag is very cheap." },
+            { "frontText": "Expensive", "backText": "Đắt", "phonetic": "/ɪkˈspen.sɪv/", "exampleSentence": "That watch is too expensive." },
+            { "frontText": "Receipt", "backText": "Hóa đơn", "phonetic": "/rɪˈsiːt/", "exampleSentence": "Can I have the receipt, please?" }
+          ],
+          "exercises": [
+            {
+              "id": "40000000-0000-0000-0007-000000000001",
+              "type": "MultipleChoice",
+              "sortOrder": 1,
+              "prompt": "Chọn nghĩa đúng của \"Expensive\"",
+              "explanation": "\"Expensive\" có nghĩa là đắt tiền, trái nghĩa với \"cheap\" (rẻ).",
+              "payload": { "options": ["Đắt", "Rẻ", "Miễn phí", "Giảm giá"], "correctIndex": 0, "audioText": "Expensive" }
+            },
+            {
+              "id": "40000000-0000-0000-0007-000000000002",
+              "type": "TranslateEnToVi",
+              "sortOrder": 2,
+              "prompt": "Dịch sang tiếng Việt",
+              "explanation": "\"How much is this?\" là câu hỏi giá phổ biến nhất.",
+              "payload": { "sourceText": "How much is this?", "acceptedAnswers": ["Cái này bao nhiêu tiền", "Cái này giá bao nhiêu", "Này bao nhiêu tiền"], "hint": "Câu hỏi giá tiền" }
+            },
+            {
+              "id": "40000000-0000-0000-0007-000000000003",
+              "type": "FillBlank",
+              "sortOrder": 3,
+              "prompt": "Điền từ thích hợp vào chỗ trống",
+              "explanation": "Dùng \"pay by card\" để nói thanh toán bằng thẻ.",
+              "payload": { "sentenceWithBlank": "Can I ___ by card?", "acceptedAnswers": ["pay"], "choices": ["pay", "buy", "sell"], "hint": "Động từ trả tiền" }
+            },
+            {
+              "id": "40000000-0000-0000-0007-000000000004",
+              "type": "MatchPairs",
+              "sortOrder": 4,
+              "prompt": "Ghép từ mua sắm với nghĩa đúng",
+              "explanation": "Từ vựng cốt lõi khi đi siêu thị và cửa hàng.",
+              "payload": {
+                "pairs": [
+                  { "left": "Cheap", "right": "Rẻ" },
+                  { "left": "Expensive", "right": "Đắt" },
+                  { "left": "Cash", "right": "Tiền mặt" },
+                  { "left": "Receipt", "right": "Hóa đơn" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "30000000-0000-0000-0000-000000000008",
+          "title": "Bài 2: Quần áo & Màu sắc",
+          "description": "Gọi tên trang phục, màu sắc và chọn đúng kích cỡ.",
+          "sortOrder": 2,
+          "xpReward": 20,
+          "vocabulary": [
+            { "frontText": "Jacket", "backText": "Áo khoác", "phonetic": "/ˈdʒæk.ɪt/", "exampleSentence": "I like this blue jacket." },
+            { "frontText": "Shoes", "backText": "Đôi giày", "phonetic": "/ʃuːz/", "exampleSentence": "These shoes are very comfortable." },
+            { "frontText": "Size", "backText": "Kích cỡ", "phonetic": "/saɪz/", "exampleSentence": "Do you have a larger size?" }
+          ],
+          "exercises": [
+            {
+              "id": "40000000-0000-0000-0008-000000000001",
+              "type": "MultipleChoice",
+              "sortOrder": 1,
+              "prompt": "Từ nào có nghĩa là \"Áo khoác\"?",
+              "explanation": "\"Jacket\" là áo khoác ngắn mặc bên ngoài.",
+              "payload": { "options": ["Jacket", "Shoes", "Hat", "Socks"], "correctIndex": 0, "audioText": "Jacket" }
+            },
+            {
+              "id": "40000000-0000-0000-0008-000000000002",
+              "type": "WordOrder",
+              "sortOrder": 2,
+              "prompt": "Sắp xếp thành câu hoàn chỉnh",
+              "explanation": "Hỏi xem cửa hàng có cỡ lớn hơn không.",
+              "payload": { "sourceText": "Bạn có cỡ lớn hơn không?", "correctTokens": ["Do", "you", "have", "a", "larger", "size"], "distractorTokens": ["is", "small"] }
+            },
+            {
+              "id": "40000000-0000-0000-0008-000000000003",
+              "type": "TranslateViToEn",
+              "sortOrder": 3,
+              "prompt": "Dịch sang tiếng Anh",
+              "explanation": "Màu xanh dương là \"blue\", áo sơ mi là \"shirt\".",
+              "payload": { "sourceText": "Tôi thích chiếc áo xanh này", "acceptedAnswers": ["I like this blue shirt", "I love this blue shirt"], "hint": "I like this blue..." }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000004",
+      "title": "Chương 4: Du lịch & Phương tiện",
+      "description": "Đặt phòng khách sạn, làm thủ tục sân bay và hỏi đường khi đi du lịch.",
+      "sortOrder": 4,
+      "lessons": [
+        {
+          "id": "30000000-0000-0000-0000-000000000009",
+          "title": "Bài 1: Sân bay & Chuyến bay",
+          "description": "Từ vựng hộ chiếu, vé máy bay và cổng lên máy bay.",
+          "sortOrder": 1,
+          "xpReward": 25,
+          "vocabulary": [
+            { "frontText": "Passport", "backText": "Hộ chiếu", "phonetic": "/ˈpɑːs.pɔːt/", "exampleSentence": "Here is my passport." },
+            { "frontText": "Ticket", "backText": "Vé", "phonetic": "/ˈtɪk.ɪt/", "exampleSentence": "I booked a round-trip ticket." },
+            { "frontText": "Boarding gate", "backText": "Cổng lên máy bay", "phonetic": "/ˈbɔː.dɪŋ ɡeɪt/", "exampleSentence": "Where is boarding gate 12?" }
+          ],
+          "exercises": [
+            {
+              "id": "40000000-0000-0000-0009-000000000001",
+              "type": "MultipleChoice",
+              "sortOrder": 1,
+              "prompt": "\"Passport\" có nghĩa là gì?",
+              "explanation": "\"Passport\" là hộ chiếu dùng khi xuất nhập cảnh.",
+              "payload": { "options": ["Hộ chiếu", "Hành lý", "Chuyến bay", "Khách sạn"], "correctIndex": 0, "audioText": "Passport" }
+            },
+            {
+              "id": "40000000-0000-0000-0009-000000000002",
+              "type": "FillBlank",
+              "sortOrder": 2,
+              "prompt": "Điền từ thích hợp",
+              "explanation": "\"Check in\" là làm thủ tục nhận vé hoặc nhận phòng.",
+              "payload": { "sentenceWithBlank": "I would like to ___ in for my flight.", "acceptedAnswers": ["check"], "choices": ["check", "go", "take"], "hint": "Làm thủ tục sân bay" }
+            },
+            {
+              "id": "40000000-0000-0000-0009-000000000003",
+              "type": "MatchPairs",
+              "sortOrder": 3,
+              "prompt": "Ghép từ du lịch với nghĩa đúng",
+              "explanation": "Các từ vựng thiết yếu tại sân bay.",
+              "payload": {
+                "pairs": [
+                  { "left": "Passport", "right": "Hộ chiếu" },
+                  { "left": "Ticket", "right": "Vé" },
+                  { "left": "Luggage", "right": "Hành lý" },
+                  { "left": "Flight", "right": "Chuyến bay" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "30000000-0000-0000-0000-000000000010",
+          "title": "Bài 2: Đặt phòng khách sạn",
+          "description": "Nhận phòng, hỏi mật khẩu wifi và giờ ăn sáng.",
+          "sortOrder": 2,
+          "xpReward": 25,
+          "vocabulary": [
+            { "frontText": "Reservation", "backText": "Đặt chỗ trước", "phonetic": "/ˌrez.əˈveɪ.ʃən/", "exampleSentence": "I have a reservation under Minh." },
+            { "frontText": "Room key", "backText": "Chìa khóa phòng", "phonetic": "/ruːm kiː/", "exampleSentence": "Here is your room key." }
+          ],
+          "exercises": [
+            {
+              "id": "40000000-0000-0000-0010-000000000001",
+              "type": "MultipleChoice",
+              "sortOrder": 1,
+              "prompt": "Chọn nghĩa đúng của \"Reservation\"",
+              "explanation": "\"Reservation\" nghĩa là sự đặt chỗ / đặt phòng trước.",
+              "payload": { "options": ["Đặt phòng trước", "Trả phòng", "Lễ tân", "Thang máy"], "correctIndex": 0, "audioText": "Reservation" }
+            },
+            {
+              "id": "40000000-0000-0000-0010-000000000002",
+              "type": "TranslateEnToVi",
+              "sortOrder": 2,
+              "prompt": "Dịch sang tiếng Việt",
+              "explanation": "Hỏi giờ phục vụ bữa sáng tại khách sạn.",
+              "payload": { "sourceText": "What time is breakfast?", "acceptedAnswers": ["Bữa sáng lúc mấy giờ", "Mấy giờ có bữa sáng", "Ăn sáng lúc mấy giờ"], "hint": "Hỏi giờ ăn sáng" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000005",
+      "title": "Chương 5: Công việc & Nghề nghiệp",
+      "description": "Giới thiệu nghề nghiệp, lịch họp và giao tiếp chuyên nghiệp nơi công sở.",
+      "sortOrder": 5,
+      "lessons": [
+        {
+          "id": "30000000-0000-0000-0000-000000000011",
+          "title": "Bài 1: Giới thiệu nghề nghiệp",
+          "description": "Nói về công việc hiện tại và nơi làm việc của bạn.",
+          "sortOrder": 1,
+          "xpReward": 25,
+          "vocabulary": [
+            { "frontText": "Engineer", "backText": "Kỹ sư", "phonetic": "/ˌen.dʒɪˈnɪər/", "exampleSentence": "She is a software engineer." },
+            { "frontText": "Designer", "backText": "Nhà thiết kế", "phonetic": "/dɪˈzaɪ.nər/", "exampleSentence": "He works as a product designer." },
+            { "frontText": "Colleague", "backText": "Đồng nghiệp", "phonetic": "/ˈkɒl.iːɡ/", "exampleSentence": "My colleagues are very friendly." }
+          ],
+          "exercises": [
+            {
+              "id": "40000000-0000-0000-0011-000000000001",
+              "type": "MultipleChoice",
+              "sortOrder": 1,
+              "prompt": "\"Colleague\" có nghĩa là gì?",
+              "explanation": "\"Colleague\" dùng để chỉ người làm việc cùng công ty/nhóm.",
+              "payload": { "options": ["Đồng nghiệp", "Khách hàng", "Giám đốc", "Thực tập sinh"], "correctIndex": 0, "audioText": "Colleague" }
+            },
+            {
+              "id": "40000000-0000-0000-0011-000000000002",
+              "type": "FillBlank",
+              "sortOrder": 2,
+              "prompt": "Điền từ vào chỗ trống",
+              "explanation": "Cấu trúc hỏi nghề nghiệp: \"What do you do?\"",
+              "payload": { "sentenceWithBlank": "I ___ as a software engineer.", "acceptedAnswers": ["work"], "choices": ["work", "make", "play"], "hint": "Động từ làm việc" }
+            },
+            {
+              "id": "40000000-0000-0000-0011-000000000003",
+              "type": "MatchPairs",
+              "sortOrder": 3,
+              "prompt": "Ghép nghề nghiệp với nghĩa tiếng Việt",
+              "explanation": "Các nghề nghiệp phổ biến nhất.",
+              "payload": {
+                "pairs": [
+                  { "left": "Engineer", "right": "Kỹ sư" },
+                  { "left": "Teacher", "right": "Giáo viên" },
+                  { "left": "Doctor", "right": "Bác sĩ" },
+                  { "left": "Designer", "right": "Nhà thiết kế" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "30000000-0000-0000-0000-000000000012",
+          "title": "Bài 2: Cuộc họp & Lịch hẹn",
+          "description": "Hẹn lịch họp, xác nhận thời gian và gửi email ngắn.",
+          "sortOrder": 2,
+          "xpReward": 25,
+          "vocabulary": [
+            { "frontText": "Meeting", "backText": "Cuộc họp", "phonetic": "/ˈmiː.tɪŋ/", "exampleSentence": "We have a meeting at 10 AM." },
+            { "frontText": "Deadline", "backText": "Hạn chót", "phonetic": "/ˈded.laɪn/", "exampleSentence": "The deadline is this Friday." }
+          ],
+          "exercises": [
+            {
+              "id": "40000000-0000-0000-0012-000000000001",
+              "type": "TranslateEnToVi",
+              "sortOrder": 1,
+              "prompt": "Dịch sang tiếng Việt",
+              "explanation": "Lịch họp lúc 10 giờ sáng.",
+              "payload": { "sourceText": "We have a meeting at ten", "acceptedAnswers": ["Chúng tôi có cuộc họp lúc 10 giờ", "Chúng ta có cuộc họp lúc 10 giờ", "Chúng tôi họp lúc 10 giờ"], "hint": "Cuộc họp lúc 10 giờ" }
+            },
+            {
+              "id": "40000000-0000-0000-0012-000000000002",
+              "type": "MultipleChoice",
+              "sortOrder": 2,
+              "prompt": "Từ nào có nghĩa là \"Hạn chót\"?",
+              "explanation": "\"Deadline\" là thời hạn cuối cùng phải hoàn thành công việc.",
+              "payload": { "options": ["Deadline", "Schedule", "Office", "Project"], "correctIndex": 0, "audioText": "Deadline" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000006",
+      "title": "Chương 6: Sức khỏe & Lối sống",
+      "description": "Nói về tình trạng sức khỏe, thói quen tập luyện và ăn uống khoa học.",
+      "sortOrder": 6,
+      "lessons": [
+        {
+          "id": "30000000-0000-0000-0000-000000000013",
+          "title": "Bài 1: Chăm sóc sức khỏe",
+          "description": "Diễn đạt cảm giác mệt mỏi, đau đầu và lời khuyên nghỉ ngơi.",
+          "sortOrder": 1,
+          "xpReward": 25,
+          "vocabulary": [
+            { "frontText": "Headache", "backText": "Đau đầu", "phonetic": "/ˈhed.eɪk/", "exampleSentence": "I have a mild headache." },
+            { "frontText": "Exercise", "backText": "Tập thể dục", "phonetic": "/ˈek.sə.saɪz/", "exampleSentence": "I exercise every morning." },
+            { "frontText": "Healthy", "backText": "Khỏe mạnh / Lành mạnh", "phonetic": "/ˈhel.θi/", "exampleSentence": "Eat healthy food every day." }
+          ],
+          "exercises": [
+            {
+              "id": "40000000-0000-0000-0013-000000000001",
+              "type": "MultipleChoice",
+              "sortOrder": 1,
+              "prompt": "Chọn nghĩa đúng của \"Headache\"",
+              "explanation": "\"Head\" (đầu) + \"ache\" (đau) = đau đầu.",
+              "payload": { "options": ["Đau đầu", "Sốt cao", "Ho nhẹ", "Đau bụng"], "correctIndex": 0, "audioText": "Headache" }
+            },
+            {
+              "id": "40000000-0000-0000-0013-000000000002",
+              "type": "WordOrder",
+              "sortOrder": 2,
+              "prompt": "Sắp xếp thành câu hoàn chỉnh",
+              "explanation": "Lời khuyên uống nhiều nước mỗi ngày.",
+              "payload": { "sourceText": "Bạn nên uống nhiều nước", "correctTokens": ["You", "should", "drink", "more", "water"], "distractorTokens": ["eat", "sleep"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000007",
+      "title": "Chương 7: Sở thích & Giải trí",
+      "description": "Chia sẻ niềm yêu thích về âm nhạc, phim ảnh, thể thao và cuối tuần.",
+      "sortOrder": 7,
+      "lessons": [
+        {
+          "id": "30000000-0000-0000-0000-000000000014",
+          "title": "Bài 1: Âm nhạc & Phim ảnh",
+          "description": "Hỏi về sở thích lúc rảnh rỗi và rủ bạn đi xem phim.",
+          "sortOrder": 1,
+          "xpReward": 30,
+          "vocabulary": [
+            { "frontText": "Hobby", "backText": "Sở thích", "phonetic": "/ˈhɒb.i/", "exampleSentence": "My favorite hobby is reading." },
+            { "frontText": "Movie", "backText": "Bộ phim", "phonetic": "/ˈmuː.vi/", "exampleSentence": "Let's watch a movie tonight." },
+            { "frontText": "Weekend", "backText": "Cuối tuần", "phonetic": "/ˌwiːkˈend/", "exampleSentence": "What do you do on the weekend?" }
+          ],
+          "exercises": [
+            {
+              "id": "40000000-0000-0000-0014-000000000001",
+              "type": "MultipleChoice",
+              "sortOrder": 1,
+              "prompt": "Từ nào có nghĩa là \"Sở thích\"?",
+              "explanation": "\"Hobby\" chỉ hoạt động bạn thích làm trong thời gian rảnh.",
+              "payload": { "options": ["Hobby", "Habit", "Holiday", "History"], "correctIndex": 0, "audioText": "Hobby" }
+            },
+            {
+              "id": "40000000-0000-0000-0014-000000000002",
+              "type": "TranslateEnToVi",
+              "sortOrder": 2,
+              "prompt": "Dịch sang tiếng Việt",
+              "explanation": "\"Let's + V\" dùng để rủ rê cùng làm gì đó.",
+              "payload": { "sourceText": "Let's watch a movie tonight", "acceptedAnswers": ["Tối nay cùng xem phim nhé", "Hãy xem phim tối nay", "Cùng xem phim tối nay nhé"], "hint": "Rủ xem phim tối nay" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000008",
+      "title": "Chương 8: Công nghệ & Tương lai",
+      "description": "Giao tiếp về ứng dụng, làm việc trực tuyến và chia sẻ dự định tương lai.",
+      "sortOrder": 8,
+      "lessons": [
+        {
+          "id": "30000000-0000-0000-0000-000000000015",
+          "title": "Bài 1: Kế hoạch tương lai",
+          "description": "Sử dụng \"going to\" và \"will\" để nói về dự định sắp tới.",
+          "sortOrder": 1,
+          "xpReward": 30,
+          "vocabulary": [
+            { "frontText": "Goal", "backText": "Mục tiêu", "phonetic": "/ɡəʊl/", "exampleSentence": "My goal is to speak English fluently." },
+            { "frontText": "Plan", "backText": "Kế hoạch", "phonetic": "/plæn/", "exampleSentence": "What is your plan for next year?" },
+            { "frontText": "Improve", "backText": "Cải thiện", "phonetic": "/ɪmˈpruːv/", "exampleSentence": "I practice daily to improve my English." }
+          ],
+          "exercises": [
+            {
+              "id": "40000000-0000-0000-0015-000000000001",
+              "type": "MultipleChoice",
+              "sortOrder": 1,
+              "prompt": "\"Improve\" có nghĩa là gì?",
+              "explanation": "\"Improve\" nghĩa là cải thiện, tiến bộ hơn mỗi ngày.",
+              "payload": { "options": ["Cải thiện", "Bắt đầu", "Hoàn thành", "Chia sẻ"], "correctIndex": 0, "audioText": "Improve" }
+            },
+            {
+              "id": "40000000-0000-0000-0015-000000000002",
+              "type": "FillBlank",
+              "sortOrder": 2,
+              "prompt": "Điền từ vào chỗ trống",
+              "explanation": "\"Practice daily\" = luyện tập hằng ngày.",
+              "payload": { "sentenceWithBlank": "I am going to ___ my English this year.", "acceptedAnswers": ["improve"], "choices": ["improve", "forget", "stop"], "hint": "Động từ cải thiện" }
+            },
+            {
+              "id": "40000000-0000-0000-0015-000000000003",
+              "type": "MatchPairs",
+              "sortOrder": 3,
+              "prompt": "Ghép từ vựng mục tiêu với nghĩa đúng",
+              "explanation": "Ôn tập các từ về dự định và phát triển bản thân.",
+              "payload": {
+                "pairs": [
+                  { "left": "Goal", "right": "Mục tiêu" },
+                  { "left": "Plan", "right": "Kế hoạch" },
+                  { "left": "Improve", "right": "Cải thiện" },
+                  { "left": "Future", "right": "Tương lai" }
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

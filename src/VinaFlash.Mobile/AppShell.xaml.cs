@@ -14,5 +14,6 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(StudyPage), typeof(StudyPage));
         Routing.RegisterRoute("lessonplayer", typeof(LessonPlayerPage));
         Routing.RegisterRoute("placement", typeof(PlacementTestPage));
+        Routing.RegisterRoute("leaderboard", typeof(LeaderboardPage));
     }
 }
