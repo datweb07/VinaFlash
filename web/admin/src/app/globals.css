@@ -21,7 +21,7 @@
   /* Màu chính (Primary Green) & Bóng lục */
   --accent-primary: #58cc02;
   --accent-primary-shadow: #58a700;
-  --accent-on-primary: #101b20;
+  --accent-on-primary: #ffffff;
 
   /* Màu phụ (Secondary Sky Blue) & Bóng lam */
   --accent-secondary: #1cb0f6;
@@ -64,7 +64,7 @@
   /* Màu chính & phụ */
   --accent-primary: #58cc02;
   --accent-primary-shadow: #58a700;
-  --accent-on-primary: #101b20;
+  --accent-on-primary: #ffffff;
 
   --accent-secondary: #1cb0f6;
   --accent-secondary-shadow: #1899d6;

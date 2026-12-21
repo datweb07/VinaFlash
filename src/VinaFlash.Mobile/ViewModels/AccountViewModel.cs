@@ -15,6 +15,7 @@ public partial class AccountViewModel : BaseViewModel
     private readonly ILocalLearningRepository _learningRepository;
     private readonly IAppPreferencesService _appPreferences;
     private readonly IDailyReminderService _reminderService;
+    private readonly IAutoSyncCoordinator _autoSync;
 
     [ObservableProperty]
     private bool _isLoggedIn;
@@ -101,7 +102,8 @@ public partial class AccountViewModel : BaseViewModel
         ISyncService syncService,
         ILocalLearningRepository learningRepository,
         IAppPreferencesService appPreferences,
-        IDailyReminderService reminderService)
+        IDailyReminderService reminderService,
+        IAutoSyncCoordinator autoSync)
     {
         _apiClient = apiClient;
         _tokenStorage = tokenStorage;
@@ -109,6 +111,7 @@ public partial class AccountViewModel : BaseViewModel
         _learningRepository = learningRepository;
         _appPreferences = appPreferences;
         _reminderService = reminderService;
+        _autoSync = autoSync;
         Title = "Hồ sơ";
     }
 
@@ -180,6 +183,7 @@ public partial class AccountViewModel : BaseViewModel
         SelectedDailyGoalXp = goal;
 
         await _learningRepository.UpdatePreferencesLocallyAsync(goal, "Asia/Ho_Chi_Minh");
+        _autoSync.ScheduleSync();
 
         if (IsLoggedIn)
         {

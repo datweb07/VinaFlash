@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Domain.Entities;
+using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.Views;
 
 namespace VinaFlash.Mobile.ViewModels;
@@ -12,6 +13,7 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
     private readonly IDeckRepository _deckRepository;
     private readonly ICardRepository _cardRepository;
     private readonly IDateTimeProvider _clock;
+    private readonly IAutoSyncCoordinator _autoSync;
 
     private Guid _deckId;
     private List<Card> _allCards = new();
@@ -42,11 +44,13 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
     public DeckDetailViewModel(
         IDeckRepository deckRepository,
         ICardRepository cardRepository,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        IAutoSyncCoordinator autoSync)
     {
         _deckRepository = deckRepository;
         _cardRepository = cardRepository;
         _clock = clock;
+        _autoSync = autoSync;
         DeckDescription = string.Empty;
         DailyNewCardLimit = Deck.DefaultDailyNewCardLimit;
         SearchText = string.Empty;
@@ -154,6 +158,7 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
         try
         {
             await _cardRepository.SoftDeleteAsync(card.Id);
+            _autoSync.ScheduleSync();
             await LoadAsync();
         }
         catch (Exception ex)

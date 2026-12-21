@@ -4,6 +4,7 @@ using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Validators;
 using VinaFlash.Domain.Entities;
+using VinaFlash.Mobile.Services;
 
 namespace VinaFlash.Mobile.ViewModels;
 
@@ -11,6 +12,7 @@ public partial class CardEditorViewModel : BaseViewModel, IQueryAttributable
 {
     private readonly ICardRepository _cardRepository;
     private readonly IDateTimeProvider _clock;
+    private readonly IAutoSyncCoordinator _autoSync;
     private readonly CreateCardRequestValidator _createValidator = new();
     private readonly UpdateCardRequestValidator _updateValidator = new();
 
@@ -36,10 +38,11 @@ public partial class CardEditorViewModel : BaseViewModel, IQueryAttributable
     [ObservableProperty]
     private string _saveButtonText = "Lưu thẻ mới";
 
-    public CardEditorViewModel(ICardRepository cardRepository, IDateTimeProvider clock)
+    public CardEditorViewModel(ICardRepository cardRepository, IDateTimeProvider clock, IAutoSyncCoordinator autoSync)
     {
         _cardRepository = cardRepository;
         _clock = clock;
+        _autoSync = autoSync;
         Title = "Thêm thẻ mới";
         FrontText = string.Empty;
         BackText = string.Empty;
@@ -153,6 +156,7 @@ public partial class CardEditorViewModel : BaseViewModel, IQueryAttributable
                 };
 
                 await _cardRepository.AddAsync(newCard);
+                _autoSync.ScheduleSync();
             }
             else
             {

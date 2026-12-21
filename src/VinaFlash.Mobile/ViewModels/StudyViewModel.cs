@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Mobile.Services;
 
 namespace VinaFlash.Mobile.ViewModels;
 
@@ -17,6 +18,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
     private readonly ISm2Scheduler _sm2Scheduler;
     private readonly ITextToSpeechService _ttsService;
     private readonly IDateTimeProvider _clock;
+    private readonly IAutoSyncCoordinator _autoSync;
 
     private Guid _deckId;
     private readonly Queue<Card> _queue = new();
@@ -87,7 +89,8 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
         IReviewQueueService reviewQueueService,
         ISm2Scheduler sm2Scheduler,
         ITextToSpeechService ttsService,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        IAutoSyncCoordinator autoSync)
     {
         _deckRepository = deckRepository;
         _cardRepository = cardRepository;
@@ -96,6 +99,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
         _sm2Scheduler = sm2Scheduler;
         _ttsService = ttsService;
         _clock = clock;
+        _autoSync = autoSync;
 
         Title = "Ôn tập";
         AutoSpeakOnFlip = Preferences.Default.Get(AutoSpeakPreferenceKey, true);
@@ -252,6 +256,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
 
             await _cardRepository.UpdateAsync(card);
             await _reviewLogRepository.AddAsync(reviewLog);
+            _autoSync.ScheduleSync();
 
             ReviewedCount++;
             switch (rating)

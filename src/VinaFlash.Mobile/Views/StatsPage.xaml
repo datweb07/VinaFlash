@@ -121,13 +121,26 @@
                         </VerticalStackLayout>
                     </components:SurfaceCard>
 
-                    <!-- Bảng xếp hạng tuần -->
-                    <components:SurfaceCard>
+                    <!-- Bảng xếp hạng tuần (có mũi tên chi tiết mở màn hình Giải đấu) -->
+                    <components:SurfaceCard TapCommand="{Binding OpenLeaderboardCommand}">
                         <VerticalStackLayout Spacing="12">
-                            <VerticalStackLayout Spacing="2">
-                                <Label Text="Bảng xếp hạng tuần" Style="{StaticResource SectionTitleStyle}" />
-                                <Label Text="{Binding LeaderboardNote}" Style="{StaticResource CaptionStyle}" />
-                            </VerticalStackLayout>
+                            <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="Bảng xếp hạng tuần" Style="{StaticResource SectionTitleStyle}" />
+                                    <Label Text="{Binding LeaderboardNote}" Style="{StaticResource CaptionStyle}" />
+                                </VerticalStackLayout>
+                                <Border Grid.Column="1"
+                                        WidthRequest="34" HeightRequest="34"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 12"
+                                        VerticalOptions="Center">
+                                    <Path Data="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
+                                          Fill="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                                          Aspect="Uniform" WidthRequest="18" HeightRequest="18"
+                                          HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                            </Grid>
 
                             <Label IsVisible="{Binding HasLeaderboard, Converter={StaticResource InvertedBoolConverter}}"
                                    Text="Chưa có dữ liệu bảng xếp hạng. Hãy đăng nhập và hoàn thành bài học để lên hạng!"

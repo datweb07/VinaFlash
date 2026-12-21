@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="VinaFlash.Mobile.Components.VfToggleSwitch"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Name="Root">
+
+    <Border x:Name="TrackBorder"
+            WidthRequest="54"
+            HeightRequest="32"
+            StrokeThickness="2"
+            StrokeShape="RoundRectangle 16"
+            Padding="3"
+            VerticalOptions="Center"
+            HorizontalOptions="End">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnToggledTapped" />
+        </Border.GestureRecognizers>
+
+        <Grid HorizontalOptions="Fill" VerticalOptions="Fill" InputTransparent="True">
+            <BoxView x:Name="ThumbView"
+                     WidthRequest="22"
+                     HeightRequest="22"
+                     CornerRadius="11"
+                     Color="#FFFFFF"
+                     HorizontalOptions="Start"
+                     VerticalOptions="Center"
+                     InputTransparent="True" />
+        </Grid>
+    </Border>
+
+</ContentView>

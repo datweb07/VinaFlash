@@ -4,8 +4,40 @@ using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Services;
 
 namespace VinaFlash.Mobile.ViewModels;
+
+public sealed partial class StageRoadmapViewModel : ObservableObject
+{
+    public int StageNumber { get; init; }
+    public string Title { get; init; } = string.Empty;
+    public string RangeLabel { get; init; } = string.Empty;
+    public string Subtitle { get; init; } = string.Empty;
+    public List<UnitRoadmapViewModel> Units { get; init; } = new();
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    public Color PillBackground => IsSelected
+        ? ThemeTokenHelper.GetColor("SecondarySoftLight", "SecondarySoftDark", Color.FromArgb("#DDF4FF"))
+        : ThemeTokenHelper.GetColor("SurfaceElevatedLight", "SurfaceElevatedDark", Color.FromArgb("#F7F7F7"));
+
+    public Color PillBorder => IsSelected
+        ? ThemeTokenHelper.GetColor("SecondaryLight", "SecondaryDark", Color.FromArgb("#1CB0F6"))
+        : ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
+
+    public Color TitleColor => IsSelected
+        ? ThemeTokenHelper.GetColor("SecondaryTextLight", "SecondaryTextDark", Color.FromArgb("#06658D"))
+        : ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"));
+
+    partial void OnIsSelectedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(PillBackground));
+        OnPropertyChanged(nameof(PillBorder));
+        OnPropertyChanged(nameof(TitleColor));
+    }
+}
 
 public sealed class UnitRoadmapViewModel
 {
@@ -62,8 +94,9 @@ public sealed class LessonNodeViewModel
         ? Color.FromArgb("#58A700")
         : (IsUnlocked ? Color.FromArgb("#1899D6") : Color.FromArgb("#AFAFAF"));
 
+    // Chữ và icon trên nền xanh lá / xanh lam là màu trắng (#FFFFFF)
     public Color NodeIconColor => IsUnlocked
-        ? Color.FromArgb("#172B32")
+        ? Colors.White
         : Color.FromArgb("#636363");
 
     public Color NodeRingColor => IsCurrent
@@ -76,6 +109,7 @@ public sealed partial class LearnViewModel : BaseViewModel
     private readonly ILocalLearningRepository _learningRepository;
     private readonly IApiClient _apiClient;
     private readonly ISyncService _syncService;
+    private readonly IAutoSyncCoordinator _autoSync;
 
     private Guid _activeCourseId;
 
@@ -109,25 +143,14 @@ public sealed partial class LearnViewModel : BaseViewModel
     [ObservableProperty]
     private string _dailyGoalHeaderText = "Mục tiêu ngày: 0/30 XP";
 
-    // Trạng thái Đồng bộ & Ngoại tuyến
-    [ObservableProperty]
-    private string _syncBadgeText = "Đã đồng bộ";
-
-    [ObservableProperty]
-    private ComponentTone _syncBadgeTone = ComponentTone.Success;
-
-    [ObservableProperty]
-    private bool _isOfflineBannerVisible;
-
-    [ObservableProperty]
-    private bool _isSyncingContent;
-
-    // Trạng thái hiển thị màn hình (Loading / Empty / Full-screen Error / Content)
     [ObservableProperty]
     private bool _isEmpty;
 
     [ObservableProperty]
     private bool _isLoadError;
+
+    [ObservableProperty]
+    private StageRoadmapViewModel? _selectedStage;
 
     public bool ShowRoadmapContent => !IsBusy && !IsEmpty && !IsLoadError;
 
@@ -171,16 +194,19 @@ public sealed partial class LearnViewModel : BaseViewModel
     public AnswerOptionState Goal30State => DailyGoalXp == 30 ? AnswerOptionState.Selected : AnswerOptionState.Default;
     public AnswerOptionState Goal50State => DailyGoalXp == 50 ? AnswerOptionState.Selected : AnswerOptionState.Default;
 
-    public ObservableCollection<UnitRoadmapViewModel> Units { get; } = new();
+    public ObservableCollection<StageRoadmapViewModel> Stages { get; } = new();
+    public ObservableCollection<UnitRoadmapViewModel> DisplayedUnits { get; } = new();
 
     public LearnViewModel(
         ILocalLearningRepository learningRepository,
         IApiClient apiClient,
-        ISyncService syncService)
+        ISyncService syncService,
+        IAutoSyncCoordinator autoSync)
     {
         _learningRepository = learningRepository;
         _apiClient = apiClient;
         _syncService = syncService;
+        _autoSync = autoSync;
         Title = "Học";
     }
 
@@ -236,26 +262,10 @@ public sealed partial class LearnViewModel : BaseViewModel
             QuestXpLabel = $"{Math.Min(TodayXp, DailyGoalXp)}/{DailyGoalXp} XP";
             QuestXpProgress = DailyGoalProgress;
 
-            bool isNetworkOffline = Connectivity.Current.NetworkAccess != NetworkAccess.Internet;
-            IsOfflineBannerVisible = isNetworkOffline;
+            int previousStageNumber = SelectedStage?.StageNumber ?? 1;
+            Stages.Clear();
+            DisplayedUnits.Clear();
 
-            if (IsSyncingContent)
-            {
-                SyncBadgeText = "• Đang đồng bộ";
-                SyncBadgeTone = ComponentTone.Accent;
-            }
-            else if (isNetworkOffline || stats.UnsyncedAttemptsCount > 0)
-            {
-                SyncBadgeText = "• Chờ đồng bộ";
-                SyncBadgeTone = ComponentTone.Warning;
-            }
-            else
-            {
-                SyncBadgeText = "Đã đồng bộ";
-                SyncBadgeTone = ComponentTone.Success;
-            }
-
-            Units.Clear();
             if (courses.Count == 0)
             {
                 IsEmpty = true;
@@ -285,6 +295,7 @@ public sealed partial class LearnViewModel : BaseViewModel
                 .SelectMany(u => u.Lessons)
                 .FirstOrDefault(l => l.IsUnlocked && !l.IsCompleted)?.Id;
 
+            var allUnits = new List<UnitRoadmapViewModel>();
             int unitIndex = 0;
             foreach (var unit in detail.Units)
             {
@@ -322,11 +333,11 @@ public sealed partial class LearnViewModel : BaseViewModel
                         IsCurrent = isCurrent,
                         BestScorePercent = l.BestScorePercent,
                         PathMargin = margin,
-                        ShowMascotBeside = unitIndex == 1 && (isCurrent || (currentLessonId is null && i == 1))
+                        ShowMascotBeside = (i == 0 && unitIndex % 2 == 1) || isCurrent
                     });
                 }
 
-                Units.Add(new UnitRoadmapViewModel
+                allUnits.Add(new UnitRoadmapViewModel
                 {
                     UnitId = unit.Id,
                     UnitNumber = unitIndex,
@@ -336,16 +347,63 @@ public sealed partial class LearnViewModel : BaseViewModel
                     Lessons = lessonNodes
                 });
             }
+
+            // Chia lộ trình thành 3 Giai đoạn giống Duolingo (0-50, 50-100, 100-150)
+            var stageDefs = new (int Num, string Title, string Range, string Sub, int StartIdx, int Count)[]
+            {
+                (1, "Giai đoạn 1", "0 – 50", "Nền tảng giao tiếp", 0, 3),
+                (2, "Giai đoạn 2", "50 – 100", "Giao tiếp thực tế", 3, 3),
+                (3, "Giai đoạn 3", "100 – 150", "Tự tin hội thoại", 6, Math.Max(0, allUnits.Count - 6))
+            };
+
+            foreach (var def in stageDefs)
+            {
+                var slice = allUnits.Skip(def.StartIdx).Take(def.Count).ToList();
+                if (slice.Count == 0) continue;
+
+                Stages.Add(new StageRoadmapViewModel
+                {
+                    StageNumber = def.Num,
+                    Title = def.Title,
+                    RangeLabel = def.Range,
+                    Subtitle = def.Sub,
+                    Units = slice
+                });
+            }
+
+            var targetStage = Stages.FirstOrDefault(s => s.StageNumber == previousStageNumber) ?? Stages.FirstOrDefault();
+            if (targetStage is not null)
+            {
+                SelectStage(targetStage);
+            }
         }
         catch (Exception ex)
         {
             ErrorMessage = $"Không thể tải lộ trình học: {ex.Message}";
-            IsLoadError = Units.Count == 0;
+            IsLoadError = Stages.Count == 0;
         }
         finally
         {
             IsBusy = false;
             IsRefreshing = false;
+        }
+    }
+
+    [RelayCommand]
+    private void SelectStage(StageRoadmapViewModel? stage)
+    {
+        if (stage is null) return;
+
+        foreach (var s in Stages)
+        {
+            s.IsSelected = s == stage;
+        }
+
+        SelectedStage = stage;
+        DisplayedUnits.Clear();
+        foreach (var u in stage.Units)
+        {
+            DisplayedUnits.Add(u);
         }
     }
 
@@ -363,6 +421,7 @@ public sealed partial class LearnViewModel : BaseViewModel
         IsGoalSheetOpen = false;
 
         await _learningRepository.UpdatePreferencesLocallyAsync(goal, "Asia/Ho_Chi_Minh");
+        _autoSync.ScheduleSync();
         try
         {
             await _apiClient.UpdateLearningPreferencesAsync(
@@ -370,7 +429,7 @@ public sealed partial class LearnViewModel : BaseViewModel
         }
         catch
         {
-            // Bỏ qua nếu đang offline
+            // Bỏ qua nếu không có mạng
         }
     }
 
@@ -420,54 +479,5 @@ public sealed partial class LearnViewModel : BaseViewModel
     private async Task OpenPlacementTestAsync()
     {
         await Shell.Current.GoToAsync("placement");
-    }
-
-    [RelayCommand]
-    private async Task SyncAndRefreshContentAsync()
-    {
-        if (IsSyncingContent) return;
-        IsSyncingContent = true;
-        SyncBadgeText = "• Đang đồng bộ";
-        SyncBadgeTone = ComponentTone.Accent;
-        ErrorMessage = null;
-
-        try
-        {
-            var syncSummary = await _syncService.SyncNowAsync();
-
-            if (_activeCourseId != Guid.Empty)
-            {
-                var etag = await _learningRepository.GetCourseETagAsync(_activeCourseId);
-                var bundleResult = await _apiClient.GetCourseBundleAsync(_activeCourseId, etag);
-                if (bundleResult.IsSuccess && bundleResult.Value is not null)
-                {
-                    await _learningRepository.SaveCourseBundleAsync(bundleResult.Value);
-                }
-            }
-
-            if (!syncSummary.IsSuccess)
-            {
-                IsOfflineBannerVisible = true;
-                SyncBadgeText = "• Chờ đồng bộ";
-                SyncBadgeTone = ComponentTone.Warning;
-            }
-            else
-            {
-                IsOfflineBannerVisible = false;
-                SyncBadgeText = "Đã đồng bộ";
-                SyncBadgeTone = ComponentTone.Success;
-            }
-        }
-        catch
-        {
-            IsOfflineBannerVisible = true;
-            SyncBadgeText = "• Chờ đồng bộ";
-            SyncBadgeTone = ComponentTone.Warning;
-        }
-        finally
-        {
-            IsSyncingContent = false;
-            await LoadAsync();
-        }
     }
 }

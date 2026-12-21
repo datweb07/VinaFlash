@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Infrastructure.Local.Persistence;
+using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.Views;
 
 namespace VinaFlash.Mobile.ViewModels;
@@ -15,6 +16,7 @@ public partial class DecksViewModel : BaseViewModel
     private readonly ILocalLearningRepository _learningRepository;
     private readonly ILocalDatabaseSeeder _seeder;
     private readonly IDateTimeProvider _clock;
+    private readonly IAutoSyncCoordinator _autoSync;
     private bool _hasSeeded;
 
     public ObservableCollection<DeckItemViewModel> Decks { get; } = new();
@@ -51,13 +53,15 @@ public partial class DecksViewModel : BaseViewModel
         ICardRepository cardRepository,
         ILocalLearningRepository learningRepository,
         ILocalDatabaseSeeder seeder,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        IAutoSyncCoordinator autoSync)
     {
         _deckRepository = deckRepository;
         _cardRepository = cardRepository;
         _learningRepository = learningRepository;
         _seeder = seeder;
         _clock = clock;
+        _autoSync = autoSync;
         Title = "Ôn tập";
         SyncThemeLabel();
     }
@@ -182,6 +186,7 @@ public partial class DecksViewModel : BaseViewModel
             };
 
             await _deckRepository.AddAsync(deck);
+            _autoSync.ScheduleSync();
             await LoadDecksAsync();
         }
         catch (Exception ex)
@@ -223,6 +228,7 @@ public partial class DecksViewModel : BaseViewModel
         try
         {
             await _deckRepository.SoftDeleteAsync(deck.Id);
+            _autoSync.ScheduleSync();
             await LoadDecksAsync();
         }
         catch (Exception ex)

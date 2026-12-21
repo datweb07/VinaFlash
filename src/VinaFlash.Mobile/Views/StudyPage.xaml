@@ -24,8 +24,7 @@
                     <Label Text="Tự phát âm"
                            Style="{StaticResource CaptionStyle}"
                            VerticalOptions="Center" />
-                    <Switch IsToggled="{Binding AutoSpeakOnFlip}"
-                            OnColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                    <components:VfToggleSwitch IsToggled="{Binding AutoSpeakOnFlip}" />
                 </HorizontalStackLayout>
             </Grid>
 

@@ -223,7 +223,6 @@
                 <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
                     <components:Chip Text="HOÀN THÀNH BÀI HỌC" Tone="Success" HorizontalOptions="Center" />
                     <Label Text="{Binding LessonTitle}" Style="{StaticResource HeadlineStyle}" HorizontalTextAlignment="Center" />
-                    <Label Text="{Binding SummarySyncStatus}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
 
                 <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
@@ -261,7 +260,7 @@
                                FontSize="12" />
 
                         <components:OutlinedButton
-                            Text="+ Lưu từ mới vào Ôn tập (SM-2)"
+                            Text="+ Lưu từ mới vào Ôn tập"
                             Tone="Accent"
                             Command="{Binding AddVocabularyToFlashcardsCommand}" />
                     </VerticalStackLayout>

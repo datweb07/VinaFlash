@@ -213,23 +213,30 @@
                     <ScrollView Grid.Row="1">
                         <VerticalStackLayout Spacing="8">
 
+                            <!-- Bảng xếp hạng giải đấu (có mũi tên chi tiết) -->
+                            <Border Style="{StaticResource CardContainerStyle}" Padding="14,12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnDrawerLeaderboardTapped" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" VerticalOptions="Center" InputTransparent="True">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                        <Label Text="Bảng xếp hạng giải đấu" FontFamily="NunitoExtraBold" FontSize="14" />
+                                        <Label Text="Xem thứ hạng &amp; các bậc giải tuần này" Style="{StaticResource CaptionStyle}" />
+                                    </VerticalStackLayout>
+                                    <Path Grid.Column="1"
+                                          Data="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
+                                          Fill="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                                          Aspect="Uniform" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+
                             <Border Style="{StaticResource CardContainerStyle}" Padding="14,12">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnDrawerPlacementTapped" />
                                 </Border.GestureRecognizers>
                                 <VerticalStackLayout Spacing="2" InputTransparent="True">
-                                    <Label Text="Kiểm tra xếp lớp" FontFamily="InterSemiBold" FontSize="14" />
+                                    <Label Text="Kiểm tra xếp lớp" FontFamily="NunitoExtraBold" FontSize="14" />
                                     <Label Text="Làm 6 câu nhanh để chọn điểm bắt đầu" Style="{StaticResource CaptionStyle}" />
-                                </VerticalStackLayout>
-                            </Border>
-
-                            <Border Style="{StaticResource CardContainerStyle}" Padding="14,12">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnDrawerSyncTapped" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="2" InputTransparent="True">
-                                    <Label Text="Đồng bộ đám mây" FontFamily="InterSemiBold" FontSize="14" />
-                                    <Label Text="Đẩy tiến độ offline &amp; cập nhật khóa học" Style="{StaticResource CaptionStyle}" />
                                 </VerticalStackLayout>
                             </Border>
 
@@ -238,7 +245,7 @@
                                     <TapGestureRecognizer Tapped="OnDrawerToggleThemeTapped" />
                                 </Border.GestureRecognizers>
                                 <VerticalStackLayout Spacing="2" InputTransparent="True">
-                                    <Label x:Name="DrawerThemeTitle" Text="Chuyển sang giao diện Tối" FontFamily="InterSemiBold" FontSize="14" />
+                                    <Label x:Name="DrawerThemeTitle" Text="Chuyển sang giao diện Tối" FontFamily="NunitoExtraBold" FontSize="14" />
                                     <Label Text="Đổi chế độ Sáng / Tối toàn ứng dụng" Style="{StaticResource CaptionStyle}" />
                                 </VerticalStackLayout>
                             </Border>
@@ -248,8 +255,8 @@
                                     <TapGestureRecognizer Tapped="OnDrawerReviewTapped" />
                                 </Border.GestureRecognizers>
                                 <VerticalStackLayout Spacing="2" InputTransparent="True">
-                                    <Label Text="Ôn tập từ vựng SM-2" FontFamily="InterSemiBold" FontSize="14" />
-                                    <Label Text="Quản lý bộ thẻ &amp; lặp lại ngắt quãng" Style="{StaticResource CaptionStyle}" />
+                                    <Label Text="Ôn tập từ vựng" FontFamily="NunitoExtraBold" FontSize="14" />
+                                    <Label Text="Luyện ghi nhớ từ vựng bằng thẻ nhớ" Style="{StaticResource CaptionStyle}" />
                                 </VerticalStackLayout>
                             </Border>
 
@@ -258,8 +265,8 @@
                                     <TapGestureRecognizer Tapped="OnDrawerProfileTapped" />
                                 </Border.GestureRecognizers>
                                 <VerticalStackLayout Spacing="2" InputTransparent="True">
-                                    <Label Text="Mục tiêu XP &amp; Nhắc học" FontFamily="InterSemiBold" FontSize="14" />
-                                    <Label Text="Cài đặt 10/20/30/50 XP &amp; thông báo" Style="{StaticResource CaptionStyle}" />
+                                    <Label Text="Mục tiêu XP &amp; Nhắc học" FontFamily="NunitoExtraBold" FontSize="14" />
+                                    <Label Text="Cài đặt mục tiêu hằng ngày &amp; thông báo" Style="{StaticResource CaptionStyle}" />
                                 </VerticalStackLayout>
                             </Border>
 
@@ -270,7 +277,7 @@
                     <VerticalStackLayout Grid.Row="2" Spacing="2">
                         <BoxView HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
                         <Label Margin="0,8,0,0"
-                               Text="VinaFlash v1.0 • Offline-First"
+                               Text="VinaFlash • Học tiếng Anh mỗi ngày"
                                Style="{StaticResource CaptionStyle}"
                                HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
