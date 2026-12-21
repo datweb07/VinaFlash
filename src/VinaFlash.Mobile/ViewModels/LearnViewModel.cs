@@ -51,7 +51,8 @@ public sealed class LessonNodeViewModel
     public string RewardPillText => $"Thưởng +{XpReward} XP";
     public string StartButtonText => $"BẮT ĐẦU +{XpReward} XP";
 
-    public string NodeGlyph => IsCompleted ? "✓" : (IsCurrent ? "▶" : (IsUnlocked ? "★" : "🔒"));
+    public bool IsReadyNode => IsUnlocked && !IsCompleted && !IsCurrent;
+    public bool IsLockedNode => !IsUnlocked;
 
     public Color NodeFaceColor => IsCompleted || IsCurrent
         ? Color.FromArgb("#58CC02")
@@ -110,7 +111,7 @@ public sealed partial class LearnViewModel : BaseViewModel
 
     // Trạng thái Đồng bộ & Ngoại tuyến
     [ObservableProperty]
-    private string _syncBadgeText = "✓ Đã đồng bộ";
+    private string _syncBadgeText = "Đã đồng bộ";
 
     [ObservableProperty]
     private ComponentTone _syncBadgeTone = ComponentTone.Success;
@@ -250,7 +251,7 @@ public sealed partial class LearnViewModel : BaseViewModel
             }
             else
             {
-                SyncBadgeText = "✓ Đã đồng bộ";
+                SyncBadgeText = "Đã đồng bộ";
                 SyncBadgeTone = ComponentTone.Success;
             }
 
@@ -453,7 +454,7 @@ public sealed partial class LearnViewModel : BaseViewModel
             else
             {
                 IsOfflineBannerVisible = false;
-                SyncBadgeText = "✓ Đã đồng bộ";
+                SyncBadgeText = "Đã đồng bộ";
                 SyncBadgeTone = ComponentTone.Success;
             }
         }

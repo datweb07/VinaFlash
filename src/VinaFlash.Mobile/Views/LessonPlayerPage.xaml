@@ -15,24 +15,55 @@
         <!-- Thanh tiến độ & nút Thoát (+ chip Tim khi bật feature flag) -->
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" VerticalOptions="Center"
               IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
-            <components:OutlinedButton
-                Grid.Column="0"
-                Text="✕"
-                Tone="Neutral"
-                IsCompact="True"
-                Command="{Binding ExitLessonCommand}" />
+            <Border Grid.Column="0"
+                    WidthRequest="38"
+                    HeightRequest="38"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                    Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 12"
+                    VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ExitLessonCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
+                      Fill="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                      Aspect="Uniform"
+                      WidthRequest="16"
+                      HeightRequest="16"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      InputTransparent="True" />
+            </Border>
 
             <components:VfProgressBar
                 Grid.Column="1"
                 Progress="{Binding ProgressRatio}"
-                Tone="Accent"
+                Tone="Success"
                 VerticalOptions="Center" />
 
-            <components:Chip
-                Grid.Column="2"
-                IsVisible="{Binding IsHeartsEnabled}"
-                Text="{Binding HeartsRemaining, StringFormat='♥ {0}'}"
-                Tone="Error" />
+            <Border Grid.Column="2"
+                    IsVisible="{Binding IsHeartsEnabled}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource ErrorSoftLight}, Dark={StaticResource ErrorSoftDark}}"
+                    Stroke="{StaticResource ErrorLight}"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="10,5"
+                    VerticalOptions="Center">
+                <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                    <Path Data="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z"
+                          Fill="{StaticResource ErrorLight}"
+                          Aspect="Uniform"
+                          WidthRequest="14"
+                          HeightRequest="14"
+                          VerticalOptions="Center" />
+                    <Label Text="{Binding HeartsRemaining}"
+                           FontFamily="NunitoExtraBold"
+                           FontSize="13"
+                           TextColor="{StaticResource ErrorLight}"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
 
             <Label Grid.Column="3"
                    Text="{Binding ProgressText}"

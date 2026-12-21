@@ -80,6 +80,9 @@ public partial class AnswerOption : ContentView
                 BadgeBorder.Stroke = new SolidColorBrush(textPrimary);
                 BadgeLabel.TextColor = textPrimary;
                 TextLabel.TextColor = textPrimary;
+                CheckIcon.IsVisible = true;
+                CheckIcon.Fill = new SolidColorBrush(fg);
+                WrongIcon.IsVisible = false;
                 StatusLabel.Text = "Đã chọn";
                 StatusLabel.TextColor = fg;
                 StatusLabel.IsVisible = true;
@@ -94,7 +97,10 @@ public partial class AnswerOption : ContentView
                 BadgeBorder.Stroke = new SolidColorBrush(textPrimary);
                 BadgeLabel.TextColor = textPrimary;
                 TextLabel.TextColor = textPrimary;
-                StatusLabel.Text = "✓ Đúng";
+                CheckIcon.IsVisible = true;
+                CheckIcon.Fill = new SolidColorBrush(textPrimary);
+                WrongIcon.IsVisible = false;
+                StatusLabel.Text = "Đúng";
                 StatusLabel.TextColor = textPrimary;
                 StatusLabel.IsVisible = true;
                 break;
@@ -108,7 +114,10 @@ public partial class AnswerOption : ContentView
                 BadgeBorder.Stroke = new SolidColorBrush(textPrimary);
                 BadgeLabel.TextColor = textPrimary;
                 TextLabel.TextColor = textPrimary;
-                StatusLabel.Text = "✕ Sai";
+                CheckIcon.IsVisible = false;
+                WrongIcon.IsVisible = true;
+                WrongIcon.Fill = new SolidColorBrush(textPrimary);
+                StatusLabel.Text = "Sai";
                 StatusLabel.TextColor = textPrimary;
                 StatusLabel.IsVisible = true;
                 break;
@@ -121,6 +130,8 @@ public partial class AnswerOption : ContentView
                 BadgeBorder.Stroke = new SolidColorBrush(borderDefault);
                 BadgeLabel.TextColor = textPrimary;
                 TextLabel.TextColor = textPrimary;
+                CheckIcon.IsVisible = false;
+                WrongIcon.IsVisible = false;
                 StatusLabel.IsVisible = false;
                 break;
             }

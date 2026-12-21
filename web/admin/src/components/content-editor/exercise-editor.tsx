@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Volume2 } from "lucide-react";
 import { EXERCISE_TYPE_LABELS, type ExerciseDto, type ExerciseType } from "@/lib/types";
 import { Badge, Button, Input, Select, Textarea } from "@/components/ui/primitives";
 
@@ -403,8 +404,9 @@ export function ExerciseEditor({
           {(type === 0 || type === 6) && (
             <div className="space-y-2">
               {type === 6 && (
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-center text-xs text-[var(--accent-primary)]">
-                  🔊 Nghe: &quot;{String(payloadObj.ttsText || "...")}&quot;
+                <div className="flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-center text-xs text-[var(--accent-secondary-text)]">
+                  <Volume2 className="h-4 w-4 shrink-0" />
+                  <span>Nghe: &quot;{String(payloadObj.ttsText || "...")}&quot;</span>
                 </div>
               )}
               {options.map((opt, idx) => (

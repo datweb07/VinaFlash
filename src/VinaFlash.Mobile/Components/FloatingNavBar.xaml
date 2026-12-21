@@ -198,7 +198,14 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnCloseDrawerTapped" />
                             </Border.GestureRecognizers>
-                            <Label Text="✕" FontFamily="NunitoExtraBold" FontSize="13" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" InputTransparent="True" />
+                            <Path Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
+                                  Fill="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                                  Aspect="Uniform"
+                                  WidthRequest="14"
+                                  HeightRequest="14"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Border>
                     </Grid>
 
