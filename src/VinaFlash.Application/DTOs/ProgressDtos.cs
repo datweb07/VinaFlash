@@ -1,0 +1,86 @@
+using VinaFlash.Domain.Enums;
+
+namespace VinaFlash.Application.DTOs;
+
+public sealed record SubmitLessonAttemptRequest(
+    Guid AttemptId,
+    Guid LessonId,
+    int TotalQuestions,
+    int CorrectCount,
+    int WrongCount,
+    int DurationSeconds,
+    DateTime? CompletedAtUtc = null);
+
+public sealed record LessonAttemptResultDto(
+    Guid AttemptId,
+    Guid LessonId,
+    bool IsDuplicate,
+    bool IsPassed,
+    double AccuracyPercent,
+    int XpAwarded,
+    bool HitDailyLessonCap,
+    int TotalXp,
+    int TodayXp,
+    int DailyGoalXp,
+    int CurrentStreak,
+    int LongestStreak,
+    IReadOnlyList<UnlockedAchievementDto> NewlyUnlockedAchievements);
+
+public sealed record UnlockedAchievementDto(
+    Guid AchievementId,
+    string Code,
+    string Title,
+    string Description,
+    string IconName,
+    DateTime UnlockedAt);
+
+public sealed record AchievementProgressDto(
+    Guid Id,
+    string Code,
+    string Title,
+    string Description,
+    string IconName,
+    AchievementRuleType RuleType,
+    int Threshold,
+    int CurrentValue,
+    bool IsUnlocked,
+    DateTime? UnlockedAt);
+
+public sealed record UserProgressSummaryDto(
+    int TotalXp,
+    int TodayXp,
+    int DailyGoalXp,
+    int CurrentStreak,
+    int LongestStreak,
+    string TimeZoneId,
+    DateOnly? LastStudyDateLocal,
+    int CompletedLessonsCount,
+    int TotalAttemptsCount,
+    bool HeartsEnabled,
+    int HeartsCurrent,
+    IReadOnlyList<DailyQuestDto> DailyQuests);
+
+public sealed record DailyQuestDto(
+    string Code,
+    string Title,
+    int Current,
+    int Target,
+    bool IsCompleted);
+
+public sealed record UpdateLearningPreferencesRequest(
+    int DailyGoalXp,
+    string TimeZoneId);
+
+public sealed record LeaderboardEntryDto(
+    int Rank,
+    Guid UserId,
+    string DisplayName,
+    int WeeklyXp,
+    int CurrentStreak,
+    bool IsCurrentUser);
+
+public sealed record WeeklyLeaderboardDto(
+    DateOnly WeekStartLocal,
+    DateOnly WeekEndLocal,
+    IReadOnlyList<LeaderboardEntryDto> TopEntries,
+    LeaderboardEntryDto? CurrentUserEntry);

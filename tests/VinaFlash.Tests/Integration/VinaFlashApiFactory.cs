@@ -24,6 +24,7 @@ public sealed class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsync
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Database.EnsureCreatedAsync();
         await RoleSeeder.SeedRolesAsync(Services);
+        await VinaFlash.Infrastructure.Server.Persistence.Seed.SampleCourseSeeder.SeedAsync(Services);
     }
 
     public new async Task DisposeAsync()

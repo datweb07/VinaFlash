@@ -79,8 +79,11 @@ public static class DependencyInjection
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
         services.AddSingleton<ISm2Scheduler, Sm2Scheduler>();
         services.AddSingleton<IReviewQueueService, ReviewQueueService>();
+        services.AddSingleton<VinaFlash.Application.Exercises.IAnswerGradingService, VinaFlash.Application.Exercises.AnswerGradingService>();
+        services.AddSingleton<IXpStreakCalculator, XpStreakCalculator>();
         services.AddScoped<JwtTokenGenerator>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Services.ILessonProgressService, VinaFlash.Infrastructure.Server.Services.LessonProgressService>();
 
         return services;
     }

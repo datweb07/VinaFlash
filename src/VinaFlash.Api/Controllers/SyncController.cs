@@ -3,6 +3,7 @@ using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Infrastructure.Server.Persistence;
+using VinaFlash.Infrastructure.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +13,7 @@ namespace VinaFlash.Api.Controllers;
 /// <summary>
 /// Endpoint đồng bộ offline-first (Pull/Push) theo mốc UpdatedAt (UTC).
 /// Chiến lược xử lý xung đột: Last-Write-Wins (LWW) dựa trên UpdatedAt;
-/// ReviewLog là dữ liệu bất biến (append-only theo Id).
+/// ReviewLog và LessonAttempt là dữ liệu bất biến (append-only / idempotent theo Id).
 /// </summary>
 [ApiController]
 [Authorize]
@@ -21,11 +22,13 @@ public sealed class SyncController : ControllerBase
 {
     private readonly AppDbContext _dbContext;
     private readonly IDateTimeProvider _clock;
+    private readonly ILessonProgressService _progressService;
 
-    public SyncController(AppDbContext dbContext, IDateTimeProvider clock)
+    public SyncController(AppDbContext dbContext, IDateTimeProvider clock, ILessonProgressService progressService)
     {
         _dbContext = dbContext;
         _clock = clock;
+        _progressService = progressService;
     }
 
     [HttpGet("pull")]
@@ -88,7 +91,33 @@ public sealed class SyncController : ControllerBase
                 l.NewEaseFactor, l.ReviewedAt, l.CreatedAt, l.UpdatedAt, l.IsDeleted))
             .ToListAsync(ct);
 
-        return Ok(new SyncPullResponse(serverNow, decks, cards, logs));
+        var attemptsQuery = _dbContext.LessonAttempts
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Where(a => a.UserId == userId);
+
+        if (threshold.HasValue)
+        {
+            attemptsQuery = attemptsQuery.Where(a => a.UpdatedAt > threshold.Value);
+        }
+
+        var lessonAttempts = await attemptsQuery
+            .OrderBy(a => a.UpdatedAt)
+            .Select(a => new SyncLessonAttemptDto(
+                a.Id, a.LessonId, a.TotalQuestions, a.CorrectCount, a.WrongCount,
+                a.DurationSeconds, a.XpAwarded, a.IsPassed, a.CompletedAt,
+                a.CreatedAt, a.UpdatedAt, a.IsDeleted))
+            .ToListAsync(ct);
+
+        var stats = await _dbContext.UserProfileStats
+            .AsNoTracking()
+            .Where(s => s.UserId == userId)
+            .Select(s => new SyncUserProfileStatsDto(
+                s.TotalXp, s.CurrentStreak, s.LongestStreak, s.DailyGoalXp,
+                s.TimeZoneId, s.LastStudyDateLocal, s.HeartsCurrent, s.UpdatedAt))
+            .FirstOrDefaultAsync(ct);
+
+        return Ok(new SyncPullResponse(serverNow, decks, cards, logs, lessonAttempts, stats));
     }
 
     [HttpPost("push")]
@@ -271,11 +300,34 @@ public sealed class SyncController : ControllerBase
             await _dbContext.SaveChangesAsync(ct);
         }
 
+        // 4. Đồng bộ LessonAttempts qua ILessonProgressService (idempotent + server tự tính XP chống gian lận)
+        int attemptsInserted = 0;
+        foreach (var incoming in request.LessonAttempts ?? [])
+        {
+            var submitResult = await _progressService.SubmitAttemptAsync(
+                userId,
+                new SubmitLessonAttemptRequest(
+                    AttemptId: incoming.Id,
+                    LessonId: incoming.LessonId,
+                    TotalQuestions: incoming.TotalQuestions,
+                    CorrectCount: incoming.CorrectCount,
+                    WrongCount: incoming.WrongCount,
+                    DurationSeconds: Math.Max(3, incoming.DurationSeconds),
+                    CompletedAtUtc: incoming.CompletedAt),
+                ct);
+
+            if (submitResult.IsSuccess && submitResult.Value is { IsDuplicate: false })
+            {
+                attemptsInserted++;
+            }
+        }
+
         return Ok(new SyncPushResponse(
             ServerTimestampUtc: serverNow,
             DecksUpserted: decksUpserted,
             CardsUpserted: cardsUpserted,
             ReviewLogsInserted: logsInserted,
-            ConflictsResolvedByServer: conflictsResolvedByServer));
+            ConflictsResolvedByServer: conflictsResolvedByServer,
+            LessonAttemptsInserted: attemptsInserted));
     }
 }
