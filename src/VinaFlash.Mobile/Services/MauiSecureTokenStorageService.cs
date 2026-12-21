@@ -6,7 +6,7 @@ using VinaFlash.Mobile.Config;
 namespace VinaFlash.Mobile.Services;
 
 /// <summary>
-/// Lưu AccessToken & RefreshToken bằng SecureStorage (Keystore trên Android).
+/// Lưu AccessToken và RefreshToken bằng SecureStorage (Keystore trên Android).
 /// Có fallback an toàn sang Preferences khi chạy Windows unpackaged (WindowsPackageType=None)
 /// không hỗ trợ WinRT SecureStorage.
 /// </summary>
