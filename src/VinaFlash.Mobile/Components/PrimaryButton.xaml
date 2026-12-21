@@ -5,21 +5,41 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Name="Root">
 
-    <Grid>
+    <Grid HeightRequest="56">
+        <!-- Bóng đáy 3D 4dp chuẩn VinaFlash -->
+        <Border
+            x:Name="ShadowLayer"
+            HeightRequest="52"
+            VerticalOptions="End"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 16"
+            InputTransparent="True" />
+
+        <!-- Mặt nút chính (52dp, bo góc 16dp, dịch xuống 4dp khi nhấn) -->
         <Button
             x:Name="InnerButton"
             Text="{Binding Text, Source={x:Reference Root}}"
             Command="{Binding Command, Source={x:Reference Root}}"
             CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}"
             IsEnabled="{Binding EffectiveIsEnabled, Source={x:Reference Root}}"
-            Style="{StaticResource PrimaryButtonStyle}" />
+            VerticalOptions="Start"
+            HeightRequest="52"
+            CornerRadius="16"
+            FontFamily="NunitoExtraBold"
+            FontSize="15"
+            CharacterSpacing="0.8"
+            Padding="20,0"
+            Pressed="OnButtonPressed"
+            Released="OnButtonReleased" />
 
         <ActivityIndicator
+            x:Name="LoadingIndicator"
             IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
             IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
             Color="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}"
             HeightRequest="20"
             WidthRequest="20"
+            Margin="0,0,0,4"
             HorizontalOptions="Center"
             VerticalOptions="Center"
             InputTransparent="True" />

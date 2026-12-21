@@ -14,12 +14,12 @@ public sealed class WeeklyActivityChartDrawable : IDrawable
     {
         canvas.SaveState();
 
-        var gridColor = IsDarkTheme ? Color.FromArgb("#5F6368") : Color.FromArgb("#DADCE0");
-        var labelColor = IsDarkTheme ? Color.FromArgb("#9AA0A6") : Color.FromArgb("#5F6368");
-        var barColor = IsDarkTheme ? Color.FromArgb("#8AB4F8") : Color.FromArgb("#1A73E8");
-        var todayBarColor = IsDarkTheme ? Color.FromArgb("#81C995") : Color.FromArgb("#1E8E3E");
-        var emptyBarColor = IsDarkTheme ? Color.FromArgb("#3C4043") : Color.FromArgb("#F1F3F4");
-        var todayTextColor = IsDarkTheme ? Color.FromArgb("#E8EAED") : Color.FromArgb("#202124");
+        var gridColor = IsDarkTheme ? Color.FromArgb("#37464F") : Color.FromArgb("#E5E5E5");
+        var labelColor = IsDarkTheme ? Color.FromArgb("#AFAFAF") : Color.FromArgb("#777777");
+        var barColor = Color.FromArgb("#1CB0F6");
+        var todayBarColor = Color.FromArgb("#58CC02");
+        var emptyBarColor = IsDarkTheme ? Color.FromArgb("#202F36") : Color.FromArgb("#F7F7F7");
+        var todayTextColor = IsDarkTheme ? Color.FromArgb("#FFFFFF") : Color.FromArgb("#4B4B4B");
 
         if (Data.Count == 0)
         {

@@ -3,7 +3,7 @@ using System.Windows.Input;
 namespace VinaFlash.Mobile.Components;
 
 /// <summary>
-/// Ô lựa chọn đáp án hỗ trợ 4 trạng thái: Default / Selected / Correct / Wrong.
+/// Ô lựa chọn đáp án chuẩn VinaFlash hỗ trợ 4 trạng thái: Default / Selected / Correct / Wrong.
 /// </summary>
 public partial class AnswerOption : ContentView
 {
@@ -65,8 +65,9 @@ public partial class AnswerOption : ContentView
 
     private void ApplyState()
     {
-        var textPrimary = ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#202124"));
-        var textSecondary = ThemeTokenHelper.GetColor("TextSecondaryLight", "TextSecondaryDark", Color.FromArgb("#5F6368"));
+        var textPrimary = ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"));
+        var borderDefault = ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
+        var canvas = ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
 
         switch (State)
         {
@@ -74,51 +75,51 @@ public partial class AnswerOption : ContentView
             {
                 var (bg, fg, border) = ThemeTokenHelper.GetTonePalette(ComponentTone.Accent);
                 OptionBorder.BackgroundColor = bg;
-                OptionBorder.Stroke = border;
-                BadgeBorder.BackgroundColor = border;
-                BadgeBorder.Stroke = border;
-                BadgeLabel.TextColor = ThemeTokenHelper.GetColor("OnPrimaryLight", "OnPrimaryDark", Colors.White);
-                TextLabel.TextColor = fg;
-                StatusLabel.IsVisible = false;
+                OptionBorder.Stroke = new SolidColorBrush(border);
+                BadgeBorder.BackgroundColor = Colors.Transparent;
+                BadgeBorder.Stroke = new SolidColorBrush(textPrimary);
+                BadgeLabel.TextColor = textPrimary;
+                TextLabel.TextColor = textPrimary;
+                StatusLabel.Text = "Đã chọn";
+                StatusLabel.TextColor = fg;
+                StatusLabel.IsVisible = true;
                 break;
             }
             case AnswerOptionState.Correct:
             {
-                var (bg, fg, border) = ThemeTokenHelper.GetTonePalette(ComponentTone.Success);
+                var (bg, _, border) = ThemeTokenHelper.GetTonePalette(ComponentTone.Success);
                 OptionBorder.BackgroundColor = bg;
-                OptionBorder.Stroke = border;
-                BadgeBorder.BackgroundColor = border;
-                BadgeBorder.Stroke = border;
-                BadgeLabel.TextColor = Colors.White;
-                TextLabel.TextColor = fg;
-                StatusLabel.Text = "✓";
-                StatusLabel.TextColor = fg;
+                OptionBorder.Stroke = new SolidColorBrush(border);
+                BadgeBorder.BackgroundColor = Colors.Transparent;
+                BadgeBorder.Stroke = new SolidColorBrush(textPrimary);
+                BadgeLabel.TextColor = textPrimary;
+                TextLabel.TextColor = textPrimary;
+                StatusLabel.Text = "✓ Đúng";
+                StatusLabel.TextColor = textPrimary;
                 StatusLabel.IsVisible = true;
                 break;
             }
             case AnswerOptionState.Wrong:
             {
-                var (bg, fg, border) = ThemeTokenHelper.GetTonePalette(ComponentTone.Error);
+                var (bg, _, border) = ThemeTokenHelper.GetTonePalette(ComponentTone.Error);
                 OptionBorder.BackgroundColor = bg;
-                OptionBorder.Stroke = border;
-                BadgeBorder.BackgroundColor = border;
-                BadgeBorder.Stroke = border;
-                BadgeLabel.TextColor = Colors.White;
-                TextLabel.TextColor = fg;
-                StatusLabel.Text = "✕";
-                StatusLabel.TextColor = fg;
+                OptionBorder.Stroke = new SolidColorBrush(border);
+                BadgeBorder.BackgroundColor = Colors.Transparent;
+                BadgeBorder.Stroke = new SolidColorBrush(textPrimary);
+                BadgeLabel.TextColor = textPrimary;
+                TextLabel.TextColor = textPrimary;
+                StatusLabel.Text = "✕ Sai";
+                StatusLabel.TextColor = textPrimary;
                 StatusLabel.IsVisible = true;
                 break;
             }
             default:
             {
-                var surface = ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
-                var border = ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#DADCE0"));
-                OptionBorder.BackgroundColor = surface;
-                OptionBorder.Stroke = border;
+                OptionBorder.BackgroundColor = canvas;
+                OptionBorder.Stroke = new SolidColorBrush(borderDefault);
                 BadgeBorder.BackgroundColor = Colors.Transparent;
-                BadgeBorder.Stroke = border;
-                BadgeLabel.TextColor = textSecondary;
+                BadgeBorder.Stroke = new SolidColorBrush(borderDefault);
+                BadgeLabel.TextColor = textPrimary;
                 TextLabel.TextColor = textPrimary;
                 StatusLabel.IsVisible = false;
                 break;

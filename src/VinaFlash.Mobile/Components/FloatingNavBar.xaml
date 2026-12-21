@@ -123,15 +123,16 @@
                 </Border>
             </Grid>
 
-            <!-- 3. Nút tròn nổi ở chính giữa: HỌC (Primary Google Blue, tách thoáng khỏi mép cong) -->
+            <!-- 3. Nút tròn nổi ở chính giữa: HỌC (Primary Green #58CC02 + viền bóng #58A700) -->
             <Border x:Name="CenterLearnButton"
                     WidthRequest="56"
                     HeightRequest="56"
                     HorizontalOptions="Center"
                     VerticalOptions="Start"
                     Margin="0,4,0,0"
-                    StrokeThickness="0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                    StrokeThickness="3"
+                    Stroke="{StaticResource PrimaryShadowLight}"
+                    BackgroundColor="{StaticResource PrimaryLight}"
                     StrokeShape="RoundRectangle 999">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnLearnTapped" />
@@ -169,7 +170,7 @@
                     VerticalOptions="Fill"
                     BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}"
                     Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
-                    StrokeThickness="1"
+                    StrokeThickness="2"
                     StrokeShape="RoundRectangle 20,0,20,0"
                     TranslationX="300">
 
@@ -178,33 +179,34 @@
                     <!-- Header Drawer -->
                     <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
                         <Border Grid.Column="0"
-                                WidthRequest="34"
-                                HeightRequest="34"
-                                BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 10">
+                                WidthRequest="36"
+                                HeightRequest="36"
+                                BackgroundColor="{StaticResource PrimaryLight}"
+                                Stroke="{StaticResource PrimaryShadowLight}"
+                                StrokeThickness="2"
+                                StrokeShape="RoundRectangle 12">
                             <Label Text="VF"
-                                   FontFamily="InterBold"
-                                   FontSize="13"
-                                   TextColor="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}"
+                                   FontFamily="NunitoBlack"
+                                   FontSize="14"
+                                   TextColor="{StaticResource OnPrimaryLight}"
                                    HorizontalTextAlignment="Center"
                                    VerticalTextAlignment="Center" />
                         </Border>
                         <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                            <Label Text="VinaFlash" FontFamily="InterBold" FontSize="16" />
+                            <Label Text="VinaFlash" FontFamily="NunitoBlack" FontSize="18" />
                             <Label Text="Tiện ích mở rộng" Style="{StaticResource CaptionStyle}" />
                         </VerticalStackLayout>
                         <Border Grid.Column="2"
-                                WidthRequest="32"
-                                HeightRequest="32"
-                                BackgroundColor="Transparent"
+                                WidthRequest="34"
+                                HeightRequest="34"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
                                 Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
-                                StrokeThickness="1"
+                                StrokeThickness="2"
                                 StrokeShape="RoundRectangle 999">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnCloseDrawerTapped" />
                             </Border.GestureRecognizers>
-                            <Label Text="✕" FontSize="13" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" InputTransparent="True" />
+                            <Label Text="✕" FontFamily="NunitoExtraBold" FontSize="13" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" InputTransparent="True" />
                         </Border>
                     </Grid>
 

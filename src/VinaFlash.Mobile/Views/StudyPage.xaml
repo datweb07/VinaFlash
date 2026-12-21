@@ -106,10 +106,10 @@
                                    HorizontalTextAlignment="Center" />
 
                             <Border IsVisible="{Binding CurrentCard.ExampleSentence, Converter={StaticResource StringNotNullOrEmptyConverter}}"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
                                     Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
-                                    StrokeThickness="1"
-                                    StrokeShape="RoundRectangle 12"
+                                    StrokeThickness="2"
+                                    StrokeShape="RoundRectangle 16"
                                     Padding="14">
                                 <VerticalStackLayout Spacing="8">
                                     <Label Text="Ví dụ" Style="{StaticResource CaptionStyle}" />
@@ -126,10 +126,10 @@
                             </Border>
 
                             <Border IsVisible="{Binding CurrentCard.Notes, Converter={StaticResource StringNotNullOrEmptyConverter}}"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
                                     Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
-                                    StrokeThickness="1"
-                                    StrokeShape="RoundRectangle 12"
+                                    StrokeThickness="2"
+                                    StrokeShape="RoundRectangle 16"
                                     Padding="12">
                                 <VerticalStackLayout Spacing="4">
                                     <Label Text="Ghi chú" Style="{StaticResource CaptionStyle}" />
@@ -219,11 +219,11 @@
                 <Button Grid.Column="0"
                         BackgroundColor="{AppThemeBinding Light={StaticResource ErrorSoftLight}, Dark={StaticResource ErrorSoftDark}}"
                         BorderColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
-                        BorderWidth="1"
-                        TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
-                        CornerRadius="12"
+                        BorderWidth="2"
+                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                        CornerRadius="14"
                         Padding="4,10"
-                        FontFamily="InterSemiBold"
+                        FontFamily="NunitoExtraBold"
                         FontSize="12"
                         LineBreakMode="WordWrap"
                         Text="{Binding AgainIntervalLabel, StringFormat='Again&#10;{0}'}"
@@ -233,11 +233,11 @@
                 <Button Grid.Column="1"
                         BackgroundColor="{AppThemeBinding Light={StaticResource WarningSoftLight}, Dark={StaticResource WarningSoftDark}}"
                         BorderColor="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}"
-                        BorderWidth="1"
-                        TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"
-                        CornerRadius="12"
+                        BorderWidth="2"
+                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                        CornerRadius="14"
                         Padding="4,10"
-                        FontFamily="InterSemiBold"
+                        FontFamily="NunitoExtraBold"
                         FontSize="12"
                         LineBreakMode="WordWrap"
                         Text="{Binding HardIntervalLabel, StringFormat='Hard&#10;{0}'}"
@@ -245,13 +245,13 @@
                         CommandParameter="{x:Static enums:ReviewRating.Hard}" />
 
                 <Button Grid.Column="2"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource PrimarySoftLight}, Dark={StaticResource PrimarySoftDark}}"
-                        BorderColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
-                        BorderWidth="1"
-                        TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
-                        CornerRadius="12"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
+                        BorderColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}"
+                        BorderWidth="2"
+                        TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                        CornerRadius="14"
                         Padding="4,10"
-                        FontFamily="InterSemiBold"
+                        FontFamily="NunitoExtraBold"
                         FontSize="12"
                         LineBreakMode="WordWrap"
                         Text="{Binding GoodIntervalLabel, StringFormat='Good&#10;{0}'}"
@@ -260,12 +260,12 @@
 
                 <Button Grid.Column="3"
                         BackgroundColor="{AppThemeBinding Light={StaticResource SuccessSoftLight}, Dark={StaticResource SuccessSoftDark}}"
-                        BorderColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
-                        BorderWidth="1"
-                        TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
-                        CornerRadius="12"
+                        BorderColor="{AppThemeBinding Light={StaticResource SuccessShadowLight}, Dark={StaticResource SuccessShadowDark}}"
+                        BorderWidth="2"
+                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                        CornerRadius="14"
                         Padding="4,10"
-                        FontFamily="InterSemiBold"
+                        FontFamily="NunitoExtraBold"
                         FontSize="12"
                         LineBreakMode="WordWrap"
                         Text="{Binding EasyIntervalLabel, StringFormat='Easy&#10;{0}'}"

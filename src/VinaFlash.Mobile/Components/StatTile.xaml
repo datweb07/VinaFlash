@@ -13,12 +13,12 @@
             <Label
                 x:Name="ValueLabel"
                 Text="{Binding Value, Source={x:Reference Root}}"
-                FontFamily="InterBold"
+                FontFamily="NunitoExtraBold"
                 FontSize="24" />
             <Label
                 Text="{Binding Subtitle, Source={x:Reference Root}}"
                 Style="{StaticResource MutedLabelStyle}"
-                FontSize="12"
+                FontSize="13"
                 IsVisible="{Binding Subtitle, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
         </VerticalStackLayout>
     </Border>

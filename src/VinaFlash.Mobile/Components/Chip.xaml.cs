@@ -33,8 +33,9 @@ public partial class Chip : ContentView
 
     private void ApplyTone()
     {
-        var (bg, fg, _) = ThemeTokenHelper.GetTonePalette(Tone);
+        var (bg, fg, border) = ThemeTokenHelper.GetTonePalette(Tone);
         ChipBorder.BackgroundColor = bg;
+        ChipBorder.Stroke = new SolidColorBrush(border);
         ChipLabel.TextColor = fg;
     }
 }

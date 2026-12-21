@@ -3,8 +3,8 @@ using System.Windows.Input;
 namespace VinaFlash.Mobile.Components;
 
 /// <summary>
-/// Card tối giản chuẩn Material 3 (phẳng, viền 1dp, bo góc 12) kế thừa trực tiếp từ Border
-/// để giữ nguyên BindingContext kế thừa và đảm bảo render ổn định trên cả Android & Windows.
+/// SurfaceCard chuẩn VinaFlash Design System (viền 2dp, bo góc 16dp, hỗ trợ Default & Elevated).
+/// Kế thừa trực tiếp từ Border để giữ nguyên BindingContext kế thừa.
 /// </summary>
 public class SurfaceCard : Border
 {
@@ -17,6 +17,10 @@ public class SurfaceCard : Border
                 card.Padding = t;
             }
         });
+
+    public static readonly BindableProperty IsElevatedProperty = BindableProperty.Create(
+        nameof(IsElevated), typeof(bool), typeof(SurfaceCard), false,
+        propertyChanged: (b, _, _) => ((SurfaceCard)b).ApplyThemeColors());
 
     public static readonly BindableProperty TapCommandProperty = BindableProperty.Create(
         nameof(TapCommand), typeof(ICommand), typeof(SurfaceCard),
@@ -34,6 +38,12 @@ public class SurfaceCard : Border
         set => SetValue(CardPaddingProperty, value);
     }
 
+    public bool IsElevated
+    {
+        get => (bool)GetValue(IsElevatedProperty);
+        set => SetValue(IsElevatedProperty, value);
+    }
+
     public ICommand? TapCommand
     {
         get => (ICommand?)GetValue(TapCommandProperty);
@@ -48,8 +58,8 @@ public class SurfaceCard : Border
 
     public SurfaceCard()
     {
-        StrokeThickness = 1;
-        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(12) };
+        StrokeThickness = 2;
+        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(16) };
         Padding = new Thickness(16);
 
         ApplyThemeColors();
@@ -61,8 +71,10 @@ public class SurfaceCard : Border
 
     private void ApplyThemeColors()
     {
-        BackgroundColor = ThemeTokenHelper.GetColor("SurfaceLight", "SurfaceDark", Colors.White);
-        Stroke = new SolidColorBrush(ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E8EAED")));
+        BackgroundColor = IsElevated
+            ? ThemeTokenHelper.GetColor("SurfaceElevatedLight", "SurfaceElevatedDark", Color.FromArgb("#F7F7F7"))
+            : ThemeTokenHelper.GetColor("SurfaceLight", "SurfaceDark", Colors.White);
+        Stroke = new SolidColorBrush(ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5")));
     }
 
     private void SyncTapGesture()

@@ -69,11 +69,11 @@
                       IsVisible="{Binding SourceText, Converter={StaticResource StringNotNullOrEmptyConverter}}">
                     <BoxView Grid.Column="0"
                              CornerRadius="2"
-                             BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                             BackgroundColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}" />
                     <VerticalStackLayout Grid.Column="1" Spacing="4">
                         <Label Text="{Binding SourceText}"
-                               FontFamily="InterSemiBold"
-                               FontSize="19" />
+                               FontFamily="NunitoExtraBold"
+                               FontSize="20" />
                         <Label Text="{Binding HintText, StringFormat='Gợi ý: {0}'}"
                                Style="{StaticResource CaptionStyle}"
                                IsVisible="{Binding HintText, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
@@ -128,7 +128,7 @@
                         <VerticalStackLayout Spacing="4">
                             <Label Text="Câu bạn đã ghép:" Style="{StaticResource CaptionStyle}" />
                             <Label Text="{Binding SelectedSentencePreview}"
-                                   FontFamily="InterSemiBold"
+                                   FontFamily="NunitoExtraBold"
                                    FontSize="16"
                                    MinimumHeightRequest="28" />
                         </VerticalStackLayout>
@@ -212,7 +212,7 @@
                                 <DataTemplate x:DataType="ex:VocabularyItemDto">
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                         <VerticalStackLayout Grid.Column="0">
-                                            <Label Text="{Binding FrontText}" FontFamily="InterSemiBold" FontSize="14" />
+                                            <Label Text="{Binding FrontText}" FontFamily="NunitoExtraBold" FontSize="15" />
                                             <Label Text="{Binding BackText}" Style="{StaticResource MutedLabelStyle}" />
                                         </VerticalStackLayout>
                                         <Label Grid.Column="1"
@@ -247,10 +247,10 @@
                              IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
 
             <!-- Panel phản hồi sau khi kiểm tra -->
-            <components:SurfaceCard IsVisible="{Binding IsChecked}">
+            <components:SurfaceCard IsVisible="{Binding IsChecked}" IsElevated="True">
                 <VerticalStackLayout Spacing="6">
                     <components:Chip Text="{Binding FeedbackTitle}" Tone="{Binding FeedbackTone}" />
-                    <Label Text="{Binding FeedbackMessage}" FontFamily="InterMedium" FontSize="14" />
+                    <Label Text="{Binding FeedbackMessage}" FontFamily="NunitoBold" FontSize="16" />
                     <Label Text="{Binding ExplanationText}"
                            Style="{StaticResource MutedLabelStyle}"
                            IsVisible="{Binding ExplanationText, Converter={StaticResource StringNotNullOrEmptyConverter}}" />

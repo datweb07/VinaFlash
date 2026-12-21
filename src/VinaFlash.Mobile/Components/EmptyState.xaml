@@ -9,23 +9,24 @@
     <VerticalStackLayout
         VerticalOptions="Center"
         HorizontalOptions="Center"
-        Spacing="12"
+        Spacing="10"
         Padding="24"
-        MaximumWidthRequest="320">
+        MaximumWidthRequest="342">
 
         <Border
             IsVisible="{Binding Glyph, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}"
-            BackgroundColor="{AppThemeBinding Light={StaticResource PrimarySoftLight}, Dark={StaticResource PrimarySoftDark}}"
-            StrokeThickness="0"
-            StrokeShape="RoundRectangle 999"
-            WidthRequest="56"
-            HeightRequest="56"
+            BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
+            Stroke="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}"
+            StrokeThickness="2"
+            StrokeShape="RoundRectangle 28"
+            WidthRequest="64"
+            HeightRequest="64"
             HorizontalOptions="Center">
             <Label
                 Text="{Binding Glyph, Source={x:Reference Root}}"
-                FontFamily="InterSemiBold"
+                FontFamily="NunitoBlack"
                 FontSize="22"
-                TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
                 HorizontalTextAlignment="Center"
                 VerticalTextAlignment="Center" />
         </Border>
@@ -37,12 +38,15 @@
 
         <Label
             Text="{Binding Description, Source={x:Reference Root}}"
-            Style="{StaticResource MutedLabelStyle}"
+            FontFamily="NunitoSemiBold"
+            FontSize="16"
+            TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
             HorizontalTextAlignment="Center"
             IsVisible="{Binding Description, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
 
         <components:PrimaryButton
-            Margin="0,4,0,0"
+            Margin="0,6,0,0"
+            WidthRequest="280"
             Text="{Binding ActionText, Source={x:Reference Root}}"
             Command="{Binding ActionCommand, Source={x:Reference Root}}"
             IsVisible="{Binding ActionText, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}" />

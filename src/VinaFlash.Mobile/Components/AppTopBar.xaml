@@ -12,54 +12,54 @@
               Padding="16,12"
               VerticalOptions="Center">
 
-            <!-- Logo VinaFlash tối giản -->
+            <!-- Logo VinaFlash chuẩn xanh lục #58CC02 + bóng #58A700 -->
             <Border Grid.Column="0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 10"
-                    WidthRequest="32"
-                    HeightRequest="32"
+                    BackgroundColor="{StaticResource PrimaryLight}"
+                    Stroke="{StaticResource PrimaryShadowLight}"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 12"
+                    WidthRequest="36"
+                    HeightRequest="36"
                     VerticalOptions="Center">
                 <Label Text="VF"
-                       FontFamily="InterBold"
-                       FontSize="13"
-                       TextColor="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}"
+                       FontFamily="NunitoBlack"
+                       FontSize="14"
+                       TextColor="{StaticResource OnPrimaryLight}"
                        HorizontalTextAlignment="Center"
                        VerticalTextAlignment="Center" />
             </Border>
 
             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
                 <Label Text="VinaFlash"
-                       FontFamily="InterBold"
-                       FontSize="17"
+                       FontFamily="NunitoBlack"
+                       FontSize="19"
                        LineHeight="1.1" />
                 <Label Text="{Binding Subtitle, Source={x:Reference Root}}"
                        Style="{StaticResource CaptionStyle}"
                        IsVisible="{Binding Subtitle, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
             </VerticalStackLayout>
 
-            <!-- Nút đổi giao diện Sáng / Tối thống nhất trên mọi tab -->
+            <!-- Nút đổi giao diện Sáng / Tối chuẩn Chip VinaFlash -->
             <Border Grid.Column="2"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
                     Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 999"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 20"
                     Padding="12,6"
                     VerticalOptions="Center">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnToggleThemeTapped" />
                 </Border.GestureRecognizers>
                 <Label x:Name="ThemeLabel"
-                       FontFamily="InterMedium"
-                       FontSize="12"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="13"
                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
             </Border>
         </Grid>
 
-        <!-- Đường phân cách mảnh 1dp kiểu Material 3 -->
-        <BoxView HeightRequest="1"
-                 BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
-                 Opacity="0.6" />
+        <!-- Đường phân cách 2dp chuẩn VinaFlash -->
+        <BoxView HeightRequest="2"
+                 BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
     </VerticalStackLayout>
 
 </ContentView>

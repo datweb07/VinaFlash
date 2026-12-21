@@ -142,8 +142,8 @@
                                 <Label Text="Đang học" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
-                                <Label Text="{Binding NewCardsCount}" FontFamily="InterBold" FontSize="22"
-                                       TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                                <Label Text="{Binding NewCardsCount}" FontFamily="NunitoExtraBold" FontSize="22"
+                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}"
                                        HorizontalTextAlignment="Center" />
                                 <Label Text="Thẻ mới" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>

@@ -7,10 +7,11 @@
 
     <Border
         x:Name="BoxBorder"
-        BackgroundColor="{AppThemeBinding Light={StaticResource SkeletonLight}, Dark={StaticResource SkeletonDark}}"
-        StrokeThickness="0"
-        StrokeShape="RoundRectangle 12"
+        BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
+        Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+        StrokeThickness="2"
+        StrokeShape="RoundRectangle 16"
         HeightRequest="{Binding BoxHeight, Source={x:Reference Root}}"
-        Opacity="0.85" />
+        Opacity="0.9" />
 
 </ContentView>
