@@ -1,6 +1,7 @@
 using System.Text.Json;
 using EnglishFlash.Application.DTOs;
 using EnglishFlash.Application.Interfaces;
+using EnglishFlash.Mobile.Config;
 
 namespace EnglishFlash.Mobile.Services;
 
@@ -16,7 +17,6 @@ public sealed class MauiSecureTokenStorageService : ITokenStorageService
     private const string AccessExpiresKey = "ef_access_expires_utc";
     private const string CachedUserKey = "ef_cached_user_json";
     private const string LastSyncKey = "ef_last_sync_utc";
-    private const string ApiBaseUrlKey = "ef_api_base_url";
 
     public async Task SaveSessionAsync(AuthResponse auth)
     {
@@ -84,21 +84,11 @@ public sealed class MauiSecureTokenStorageService : ITokenStorageService
         }
     }
 
-    public string GetApiBaseUrl()
-    {
-        var defaultUrl = DeviceInfo.Current.Platform == DevicePlatform.Android
-            ? "http://10.0.2.2:5279"
-            : "http://localhost:5279";
-
-        return Preferences.Default.Get(ApiBaseUrlKey, defaultUrl);
-    }
+    public string GetApiBaseUrl() => ApiConfig.BaseUrl;
 
     public void SetApiBaseUrl(string baseUrl)
     {
-        if (!string.IsNullOrWhiteSpace(baseUrl))
-        {
-            Preferences.Default.Set(ApiBaseUrlKey, baseUrl.Trim().TrimEnd('/'));
-        }
+        // URL Production được cố định qua ApiConfig.ProductionBaseUrl
     }
 
     private static async Task SetSecretAsync(string key, string value)

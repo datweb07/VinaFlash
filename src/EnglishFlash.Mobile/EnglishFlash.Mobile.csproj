@@ -53,4 +53,23 @@
 		<ProjectReference Include="..\EnglishFlash.Infrastructure.Local\EnglishFlash.Infrastructure.Local.csproj" />
 	</ItemGroup>
 
+	<!-- Đọc API_BASE_URL từ biến môi trường hoặc file .env ở thư mục gốc lúc build (không hard-code URL trong C#) -->
+	<Target Name="InjectApiBaseUrlFromEnv" BeforeTargets="GetAssemblyAttributes">
+		<PropertyGroup>
+			<_RootEnvFile>$(MSBuildThisFileDirectory)..\..\.env</_RootEnvFile>
+			<_ResolvedApiBaseUrl>$(API_BASE_URL)</_ResolvedApiBaseUrl>
+		</PropertyGroup>
+		<PropertyGroup Condition="'$(_ResolvedApiBaseUrl)' == '' And Exists('$(_RootEnvFile)')">
+			<_EnvContent>$([System.IO.File]::ReadAllText('$(_RootEnvFile)'))</_EnvContent>
+			<_ApiUrlMatch>$([System.Text.RegularExpressions.Regex]::Match('$(_EnvContent)', '(?m)^API_BASE_URL\s*=\s*(.+)$').Groups[1].Value.Trim().Trim('"').Trim("'"))</_ApiUrlMatch>
+			<_ResolvedApiBaseUrl>$(_ApiUrlMatch)</_ResolvedApiBaseUrl>
+		</PropertyGroup>
+		<ItemGroup Condition="'$(_ResolvedApiBaseUrl)' != ''">
+			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+				<_Parameter1>ApiBaseUrl</_Parameter1>
+				<_Parameter2>$(_ResolvedApiBaseUrl)</_Parameter2>
+			</AssemblyAttribute>
+		</ItemGroup>
+	</Target>
+
 </Project>
