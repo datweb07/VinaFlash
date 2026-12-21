@@ -44,13 +44,28 @@
                 FontSize="16"
                 VerticalOptions="Center" />
 
-            <Label
-                x:Name="StatusLabel"
-                Grid.Column="2"
-                FontFamily="NunitoBold"
-                FontSize="13"
-                VerticalOptions="Center"
-                IsVisible="False" />
+            <HorizontalStackLayout Grid.Column="2" Spacing="5" VerticalOptions="Center">
+                <Path x:Name="CheckIcon"
+                      IsVisible="False"
+                      Data="M9,16.17L4.83,12L3.41,13.41L9,19L21,7L19.59,5.59L9,16.17Z"
+                      Aspect="Uniform"
+                      WidthRequest="16"
+                      HeightRequest="16"
+                      VerticalOptions="Center" />
+                <Path x:Name="WrongIcon"
+                      IsVisible="False"
+                      Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
+                      Aspect="Uniform"
+                      WidthRequest="15"
+                      HeightRequest="15"
+                      VerticalOptions="Center" />
+                <Label
+                    x:Name="StatusLabel"
+                    FontFamily="NunitoBold"
+                    FontSize="13"
+                    VerticalOptions="Center"
+                    IsVisible="False" />
+            </HorizontalStackLayout>
         </Grid>
     </Border>
 

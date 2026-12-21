@@ -48,24 +48,39 @@
                 <!-- 3 ô StatTile vuông (Ngày liên tiếp • Điểm XP • Trái tim) chuẩn VinaFlash -->
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                     <Border Grid.Column="0" Style="{StaticResource CardContainerStyle}" Padding="10,14">
-                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                            <Label Text="🔥" FontSize="24" HorizontalTextAlignment="Center" />
+                        <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                            <Path Data="M13.5,0.67C13.5,0.67 14.24,3.32 14.24,5.47C14.24,7.53 12.89,9.2 10.83,9.2C8.76,9.2 7.2,7.53 7.2,5.47L7.23,5.11C5.21,7.51 4,10.62 4,14C4,18.42 7.58,22 12,22C16.42,22 20,18.42 20,14C20,8.61 17.41,3.8 13.5,0.67M11.71,19C9.93,19 8.49,17.6 8.49,15.84C8.49,14.22 9.54,13.08 11.3,12.72C13.07,12.36 14.9,11.51 15.92,10.14C16.31,11.43 16.51,12.79 16.51,14.18C16.51,16.84 14.36,19 11.71,19Z"
+                                  Fill="{StaticResource WarningLight}"
+                                  Aspect="Uniform"
+                                  WidthRequest="26"
+                                  HeightRequest="26"
+                                  HorizontalOptions="Center" />
                             <Label Text="{Binding CurrentStreak}" FontFamily="NunitoExtraBold" FontSize="22" HorizontalTextAlignment="Center" />
                             <Label Text="Ngày liên tiếp" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                     </Border>
 
                     <Border Grid.Column="1" Style="{StaticResource CardContainerStyle}" Padding="10,14">
-                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                            <Label Text="⚡" FontSize="24" HorizontalTextAlignment="Center" />
+                        <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                            <Path Data="M13,2L3,14H12L11,22L21,10H12L13,2Z"
+                                  Fill="{StaticResource GoldLight}"
+                                  Aspect="Uniform"
+                                  WidthRequest="26"
+                                  HeightRequest="26"
+                                  HorizontalOptions="Center" />
                             <Label Text="{Binding TotalXp}" FontFamily="NunitoExtraBold" FontSize="22" HorizontalTextAlignment="Center" />
                             <Label Text="Điểm XP" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                     </Border>
 
                     <Border Grid.Column="2" Style="{StaticResource CardContainerStyle}" Padding="10,14">
-                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                            <Label Text="♥" FontFamily="NunitoBlack" FontSize="24" TextColor="{StaticResource ErrorLight}" HorizontalTextAlignment="Center" />
+                        <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                            <Path Data="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z"
+                                  Fill="{StaticResource ErrorLight}"
+                                  Aspect="Uniform"
+                                  WidthRequest="26"
+                                  HeightRequest="26"
+                                  HorizontalOptions="Center" />
                             <Label Text="{Binding HeartsCount}" FontFamily="NunitoExtraBold" FontSize="22" HorizontalTextAlignment="Center" />
                             <Label Text="Trái tim" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>

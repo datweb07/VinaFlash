@@ -148,7 +148,7 @@
             <!-- Hàng đợi trống -->
             <components:EmptyState
                 IsVisible="{Binding IsEmptyQueue}"
-                Glyph="✓"
+                Glyph="VF"
                 Title="Tuyệt vời!"
                 Description="Hôm nay không còn thẻ nào đến hạn hoặc thẻ mới trong hạn mức của bộ thẻ này."
                 ActionText="Quay lại bộ thẻ"
