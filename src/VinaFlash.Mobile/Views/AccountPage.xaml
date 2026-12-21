@@ -6,17 +6,14 @@
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:AccountViewModel"
+    Shell.NavBarIsVisible="False"
     Title="Hồ sơ">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16,16,16,28" Spacing="16">
+    <Grid RowDefinitions="Auto,*">
+        <components:AppTopBar Grid.Row="0" Subtitle="Hồ sơ &amp; Cài đặt" />
 
-            <!-- Tiêu đề -->
-            <VerticalStackLayout Spacing="4">
-                <Label Text="Hồ sơ &amp; Cài đặt" Style="{StaticResource HeadlineStyle}" />
-                <Label Text="Quản lý tài khoản, đồng bộ đám mây, mục tiêu XP và nhắc học hằng ngày."
-                       Style="{StaticResource MutedLabelStyle}" />
-            </VerticalStackLayout>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,16,16,28" Spacing="16">
 
             <!-- Lỗi -->
             <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
@@ -173,4 +170,5 @@
 
         </VerticalStackLayout>
     </ScrollView>
+    </Grid>
 </ContentPage>

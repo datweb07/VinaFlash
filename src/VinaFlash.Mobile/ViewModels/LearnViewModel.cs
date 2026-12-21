@@ -19,6 +19,7 @@ public sealed class UnitRoadmapViewModel
 public sealed class LessonNodeViewModel
 {
     public Guid LessonId { get; init; }
+    public int SortOrder { get; init; }
     public string Title { get; init; } = string.Empty;
     public string? Description { get; init; }
     public int XpReward { get; init; }
@@ -27,12 +28,13 @@ public sealed class LessonNodeViewModel
     public bool IsUnlocked { get; init; }
     public int BestScorePercent { get; init; }
 
-    public string StatusText => IsCompleted ? "Hoàn thành" : (IsUnlocked ? "Sẵn sàng" : "Chưa mở");
+    public string LeadingBadge => IsCompleted ? "✓" : SortOrder.ToString();
+    public string StatusText => IsCompleted ? "Xong" : (IsUnlocked ? "Học" : "Khóa");
     public ComponentTone StatusTone => IsCompleted ? ComponentTone.Success : (IsUnlocked ? ComponentTone.Accent : ComponentTone.Neutral);
     public string MetaText => IsCompleted
         ? $"{ExerciseCount} câu • Tốt nhất {BestScorePercent}% • +{XpReward} XP"
         : $"{ExerciseCount} câu • +{XpReward} XP";
-    public double NodeOpacity => IsUnlocked ? 1.0 : 0.55;
+    public double NodeOpacity => IsUnlocked ? 1.0 : 0.5;
 }
 
 public sealed partial class LearnViewModel : BaseViewModel
@@ -154,6 +156,7 @@ public sealed partial class LearnViewModel : BaseViewModel
                     Lessons = unit.Lessons.Select(l => new LessonNodeViewModel
                     {
                         LessonId = l.Id,
+                        SortOrder = l.SortOrder,
                         Title = l.Title,
                         Description = l.Description,
                         XpReward = l.XpReward,
