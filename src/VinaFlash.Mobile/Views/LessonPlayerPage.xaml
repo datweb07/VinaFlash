@@ -62,18 +62,23 @@
                     HorizontalOptions="Start"
                     Command="{Binding PlayAudioCommand}" />
 
-                <!-- Câu gốc / Câu điền từ -->
-                <components:SurfaceCard
-                    IsVisible="{Binding SourceText, Converter={StaticResource StringNotNullOrEmptyConverter}}">
-                    <VerticalStackLayout Spacing="6">
+                <!-- Câu gốc / Câu điền từ (tối giản không bọc khối xám, chỉ có vạch nhấn mỏng bên trái) -->
+                <Grid ColumnDefinitions="3,*"
+                      ColumnSpacing="12"
+                      Padding="0,4"
+                      IsVisible="{Binding SourceText, Converter={StaticResource StringNotNullOrEmptyConverter}}">
+                    <BoxView Grid.Column="0"
+                             CornerRadius="2"
+                             BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="4">
                         <Label Text="{Binding SourceText}"
                                FontFamily="InterSemiBold"
-                               FontSize="17" />
+                               FontSize="19" />
                         <Label Text="{Binding HintText, StringFormat='Gợi ý: {0}'}"
                                Style="{StaticResource CaptionStyle}"
                                IsVisible="{Binding HintText, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                     </VerticalStackLayout>
-                </components:SurfaceCard>
+                </Grid>
 
                 <!-- 1. MULTIPLE CHOICE / LISTEN CHOOSE -->
                 <VerticalStackLayout IsVisible="{Binding IsChoiceMode}"

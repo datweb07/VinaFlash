@@ -63,6 +63,30 @@ public static class MauiProgram
         builder.Services.AddTransient<LessonPlayerPage>();
         builder.Services.AddTransient<PlacementTestPage>();
 
+        ConfigureMinimalistInputHandlers();
+
         return builder.Build();
+    }
+
+    /// <summary>
+    /// Bỏ đường gạch chân mặc định của Android EditText/SearchBar để ô nhập liệu sạch, không bị viền kép.
+    /// </summary>
+    private static void ConfigureMinimalistInputHandlers()
+    {
+#if ANDROID
+        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) =>
+        {
+            handler.PlatformView.BackgroundTintList =
+                Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+            handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+        });
+
+        Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) =>
+        {
+            handler.PlatformView.BackgroundTintList =
+                Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+            handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+        });
+#endif
     }
 }
