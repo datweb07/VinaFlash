@@ -7,6 +7,7 @@
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:DecksViewModel"
     Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
     Title="Ôn tập">
 
     <Grid RowDefinitions="Auto,Auto,Auto,*">
@@ -32,7 +33,7 @@
         </Border>
 
         <!-- Danh sách bộ thẻ + Skeleton + Empty -->
-        <Grid Grid.Row="3" Padding="16,4,16,12">
+        <Grid Grid.Row="3" Padding="16,4,16,100">
             <RefreshView IsRefreshing="{Binding IsRefreshing}"
                          Command="{Binding LoadDecksCommand}">
                 <CollectionView ItemsSource="{Binding Decks}"
@@ -92,5 +93,7 @@
                 <components:SkeletonBox BoxHeight="104" />
             </VerticalStackLayout>
         </Grid>
+
+        <components:FloatingNavBar Grid.Row="0" Grid.RowSpan="4" ActiveTab="Review" />
     </Grid>
 </ContentPage>

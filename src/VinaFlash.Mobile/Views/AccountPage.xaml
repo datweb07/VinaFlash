@@ -7,13 +7,14 @@
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:AccountViewModel"
     Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
     Title="Hồ sơ">
 
     <Grid RowDefinitions="Auto,*">
         <components:AppTopBar Grid.Row="0" Subtitle="Hồ sơ &amp; Cài đặt" />
 
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="16,16,16,28" Spacing="16">
+            <VerticalStackLayout Padding="16,16,16,104" Spacing="16">
 
             <!-- Lỗi -->
             <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
@@ -170,5 +171,7 @@
 
         </VerticalStackLayout>
     </ScrollView>
+
+        <components:FloatingNavBar Grid.Row="0" Grid.RowSpan="2" ActiveTab="Profile" />
     </Grid>
 </ContentPage>
