@@ -7,9 +7,9 @@
 
     <Border
         x:Name="TrackBorder"
-        BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceHoverLight}, Dark={StaticResource SurfaceHoverDark}}"
+        BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
         StrokeThickness="0"
-        StrokeShape="RoundRectangle 999"
+        StrokeShape="RoundRectangle 8"
         HeightRequest="{Binding BarHeight, Source={x:Reference Root}}"
         SizeChanged="OnTrackSizeChanged">
 
@@ -17,9 +17,20 @@
             x:Name="FillBorder"
             HorizontalOptions="Start"
             StrokeThickness="0"
-            StrokeShape="RoundRectangle 999"
+            StrokeShape="RoundRectangle 8"
             HeightRequest="{Binding BarHeight, Source={x:Reference Root}}"
-            WidthRequest="0" />
+            WidthRequest="0">
+            <!-- Dải ánh sáng #91E957 phía trên chuẩn VinaFlash ProgressBar -->
+            <Border
+                x:Name="HighlightStrip"
+                BackgroundColor="{StaticResource ProgressHighlight}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 4"
+                HeightRequest="4"
+                Margin="6,3,6,0"
+                VerticalOptions="Start"
+                Opacity="0.9" />
+        </Border>
     </Border>
 
 </ContentView>

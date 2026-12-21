@@ -7,17 +7,19 @@
 
     <Border
         x:Name="ChipBorder"
-        StrokeThickness="0"
-        StrokeShape="RoundRectangle 999"
-        Padding="10,4"
+        StrokeThickness="2"
+        StrokeShape="RoundRectangle 20"
+        Padding="14,6"
+        MinimumHeightRequest="34"
         HorizontalOptions="Start"
         VerticalOptions="Center">
         <Label
             x:Name="ChipLabel"
             Text="{Binding Text, Source={x:Reference Root}}"
-            FontFamily="InterMedium"
-            FontSize="12"
-            LineBreakMode="NoWrap" />
+            FontFamily="NunitoExtraBold"
+            FontSize="13"
+            LineBreakMode="NoWrap"
+            VerticalTextAlignment="Center" />
     </Border>
 
 </ContentView>

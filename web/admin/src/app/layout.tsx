@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Nunito } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const inter = Inter({
+const nunito = Nunito({
   subsets: ["latin", "vietnamese"],
+  weight: ["600", "700", "800", "900"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-nunito",
 });
 
 export const metadata: Metadata = {
@@ -16,8 +17,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" suppressHydrationWarning className={inter.variable}>
-      <body className="font-[family-name:var(--font-inter)] antialiased">
+    <html lang="vi" suppressHydrationWarning className={nunito.variable}>
+      <body className="font-[family-name:var(--font-nunito)] antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

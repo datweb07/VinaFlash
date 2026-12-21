@@ -5,71 +5,119 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- ================================================================
-         VINAFLASH DESIGN TOKENS (Google / Material 3 Minimalist)
-         Dùng chung định nghĩa với Web Admin (web/admin)
+         VINAFLASH DESIGN SYSTEM TOKENS (Nunito • Light & Dark)
+         Đồng bộ 100% với Web Admin (web/admin/src/app/globals.css)
          ================================================================ -->
 
-    <!-- Surfaces & Canvas (không dùng nền xám bao quanh; dùng nền sạch + viền hairline mảnh) -->
+    <!-- Nền & Bề mặt (Canvas & Surfaces) -->
     <Color x:Key="CanvasLight">#FFFFFF</Color>
-    <Color x:Key="CanvasDark">#202124</Color>
+    <Color x:Key="CanvasDark">#131F24</Color>
 
     <Color x:Key="SurfaceLight">#FFFFFF</Color>
-    <Color x:Key="SurfaceDark">#202124</Color>
+    <Color x:Key="SurfaceDark">#131F24</Color>
 
-    <Color x:Key="SurfaceHoverLight">#F8F9FA</Color>
-    <Color x:Key="SurfaceHoverDark">#2D2E30</Color>
+    <Color x:Key="SurfaceElevatedLight">#F7F7F7</Color>
+    <Color x:Key="SurfaceElevatedDark">#202F36</Color>
 
-    <Color x:Key="BorderLight">#E8EAED</Color>
-    <Color x:Key="BorderDark">#3C4043</Color>
+    <Color x:Key="SurfaceHoverLight">#F7F7F7</Color>
+    <Color x:Key="SurfaceHoverDark">#202F36</Color>
 
-    <!-- Typography (WCAG AA+) -->
-    <Color x:Key="TextPrimaryLight">#202124</Color>
-    <Color x:Key="TextPrimaryDark">#E8EAED</Color>
+    <!-- Viền (Border) -->
+    <Color x:Key="BorderLight">#E5E5E5</Color>
+    <Color x:Key="BorderDark">#37464F</Color>
 
-    <Color x:Key="TextSecondaryLight">#5F6368</Color>
-    <Color x:Key="TextSecondaryDark">#9AA0A6</Color>
+    <!-- Kiểu chữ (Typography) -->
+    <Color x:Key="TextPrimaryLight">#4B4B4B</Color>
+    <Color x:Key="TextPrimaryDark">#FFFFFF</Color>
 
-    <!-- Single Brand Accent (Google Blue) -->
-    <Color x:Key="PrimaryLight">#1A73E8</Color>
-    <Color x:Key="PrimaryDark">#8AB4F8</Color>
+    <Color x:Key="TextSecondaryLight">#777777</Color>
+    <Color x:Key="TextSecondaryDark">#AFAFAF</Color>
 
-    <!-- Chữ trên nút chính: Dark mode dùng #202124 trên #8AB4F8 để đạt độ tương phản 9.4:1 -->
-    <Color x:Key="OnPrimaryLight">#FFFFFF</Color>
-    <Color x:Key="OnPrimaryDark">#202124</Color>
+    <Color x:Key="TextMutedLight">#636363</Color>
+    <Color x:Key="TextMutedDark">#AFAFAF</Color>
 
-    <Color x:Key="PrimarySoftLight">#E8F0FE</Color>
-    <Color x:Key="PrimarySoftDark">#1E3A5F</Color>
+    <Color x:Key="DisabledLight">#AFAFAF</Color>
+    <Color x:Key="DisabledDark">#AFAFAF</Color>
 
-    <!-- Semantic Colors (chỉ dùng cho đúng / sai / cảnh báo) -->
-    <Color x:Key="SuccessLight">#1E8E3E</Color>
-    <Color x:Key="SuccessDark">#81C995</Color>
-    <Color x:Key="SuccessSoftLight">#E6F4EA</Color>
-    <Color x:Key="SuccessSoftDark">#1E3526</Color>
+    <Color x:Key="DisabledBgLight">#E5E5E5</Color>
+    <Color x:Key="DisabledBgDark">#37464F</Color>
 
-    <Color x:Key="ErrorLight">#D93025</Color>
-    <Color x:Key="ErrorDark">#F28B82</Color>
-    <Color x:Key="ErrorSoftLight">#FCE8E6</Color>
-    <Color x:Key="ErrorSoftDark">#3C2220</Color>
+    <!-- Màu Chính (Primary Green) & Bóng lục -->
+    <Color x:Key="PrimaryLight">#58CC02</Color>
+    <Color x:Key="PrimaryDark">#58CC02</Color>
 
-    <Color x:Key="WarningLight">#F9AB00</Color>
-    <Color x:Key="WarningDark">#FDD663</Color>
-    <Color x:Key="WarningTextLight">#B06000</Color>
-    <Color x:Key="WarningTextDark">#FDD663</Color>
-    <Color x:Key="WarningSoftLight">#FEF7E0</Color>
-    <Color x:Key="WarningSoftDark">#3B3119</Color>
+    <Color x:Key="PrimaryShadowLight">#58A700</Color>
+    <Color x:Key="PrimaryShadowDark">#58A700</Color>
+
+    <!-- Chữ trên nút màu (Chính / Phụ / Cảnh báo): #101B20 độ tương phản cao -->
+    <Color x:Key="OnPrimaryLight">#101B20</Color>
+    <Color x:Key="OnPrimaryDark">#101B20</Color>
+
+    <Color x:Key="PrimarySoftLight">#D7FFB8</Color>
+    <Color x:Key="PrimarySoftDark">#1F3A12</Color>
+
+    <!-- Màu Phụ (Secondary Sky Blue) & Bóng lam -->
+    <Color x:Key="SecondaryLight">#1CB0F6</Color>
+    <Color x:Key="SecondaryDark">#1CB0F6</Color>
+
+    <Color x:Key="SecondaryShadowLight">#1899D6</Color>
+    <Color x:Key="SecondaryShadowDark">#1899D6</Color>
+
+    <Color x:Key="SecondaryTextLight">#06658D</Color>
+    <Color x:Key="SecondaryTextDark">#78D6FF</Color>
+
+    <Color x:Key="SecondarySoftLight">#DDF4FF</Color>
+    <Color x:Key="SecondarySoftDark">#12303D</Color>
+
+    <!-- Trạng thái Đúng / Sai / Chuỗi / Điểm XP / Thành tích -->
+    <Color x:Key="SuccessLight">#58CC02</Color>
+    <Color x:Key="SuccessDark">#58CC02</Color>
+    <Color x:Key="SuccessShadowLight">#58A700</Color>
+    <Color x:Key="SuccessShadowDark">#58A700</Color>
+    <Color x:Key="SuccessSoftLight">#D7FFB8</Color>
+    <Color x:Key="SuccessSoftDark">#1F3A12</Color>
+
+    <Color x:Key="ErrorLight">#FF4B4B</Color>
+    <Color x:Key="ErrorDark">#FF4B4B</Color>
+    <Color x:Key="ErrorShadowLight">#EA2B2B</Color>
+    <Color x:Key="ErrorShadowDark">#EA2B2B</Color>
+    <Color x:Key="ErrorSoftLight">#FFDFE0</Color>
+    <Color x:Key="ErrorSoftDark">#3A1618</Color>
+
+    <!-- Chuỗi (Streak Orange) -->
+    <Color x:Key="WarningLight">#FF9600</Color>
+    <Color x:Key="WarningDark">#FF9600</Color>
+    <Color x:Key="WarningTextLight">#C47000</Color>
+    <Color x:Key="WarningTextDark">#FF9600</Color>
+    <Color x:Key="WarningSoftLight">#FFF3DB</Color>
+    <Color x:Key="WarningSoftDark">#3A2710</Color>
+
+    <!-- Điểm XP (Gold) & Bóng vàng -->
+    <Color x:Key="GoldLight">#FFC800</Color>
+    <Color x:Key="GoldDark">#FFC800</Color>
+    <Color x:Key="GoldShadowLight">#E5B200</Color>
+    <Color x:Key="GoldShadowDark">#E5B200</Color>
+
+    <!-- Thành tích (Achievement Purple) -->
+    <Color x:Key="AchievementLight">#CE82FF</Color>
+    <Color x:Key="AchievementDark">#CE82FF</Color>
+
+    <!-- Thanh tiến độ (Ánh sáng) & Icon trên LessonNode -->
+    <Color x:Key="ProgressHighlight">#91E957</Color>
+    <Color x:Key="OnNodeIcon">#172B32</Color>
 
     <!-- Skeleton Placeholder -->
-    <Color x:Key="SkeletonLight">#E8EAED</Color>
-    <Color x:Key="SkeletonDark">#3C4043</Color>
+    <Color x:Key="SkeletonLight">#E5E5E5</Color>
+    <Color x:Key="SkeletonDark">#37464F</Color>
 
-    <!-- Semantic Aliases (tương thích ngược với các key cũ) -->
+    <!-- Semantic Aliases (tương thích ngược) -->
     <Color x:Key="PageBackgroundLight">#FFFFFF</Color>
-    <Color x:Key="PageBackgroundDark">#202124</Color>
+    <Color x:Key="PageBackgroundDark">#131F24</Color>
     <Color x:Key="CardSurfaceLight">#FFFFFF</Color>
-    <Color x:Key="CardSurfaceDark">#202124</Color>
+    <Color x:Key="CardSurfaceDark">#131F24</Color>
     <Color x:Key="InputSurfaceLight">#FFFFFF</Color>
-    <Color x:Key="InputSurfaceDark">#202124</Color>
-    <Color x:Key="DangerLight">#D93025</Color>
-    <Color x:Key="DangerDark">#F28B82</Color>
+    <Color x:Key="InputSurfaceDark">#131F24</Color>
+    <Color x:Key="DangerLight">#FF4B4B</Color>
+    <Color x:Key="DangerDark">#FF4B4B</Color>
 
 </ResourceDictionary>

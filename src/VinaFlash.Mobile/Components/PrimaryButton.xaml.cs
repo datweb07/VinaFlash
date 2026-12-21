@@ -21,6 +21,10 @@ public partial class PrimaryButton : ContentView
         nameof(ButtonEnabled), typeof(bool), typeof(PrimaryButton), true,
         propertyChanged: (b, _, _) => ((PrimaryButton)b).UpdateVisualState());
 
+    public static readonly BindableProperty ToneProperty = BindableProperty.Create(
+        nameof(Tone), typeof(ComponentTone), typeof(PrimaryButton), ComponentTone.Success,
+        propertyChanged: (b, _, _) => ((PrimaryButton)b).UpdateVisualState());
+
     public string Text
     {
         get => (string)GetValue(TextProperty);
@@ -51,18 +55,57 @@ public partial class PrimaryButton : ContentView
         set => SetValue(ButtonEnabledProperty, value);
     }
 
+    public ComponentTone Tone
+    {
+        get => (ComponentTone)GetValue(ToneProperty);
+        set => SetValue(ToneProperty, value);
+    }
+
     public bool EffectiveIsEnabled => ButtonEnabled && !IsLoading;
 
     public PrimaryButton()
     {
         InitializeComponent();
         UpdateVisualState();
+        if (Microsoft.Maui.Controls.Application.Current is not null)
+        {
+            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => UpdateVisualState();
+        }
+    }
+
+    private void OnButtonPressed(object? sender, EventArgs e)
+    {
+        if (EffectiveIsEnabled)
+        {
+            InnerButton.TranslationY = 4;
+        }
+    }
+
+    private void OnButtonReleased(object? sender, EventArgs e)
+    {
+        InnerButton.TranslationY = 0;
     }
 
     private void UpdateVisualState()
     {
         OnPropertyChanged(nameof(EffectiveIsEnabled));
-        InnerButton.Opacity = EffectiveIsEnabled ? 1.0 : 0.6;
+
+        if (!EffectiveIsEnabled)
+        {
+            InnerButton.BackgroundColor = ThemeTokenHelper.GetColor("DisabledBgLight", "DisabledBgDark", Color.FromArgb("#E5E5E5"));
+            InnerButton.TextColor = ThemeTokenHelper.GetColor("TextMutedLight", "TextMutedDark", Color.FromArgb("#636363"));
+            ShadowLayer.IsVisible = false;
+            InnerButton.TranslationY = 0;
+        }
+        else
+        {
+            var (face, shadow, text) = ThemeTokenHelper.GetFilledButtonPalette(Tone);
+            InnerButton.BackgroundColor = face;
+            InnerButton.TextColor = text;
+            ShadowLayer.BackgroundColor = shadow;
+            ShadowLayer.IsVisible = true;
+        }
+
         InnerButton.Text = IsLoading ? string.Empty : Text;
     }
 

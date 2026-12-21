@@ -51,13 +51,13 @@ public partial class StatTile : ContentView
 
     private void ApplyTone()
     {
-        if (Tone == ComponentTone.Neutral)
+        ValueLabel.TextColor = Tone switch
         {
-            ValueLabel.TextColor = ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#202124"));
-            return;
-        }
-
-        var (_, fg, _) = ThemeTokenHelper.GetTonePalette(Tone);
-        ValueLabel.TextColor = fg;
+            ComponentTone.Accent => ThemeTokenHelper.GetColor("GoldLight", "GoldDark", Color.FromArgb("#FFC800")),
+            ComponentTone.Success => ThemeTokenHelper.GetColor("PrimaryLight", "PrimaryDark", Color.FromArgb("#58CC02")),
+            ComponentTone.Warning => ThemeTokenHelper.GetColor("WarningLight", "WarningDark", Color.FromArgb("#FF9600")),
+            ComponentTone.Error => ThemeTokenHelper.GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#FF4B4B")),
+            _ => ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"))
+        };
     }
 }

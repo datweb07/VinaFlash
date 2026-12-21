@@ -48,18 +48,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Sidebar Desktop */}
-      <aside className="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] md:flex md:flex-col">
-        <div className="flex h-16 items-center gap-3 border-b border-[var(--border-subtle)] px-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-xs font-bold text-[var(--accent-on-primary)]">
+      <aside className="hidden w-64 shrink-0 border-r-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] md:flex md:flex-col">
+        <div className="flex h-16 items-center gap-3 border-b-2 border-[var(--border-subtle)] px-5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[var(--accent-primary-shadow)] bg-[var(--accent-primary)] text-xs font-black text-[var(--accent-on-primary)]">
             VF
           </div>
           <div>
-            <p className="text-sm font-semibold leading-tight">VinaFlash</p>
-            <p className="text-xs text-[var(--text-secondary)]">Admin Console</p>
+            <p className="text-base font-black leading-tight text-[var(--text-primary)]">VinaFlash</p>
+            <p className="text-xs font-bold text-[var(--text-secondary)]">Admin Console</p>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3">
+        <nav className="flex-1 space-y-1.5 p-3">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =
@@ -69,10 +69,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+                  "flex items-center gap-3 rounded-2xl border-2 px-3.5 py-2.5 text-sm font-extrabold transition-colors",
                   active
-                    ? "bg-[var(--accent-soft)] text-[var(--accent-primary)]"
-                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                    ? "border-[var(--accent-secondary)] bg-[var(--accent-soft)] text-[var(--accent-secondary-text)]"
+                    : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -82,7 +82,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="border-t border-[var(--border-subtle)] p-3 space-y-2">
+        <div className="border-t-2 border-[var(--border-subtle)] p-3 space-y-2">
           <Button
             variant="ghost"
             size="sm"
@@ -129,8 +129,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {mobileOpen && (
-          <nav className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 md:hidden">
-            <div className="space-y-1">
+          <nav className="border-b-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 md:hidden">
+            <div className="space-y-1.5">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active =
@@ -141,10 +141,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
-                      "flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-medium",
+                      "flex items-center gap-3 rounded-2xl border-2 px-3.5 py-2.5 text-sm font-extrabold",
                       active
-                        ? "bg-[var(--accent-soft)] text-[var(--accent-primary)]"
-                        : "text-[var(--text-secondary)]"
+                        ? "border-[var(--accent-secondary)] bg-[var(--accent-soft)] text-[var(--accent-secondary-text)]"
+                        : "border-transparent text-[var(--text-secondary)]"
                     )}
                   >
                     <Icon className="h-4 w-4" />

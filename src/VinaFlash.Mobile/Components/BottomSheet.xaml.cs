@@ -79,17 +79,18 @@ public partial class BottomSheet : ContentView
 
     private void ApplyTone()
     {
+        var textPrimary = ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"));
         if (Tone == ComponentTone.Neutral)
         {
-            SheetBorder.BackgroundColor = ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
-            SheetBorder.Stroke = ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#DADCE0"));
-            TitleLabel.TextColor = ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#202124"));
+            SheetBorder.BackgroundColor = ThemeTokenHelper.GetColor("SurfaceElevatedLight", "SurfaceElevatedDark", Color.FromArgb("#F7F7F7"));
+            SheetBorder.Stroke = new SolidColorBrush(ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5")));
+            TitleLabel.TextColor = textPrimary;
             return;
         }
 
-        var (bg, fg, border) = ThemeTokenHelper.GetTonePalette(Tone);
+        var (bg, _, border) = ThemeTokenHelper.GetTonePalette(Tone);
         SheetBorder.BackgroundColor = bg;
-        SheetBorder.Stroke = border;
-        TitleLabel.TextColor = fg;
+        SheetBorder.Stroke = new SolidColorBrush(border);
+        TitleLabel.TextColor = textPrimary;
     }
 }

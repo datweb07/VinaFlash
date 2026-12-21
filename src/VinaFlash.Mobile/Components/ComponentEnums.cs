@@ -1,7 +1,7 @@
 namespace VinaFlash.Mobile.Components;
 
 /// <summary>
-/// Ngữ nghĩa màu dùng chung cho các component (Chip, StatTile, ProgressBar, BottomSheet, OutlinedButton).
+/// Ngữ nghĩa màu dùng chung cho các component (Chip, StatTile, ProgressBar, BottomSheet, OutlinedButton, PrimaryButton).
 /// </summary>
 public enum ComponentTone
 {
@@ -24,7 +24,7 @@ public enum AnswerOptionState
 }
 
 /// <summary>
-/// Helper đọc màu từ ResourceDictionary theo Light/Dark theme hiện tại.
+/// Helper đọc màu từ ResourceDictionary theo Light/Dark theme hiện tại (VinaFlash Design System).
 /// </summary>
 internal static class ThemeTokenHelper
 {
@@ -47,30 +47,63 @@ internal static class ThemeTokenHelper
     {
         return tone switch
         {
+            // Phụ / Đã chọn (Sky Blue #1CB0F6)
             ComponentTone.Accent => (
-                GetColor("PrimarySoftLight", "PrimarySoftDark", Color.FromArgb("#E8F0FE")),
-                GetColor("PrimaryLight", "PrimaryDark", Color.FromArgb("#1A73E8")),
-                GetColor("PrimaryLight", "PrimaryDark", Color.FromArgb("#1A73E8"))
+                GetColor("SecondarySoftLight", "SecondarySoftDark", Color.FromArgb("#DDF4FF")),
+                GetColor("SecondaryTextLight", "SecondaryTextDark", Color.FromArgb("#06658D")),
+                GetColor("SecondaryLight", "SecondaryDark", Color.FromArgb("#1CB0F6"))
             ),
+            // Chính / Đúng / Hoàn tất (Green #58CC02 / #58A700)
             ComponentTone.Success => (
-                GetColor("SuccessSoftLight", "SuccessSoftDark", Color.FromArgb("#E6F4EA")),
-                GetColor("SuccessLight", "SuccessDark", Color.FromArgb("#1E8E3E")),
-                GetColor("SuccessLight", "SuccessDark", Color.FromArgb("#1E8E3E"))
+                GetColor("SuccessSoftLight", "SuccessSoftDark", Color.FromArgb("#D7FFB8")),
+                GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B")),
+                GetColor("SuccessShadowLight", "SuccessShadowDark", Color.FromArgb("#58A700"))
             ),
+            // Chuỗi / Điểm (Streak Orange #FF9600)
             ComponentTone.Warning => (
-                GetColor("WarningSoftLight", "WarningSoftDark", Color.FromArgb("#FEF7E0")),
-                GetColor("WarningTextLight", "WarningTextDark", Color.FromArgb("#B06000")),
-                GetColor("WarningLight", "WarningDark", Color.FromArgb("#F9AB00"))
+                GetColor("WarningSoftLight", "WarningSoftDark", Color.FromArgb("#FFF3DB")),
+                GetColor("WarningTextLight", "WarningTextDark", Color.FromArgb("#C47000")),
+                GetColor("WarningLight", "WarningDark", Color.FromArgb("#FF9600"))
+            ),
+            // Lỗi / Sai / Tim (Red #FF4B4B)
+            ComponentTone.Error => (
+                GetColor("ErrorSoftLight", "ErrorSoftDark", Color.FromArgb("#FFDFE0")),
+                GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#FF4B4B")),
+                GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#FF4B4B"))
+            ),
+            // Mặc định (Elevated Surface #F7F7F7 / #202F36)
+            _ => (
+                GetColor("SurfaceElevatedLight", "SurfaceElevatedDark", Color.FromArgb("#F7F7F7")),
+                GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B")),
+                GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"))
+            )
+        };
+    }
+
+    public static (Color Face, Color Shadow, Color Text) GetFilledButtonPalette(ComponentTone tone)
+    {
+        var onColor = GetColor("OnPrimaryLight", "OnPrimaryDark", Color.FromArgb("#101B20"));
+        return tone switch
+        {
+            ComponentTone.Accent => (
+                GetColor("SecondaryLight", "SecondaryDark", Color.FromArgb("#1CB0F6")),
+                GetColor("SecondaryShadowLight", "SecondaryShadowDark", Color.FromArgb("#1899D6")),
+                onColor
             ),
             ComponentTone.Error => (
-                GetColor("ErrorSoftLight", "ErrorSoftDark", Color.FromArgb("#FCE8E6")),
-                GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#D93025")),
-                GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#D93025"))
+                GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#FF4B4B")),
+                GetColor("ErrorShadowLight", "ErrorShadowDark", Color.FromArgb("#EA2B2B")),
+                onColor
+            ),
+            ComponentTone.Warning => (
+                GetColor("GoldLight", "GoldDark", Color.FromArgb("#FFC800")),
+                GetColor("GoldShadowLight", "GoldShadowDark", Color.FromArgb("#E5B200")),
+                onColor
             ),
             _ => (
-                GetColor("SurfaceHoverLight", "SurfaceHoverDark", Color.FromArgb("#F1F3F4")),
-                GetColor("TextSecondaryLight", "TextSecondaryDark", Color.FromArgb("#5F6368")),
-                GetColor("BorderLight", "BorderDark", Color.FromArgb("#DADCE0"))
+                GetColor("PrimaryLight", "PrimaryDark", Color.FromArgb("#58CC02")),
+                GetColor("PrimaryShadowLight", "PrimaryShadowDark", Color.FromArgb("#58A700")),
+                onColor
             )
         };
     }

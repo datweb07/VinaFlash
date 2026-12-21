@@ -5,16 +5,28 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Name="Root">
 
-    <Button
-        x:Name="InnerButton"
-        Text="{Binding Text, Source={x:Reference Root}}"
-        Command="{Binding Command, Source={x:Reference Root}}"
-        CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}"
-        CornerRadius="999"
-        FontFamily="InterMedium"
-        FontSize="14"
-        HeightRequest="44"
-        Padding="16,0"
-        BackgroundColor="Transparent" />
+    <Grid x:Name="OuterGrid">
+        <!-- Bóng đáy 3D 4dp (ẩn khi IsTextOnly=True) -->
+        <Border
+            x:Name="ShadowLayer"
+            VerticalOptions="End"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 16"
+            InputTransparent="True" />
+
+        <Button
+            x:Name="InnerButton"
+            Text="{Binding Text, Source={x:Reference Root}}"
+            Command="{Binding Command, Source={x:Reference Root}}"
+            CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}"
+            VerticalOptions="Start"
+            CornerRadius="16"
+            FontFamily="NunitoExtraBold"
+            FontSize="15"
+            CharacterSpacing="0.8"
+            Padding="16,0"
+            Pressed="OnButtonPressed"
+            Released="OnButtonReleased" />
+    </Grid>
 
 </ContentView>

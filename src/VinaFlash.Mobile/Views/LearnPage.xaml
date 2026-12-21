@@ -88,18 +88,19 @@
                                                     TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:LearnViewModel}}, Path=OpenLessonCommand}"
                                                     TapCommandParameter="{Binding .}">
                                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
-                                                        <!-- Số thứ tự bài học -->
+                                                        <!-- Số thứ tự bài học (LessonNode badge chuẩn VinaFlash) -->
                                                         <Border Grid.Column="0"
-                                                                BackgroundColor="{AppThemeBinding Light={StaticResource PrimarySoftLight}, Dark={StaticResource PrimarySoftDark}}"
-                                                                StrokeThickness="0"
-                                                                StrokeShape="RoundRectangle 999"
-                                                                WidthRequest="36"
-                                                                HeightRequest="36"
+                                                                BackgroundColor="{StaticResource SecondaryLight}"
+                                                                Stroke="{StaticResource SecondaryShadowLight}"
+                                                                StrokeThickness="2"
+                                                                StrokeShape="RoundRectangle 22"
+                                                                WidthRequest="44"
+                                                                HeightRequest="44"
                                                                 VerticalOptions="Center">
                                                             <Label Text="{Binding LeadingBadge}"
-                                                                   FontFamily="InterBold"
-                                                                   FontSize="14"
-                                                                   TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                                                                   FontFamily="NunitoExtraBold"
+                                                                   FontSize="15"
+                                                                   TextColor="{StaticResource OnNodeIcon}"
                                                                    HorizontalTextAlignment="Center"
                                                                    VerticalTextAlignment="Center" />
                                                         </Border>

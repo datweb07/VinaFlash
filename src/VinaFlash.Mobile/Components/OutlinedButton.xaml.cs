@@ -73,19 +73,54 @@ public partial class OutlinedButton : ContentView
 
     private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => ApplyAppearance();
 
+    private void OnButtonPressed(object? sender, EventArgs e)
+    {
+        if (!IsTextOnly)
+        {
+            InnerButton.TranslationY = IsCompact ? 2 : 4;
+        }
+    }
+
+    private void OnButtonReleased(object? sender, EventArgs e)
+    {
+        InnerButton.TranslationY = 0;
+    }
+
     private void ApplyAppearance()
     {
-        var (_, fg, border) = ThemeTokenHelper.GetTonePalette(Tone);
+        var canvas = ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
+        var defaultBorder = ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
+        var secondaryText = ThemeTokenHelper.GetColor("SecondaryTextLight", "SecondaryTextDark", Color.FromArgb("#06658D"));
+
+        var (softBg, fg, toneBorder) = ThemeTokenHelper.GetTonePalette(Tone);
+
         if (Tone == ComponentTone.Neutral)
         {
-            fg = ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#202124"));
+            fg = secondaryText;
+            toneBorder = defaultBorder;
         }
 
+        int depth = IsTextOnly ? 0 : (IsCompact ? 2 : 4);
+        double faceHeight = IsCompact ? 38 : 50;
+        int radius = IsCompact ? 14 : 16;
+
+        OuterGrid.HeightRequest = faceHeight + depth;
+        InnerButton.HeightRequest = faceHeight;
+        InnerButton.CornerRadius = radius;
+        InnerButton.FontSize = IsCompact ? 13 : 15;
+        InnerButton.CharacterSpacing = IsCompact ? 0.2 : 0.8;
+        InnerButton.Padding = IsCompact ? new Thickness(12, 0) : new Thickness(18, 0);
+
         InnerButton.TextColor = fg;
-        InnerButton.BorderColor = IsTextOnly ? Colors.Transparent : border;
-        InnerButton.BorderWidth = IsTextOnly ? 0 : 1;
-        InnerButton.HeightRequest = IsCompact ? 34 : 44;
-        InnerButton.FontSize = IsCompact ? 12 : 14;
-        InnerButton.Padding = IsCompact ? new Thickness(12, 0) : new Thickness(16, 0);
+        InnerButton.BackgroundColor = IsTextOnly
+            ? Colors.Transparent
+            : (Tone == ComponentTone.Neutral ? canvas : (IsCompact ? softBg : canvas));
+        InnerButton.BorderColor = IsTextOnly ? Colors.Transparent : toneBorder;
+        InnerButton.BorderWidth = IsTextOnly ? 0 : 2;
+
+        ShadowLayer.IsVisible = !IsTextOnly;
+        ShadowLayer.HeightRequest = faceHeight;
+        ShadowLayer.BackgroundColor = toneBorder;
+        ShadowLayer.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(radius) };
     }
 }

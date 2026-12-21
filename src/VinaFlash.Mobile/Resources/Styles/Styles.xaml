@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- ================================================================
-         VINAFLASH GLOBAL STYLES (8dp grid • Radius 12 / 999 • Inter font)
+         VINAFLASH GLOBAL STYLES (Nunito • Radius 16 / 20 • 2dp Borders)
          ================================================================ -->
 
     <Style TargetType="Page" ApplyToDerivedTypes="True">
@@ -23,143 +23,150 @@
         <Setter Property="Shell.TabBarBackgroundColor"
                 Value="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}" />
         <Setter Property="Shell.TabBarTitleColor"
-                Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                Value="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}" />
         <Setter Property="Shell.TabBarForegroundColor"
-                Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                Value="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}" />
         <Setter Property="Shell.TabBarUnselectedColor"
                 Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
     </Style>
 
-    <!-- Typography -->
+    <!-- Typography (Nunito scale: 32/800, 24/800, 20/800, 16/600, 13/700, 15/800) -->
     <Style TargetType="Label">
-        <Setter Property="FontFamily" Value="InterRegular" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontFamily" Value="NunitoSemiBold" />
+        <Setter Property="FontSize" Value="16" />
         <Setter Property="LineHeight" Value="1.35" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
+    <!-- VinaFlash/Hiển thị: 32 / 800 -->
     <Style x:Key="DisplayTitleStyle" TargetType="Label">
-        <Setter Property="FontFamily" Value="InterBold" />
-        <Setter Property="FontSize" Value="28" />
-        <Setter Property="LineHeight" Value="1.2" />
+        <Setter Property="FontFamily" Value="NunitoExtraBold" />
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="LineHeight" Value="1.35" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
+    <!-- VinaFlash/Tiêu đề 1: 24 / 800 -->
     <Style x:Key="HeadlineStyle" TargetType="Label">
-        <Setter Property="FontFamily" Value="InterSemiBold" />
-        <Setter Property="FontSize" Value="22" />
-        <Setter Property="LineHeight" Value="1.25" />
+        <Setter Property="FontFamily" Value="NunitoExtraBold" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="LineHeight" Value="1.35" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
+    <!-- VinaFlash/Tiêu đề 2: 20 / 800 -->
     <Style x:Key="SectionTitleStyle" TargetType="Label">
-        <Setter Property="FontFamily" Value="InterSemiBold" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontFamily" Value="NunitoExtraBold" />
+        <Setter Property="FontSize" Value="20" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
     <Style x:Key="CardTitleStyle" TargetType="Label">
-        <Setter Property="FontFamily" Value="InterSemiBold" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontFamily" Value="NunitoExtraBold" />
+        <Setter Property="FontSize" Value="18" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
     <Style x:Key="FieldLabelStyle" TargetType="Label">
-        <Setter Property="FontFamily" Value="InterMedium" />
+        <Setter Property="FontFamily" Value="NunitoBold" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
+    <!-- VinaFlash/Nội dung phụ -->
     <Style x:Key="MutedLabelStyle" TargetType="Label">
-        <Setter Property="FontFamily" Value="InterRegular" />
+        <Setter Property="FontFamily" Value="NunitoSemiBold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+    </Style>
+
+    <!-- VinaFlash/Chú thích: 13 / 700 -->
+    <Style x:Key="CaptionStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="NunitoBold" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
     </Style>
 
-    <Style x:Key="CaptionStyle" TargetType="Label">
-        <Setter Property="FontFamily" Value="InterMedium" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
-    </Style>
-
-    <!-- Flat Surface Card (1dp border, radius 12, không bóng đổ nặng) -->
+    <!-- SurfaceCard (viền 2dp, bo góc 16) -->
     <Style x:Key="CardContainerStyle" TargetType="Border">
         <Setter Property="BackgroundColor"
                 Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
         <Setter Property="Stroke"
                 Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
         <Setter Property="Padding" Value="16" />
     </Style>
 
-    <!-- Error / Status Banners -->
+    <!-- Error / Status Banners (radius 16, border 2dp) -->
     <Style x:Key="ErrorBannerStyle" TargetType="Border">
         <Setter Property="BackgroundColor"
                 Value="{AppThemeBinding Light={StaticResource ErrorSoftLight}, Dark={StaticResource ErrorSoftDark}}" />
         <Setter Property="Stroke"
                 Value="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
-        <Setter Property="Padding" Value="12" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="14" />
     </Style>
 
     <Style x:Key="SuccessBannerStyle" TargetType="Border">
         <Setter Property="BackgroundColor"
                 Value="{AppThemeBinding Light={StaticResource SuccessSoftLight}, Dark={StaticResource SuccessSoftDark}}" />
         <Setter Property="Stroke"
-                Value="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
-        <Setter Property="Padding" Value="12" />
+                Value="{AppThemeBinding Light={StaticResource SuccessShadowLight}, Dark={StaticResource SuccessShadowDark}}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="14" />
     </Style>
 
-    <!-- Buttons (Pill radius 999, InterSemiBold) -->
+    <!-- Buttons (radius 16, Nunito ExtraBold 15, tracking 0.8) -->
     <Style x:Key="PrimaryButtonStyle" TargetType="Button">
         <Setter Property="BackgroundColor"
                 Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
-        <Setter Property="FontFamily" Value="InterSemiBold" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="CornerRadius" Value="999" />
-        <Setter Property="HeightRequest" Value="48" />
+        <Setter Property="FontFamily" Value="NunitoExtraBold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="CharacterSpacing" Value="0.8" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="HeightRequest" Value="52" />
         <Setter Property="Padding" Value="20,0" />
     </Style>
 
     <Style x:Key="OutlinedButtonStyle" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}" />
         <Setter Property="BorderColor"
                 Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
-        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="BorderWidth" Value="2" />
         <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-        <Setter Property="FontFamily" Value="InterMedium" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="CornerRadius" Value="999" />
-        <Setter Property="HeightRequest" Value="44" />
+                Value="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+        <Setter Property="FontFamily" Value="NunitoExtraBold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="CharacterSpacing" Value="0.8" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="HeightRequest" Value="52" />
         <Setter Property="Padding" Value="16,0" />
     </Style>
 
     <Style x:Key="SecondaryButtonStyle" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="BorderColor"
-                Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
-        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}" />
         <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
-        <Setter Property="FontFamily" Value="InterMedium" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="CornerRadius" Value="999" />
-        <Setter Property="HeightRequest" Value="44" />
+                Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+        <Setter Property="FontFamily" Value="NunitoExtraBold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="CharacterSpacing" Value="0.8" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="HeightRequest" Value="52" />
         <Setter Property="Padding" Value="16,0" />
     </Style>
 
@@ -167,66 +174,68 @@
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="BorderWidth" Value="0" />
         <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
-        <Setter Property="FontFamily" Value="InterMedium" />
+                Value="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+        <Setter Property="FontFamily" Value="NunitoExtraBold" />
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="CornerRadius" Value="999" />
-        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="HeightRequest" Value="42" />
         <Setter Property="Padding" Value="12,0" />
     </Style>
 
     <Style x:Key="DangerOutlineButtonStyle" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
         <Setter Property="BorderColor"
-                Value="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
-        <Setter Property="BorderWidth" Value="1" />
+                Value="{AppThemeBinding Light={StaticResource ErrorShadowLight}, Dark={StaticResource ErrorShadowDark}}" />
+        <Setter Property="BorderWidth" Value="0" />
         <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
-        <Setter Property="FontFamily" Value="InterMedium" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="CornerRadius" Value="999" />
-        <Setter Property="Padding" Value="14,8" />
+                Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+        <Setter Property="FontFamily" Value="NunitoExtraBold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CharacterSpacing" Value="0.8" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="16,10" />
     </Style>
 
-    <!-- Inputs (viền mảnh 1dp, bo góc 12) -->
+    <!-- Inputs (viền 2dp, bo góc 16) -->
     <Style x:Key="InputWrapperStyle" TargetType="Border">
         <Setter Property="BackgroundColor"
-                Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                Value="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}" />
         <Setter Property="Stroke"
                 Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
-        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="14,4" />
     </Style>
 
     <Style x:Key="FormEntryStyle" TargetType="Entry">
-        <Setter Property="FontFamily" Value="InterRegular" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontFamily" Value="NunitoSemiBold" />
+        <Setter Property="FontSize" Value="16" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
         <Setter Property="PlaceholderColor"
                 Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
-        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="HeightRequest" Value="46" />
     </Style>
 
     <Style x:Key="FormEditorStyle" TargetType="Editor">
-        <Setter Property="FontFamily" Value="InterRegular" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontFamily" Value="NunitoSemiBold" />
+        <Setter Property="FontSize" Value="16" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
         <Setter Property="PlaceholderColor"
                 Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
         <Setter Property="AutoSize" Value="TextChanges" />
-        <Setter Property="MinimumHeightRequest" Value="80" />
+        <Setter Property="MinimumHeightRequest" Value="84" />
     </Style>
 
     <Style TargetType="SearchBar">
-        <Setter Property="FontFamily" Value="InterRegular" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontFamily" Value="NunitoSemiBold" />
+        <Setter Property="FontSize" Value="15" />
         <Setter Property="BackgroundColor"
-                Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                Value="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
         <Setter Property="PlaceholderColor"

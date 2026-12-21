@@ -16,32 +16,34 @@
             </BoxView.GestureRecognizers>
         </BoxView>
 
-        <!-- Bảng trượt dưới đáy -->
+        <!-- Bảng trượt dưới đáy chuẩn VinaFlash BottomSheet (viền 2dp, bo góc 16dp) -->
         <Border
             x:Name="SheetBorder"
             VerticalOptions="End"
-            StrokeThickness="1"
-            StrokeShape="RoundRectangle 20,20,0,0"
+            StrokeThickness="2"
+            StrokeShape="RoundRectangle 16,16,0,0"
             Padding="20,16,20,24">
             <VerticalStackLayout Spacing="12">
-                <!-- Thanh kéo nhỏ -->
+                <!-- Tay kéo 48x5 bo góc 3dp (#636363 / #AFAFAF) -->
                 <BoxView
-                    WidthRequest="36"
-                    HeightRequest="4"
-                    CornerRadius="2"
+                    WidthRequest="48"
+                    HeightRequest="5"
+                    CornerRadius="3"
                     HorizontalOptions="Center"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+                    BackgroundColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
 
                 <VerticalStackLayout Spacing="4"
                                      IsVisible="{Binding Title, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}">
                     <Label
                         x:Name="TitleLabel"
                         Text="{Binding Title, Source={x:Reference Root}}"
-                        FontFamily="InterSemiBold"
-                        FontSize="17" />
+                        FontFamily="NunitoExtraBold"
+                        FontSize="20" />
                     <Label
                         Text="{Binding Subtitle, Source={x:Reference Root}}"
-                        Style="{StaticResource MutedLabelStyle}"
+                        FontFamily="NunitoSemiBold"
+                        FontSize="16"
+                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
                         IsVisible="{Binding Subtitle, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                 </VerticalStackLayout>
 

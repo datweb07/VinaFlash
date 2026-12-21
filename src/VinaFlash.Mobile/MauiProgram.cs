@@ -18,10 +18,17 @@ public static class MauiProgram
             .UseMauiCommunityToolkit()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("Inter-Regular.ttf", "InterRegular");
-                fonts.AddFont("Inter-Medium.ttf", "InterMedium");
-                fonts.AddFont("Inter-SemiBold.ttf", "InterSemiBold");
-                fonts.AddFont("Inter-Bold.ttf", "InterBold");
+                fonts.AddFont("Nunito-Regular.ttf", "NunitoRegular");
+                fonts.AddFont("Nunito-SemiBold.ttf", "NunitoSemiBold");
+                fonts.AddFont("Nunito-Bold.ttf", "NunitoBold");
+                fonts.AddFont("Nunito-ExtraBold.ttf", "NunitoExtraBold");
+                fonts.AddFont("Nunito-Black.ttf", "NunitoBlack");
+
+                // Legacy aliases mapped to Nunito weights
+                fonts.AddFont("Nunito-Regular.ttf", "InterRegular");
+                fonts.AddFont("Nunito-SemiBold.ttf", "InterMedium");
+                fonts.AddFont("Nunito-Bold.ttf", "InterSemiBold");
+                fonts.AddFont("Nunito-ExtraBold.ttf", "InterBold");
             });
 
 #if DEBUG

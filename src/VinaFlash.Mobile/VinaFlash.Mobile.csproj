@@ -29,15 +29,15 @@
 
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1A73E8" />
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#58CC02" />
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1A73E8" BaseSize="128,128" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#58CC02" BaseSize="128,128" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
 
-		<!-- Custom Fonts (Inter hỗ trợ đầy đủ dấu tiếng Việt) -->
+		<!-- Custom Fonts (Nunito hỗ trợ đầy đủ dấu tiếng Việt) -->
 		<MauiFont Include="Resources\Fonts\*" Alias="%(Filename)%(Extension)" />
 
 		<!-- Raw Assets -->

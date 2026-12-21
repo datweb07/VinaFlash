@@ -47,10 +47,10 @@ public partial class FloatingNavBar : ContentView
         _drawable.IsDark = isDark;
         NotchCanvas.Invalidate();
 
-        var accent = ThemeTokenHelper.GetColor("PrimaryLight", "PrimaryDark", Color.FromArgb("#1A73E8"));
-        var accentSoft = ThemeTokenHelper.GetColor("PrimarySoftLight", "PrimarySoftDark", Color.FromArgb("#E8F0FE"));
-        var onPrimary = ThemeTokenHelper.GetColor("OnPrimaryLight", "OnPrimaryDark", Colors.White);
-        var muted = ThemeTokenHelper.GetColor("TextSecondaryLight", "TextSecondaryDark", Color.FromArgb("#5F6368"));
+        var accent = ThemeTokenHelper.GetColor("SecondaryLight", "SecondaryDark", Color.FromArgb("#1CB0F6"));
+        var accentSoft = ThemeTokenHelper.GetColor("SecondarySoftLight", "SecondarySoftDark", Color.FromArgb("#DDF4FF"));
+        var onPrimary = ThemeTokenHelper.GetColor("OnNodeIcon", "OnNodeIcon", Color.FromArgb("#172B32"));
+        var muted = ThemeTokenHelper.GetColor("TextSecondaryLight", "TextSecondaryDark", Color.FromArgb("#777777"));
 
         LearnIcon.Fill = new SolidColorBrush(onPrimary);
 
@@ -230,12 +230,12 @@ public partial class FloatingNavBar : ContentView
             path.CurveTo(1f, 1f, 1f, 1f, r, 1f);
             path.Close();
 
-            // Nền pill sạch + viền hairline tinh tế (không dùng bóng đổ nặng)
-            canvas.FillColor = IsDark ? Color.FromArgb("#28292C") : Color.FromArgb("#F1F3F4");
+            // Nền pill bề mặt nổi (#F7F7F7 / #202F36) + viền 2dp (#E5E5E5 / #37464F) chuẩn VinaFlash
+            canvas.FillColor = IsDark ? Color.FromArgb("#202F36") : Color.FromArgb("#F7F7F7");
             canvas.FillPath(path);
 
-            canvas.StrokeColor = IsDark ? Color.FromArgb("#3C4043") : Color.FromArgb("#E8EAED");
-            canvas.StrokeSize = 1f;
+            canvas.StrokeColor = IsDark ? Color.FromArgb("#37464F") : Color.FromArgb("#E5E5E5");
+            canvas.StrokeSize = 2f;
             canvas.DrawPath(path);
 
             canvas.RestoreState();
