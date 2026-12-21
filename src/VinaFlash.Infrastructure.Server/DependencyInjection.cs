@@ -84,6 +84,10 @@ public static class DependencyInjection
         services.AddScoped<JwtTokenGenerator>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.ILessonProgressService, VinaFlash.Infrastructure.Server.Services.LessonProgressService>();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAuditLogService, VinaFlash.Infrastructure.Server.Services.AuditLogService>();
+        services.Configure<VinaFlash.Infrastructure.Server.Storage.R2StorageOptions>(
+            configuration.GetSection(VinaFlash.Infrastructure.Server.Storage.R2StorageOptions.SectionName));
+        services.AddSingleton<VinaFlash.Infrastructure.Server.Storage.IMediaStorageService, VinaFlash.Infrastructure.Server.Storage.MediaStorageService>();
 
         return services;
     }
