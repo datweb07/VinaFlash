@@ -7,6 +7,7 @@
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:LearnViewModel"
     Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
     Title="Học">
 
     <Grid RowDefinitions="Auto,*">
@@ -14,7 +15,7 @@
 
         <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
             <ScrollView>
-                <VerticalStackLayout Padding="16,16,16,28" Spacing="16">
+                <VerticalStackLayout Padding="16,16,16,104" Spacing="16">
 
                     <!-- Thẻ tổng quan khóa học + Mục tiêu ngày -->
                     <components:SurfaceCard>
@@ -134,6 +135,8 @@
                 </VerticalStackLayout>
             </ScrollView>
         </RefreshView>
+
+        <components:FloatingNavBar Grid.Row="0" Grid.RowSpan="2" ActiveTab="Learn" />
     </Grid>
 
 </ContentPage>

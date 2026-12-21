@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="VinaFlash.Mobile.Components.FloatingNavBar"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Name="Root"
+    VerticalOptions="End">
+
+    <Grid>
+
+        <!-- ============================================================
+             1. FLOATING PILL NAV BAR (5 nút, vết lõm cong rộng thoáng quanh nút giữa)
+             ============================================================ -->
+        <Grid VerticalOptions="End"
+              HeightRequest="94"
+              Margin="14,0,14,12">
+
+            <!-- Nền pill có đường cong lõm rộng, mượt ở giữa -->
+            <GraphicsView x:Name="NotchCanvas"
+                          VerticalOptions="End"
+                          HeightRequest="64"
+                          InputTransparent="True" />
+
+            <!-- Hàng 5 nút điều hướng -->
+            <Grid ColumnDefinitions="*,*,Auto,*,*"
+                  VerticalOptions="End"
+                  HeightRequest="64"
+                  Padding="10,0">
+
+                <!-- 1. Ôn tập (Flashcards) -->
+                <Border x:Name="ReviewPill"
+                        Grid.Column="0"
+                        WidthRequest="46"
+                        HeightRequest="46"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14"
+                        BackgroundColor="Transparent">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnReviewTapped" />
+                    </Border.GestureRecognizers>
+                    <Path x:Name="ReviewIcon"
+                          Data="M4,6H16V18H4V6M18,4V16H20V4H8V2H18A2,2 0 0,1 20,4Z"
+                          Aspect="Uniform"
+                          WidthRequest="22"
+                          HeightRequest="22"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center"
+                          InputTransparent="True" />
+                </Border>
+
+                <!-- 2. Thành tích (Trophy / Stats) -->
+                <Border x:Name="AchievementsPill"
+                        Grid.Column="1"
+                        WidthRequest="46"
+                        HeightRequest="46"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14"
+                        BackgroundColor="Transparent">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnAchievementsTapped" />
+                    </Border.GestureRecognizers>
+                    <Path x:Name="AchievementsIcon"
+                          Data="M18,2C17.1,2 16,3 16,4H8C8,3 6.9,2 6,2H2V11C2,12 3,13 4,13H6.2C6.6,15 7.9,16.7 11,17V19.08C8,19.54 8,22 8,22H16C16,22 16,19.54 13,19.08V17C16.1,16.7 17.4,15 17.8,13H20C21,13 22,12 22,11V2H18M6,11H4V4H6V11M20,11H18V4H20V11Z"
+                          Aspect="Uniform"
+                          WidthRequest="22"
+                          HeightRequest="22"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center"
+                          InputTransparent="True" />
+                </Border>
+
+                <!-- Khoảng trống dành cho vết lõm & nút tròn giữa -->
+                <BoxView Grid.Column="2" WidthRequest="96" Color="Transparent" InputTransparent="True" />
+
+                <!-- 4. Hồ sơ (Profile) -->
+                <Border x:Name="ProfilePill"
+                        Grid.Column="3"
+                        WidthRequest="46"
+                        HeightRequest="46"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14"
+                        BackgroundColor="Transparent">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnProfileTapped" />
+                    </Border.GestureRecognizers>
+                    <Path x:Name="ProfileIcon"
+                          Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"
+                          Aspect="Uniform"
+                          WidthRequest="22"
+                          HeightRequest="22"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center"
+                          InputTransparent="True" />
+                </Border>
+
+                <!-- 5. Nút 3 chấm (Mở Drawer bên phải) -->
+                <Border x:Name="MorePill"
+                        Grid.Column="4"
+                        WidthRequest="46"
+                        HeightRequest="46"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14"
+                        BackgroundColor="Transparent">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnMoreTapped" />
+                    </Border.GestureRecognizers>
+                    <Path x:Name="MoreIcon"
+                          Data="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"
+                          Aspect="Uniform"
+                          WidthRequest="22"
+                          HeightRequest="22"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center"
+                          InputTransparent="True" />
+                </Border>
+            </Grid>
+
+            <!-- 3. Nút tròn nổi ở chính giữa: HỌC (Primary Google Blue, tách thoáng khỏi mép cong) -->
+            <Border x:Name="CenterLearnButton"
+                    WidthRequest="56"
+                    HeightRequest="56"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Start"
+                    Margin="0,4,0,0"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                    StrokeShape="RoundRectangle 999">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnLearnTapped" />
+                </Border.GestureRecognizers>
+                <Path x:Name="LearnIcon"
+                      Data="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z"
+                      Aspect="Uniform"
+                      WidthRequest="25"
+                      HeightRequest="25"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      InputTransparent="True" />
+            </Border>
+        </Grid>
+
+        <!-- ============================================================
+             2. RIGHT-SIDE SLIDE-IN DRAWER (Mở khi bấm nút 3 chấm •••)
+             ============================================================ -->
+        <Grid x:Name="DrawerOverlay"
+              IsVisible="False">
+
+            <!-- Nền mờ bên trái (chạm để đóng) -->
+            <BoxView x:Name="DrawerScrim"
+                     BackgroundColor="#66000000"
+                     Opacity="0">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCloseDrawerTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <!-- Panel trượt từ mép phải -->
+            <Border x:Name="DrawerPanel"
+                    WidthRequest="280"
+                    HorizontalOptions="End"
+                    VerticalOptions="Fill"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}"
+                    Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20,0,20,0"
+                    TranslationX="300">
+
+                <Grid RowDefinitions="Auto,*,Auto" Padding="20,24,20,20" RowSpacing="16">
+
+                    <!-- Header Drawer -->
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                        <Border Grid.Column="0"
+                                WidthRequest="34"
+                                HeightRequest="34"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 10">
+                            <Label Text="VF"
+                                   FontFamily="InterBold"
+                                   FontSize="13"
+                                   TextColor="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}"
+                                   HorizontalTextAlignment="Center"
+                                   VerticalTextAlignment="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label Text="VinaFlash" FontFamily="InterBold" FontSize="16" />
+                            <Label Text="Tiện ích mở rộng" Style="{StaticResource CaptionStyle}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="2"
+                                WidthRequest="32"
+                                HeightRequest="32"
+                                BackgroundColor="Transparent"
+                                Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 999">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnCloseDrawerTapped" />
+                            </Border.GestureRecognizers>
+                            <Label Text="✕" FontSize="13" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" InputTransparent="True" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Danh sách tùy chọn trong Drawer -->
+                    <ScrollView Grid.Row="1">
+                        <VerticalStackLayout Spacing="8">
+
+                            <Border Style="{StaticResource CardContainerStyle}" Padding="14,12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnDrawerPlacementTapped" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="2" InputTransparent="True">
+                                    <Label Text="Kiểm tra xếp lớp" FontFamily="InterSemiBold" FontSize="14" />
+                                    <Label Text="Làm 6 câu nhanh để chọn điểm bắt đầu" Style="{StaticResource CaptionStyle}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border Style="{StaticResource CardContainerStyle}" Padding="14,12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnDrawerSyncTapped" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="2" InputTransparent="True">
+                                    <Label Text="Đồng bộ đám mây" FontFamily="InterSemiBold" FontSize="14" />
+                                    <Label Text="Đẩy tiến độ offline &amp; cập nhật khóa học" Style="{StaticResource CaptionStyle}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border Style="{StaticResource CardContainerStyle}" Padding="14,12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnDrawerToggleThemeTapped" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="2" InputTransparent="True">
+                                    <Label x:Name="DrawerThemeTitle" Text="Chuyển sang giao diện Tối" FontFamily="InterSemiBold" FontSize="14" />
+                                    <Label Text="Đổi chế độ Sáng / Tối toàn ứng dụng" Style="{StaticResource CaptionStyle}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border Style="{StaticResource CardContainerStyle}" Padding="14,12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnDrawerReviewTapped" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="2" InputTransparent="True">
+                                    <Label Text="Ôn tập từ vựng SM-2" FontFamily="InterSemiBold" FontSize="14" />
+                                    <Label Text="Quản lý bộ thẻ &amp; lặp lại ngắt quãng" Style="{StaticResource CaptionStyle}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border Style="{StaticResource CardContainerStyle}" Padding="14,12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnDrawerProfileTapped" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="2" InputTransparent="True">
+                                    <Label Text="Mục tiêu XP &amp; Nhắc học" FontFamily="InterSemiBold" FontSize="14" />
+                                    <Label Text="Cài đặt 10/20/30/50 XP &amp; thông báo" Style="{StaticResource CaptionStyle}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <!-- Footer phiên bản -->
+                    <VerticalStackLayout Grid.Row="2" Spacing="2">
+                        <BoxView HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+                        <Label Margin="0,8,0,0"
+                               Text="VinaFlash v1.0 • Offline-First"
+                               Style="{StaticResource CaptionStyle}"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+
+                </Grid>
+            </Border>
+        </Grid>
+
+    </Grid>
+
+</ContentView>
