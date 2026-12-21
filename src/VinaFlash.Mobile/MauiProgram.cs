@@ -34,6 +34,8 @@ public static class MauiProgram
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(90) });
         builder.Services.AddSingleton<ITokenStorageService, MauiSecureTokenStorageService>();
         builder.Services.AddSingleton<ITextToSpeechService, MauiTextToSpeechService>();
+        builder.Services.AddSingleton<IAppPreferencesService, MauiAppPreferencesService>();
+        builder.Services.AddSingleton<IDailyReminderService, MauiDailyReminderService>();
 
         // 2. Đăng ký Shell & App
         builder.Services.AddSingleton<AppShell>();
@@ -48,6 +50,7 @@ public static class MauiProgram
         builder.Services.AddTransient<CardEditorViewModel>();
         builder.Services.AddTransient<StudyViewModel>();
         builder.Services.AddTransient<LessonPlayerViewModel>();
+        builder.Services.AddTransient<PlacementTestViewModel>();
 
         // 4. Đăng ký Views
         builder.Services.AddSingleton<LearnPage>();
@@ -58,6 +61,7 @@ public static class MauiProgram
         builder.Services.AddTransient<CardEditorPage>();
         builder.Services.AddTransient<StudyPage>();
         builder.Services.AddTransient<LessonPlayerPage>();
+        builder.Services.AddTransient<PlacementTestPage>();
 
         return builder.Build();
     }

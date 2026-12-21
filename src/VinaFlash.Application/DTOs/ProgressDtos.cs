@@ -84,3 +84,18 @@ public sealed record WeeklyLeaderboardDto(
     DateOnly WeekEndLocal,
     IReadOnlyList<LeaderboardEntryDto> TopEntries,
     LeaderboardEntryDto? CurrentUserEntry);
+
+public sealed record PlacementTestDto(
+    Guid CourseId,
+    string CourseTitle,
+    IReadOnlyList<ExerciseDto> Questions);
+
+public sealed record SubmitPlacementRequest(
+    Guid CourseId,
+    int TotalQuestions,
+    int CorrectCount);
+
+public sealed record PlacementResultDto(
+    string RecommendedLevel,
+    int UnlockedLessonsCount,
+    string Message);

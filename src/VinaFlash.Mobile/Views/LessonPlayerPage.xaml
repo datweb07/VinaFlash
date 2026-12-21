@@ -12,8 +12,8 @@
 
     <Grid RowDefinitions="Auto,*,Auto" Padding="16,14,16,16" RowSpacing="14">
 
-        <!-- Thanh tiến độ & nút Thoát -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center"
+        <!-- Thanh tiến độ & nút Thoát (+ chip Tim khi bật feature flag) -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" VerticalOptions="Center"
               IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
             <components:OutlinedButton
                 Grid.Column="0"
@@ -28,7 +28,13 @@
                 Tone="Accent"
                 VerticalOptions="Center" />
 
-            <Label Grid.Column="2"
+            <components:Chip
+                Grid.Column="2"
+                IsVisible="{Binding IsHeartsEnabled}"
+                Text="{Binding HeartsRemaining, StringFormat='♥ {0}'}"
+                Tone="Error" />
+
+            <Label Grid.Column="3"
                    Text="{Binding ProgressText}"
                    Style="{StaticResource CaptionStyle}"
                    VerticalOptions="Center" />

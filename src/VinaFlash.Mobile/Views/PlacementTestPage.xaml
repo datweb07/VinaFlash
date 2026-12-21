@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.PlacementTestPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:PlacementTestViewModel"
+    Title="Kiểm tra xếp lớp">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,16,16,20" RowSpacing="16">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="8"
+                             IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="Kiểm tra xếp lớp nhanh" Style="{StaticResource SectionTitleStyle}" />
+                <Label Grid.Column="1" Text="{Binding ProgressText}" Style="{StaticResource CaptionStyle}" VerticalOptions="Center" />
+            </Grid>
+            <components:VfProgressBar Progress="{Binding ProgressRatio}" Tone="Accent" />
+        </VerticalStackLayout>
+
+        <ScrollView Grid.Row="1"
+                    IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
+            <VerticalStackLayout Spacing="14">
+                <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                    <Label Text="{Binding ErrorMessage}"
+                           TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                </Border>
+
+                <Label Text="{Binding Prompt}" Style="{StaticResource HeadlineStyle}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Options}" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChoiceOptionItem">
+                            <components:AnswerOption
+                                LeadingBadge="{Binding Badge}"
+                                Text="{Binding Text}"
+                                State="{Binding State}"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PlacementTestViewModel}}, Path=SelectOptionCommand}"
+                                CommandParameter="{Binding .}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <components:PrimaryButton
+            Grid.Row="2"
+            IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}"
+            Text="Câu tiếp theo"
+            Command="{Binding SubmitAnswerCommand}" />
+
+        <!-- Kết quả xếp lớp -->
+        <components:SurfaceCard Grid.Row="0" Grid.RowSpan="3"
+                                VerticalOptions="Center"
+                                IsVisible="{Binding IsCompleted}">
+            <VerticalStackLayout Spacing="14">
+                <components:Chip Text="KẾT QUẢ XẾP LỚP" Tone="Success" HorizontalOptions="Center" />
+                <Label Text="{Binding ResultLevel}" Style="{StaticResource HeadlineStyle}" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding ResultMessage}" Style="{StaticResource MutedLabelStyle}" HorizontalTextAlignment="Center" />
+                <components:PrimaryButton Text="Bắt đầu theo lộ trình" Command="{Binding CloseCommand}" />
+            </VerticalStackLayout>
+        </components:SurfaceCard>
+
+    </Grid>
+</ContentPage>

@@ -307,6 +307,52 @@ public sealed class CoursesController : ControllerBase
             _clock.UtcNow, etag, unitBundles));
     }
 
+    /// <summary>
+    /// Bài kiểm tra xếp lớp ngắn (6 câu từ các chương khác nhau) giúp người học chọn điểm bắt đầu.
+    /// </summary>
+    [HttpGet("placement-test")]
+    [ProducesResponseType(typeof(PlacementTestDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetPlacementTest(CancellationToken ct)
+    {
+        var course = await _db.Courses
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Where(c => c.Status == ContentStatus.Published)
+            .OrderBy(c => c.SortOrder)
+            .Include(c => c.Units.Where(u => u.Status == ContentStatus.Published).OrderBy(u => u.SortOrder))
+                .ThenInclude(u => u.Lessons.Where(l => l.Status == ContentStatus.Published).OrderBy(l => l.SortOrder))
+                    .ThenInclude(l => l.Exercises.OrderBy(e => e.SortOrder))
+            .FirstOrDefaultAsync(ct);
+
+        if (course is null) return NotFound();
+
+        // Chọn tối đa 1 câu tiêu biểu (MultipleChoice/FillBlank/Translate) cho mỗi bài học (tối đa 6 câu)
+        var picked = new List<ExerciseDto>();
+        foreach (var unit in course.Units.OrderBy(u => u.SortOrder))
+        {
+            foreach (var lesson in unit.Lessons.OrderBy(l => l.SortOrder))
+            {
+                var ex = lesson.Exercises
+                    .FirstOrDefault(e => e.Type is ExerciseType.MultipleChoice or ExerciseType.FillBlank or ExerciseType.TranslateEnToVi)
+                    ?? lesson.Exercises.FirstOrDefault();
+
+                if (ex is not null)
+                {
+                    picked.Add(new ExerciseDto(
+                        ex.Id, ex.LessonId, ex.Type, picked.Count + 1,
+                        ex.Prompt, ex.Explanation, ex.PayloadJson, ex.UpdatedAt));
+                }
+
+                if (picked.Count >= 6) break;
+            }
+
+            if (picked.Count >= 6) break;
+        }
+
+        return Ok(new PlacementTestDto(course.Id, course.Title, picked));
+    }
+
     private static string ComputeETag(string seed)
     {
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(seed));

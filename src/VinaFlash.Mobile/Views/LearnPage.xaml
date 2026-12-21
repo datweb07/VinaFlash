@@ -9,6 +9,7 @@
     Title="Học">
 
     <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Xếp lớp" Command="{Binding OpenPlacementTestCommand}" />
         <ToolbarItem Text="Đồng bộ" Command="{Binding SyncAndRefreshContentCommand}" />
     </ContentPage.ToolbarItems>
 

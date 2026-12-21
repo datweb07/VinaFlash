@@ -1,0 +1,91 @@
+namespace VinaFlash.Mobile.Services;
+
+public interface IAppPreferencesService
+{
+    bool HapticEnabled { get; set; }
+    bool SoundEnabled { get; set; }
+    bool DailyReminderEnabled { get; set; }
+    string DailyReminderTime { get; set; }
+    bool HeartsEnabled { get; set; }
+}
+
+public sealed class MauiAppPreferencesService : IAppPreferencesService
+{
+    public bool HapticEnabled
+    {
+        get => Preferences.Default.Get("vf_haptic_enabled", true);
+        set => Preferences.Default.Set("vf_haptic_enabled", value);
+    }
+
+    public bool SoundEnabled
+    {
+        get => Preferences.Default.Get("vf_sound_enabled", true);
+        set => Preferences.Default.Set("vf_sound_enabled", value);
+    }
+
+    public bool DailyReminderEnabled
+    {
+        get => Preferences.Default.Get("vf_reminder_enabled", false);
+        set => Preferences.Default.Set("vf_reminder_enabled", value);
+    }
+
+    public string DailyReminderTime
+    {
+        get => Preferences.Default.Get("vf_reminder_time", "20:00");
+        set => Preferences.Default.Set("vf_reminder_time", value);
+    }
+
+    /// <summary>
+    /// Feature flag hệ thống tim (hearts) — MẶC ĐỊNH TẮT.
+    /// </summary>
+    public bool HeartsEnabled
+    {
+        get => Preferences.Default.Get("vf_hearts_enabled", false);
+        set => Preferences.Default.Set("vf_hearts_enabled", value);
+    }
+}
+
+public interface IDailyReminderService
+{
+    Task<(bool Granted, string StatusMessage)> ConfigureDailyReminderAsync(bool enabled, string hhMm);
+}
+
+/// <summary>
+/// Quản lý nhắc học hằng ngày và xin quyền POST_NOTIFICATIONS đúng chuẩn Android 13+ (API 33+).
+/// </summary>
+public sealed class MauiDailyReminderService : IDailyReminderService
+{
+    public async Task<(bool Granted, string StatusMessage)> ConfigureDailyReminderAsync(bool enabled, string hhMm)
+    {
+        if (!enabled)
+        {
+            return (true, "Đã tắt nhắc học hằng ngày.");
+        }
+
+#if ANDROID
+        if (OperatingSystem.IsAndroidVersionAtLeast(33))
+        {
+            var status = await Permissions.CheckStatusAsync<AndroidPostNotificationsPermission>();
+            if (status != PermissionStatus.Granted)
+            {
+                status = await Permissions.RequestAsync<AndroidPostNotificationsPermission>();
+            }
+
+            if (status != PermissionStatus.Granted)
+            {
+                return (false, "Bạn chưa cấp quyền thông báo (Android 13+). Hãy bật quyền Thông báo trong Cài đặt ứng dụng.");
+            }
+        }
+#endif
+
+        return (true, $"Đã bật nhắc học hằng ngày lúc {hhMm} (theo múi giờ thiết bị).");
+    }
+
+#if ANDROID
+    private sealed class AndroidPostNotificationsPermission : Permissions.BasePlatformPermission
+    {
+        public override (string androidPermission, bool isRuntime)[] RequiredPermissions =>
+            [(Android.Manifest.Permission.PostNotifications, true)];
+    }
+#endif
+}

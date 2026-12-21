@@ -9,12 +9,12 @@
     Title="Hồ sơ">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16,16,16,24" Spacing="16">
+        <VerticalStackLayout Padding="16,16,16,28" Spacing="16">
 
             <!-- Tiêu đề -->
             <VerticalStackLayout Spacing="4">
-                <Label Text="Hồ sơ &amp; Đồng bộ" Style="{StaticResource HeadlineStyle}" />
-                <Label Text="Đăng nhập để đồng bộ bộ thẻ, tiến độ học và thành tích giữa các thiết bị."
+                <Label Text="Hồ sơ &amp; Cài đặt" Style="{StaticResource HeadlineStyle}" />
+                <Label Text="Quản lý tài khoản, đồng bộ đám mây, mục tiêu XP và nhắc học hằng ngày."
                        Style="{StaticResource MutedLabelStyle}" />
             </VerticalStackLayout>
 
@@ -30,6 +30,68 @@
                 <Label Text="{Binding SyncStatusMessage}"
                        TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
             </Border>
+
+            <!-- Mục tiêu học tập hằng ngày (10 / 20 / 30 / 50 XP) -->
+            <components:SurfaceCard>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Mục tiêu XP hằng ngày" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="Chọn mức XP phù hợp để duy trì chuỗi streak đều đặn." Style="{StaticResource MutedLabelStyle}" />
+
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                        <components:OutlinedButton Grid.Column="0" Text="10 XP" Tone="{Binding Goal10Tone}" IsCompact="True"
+                                                   Command="{Binding SelectDailyGoalCommand}" CommandParameter="10" />
+                        <components:OutlinedButton Grid.Column="1" Text="20 XP" Tone="{Binding Goal20Tone}" IsCompact="True"
+                                                   Command="{Binding SelectDailyGoalCommand}" CommandParameter="20" />
+                        <components:OutlinedButton Grid.Column="2" Text="30 XP" Tone="{Binding Goal30Tone}" IsCompact="True"
+                                                   Command="{Binding SelectDailyGoalCommand}" CommandParameter="30" />
+                        <components:OutlinedButton Grid.Column="3" Text="50 XP" Tone="{Binding Goal50Tone}" IsCompact="True"
+                                                   Command="{Binding SelectDailyGoalCommand}" CommandParameter="50" />
+                    </Grid>
+                </VerticalStackLayout>
+            </components:SurfaceCard>
+
+            <!-- Trải nghiệm & Nhắc học hằng ngày -->
+            <components:SurfaceCard>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Trải nghiệm &amp; Nhắc học" Style="{StaticResource SectionTitleStyle}" />
+
+                    <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Phản hồi rung nhẹ (Haptic)" FontFamily="InterMedium" FontSize="14" />
+                            <Label Text="Rung nhẹ khi trả lời đúng hoặc sai" Style="{StaticResource CaptionStyle}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding HapticEnabled}"
+                                OnColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Âm thanh phản hồi" FontFamily="InterMedium" FontSize="14" />
+                            <Label Text="Tắt/bật âm báo đúng/sai trong bài học" Style="{StaticResource CaptionStyle}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding SoundEnabled}"
+                                OnColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Nhắc học hằng ngày" FontFamily="InterMedium" FontSize="14" />
+                            <Label Text="{Binding DailyReminderTime, StringFormat='Giờ nhắc dự kiến: {0} (Android 13+)'}"
+                                   Style="{StaticResource CaptionStyle}" />
+                        </VerticalStackLayout>
+                        <components:OutlinedButton
+                            Grid.Column="1"
+                            Text="{Binding DailyReminderEnabled, StringFormat='{0}'}"
+                            Tone="Accent"
+                            IsCompact="True"
+                            Command="{Binding ToggleDailyReminderCommand}" />
+                    </Grid>
+
+                    <Label Text="{Binding ReminderStatusMessage}"
+                           Style="{StaticResource CaptionStyle}"
+                           IsVisible="{Binding ReminderStatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                </VerticalStackLayout>
+            </components:SurfaceCard>
 
             <!-- FORM ĐĂNG NHẬP / ĐĂNG KÝ -->
             <components:SurfaceCard IsVisible="{Binding IsLoggedIn, Converter={StaticResource InvertedBoolConverter}}">
