@@ -50,9 +50,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Sidebar Desktop */}
       <aside className="hidden w-64 shrink-0 border-r-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] md:flex md:flex-col">
         <div className="flex h-16 items-center gap-3 border-b-2 border-[var(--border-subtle)] px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[var(--accent-primary-shadow)] bg-[var(--accent-primary)] text-xs font-black text-[var(--accent-on-primary)]">
-            VF
-          </div>
+          <img
+            src="/logo.png"
+            alt="VinaFlash"
+            className="h-9 w-9 shrink-0 object-contain"
+          />
           <div>
             <p className="text-base font-black leading-tight text-[var(--text-primary)]">VinaFlash</p>
             <p className="text-xs font-bold text-[var(--text-secondary)]">Admin Console</p>
@@ -117,7 +119,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <span className="text-sm font-semibold">VinaFlash Admin</span>
+            <img src="/logo.png" alt="VinaFlash" className="h-7 w-7 object-contain" />
+            <span className="text-sm font-extrabold">VinaFlash Admin</span>
           </div>
           <Button
             variant="ghost"

@@ -54,10 +54,12 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-base font-bold text-[var(--accent-on-primary)]">
-            VF
-          </div>
-          <h1 className="text-xl font-semibold">VinaFlash Admin</h1>
+          <img
+            src="/logo.png"
+            alt="VinaFlash"
+            className="mx-auto h-16 w-16 object-contain"
+          />
+          <h1 className="text-2xl font-extrabold">VinaFlash Admin</h1>
           <p className="text-sm text-[var(--text-secondary)]">
             Đăng nhập bằng tài khoản Quản trị viên (Admin)
           </p>

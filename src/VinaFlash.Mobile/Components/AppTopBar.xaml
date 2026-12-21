@@ -12,22 +12,13 @@
               Padding="16,12"
               VerticalOptions="Center">
 
-            <!-- Logo VinaFlash chuẩn xanh lục #58CC02 + bóng #58A700 -->
-            <Border Grid.Column="0"
-                    BackgroundColor="{StaticResource PrimaryLight}"
-                    Stroke="{StaticResource PrimaryShadowLight}"
-                    StrokeThickness="2"
-                    StrokeShape="RoundRectangle 12"
-                    WidthRequest="36"
-                    HeightRequest="36"
-                    VerticalOptions="Center">
-                <Label Text="VF"
-                       FontFamily="NunitoBlack"
-                       FontSize="14"
-                       TextColor="{StaticResource OnPrimaryLight}"
-                       HorizontalTextAlignment="Center"
-                       VerticalTextAlignment="Center" />
-            </Border>
+            <!-- Logo chính VinaFlash -->
+            <Image Grid.Column="0"
+                   Source="vinaflash_logo.png"
+                   WidthRequest="36"
+                   HeightRequest="36"
+                   Aspect="AspectFit"
+                   VerticalOptions="Center" />
 
             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
                 <Label Text="VinaFlash"

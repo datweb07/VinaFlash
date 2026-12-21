@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentView
     x:Class="VinaFlash.Mobile.Components.FloatingNavBar"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -178,20 +178,12 @@
 
                     <!-- Header Drawer -->
                     <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
-                        <Border Grid.Column="0"
-                                WidthRequest="36"
-                                HeightRequest="36"
-                                BackgroundColor="{StaticResource PrimaryLight}"
-                                Stroke="{StaticResource PrimaryShadowLight}"
-                                StrokeThickness="2"
-                                StrokeShape="RoundRectangle 12">
-                            <Label Text="VF"
-                                   FontFamily="NunitoBlack"
-                                   FontSize="14"
-                                   TextColor="{StaticResource OnPrimaryLight}"
-                                   HorizontalTextAlignment="Center"
-                                   VerticalTextAlignment="Center" />
-                        </Border>
+                        <Image Grid.Column="0"
+                               Source="vinaflash_logo.png"
+                               WidthRequest="36"
+                               HeightRequest="36"
+                               Aspect="AspectFit"
+                               VerticalOptions="Center" />
                         <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                             <Label Text="VinaFlash" FontFamily="NunitoBlack" FontSize="18" />
                             <Label Text="Tiện ích mở rộng" Style="{StaticResource CaptionStyle}" />
