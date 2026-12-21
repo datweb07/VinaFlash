@@ -66,12 +66,18 @@ public sealed class AuthService : IAuthService
             return Result<AuthResponse>.Failure("INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng.");
         }
 
+        if (user.IsLocked)
+        {
+            return Result<AuthResponse>.Failure("ACCOUNT_LOCKED", "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
+        }
+
         var validPassword = await _userManager.CheckPasswordAsync(user, request.Password);
         if (!validPassword)
         {
             return Result<AuthResponse>.Failure("INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng.");
         }
 
+        user.LastActiveAt = _clock.UtcNow;
         var authResponse = await IssueTokensAsync(user, ct);
         return Result<AuthResponse>.Success(authResponse);
     }
@@ -88,6 +94,11 @@ public sealed class AuthService : IAuthService
         if (existingToken is null || existingToken.User is null)
         {
             return Result<AuthResponse>.Failure("INVALID_REFRESH_TOKEN", "Refresh token không hợp lệ.");
+        }
+
+        if (existingToken.User.IsLocked)
+        {
+            return Result<AuthResponse>.Failure("ACCOUNT_LOCKED", "Tài khoản của bạn đã bị khóa.");
         }
 
         // Phát hiện tái sử dụng Refresh Token đã bị thu hồi (dấu hiệu bị đánh cắp token):

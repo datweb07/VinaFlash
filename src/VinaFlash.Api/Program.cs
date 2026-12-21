@@ -1,11 +1,14 @@
+using System.Threading.RateLimiting;
+using FluentValidation;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
+using Serilog;
 using VinaFlash.Api.Middleware;
 using VinaFlash.Application.Validators;
 using VinaFlash.Infrastructure.Server;
 using VinaFlash.Infrastructure.Server.Persistence;
-using FluentValidation;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
-using Serilog;
+using VinaFlash.Infrastructure.Server.Persistence.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,12 +27,44 @@ builder.Services.AddServerInfrastructure(builder.Configuration);
 // 2. Đăng ký toàn bộ FluentValidation validators từ VinaFlash.Application
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
 
-// 3. Controllers, Global Exception Handling & ProblemDetails
+// 3. Controllers, Caching, Global Exception Handling & ProblemDetails
 builder.Services.AddControllers();
+builder.Services.AddMemoryCache();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-// 4. CORS có kiểm soát theo cấu hình
+// 4. Rate Limiting (bảo vệ login & submit attempt khỏi brute-force / spam XP)
+bool isTestingEnv = builder.Environment.IsEnvironment("Testing");
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("auth-login", httpContext =>
+        isTestingEnv
+            ? RateLimitPartition.GetNoLimiter("testing")
+            : RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }));
+
+    options.AddPolicy("attempt-submit", httpContext =>
+        isTestingEnv
+            ? RateLimitPartition.GetNoLimiter("testing")
+            : RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: httpContext.User?.Identity?.Name ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 30,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }));
+});
+
+// 5. CORS có kiểm soát theo cấu hình
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
 {
@@ -44,7 +79,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// 5. Swagger / OpenAPI hỗ trợ nút Authorize nhập JWT Bearer token
+// 6. Swagger / OpenAPI hỗ trợ nút Authorize nhập JWT Bearer token
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -52,7 +87,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "VinaFlash API",
         Version = "v1",
-        Description = "Backend API cho ứng dụng học từ vựng flashcard VinaFlash (SM-2 + Sync offline-first)."
+        Description = "Backend API cho ứng dụng học tiếng Anh VinaFlash (Lộ trình học + Flashcard SM-2 + Gamification + Sync offline-first)."
     });
 
     var jwtScheme = new OpenApiSecurityScheme
@@ -79,6 +114,22 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+// CLI subcommand: tạo tài khoản Admin đầu tiên trực tiếp từ terminal (không hard-code mật khẩu)
+// Ví dụ: dotnet run --project src/VinaFlash.Api -- seed-admin --email admin@vinaflash.vn --password "..."
+if (args.Length > 0 && string.Equals(args[0], "seed-admin", StringComparison.OrdinalIgnoreCase))
+{
+    if (app.Configuration.GetValue<bool>("Database:AutoMigrate"))
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.MigrateAsync();
+    }
+
+    int exitCode = await AdminCliSeeder.RunCliAsync(app.Services, args.Skip(1).ToArray());
+    Environment.ExitCode = exitCode;
+    return;
+}
+
 app.UseExceptionHandler();
 
 if (!app.Environment.IsEnvironment("Testing"))
@@ -95,10 +146,11 @@ if (!app.Environment.IsEnvironment("Testing"))
         }
 
         await RoleSeeder.SeedRolesAsync(app.Services);
+        await SampleCourseSeeder.SeedAsync(app.Services);
     }
     catch (Exception ex)
     {
-        app.Logger.LogWarning(ex, "Chưa thể khởi tạo Database/Roles (hãy kiểm tra kết nối PostgreSQL).");
+        app.Logger.LogWarning(ex, "Chưa thể khởi tạo Database/Roles/SampleCourse (hãy kiểm tra kết nối PostgreSQL).");
     }
 }
 
@@ -110,6 +162,7 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger
 
 app.UseHttpsRedirection();
 app.UseCors("DefaultCors");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

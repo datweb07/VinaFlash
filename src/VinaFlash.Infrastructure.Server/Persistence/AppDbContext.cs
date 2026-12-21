@@ -1,8 +1,8 @@
-using VinaFlash.Domain.Entities;
-using VinaFlash.Infrastructure.Server.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using VinaFlash.Domain.Entities;
+using VinaFlash.Infrastructure.Server.Identity;
 
 namespace VinaFlash.Infrastructure.Server.Persistence;
 
@@ -12,18 +12,37 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     {
     }
 
+    // Flashcards & Auth (hiện có)
     public DbSet<Deck> Decks => Set<Deck>();
     public DbSet<Card> Cards => Set<Card>();
     public DbSet<ReviewLog> ReviewLogs => Set<ReviewLog>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
+    // Learning Content & Progress (mở rộng Giai đoạn 2)
+    public DbSet<Course> Courses => Set<Course>();
+    public DbSet<Unit> Units => Set<Unit>();
+    public DbSet<Lesson> Lessons => Set<Lesson>();
+    public DbSet<Exercise> Exercises => Set<Exercise>();
+    public DbSet<LessonAttempt> LessonAttempts => Set<LessonAttempt>();
+    public DbSet<UserProfileStats> UserProfileStats => Set<UserProfileStats>();
+    public DbSet<DailyActivity> DailyActivities => Set<DailyActivity>();
+    public DbSet<Achievement> Achievements => Set<Achievement>();
+    public DbSet<UserAchievement> UserAchievements => Set<UserAchievement>();
+    public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<AppSetting> AppSettings => Set<AppSetting>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
+        bool isNpgsql = Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true;
+        string jsonColumnType = isNpgsql ? "jsonb" : "TEXT";
+
         builder.Entity<AppUser>(entity =>
         {
             entity.Property(u => u.DisplayName).HasMaxLength(100).IsRequired();
+            entity.HasIndex(u => u.LastActiveAt);
         });
 
         builder.Entity<RefreshToken>(entity =>
@@ -50,7 +69,6 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasIndex(d => d.UserId);
             entity.HasIndex(d => d.UpdatedAt);
 
-            // Global query filter: tự động ẩn bản ghi Soft Delete (sync dùng IgnoreQueryFilters)
             entity.HasQueryFilter(d => !d.IsDeleted);
         });
 
@@ -89,6 +107,172 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasQueryFilter(r => !r.IsDeleted);
+        });
+
+        // --- Learning Content ---
+
+        builder.Entity<Course>(entity =>
+        {
+            entity.ToTable("courses");
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.Slug).HasMaxLength(120).IsRequired();
+            entity.Property(c => c.Title).HasMaxLength(160).IsRequired();
+            entity.Property(c => c.Description).HasMaxLength(1000);
+            entity.Property(c => c.Level).HasMaxLength(50).IsRequired();
+            entity.Property(c => c.CoverImageUrl).HasMaxLength(500);
+            entity.HasIndex(c => c.Slug).IsUnique();
+            entity.HasIndex(c => new { c.Status, c.SortOrder });
+            entity.HasQueryFilter(c => !c.IsDeleted);
+        });
+
+        builder.Entity<Unit>(entity =>
+        {
+            entity.ToTable("units");
+            entity.HasKey(u => u.Id);
+            entity.Property(u => u.Title).HasMaxLength(160).IsRequired();
+            entity.Property(u => u.Description).HasMaxLength(1000);
+            entity.HasIndex(u => new { u.CourseId, u.SortOrder });
+
+            entity.HasOne(u => u.Course)
+                .WithMany(c => c.Units)
+                .HasForeignKey(u => u.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(u => !u.IsDeleted);
+        });
+
+        builder.Entity<Lesson>(entity =>
+        {
+            entity.ToTable("lessons");
+            entity.HasKey(l => l.Id);
+            entity.Property(l => l.Title).HasMaxLength(160).IsRequired();
+            entity.Property(l => l.Description).HasMaxLength(1000);
+            entity.Property(l => l.VocabularyJson).HasColumnType(jsonColumnType);
+            entity.HasIndex(l => new { l.UnitId, l.SortOrder });
+
+            entity.HasOne(l => l.Unit)
+                .WithMany(u => u.Lessons)
+                .HasForeignKey(l => l.UnitId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(l => !l.IsDeleted);
+        });
+
+        builder.Entity<Exercise>(entity =>
+        {
+            entity.ToTable("exercises");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Prompt).HasMaxLength(500).IsRequired();
+            entity.Property(e => e.Explanation).HasMaxLength(1000);
+            entity.Property(e => e.PayloadJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.HasIndex(e => new { e.LessonId, e.SortOrder });
+
+            entity.HasOne(e => e.Lesson)
+                .WithMany(l => l.Exercises)
+                .HasForeignKey(e => e.LessonId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // --- Progress & Gamification ---
+
+        builder.Entity<LessonAttempt>(entity =>
+        {
+            entity.ToTable("lesson_attempts");
+            entity.HasKey(a => a.Id);
+            entity.HasIndex(a => new { a.UserId, a.LessonId, a.CompletedAt });
+            entity.HasIndex(a => new { a.UserId, a.UpdatedAt });
+
+            entity.HasOne(a => a.Lesson)
+                .WithMany(l => l.Attempts)
+                .HasForeignKey(a => a.LessonId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(a => !a.IsDeleted);
+        });
+
+        builder.Entity<UserProfileStats>(entity =>
+        {
+            entity.ToTable("user_profile_stats");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.TimeZoneId).HasMaxLength(100).IsRequired();
+            entity.HasIndex(s => s.UserId).IsUnique();
+            entity.HasIndex(s => s.TotalXp);
+            entity.HasQueryFilter(s => !s.IsDeleted);
+        });
+
+        builder.Entity<DailyActivity>(entity =>
+        {
+            entity.ToTable("daily_activities");
+            entity.HasKey(d => d.Id);
+            entity.HasIndex(d => new { d.UserId, d.ActivityDateLocal }).IsUnique();
+            entity.HasIndex(d => new { d.ActivityDateLocal, d.XpEarned });
+            entity.HasQueryFilter(d => !d.IsDeleted);
+        });
+
+        builder.Entity<Achievement>(entity =>
+        {
+            entity.ToTable("achievements");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.Code).HasMaxLength(80).IsRequired();
+            entity.Property(a => a.Title).HasMaxLength(160).IsRequired();
+            entity.Property(a => a.Description).HasMaxLength(500).IsRequired();
+            entity.Property(a => a.IconName).HasMaxLength(80).IsRequired();
+            entity.HasIndex(a => a.Code).IsUnique();
+            entity.HasQueryFilter(a => !a.IsDeleted);
+        });
+
+        builder.Entity<UserAchievement>(entity =>
+        {
+            entity.ToTable("user_achievements");
+            entity.HasKey(ua => ua.Id);
+            entity.HasIndex(ua => new { ua.UserId, ua.AchievementId }).IsUnique();
+
+            entity.HasOne(ua => ua.Achievement)
+                .WithMany(a => a.UserAchievements)
+                .HasForeignKey(ua => ua.AchievementId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(ua => !ua.IsDeleted);
+        });
+
+        // --- Admin & System ---
+
+        builder.Entity<MediaAsset>(entity =>
+        {
+            entity.ToTable("media_assets");
+            entity.HasKey(m => m.Id);
+            entity.Property(m => m.StorageKey).HasMaxLength(300).IsRequired();
+            entity.Property(m => m.Url).HasMaxLength(1000).IsRequired();
+            entity.Property(m => m.ContentType).HasMaxLength(120).IsRequired();
+            entity.HasIndex(m => m.StorageKey).IsUnique();
+            entity.HasQueryFilter(m => !m.IsDeleted);
+        });
+
+        builder.Entity<AuditLog>(entity =>
+        {
+            entity.ToTable("audit_logs");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.Action).HasMaxLength(120).IsRequired();
+            entity.Property(a => a.EntityType).HasMaxLength(80).IsRequired();
+            entity.Property(a => a.EntityId).HasMaxLength(100);
+            entity.Property(a => a.IpAddress).HasMaxLength(64);
+            entity.Property(a => a.MetadataJson).HasColumnType(jsonColumnType);
+            entity.HasIndex(a => a.CreatedAt);
+            entity.HasIndex(a => a.ActorUserId);
+            entity.HasQueryFilter(a => !a.IsDeleted);
+        });
+
+        builder.Entity<AppSetting>(entity =>
+        {
+            entity.ToTable("app_settings");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.Key).HasMaxLength(100).IsRequired();
+            entity.Property(s => s.ValueJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.Property(s => s.Description).HasMaxLength(500);
+            entity.HasIndex(s => s.Key).IsUnique();
+            entity.HasQueryFilter(s => !s.IsDeleted);
         });
     }
 }

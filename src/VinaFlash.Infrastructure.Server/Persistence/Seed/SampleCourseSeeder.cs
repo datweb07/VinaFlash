@@ -1,0 +1,240 @@
+using System.Reflection;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using VinaFlash.Application.Validators;
+using VinaFlash.Domain.Entities;
+using VinaFlash.Domain.Enums;
+
+namespace VinaFlash.Infrastructure.Server.Persistence.Seed;
+
+/// <summary>
+/// Seed khóa học mẫu "Tiếng Anh cơ bản cho người Việt" từ file JSON nhúng (2 chương x 3 bài x 8 bài tập),
+/// kèm danh sách thành tích và cấu hình mặc định (heartsEnabled = false).
+/// Chạy idempotent: chỉ thêm nếu slug/code/key chưa tồn tại.
+/// </summary>
+public static class SampleCourseSeeder
+{
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+
+    public static async Task SeedAsync(IServiceProvider serviceProvider, CancellationToken ct = default)
+    {
+        using var scope = serviceProvider.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await SeedDefaultSettingsAsync(db, ct);
+        await SeedDefaultAchievementsAsync(db, ct);
+        await SeedSampleCourseAsync(db, ct);
+    }
+
+    private static async Task SeedDefaultSettingsAsync(AppDbContext db, CancellationToken ct)
+    {
+        var defaults = new (string Key, string ValueJson, string Description)[]
+        {
+            ("heartsEnabled", "false", "Bật/tắt hệ thống tim (hearts). Mặc định TẮT."),
+            ("dailyGoalOptions", "[10,20,30,50]", "Các mức mục tiêu XP hằng ngày cho người học chọn."),
+            ("dailyXpCapPerLesson", "40", "Trần XP tối đa người dùng có thể nhận cho cùng 1 bài học trong 1 ngày.")
+        };
+
+        bool changed = false;
+        foreach (var (key, valueJson, desc) in defaults)
+        {
+            bool exists = await db.AppSettings.IgnoreQueryFilters().AnyAsync(s => s.Key == key, ct);
+            if (!exists)
+            {
+                db.AppSettings.Add(new AppSetting
+                {
+                    Key = key,
+                    ValueJson = valueJson,
+                    Description = desc
+                });
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            await db.SaveChangesAsync(ct);
+        }
+    }
+
+    private static async Task SeedDefaultAchievementsAsync(AppDbContext db, CancellationToken ct)
+    {
+        var defaults = new Achievement[]
+        {
+            new() { Code = "FIRST_LESSON", Title = "Khởi đầu thuận lợi", Description = "Hoàn thành bài học đầu tiên.", IconName = "flag", RuleType = AchievementRuleType.LessonsCompleted, Threshold = 1 },
+            new() { Code = "FIVE_LESSONS", Title = "Người học chăm chỉ", Description = "Hoàn thành 5 bài học.", IconName = "book", RuleType = AchievementRuleType.LessonsCompleted, Threshold = 5 },
+            new() { Code = "PERFECT_LESSON", Title = "Hoàn hảo 100%", Description = "Đạt 100% độ chính xác trong một bài học.", IconName = "award", RuleType = AchievementRuleType.PerfectLessons, Threshold = 1 },
+            new() { Code = "XP_100", Title = "Tích lũy 100 XP", Description = "Đạt tổng cộng 100 XP.", IconName = "zap", RuleType = AchievementRuleType.TotalXp, Threshold = 100 },
+            new() { Code = "STREAK_3", Title = "Chuỗi 3 ngày", Description = "Duy trì chuỗi học 3 ngày liên tiếp.", IconName = "flame", RuleType = AchievementRuleType.StreakDays, Threshold = 3 },
+            new() { Code = "STREAK_7", Title = "Tuần lễ vàng", Description = "Duy trì chuỗi học 7 ngày liên tiếp.", IconName = "trophy", RuleType = AchievementRuleType.StreakDays, Threshold = 7 }
+        };
+
+        bool changed = false;
+        foreach (var item in defaults)
+        {
+            bool exists = await db.Achievements.IgnoreQueryFilters().AnyAsync(a => a.Code == item.Code, ct);
+            if (!exists)
+            {
+                db.Achievements.Add(item);
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            await db.SaveChangesAsync(ct);
+        }
+    }
+
+    private static async Task SeedSampleCourseAsync(AppDbContext db, CancellationToken ct)
+    {
+        var assembly = Assembly.GetExecutingAssembly();
+        var resourceName = assembly.GetManifestResourceNames()
+            .FirstOrDefault(n => n.EndsWith("sample-course-vi.json", StringComparison.OrdinalIgnoreCase));
+
+        if (resourceName is null)
+        {
+            return;
+        }
+
+        await using var stream = assembly.GetManifestResourceStream(resourceName);
+        if (stream is null)
+        {
+            return;
+        }
+
+        var seedModel = await JsonSerializer.DeserializeAsync<SeedCourseModel>(stream, JsonOptions, ct);
+        if (seedModel is null)
+        {
+            return;
+        }
+
+        bool exists = await db.Courses.IgnoreQueryFilters().AnyAsync(c => c.Slug == seedModel.Slug, ct);
+        if (exists)
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var course = new Course
+        {
+            Id = seedModel.Id,
+            Slug = seedModel.Slug,
+            Title = seedModel.Title,
+            Description = seedModel.Description,
+            Level = seedModel.Level,
+            Status = ContentStatus.Published,
+            SortOrder = seedModel.SortOrder,
+            CreatedAt = now,
+            UpdatedAt = now
+        };
+
+        foreach (var unitSeed in seedModel.Units)
+        {
+            var unit = new Unit
+            {
+                Id = unitSeed.Id,
+                CourseId = course.Id,
+                Title = unitSeed.Title,
+                Description = unitSeed.Description,
+                Status = ContentStatus.Published,
+                SortOrder = unitSeed.SortOrder,
+                CreatedAt = now,
+                UpdatedAt = now
+            };
+
+            foreach (var lessonSeed in unitSeed.Lessons)
+            {
+                var lesson = new Lesson
+                {
+                    Id = lessonSeed.Id,
+                    UnitId = unit.Id,
+                    Title = lessonSeed.Title,
+                    Description = lessonSeed.Description,
+                    Status = ContentStatus.Published,
+                    SortOrder = lessonSeed.SortOrder,
+                    XpReward = lessonSeed.XpReward,
+                    VocabularyJson = lessonSeed.Vocabulary is { Count: > 0 }
+                        ? JsonSerializer.Serialize(lessonSeed.Vocabulary)
+                        : null,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                };
+
+                foreach (var exSeed in lessonSeed.Exercises)
+                {
+                    var type = Enum.Parse<ExerciseType>(exSeed.Type, ignoreCase: true);
+                    var payloadJson = exSeed.Payload.GetRawText();
+                    var (isValid, error) = ExercisePayloadValidator.Validate(type, payloadJson);
+                    if (!isValid)
+                    {
+                        throw new InvalidOperationException($"Seed exercise '{exSeed.Prompt}' không hợp lệ: {error}");
+                    }
+
+                    lesson.Exercises.Add(new Exercise
+                    {
+                        Id = exSeed.Id,
+                        LessonId = lesson.Id,
+                        Type = type,
+                        SortOrder = exSeed.SortOrder,
+                        Prompt = exSeed.Prompt,
+                        Explanation = exSeed.Explanation,
+                        PayloadJson = payloadJson,
+                        CreatedAt = now,
+                        UpdatedAt = now
+                    });
+                }
+
+                unit.Lessons.Add(lesson);
+            }
+
+            course.Units.Add(unit);
+        }
+
+        db.Courses.Add(course);
+        await db.SaveChangesAsync(ct);
+    }
+
+    private sealed record SeedCourseModel(
+        Guid Id,
+        string Slug,
+        string Title,
+        string Description,
+        string Level,
+        int SortOrder,
+        List<SeedUnitModel> Units);
+
+    private sealed record SeedUnitModel(
+        Guid Id,
+        string Title,
+        string Description,
+        int SortOrder,
+        List<SeedLessonModel> Lessons);
+
+    private sealed record SeedLessonModel(
+        Guid Id,
+        string Title,
+        string Description,
+        int SortOrder,
+        int XpReward,
+        List<SeedVocabularyModel>? Vocabulary,
+        List<SeedExerciseModel> Exercises);
+
+    private sealed record SeedVocabularyModel(
+        string FrontText,
+        string BackText,
+        string? Phonetic,
+        string? ExampleSentence);
+
+    private sealed record SeedExerciseModel(
+        Guid Id,
+        string Type,
+        int SortOrder,
+        string Prompt,
+        string? Explanation,
+        JsonElement Payload);
+}

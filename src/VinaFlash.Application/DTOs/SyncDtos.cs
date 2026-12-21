@@ -40,23 +40,51 @@ public record SyncReviewLogDto(
     DateTime UpdatedAt,
     bool IsDeleted);
 
+public record SyncLessonAttemptDto(
+    Guid Id,
+    Guid LessonId,
+    int TotalQuestions,
+    int CorrectCount,
+    int WrongCount,
+    int DurationSeconds,
+    int XpAwarded,
+    bool IsPassed,
+    DateTime CompletedAt,
+    DateTime CreatedAt,
+    DateTime UpdatedAt,
+    bool IsDeleted);
+
+public record SyncUserProfileStatsDto(
+    int TotalXp,
+    int CurrentStreak,
+    int LongestStreak,
+    int DailyGoalXp,
+    string TimeZoneId,
+    DateOnly? LastStudyDateLocal,
+    int HeartsCurrent,
+    DateTime UpdatedAt);
+
 public record SyncPullResponse(
     DateTime ServerTimestampUtc,
     IReadOnlyList<SyncDeckDto> Decks,
     IReadOnlyList<SyncCardDto> Cards,
-    IReadOnlyList<SyncReviewLogDto> ReviewLogs);
+    IReadOnlyList<SyncReviewLogDto> ReviewLogs,
+    IReadOnlyList<SyncLessonAttemptDto>? LessonAttempts = null,
+    SyncUserProfileStatsDto? ProfileStats = null);
 
 public record SyncPushRequest(
     IReadOnlyList<SyncDeckDto> Decks,
     IReadOnlyList<SyncCardDto> Cards,
-    IReadOnlyList<SyncReviewLogDto> ReviewLogs);
+    IReadOnlyList<SyncReviewLogDto> ReviewLogs,
+    IReadOnlyList<SyncLessonAttemptDto>? LessonAttempts = null);
 
 public record SyncPushResponse(
     DateTime ServerTimestampUtc,
     int DecksUpserted,
     int CardsUpserted,
     int ReviewLogsInserted,
-    int ConflictsResolvedByServer);
+    int ConflictsResolvedByServer,
+    int LessonAttemptsInserted = 0);
 
 public record SyncSummaryDto(
     bool IsSuccess,
