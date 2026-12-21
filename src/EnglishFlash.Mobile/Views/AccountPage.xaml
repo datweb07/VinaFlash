@@ -35,25 +35,6 @@
                        TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
             </Border>
 
-            <!-- Cấu hình địa chỉ Backend API -->
-            <Border Style="{StaticResource CardContainerStyle}">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="Địa chỉ máy chủ API" Style="{StaticResource CardTitleStyle}" />
-                    <Label Text="Windows: http://localhost:5279 • Android Emulator: http://10.0.2.2:5279"
-                           Style="{StaticResource MutedLabelStyle}" />
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Entry Grid.Column="0"
-                               Style="{StaticResource FormEntryStyle}"
-                               Text="{Binding ApiBaseUrl}"
-                               Placeholder="http://localhost:5279" />
-                        <Button Grid.Column="1"
-                                Text="Lưu"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Command="{Binding SaveServerUrlCommand}" />
-                    </Grid>
-                </VerticalStackLayout>
-            </Border>
-
             <!-- FORM ĐĂNG NHẬP / ĐĂNG KÝ (khi chưa đăng nhập) -->
             <Border Style="{StaticResource CardContainerStyle}"
                     IsVisible="{Binding IsLoggedIn, Converter={StaticResource InvertedBoolConverter}}">

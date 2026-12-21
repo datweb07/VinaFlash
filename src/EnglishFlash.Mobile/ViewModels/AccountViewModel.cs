@@ -18,9 +18,6 @@ public partial class AccountViewModel : BaseViewModel
     private bool _isRegisterMode;
 
     [ObservableProperty]
-    private string _apiBaseUrl = string.Empty;
-
-    [ObservableProperty]
     private string _email = string.Empty;
 
     [ObservableProperty]
@@ -71,7 +68,6 @@ public partial class AccountViewModel : BaseViewModel
     [RelayCommand]
     public async Task LoadStateAsync()
     {
-        ApiBaseUrl = _tokenStorage.GetApiBaseUrl();
         var token = await _tokenStorage.GetAccessTokenAsync();
         var user = await _tokenStorage.GetCachedUserAsync();
 
@@ -93,20 +89,6 @@ public partial class AccountViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private void SaveServerUrl()
-    {
-        if (string.IsNullOrWhiteSpace(ApiBaseUrl))
-        {
-            ErrorMessage = "URL máy chủ không được để trống.";
-            return;
-        }
-
-        _tokenStorage.SetApiBaseUrl(ApiBaseUrl);
-        SyncStatusMessage = $"Đã lưu địa chỉ API: {_tokenStorage.GetApiBaseUrl()}";
-        ErrorMessage = null;
-    }
-
-    [RelayCommand]
     private async Task SubmitAuthAsync()
     {
         if (IsBusy)
@@ -120,7 +102,6 @@ public partial class AccountViewModel : BaseViewModel
         try
         {
             IsBusy = true;
-            _tokenStorage.SetApiBaseUrl(ApiBaseUrl);
 
             var result = IsRegisterMode
                 ? await _apiClient.RegisterAsync(new RegisterRequest(Email.Trim(), Password, DisplayName.Trim()))
@@ -159,7 +140,6 @@ public partial class AccountViewModel : BaseViewModel
         try
         {
             IsSyncing = true;
-            _tokenStorage.SetApiBaseUrl(ApiBaseUrl);
 
             var summary = await _syncService.SyncNowAsync();
             if (!summary.IsSuccess)

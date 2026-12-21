@@ -24,7 +24,7 @@ public static class MauiProgram
         // 1. Đăng ký tầng Application + SQLite Local Infrastructure + Platform Services
         var dbPath = Path.Combine(FileSystem.AppDataDirectory, "englishflash.db3");
         builder.Services.AddLocalInfrastructure(dbPath);
-        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
+        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(90) });
         builder.Services.AddSingleton<ITokenStorageService, MauiSecureTokenStorageService>();
         builder.Services.AddSingleton<ITextToSpeechService, MauiTextToSpeechService>();
 
