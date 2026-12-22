@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.ShadowingPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:ShadowingViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    Title="Luyện nói Shadowing">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Thanh tiêu đề -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Padding="16,14"
+              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+            <components:OutlinedButton Grid.Column="0"
+                                       Text="Quay lại"
+                                       IsCompact="True"
+                                       Tone="Neutral"
+                                       Command="{Binding GoBackCommand}" />
+            <Label Grid.Column="1"
+                   Text="Luyện nói Shadowing"
+                   Style="{StaticResource SectionTitleStyle}"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center" />
+            <Label Grid.Column="2"
+                   Text="{Binding ProgressText}"
+                   Style="{StaticResource CaptionStyle}"
+                   VerticalTextAlignment="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,12,16,24" Spacing="16">
+
+                <!-- Thẻ câu mẫu + Nghe TTS -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <components:Chip Text="{Binding TopicLabel}" Tone="Accent" HorizontalOptions="Start" />
+
+                        <Label Text="{Binding TargetSentence}"
+                               FontFamily="NunitoExtraBold"
+                               FontSize="22" />
+
+                        <Label Text="{Binding Phonetic}"
+                               Style="{StaticResource CaptionStyle}"
+                               FontSize="14" />
+
+                        <Label Text="{Binding TranslationVi}"
+                               Style="{StaticResource MutedLabelStyle}"
+                               FontSize="15" />
+
+                        <components:OutlinedButton Text="Nghe giọng mẫu (TTS)"
+                                                   Tone="Accent"
+                                                   IsCompact="True"
+                                                   HorizontalOptions="Start"
+                                                   Command="{Binding PlaySampleCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <!-- Sóng âm & Đếm ngược -->
+                <components:SurfaceCard>
+                    <VerticalStackLayout Spacing="12" HorizontalOptions="Fill">
+                        <GraphicsView x:Name="WaveformView"
+                                      HeightRequest="56"
+                                      HorizontalOptions="Fill" />
+
+                        <Label Text="{Binding CountdownText}"
+                               Style="{StaticResource CaptionStyle}"
+                               HorizontalTextAlignment="Center" />
+
+                        <components:PrimaryButton Text="{Binding MicButtonText}"
+                                                  Tone="Accent"
+                                                  Command="{Binding ToggleListenCommand}" />
+
+                        <!-- Nút mở cài đặt khi quyền micro bị từ chối vĩnh viễn -->
+                        <components:OutlinedButton IsVisible="{Binding PermissionDeniedPermanently}"
+                                                   Text="Mở Cài đặt để bật quyền Micro"
+                                                   Tone="Neutral"
+                                                   IsCompact="True"
+                                                   Command="{Binding OpenAppSettingsCommand}" />
+
+                        <!-- Fallback nhập tay trên Windows / thiết bị không có Google STT -->
+                        <VerticalStackLayout IsVisible="{Binding ShowManualFallback}" Spacing="8">
+                            <Label Text="Chế độ mô phỏng (Windows / không có STT):"
+                                   Style="{StaticResource CaptionStyle}" />
+                            <Border Style="{StaticResource InputWrapperStyle}">
+                                <Entry Style="{StaticResource FormEntryStyle}"
+                                       Placeholder="Nhập câu bạn vừa đọc để chấm từng từ..."
+                                       Text="{Binding ManualTranscriptInput}" />
+                            </Border>
+                            <components:OutlinedButton Text="Chấm câu vừa nhập"
+                                                       Tone="Accent"
+                                                       IsCompact="True"
+                                                       Command="{Binding AssessManualInputCommand}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <!-- Lỗi -->
+                <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                    <Label Text="{Binding ErrorMessage}"
+                           TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                </Border>
+
+                <!-- Kết quả chấm từng từ (tô màu Xanh / Vàng / Đỏ) -->
+                <components:SurfaceCard IsVisible="{Binding HasAssessment}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding ScoreHeadline}"
+                               FontFamily="NunitoBlack"
+                               FontSize="18" />
+                        <Label Text="{Binding FeedbackMessage}"
+                               Style="{StaticResource MutedLabelStyle}" />
+                        <Label Text="{Binding RecognizedText}"
+                               Style="{StaticResource CaptionStyle}" />
+
+                        <FlexLayout Wrap="Wrap"
+                                    JustifyContent="Start"
+                                    BindableLayout.ItemsSource="{Binding WordScores}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:WordScoreChipItem">
+                                    <Border Margin="0,0,6,6"
+                                            Padding="10,6"
+                                            BackgroundColor="{Binding ChipBackground}"
+                                            Stroke="{Binding ChipBorder}"
+                                            StrokeThickness="1.5"
+                                            StrokeShape="RoundRectangle 10">
+                                        <Label Text="{Binding Word}"
+                                               FontFamily="NunitoExtraBold"
+                                               FontSize="14"
+                                               TextColor="{Binding ChipTextColor}" />
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <!-- Nghe lại giọng mình để so sánh với TTS (ghi âm tạm, tự xóa khi rời màn) -->
+                <components:SurfaceCard>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="So sánh với giọng mẫu" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Bản ghi âm chỉ lưu tạm trong phiên này và tự động xóa khi bạn chuyển câu."
+                               Style="{StaticResource CaptionStyle}" />
+                        <HorizontalStackLayout Spacing="10">
+                            <components:OutlinedButton Text="{Binding RecordSampleButtonText}"
+                                                       Tone="Neutral"
+                                                       IsCompact="True"
+                                                       Command="{Binding ToggleRecordSampleCommand}" />
+                            <components:OutlinedButton IsVisible="{Binding HasTempRecording}"
+                                                       Text="Nghe lại giọng mình"
+                                                       Tone="Accent"
+                                                       IsCompact="True"
+                                                       Command="{Binding PlayOwnRecordingCommand}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Điều hướng Câu trước / Câu tiếp -->
+        <Grid Grid.Row="2"
+              ColumnDefinitions="*,*"
+              ColumnSpacing="12"
+              Padding="16,12"
+              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+            <components:OutlinedButton Grid.Column="0"
+                                       Text="Câu trước"
+                                       Tone="Neutral"
+                                       Command="{Binding PreviousPromptCommand}" />
+            <components:PrimaryButton Grid.Column="1"
+                                      Text="CÂU TIẾP THEO"
+                                      Tone="Success"
+                                      Command="{Binding NextPromptCommand}" />
+        </Grid>
+
+    </Grid>
+</ContentPage>

@@ -1,9 +1,11 @@
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Speaking;
 using VinaFlash.Infrastructure.Local;
 using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.Services.Rewards;
+using VinaFlash.Mobile.Services.Speaking;
 using VinaFlash.Mobile.ViewModels;
 using VinaFlash.Mobile.Views;
 
@@ -50,6 +52,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<IHapticFeedbackService, MauiHapticFeedbackService>();
         builder.Services.AddSingleton<ISoundEffectService, MauiSoundEffectService>();
         builder.Services.AddSingleton<IRewardCelebrationHost, RewardCelebrationHost>();
+        builder.Services.AddSingleton<ISpeechRecognizer, MauiSpeechRecognizer>();
+        builder.Services.AddSingleton<ITempAudioPlaybackService, MauiTempAudioPlaybackService>();
 
         // 2. Đăng ký Shell & App
         builder.Services.AddSingleton<AppShell>();
@@ -67,6 +71,7 @@ public static class MauiProgram
         builder.Services.AddTransient<PlacementTestViewModel>();
         builder.Services.AddTransient<LeaderboardViewModel>();
         builder.Services.AddTransient<ShopViewModel>();
+        builder.Services.AddTransient<ShadowingViewModel>();
 
         // 4. Đăng ký Views
         builder.Services.AddSingleton<LearnPage>();
@@ -80,6 +85,7 @@ public static class MauiProgram
         builder.Services.AddTransient<PlacementTestPage>();
         builder.Services.AddTransient<LeaderboardPage>();
         builder.Services.AddTransient<ShopPage>();
+        builder.Services.AddTransient<ShadowingPage>();
 #if DEBUG
         builder.Services.AddTransient<Views.Debug.RewardPlaygroundPage>();
 #endif

@@ -5,4 +5,11 @@
 	<uses-permission android:name="android.permission.INTERNET" />
 	<!-- Quyền thông báo cục bộ bắt buộc trên Android 13+ (API 33+) -->
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+	<!-- Quyền micro cho tính năng Luyện nói (Speaking & Shadowing) -->
+	<uses-permission android:name="android.permission.RECORD_AUDIO" />
+	<queries>
+		<intent>
+			<action android:name="android.speech.RecognitionService" />
+		</intent>
+	</queries>
 </manifest>

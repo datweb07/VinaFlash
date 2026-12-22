@@ -7,8 +7,12 @@ using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Exercises;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Rewards;
+using VinaFlash.Application.Speaking;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Components.Speaking;
+using VinaFlash.Mobile.Services.Rewards;
+using VinaFlash.Mobile.Services.Speaking;
 
 namespace VinaFlash.Mobile.ViewModels;
 
@@ -80,12 +84,21 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private readonly Services.IAutoSyncCoordinator _autoSync;
     private readonly Services.IVfDialogService _dialogService;
     private readonly IRewardQueue _rewardQueue;
+    private readonly ISpeechRecognizer _speechRecognizer;
+    private readonly IPronunciationAssessor _pronunciationAssessor;
+    private readonly ITempAudioPlaybackService _tempAudio;
+    private readonly IReduceMotionService _reduceMotion;
     private readonly Stopwatch _stopwatch = new();
+
+    public WaveformDrawable SpeakingWaveform { get; } = new();
+    public event Action? RequestSpeakingWaveformInvalidate;
 
     private LessonDetailDto? _lesson;
     private int _currentIndex;
     private int _correctCount;
     private int _wrongCount;
+    private int _speakingSkipsUsed;
+    private CancellationTokenSource? _speakingCountdownCts;
 
     // Parsed payload state for current exercise
     private MultipleChoicePayload? _mcPayload;
@@ -95,6 +108,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private ListenAndTypePayload? _listenTypePayload;
     private ListenChoosePayload? _listenChoosePayload;
     private MatchPairsPayload? _matchPairsPayload;
+    private SpeakingPayload? _speakingPayload;
+    private PronunciationAssessmentResult? _lastSpeakingResult;
 
     private MatchPairNode? _selectedLeftMatch;
     private readonly Dictionary<string, string> _matchedPairs = new();
@@ -141,6 +156,52 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
     [ObservableProperty]
     private bool _isMatchPairsMode;
+
+    [ObservableProperty]
+    private bool _isSpeakingMode;
+
+    [ObservableProperty]
+    private string _speakingTargetSentence = string.Empty;
+
+    [ObservableProperty]
+    private string _speakingPhonetic = string.Empty;
+
+    [ObservableProperty]
+    private string _speakingTranslationVi = string.Empty;
+
+    [ObservableProperty]
+    private bool _isSpeakingListening;
+
+    [ObservableProperty]
+    private string _speakingCountdownText = string.Empty;
+
+    [ObservableProperty]
+    private string _speakingRecognizedText = string.Empty;
+
+    [ObservableProperty]
+    private string _speakingScoreLabel = string.Empty;
+
+    [ObservableProperty]
+    private bool _showSpeakingManualFallback;
+
+    [ObservableProperty]
+    private string _speakingManualInput = string.Empty;
+
+    [ObservableProperty]
+    private bool _speakingPermissionDeniedPermanently;
+
+    [ObservableProperty]
+    private bool _isRecordingSpeakingSample;
+
+    [ObservableProperty]
+    private bool _hasSpeakingTempRecording;
+
+    public string SpeakingMicButtonText => IsSpeakingListening ? "DỪNG NGHE" : "NHẤN ĐỂ NÓI";
+    public string SpeakingRecordButtonText => IsRecordingSpeakingSample ? "Dừng ghi âm" : "Ghi âm để nghe lại";
+    public bool CanSkipSpeaking => _speakingSkipsUsed < SpeakingFeatureSettings.Default.MaxSkipSpeakingPerLesson;
+    public string SkipSpeakingButtonText => $"Không nói được lúc này (còn {Math.Max(0, SpeakingFeatureSettings.Default.MaxSkipSpeakingPerLesson - _speakingSkipsUsed)})";
+
+    public ObservableCollection<WordScoreChipItem> SpeakingWordScores { get; } = new();
 
     [ObservableProperty]
     private string _userTextAnswer = string.Empty;
@@ -221,7 +282,11 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         Services.IAppPreferencesService appPreferences,
         Services.IAutoSyncCoordinator autoSync,
         Services.IVfDialogService dialogService,
-        IRewardQueue rewardQueue)
+        IRewardQueue rewardQueue,
+        ISpeechRecognizer speechRecognizer,
+        IPronunciationAssessor pronunciationAssessor,
+        ITempAudioPlaybackService tempAudio,
+        IReduceMotionService reduceMotion)
     {
         _learningRepository = learningRepository;
         _walletRepository = walletRepository;
@@ -232,6 +297,10 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         _autoSync = autoSync;
         _dialogService = dialogService;
         _rewardQueue = rewardQueue;
+        _speechRecognizer = speechRecognizer;
+        _pronunciationAssessor = pronunciationAssessor;
+        _tempAudio = tempAudio;
+        _reduceMotion = reduceMotion;
         IsHeartsEnabled = appPreferences.HeartsEnabled;
         Title = "Bài học";
     }
@@ -265,6 +334,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             _currentIndex = 0;
             _correctCount = 0;
             _wrongCount = 0;
+            _speakingSkipsUsed = 0;
+            OnPropertyChanged(nameof(CanSkipSpeaking));
+            OnPropertyChanged(nameof(SkipSpeakingButtonText));
 
             LessonVocabulary.Clear();
             foreach (var v in _lesson.Vocabulary)
@@ -312,6 +384,19 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         IsTextInputMode = false;
         IsWordOrderMode = false;
         IsMatchPairsMode = false;
+        IsSpeakingMode = false;
+
+        CleanupSpeakingSession();
+        SpeakingWordScores.Clear();
+        SpeakingTargetSentence = string.Empty;
+        SpeakingPhonetic = string.Empty;
+        SpeakingTranslationVi = string.Empty;
+        SpeakingRecognizedText = string.Empty;
+        SpeakingScoreLabel = string.Empty;
+        SpeakingManualInput = string.Empty;
+        SpeakingPermissionDeniedPermanently = false;
+        _speakingPayload = null;
+        _lastSpeakingResult = null;
 
         ChoiceItems.Clear();
         QuickFillChoices.Clear();
@@ -463,7 +548,234 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 }
                 break;
             }
+            case ExerciseType.Speaking:
+            {
+                ExerciseTypeLabel = "LUYỆN NÓI (SPEAKING)";
+                _speakingPayload = JsonSerializer.Deserialize<SpeakingPayload>(ex.PayloadJson, JsonOptions);
+                IsSpeakingMode = true;
+                ShowSpeakingManualFallback = !_speechRecognizer.IsNativeSpeechSupported;
+                if (_speakingPayload is not null)
+                {
+                    SpeakingTargetSentence = _speakingPayload.TargetSentence;
+                    SpeakingPhonetic = _speakingPayload.Phonetic ?? string.Empty;
+                    SpeakingTranslationVi = _speakingPayload.TranslationVi ?? string.Empty;
+                    AudioTtsText = _speakingPayload.TargetSentence;
+                    HasAudio = true;
+                    SpeakingCountdownText = ShowSpeakingManualFallback
+                        ? "Nhập câu bạn đọc vào ô bên dưới để chấm phát âm (Windows)"
+                        : $"Nhấn micro và đọc rõ câu trên (tối đa {_speakingPayload.MaxDurationSeconds}s)";
+                    SpeakingWaveform.ReduceMotion = _reduceMotion.IsReduceMotionEnabled;
+                    SpeakingWaveform.Reset();
+                    RequestSpeakingWaveformInvalidate?.Invoke();
+                }
+                break;
+            }
         }
+    }
+
+    partial void OnIsSpeakingListeningChanged(bool value) => OnPropertyChanged(nameof(SpeakingMicButtonText));
+    partial void OnIsRecordingSpeakingSampleChanged(bool value) => OnPropertyChanged(nameof(SpeakingRecordButtonText));
+
+    [RelayCommand]
+    private async Task ToggleSpeakingListenAsync()
+    {
+        if (_speakingPayload is null || IsChecked) return;
+
+        if (IsSpeakingListening)
+        {
+            await _speechRecognizer.CancelAsync();
+            StopSpeakingCountdown();
+            IsSpeakingListening = false;
+            return;
+        }
+
+        if (!_speechRecognizer.IsNativeSpeechSupported)
+        {
+            ShowSpeakingManualFallback = true;
+            await AssessSpeakingManualAsync();
+            return;
+        }
+
+        ErrorMessage = null;
+        SpeakingPermissionDeniedPermanently = false;
+        IsSpeakingListening = true;
+        SpeakingWaveform.ReduceMotion = _reduceMotion.IsReduceMotionEnabled;
+        SpeakingWaveform.IsListening = true;
+        StartSpeakingCountdown(_speakingPayload.MaxDurationSeconds);
+
+        try
+        {
+            var stt = await _speechRecognizer.RecognizeOnceAsync(
+                locale: "en-US",
+                timeoutSeconds: _speakingPayload.MaxDurationSeconds,
+                onRmsLevelChanged: level =>
+                {
+                    MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        SpeakingWaveform.Advance(level);
+                        RequestSpeakingWaveformInvalidate?.Invoke();
+                    });
+                });
+
+            if (!stt.IsSuccess)
+            {
+                ErrorMessage = stt.ErrorMessage;
+                SpeakingPermissionDeniedPermanently = stt.PermissionDeniedPermanently;
+                if (stt.ErrorCode is "FALLBACK_MANUAL_INPUT" or "SPEECH_SERVICE_UNAVAILABLE")
+                {
+                    ShowSpeakingManualFallback = true;
+                }
+                return;
+            }
+
+            await EvaluateSpeakingTranscriptAsync(stt.Transcript);
+        }
+        finally
+        {
+            StopSpeakingCountdown();
+            IsSpeakingListening = false;
+            SpeakingWaveform.Reset();
+            RequestSpeakingWaveformInvalidate?.Invoke();
+        }
+    }
+
+    [RelayCommand]
+    private async Task AssessSpeakingManualAsync()
+    {
+        if (_speakingPayload is null || IsChecked) return;
+        if (string.IsNullOrWhiteSpace(SpeakingManualInput))
+        {
+            ErrorMessage = "Hãy nhập câu tiếng Anh bạn vừa đọc để chấm phát âm.";
+            return;
+        }
+
+        ErrorMessage = null;
+        await EvaluateSpeakingTranscriptAsync(SpeakingManualInput);
+    }
+
+    [RelayCommand]
+    private async Task ToggleSpeakingTempRecordAsync()
+    {
+        if (IsRecordingSpeakingSample)
+        {
+            HasSpeakingTempRecording = await _tempAudio.StopTempRecordingAsync();
+            IsRecordingSpeakingSample = false;
+            return;
+        }
+
+        bool started = await _tempAudio.StartTempRecordingAsync();
+        IsRecordingSpeakingSample = started;
+        if (!started)
+        {
+            ErrorMessage = "Không thể khởi động ghi âm tạm thời. Hãy kiểm tra quyền Micro.";
+        }
+    }
+
+    [RelayCommand]
+    private async Task PlaySpeakingTempRecordAsync()
+    {
+        await _tempAudio.PlayTempRecordingAsync();
+    }
+
+    [RelayCommand]
+    private void OpenSpeakingAppSettings()
+    {
+        AppInfo.Current.ShowSettingsUI();
+    }
+
+    [RelayCommand]
+    private async Task SkipSpeakingAsync()
+    {
+        if (!IsSpeakingMode || IsChecked || !CanSkipSpeaking) return;
+
+        _speakingSkipsUsed++;
+        OnPropertyChanged(nameof(CanSkipSpeaking));
+        OnPropertyChanged(nameof(SkipSpeakingButtonText));
+
+        CleanupSpeakingSession();
+        IsChecked = true;
+        FeedbackTitle = "Đã bỏ qua câu nói này";
+        FeedbackMessage = "Bạn có thể tiếp tục bài học mà không bị trừ điểm tim.";
+        FeedbackTone = ComponentTone.Warning;
+        await Task.CompletedTask;
+    }
+
+    private async Task EvaluateSpeakingTranscriptAsync(string transcript)
+    {
+        if (_speakingPayload is null) return;
+
+        var assessment = await _pronunciationAssessor.AssessAsync(
+            _speakingPayload.TargetSentence,
+            transcript,
+            _speakingPayload.AcceptedVariants,
+            _speakingPayload.PassScoreThreshold);
+
+        _lastSpeakingResult = assessment;
+        SpeakingRecognizedText = $"Bạn đã nói: \"{assessment.RecognizedText}\"";
+        SpeakingScoreLabel = $"Độ khớp phát âm: {assessment.OverallScorePercent:0.#}%";
+
+        SpeakingWordScores.Clear();
+        foreach (var w in assessment.Words)
+        {
+            SpeakingWordScores.Add(WordScoreChipItem.FromScore(w));
+        }
+
+        if (assessment.IsPassed)
+        {
+            CheckAnswer();
+        }
+    }
+
+    private void StartSpeakingCountdown(int seconds)
+    {
+        StopSpeakingCountdown();
+        _speakingCountdownCts = new CancellationTokenSource();
+        var token = _speakingCountdownCts.Token;
+
+        _ = Task.Run(async () =>
+        {
+            for (int remaining = seconds; remaining >= 0 && !token.IsCancellationRequested; remaining--)
+            {
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    SpeakingCountdownText = $"Đang nghe... còn {remaining}s";
+                    SpeakingWaveform.Advance(0.28);
+                    RequestSpeakingWaveformInvalidate?.Invoke();
+                });
+
+                try
+                {
+                    await Task.Delay(1000, token);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+            }
+        }, token);
+    }
+
+    private void StopSpeakingCountdown()
+    {
+        try
+        {
+            _speakingCountdownCts?.Cancel();
+            _speakingCountdownCts?.Dispose();
+            _speakingCountdownCts = null;
+        }
+        catch
+        {
+        }
+    }
+
+    public void CleanupSpeakingSession()
+    {
+        StopSpeakingCountdown();
+        _ = _speechRecognizer.CancelAsync();
+        _tempAudio.ClearTempRecording();
+        HasSpeakingTempRecording = false;
+        IsRecordingSpeakingSample = false;
+        IsSpeakingListening = false;
     }
 
     [RelayCommand]
@@ -649,6 +961,20 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
             case ExerciseType.MatchPairs when _matchPairsPayload is not null:
                 grade = _gradingService.GradeMatchPairs(_matchedPairs, _matchPairsPayload.Pairs);
+                break;
+
+            case ExerciseType.Speaking when _speakingPayload is not null:
+                if (_lastSpeakingResult is null)
+                {
+                    ErrorMessage = "Hãy nhấn micro để đọc câu mẫu (hoặc bấm \"Không nói được lúc này\").";
+                    return;
+                }
+                grade = new AnswerGradeResult(
+                    _lastSpeakingResult.IsPassed
+                        ? (_lastSpeakingResult.OverallScorePercent >= 90 ? AnswerGradeStatus.Correct : AnswerGradeStatus.AlmostCorrect)
+                        : AnswerGradeStatus.Incorrect,
+                    _speakingPayload.TargetSentence,
+                    $"{_lastSpeakingResult.FeedbackMessage} ({_lastSpeakingResult.OverallScorePercent:0.#}%)");
                 break;
 
             default:
@@ -914,6 +1240,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             if (!confirm) return;
         }
 
+        CleanupSpeakingSession();
         await Shell.Current.GoToAsync("..");
     }
 

@@ -12,6 +12,14 @@ public partial class LessonPlayerPage : ContentPage
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
+        SpeakingWaveformView.Drawable = _viewModel.SpeakingWaveform;
+        _viewModel.RequestSpeakingWaveformInvalidate += () => SpeakingWaveformView.Invalidate();
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _viewModel.CleanupSpeakingSession();
     }
 
     private void OnBankWordTapped(object? sender, TappedEventArgs e)
