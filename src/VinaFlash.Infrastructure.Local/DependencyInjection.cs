@@ -1,6 +1,7 @@
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Rewards;
 using VinaFlash.Application.Services;
+using VinaFlash.Application.Speaking;
 using VinaFlash.Infrastructure.Local.Persistence;
 using VinaFlash.Infrastructure.Local.Repositories;
 using VinaFlash.Infrastructure.Local.Services;
@@ -24,6 +25,7 @@ public static class DependencyInjection
         services.AddSingleton<ISm2Scheduler, Sm2Scheduler>();
         services.AddSingleton<IReviewQueueService, ReviewQueueService>();
         services.AddSingleton<VinaFlash.Application.Exercises.IAnswerGradingService, VinaFlash.Application.Exercises.AnswerGradingService>();
+        services.AddSingleton<IPronunciationAssessor, LocalPronunciationAssessor>();
         services.AddSingleton<IXpStreakCalculator, XpStreakCalculator>();
 
         services.AddSingleton<IDeckRepository, SqliteDeckRepository>();

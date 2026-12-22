@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Volume2 } from "lucide-react";
+import { Mic, Volume2 } from "lucide-react";
 import { EXERCISE_TYPE_LABELS, type ExerciseDto, type ExerciseType } from "@/lib/types";
 import { Badge, Button, Input, Select, Textarea } from "@/components/ui/primitives";
 
@@ -40,7 +40,14 @@ function defaultPayloadFor(type: ExerciseType): Record<string, unknown> {
     case 7:
       return { pairs: [{ left: "Hello", right: "Xin chào" }, { left: "Goodbye", right: "Tạm biệt" }] };
     case 8:
-      return { targetSentence: "Good morning", phonetic: "/ɡʊd ˈmɔːr.nɪŋ/" };
+      return {
+        targetSentence: "Good morning, nice to meet you.",
+        phonetic: "/ɡʊd ˈmɔːr.nɪŋ naɪs tuː miːt juː/",
+        translationVi: "Chào buổi sáng, rất vui được gặp bạn.",
+        acceptedVariants: [],
+        maxDurationSeconds: 12,
+        passScoreThreshold: 70,
+      };
   }
 }
 
@@ -358,12 +365,71 @@ export function ExerciseEditor({
         {type === 8 && (
           <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium">Câu luyện nói mục tiêu *</label>
+              <label className="text-xs font-medium">Câu luyện nói mục tiêu (tiếng Anh) *</label>
               <Input
                 required
+                placeholder="Ví dụ: Good morning, nice to meet you."
                 value={String(payloadObj.targetSentence ?? "")}
                 onChange={(e) => updateField("targetSentence", e.target.value)}
               />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label className="text-xs font-medium">Phiên âm IPA (tùy chọn)</label>
+                <Input
+                  placeholder="/ɡʊd ˈmɔːr.nɪŋ/"
+                  value={String(payloadObj.phonetic ?? "")}
+                  onChange={(e) => updateField("phonetic", e.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-medium">Nghĩa tiếng Việt (tùy chọn)</label>
+                <Input
+                  placeholder="Chào buổi sáng"
+                  value={String(payloadObj.translationVi ?? "")}
+                  onChange={(e) => updateField("translationVi", e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium">
+                Các biến thể câu chấp nhận được (mỗi dòng 1 câu, tùy chọn)
+              </label>
+              <Textarea
+                placeholder="Good morning nice to meet you"
+                value={((payloadObj.acceptedVariants as string[] | undefined) ?? []).join("\n")}
+                onChange={(e) =>
+                  updateField(
+                    "acceptedVariants",
+                    e.target.value
+                      .split("\n")
+                      .map((s) => s.trim())
+                      .filter(Boolean)
+                  )
+                }
+              />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label className="text-xs font-medium">Thời lượng nói tối đa (3–60 giây)</label>
+                <Input
+                  type="number"
+                  min={3}
+                  max={60}
+                  value={String(payloadObj.maxDurationSeconds ?? 12)}
+                  onChange={(e) => updateField("maxDurationSeconds", Number(e.target.value) || 12)}
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-medium">Điểm đạt tối thiểu (30–100%)</label>
+                <Input
+                  type="number"
+                  min={30}
+                  max={100}
+                  value={String(payloadObj.passScoreThreshold ?? 70)}
+                  onChange={(e) => updateField("passScoreThreshold", Number(e.target.value) || 70)}
+                />
+              </div>
             </div>
           </div>
         )}
@@ -469,6 +535,42 @@ export function ExerciseEditor({
                   </div>
                 </React.Fragment>
               ))}
+            </div>
+          )}
+
+          {type === 8 && (
+            <div className="space-y-3">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-secondary-text)]">
+                  <Volume2 className="h-3.5 w-3.5 shrink-0" />
+                  <span>Nghe giọng mẫu</span>
+                </div>
+                <p className="text-sm font-bold">
+                  {String(payloadObj.targetSentence || "Câu luyện nói...")}
+                </p>
+                {Boolean(payloadObj.phonetic) && (
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    {String(payloadObj.phonetic)}
+                  </p>
+                )}
+                {Boolean(payloadObj.translationVi) && (
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    {String(payloadObj.translationVi)}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-col items-center gap-1.5 py-2">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-secondary)] text-white shadow">
+                  <Mic className="h-5 w-5" />
+                </div>
+                <span className="text-[11px] text-[var(--text-secondary)]">
+                  Nhấn để nói ({String(payloadObj.maxDurationSeconds ?? 12)}s • đạt ≥{" "}
+                  {String(payloadObj.passScoreThreshold ?? 70)}%)
+                </span>
+                <span className="text-[11px] underline text-[var(--text-secondary)]">
+                  Không nói được lúc này
+                </span>
+              </div>
             </div>
           )}
 

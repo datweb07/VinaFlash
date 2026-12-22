@@ -74,6 +74,18 @@ builder.Services.AddRateLimiter(options =>
                     Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0
                 }));
+
+    options.AddPolicy("speaking-assess", httpContext =>
+        isTestingEnv
+            ? RateLimitPartition.GetNoLimiter("testing")
+            : RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: httpContext.User?.Identity?.Name ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 30,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }));
 });
 
 // 5. CORS có kiểm soát theo cấu hình
