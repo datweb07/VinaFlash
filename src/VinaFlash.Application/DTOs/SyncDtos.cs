@@ -1,3 +1,4 @@
+using VinaFlash.Application.Economy;
 using VinaFlash.Domain.Enums;
 
 namespace VinaFlash.Application.DTOs;
@@ -70,7 +71,8 @@ public record SyncPullResponse(
     IReadOnlyList<SyncCardDto> Cards,
     IReadOnlyList<SyncReviewLogDto> ReviewLogs,
     IReadOnlyList<SyncLessonAttemptDto>? LessonAttempts = null,
-    SyncUserProfileStatsDto? ProfileStats = null);
+    SyncUserProfileStatsDto? ProfileStats = null,
+    WalletDto? Wallet = null);
 
 public record SyncPushRequest(
     IReadOnlyList<SyncDeckDto> Decks,

@@ -32,6 +32,12 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
 
+    // Economy & Shop (Giai đoạn 2)
+    public DbSet<Wallet> Wallets => Set<Wallet>();
+    public DbSet<WalletTransaction> WalletTransactions => Set<WalletTransaction>();
+    public DbSet<ShopItem> ShopItems => Set<ShopItem>();
+    public DbSet<UserInventoryItem> UserInventoryItems => Set<UserInventoryItem>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -273,6 +279,63 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(s => s.Description).HasMaxLength(500);
             entity.HasIndex(s => s.Key).IsUnique();
             entity.HasQueryFilter(s => !s.IsDeleted);
+        });
+
+        // --- Economy & Shop (Giai đoạn 2) ---
+
+        builder.Entity<Wallet>(entity =>
+        {
+            entity.ToTable("wallets");
+            entity.HasKey(w => w.Id);
+            entity.Property(w => w.RowVersion).IsConcurrencyToken();
+            entity.HasIndex(w => w.UserId).IsUnique();
+            entity.HasQueryFilter(w => !w.IsDeleted);
+        });
+
+        builder.Entity<WalletTransaction>(entity =>
+        {
+            entity.ToTable("wallet_transactions");
+            entity.HasKey(t => t.Id);
+            entity.Property(t => t.ReferenceId).HasMaxLength(120);
+            entity.Property(t => t.IdempotencyKey).HasMaxLength(160).IsRequired();
+            entity.Property(t => t.Note).HasMaxLength(300);
+            entity.HasIndex(t => t.IdempotencyKey).IsUnique();
+            entity.HasIndex(t => new { t.UserId, t.CreatedAt });
+            entity.HasIndex(t => new { t.UserId, t.Currency, t.CreatedAt });
+
+            entity.HasOne(t => t.Wallet)
+                .WithMany(w => w.Transactions)
+                .HasForeignKey(t => t.WalletId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(t => !t.IsDeleted);
+        });
+
+        builder.Entity<ShopItem>(entity =>
+        {
+            entity.ToTable("shop_items");
+            entity.HasKey(i => i.Id);
+            entity.Property(i => i.Code).HasMaxLength(80).IsRequired();
+            entity.Property(i => i.Name).HasMaxLength(140).IsRequired();
+            entity.Property(i => i.Description).HasMaxLength(500).IsRequired();
+            entity.Property(i => i.IconKey).HasMaxLength(80).IsRequired();
+            entity.HasIndex(i => i.Code).IsUnique();
+            entity.HasIndex(i => new { i.IsActive, i.SortOrder });
+            entity.HasQueryFilter(i => !i.IsDeleted);
+        });
+
+        builder.Entity<UserInventoryItem>(entity =>
+        {
+            entity.ToTable("user_inventory_items");
+            entity.HasKey(u => u.Id);
+            entity.HasIndex(u => new { u.UserId, u.ShopItemId }).IsUnique();
+
+            entity.HasOne(u => u.ShopItem)
+                .WithMany(i => i.InventoryItems)
+                .HasForeignKey(u => u.ShopItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(u => !u.IsDeleted);
         });
     }
 }

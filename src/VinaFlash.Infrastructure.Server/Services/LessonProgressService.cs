@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
 using VinaFlash.Domain.Entities;
@@ -30,15 +31,18 @@ public sealed class LessonProgressService : ILessonProgressService
     private readonly AppDbContext _db;
     private readonly IXpStreakCalculator _xpCalculator;
     private readonly IDateTimeProvider _clock;
+    private readonly IEconomyService _economyService;
 
     public LessonProgressService(
         AppDbContext db,
         IXpStreakCalculator xpCalculator,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        IEconomyService economyService)
     {
         _db = db;
         _xpCalculator = xpCalculator;
         _clock = clock;
+        _economyService = economyService;
     }
 
     public async Task<Result<LessonAttemptResultDto>> SubmitAttemptAsync(
@@ -178,6 +182,10 @@ public sealed class LessonProgressService : ILessonProgressService
             _db.DailyActivities.Add(activity);
         }
 
+        int todayXpBefore = activity.XpEarned;
+        int streakBefore = stats.CurrentStreak;
+        bool streakFreezeUsed = false;
+
         if (xpCalc.IsPassed)
         {
             activity.LessonsCompleted += 1;
@@ -188,15 +196,42 @@ public sealed class LessonProgressService : ILessonProgressService
             activity.XpEarned += xpCalc.XpAwarded;
             stats.TotalXp += xpCalc.XpAwarded;
 
-            var streakUpdate = _xpCalculator.UpdateStreak(
+            int availableFreezes = await _economyService.GetStreakFreezeCountAsync(userId, ct);
+            var streakUpdate = _xpCalculator.UpdateStreakWithFreeze(
                 stats.LastStudyDateLocal,
                 todayLocal,
                 stats.CurrentStreak,
-                stats.LongestStreak);
+                stats.LongestStreak,
+                availableFreezes);
 
-            stats.CurrentStreak = streakUpdate.CurrentStreak;
-            stats.LongestStreak = streakUpdate.LongestStreak;
-            stats.LastStudyDateLocal = streakUpdate.LastStudyDateLocal;
+            if (streakUpdate.StreakFreezeConsumed)
+            {
+                streakFreezeUsed = await _economyService.TryConsumeStreakFreezeAsync(userId, ct);
+                if (!streakFreezeUsed)
+                {
+                    // Fallback an toàn nếu khiên vừa bị tiêu thụ bởi luồng khác
+                    var fallback = _xpCalculator.UpdateStreak(
+                        stats.LastStudyDateLocal,
+                        todayLocal,
+                        stats.CurrentStreak,
+                        stats.LongestStreak);
+                    stats.CurrentStreak = fallback.CurrentStreak;
+                    stats.LongestStreak = fallback.LongestStreak;
+                    stats.LastStudyDateLocal = fallback.LastStudyDateLocal;
+                }
+                else
+                {
+                    stats.CurrentStreak = streakUpdate.CurrentStreak;
+                    stats.LongestStreak = streakUpdate.LongestStreak;
+                    stats.LastStudyDateLocal = streakUpdate.LastStudyDateLocal;
+                }
+            }
+            else
+            {
+                stats.CurrentStreak = streakUpdate.CurrentStreak;
+                stats.LongestStreak = streakUpdate.LongestStreak;
+                stats.LastStudyDateLocal = streakUpdate.LastStudyDateLocal;
+            }
         }
 
         activity.MarkUpdated(now);
@@ -214,6 +249,19 @@ public sealed class LessonProgressService : ILessonProgressService
         // 7. Đánh giá và mở khóa thành tích mới
         var newlyUnlocked = await EvaluateAndUnlockAchievementsAsync(userId, stats, now, ct);
 
+        // 8. Thưởng kinh tế phía server (idempotent + sổ cái bất biến + trần xu/ngày)
+        var (coinsAwarded, gemsAwarded) = await AwardEconomyRewardsAsync(
+            userId,
+            attempt,
+            todayLocal,
+            todayXpBefore,
+            activity.XpEarned,
+            stats.DailyGoalXp,
+            streakBefore,
+            stats.CurrentStreak,
+            newlyUnlocked,
+            ct);
+
         return Result<LessonAttemptResultDto>.Success(new LessonAttemptResultDto(
             AttemptId: attempt.Id,
             LessonId: attempt.LessonId,
@@ -227,7 +275,10 @@ public sealed class LessonProgressService : ILessonProgressService
             DailyGoalXp: stats.DailyGoalXp,
             CurrentStreak: stats.CurrentStreak,
             LongestStreak: stats.LongestStreak,
-            NewlyUnlockedAchievements: newlyUnlocked));
+            NewlyUnlockedAchievements: newlyUnlocked,
+            CoinsAwarded: coinsAwarded,
+            GemsAwarded: gemsAwarded,
+            StreakFreezeUsed: streakFreezeUsed));
     }
 
     public async Task<UserProfileStats> GetOrCreateStatsAsync(Guid userId, CancellationToken ct = default)
@@ -359,5 +410,142 @@ public sealed class LessonProgressService : ILessonProgressService
         }
 
         return unlocked;
+    }
+
+    private async Task<(int CoinsAwarded, int GemsAwarded)> AwardEconomyRewardsAsync(
+        Guid userId,
+        LessonAttempt attempt,
+        DateOnly todayLocal,
+        int todayXpBefore,
+        int todayXpAfter,
+        int dailyGoalXp,
+        int streakBefore,
+        int streakAfter,
+        IReadOnlyList<UnlockedAchievementDto> newlyUnlocked,
+        CancellationToken ct)
+    {
+        var formulas = await _economyService.GetFormulaSettingsAsync(ct);
+        int totalCoins = 0;
+        int totalGems = 0;
+
+        // 1. Xu hoàn thành bài học (có bonus 100% và áp trần xu/ngày)
+        if (attempt.IsPassed)
+        {
+            var coinCalc = EconomyRewardCalculator.CalculateLessonCoins(
+                attempt.IsPassed,
+                attempt.TotalQuestions,
+                attempt.CorrectCount,
+                coinsAlreadyEarnedToday: 0,
+                settings: formulas);
+
+            int requestedCoins = coinCalc.BaseCoins + coinCalc.PerfectBonusCoins;
+            if (requestedCoins > 0)
+            {
+                var creditRes = await _economyService.CreditAsync(
+                    userId,
+                    CurrencyType.Coin,
+                    requestedCoins,
+                    coinCalc.PerfectBonusCoins > 0
+                        ? WalletTransactionReason.PerfectLessonBonus
+                        : WalletTransactionReason.LessonCompleted,
+                    idempotencyKey: $"lesson_coins:{attempt.Id:N}",
+                    referenceId: attempt.LessonId.ToString(),
+                    note: coinCalc.PerfectBonusCoins > 0 ? "Hoàn thành bài học (100% chính xác)" : "Hoàn thành bài học",
+                    enforceDailyCoinCap: true,
+                    ct: ct);
+
+                if (creditRes.IsSuccess && creditRes.Value is not null)
+                {
+                    totalCoins += creditRes.Value.Amount;
+                }
+            }
+        }
+
+        // 2. Xu thưởng đạt mục tiêu ngày lần đầu trong ngày
+        if (dailyGoalXp > 0 && todayXpBefore < dailyGoalXp && todayXpAfter >= dailyGoalXp && formulas.DailyGoalCoins > 0)
+        {
+            var goalRes = await _economyService.CreditAsync(
+                userId,
+                CurrencyType.Coin,
+                formulas.DailyGoalCoins,
+                WalletTransactionReason.DailyGoalReached,
+                idempotencyKey: $"daily_goal_coins:{userId:N}:{todayLocal:yyyyMMdd}",
+                referenceId: todayLocal.ToString("yyyy-MM-dd"),
+                note: $"Đạt mục tiêu {dailyGoalXp} XP ngày {todayLocal:dd/MM}",
+                enforceDailyCoinCap: true,
+                ct: ct);
+
+            if (goalRes.IsSuccess && goalRes.Value is not null)
+            {
+                totalCoins += goalRes.Value.Amount;
+            }
+        }
+
+        // 3. Thưởng mốc Streak (Xu + Kim cương — kim cương chỉ kiếm qua mốc/thành tích/sự kiện)
+        if (streakAfter > streakBefore && EconomyRewardCalculator.IsGemStreakMilestone(streakAfter))
+        {
+            if (formulas.StreakMilestoneCoins > 0)
+            {
+                var streakCoinRes = await _economyService.CreditAsync(
+                    userId,
+                    CurrencyType.Coin,
+                    formulas.StreakMilestoneCoins,
+                    WalletTransactionReason.StreakMilestone,
+                    idempotencyKey: $"streak_coins:{userId:N}:{streakAfter}:{todayLocal:yyyyMMdd}",
+                    referenceId: streakAfter.ToString(),
+                    note: $"Mốc chuỗi {streakAfter} ngày liên tiếp",
+                    enforceDailyCoinCap: false,
+                    ct: ct);
+
+                if (streakCoinRes.IsSuccess && streakCoinRes.Value is not null)
+                {
+                    totalCoins += streakCoinRes.Value.Amount;
+                }
+            }
+
+            if (formulas.StreakMilestoneGems > 0)
+            {
+                var streakGemRes = await _economyService.CreditAsync(
+                    userId,
+                    CurrencyType.Gem,
+                    formulas.StreakMilestoneGems,
+                    WalletTransactionReason.StreakMilestone,
+                    idempotencyKey: $"streak_gems:{userId:N}:{streakAfter}:{todayLocal:yyyyMMdd}",
+                    referenceId: streakAfter.ToString(),
+                    note: $"Mốc chuỗi {streakAfter} ngày liên tiếp",
+                    enforceDailyCoinCap: false,
+                    ct: ct);
+
+                if (streakGemRes.IsSuccess && streakGemRes.Value is not null)
+                {
+                    totalGems += streakGemRes.Value.Amount;
+                }
+            }
+        }
+
+        // 4. Kim cương thưởng mở khóa thành tích mới
+        if (formulas.AchievementUnlockGems > 0)
+        {
+            foreach (var achievement in newlyUnlocked)
+            {
+                var achGemRes = await _economyService.CreditAsync(
+                    userId,
+                    CurrencyType.Gem,
+                    formulas.AchievementUnlockGems,
+                    WalletTransactionReason.AchievementUnlocked,
+                    idempotencyKey: $"achievement_gems:{userId:N}:{achievement.AchievementId:N}",
+                    referenceId: achievement.Code,
+                    note: $"Mở khóa huy hiệu: {achievement.Title}",
+                    enforceDailyCoinCap: false,
+                    ct: ct);
+
+                if (achGemRes.IsSuccess && achGemRes.Value is not null)
+                {
+                    totalGems += achGemRes.Value.Amount;
+                }
+            }
+        }
+
+        return (totalCoins, totalGems);
     }
 }
