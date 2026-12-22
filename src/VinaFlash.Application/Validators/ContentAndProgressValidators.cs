@@ -147,6 +147,12 @@ public static class ExercisePayloadValidator
                     var p = JsonSerializer.Deserialize<SpeakingPayload>(payloadJson, JsonOptions);
                     if (p is null || string.IsNullOrWhiteSpace(p.TargetSentence))
                         return (false, "Speaking cần TargetSentence.");
+                    if (p.TargetSentence.Trim().Length > 300)
+                        return (false, "TargetSentence không được vượt quá 300 ký tự.");
+                    if (p.MaxDurationSeconds is < 3 or > 60)
+                        return (false, "MaxDurationSeconds phải nằm trong khoảng 3 - 60 giây.");
+                    if (p.PassScoreThreshold is < 30.0 or > 100.0)
+                        return (false, "PassScoreThreshold phải nằm trong khoảng 30 - 100%.");
                     return (true, null);
                 }
 

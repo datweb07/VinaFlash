@@ -45,8 +45,13 @@ public sealed record MatchPairsPayload(
     IReadOnlyList<MatchPairItem> Pairs);
 
 /// <summary>
-/// Thiết kế sẵn payload cho bài tập nói (Speaking) để mở rộng về sau.
+/// Payload cho bài tập luyện nói (Speaking) & chế độ Shadowing.
 /// </summary>
 public sealed record SpeakingPayload(
     string TargetSentence,
-    string? Phonetic = null);
+    string? Phonetic = null,
+    string? TranslationVi = null,
+    IReadOnlyList<string>? AcceptedVariants = null,
+    int MaxDurationSeconds = 12,
+    double PassScoreThreshold = 70.0,
+    string? AudioUrl = null);
