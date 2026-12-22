@@ -132,9 +132,19 @@
                         <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                             <VerticalStackLayout Grid.Column="0">
                                 <Label Text="Âm thanh phản hồi" FontFamily="NunitoExtraBold" FontSize="15" />
-                                <Label Text="Bật/tắt âm báo đúng/sai trong bài học" Style="{StaticResource CaptionStyle}" />
+                                <Label Text="Bật/tắt âm báo đúng/sai và ăn mừng thưởng" Style="{StaticResource CaptionStyle}" />
                             </VerticalStackLayout>
                             <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding SoundEnabled}" />
+                        </Grid>
+
+                        <BoxView HeightRequest="1.5" BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+
+                        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="Giảm chuyển động (Reduce Motion)" FontFamily="NunitoExtraBold" FontSize="15" />
+                                <Label Text="Tắt pháo giấy và chuyển động mạnh cho mắt dễ chịu" Style="{StaticResource CaptionStyle}" />
+                            </VerticalStackLayout>
+                            <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding ReduceMotionEnabled}" />
                         </Grid>
 
                         <BoxView HeightRequest="1.5" BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
@@ -165,6 +175,17 @@
                             <components:OutlinedButton Grid.Column="3" Text="50 XP" Tone="{Binding Goal50Tone}" IsCompact="True"
                                                        Command="{Binding SelectDailyGoalCommand}" CommandParameter="50" />
                         </Grid>
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <!-- Phòng thử hiệu ứng (CHỈ HIỂN THỊ TRONG DEBUG) -->
+                <components:SurfaceCard IsVisible="{Binding IsDebugBuild}" IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Công cụ nhà phát triển (Debug)" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Mở phòng thử từng hiệu ứng ăn mừng, đo FPS và kiểm thử Reduce Motion." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Phòng thử hiệu ứng"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenRewardPlaygroundCommand}" />
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
