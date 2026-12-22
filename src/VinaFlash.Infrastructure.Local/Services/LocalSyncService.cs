@@ -20,6 +20,7 @@ public sealed class LocalSyncService : ISyncService
     private readonly ILocalLearningRepository _learningRepository;
     private readonly IApiClient _apiClient;
     private readonly ITokenStorageService _tokenStorage;
+    private readonly ILocalWalletRepository? _walletRepository;
 
     public DateTime? LastSyncedAtUtc => _tokenStorage.GetLastSyncedAtUtc();
 
@@ -30,7 +31,8 @@ public sealed class LocalSyncService : ISyncService
         IReviewLogRepository reviewLogRepository,
         ILocalLearningRepository learningRepository,
         IApiClient apiClient,
-        ITokenStorageService tokenStorage)
+        ITokenStorageService tokenStorage,
+        ILocalWalletRepository? walletRepository = null)
     {
         _dbContext = dbContext;
         _deckRepository = deckRepository;
@@ -39,6 +41,7 @@ public sealed class LocalSyncService : ISyncService
         _learningRepository = learningRepository;
         _apiClient = apiClient;
         _tokenStorage = tokenStorage;
+        _walletRepository = walletRepository;
     }
 
     public async Task<SyncSummaryDto> SyncNowAsync(CancellationToken ct = default)
@@ -187,6 +190,11 @@ public sealed class LocalSyncService : ISyncService
         if (pulled.ProfileStats is not null)
         {
             await _learningRepository.ApplyRemoteProfileStatsAsync(pulled.ProfileStats, ct).ConfigureAwait(false);
+        }
+
+        if (pulled.Wallet is not null && _walletRepository is not null)
+        {
+            await _walletRepository.SaveSnapshotAsync(pulled.Wallet, ct).ConfigureAwait(false);
         }
 
         // 4. Lưu mốc đồng bộ mới do Server cấp (tránh lệch đồng hồ thiết bị)

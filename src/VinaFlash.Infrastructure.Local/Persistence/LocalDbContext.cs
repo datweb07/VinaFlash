@@ -61,6 +61,7 @@ public sealed class LocalDbContext : IAsyncDisposable
                 await _connection.CreateTableAsync<LessonAttemptRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<UserProfileStatsRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<PendingRewardRecord>().ConfigureAwait(false);
+                await _connection.CreateTableAsync<LocalWalletCacheRecord>().ConfigureAwait(false);
 
                 _initialized = true;
             }

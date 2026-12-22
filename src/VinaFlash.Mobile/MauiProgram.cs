@@ -66,6 +66,7 @@ public static class MauiProgram
         builder.Services.AddTransient<LessonPlayerViewModel>();
         builder.Services.AddTransient<PlacementTestViewModel>();
         builder.Services.AddTransient<LeaderboardViewModel>();
+        builder.Services.AddTransient<ShopViewModel>();
 
         // 4. Đăng ký Views
         builder.Services.AddSingleton<LearnPage>();
@@ -78,6 +79,7 @@ public static class MauiProgram
         builder.Services.AddTransient<LessonPlayerPage>();
         builder.Services.AddTransient<PlacementTestPage>();
         builder.Services.AddTransient<LeaderboardPage>();
+        builder.Services.AddTransient<ShopPage>();
 #if DEBUG
         builder.Services.AddTransient<Views.Debug.RewardPlaygroundPage>();
 #endif

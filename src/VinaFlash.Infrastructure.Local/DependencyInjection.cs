@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddSingleton<ICardRepository, SqliteCardRepository>();
         services.AddSingleton<IReviewLogRepository, SqliteReviewLogRepository>();
         services.AddSingleton<ILocalLearningRepository, SqliteLearningRepository>();
+        services.AddSingleton<ILocalWalletRepository, SqliteLocalWalletRepository>();
         services.AddSingleton<IRewardPersistenceStore, SqliteRewardPersistenceStore>();
         services.AddSingleton<IRewardQueue, RewardQueueService>();
         services.AddSingleton<ILocalDatabaseSeeder, LocalDatabaseSeeder>();

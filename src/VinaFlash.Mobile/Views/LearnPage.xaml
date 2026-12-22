@@ -12,13 +12,15 @@
 
     <Grid RowDefinitions="Auto,*">
 
-        <!-- 1. Top Stats Bar (Tiếng Anh • Streak • XP) -->
+        <!-- 1. Top Stats Bar (Tiếng Anh • Streak • Xu • Kim cương) -->
         <components:TopStatsBar
             Grid.Row="0"
             ShowLanguage="True"
             LanguageLabel="{Binding CourseTitle}"
             Streak="{Binding CurrentStreak}"
-            Xp="{Binding TotalXp}" />
+            Xp="{Binding TotalXp}"
+            Coins="{Binding Coins}"
+            Gems="{Binding Gems}" />
 
         <!-- 2. Nội dung lộ trình học -->
         <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">

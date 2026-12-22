@@ -8,10 +8,10 @@
     <VerticalStackLayout Spacing="0"
                          BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
 
-        <!-- Mode A: Học (Tiếng Anh bên trái • Streak + XP bên phải) -->
+        <!-- Mode A: Học (Tiếng Anh bên trái • Streak + Xu + Kim cương bên phải, chạm vào Ví mở Cửa hàng) -->
         <Grid IsVisible="{Binding ShowLanguage, Source={x:Reference Root}}"
-              ColumnDefinitions="*,Auto,Auto"
-              ColumnSpacing="14"
+              ColumnDefinitions="*,Auto,Auto,Auto"
+              ColumnSpacing="12"
               Padding="16,12"
               VerticalOptions="Center">
 
@@ -30,27 +30,86 @@
                 </Border>
                 <Label Text="{Binding LanguageLabel, Source={x:Reference Root}}"
                        FontFamily="NunitoExtraBold"
-                       FontSize="15"
+                       FontSize="14"
+                       LineBreakMode="TailTruncation"
                        VerticalOptions="Center" />
             </HorizontalStackLayout>
 
-            <!-- Streak Flame Vector Icon -->
-            <HorizontalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
-                <Path Data="M13.5,0.67C13.5,0.67 14.24,3.32 14.24,5.47C14.24,7.53 12.89,9.2 10.83,9.2C8.76,9.2 7.2,7.53 7.2,5.47L7.23,5.11C5.21,7.51 4,10.62 4,14C4,18.42 7.58,22 12,22C16.42,22 20,18.42 20,14C20,8.61 17.41,3.8 13.5,0.67M11.71,19C9.93,19 8.49,17.6 8.49,15.84C8.49,14.22 9.54,13.08 11.3,12.72C13.07,12.36 14.9,11.51 15.92,10.14C16.31,11.43 16.51,12.79 16.51,14.18C16.51,16.84 14.36,19 11.71,19Z"
+            <!-- Streak Flame -->
+            <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                <Path Data="M13.5,0.67C13.5,0.67 14.24,3.32 14.24,5.47C14.24,7.53 12.89,9.2 10.83,9.2C8.76,9.2 7.2,7.53 7.2,5.47L7.23,5.11C5.21,7.51 4,10.62 4,14C4,18.42 7.58,22 12,22C16.42,22 20,18.42 20,14C20,8.61 17.41,3.8 13.5,0.67Z"
                       Fill="{StaticResource WarningLight}"
                       Aspect="Uniform"
-                      WidthRequest="17"
-                      HeightRequest="17"
+                      WidthRequest="16"
+                      HeightRequest="16"
                       VerticalOptions="Center" />
                 <Label Text="{Binding Streak, Source={x:Reference Root}}"
                        FontFamily="NunitoExtraBold"
-                       FontSize="15"
+                       FontSize="14"
                        TextColor="{StaticResource WarningLight}"
                        VerticalOptions="Center" />
             </HorizontalStackLayout>
 
-            <!-- XP Lightning Vector Icon -->
-            <HorizontalStackLayout Grid.Column="2" Spacing="5" VerticalOptions="Center">
+            <!-- Xu (Coins) — chạm để mở Cửa hàng -->
+            <HorizontalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center"
+                                   IsVisible="{Binding ShowWallet, Source={x:Reference Root}}">
+                <HorizontalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnWalletTapped" />
+                </HorizontalStackLayout.GestureRecognizers>
+                <Path Data="M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2M12,18A6,6 0 1,1 18,12A6,6 0 0,1 12,18M12,8A4,4 0 1,0 16,12A4,4 0 0,0 12,8Z"
+                      Fill="{StaticResource GoldLight}"
+                      Aspect="Uniform"
+                      WidthRequest="16"
+                      HeightRequest="16"
+                      VerticalOptions="Center" />
+                <Label Text="{Binding Coins, Source={x:Reference Root}}"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource GoldLight}}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <!-- Kim cương (Gems) — chạm để mở Cửa hàng -->
+            <HorizontalStackLayout Grid.Column="3" Spacing="4" VerticalOptions="Center"
+                                   IsVisible="{Binding ShowWallet, Source={x:Reference Root}}">
+                <HorizontalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnWalletTapped" />
+                </HorizontalStackLayout.GestureRecognizers>
+                <Path Data="M16,9H19L14,16M10,9H14L12,17M5,9H8L10,16M15,4H17L19,7H16M11,4H13L14,7H10M7,4H9L8,7H5M6,2L2,8L12,22L22,8L18,2H6Z"
+                      Fill="{StaticResource SecondaryLight}"
+                      Aspect="Uniform"
+                      WidthRequest="16"
+                      HeightRequest="16"
+                      VerticalOptions="Center" />
+                <Label Text="{Binding Gems, Source={x:Reference Root}}"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Grid>
+
+        <!-- Mode B: Ôn tập / Thành tích / Hồ sơ (Streak • XP • Xu • Kim cương) -->
+        <Grid IsVisible="{Binding ShowLanguage, Source={x:Reference Root}, Converter={StaticResource InvertedBoolConverter}}"
+              ColumnDefinitions="*,*,*,*"
+              Padding="16,12"
+              VerticalOptions="Center">
+
+            <HorizontalStackLayout Grid.Column="0" Spacing="4" HorizontalOptions="Start" VerticalOptions="Center">
+                <Path Data="M13.5,0.67C13.5,0.67 14.24,3.32 14.24,5.47C14.24,7.53 12.89,9.2 10.83,9.2C8.76,9.2 7.2,7.53 7.2,5.47L7.23,5.11C5.21,7.51 4,10.62 4,14C4,18.42 7.58,22 12,22C16.42,22 20,18.42 20,14C20,8.61 17.41,3.8 13.5,0.67Z"
+                      Fill="{StaticResource WarningLight}"
+                      Aspect="Uniform"
+                      WidthRequest="16"
+                      HeightRequest="16"
+                      VerticalOptions="Center" />
+                <Label Text="{Binding Streak, Source={x:Reference Root}}"
+                       FontFamily="NunitoExtraBold"
+                       FontSize="14"
+                       TextColor="{StaticResource WarningLight}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout Grid.Column="1" Spacing="4" HorizontalOptions="Center" VerticalOptions="Center">
                 <Path Data="M13,2L3,14H12L11,22L21,10H12L13,2Z"
                       Fill="{StaticResource GoldLight}"
                       Aspect="Uniform"
@@ -59,58 +118,42 @@
                       VerticalOptions="Center" />
                 <Label Text="{Binding Xp, Source={x:Reference Root}, StringFormat='{0} XP'}"
                        FontFamily="NunitoExtraBold"
-                       FontSize="15"
-                       TextColor="{StaticResource GoldLight}"
-                       VerticalOptions="Center" />
-            </HorizontalStackLayout>
-        </Grid>
-
-        <!-- Mode B: Ôn tập / Thành tích / Hồ sơ (Streak • XP • Tim căn đều 3 cột) -->
-        <Grid IsVisible="{Binding ShowLanguage, Source={x:Reference Root}, Converter={StaticResource InvertedBoolConverter}}"
-              ColumnDefinitions="*,*,*"
-              Padding="16,12"
-              VerticalOptions="Center">
-
-            <HorizontalStackLayout Grid.Column="0" Spacing="5" HorizontalOptions="Start" VerticalOptions="Center">
-                <Path Data="M13.5,0.67C13.5,0.67 14.24,3.32 14.24,5.47C14.24,7.53 12.89,9.2 10.83,9.2C8.76,9.2 7.2,7.53 7.2,5.47L7.23,5.11C5.21,7.51 4,10.62 4,14C4,18.42 7.58,22 12,22C16.42,22 20,18.42 20,14C20,8.61 17.41,3.8 13.5,0.67M11.71,19C9.93,19 8.49,17.6 8.49,15.84C8.49,14.22 9.54,13.08 11.3,12.72C13.07,12.36 14.9,11.51 15.92,10.14C16.31,11.43 16.51,12.79 16.51,14.18C16.51,16.84 14.36,19 11.71,19Z"
-                      Fill="{StaticResource WarningLight}"
-                      Aspect="Uniform"
-                      WidthRequest="18"
-                      HeightRequest="18"
-                      VerticalOptions="Center" />
-                <Label Text="{Binding Streak, Source={x:Reference Root}}"
-                       FontFamily="NunitoExtraBold"
-                       FontSize="15"
-                       TextColor="{StaticResource WarningLight}"
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource GoldLight}}"
                        VerticalOptions="Center" />
             </HorizontalStackLayout>
 
-            <HorizontalStackLayout Grid.Column="1" Spacing="5" HorizontalOptions="Center" VerticalOptions="Center">
-                <Path Data="M13,2L3,14H12L11,22L21,10H12L13,2Z"
+            <HorizontalStackLayout Grid.Column="2" Spacing="4" HorizontalOptions="Center" VerticalOptions="Center">
+                <HorizontalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnWalletTapped" />
+                </HorizontalStackLayout.GestureRecognizers>
+                <Path Data="M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2M12,18A6,6 0 1,1 18,12A6,6 0 0,1 12,18M12,8A4,4 0 1,0 16,12A4,4 0 0,0 12,8Z"
                       Fill="{StaticResource GoldLight}"
                       Aspect="Uniform"
-                      WidthRequest="17"
-                      HeightRequest="17"
+                      WidthRequest="16"
+                      HeightRequest="16"
                       VerticalOptions="Center" />
-                <Label Text="{Binding Xp, Source={x:Reference Root}, StringFormat='{0} XP'}"
+                <Label Text="{Binding Coins, Source={x:Reference Root}}"
                        FontFamily="NunitoExtraBold"
-                       FontSize="15"
-                       TextColor="{StaticResource GoldLight}"
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource GoldLight}}"
                        VerticalOptions="Center" />
             </HorizontalStackLayout>
 
-            <HorizontalStackLayout Grid.Column="2" Spacing="5" HorizontalOptions="End" VerticalOptions="Center"
-                                   IsVisible="{Binding ShowHearts, Source={x:Reference Root}}">
-                <Path Data="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z"
-                      Fill="{StaticResource ErrorLight}"
+            <HorizontalStackLayout Grid.Column="3" Spacing="4" HorizontalOptions="End" VerticalOptions="Center">
+                <HorizontalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnWalletTapped" />
+                </HorizontalStackLayout.GestureRecognizers>
+                <Path Data="M16,9H19L14,16M10,9H14L12,17M5,9H8L10,16M15,4H17L19,7H16M11,4H13L14,7H10M7,4H9L8,7H5M6,2L2,8L12,22L22,8L18,2H6Z"
+                      Fill="{StaticResource SecondaryLight}"
                       Aspect="Uniform"
-                      WidthRequest="17"
-                      HeightRequest="17"
+                      WidthRequest="16"
+                      HeightRequest="16"
                       VerticalOptions="Center" />
-                <Label Text="{Binding Hearts, Source={x:Reference Root}}"
+                <Label Text="{Binding Gems, Source={x:Reference Root}}"
                        FontFamily="NunitoExtraBold"
-                       FontSize="15"
-                       TextColor="{StaticResource ErrorLight}"
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
                        VerticalOptions="Center" />
             </HorizontalStackLayout>
         </Grid>

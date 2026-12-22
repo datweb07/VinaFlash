@@ -12,12 +12,14 @@
 
     <Grid RowDefinitions="Auto,*">
 
-        <!-- 1. Top Stats Bar (Streak • XP • Tim) -->
+        <!-- 1. Top Stats Bar (Streak • XP • Xu • Kim cương) -->
         <components:TopStatsBar
             Grid.Row="0"
             ShowLanguage="False"
             Streak="{Binding CurrentStreak}"
             Xp="{Binding TotalXp}"
+            Coins="{Binding Coins}"
+            Gems="{Binding Gems}"
             Hearts="{Binding HeartsCount}"
             ShowHearts="{Binding ShowHeartsEnabled}" />
 
