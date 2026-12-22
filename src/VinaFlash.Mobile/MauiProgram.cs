@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Infrastructure.Local;
 using VinaFlash.Mobile.Services;
+using VinaFlash.Mobile.Services.Rewards;
 using VinaFlash.Mobile.ViewModels;
 using VinaFlash.Mobile.Views;
 
@@ -45,6 +46,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDailyReminderService, MauiDailyReminderService>();
         builder.Services.AddSingleton<IAutoSyncCoordinator, AutoSyncCoordinator>();
         builder.Services.AddSingleton<IVfDialogService, VfDialogService>();
+        builder.Services.AddSingleton<IReduceMotionService, MauiReduceMotionService>();
+        builder.Services.AddSingleton<IHapticFeedbackService, MauiHapticFeedbackService>();
+        builder.Services.AddSingleton<ISoundEffectService, MauiSoundEffectService>();
+        builder.Services.AddSingleton<IRewardCelebrationHost, RewardCelebrationHost>();
 
         // 2. Đăng ký Shell & App
         builder.Services.AddSingleton<AppShell>();

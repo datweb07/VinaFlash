@@ -4,6 +4,7 @@ public interface IAppPreferencesService
 {
     bool HapticEnabled { get; set; }
     bool SoundEnabled { get; set; }
+    bool ReduceMotionEnabled { get; set; }
     bool DailyReminderEnabled { get; set; }
     string DailyReminderTime { get; set; }
     bool HeartsEnabled { get; set; }
@@ -21,6 +22,12 @@ public sealed class MauiAppPreferencesService : IAppPreferencesService
     {
         get => Preferences.Default.Get("vf_sound_enabled", true);
         set => Preferences.Default.Set("vf_sound_enabled", value);
+    }
+
+    public bool ReduceMotionEnabled
+    {
+        get => Preferences.Default.Get("vf_reduce_motion_enabled", false);
+        set => Preferences.Default.Set("vf_reduce_motion_enabled", value);
     }
 
     public bool DailyReminderEnabled
