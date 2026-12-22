@@ -1,4 +1,5 @@
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Rewards;
 using VinaFlash.Application.Services;
 using VinaFlash.Infrastructure.Local.Persistence;
 using VinaFlash.Infrastructure.Local.Repositories;
@@ -29,6 +30,8 @@ public static class DependencyInjection
         services.AddSingleton<ICardRepository, SqliteCardRepository>();
         services.AddSingleton<IReviewLogRepository, SqliteReviewLogRepository>();
         services.AddSingleton<ILocalLearningRepository, SqliteLearningRepository>();
+        services.AddSingleton<IRewardPersistenceStore, SqliteRewardPersistenceStore>();
+        services.AddSingleton<IRewardQueue, RewardQueueService>();
         services.AddSingleton<ILocalDatabaseSeeder, LocalDatabaseSeeder>();
 
         services.AddSingleton<IApiClient, VinaFlashApiClient>();
