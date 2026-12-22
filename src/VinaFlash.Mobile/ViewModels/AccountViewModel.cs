@@ -13,6 +13,7 @@ public partial class AccountViewModel : BaseViewModel
     private readonly ITokenStorageService _tokenStorage;
     private readonly ISyncService _syncService;
     private readonly ILocalLearningRepository _learningRepository;
+    private readonly ILocalWalletRepository _walletRepository;
     private readonly IAppPreferencesService _appPreferences;
     private readonly IDailyReminderService _reminderService;
     private readonly IAutoSyncCoordinator _autoSync;
@@ -86,6 +87,12 @@ public partial class AccountViewModel : BaseViewModel
     private int _totalXp;
 
     [ObservableProperty]
+    private int _coins;
+
+    [ObservableProperty]
+    private int _gems;
+
+    [ObservableProperty]
     private int _heartsCount = 5;
 
     [ObservableProperty]
@@ -111,6 +118,7 @@ public partial class AccountViewModel : BaseViewModel
         ITokenStorageService tokenStorage,
         ISyncService syncService,
         ILocalLearningRepository learningRepository,
+        ILocalWalletRepository walletRepository,
         IAppPreferencesService appPreferences,
         IDailyReminderService reminderService,
         IAutoSyncCoordinator autoSync)
@@ -119,9 +127,18 @@ public partial class AccountViewModel : BaseViewModel
         _tokenStorage = tokenStorage;
         _syncService = syncService;
         _learningRepository = learningRepository;
+        _walletRepository = walletRepository;
         _appPreferences = appPreferences;
         _reminderService = reminderService;
         _autoSync = autoSync;
+        _walletRepository.WalletChanged += (_, w) =>
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                Coins = w.Coins;
+                Gems = w.Gems;
+            });
+        };
         Title = "Hồ sơ";
     }
 
@@ -175,8 +192,11 @@ public partial class AccountViewModel : BaseViewModel
         }
 
         var localStats = await _learningRepository.GetProfileStatsAsync();
+        var cachedWallet = await _walletRepository.GetCachedWalletAsync();
         CurrentStreak = localStats.CurrentStreak;
         TotalXp = localStats.TotalXp;
+        Coins = cachedWallet.Coins;
+        Gems = cachedWallet.Gems;
         SelectedDailyGoalXp = localStats.DailyGoalXp;
         IsDarkMode = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
         HapticEnabled = _appPreferences.HapticEnabled;

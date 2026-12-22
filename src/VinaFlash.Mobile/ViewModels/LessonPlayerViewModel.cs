@@ -72,6 +72,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     };
 
     private readonly ILocalLearningRepository _learningRepository;
+    private readonly ILocalWalletRepository _walletRepository;
     private readonly IAnswerGradingService _gradingService;
     private readonly ITextToSpeechService _tts;
     private readonly IApiClient _apiClient;
@@ -213,6 +214,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
     public LessonPlayerViewModel(
         ILocalLearningRepository learningRepository,
+        ILocalWalletRepository walletRepository,
         IAnswerGradingService gradingService,
         ITextToSpeechService tts,
         IApiClient apiClient,
@@ -222,6 +224,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         IRewardQueue rewardQueue)
     {
         _learningRepository = learningRepository;
+        _walletRepository = walletRepository;
         _gradingService = gradingService;
         _tts = tts;
         _apiClient = apiClient;
@@ -743,6 +746,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         int finalTodayXp = localResult.UpdatedStats.TodayXp;
         int finalDailyGoalXp = localResult.UpdatedStats.DailyGoalXp;
         int finalStreak = localResult.UpdatedStats.CurrentStreak;
+        int coinsAwarded = 0;
+        int gemsAwarded = 0;
         IReadOnlyList<UnlockedAchievementDto> unlockedAchievements = Array.Empty<UnlockedAchievementDto>();
 
         // 2. Best-effort gửi lên Backend nếu đang online & đã đăng nhập
@@ -764,11 +769,20 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 finalTodayXp = apiRes.Value.TodayXp;
                 finalDailyGoalXp = apiRes.Value.DailyGoalXp;
                 finalStreak = apiRes.Value.CurrentStreak;
+                coinsAwarded = apiRes.Value.CoinsAwarded;
+                gemsAwarded = apiRes.Value.GemsAwarded;
                 unlockedAchievements = apiRes.Value.NewlyUnlockedAchievements;
 
                 EarnedXp = finalXp;
                 CurrentStreak = finalStreak;
                 SummarySyncStatus = "Đã đồng bộ với máy chủ";
+
+                // Làm mới cache ví ngay sau khi máy chủ cộng thưởng xu/kim cương
+                var walletRes = await _apiClient.GetWalletAsync();
+                if (walletRes.IsSuccess && walletRes.Value is not null)
+                {
+                    await _walletRepository.SaveSnapshotAsync(walletRes.Value);
+                }
             }
         }
         catch
@@ -783,6 +797,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             localResult.IsPassed,
             AccuracyPercent,
             finalXp,
+            coinsAwarded,
+            gemsAwarded,
             statsBefore.TodayXp,
             finalTodayXp,
             finalDailyGoalXp,
@@ -799,6 +815,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         bool isPassed,
         double accuracyPercent,
         int xpAwarded,
+        int coinsAwarded,
+        int gemsAwarded,
         int todayXpBefore,
         int todayXpAfter,
         int dailyGoalXp,
@@ -817,6 +835,34 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         if (xpAwarded > 0)
         {
             rewards.Add(RewardEvent.XpGained(xpAwarded, isProvisional: isProvisional));
+        }
+
+        if (coinsAwarded > 0)
+        {
+            rewards.Add(new RewardEvent
+            {
+                Type = RewardEventType.CoinsReceived,
+                Title = $"+{coinsAwarded} Xu",
+                Subtitle = "Đã cộng vào ví VinaFlash của bạn",
+                Amount = coinsAwarded,
+                IconKey = "coin",
+                MergeKey = "coins_total",
+                IsProvisional = false
+            });
+        }
+
+        if (gemsAwarded > 0)
+        {
+            rewards.Add(new RewardEvent
+            {
+                Type = RewardEventType.GemsReceived,
+                Title = $"+{gemsAwarded} Kim cương",
+                Subtitle = "Phần thưởng thành tích / mốc chuỗi",
+                Amount = gemsAwarded,
+                IconKey = "gem",
+                MergeKey = "gems_total",
+                IsProvisional = false
+            });
         }
 
         if (dailyGoalXp > 0 && todayXpBefore < dailyGoalXp && todayXpAfter >= dailyGoalXp)

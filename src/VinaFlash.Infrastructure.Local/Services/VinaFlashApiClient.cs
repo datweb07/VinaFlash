@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
 
 namespace VinaFlash.Infrastructure.Local.Services;
@@ -116,6 +117,18 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<PlacementResultDto>> SubmitPlacementAsync(SubmitPlacementRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<PlacementResultDto>(HttpMethod.Post, "/api/progress/placement", request, expectBody: true, ct);
+
+    public Task<Result<WalletDto>> GetWalletAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<WalletDto>(HttpMethod.Get, "/api/wallet", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<ShopItemDto>>> GetShopCatalogAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<ShopItemDto>>(HttpMethod.Get, "/api/shop", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<InventoryItemDto>>> GetInventoryAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<InventoryItemDto>>(HttpMethod.Get, "/api/wallet/inventory", body: null, expectBody: true, ct);
+
+    public Task<Result<PurchaseShopItemResponse>> PurchaseShopItemAsync(PurchaseShopItemRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PurchaseShopItemResponse>(HttpMethod.Post, "/api/shop/purchase", request, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,

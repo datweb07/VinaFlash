@@ -107,6 +107,7 @@ public sealed class LessonNodeViewModel
 public sealed partial class LearnViewModel : BaseViewModel
 {
     private readonly ILocalLearningRepository _learningRepository;
+    private readonly ILocalWalletRepository _walletRepository;
     private readonly IApiClient _apiClient;
     private readonly ISyncService _syncService;
     private readonly IAutoSyncCoordinator _autoSync;
@@ -136,6 +137,12 @@ public sealed partial class LearnViewModel : BaseViewModel
 
     [ObservableProperty]
     private int _currentStreak;
+
+    [ObservableProperty]
+    private int _coins;
+
+    [ObservableProperty]
+    private int _gems;
 
     [ObservableProperty]
     private double _dailyGoalProgress;
@@ -199,14 +206,24 @@ public sealed partial class LearnViewModel : BaseViewModel
 
     public LearnViewModel(
         ILocalLearningRepository learningRepository,
+        ILocalWalletRepository walletRepository,
         IApiClient apiClient,
         ISyncService syncService,
         IAutoSyncCoordinator autoSync)
     {
         _learningRepository = learningRepository;
+        _walletRepository = walletRepository;
         _apiClient = apiClient;
         _syncService = syncService;
         _autoSync = autoSync;
+        _walletRepository.WalletChanged += (_, w) =>
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                Coins = w.Coins;
+                Gems = w.Gems;
+            });
+        };
         Title = "Học";
     }
 
@@ -250,6 +267,9 @@ public sealed partial class LearnViewModel : BaseViewModel
             await _learningRepository.EnsureSeededAsync();
             var courses = await _learningRepository.GetCoursesAsync();
             var stats = await _learningRepository.GetProfileStatsAsync();
+            var wallet = await _walletRepository.GetCachedWalletAsync();
+            Coins = wallet.Coins;
+            Gems = wallet.Gems;
 
             TotalXp = stats.TotalXp;
             TodayXp = stats.TodayXp;
