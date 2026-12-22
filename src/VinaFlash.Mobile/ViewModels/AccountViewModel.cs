@@ -61,6 +61,16 @@ public partial class AccountViewModel : BaseViewModel
     private bool _soundEnabled = true;
 
     [ObservableProperty]
+    private bool _reduceMotionEnabled;
+
+    public bool IsDebugBuild =>
+#if DEBUG
+        true;
+#else
+        false;
+#endif
+
+    [ObservableProperty]
     private bool _dailyReminderEnabled;
 
     [ObservableProperty]
@@ -132,6 +142,7 @@ public partial class AccountViewModel : BaseViewModel
 
     partial void OnHapticEnabledChanged(bool value) => _appPreferences.HapticEnabled = value;
     partial void OnSoundEnabledChanged(bool value) => _appPreferences.SoundEnabled = value;
+    partial void OnReduceMotionEnabledChanged(bool value) => _appPreferences.ReduceMotionEnabled = value;
 
     partial void OnIsDarkModeChanged(bool value)
     {
@@ -170,6 +181,7 @@ public partial class AccountViewModel : BaseViewModel
         IsDarkMode = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
         HapticEnabled = _appPreferences.HapticEnabled;
         SoundEnabled = _appPreferences.SoundEnabled;
+        ReduceMotionEnabled = _appPreferences.ReduceMotionEnabled;
         DailyReminderEnabled = _appPreferences.DailyReminderEnabled;
         DailyReminderTime = _appPreferences.DailyReminderTime;
 
@@ -207,6 +219,16 @@ public partial class AccountViewModel : BaseViewModel
 
     [RelayCommand]
     private void ToggleAuthMode() => IsRegisterMode = !IsRegisterMode;
+
+    [RelayCommand]
+    private async Task OpenRewardPlaygroundAsync()
+    {
+#if DEBUG
+        await Shell.Current.GoToAsync("reward-playground");
+#else
+        await Task.CompletedTask;
+#endif
+    }
 
     [RelayCommand]
     private async Task SubmitAuthAsync()

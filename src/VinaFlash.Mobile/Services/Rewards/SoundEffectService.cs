@@ -226,7 +226,7 @@ public sealed class MauiSoundEffectService : ISoundEffectService
         int dataByteCount = totalSamples * channels * (bitsPerSample / 8);
 
         using var ms = new MemoryStream(44 + dataByteCount);
-        using var writer = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true);
+        using var writer = new BinaryWriter(ms, System.Text.Encoding.ASCII, leaveOpen: true);
 
         // RIFF WAV Header
         writer.Write("RIFF"u8);

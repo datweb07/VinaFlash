@@ -78,6 +78,9 @@ public static class MauiProgram
         builder.Services.AddTransient<LessonPlayerPage>();
         builder.Services.AddTransient<PlacementTestPage>();
         builder.Services.AddTransient<LeaderboardPage>();
+#if DEBUG
+        builder.Services.AddTransient<Views.Debug.RewardPlaygroundPage>();
+#endif
 
         ConfigureMinimalistInputHandlers();
 

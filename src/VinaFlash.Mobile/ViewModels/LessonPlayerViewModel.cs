@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Exercises;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Rewards;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components;
 
@@ -77,6 +78,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private readonly Services.IAppPreferencesService _appPreferences;
     private readonly Services.IAutoSyncCoordinator _autoSync;
     private readonly Services.IVfDialogService _dialogService;
+    private readonly IRewardQueue _rewardQueue;
     private readonly Stopwatch _stopwatch = new();
 
     private LessonDetailDto? _lesson;
@@ -216,7 +218,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         IApiClient apiClient,
         Services.IAppPreferencesService appPreferences,
         Services.IAutoSyncCoordinator autoSync,
-        Services.IVfDialogService dialogService)
+        Services.IVfDialogService dialogService,
+        IRewardQueue rewardQueue)
     {
         _learningRepository = learningRepository;
         _gradingService = gradingService;
@@ -225,6 +228,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         _appPreferences = appPreferences;
         _autoSync = autoSync;
         _dialogService = dialogService;
+        _rewardQueue = rewardQueue;
         IsHeartsEnabled = appPreferences.HeartsEnabled;
         Title = "Bài học";
     }
@@ -717,6 +721,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         DurationText = TimeSpan.FromSeconds(durationSec).ToString(@"mm\:ss");
         ProgressRatio = 1.0;
 
+        // Lấy trạng thái trước khi lưu để phát hiện mốc đạt mục tiêu ngày & tăng chuỗi streak
+        var statsBefore = await _learningRepository.GetProfileStatsAsync();
+
         // 1. Lưu kết quả vào SQLite cục bộ ngay lập tức (Offline-First)
         var localResult = await _learningRepository.RecordAttemptLocallyAsync(
             _lesson.Id,
@@ -730,6 +737,13 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         CurrentStreak = localResult.UpdatedStats.CurrentStreak;
         SummarySyncStatus = "Đã lưu offline • Sẽ tự động đồng bộ khi có mạng";
         IsCompleted = true;
+
+        bool isProvisional = true;
+        int finalXp = localResult.ProvisionalXpAwarded;
+        int finalTodayXp = localResult.UpdatedStats.TodayXp;
+        int finalDailyGoalXp = localResult.UpdatedStats.DailyGoalXp;
+        int finalStreak = localResult.UpdatedStats.CurrentStreak;
+        IReadOnlyList<UnlockedAchievementDto> unlockedAchievements = Array.Empty<UnlockedAchievementDto>();
 
         // 2. Best-effort gửi lên Backend nếu đang online & đã đăng nhập
         try
@@ -745,8 +759,15 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             if (apiRes.IsSuccess && apiRes.Value is not null)
             {
                 await _learningRepository.MarkAttemptsSyncedAsync([localResult.AttemptId]);
-                EarnedXp = apiRes.Value.XpAwarded;
-                CurrentStreak = apiRes.Value.CurrentStreak;
+                isProvisional = false;
+                finalXp = apiRes.Value.XpAwarded;
+                finalTodayXp = apiRes.Value.TodayXp;
+                finalDailyGoalXp = apiRes.Value.DailyGoalXp;
+                finalStreak = apiRes.Value.CurrentStreak;
+                unlockedAchievements = apiRes.Value.NewlyUnlockedAchievements;
+
+                EarnedXp = finalXp;
+                CurrentStreak = finalStreak;
                 SummarySyncStatus = "Đã đồng bộ với máy chủ";
             }
         }
@@ -756,8 +777,72 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             _autoSync.ScheduleSync(3000);
         }
 
+        // 3. Đưa chuỗi sự kiện ăn mừng vào RewardQueue (ưu tiên tuần tự, không chồng hiệu ứng)
+        await EnqueueCompletionRewardsAsync(
+            _lesson.Title,
+            localResult.IsPassed,
+            AccuracyPercent,
+            finalXp,
+            statsBefore.TodayXp,
+            finalTodayXp,
+            finalDailyGoalXp,
+            statsBefore.CurrentStreak,
+            finalStreak,
+            isProvisional,
+            unlockedAchievements);
+
         _autoSync.ScheduleSync(1500);
     }
+
+    private async Task EnqueueCompletionRewardsAsync(
+        string lessonTitle,
+        bool isPassed,
+        double accuracyPercent,
+        int xpAwarded,
+        int todayXpBefore,
+        int todayXpAfter,
+        int dailyGoalXp,
+        int streakBefore,
+        int streakAfter,
+        bool isProvisional,
+        IReadOnlyList<UnlockedAchievementDto> unlockedAchievements)
+    {
+        var rewards = new List<RewardEvent>();
+
+        if (isPassed)
+        {
+            rewards.Add(RewardEvent.LessonCompleted(lessonTitle, accuracyPercent, xpAwarded, isProvisional));
+        }
+
+        if (xpAwarded > 0)
+        {
+            rewards.Add(RewardEvent.XpGained(xpAwarded, isProvisional: isProvisional));
+        }
+
+        if (dailyGoalXp > 0 && todayXpBefore < dailyGoalXp && todayXpAfter >= dailyGoalXp)
+        {
+            rewards.Add(RewardEvent.DailyGoalReached(dailyGoalXp, isProvisional));
+        }
+
+        if (streakAfter > streakBefore && IsStreakMilestone(streakAfter))
+        {
+            rewards.Add(RewardEvent.StreakMilestone(streakAfter, isProvisional));
+        }
+
+        foreach (var badge in unlockedAchievements)
+        {
+            rewards.Add(RewardEvent.BadgeUnlocked(badge.Code, badge.Title, badge.Description, badge.IconName));
+        }
+
+        if (rewards.Count > 0)
+        {
+            await _rewardQueue.EnqueueRangeAsync(rewards);
+        }
+    }
+
+    private static bool IsStreakMilestone(int streakDays) =>
+        streakDays is 1 or 3 or 7 or 14 or 30 or 50 or 100 or 365 ||
+        (streakDays > 30 && streakDays % 30 == 0);
 
     [RelayCommand]
     private async Task AddVocabularyToFlashcardsAsync()
