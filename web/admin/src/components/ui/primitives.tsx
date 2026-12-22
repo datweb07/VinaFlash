@@ -225,8 +225,8 @@ export function ConfirmDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface-hover)] p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--dialog-scrim)] p-4">
+      <div className="w-full max-w-md rounded-[var(--dialog-radius)] border-2 border-[var(--dialog-border)] bg-[var(--dialog-surface)] p-6">
         <h3 className="text-xl font-extrabold text-[var(--text-primary)]">{title}</h3>
         <p className="mt-2 text-sm font-semibold text-[var(--text-secondary)]">{description}</p>
         <div className="mt-6 flex justify-end gap-3">

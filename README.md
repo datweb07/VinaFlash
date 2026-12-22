@@ -7,3 +7,15 @@
 [![Tests](https://img.shields.io/badge/xUnit%20Tests-27%20Passed-10B981)](#chạy-kiểm-thử-unit--integration-tests)
 
 **VinaFlash** là ứng dụng học từ vựng tiếng Anh bằng flashcard theo thuật toán lặp lại ngắt quãng **SM-2 (Spaced Repetition)**, xây dựng theo **Clean Architecture** với lõi nghiệp vụ dùng chung giữa **Mobile App (.NET MAUI, Offline-First SQLite)** và **Backend REST API (ASP.NET Core, EF Core, PostgreSQL)**.
+
+## Giao diện Mobile
+
+![alt text](Screenshot_1797906613.png)
+![alt text](Screenshot_1797906795.png)
+![alt text](Screenshot_1797906816.png)
+![alt text](Screenshot_1797906832.png)
+
+## Giao diện Admin
+
+![alt text](image.png)
+![alt text](image-1.png)

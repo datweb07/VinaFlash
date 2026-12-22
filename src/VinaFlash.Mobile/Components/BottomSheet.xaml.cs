@@ -6,7 +6,8 @@ namespace VinaFlash.Mobile.Components;
 public partial class BottomSheet : ContentView
 {
     public static readonly BindableProperty IsOpenProperty = BindableProperty.Create(
-        nameof(IsOpen), typeof(bool), typeof(BottomSheet), false);
+        nameof(IsOpen), typeof(bool), typeof(BottomSheet), false,
+        propertyChanged: (b, _, newValue) => ((BottomSheet)b).ApplyOpenState((bool)newValue));
 
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(
         nameof(Title), typeof(string), typeof(BottomSheet), string.Empty);
@@ -70,10 +71,23 @@ public partial class BottomSheet : ContentView
     public BottomSheet()
     {
         InitializeComponent();
+        IsVisible = false;
+        InputTransparent = true;
         ApplyTone();
         if (Microsoft.Maui.Controls.Application.Current is not null)
         {
             Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => ApplyTone();
+        }
+    }
+
+    private void ApplyOpenState(bool isOpen)
+    {
+        IsVisible = isOpen;
+        InputTransparent = !isOpen;
+        if (isOpen && SheetBorder is not null)
+        {
+            SheetBorder.TranslationY = 48;
+            _ = SheetBorder.TranslateToAsync(0, 0, 180, Easing.CubicOut);
         }
     }
 

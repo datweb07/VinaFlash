@@ -7,6 +7,7 @@
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:LeaderboardViewModel"
     Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
     Title="Bảng xếp hạng">
 
     <Grid RowDefinitions="Auto,*">
