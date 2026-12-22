@@ -2,6 +2,7 @@ using System.Text;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
+using VinaFlash.Application.Speaking;
 using VinaFlash.Infrastructure.Server.Identity;
 using VinaFlash.Infrastructure.Server.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -81,6 +82,7 @@ public static class DependencyInjection
         services.AddSingleton<ISm2Scheduler, Sm2Scheduler>();
         services.AddSingleton<IReviewQueueService, ReviewQueueService>();
         services.AddSingleton<VinaFlash.Application.Exercises.IAnswerGradingService, VinaFlash.Application.Exercises.AnswerGradingService>();
+        services.AddSingleton<IPronunciationAssessor, LocalPronunciationAssessor>();
         services.AddSingleton<IXpStreakCalculator, XpStreakCalculator>();
         services.AddScoped<JwtTokenGenerator>();
         services.AddScoped<IAuthService, AuthService>();

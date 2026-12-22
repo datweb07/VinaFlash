@@ -22,7 +22,7 @@ export const EXERCISE_TYPE_LABELS: Record<ExerciseType, string> = {
   5: "Nghe & Gõ lại (Listen & Type)",
   6: "Nghe & Chọn (Listen & Choose)",
   7: "Ghép cặp (Match Pairs)",
-  8: "Luyện nói (Speaking - mở rộng)",
+  8: "Luyện nói (Speaking)",
 };
 
 export interface PagedResult<T> {
