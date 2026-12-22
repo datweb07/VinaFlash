@@ -39,14 +39,14 @@ public sealed class ContentAndProgressIntegrationTests : IClassFixture<VinaFlash
         courses.Should().NotBeNull();
         courses!.Should().HaveCount(1);
         courses[0].Title.Should().Be("Tiếng Anh cơ bản cho người Việt");
-        courses[0].TotalUnits.Should().Be(2);
-        courses[0].TotalLessons.Should().Be(6);
+        courses[0].TotalUnits.Should().Be(8);
+        courses[0].TotalLessons.Should().Be(15);
 
         var detail = await client.GetFromJsonAsync<CourseDetailDto>($"/api/courses/{courses[0].Id}");
         detail.Should().NotBeNull();
-        detail!.Units.Should().HaveCount(2);
-        detail.Units.Sum(u => u.Lessons.Count).Should().Be(6);
-        detail.Units.SelectMany(u => u.Lessons).Sum(l => l.ExerciseCount).Should().Be(48);
+        detail!.Units.Should().HaveCount(8);
+        detail.Units.Sum(u => u.Lessons.Count).Should().Be(15);
+        detail.Units.SelectMany(u => u.Lessons).Sum(l => l.ExerciseCount).Should().Be(72);
 
         // Bài 1 mở sẵn, Bài 2 bị khóa trước khi hoàn thành Bài 1
         var lesson1 = detail.Units[0].Lessons[0];

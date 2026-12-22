@@ -37,7 +37,8 @@ public sealed class SqliteLearningOfflineTests : IAsyncLifetime
         // 1. Seed tự động từ sample-course-vi.json khi offline hoàn toàn
         var courses = await _sut.GetCoursesAsync();
         courses.Should().HaveCount(1);
-        courses[0].TotalLessons.Should().Be(6);
+        courses[0].TotalUnits.Should().Be(8);
+        courses[0].TotalLessons.Should().Be(15);
 
         var detail = await _sut.GetCourseDetailAsync(courses[0].Id);
         detail.Should().NotBeNull();
