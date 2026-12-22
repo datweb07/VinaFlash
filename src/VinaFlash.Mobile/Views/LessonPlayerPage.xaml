@@ -310,6 +310,110 @@
                     </VerticalStackLayout>
                 </Grid>
 
+                <!-- 5. SPEAKING (Luyện nói micro + sóng âm + đếm ngược + tô màu từng từ + nghe lại) -->
+                <VerticalStackLayout IsVisible="{Binding IsSpeakingMode}" Spacing="14">
+
+                    <components:SurfaceCard IsElevated="True">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding SpeakingTargetSentence}"
+                                   FontFamily="NunitoExtraBold"
+                                   FontSize="22" />
+                            <Label Text="{Binding SpeakingPhonetic}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   FontSize="14"
+                                   IsVisible="{Binding SpeakingPhonetic, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                            <Label Text="{Binding SpeakingTranslationVi}"
+                                   Style="{StaticResource MutedLabelStyle}"
+                                   FontSize="15"
+                                   IsVisible="{Binding SpeakingTranslationVi, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <components:SurfaceCard>
+                        <VerticalStackLayout Spacing="12">
+                            <GraphicsView x:Name="SpeakingWaveformView"
+                                          HeightRequest="52"
+                                          HorizontalOptions="Fill" />
+
+                            <Label Text="{Binding SpeakingCountdownText}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   HorizontalTextAlignment="Center" />
+
+                            <components:PrimaryButton Text="{Binding SpeakingMicButtonText}"
+                                                      Tone="Accent"
+                                                      ButtonEnabled="{Binding IsChecked, Converter={StaticResource InvertedBoolConverter}}"
+                                                      Command="{Binding ToggleSpeakingListenCommand}" />
+
+                            <components:OutlinedButton IsVisible="{Binding SpeakingPermissionDeniedPermanently}"
+                                                       Text="Mở Cài đặt để bật quyền Micro"
+                                                       Tone="Neutral"
+                                                       IsCompact="True"
+                                                       Command="{Binding OpenSpeakingAppSettingsCommand}" />
+
+                            <!-- Fallback nhập tay trên Windows -->
+                            <VerticalStackLayout IsVisible="{Binding ShowSpeakingManualFallback}" Spacing="8">
+                                <Border Style="{StaticResource InputWrapperStyle}">
+                                    <Entry Style="{StaticResource FormEntryStyle}"
+                                           Placeholder="Nhập câu bạn đọc để chấm phát âm (Windows)..."
+                                           IsEnabled="{Binding IsChecked, Converter={StaticResource InvertedBoolConverter}}"
+                                           Text="{Binding SpeakingManualInput}" />
+                                </Border>
+                                <components:OutlinedButton Text="Chấm phát âm câu vừa nhập"
+                                                           Tone="Accent"
+                                                           IsCompact="True"
+                                                           Command="{Binding AssessSpeakingManualCommand}" />
+                            </VerticalStackLayout>
+
+                            <!-- Nghe lại bản ghi tạm của mình so sánh với TTS -->
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <components:OutlinedButton Text="{Binding SpeakingRecordButtonText}"
+                                                           Tone="Neutral"
+                                                           IsCompact="True"
+                                                           Command="{Binding ToggleSpeakingTempRecordCommand}" />
+                                <components:OutlinedButton IsVisible="{Binding HasSpeakingTempRecording}"
+                                                           Text="Nghe lại giọng mình"
+                                                           Tone="Accent"
+                                                           IsCompact="True"
+                                                           Command="{Binding PlaySpeakingTempRecordCommand}" />
+                            </HorizontalStackLayout>
+
+                            <!-- Bỏ qua có giới hạn -->
+                            <components:OutlinedButton IsVisible="{Binding CanSkipSpeaking}"
+                                                       Text="{Binding SkipSpeakingButtonText}"
+                                                       Tone="Neutral"
+                                                       IsTextOnly="True"
+                                                       Command="{Binding SkipSpeakingCommand}" />
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <!-- Tô màu kết quả từng từ -->
+                    <VerticalStackLayout IsVisible="{Binding SpeakingScoreLabel, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                                         Spacing="8">
+                        <Label Text="{Binding SpeakingScoreLabel}" FontFamily="NunitoExtraBold" FontSize="16" />
+                        <Label Text="{Binding SpeakingRecognizedText}" Style="{StaticResource CaptionStyle}" />
+                        <FlexLayout Wrap="Wrap"
+                                    JustifyContent="Start"
+                                    BindableLayout.ItemsSource="{Binding SpeakingWordScores}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:WordScoreChipItem">
+                                    <Border Margin="0,0,6,6"
+                                            Padding="10,6"
+                                            BackgroundColor="{Binding ChipBackground}"
+                                            Stroke="{Binding ChipBorder}"
+                                            StrokeThickness="1.5"
+                                            StrokeShape="RoundRectangle 10">
+                                        <Label Text="{Binding Word}"
+                                               FontFamily="NunitoExtraBold"
+                                               FontSize="14"
+                                               TextColor="{Binding ChipTextColor}" />
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+
             </VerticalStackLayout>
         </ScrollView>
 

@@ -16,6 +16,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("placement", typeof(PlacementTestPage));
         Routing.RegisterRoute("leaderboard", typeof(LeaderboardPage));
         Routing.RegisterRoute("shop", typeof(ShopPage));
+        Routing.RegisterRoute("shadowing", typeof(ShadowingPage));
 #if DEBUG
         Routing.RegisterRoute("reward-playground", typeof(Views.Debug.RewardPlaygroundPage));
 #endif

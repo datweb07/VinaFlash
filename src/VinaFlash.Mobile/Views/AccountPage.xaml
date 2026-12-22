@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Chế độ Luyện nói Shadowing -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Luyện nói Shadowing" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Nghe câu mẫu tiếng Anh, lặp lại vào micro và chấm phát âm từng từ." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Luyện nói Shadowing"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenShadowingCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Phòng thử hiệu ứng (CHỈ HIỂN THỊ TRONG DEBUG) -->
                 <components:SurfaceCard IsVisible="{Binding IsDebugBuild}" IsElevated="True">
                     <VerticalStackLayout Spacing="10">
