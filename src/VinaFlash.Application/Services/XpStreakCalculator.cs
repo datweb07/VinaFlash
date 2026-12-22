@@ -12,6 +12,13 @@ public sealed record StreakUpdateResult(
     DateOnly LastStudyDateLocal,
     bool StreakIncremented);
 
+public sealed record StreakUpdateWithFreezeResult(
+    int CurrentStreak,
+    int LongestStreak,
+    DateOnly LastStudyDateLocal,
+    bool StreakIncremented,
+    bool StreakFreezeConsumed);
+
 public interface IXpStreakCalculator
 {
     DateOnly ResolveLocalDate(DateTime utcNow, string? timeZoneId);
@@ -26,6 +33,12 @@ public interface IXpStreakCalculator
         DateOnly todayLocal,
         int currentStreak,
         int longestStreak);
+    StreakUpdateWithFreezeResult UpdateStreakWithFreeze(
+        DateOnly? lastStudyDateLocal,
+        DateOnly todayLocal,
+        int currentStreak,
+        int longestStreak,
+        int availableStreakFreezes);
 }
 
 /// <summary>
@@ -126,5 +139,45 @@ public sealed class XpStreakCalculator : IXpStreakCalculator
 
         // Bỏ lỡ ≥ 1 ngày hoặc lần đầu học
         return new StreakUpdateResult(1, Math.Max(safeLongest, 1), todayLocal, true);
+    }
+
+    /// <summary>
+    /// Cập nhật chuỗi ngày học có hỗ trợ Khiên bảo vệ chuỗi (Streak Freeze):
+    /// Tự động tiêu thụ 1 khiên nếu người học bỏ lỡ đúng 1 ngày (lastStudyDateLocal == todayLocal - 2)
+    /// và trước đó đang có chuỗi >= 1. Nếu bỏ lỡ >= 2 ngày thì không tiêu khiên lãng phí mà reset về 1.
+    /// </summary>
+    public StreakUpdateWithFreezeResult UpdateStreakWithFreeze(
+        DateOnly? lastStudyDateLocal,
+        DateOnly todayLocal,
+        int currentStreak,
+        int longestStreak,
+        int availableStreakFreezes)
+    {
+        int safeCurrent = Math.Max(0, currentStreak);
+        int safeLongest = Math.Max(safeCurrent, longestStreak);
+
+        if (lastStudyDateLocal.HasValue && lastStudyDateLocal.Value == todayLocal)
+        {
+            int kept = Math.Max(1, safeCurrent);
+            return new StreakUpdateWithFreezeResult(kept, Math.Max(safeLongest, kept), todayLocal, false, false);
+        }
+
+        if (lastStudyDateLocal.HasValue && lastStudyDateLocal.Value == todayLocal.AddDays(-1))
+        {
+            int next = safeCurrent + 1;
+            return new StreakUpdateWithFreezeResult(next, Math.Max(safeLongest, next), todayLocal, true, false);
+        }
+
+        // Bỏ lỡ đúng 1 ngày (cách 2 ngày) -> tự dùng 1 Streak Freeze để bảo toàn chuỗi
+        if (lastStudyDateLocal.HasValue &&
+            lastStudyDateLocal.Value == todayLocal.AddDays(-2) &&
+            safeCurrent > 0 &&
+            availableStreakFreezes > 0)
+        {
+            int next = safeCurrent + 1;
+            return new StreakUpdateWithFreezeResult(next, Math.Max(safeLongest, next), todayLocal, true, true);
+        }
+
+        return new StreakUpdateWithFreezeResult(1, Math.Max(safeLongest, 1), todayLocal, true, false);
     }
 }
