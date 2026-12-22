@@ -154,33 +154,129 @@
                     </Border>
                 </VerticalStackLayout>
 
-                <!-- 3. WORD ORDER -->
-                <VerticalStackLayout IsVisible="{Binding IsWordOrderMode}" Spacing="12">
-                    <components:SurfaceCard>
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Câu bạn đã ghép:" Style="{StaticResource CaptionStyle}" />
-                            <Label Text="{Binding SelectedSentencePreview}"
-                                   FontFamily="NunitoExtraBold"
-                                   FontSize="16"
-                                   MinimumHeightRequest="28" />
-                        </VerticalStackLayout>
-                    </components:SurfaceCard>
+                <!-- 3. WORD ORDER (Dòng kẻ ngang căn lề kiểu Duolingo: chạm trả về, nhấn giữ kéo đổi thứ tự hoặc kéo xuống kho từ) -->
+                <VerticalStackLayout IsVisible="{Binding IsWordOrderMode}" Spacing="16">
 
-                    <FlexLayout Wrap="Wrap"
-                                JustifyContent="Start"
-                                BindableLayout.ItemsSource="{Binding WordBank}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="vm:WordTokenItem">
-                                <components:OutlinedButton
-                                    Margin="0,0,8,8"
-                                    Text="{Binding Word}"
-                                    Tone="{Binding Tone}"
-                                    IsCompact="True"
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LessonPlayerViewModel}}, Path=ToggleWordTokenCommand}"
-                                    CommandParameter="{Binding .}" />
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </FlexLayout>
+                    <!-- Vùng ghép câu phía trên: chỉ dùng đường gạch ngang căn lề, không bọc khung -->
+                    <VerticalStackLayout Spacing="0">
+                        <BoxView HeightRequest="2"
+                                 BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+
+                        <Grid Padding="2,10" MinimumHeightRequest="64" BackgroundColor="Transparent">
+                            <Grid.GestureRecognizers>
+                                <DropGestureRecognizer AllowDrop="True"
+                                                       DragOver="OnWordDragOver"
+                                                       Drop="OnAnswerAreaDropped" />
+                            </Grid.GestureRecognizers>
+
+                            <Label Text="Chạm vào các từ bên dưới để ghép câu..."
+                                   Style="{StaticResource MutedLabelStyle}"
+                                   FontSize="14"
+                                   VerticalOptions="Center"
+                                   IsVisible="{Binding HasNoSelectedWords}"
+                                   InputTransparent="True" />
+
+                            <FlexLayout x:Name="AnswerFlexLayout"
+                                        Wrap="Wrap"
+                                        JustifyContent="Start"
+                                        AlignItems="Center"
+                                        BindableLayout.ItemsSource="{Binding SelectedWordTokens}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:WordTokenItem">
+                                        <!-- Nút từ sát nhau trên dòng căn lề -->
+                                        <Grid Margin="0,0,6,6" HeightRequest="42" BackgroundColor="Transparent">
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnSelectedWordTapped" />
+                                                <DragGestureRecognizer CanDrag="True" DragStarting="OnSelectedWordDragStarting" />
+                                                <DropGestureRecognizer AllowDrop="True"
+                                                                       DragOver="OnWordDragOver"
+                                                                       Drop="OnSelectedWordDropped" />
+                                            </Grid.GestureRecognizers>
+
+                                            <Border HeightRequest="40"
+                                                    VerticalOptions="End"
+                                                    BackgroundColor="{StaticResource SecondaryLight}"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 12"
+                                                    InputTransparent="True" />
+                                            <Border HeightRequest="40"
+                                                    VerticalOptions="Start"
+                                                    BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
+                                                    Stroke="{StaticResource SecondaryLight}"
+                                                    StrokeThickness="2"
+                                                    StrokeShape="RoundRectangle 12"
+                                                    Padding="12,0"
+                                                    InputTransparent="True">
+                                                <Label Text="{Binding Word}"
+                                                       FontFamily="NunitoExtraBold"
+                                                       FontSize="15"
+                                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                                                       VerticalTextAlignment="Center"
+                                                       HorizontalTextAlignment="Center"
+                                                       InputTransparent="True" />
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+                        </Grid>
+
+                        <BoxView HeightRequest="2"
+                                 BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+                    </VerticalStackLayout>
+
+                    <!-- Kho từ phía dưới (thả từ từ trên xuống đây sẽ tự trả về đúng vị trí cũ) -->
+                    <Grid Padding="2,6" BackgroundColor="Transparent">
+                        <Grid.GestureRecognizers>
+                            <DropGestureRecognizer AllowDrop="True"
+                                                   DragOver="OnWordDragOver"
+                                                   Drop="OnWordBankDropped" />
+                        </Grid.GestureRecognizers>
+
+                        <FlexLayout Wrap="Wrap"
+                                    JustifyContent="Center"
+                                    BindableLayout.ItemsSource="{Binding WordBank}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:WordTokenItem">
+                                    <Grid Margin="0,0,8,10" HeightRequest="44" BackgroundColor="Transparent">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnBankWordTapped" />
+                                            <DropGestureRecognizer AllowDrop="True"
+                                                                   DragOver="OnWordDragOver"
+                                                                   Drop="OnWordBankDropped" />
+                                        </Grid.GestureRecognizers>
+
+                                        <!-- Bóng 3D 2dp (ẩn khi đã chọn -> thành ô xám chìm) -->
+                                        <Border HeightRequest="42"
+                                                VerticalOptions="End"
+                                                IsVisible="{Binding BankShadowVisible}"
+                                                BackgroundColor="{Binding BankBorder}"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 14"
+                                                InputTransparent="True" />
+
+                                        <Border HeightRequest="42"
+                                                VerticalOptions="Start"
+                                                BackgroundColor="{Binding BankBackground}"
+                                                Stroke="{Binding BankBorder}"
+                                                StrokeThickness="2"
+                                                StrokeShape="RoundRectangle 14"
+                                                Padding="14,0"
+                                                InputTransparent="True">
+                                            <Label Text="{Binding Word}"
+                                                   FontFamily="NunitoExtraBold"
+                                                   FontSize="15"
+                                                   TextColor="{Binding BankTextColor}"
+                                                   VerticalTextAlignment="Center"
+                                                   HorizontalTextAlignment="Center"
+                                                   InputTransparent="True" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                    </Grid>
+
                 </VerticalStackLayout>
 
                 <!-- 4. MATCH PAIRS -->

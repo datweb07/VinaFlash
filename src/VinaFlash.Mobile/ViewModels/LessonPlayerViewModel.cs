@@ -31,7 +31,25 @@ public sealed partial class WordTokenItem : ObservableObject
 
     public ComponentTone Tone => IsSelected ? ComponentTone.Accent : ComponentTone.Neutral;
 
-    partial void OnIsSelectedChanged(bool value) => OnPropertyChanged(nameof(Tone));
+    public bool BankShadowVisible => !IsSelected;
+
+    public Color BankBackground => IsSelected
+        ? ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"))
+        : ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
+
+    public Color BankBorder => ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
+
+    public Color BankTextColor => IsSelected
+        ? Colors.Transparent
+        : ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"));
+
+    partial void OnIsSelectedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(Tone));
+        OnPropertyChanged(nameof(BankShadowVisible));
+        OnPropertyChanged(nameof(BankBackground));
+        OnPropertyChanged(nameof(BankTextColor));
+    }
 }
 
 public sealed partial class MatchPairNode : ObservableObject
@@ -126,6 +144,12 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
     [ObservableProperty]
     private string _selectedSentencePreview = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasNoSelectedWords = true;
+
+    [ObservableProperty]
+    private bool _hasSelectedWords;
 
     // Feedback state
     [ObservableProperty]
@@ -286,6 +310,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         QuickFillChoices.Clear();
         WordBank.Clear();
         SelectedWordTokens.Clear();
+        HasNoSelectedWords = true;
+        HasSelectedWords = false;
         LeftMatchItems.Clear();
         RightMatchItems.Clear();
 
@@ -468,23 +494,65 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     [RelayCommand]
     private void ToggleWordToken(WordTokenItem? token)
     {
-        if (token is null || IsChecked) return;
-        if (token.IsSelected)
-        {
-            token.IsSelected = false;
-            SelectedWordTokens.Remove(token);
-        }
-        else
-        {
-            token.IsSelected = true;
-            SelectedWordTokens.Add(token);
-        }
+        if (token is null || IsChecked || token.IsSelected) return;
 
-        SelectedSentencePreview = string.Join(" ", SelectedWordTokens.Select(t => t.Word));
+        token.IsSelected = true;
+        SelectedWordTokens.Add(token);
+        PerformHaptic(HapticFeedbackType.Click);
+        SyncWordOrderState();
     }
 
     [RelayCommand]
-    private void TapMatchNode(MatchPairNode? node)
+    private void RemoveWordToken(WordTokenItem? token)
+    {
+        if (token is null || IsChecked || !token.IsSelected) return;
+
+        token.IsSelected = false;
+        SelectedWordTokens.Remove(token);
+        PerformHaptic(HapticFeedbackType.Click);
+        SyncWordOrderState();
+    }
+
+    public void ReorderWordToken(WordTokenItem? dragged, WordTokenItem? target)
+    {
+        if (dragged is null || target is null || dragged == target || IsChecked) return;
+
+        int oldIndex = SelectedWordTokens.IndexOf(dragged);
+        int newIndex = SelectedWordTokens.IndexOf(target);
+        if (oldIndex < 0 || newIndex < 0 || oldIndex == newIndex) return;
+
+        // Dùng RemoveAt + Insert thay cho Move để BindableLayout trên Android cập nhật vị trí chính xác 100%
+        SelectedWordTokens.RemoveAt(oldIndex);
+        SelectedWordTokens.Insert(newIndex, dragged);
+        PerformHaptic(HapticFeedbackType.Click);
+        SyncWordOrderState();
+    }
+
+    public void MoveWordTokenToIndex(WordTokenItem? dragged, int targetIndex)
+    {
+        if (dragged is null || IsChecked) return;
+
+        int oldIndex = SelectedWordTokens.IndexOf(dragged);
+        if (oldIndex < 0) return;
+
+        int clamped = Math.Clamp(targetIndex, 0, SelectedWordTokens.Count - 1);
+        if (oldIndex == clamped) return;
+
+        SelectedWordTokens.RemoveAt(oldIndex);
+        SelectedWordTokens.Insert(clamped, dragged);
+        PerformHaptic(HapticFeedbackType.Click);
+        SyncWordOrderState();
+    }
+
+    private void SyncWordOrderState()
+    {
+        SelectedSentencePreview = string.Join(" ", SelectedWordTokens.Select(t => t.Word));
+        HasNoSelectedWords = SelectedWordTokens.Count == 0;
+        HasSelectedWords = SelectedWordTokens.Count > 0;
+    }
+
+    [RelayCommand]
+    private async Task TapMatchNodeAsync(MatchPairNode? node)
     {
         if (node is null || IsChecked || node.State == AnswerOptionState.Correct) return;
 
@@ -501,14 +569,21 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         if (_selectedLeftMatch is null || _matchPairsPayload is null) return;
 
-        var expected = _matchPairsPayload.Pairs.FirstOrDefault(p => p.Left == _selectedLeftMatch.Key);
+        var leftNode = _selectedLeftMatch;
+        _selectedLeftMatch = null;
+
+        var expected = _matchPairsPayload.Pairs.FirstOrDefault(p => p.Left == leftNode.Key);
         if (expected is not null && string.Equals(expected.Right, node.Key, StringComparison.OrdinalIgnoreCase))
         {
-            _selectedLeftMatch.State = AnswerOptionState.Correct;
+            // Ghép đúng: nháy xanh ngắn rồi biến mất khỏi danh sách
+            leftNode.State = AnswerOptionState.Correct;
             node.State = AnswerOptionState.Correct;
-            _matchedPairs[_selectedLeftMatch.Key] = node.Key;
-            _selectedLeftMatch = null;
+            _matchedPairs[leftNode.Key] = node.Key;
             PerformHaptic(HapticFeedbackType.Click);
+
+            await Task.Delay(260);
+            LeftMatchItems.Remove(leftNode);
+            RightMatchItems.Remove(node);
 
             if (_matchedPairs.Count == _matchPairsPayload.Pairs.Count)
             {
@@ -517,9 +592,14 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         }
         else
         {
-            _selectedLeftMatch.State = AnswerOptionState.Default;
-            _selectedLeftMatch = null;
+            // Ghép sai: nháy đỏ báo sai rồi giữ nguyên vị trí về mặc định để ghép lại
+            leftNode.State = AnswerOptionState.Wrong;
+            node.State = AnswerOptionState.Wrong;
             PerformHaptic(HapticFeedbackType.LongPress);
+
+            await Task.Delay(420);
+            if (leftNode.State == AnswerOptionState.Wrong) leftNode.State = AnswerOptionState.Default;
+            if (node.State == AnswerOptionState.Wrong) node.State = AnswerOptionState.Default;
         }
     }
 
