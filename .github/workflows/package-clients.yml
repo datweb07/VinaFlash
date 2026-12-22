@@ -1,0 +1,153 @@
+name: Package Mobile & Windows Clients
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - "src/VinaFlash.Mobile/**"
+      - "src/VinaFlash.Application/**"
+      - "src/VinaFlash.Domain/**"
+      - "src/VinaFlash.Infrastructure.Local/**"
+      - "src/VinaFlash.Infrastructure.Server/Persistence/Seed/**"
+      - ".github/workflows/package-clients.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: package-clients-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  package-android-apk:
+    name: Package Android (.apk)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17 (Android SDK)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Publish Android APK (Release)
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL || '' }}
+        run: |
+          dotnet publish src/VinaFlash.Mobile/VinaFlash.Mobile.csproj \
+            -f net10.0-android \
+            -c Release \
+            -p:AndroidPackageFormat=apk \
+            -p:AndroidKeyStore=false \
+            -o ./publish/android
+
+          mkdir -p ./dist/android
+          APK_FILE=$(ls ./publish/android/*-Signed.apk ./publish/android/*.apk 2>/dev/null | head -n 1)
+          if [ -z "$APK_FILE" ]; then
+            echo "Không tìm thấy file .apk sau khi publish!" >&2
+            exit 1
+          fi
+          cp "$APK_FILE" ./dist/android/VinaFlash-android-latest.apk
+          ls -lh ./dist/android/
+
+      - name: Upload Android APK Artifact (1-click download)
+        uses: actions/upload-artifact@v4
+        with:
+          name: vinaflash-android-apk
+          path: ./dist/android/VinaFlash-android-latest.apk
+          retention-days: 30
+          overwrite: true
+
+      - name: Setup ORAS CLI (GitHub Packages)
+        uses: oras-project/setup-oras@v1
+
+      - name: Push Android APK to GitHub Packages (ghcr.io)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA="${GITHUB_SHA::7}"
+          echo "$GITHUB_TOKEN" | oras login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+          cd ./dist/android
+          oras push "ghcr.io/${OWNER_LOWER}/vinaflash-android:latest,sha-${SHORT_SHA}" \
+            --artifact-type application/vnd.android.package-archive \
+            --annotation "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
+            --annotation "org.opencontainers.image.revision=${{ github.sha }}" \
+            --annotation "org.opencontainers.image.description=VinaFlash Android APK (latest commit)" \
+            VinaFlash-android-latest.apk:application/vnd.android.package-archive
+
+  package-windows-desktop:
+    name: Package Windows Desktop (.zip / .exe)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install MAUI Windows workload
+        run: dotnet workload install maui-windows
+
+      - name: Publish Windows Desktop x64 (Unpackaged Self-Contained .exe)
+        shell: pwsh
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL || '' }}
+        run: |
+          dotnet publish src/VinaFlash.Mobile/VinaFlash.Mobile.csproj `
+            -f net10.0-windows10.0.19041.0 `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:WindowsPackageType=None `
+            -o ./publish/windows
+
+          New-Item -ItemType Directory -Path ./dist/windows -Force | Out-Null
+          Compress-Archive -Path ./publish/windows/* -DestinationPath ./dist/windows/VinaFlash-windows-x64-latest.zip -Force
+          Get-Item ./dist/windows/VinaFlash-windows-x64-latest.zip | Select-Object Name, Length
+
+      - name: Upload Windows Package Artifact (1-click download)
+        uses: actions/upload-artifact@v4
+        with:
+          name: vinaflash-windows-x64
+          path: ./dist/windows/VinaFlash-windows-x64-latest.zip
+          retention-days: 30
+          overwrite: true
+
+      - name: Setup ORAS CLI (GitHub Packages)
+        uses: oras-project/setup-oras@v1
+
+      - name: Push Windows Package to GitHub Packages (ghcr.io)
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ownerLower = "${{ github.repository_owner }}".ToLowerInvariant()
+          $shortSha = $env:GITHUB_SHA.Substring(0, 7)
+          $env:GITHUB_TOKEN | oras login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+          Push-Location ./dist/windows
+          oras push "ghcr.io/$ownerLower/vinaflash-windows:latest,sha-$shortSha" `
+            --artifact-type application/zip `
+            --annotation "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" `
+            --annotation "org.opencontainers.image.revision=${{ github.sha }}" `
+            --annotation "org.opencontainers.image.description=VinaFlash Windows x64 Desktop App (latest commit)" `
+            VinaFlash-windows-x64-latest.zip:application/zip
+          Pop-Location
