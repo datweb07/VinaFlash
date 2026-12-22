@@ -62,6 +62,18 @@ builder.Services.AddRateLimiter(options =>
                     Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0
                 }));
+
+    options.AddPolicy("shop-purchase", httpContext =>
+        isTestingEnv
+            ? RateLimitPartition.GetNoLimiter("testing")
+            : RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: httpContext.User?.Identity?.Name ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 20,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }));
 });
 
 // 5. CORS có kiểm soát theo cấu hình
@@ -147,6 +159,7 @@ if (!app.Environment.IsEnvironment("Testing"))
 
         await RoleSeeder.SeedRolesAsync(app.Services);
         await SampleCourseSeeder.SeedAsync(app.Services);
+        await ShopSeeder.SeedAsync(app.Services);
     }
     catch (Exception ex)
     {

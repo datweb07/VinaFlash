@@ -24,7 +24,10 @@ public sealed record LessonAttemptResultDto(
     int DailyGoalXp,
     int CurrentStreak,
     int LongestStreak,
-    IReadOnlyList<UnlockedAchievementDto> NewlyUnlockedAchievements);
+    IReadOnlyList<UnlockedAchievementDto> NewlyUnlockedAchievements,
+    int CoinsAwarded = 0,
+    int GemsAwarded = 0,
+    bool StreakFreezeUsed = false);
 
 public sealed record UnlockedAchievementDto(
     Guid AchievementId,

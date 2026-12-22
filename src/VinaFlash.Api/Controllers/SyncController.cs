@@ -1,5 +1,6 @@
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Infrastructure.Server.Persistence;
@@ -23,12 +24,18 @@ public sealed class SyncController : ControllerBase
     private readonly AppDbContext _dbContext;
     private readonly IDateTimeProvider _clock;
     private readonly ILessonProgressService _progressService;
+    private readonly IEconomyService _economyService;
 
-    public SyncController(AppDbContext dbContext, IDateTimeProvider clock, ILessonProgressService progressService)
+    public SyncController(
+        AppDbContext dbContext,
+        IDateTimeProvider clock,
+        ILessonProgressService progressService,
+        IEconomyService economyService)
     {
         _dbContext = dbContext;
         _clock = clock;
         _progressService = progressService;
+        _economyService = economyService;
     }
 
     [HttpGet("pull")]
@@ -117,7 +124,9 @@ public sealed class SyncController : ControllerBase
                 s.TimeZoneId, s.LastStudyDateLocal, s.HeartsCurrent, s.UpdatedAt))
             .FirstOrDefaultAsync(ct);
 
-        return Ok(new SyncPullResponse(serverNow, decks, cards, logs, lessonAttempts, stats));
+        var wallet = await _economyService.GetWalletAsync(userId, ct);
+
+        return Ok(new SyncPullResponse(serverNow, decks, cards, logs, lessonAttempts, stats, wallet));
     }
 
     [HttpPost("push")]
