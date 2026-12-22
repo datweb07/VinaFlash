@@ -4,8 +4,9 @@ namespace VinaFlash.Mobile.Views;
 
 public partial class LearnPage : ContentPage
 {
+    private const string RingPulseAnimName = "RingPulseAnim";
     private readonly LearnViewModel _viewModel;
-    private CancellationTokenSource? _pulseCts;
+    private readonly List<VisualElement> _pulsingRings = new();
 
     public LearnPage(LearnViewModel viewModel)
     {
@@ -16,64 +17,73 @@ public partial class LearnPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        _pulseCts?.Cancel();
-        _pulseCts = new CancellationTokenSource();
         await _viewModel.LoadCommand.ExecuteAsync(null);
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        _pulseCts?.Cancel();
+        foreach (var ring in _pulsingRings)
+        {
+            ring.AbortAnimation(RingPulseAnimName);
+        }
+        _pulsingRings.Clear();
     }
 
     /// <summary>
-    /// Hiệu ứng zoom nhẹ nhịp thở (chưa nhấn) cho nút bài học hiện tại.
+    /// Chỉ vòng ngoài (PulseRing) zoom ra / zoom vào nhịp thở bằng MAUI Animation gốc (không dùng while loop, không block UI thread).
+    /// Nút 3D bên trong đứng yên hoàn toàn.
     /// </summary>
-    private async void OnLessonNodeLoaded(object? sender, EventArgs e)
+    private void OnPulseRingLoaded(object? sender, EventArgs e)
     {
-        if (sender is not VisualElement element) return;
-        if (element.BindingContext is not LessonNodeViewModel { IsCurrent: true }) return;
+        if (sender is not VisualElement ring) return;
+        if (ring.BindingContext is not LessonNodeViewModel { IsCurrent: true }) return;
 
-        var token = _pulseCts?.Token ?? CancellationToken.None;
-        try
+        ring.AbortAnimation(RingPulseAnimName);
+
+        var pulse = new Animation
         {
-            while (!token.IsCancellationRequested && element.IsLoaded)
-            {
-                await element.ScaleToAsync(1.06, 750, Easing.SinInOut);
-                if (token.IsCancellationRequested) break;
-                await element.ScaleToAsync(0.96, 750, Easing.SinInOut);
-            }
-        }
-        catch
+            { 0.0, 0.5, new Animation(v => ring.Scale = v, 0.94, 1.09, Easing.SinInOut) },
+            { 0.5, 1.0, new Animation(v => ring.Scale = v, 1.09, 0.94, Easing.SinInOut) },
+            { 0.0, 0.5, new Animation(v => ring.Opacity = v, 1.0, 0.55, Easing.SinInOut) },
+            { 0.5, 1.0, new Animation(v => ring.Opacity = v, 0.55, 1.0, Easing.SinInOut) }
+        };
+
+        pulse.Commit(ring, RingPulseAnimName, rate: 16, length: 1500, repeat: () => ring.IsLoaded);
+        if (!_pulsingRings.Contains(ring))
         {
-            // Bỏ qua khi trang đã đóng
-        }
-        finally
-        {
-            element.Scale = 1.0;
+            _pulsingRings.Add(ring);
         }
     }
 
-    /// <summary>
-    /// Hiệu ứng zoom thu nhỏ khi nhấn rồi bật nảy đàn hồi khi nhả trước khi mở BottomSheet.
-    /// </summary>
-    private async void OnLessonNodeTapped(object? sender, TappedEventArgs e)
+    private void OnPulseRingUnloaded(object? sender, EventArgs e)
+    {
+        if (sender is not VisualElement ring) return;
+        ring.AbortAnimation(RingPulseAnimName);
+        _pulsingRings.Remove(ring);
+    }
+
+    private void OnLessonNodeClicked(object? sender, EventArgs e)
     {
         if (sender is not VisualElement element) return;
         if (element.BindingContext is not LessonNodeViewModel node) return;
 
-        try
-        {
-            await element.ScaleToAsync(0.86, 85, Easing.CubicOut);
-            await element.ScaleToAsync(1.08, 110, Easing.CubicOut);
-            await element.ScaleToAsync(1.0, 90, Easing.CubicInOut);
-        }
-        catch
-        {
-            element.Scale = 1.0;
-        }
-
         _viewModel.OpenLessonCommand.Execute(node);
+    }
+
+    private void OnGuideClicked(object? sender, EventArgs e)
+    {
+        if (sender is not VisualElement element) return;
+        if (element.BindingContext is not UnitRoadmapViewModel unit) return;
+
+        _viewModel.OpenGuideSheetCommand.Execute(unit);
+    }
+
+    private void OnStageTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is not VisualElement element) return;
+        if (element.BindingContext is not StageRoadmapViewModel stage) return;
+
+        _viewModel.SelectStageCommand.Execute(stage);
     }
 }

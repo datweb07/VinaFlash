@@ -106,6 +106,13 @@
     <Color x:Key="ProgressHighlight">#91E957</Color>
     <Color x:Key="OnNodeIcon">#FFFFFF</Color>
 
+    <!-- Dialog Tokens (dùng chung cho mọi hộp thoại trong hệ thống) -->
+    <Color x:Key="DialogScrimColor">#80101B20</Color>
+    <Color x:Key="DialogSurfaceLight">#FFFFFF</Color>
+    <Color x:Key="DialogSurfaceDark">#202F36</Color>
+    <Color x:Key="DialogBorderLight">#E5E5E5</Color>
+    <Color x:Key="DialogBorderDark">#37464F</Color>
+
     <!-- Skeleton Placeholder -->
     <Color x:Key="SkeletonLight">#E5E5E5</Color>
     <Color x:Key="SkeletonDark">#37464F</Color>

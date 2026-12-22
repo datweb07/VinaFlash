@@ -14,6 +14,7 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
     private readonly ICardRepository _cardRepository;
     private readonly IDateTimeProvider _clock;
     private readonly IAutoSyncCoordinator _autoSync;
+    private readonly IVfDialogService _dialogService;
 
     private Guid _deckId;
     private List<Card> _allCards = new();
@@ -45,12 +46,14 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
         IDeckRepository deckRepository,
         ICardRepository cardRepository,
         IDateTimeProvider clock,
-        IAutoSyncCoordinator autoSync)
+        IAutoSyncCoordinator autoSync,
+        IVfDialogService dialogService)
     {
         _deckRepository = deckRepository;
         _cardRepository = cardRepository;
         _clock = clock;
         _autoSync = autoSync;
+        _dialogService = dialogService;
         DeckDescription = string.Empty;
         DailyNewCardLimit = Deck.DefaultDailyNewCardLimit;
         SearchText = string.Empty;
@@ -144,11 +147,12 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
             return;
         }
 
-        bool confirm = await Shell.Current.DisplayAlertAsync(
-            "Xóa thẻ",
-            $"Xóa từ \"{card.FrontText}\" khỏi bộ thẻ?",
-            "Xóa",
-            "Hủy");
+        bool confirm = await _dialogService.ConfirmAsync(
+            title: "Xóa thẻ từ vựng?",
+            message: $"Bạn có chắc muốn xóa từ \"{card.FrontText}\" khỏi bộ thẻ này?",
+            confirmText: "Xóa",
+            cancelText: "Hủy",
+            isDanger: true);
 
         if (!confirm)
         {

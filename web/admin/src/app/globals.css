@@ -46,6 +46,12 @@
   --color-gold-shadow: #e5b200;
   --color-achievement: #ce82ff;
   --color-progress-highlight: #91e957;
+
+  /* Dialog Tokens (đồng bộ 100% với Mobile Colors.xaml) */
+  --dialog-scrim: rgba(16, 27, 32, 0.5);
+  --dialog-surface: #ffffff;
+  --dialog-border: #e5e5e5;
+  --dialog-radius: 24px;
 }
 
 .dark {
@@ -88,6 +94,12 @@
   --color-gold-shadow: #e5b200;
   --color-achievement: #ce82ff;
   --color-progress-highlight: #91e957;
+
+  /* Dialog Tokens */
+  --dialog-scrim: rgba(16, 27, 32, 0.65);
+  --dialog-surface: #202f36;
+  --dialog-border: #37464f;
+  --dialog-radius: 24px;
 }
 
 @layer base {

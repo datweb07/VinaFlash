@@ -17,6 +17,7 @@ public partial class DecksViewModel : BaseViewModel
     private readonly ILocalDatabaseSeeder _seeder;
     private readonly IDateTimeProvider _clock;
     private readonly IAutoSyncCoordinator _autoSync;
+    private readonly IVfDialogService _dialogService;
     private bool _hasSeeded;
 
     public ObservableCollection<DeckItemViewModel> Decks { get; } = new();
@@ -54,7 +55,8 @@ public partial class DecksViewModel : BaseViewModel
         ILocalLearningRepository learningRepository,
         ILocalDatabaseSeeder seeder,
         IDateTimeProvider clock,
-        IAutoSyncCoordinator autoSync)
+        IAutoSyncCoordinator autoSync,
+        IVfDialogService dialogService)
     {
         _deckRepository = deckRepository;
         _cardRepository = cardRepository;
@@ -62,6 +64,7 @@ public partial class DecksViewModel : BaseViewModel
         _seeder = seeder;
         _clock = clock;
         _autoSync = autoSync;
+        _dialogService = dialogService;
         Title = "Ôn tập";
         SyncThemeLabel();
     }
@@ -214,11 +217,12 @@ public partial class DecksViewModel : BaseViewModel
             return;
         }
 
-        bool confirm = await Shell.Current.DisplayAlertAsync(
-            "Xóa bộ thẻ",
-            $"Bạn có chắc muốn xóa bộ thẻ \"{deck.Name}\" cùng {deck.TotalCards} thẻ bên trong?",
-            "Xóa",
-            "Hủy");
+        bool confirm = await _dialogService.ConfirmAsync(
+            title: "Xóa bộ thẻ?",
+            message: $"Bạn có chắc muốn xóa bộ thẻ \"{deck.Name}\" cùng {deck.TotalCards} thẻ bên trong?",
+            confirmText: "Xóa",
+            cancelText: "Hủy",
+            isDanger: true);
 
         if (!confirm)
         {

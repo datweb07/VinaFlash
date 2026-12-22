@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Components.VfDialogPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    BackgroundColor="{StaticResource DialogScrimColor}"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+    <Grid Padding="24">
+        <!-- Chạm nền mờ để đóng (trả về false) -->
+        <BoxView BackgroundColor="Transparent">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnBackdropTapped" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <!-- Hộp thoại chuẩn VinaFlash sử dụng DialogCardStyle / DialogTitleStyle / DialogMessageStyle -->
+        <Border x:Name="DialogCard"
+                Style="{StaticResource DialogCardStyle}"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                WidthRequest="328"
+                MaximumWidthRequest="360">
+
+            <VerticalStackLayout Spacing="14">
+
+                <!-- Biểu tượng trạng thái tròn -->
+                <Border x:Name="IconBadge"
+                        WidthRequest="56"
+                        HeightRequest="56"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 28"
+                        HorizontalOptions="Center">
+                    <Path x:Name="IconPath"
+                          Aspect="Uniform"
+                          WidthRequest="26"
+                          HeightRequest="26"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center" />
+                </Border>
+
+                <!-- Tiêu đề & Nội dung -->
+                <VerticalStackLayout Spacing="6">
+                    <Label x:Name="TitleLabel" Style="{StaticResource DialogTitleStyle}" />
+                    <Label x:Name="MessageLabel" Style="{StaticResource DialogMessageStyle}" />
+                </VerticalStackLayout>
+
+                <!-- Các nút hành động chuẩn 3D VinaFlash -->
+                <VerticalStackLayout Spacing="10" Margin="0,6,0,0">
+                    <components:PrimaryButton x:Name="ConfirmButton" />
+                    <components:OutlinedButton x:Name="CancelButton" Tone="Neutral" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+
+</ContentPage>

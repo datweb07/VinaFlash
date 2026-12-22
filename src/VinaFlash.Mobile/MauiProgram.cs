@@ -44,6 +44,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IAppPreferencesService, MauiAppPreferencesService>();
         builder.Services.AddSingleton<IDailyReminderService, MauiDailyReminderService>();
         builder.Services.AddSingleton<IAutoSyncCoordinator, AutoSyncCoordinator>();
+        builder.Services.AddSingleton<IVfDialogService, VfDialogService>();
 
         // 2. Đăng ký Shell & App
         builder.Services.AddSingleton<AppShell>();

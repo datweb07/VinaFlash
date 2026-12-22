@@ -58,6 +58,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private readonly IApiClient _apiClient;
     private readonly Services.IAppPreferencesService _appPreferences;
     private readonly Services.IAutoSyncCoordinator _autoSync;
+    private readonly Services.IVfDialogService _dialogService;
     private readonly Stopwatch _stopwatch = new();
 
     private LessonDetailDto? _lesson;
@@ -190,7 +191,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         ITextToSpeechService tts,
         IApiClient apiClient,
         Services.IAppPreferencesService appPreferences,
-        Services.IAutoSyncCoordinator autoSync)
+        Services.IAutoSyncCoordinator autoSync,
+        Services.IVfDialogService dialogService)
     {
         _learningRepository = learningRepository;
         _gradingService = gradingService;
@@ -198,6 +200,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         _apiClient = apiClient;
         _appPreferences = appPreferences;
         _autoSync = autoSync;
+        _dialogService = dialogService;
         IsHeartsEnabled = appPreferences.HeartsEnabled;
         Title = "Bài học";
     }
@@ -682,7 +685,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         if (LessonVocabulary.Count == 0) return;
         int added = await _learningRepository.AddVocabularyToLearnedDeckAsync(LessonVocabulary);
         VocabularyAddedMessage = added > 0
-            ? $"Đã thêm {added} từ mới vào bộ thẻ \"{VinaFlash.Infrastructure.Local.Repositories.SqliteLearningRepository.LearnedVocabularyDeckName}\" để ôn SM-2."
+            ? $"Đã thêm {added} từ mới vào bộ thẻ \"{VinaFlash.Infrastructure.Local.Repositories.SqliteLearningRepository.LearnedVocabularyDeckName}\"."
             : "Tất cả từ vựng bài này đã có sẵn trong bộ thẻ Ôn tập.";
     }
 
@@ -691,11 +694,12 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     {
         if (!IsCompleted)
         {
-            bool confirm = await Shell.Current.DisplayAlertAsync(
-                "Thoát bài học?",
-                "Tiến độ của bài học hiện tại sẽ không được lưu nếu bạn thoát giữa chừng.",
-                "Thoát",
-                "Học tiếp");
+            bool confirm = await _dialogService.ConfirmAsync(
+                title: "Thoát bài học?",
+                message: "Tiến độ của bài học hiện tại sẽ không được lưu nếu bạn thoát giữa chừng.",
+                confirmText: "Thoát",
+                cancelText: "Học tiếp",
+                isDanger: true);
             if (!confirm) return;
         }
 
