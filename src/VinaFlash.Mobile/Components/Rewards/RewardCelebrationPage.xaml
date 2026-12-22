@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Components.Rewards.RewardCelebrationPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    BackgroundColor="{StaticResource DialogScrimColor}"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+    <Grid>
+        <!-- Nền mờ: chạm ngoài thẻ để tiếp tục sau khi hiệu ứng sẵn sàng -->
+        <BoxView BackgroundColor="Transparent">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnBackdropTapped" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <!-- Canvas hiệu ứng 60fps thuần Microsoft.Maui.Graphics (Confetti / Starburst / Flame / SparkleFly) -->
+        <GraphicsView x:Name="ParticleCanvas"
+                      InputTransparent="True"
+                      HorizontalOptions="Fill"
+                      VerticalOptions="Fill" />
+
+        <!-- Thẻ ăn mừng chính giữa màn hình -->
+        <Border x:Name="CelebrationCard"
+                Style="{StaticResource DialogCardStyle}"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                WidthRequest="332"
+                MaximumWidthRequest="370"
+                Margin="20">
+
+            <VerticalStackLayout Spacing="14" HorizontalOptions="Fill">
+
+                <!-- Nhãn phân loại sự kiện -->
+                <Border x:Name="CategoryPill"
+                        HorizontalOptions="Center"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="12,5">
+                    <Label x:Name="CategoryLabel"
+                           FontFamily="NunitoBlack"
+                           FontSize="11"
+                           CharacterSpacing="0.8"
+                           HorizontalTextAlignment="Center" />
+                </Border>
+
+                <!-- Cụm biểu tượng trung tâm (hỗ trợ xoay 3D, bùng lửa, mở hộp quà, bay lên ví) -->
+                <Grid x:Name="HeroStage"
+                      WidthRequest="128"
+                      HeightRequest="128"
+                      HorizontalOptions="Center"
+                      Margin="0,4,0,0">
+
+                    <!-- Vòng hào quang phía sau -->
+                    <Border x:Name="HeroGlowRing"
+                            WidthRequest="118"
+                            HeightRequest="118"
+                            StrokeThickness="3"
+                            StrokeShape="RoundRectangle 59"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            Opacity="0.35" />
+
+                    <!-- Biểu tượng chính -->
+                    <Border x:Name="HeroBadge"
+                            WidthRequest="92"
+                            HeightRequest="92"
+                            StrokeThickness="3"
+                            StrokeShape="RoundRectangle 46"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnHeroTapped" />
+                        </Border.GestureRecognizers>
+                        <Path x:Name="HeroIconPath"
+                              Aspect="Uniform"
+                              WidthRequest="44"
+                              HeightRequest="44"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <!-- Bộ đếm số (XP đếm lên / Số ngày Streak / Số lượng vật phẩm) -->
+                <Label x:Name="CounterLabel"
+                       FontFamily="NunitoBlack"
+                       FontSize="34"
+                       HorizontalTextAlignment="Center"
+                       IsVisible="False" />
+
+                <!-- Tiêu đề & Mô tả -->
+                <VerticalStackLayout Spacing="6">
+                    <Label x:Name="TitleLabel"
+                           Style="{StaticResource DialogTitleStyle}"
+                           FontSize="22" />
+                    <Label x:Name="SubtitleLabel"
+                           Style="{StaticResource DialogMessageStyle}"
+                           FontSize="14" />
+                </VerticalStackLayout>
+
+                <!-- Nhãn trạng thái tạm thời khi offline (Ràng buộc #4) -->
+                <Border x:Name="ProvisionalBadge"
+                        IsVisible="False"
+                        HorizontalOptions="Center"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource WarningSoftLight}, Dark={StaticResource WarningSoftDark}}"
+                        Stroke="{StaticResource WarningLight}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="10,4">
+                    <Label Text="Tạm tính offline • Chờ máy chủ xác nhận"
+                           FontFamily="NunitoBold"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"
+                           HorizontalTextAlignment="Center" />
+                </Border>
+
+                <!-- Tối đa 1 hành động chính trên màn ăn mừng -->
+                <components:PrimaryButton x:Name="ActionButton"
+                                          Margin="0,6,0,0" />
+
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+
+</ContentPage>
