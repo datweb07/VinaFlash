@@ -48,6 +48,7 @@ jobs:
           API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL || '' }}
         run: |
           dotnet publish src/VinaFlash.Mobile/VinaFlash.Mobile.csproj \
+            -p:TargetFrameworks=net10.0-android \
             -f net10.0-android \
             -c Release \
             -p:AndroidPackageFormat=apk \
@@ -111,13 +112,16 @@ jobs:
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL || '' }}
         run: |
+          $ErrorActionPreference = "Stop"
           dotnet publish src/VinaFlash.Mobile/VinaFlash.Mobile.csproj `
+            -p:TargetFrameworks=net10.0-windows10.0.19041.0 `
             -f net10.0-windows10.0.19041.0 `
             -c Release `
             -r win-x64 `
             --self-contained true `
             -p:WindowsPackageType=None `
             -o ./publish/windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           New-Item -ItemType Directory -Path ./dist/windows -Force | Out-Null
           Compress-Archive -Path ./publish/windows/* -DestinationPath ./dist/windows/VinaFlash-windows-x64-latest.zip -Force
