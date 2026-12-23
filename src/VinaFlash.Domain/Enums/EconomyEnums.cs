@@ -39,5 +39,8 @@ public enum WalletTransactionReason
     ShopPurchase = 6,
     EventReward = 7,
     AdminAdjustment = 8,
-    Refund = 9
+    Refund = 9,
+    GiftSent = 10,
+    GiftOpened = 11,
+    FriendsQuestReward = 12
 }
