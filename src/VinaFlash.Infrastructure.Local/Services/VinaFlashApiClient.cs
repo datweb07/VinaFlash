@@ -8,6 +8,7 @@ using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Practice;
+using VinaFlash.Application.Quests;
 
 namespace VinaFlash.Infrastructure.Local.Services;
 
@@ -155,6 +156,18 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<AvatarConfigDto>> UpdateMyAvatarAsync(UpdateAvatarRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<AvatarConfigDto>(HttpMethod.Put, "/api/avatar/me", request, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<Achievement2Dto>>> GetAchievementsV2Async(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<Achievement2Dto>>(HttpMethod.Get, "/api/achievements/v2", body: null, expectBody: true, ct);
+
+    public Task<Result<ClaimRewardResponseDto>> ClaimAchievementRewardAsync(Guid achievementId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<ClaimRewardResponseDto>(HttpMethod.Post, $"/api/achievements/{achievementId}/claim", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<QuestProgressDto>>> GetQuestsAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<QuestProgressDto>>(HttpMethod.Get, "/api/quests", body: null, expectBody: true, ct);
+
+    public Task<Result<ClaimRewardResponseDto>> ClaimQuestRewardAsync(Guid questId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<ClaimRewardResponseDto>(HttpMethod.Post, $"/api/quests/{questId}/claim", body: null, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,

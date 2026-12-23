@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Tủ Huy hiệu 2.0 & Nhiệm vụ Ngày/Tuần/Tháng -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Tủ Huy hiệu &amp; Nhiệm vụ 2.0" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Nhận thưởng nhiệm vụ ngày/tuần/tháng, huân chương Đồng–Kim cương và chia sẻ thành tích." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Tủ Huy hiệu &amp; Nhiệm vụ"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenTrophyAndQuestsCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Quản lý Nhân vật & Tủ đồ Avatar -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">
