@@ -2,6 +2,7 @@ using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
+using VinaFlash.Application.Events;
 using VinaFlash.Application.Feed;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
@@ -81,4 +82,11 @@ public interface IApiClient
     Task<Result<IReadOnlyList<FriendsQuestDto>>> GetActiveFriendsQuestsAsync(CancellationToken ct = default);
     Task<Result<FriendsQuestDto>> StartWeeklyFriendsQuestAsync(Guid friendUserId, CancellationToken ct = default);
     Task<Result<ClaimFriendsQuestResponseDto>> ClaimFriendsQuestAsync(Guid questId, CancellationToken ct = default);
+
+    // Seasonal Events (Giai đoạn 10)
+    Task<Result<ActiveEventsOverviewDto>> GetActiveSeasonalEventsAsync(CancellationToken ct = default);
+    Task<Result<SeasonalEventDetailDto>> GetSeasonalEventDetailAsync(Guid eventId, CancellationToken ct = default);
+    Task<Result<ClaimEventRewardResponseDto>> ClaimEventTaskAsync(Guid eventId, Guid taskId, CancellationToken ct = default);
+    Task<Result<ClaimEventRewardResponseDto>> ClaimEventTierAsync(Guid eventId, int tierOrder, CancellationToken ct = default);
+    Task<Result<PurchaseEventShopItemResponseDto>> PurchaseEventShopItemAsync(Guid eventId, PurchaseEventShopItemRequest request, CancellationToken ct = default);
 }

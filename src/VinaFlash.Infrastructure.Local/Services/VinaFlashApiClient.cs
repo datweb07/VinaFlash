@@ -6,6 +6,7 @@ using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
+using VinaFlash.Application.Events;
 using VinaFlash.Application.Feed;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Practice;
@@ -271,6 +272,21 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<ClaimFriendsQuestResponseDto>> ClaimFriendsQuestAsync(Guid questId, CancellationToken ct = default) =>
         SendAuthorizedAsync<ClaimFriendsQuestResponseDto>(HttpMethod.Post, $"/api/friends/quests/{questId}/claim", body: null, expectBody: true, ct);
+
+    public Task<Result<ActiveEventsOverviewDto>> GetActiveSeasonalEventsAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<ActiveEventsOverviewDto>(HttpMethod.Get, "/api/events/active", body: null, expectBody: true, ct);
+
+    public Task<Result<SeasonalEventDetailDto>> GetSeasonalEventDetailAsync(Guid eventId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<SeasonalEventDetailDto>(HttpMethod.Get, $"/api/events/{eventId}", body: null, expectBody: true, ct);
+
+    public Task<Result<ClaimEventRewardResponseDto>> ClaimEventTaskAsync(Guid eventId, Guid taskId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<ClaimEventRewardResponseDto>(HttpMethod.Post, $"/api/events/{eventId}/tasks/{taskId}/claim", body: null, expectBody: true, ct);
+
+    public Task<Result<ClaimEventRewardResponseDto>> ClaimEventTierAsync(Guid eventId, int tierOrder, CancellationToken ct = default) =>
+        SendAuthorizedAsync<ClaimEventRewardResponseDto>(HttpMethod.Post, $"/api/events/{eventId}/tiers/{tierOrder}/claim", body: null, expectBody: true, ct);
+
+    public Task<Result<PurchaseEventShopItemResponseDto>> PurchaseEventShopItemAsync(Guid eventId, PurchaseEventShopItemRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PurchaseEventShopItemResponseDto>(HttpMethod.Post, $"/api/events/{eventId}/shop/purchase", request, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,

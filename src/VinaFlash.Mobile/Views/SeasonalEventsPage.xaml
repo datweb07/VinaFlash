@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.SeasonalEventsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:ev="clr-namespace:VinaFlash.Application.Events;assembly=VinaFlash.Application"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:SeasonalEventsViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    Title="Sự kiện theo mùa">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- 1. Thanh tiêu đề -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Padding="16,14"
+              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+            <components:OutlinedButton Grid.Column="0"
+                                       Text="Quay lại"
+                                       IsCompact="True"
+                                       Tone="Neutral"
+                                       Command="{Binding GoBackCommand}" />
+            <Label Grid.Column="1"
+                   Text="Sự kiện theo mùa"
+                   Style="{StaticResource SectionTitleStyle}"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center" />
+            <BoxView Grid.Column="2" WidthRequest="64" Color="Transparent" />
+        </Grid>
+
+        <!-- 2. Nội dung chính -->
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,8,16,32" Spacing="14">
+
+                    <!-- BANNER REMOTE THEME (WCAG AA + Offline Fallback) -->
+                    <Border BackgroundColor="{Binding BannerSurfaceColor}"
+                            Stroke="{Binding BannerAccentColor}"
+                            StrokeThickness="2"
+                            StrokeShape="RoundRectangle 18"
+                            Padding="16">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding MascotHatLabel}"
+                                   FontFamily="NunitoExtraBold"
+                                   FontSize="12"
+                                   TextColor="{Binding BannerAccentColor}" />
+                            <Label Text="{Binding BannerTitle}"
+                                   Style="{StaticResource HeadlineStyle}" />
+                            <Label Text="{Binding BannerSubtitle}"
+                                   Style="{StaticResource CaptionStyle}" />
+                            <Label IsVisible="{Binding HasActiveEvent}"
+                                   Text="{Binding CurrencyBalanceText}"
+                                   FontFamily="NunitoExtraBold"
+                                   FontSize="14"
+                                   TextColor="{Binding BannerAccentColor}"
+                                   Margin="0,4,0,0" />
+                            <Label IsVisible="{Binding HasActiveEvent}"
+                                   Text="{Binding TimeRemainingText}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   FontSize="12" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Chuyển sự kiện nếu có nhiều sự kiện chồng nhau -->
+                    <FlexLayout IsVisible="{Binding HasMultipleEvents}"
+                                Wrap="Wrap"
+                                JustifyContent="Start"
+                                BindableLayout.ItemsSource="{Binding ActiveEvents}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="ev:SeasonalEventSummaryDto">
+                                <components:OutlinedButton Text="{Binding Name}"
+                                                           IsCompact="True"
+                                                           Tone="Accent"
+                                                           Margin="0,0,6,6"
+                                                           Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SeasonalEventsViewModel}}, Path=SelectEventCommand}"
+                                                           CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <!-- Lỗi / Offline / Thành công -->
+                    <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                    </Border>
+
+                    <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                            Style="{StaticResource SuccessBannerStyle}">
+                        <Label Text="{Binding StatusMessage}"
+                               FontFamily="NunitoBold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    </Border>
+
+                    <!-- Trạng thái không có sự kiện đang mở -->
+                    <components:SurfaceCard IsVisible="{Binding HasNoActiveEvents}">
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center" Padding="8">
+                            <Label Text="🎉" FontSize="36" HorizontalTextAlignment="Center" />
+                            <Label Text="Hiện chưa có sự kiện nào đang diễn ra"
+                                   Style="{StaticResource SectionTitleStyle}"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="Các vật phẩm sự kiện bạn đã đổi trước đây vẫn được lưu giữ vĩnh viễn trong tủ đồ!"
+                                   Style="{StaticResource CaptionStyle}"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <!-- 3 Tab con khi có sự kiện đang mở -->
+                    <VerticalStackLayout IsVisible="{Binding HasActiveEvent}" Spacing="14">
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <components:OutlinedButton Grid.Column="0" Text="Nhiệm vụ" IsCompact="True"
+                                                       Tone="{Binding TasksTabTone}"
+                                                       Command="{Binding SelectTabCommand}" CommandParameter="Tasks" />
+                            <components:OutlinedButton Grid.Column="1" Text="Bậc thưởng" IsCompact="True"
+                                                       Tone="{Binding TiersTabTone}"
+                                                       Command="{Binding SelectTabCommand}" CommandParameter="Tiers" />
+                            <components:OutlinedButton Grid.Column="2" Text="Cửa hàng" IsCompact="True"
+                                                       Tone="{Binding ShopTabTone}"
+                                                       Command="{Binding SelectTabCommand}" CommandParameter="Shop" />
+                        </Grid>
+
+                        <!-- TAB 1: NHIỆM VỤ SỰ KIỆN -->
+                        <VerticalStackLayout IsVisible="{Binding IsTasksTab}"
+                                             BindableLayout.ItemsSource="{Binding Tasks}"
+                                             Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EventTaskRowViewModel">
+                                    <components:SurfaceCard IsElevated="True" CardPadding="14">
+                                        <VerticalStackLayout Spacing="6">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <Label Grid.Column="0" Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
+                                                <Label Grid.Column="1" Text="{Binding ProgressText}" FontFamily="NunitoBold" FontSize="13" />
+                                            </Grid>
+                                            <Label Text="{Binding Description}" Style="{StaticResource CaptionStyle}" />
+                                            <ProgressBar Progress="{Binding ProgressRatio}" ProgressColor="{StaticResource PrimaryLight}" />
+                                            <Label Text="{Binding RewardText}"
+                                                   FontFamily="NunitoBold"
+                                                   FontSize="13"
+                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+                                            <components:PrimaryButton IsVisible="{Binding CanClaim}"
+                                                                      Text="Nhận vật phẩm sự kiện"
+                                                                      Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SeasonalEventsViewModel}}, Path=ClaimTaskCommand}"
+                                                                      CommandParameter="{Binding .}" />
+                                            <Label IsVisible="{Binding CanClaim, Converter={StaticResource InvertedBoolConverter}}"
+                                                   Text="{Binding StatusLabel}"
+                                                   Style="{StaticResource CaptionStyle}" />
+                                        </VerticalStackLayout>
+                                    </components:SurfaceCard>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <!-- TAB 2: BẬC THƯỞNG THEO MỐC -->
+                        <VerticalStackLayout IsVisible="{Binding IsTiersTab}"
+                                             BindableLayout.ItemsSource="{Binding RewardTiers}"
+                                             Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EventTierRowViewModel">
+                                    <components:SurfaceCard IsElevated="True" CardPadding="14">
+                                        <VerticalStackLayout Spacing="6">
+                                            <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
+                                            <Label Text="{Binding RequirementText}" Style="{StaticResource CaptionStyle}" />
+                                            <Label Text="{Binding RewardText}"
+                                                   FontFamily="NunitoBold"
+                                                   FontSize="13"
+                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+                                            <components:PrimaryButton IsVisible="{Binding CanClaim}"
+                                                                      Text="Nhận thưởng mốc"
+                                                                      Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SeasonalEventsViewModel}}, Path=ClaimTierCommand}"
+                                                                      CommandParameter="{Binding .}" />
+                                            <Label IsVisible="{Binding CanClaim, Converter={StaticResource InvertedBoolConverter}}"
+                                                   Text="{Binding StatusLabel}"
+                                                   Style="{StaticResource CaptionStyle}" />
+                                        </VerticalStackLayout>
+                                    </components:SurfaceCard>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <!-- TAB 3: CỬA HÀNG SỰ KIỆN -->
+                        <VerticalStackLayout IsVisible="{Binding IsShopTab}"
+                                             BindableLayout.ItemsSource="{Binding ShopItems}"
+                                             Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EventShopRowViewModel">
+                                    <components:SurfaceCard IsElevated="True" CardPadding="14">
+                                        <VerticalStackLayout Spacing="6">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <Label Grid.Column="0" Text="{Binding Name}" FontFamily="NunitoExtraBold" FontSize="15" />
+                                                <Label Grid.Column="1" Text="{Binding LimitText}" Style="{StaticResource CaptionStyle}" FontSize="12" />
+                                            </Grid>
+                                            <Label Text="{Binding Description}" Style="{StaticResource CaptionStyle}" />
+                                            <Label Text="{Binding CostText}"
+                                                   FontFamily="NunitoBold"
+                                                   FontSize="13"
+                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+                                            <components:OutlinedButton IsVisible="{Binding CanPurchase}"
+                                                                       Text="Đổi quà ngay"
+                                                                       Tone="Accent"
+                                                                       Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SeasonalEventsViewModel}}, Path=PurchaseShopItemCommand}"
+                                                                       CommandParameter="{Binding .}" />
+                                        </VerticalStackLayout>
+                                    </components:SurfaceCard>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

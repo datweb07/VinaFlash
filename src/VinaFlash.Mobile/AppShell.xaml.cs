@@ -24,6 +24,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("public-profile", typeof(PublicProfilePage));
         Routing.RegisterRoute("feed", typeof(FeedPage));
         Routing.RegisterRoute("friend-engagement", typeof(FriendEngagementPage));
+        Routing.RegisterRoute("seasonal-events", typeof(SeasonalEventsPage));
 #if DEBUG
         Routing.RegisterRoute("reward-playground", typeof(Views.Debug.RewardPlaygroundPage));
 #endif
