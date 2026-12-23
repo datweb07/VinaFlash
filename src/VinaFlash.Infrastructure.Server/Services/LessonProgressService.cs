@@ -5,6 +5,7 @@ using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
+using VinaFlash.Application.Social;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Infrastructure.Server.Persistence;
@@ -32,17 +33,20 @@ public sealed class LessonProgressService : ILessonProgressService
     private readonly IXpStreakCalculator _xpCalculator;
     private readonly IDateTimeProvider _clock;
     private readonly IEconomyService _economyService;
+    private readonly IFriendEngagementService _friendEngagementService;
 
     public LessonProgressService(
         AppDbContext db,
         IXpStreakCalculator xpCalculator,
         IDateTimeProvider clock,
-        IEconomyService economyService)
+        IEconomyService economyService,
+        IFriendEngagementService friendEngagementService)
     {
         _db = db;
         _xpCalculator = xpCalculator;
         _clock = clock;
         _economyService = economyService;
+        _friendEngagementService = friendEngagementService;
     }
 
     public async Task<Result<LessonAttemptResultDto>> SubmitAttemptAsync(
@@ -274,6 +278,13 @@ public sealed class LessonProgressService : ILessonProgressService
         }
 
         await _db.SaveChangesAsync(ct);
+
+        // 6.5 GĐ9: Cập nhật Friend Streak & Friends Quest tuần khi người học có XP
+        if (xpCalc.XpAwarded > 0)
+        {
+            await _friendEngagementService.RecordStudyForFriendStreaksAndQuestsAsync(
+                userId, todayLocal, xpCalc.XpAwarded, ct);
+        }
 
         // 7. Đánh giá và mở khóa thành tích mới
         var newlyUnlocked = await EvaluateAndUnlockAchievementsAsync(userId, stats, now, ct);

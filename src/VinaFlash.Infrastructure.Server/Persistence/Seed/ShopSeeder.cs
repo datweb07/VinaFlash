@@ -120,6 +120,57 @@ public static class ShopSeeder
                 SortOrder = 5,
                 CreatedAt = now,
                 UpdatedAt = now
+            },
+            new()
+            {
+                Code = "gift_lucky_coins",
+                Name = "Hộp Xu May Mắn",
+                Description = "Món quà nhỏ gửi tặng bạn bè: người nhận mở ra được 20 Xu học tập.",
+                Category = ShopItemCategory.Gift,
+                Currency = CurrencyType.Coin,
+                Price = 30,
+                MaxPerUser = null,
+                MaxOwnedQuantity = 10,
+                DurationMinutes = null,
+                IconKey = "gift_coins",
+                IsActive = true,
+                SortOrder = 6,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "gift_cheer_coffee",
+                Name = "Ly Cà Phê Cố Lên",
+                Description = "Cổ vũ bạn bè giữ streak: người nhận mở ra được 35 Xu học tập.",
+                Category = ShopItemCategory.Gift,
+                Currency = CurrencyType.Coin,
+                Price = 50,
+                MaxPerUser = null,
+                MaxOwnedQuantity = 10,
+                DurationMinutes = null,
+                IconKey = "gift_coffee",
+                IsActive = true,
+                SortOrder = 7,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "gift_xp_boost",
+                Name = "Hộp Quà Tăng Tốc XP",
+                Description = "Tặng bạn 1 vật phẩm Tăng tốc XP (15 phút) cho buổi học kế tiếp.",
+                Category = ShopItemCategory.Gift,
+                Currency = CurrencyType.Coin,
+                Price = 120,
+                MaxPerUser = null,
+                MaxOwnedQuantity = 5,
+                DurationMinutes = 15,
+                IconKey = "gift_boost",
+                IsActive = true,
+                SortOrder = 8,
+                CreatedAt = now,
+                UpdatedAt = now
             }
         };
 
