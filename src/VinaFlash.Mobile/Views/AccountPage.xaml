@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Cộng đồng & Bảng tin hoạt động -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Cộng đồng &amp; Bảng tin" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Xem thành tích mới của bạn bè, thả cảm xúc cổ vũ và cùng nhau duy trì động lực học." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Bảng tin Cộng đồng"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenFeedCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Bạn bè, Theo dõi & Quyền riêng tư -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">

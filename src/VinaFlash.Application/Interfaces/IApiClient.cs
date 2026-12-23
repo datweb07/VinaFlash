@@ -2,6 +2,7 @@ using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
+using VinaFlash.Application.Feed;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
 using VinaFlash.Application.Social;
@@ -65,4 +66,8 @@ public interface IApiClient
     Task<Result<PrivacySettingsDto>> GetPrivacySettingsAsync(CancellationToken ct = default);
     Task<Result<PrivacySettingsDto>> UpdatePrivacySettingsAsync(PrivacySettingsDto settings, CancellationToken ct = default);
     Task<Result<PublicUserProfileDto>> GetPublicProfileByUsernameAsync(string username, CancellationToken ct = default);
+
+    // System-Generated Feed (Giai đoạn 8)
+    Task<Result<FeedPageDto>> GetFeedAsync(string? cursor = null, int pageSize = 20, CancellationToken ct = default);
+    Task<Result<ToggleReactionResponse>> ToggleFeedReactionAsync(Guid eventId, VinaFlash.Domain.Enums.ReactionType reaction, CancellationToken ct = default);
 }
