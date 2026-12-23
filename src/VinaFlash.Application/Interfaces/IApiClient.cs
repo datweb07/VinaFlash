@@ -70,4 +70,15 @@ public interface IApiClient
     // System-Generated Feed (Giai đoạn 8)
     Task<Result<FeedPageDto>> GetFeedAsync(string? cursor = null, int pageSize = 20, CancellationToken ct = default);
     Task<Result<ToggleReactionResponse>> ToggleFeedReactionAsync(Guid eventId, VinaFlash.Domain.Enums.ReactionType reaction, CancellationToken ct = default);
+
+    // Friend Gifts, Friend Streaks & Friends Quests (Giai đoạn 9)
+    Task<Result<IReadOnlyList<GiftCatalogItemDto>>> GetGiftCatalogAsync(CancellationToken ct = default);
+    Task<Result<IReadOnlyList<GiftInboxItemDto>>> GetGiftInboxAsync(CancellationToken ct = default);
+    Task<Result<GiftInboxItemDto>> SendGiftAsync(SendGiftRequest request, CancellationToken ct = default);
+    Task<Result<OpenGiftResponseDto>> OpenGiftAsync(Guid giftId, CancellationToken ct = default);
+    Task<Result<IReadOnlyList<FriendStreakDto>>> GetFriendStreaksAsync(CancellationToken ct = default);
+    Task<Result<NudgeFriendResponseDto>> NudgeFriendAsync(Guid friendUserId, CancellationToken ct = default);
+    Task<Result<IReadOnlyList<FriendsQuestDto>>> GetActiveFriendsQuestsAsync(CancellationToken ct = default);
+    Task<Result<FriendsQuestDto>> StartWeeklyFriendsQuestAsync(Guid friendUserId, CancellationToken ct = default);
+    Task<Result<ClaimFriendsQuestResponseDto>> ClaimFriendsQuestAsync(Guid questId, CancellationToken ct = default);
 }

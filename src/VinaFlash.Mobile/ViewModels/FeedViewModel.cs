@@ -228,9 +228,8 @@ public partial class FeedViewModel : BaseViewModel
     private async Task OpenGiftAsync(FeedItemViewModel? item)
     {
         if (item is null) return;
-        await _dialogService.AlertAsync(
-            "Tặng quà cho bạn bè",
-            $"Tính năng tặng quà chúc mừng {item.ActorDisplayName} sẽ được mở khóa ở Giai đoạn 9!");
+        await Shell.Current.GoToAsync(
+            $"friend-engagement?tab=Send&receiverId={item.Model.ActorUserId}&receiverName={Uri.EscapeDataString(item.ActorDisplayName)}");
     }
 
     [RelayCommand]

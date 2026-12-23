@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Quà tặng, Friend Streak & Friends Quest -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Quà tặng, Chuỗi bạn bè &amp; Quest" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Mở hộp quà bạn tặng, gửi quà cổ vũ, giữ chuỗi học chung và hoàn thành Friends Quest tuần." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Quà &amp; Chuỗi bạn bè"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenFriendEngagementCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Cộng đồng & Bảng tin hoạt động -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">
