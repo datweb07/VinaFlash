@@ -1,6 +1,7 @@
 using System.Text;
 using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Economy;
+using VinaFlash.Application.Events;
 using VinaFlash.Application.Feed;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Practice;
@@ -99,6 +100,7 @@ public static class DependencyInjection
         services.AddScoped<ISocialService, VinaFlash.Infrastructure.Server.Services.SocialService>();
         services.AddScoped<IFeedService, VinaFlash.Infrastructure.Server.Services.FeedService>();
         services.AddScoped<IFriendEngagementService, VinaFlash.Infrastructure.Server.Services.FriendEngagementService>();
+        services.AddScoped<ISeasonalEventService, VinaFlash.Infrastructure.Server.Services.SeasonalEventService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAuditLogService, VinaFlash.Infrastructure.Server.Services.AuditLogService>();
         services.Configure<VinaFlash.Infrastructure.Server.Storage.R2StorageOptions>(
             configuration.GetSection(VinaFlash.Infrastructure.Server.Storage.R2StorageOptions.SectionName));

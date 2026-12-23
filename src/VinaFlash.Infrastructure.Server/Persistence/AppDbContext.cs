@@ -67,6 +67,13 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<FriendStreak> FriendStreaks => Set<FriendStreak>();
     public DbSet<FriendsQuest> FriendsQuests => Set<FriendsQuest>();
 
+    // Seasonal Events (Giai đoạn 10)
+    public DbSet<SeasonalEvent> SeasonalEvents => Set<SeasonalEvent>();
+    public DbSet<EventTask> EventTasks => Set<EventTask>();
+    public DbSet<EventRewardTier> EventRewardTiers => Set<EventRewardTier>();
+    public DbSet<EventShopItem> EventShopItems => Set<EventShopItem>();
+    public DbSet<UserEventProgress> UserEventProgresses => Set<UserEventProgress>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -595,6 +602,100 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasIndex(q => new { q.UserAId, q.UserBId, q.WeekKey }).IsUnique();
             entity.HasIndex(q => q.WeekKey);
             entity.HasQueryFilter(q => !q.IsDeleted);
+        });
+
+        // --- Seasonal Events (Giai đoạn 10) ---
+
+        builder.Entity<SeasonalEvent>(entity =>
+        {
+            entity.ToTable("seasonal_events");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Code).HasMaxLength(80).IsRequired();
+            entity.Property(e => e.Name).HasMaxLength(160).IsRequired();
+            entity.Property(e => e.Description).HasMaxLength(600).IsRequired();
+            entity.Property(e => e.TimeZoneId).HasMaxLength(80).IsRequired();
+            entity.Property(e => e.CurrencyCode).HasMaxLength(60).IsRequired();
+            entity.Property(e => e.CurrencyName).HasMaxLength(80).IsRequired();
+            entity.Property(e => e.CurrencyEmoji).HasMaxLength(16).IsRequired();
+            entity.Property(e => e.BannerTitle).HasMaxLength(160).IsRequired();
+            entity.Property(e => e.BannerSubtitle).HasMaxLength(300).IsRequired();
+            entity.Property(e => e.AccentHexLight).HasMaxLength(16).IsRequired();
+            entity.Property(e => e.AccentHexDark).HasMaxLength(16).IsRequired();
+            entity.Property(e => e.SurfaceTintHexLight).HasMaxLength(16).IsRequired();
+            entity.Property(e => e.SurfaceTintHexDark).HasMaxLength(16).IsRequired();
+            entity.Property(e => e.MascotHatKey).HasMaxLength(60).IsRequired();
+            entity.Property(e => e.SoundThemeKey).HasMaxLength(60).IsRequired();
+            entity.HasIndex(e => e.Code).IsUnique();
+            entity.HasIndex(e => new { e.Status, e.StartsAtUtc, e.EndsAtUtc });
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        builder.Entity<EventTask>(entity =>
+        {
+            entity.ToTable("event_tasks");
+            entity.HasKey(t => t.Id);
+            entity.Property(t => t.Code).HasMaxLength(80).IsRequired();
+            entity.Property(t => t.Title).HasMaxLength(160).IsRequired();
+            entity.Property(t => t.Description).HasMaxLength(400).IsRequired();
+            entity.HasIndex(t => new { t.SeasonalEventId, t.Code }).IsUnique();
+
+            entity.HasOne(t => t.SeasonalEvent)
+                .WithMany(e => e.Tasks)
+                .HasForeignKey(t => t.SeasonalEventId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(t => !t.IsDeleted);
+        });
+
+        builder.Entity<EventRewardTier>(entity =>
+        {
+            entity.ToTable("event_reward_tiers");
+            entity.HasKey(t => t.Id);
+            entity.Property(t => t.Title).HasMaxLength(160).IsRequired();
+            entity.Property(t => t.RewardItemCode).HasMaxLength(80);
+            entity.HasIndex(t => new { t.SeasonalEventId, t.TierOrder }).IsUnique();
+
+            entity.HasOne(t => t.SeasonalEvent)
+                .WithMany(e => e.RewardTiers)
+                .HasForeignKey(t => t.SeasonalEventId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(t => !t.IsDeleted);
+        });
+
+        builder.Entity<EventShopItem>(entity =>
+        {
+            entity.ToTable("event_shop_items");
+            entity.HasKey(i => i.Id);
+            entity.Property(i => i.Code).HasMaxLength(80).IsRequired();
+            entity.Property(i => i.Name).HasMaxLength(160).IsRequired();
+            entity.Property(i => i.Description).HasMaxLength(400).IsRequired();
+            entity.Property(i => i.RewardItemCode).HasMaxLength(80);
+            entity.HasIndex(i => new { i.SeasonalEventId, i.Code }).IsUnique();
+
+            entity.HasOne(i => i.SeasonalEvent)
+                .WithMany(e => e.ShopItems)
+                .HasForeignKey(i => i.SeasonalEventId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(i => !i.IsDeleted);
+        });
+
+        builder.Entity<UserEventProgress>(entity =>
+        {
+            entity.ToTable("user_event_progresses");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.ClaimedTaskCodesJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.Property(p => p.ClaimedTierOrdersJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.Property(p => p.PurchasedShopCountsJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.HasIndex(p => new { p.UserId, p.SeasonalEventId }).IsUnique();
+
+            entity.HasOne(p => p.SeasonalEvent)
+                .WithMany()
+                .HasForeignKey(p => p.SeasonalEventId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(p => !p.IsDeleted);
         });
     }
 }
