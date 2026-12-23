@@ -59,6 +59,9 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<Follow> Follows => Set<Follow>();
     public DbSet<UserReport> UserReports => Set<UserReport>();
 
+    // System-Generated Feed Reactions (Giai đoạn 8)
+    public DbSet<ActivityReaction> ActivityReactions => Set<ActivityReaction>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -534,6 +537,23 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(r => r.Details).HasMaxLength(500);
             entity.HasIndex(r => new { r.Status, r.CreatedAt });
             entity.HasIndex(r => new { r.ReporterUserId, r.ReportedUserId, r.CreatedAt });
+            entity.HasQueryFilter(r => !r.IsDeleted);
+        });
+
+        // --- System-Generated Feed Reactions (Giai đoạn 8) ---
+
+        builder.Entity<ActivityReaction>(entity =>
+        {
+            entity.ToTable("activity_reactions");
+            entity.HasKey(r => r.Id);
+            entity.HasIndex(r => new { r.ActivityEventId, r.UserId }).IsUnique();
+            entity.HasIndex(r => r.ActivityEventId);
+
+            entity.HasOne(r => r.ActivityEvent)
+                .WithMany()
+                .HasForeignKey(r => r.ActivityEventId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             entity.HasQueryFilter(r => !r.IsDeleted);
         });
     }

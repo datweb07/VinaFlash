@@ -158,7 +158,10 @@ public static class FeedTemplateAndCursorEngine
     /// </summary>
     public static string EncodeCursor(DateTime createdAtUtc, Guid eventId)
     {
-        string raw = $"{createdAtUtc.ToUniversalTime().Ticks}:{eventId:N}";
+        var normalizedUtc = createdAtUtc.Kind == DateTimeKind.Local
+            ? createdAtUtc.ToUniversalTime()
+            : DateTime.SpecifyKind(createdAtUtc, DateTimeKind.Utc);
+        string raw = $"{normalizedUtc.Ticks}:{eventId:N}";
         return Convert.ToBase64String(Encoding.UTF8.GetBytes(raw))
             .TrimEnd('=')
             .Replace('+', '-')
