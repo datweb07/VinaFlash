@@ -173,6 +173,7 @@ if (!app.Environment.IsEnvironment("Testing"))
         await SampleCourseSeeder.SeedAsync(app.Services);
         await ShopSeeder.SeedAsync(app.Services);
         await PracticeTagSeeder.SeedAsync(app.Services);
+        await AvatarSeeder.SeedAsync(app.Services);
     }
     catch (Exception ex)
     {
