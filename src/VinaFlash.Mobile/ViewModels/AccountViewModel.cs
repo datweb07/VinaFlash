@@ -241,6 +241,12 @@ public partial class AccountViewModel : BaseViewModel
     private void ToggleAuthMode() => IsRegisterMode = !IsRegisterMode;
 
     [RelayCommand]
+    private async Task OpenFriendEngagementAsync()
+    {
+        await Shell.Current.GoToAsync("friend-engagement");
+    }
+
+    [RelayCommand]
     private async Task OpenFeedAsync()
     {
         await Shell.Current.GoToAsync("feed");

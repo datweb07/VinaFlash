@@ -245,6 +245,33 @@ public sealed class VinaFlashApiClient : IApiClient
             expectBody: true,
             ct);
 
+    public Task<Result<IReadOnlyList<GiftCatalogItemDto>>> GetGiftCatalogAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<GiftCatalogItemDto>>(HttpMethod.Get, "/api/friends/gifts/catalog", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<GiftInboxItemDto>>> GetGiftInboxAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<GiftInboxItemDto>>(HttpMethod.Get, "/api/friends/gifts/inbox", body: null, expectBody: true, ct);
+
+    public Task<Result<GiftInboxItemDto>> SendGiftAsync(SendGiftRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<GiftInboxItemDto>(HttpMethod.Post, "/api/friends/gifts/send", request, expectBody: true, ct);
+
+    public Task<Result<OpenGiftResponseDto>> OpenGiftAsync(Guid giftId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<OpenGiftResponseDto>(HttpMethod.Post, $"/api/friends/gifts/{giftId}/open", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<FriendStreakDto>>> GetFriendStreaksAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<FriendStreakDto>>(HttpMethod.Get, "/api/friends/streaks", body: null, expectBody: true, ct);
+
+    public Task<Result<NudgeFriendResponseDto>> NudgeFriendAsync(Guid friendUserId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<NudgeFriendResponseDto>(HttpMethod.Post, $"/api/friends/streaks/{friendUserId}/nudge", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<FriendsQuestDto>>> GetActiveFriendsQuestsAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<FriendsQuestDto>>(HttpMethod.Get, "/api/friends/quests", body: null, expectBody: true, ct);
+
+    public Task<Result<FriendsQuestDto>> StartWeeklyFriendsQuestAsync(Guid friendUserId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<FriendsQuestDto>(HttpMethod.Post, $"/api/friends/quests/{friendUserId}/start", body: null, expectBody: true, ct);
+
+    public Task<Result<ClaimFriendsQuestResponseDto>> ClaimFriendsQuestAsync(Guid questId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<ClaimFriendsQuestResponseDto>(HttpMethod.Post, $"/api/friends/quests/{questId}/claim", body: null, expectBody: true, ct);
+
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,
         string relativePath,
