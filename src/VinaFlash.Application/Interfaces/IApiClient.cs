@@ -1,3 +1,4 @@
+using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
@@ -35,4 +36,10 @@ public interface IApiClient
     Task<Result<PracticeSessionDto>> BuildPracticeSessionAsync(PracticeSessionRequest request, CancellationToken ct = default);
     Task<Result<IReadOnlyList<MistakeItemDto>>> GetPracticeMistakesAsync(int limit = 50, CancellationToken ct = default);
     Task<Result<SubmitPracticeResultDto>> SubmitPracticeSessionAsync(SubmitPracticeResultRequest request, CancellationToken ct = default);
+
+    // Character Avatar & Profile Customization (Giai đoạn 5)
+    Task<Result<CharacterProfileDto>> GetMyCharacterProfileAsync(CancellationToken ct = default);
+    Task<Result<CharacterProfileDto>> UpdateMyCharacterProfileAsync(UpdateProfileCustomizationRequest request, CancellationToken ct = default);
+    Task<Result<AvatarWardrobeDto>> GetAvatarWardrobeAsync(CancellationToken ct = default);
+    Task<Result<AvatarConfigDto>> UpdateMyAvatarAsync(UpdateAvatarRequest request, CancellationToken ct = default);
 }
