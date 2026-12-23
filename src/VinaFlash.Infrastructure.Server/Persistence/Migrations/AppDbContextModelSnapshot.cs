@@ -274,6 +274,40 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("activity_events", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.ActivityReaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActivityEventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Reaction")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityEventId");
+
+                    b.HasIndex("ActivityEventId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("activity_reactions", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.AppSetting", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1946,6 +1980,17 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.ActivityReaction", b =>
+                {
+                    b.HasOne("VinaFlash.Domain.Entities.ActivityEvent", "ActivityEvent")
+                        .WithMany()
+                        .HasForeignKey("ActivityEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ActivityEvent");
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.Card", b =>

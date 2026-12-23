@@ -244,6 +244,35 @@ public sealed class LessonProgressService : ILessonProgressService
             user.LastActiveAt = now;
         }
 
+        // GĐ8: Tự phát sự kiện Feed trong cùng transaction khi đạt mốc Streak nổi bật
+        if (stats.CurrentStreak > streakBefore &&
+            stats.CurrentStreak is 3 or 7 or 14 or 30 or 50 or 100 or 365)
+        {
+            string streakDedupe = $"streak:{userId:N}:{stats.CurrentStreak}";
+            bool alreadyEmitted = await _db.ActivityEvents
+                .AsNoTracking()
+                .AnyAsync(e => e.DedupeKey == streakDedupe, ct);
+            if (!alreadyEmitted)
+            {
+                var visibility = await _db.UserProfileCustomizations
+                    .AsNoTracking()
+                    .Where(c => c.UserId == userId)
+                    .Select(c => (ProfileVisibility?)c.Visibility)
+                    .FirstOrDefaultAsync(ct) ?? ProfileVisibility.Private;
+
+                _db.ActivityEvents.Add(new ActivityEvent
+                {
+                    UserId = userId,
+                    EventType = ActivityEventType.StreakMilestone,
+                    PayloadJson = $"{{\"streakDays\":{stats.CurrentStreak}}}",
+                    Visibility = visibility,
+                    DedupeKey = streakDedupe,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                });
+            }
+        }
+
         await _db.SaveChangesAsync(ct);
 
         // 7. Đánh giá và mở khóa thành tích mới
