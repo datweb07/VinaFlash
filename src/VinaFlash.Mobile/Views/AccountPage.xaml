@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Sự kiện theo mùa -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Sự kiện theo mùa" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Thu thập vật phẩm mùa lễ hội, mở khóa bậc thưởng và đổi quà giới hạn trong Cửa hàng sự kiện." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Sự kiện theo mùa"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenSeasonalEventsCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Quà tặng, Friend Streak & Friends Quest -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">
