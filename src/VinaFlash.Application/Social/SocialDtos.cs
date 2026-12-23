@@ -63,6 +63,8 @@ public sealed record SendFriendRequestDto(Guid TargetUserId);
 
 public sealed record RespondFriendRequestDto(bool Accept);
 
+public sealed record ToggleFollowResponseDto(bool IsFollowing);
+
 public sealed record CreateUserReportRequest(
     Guid ReportedUserId,
     ReportReason Reason,

@@ -75,6 +75,8 @@ public static class MauiProgram
         builder.Services.AddTransient<PracticeCenterViewModel>();
         builder.Services.AddTransient<CharacterViewModel>();
         builder.Services.AddTransient<TrophyAndQuestsViewModel>();
+        builder.Services.AddTransient<FriendsViewModel>();
+        builder.Services.AddTransient<PublicProfileViewModel>();
 
         // 4. Đăng ký Views
         builder.Services.AddSingleton<LearnPage>();
@@ -92,6 +94,8 @@ public static class MauiProgram
         builder.Services.AddTransient<PracticeCenterPage>();
         builder.Services.AddTransient<CharacterPage>();
         builder.Services.AddTransient<TrophyAndQuestsPage>();
+        builder.Services.AddTransient<FriendsPage>();
+        builder.Services.AddTransient<PublicProfilePage>();
 #if DEBUG
         builder.Services.AddTransient<Views.Debug.RewardPlaygroundPage>();
 #endif

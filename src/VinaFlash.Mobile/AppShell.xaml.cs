@@ -20,6 +20,8 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("practice-center", typeof(PracticeCenterPage));
         Routing.RegisterRoute("character", typeof(CharacterPage));
         Routing.RegisterRoute("trophy-quests", typeof(TrophyAndQuestsPage));
+        Routing.RegisterRoute("friends", typeof(FriendsPage));
+        Routing.RegisterRoute("public-profile", typeof(PublicProfilePage));
 #if DEBUG
         Routing.RegisterRoute("reward-playground", typeof(Views.Debug.RewardPlaygroundPage));
 #endif

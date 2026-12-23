@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Bạn bè, Theo dõi & Quyền riêng tư -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Bạn bè &amp; Quyền riêng tư" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Kết bạn qua username hoặc mã mời, quản lý lời mời, theo dõi và quyền riêng tư hồ sơ." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Bạn bè &amp; Riêng tư"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenFriendsCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Tủ Huy hiệu 2.0 & Nhiệm vụ Ngày/Tuần/Tháng -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.PublicProfilePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:av="clr-namespace:VinaFlash.Application.Avatar;assembly=VinaFlash.Application"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:PublicProfileViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    Title="Hồ sơ người học">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Thanh tiêu đề -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Padding="16,14"
+              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+            <components:OutlinedButton Grid.Column="0"
+                                       Text="Quay lại"
+                                       IsCompact="True"
+                                       Tone="Neutral"
+                                       Command="{Binding GoBackCommand}" />
+            <Label Grid.Column="1"
+                   Text="Hồ sơ học viên"
+                   Style="{StaticResource SectionTitleStyle}"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center" />
+            <components:OutlinedButton Grid.Column="2"
+                                       Text="Báo cáo"
+                                       IsCompact="True"
+                                       Tone="Error"
+                                       IsVisible="{Binding HasProfile}"
+                                       Command="{Binding ReportUserCommand}" />
+        </Grid>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,10,16,32" Spacing="16">
+
+                    <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                    </Border>
+
+                    <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                            Style="{StaticResource SuccessBannerStyle}">
+                        <Label Text="{Binding StatusMessage}"
+                               FontFamily="NunitoBold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    </Border>
+
+                    <!-- Hồ sơ công khai -->
+                    <VerticalStackLayout IsVisible="{Binding HasProfile}" Spacing="16">
+
+                        <!-- Avatar 7 lớp + Tên + Danh hiệu -->
+                        <components:SurfaceCard IsElevated="True">
+                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <GraphicsView x:Name="PublicAvatarCanvas"
+                                              WidthRequest="156"
+                                              HeightRequest="156"
+                                              HorizontalOptions="Center" />
+
+                                <Label Text="{Binding DisplayName}"
+                                       Style="{StaticResource HeadlineStyle}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding UsernameTag}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding TitleName}"
+                                       FontFamily="NunitoExtraBold"
+                                       FontSize="14"
+                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding CefrBandText}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding FollowCountsText}"
+                                       FontFamily="NunitoBold"
+                                       FontSize="13"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding JoinedDateText}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       FontSize="12"
+                                       HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </components:SurfaceCard>
+
+                        <!-- 3 ô Thống kê (tôn trọng cài đặt ẩn Streak) -->
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                            <Border Grid.Column="0" Style="{StaticResource CardContainerStyle}" Padding="10,14">
+                                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                                    <Label Text="{Binding TotalXpText}" FontFamily="NunitoExtraBold" FontSize="20" HorizontalTextAlignment="Center" />
+                                    <Label Text="Tổng XP" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border Grid.Column="1" Style="{StaticResource CardContainerStyle}" Padding="10,14">
+                                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                                    <Label Text="{Binding StreakText}" FontFamily="NunitoExtraBold" FontSize="20" HorizontalTextAlignment="Center" />
+                                    <Label Text="Chuỗi ngày" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border Grid.Column="2" Style="{StaticResource CardContainerStyle}" Padding="10,14">
+                                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                                    <Label Text="{Binding LessonsCountText}" FontFamily="NunitoExtraBold" FontSize="20" HorizontalTextAlignment="Center" />
+                                    <Label Text="Bài đã học" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+
+                        <!-- Hành động chính: Kết bạn & Theo dõi -->
+                        <components:PrimaryButton Text="{Binding FriendButtonText}"
+                                                  IsLoading="{Binding IsBusy}"
+                                                  Command="{Binding ToggleFriendCommand}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <components:OutlinedButton Grid.Column="0"
+                                                       Text="{Binding FollowButtonText}"
+                                                       Tone="Accent"
+                                                       Command="{Binding ToggleFollowCommand}" />
+                            <components:OutlinedButton Grid.Column="1"
+                                                       Text="Chặn người dùng"
+                                                       Tone="Error"
+                                                       Command="{Binding BlockUserCommand}" />
+                        </Grid>
+
+                        <!-- Tủ huy hiệu trưng bày (tối đa 3) -->
+                        <components:SurfaceCard IsVisible="{Binding HasShowcasedBadges}">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="Huy hiệu trưng bày" Style="{StaticResource SectionTitleStyle}" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding ShowcasedBadges}" Spacing="8">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="av:ShowcasedBadgeDto">
+                                            <Border Style="{StaticResource CardContainerStyle}" Padding="12,10">
+                                                <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                                                    <Label Text="🏅" FontSize="20" VerticalOptions="Center" />
+                                                    <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="14" VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </components:SurfaceCard>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>
