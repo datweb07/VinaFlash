@@ -98,6 +98,7 @@ public static class DependencyInjection
         services.AddScoped<IAchievementAndQuestService, VinaFlash.Infrastructure.Server.Services.AchievementAndQuestService>();
         services.AddScoped<ISocialService, VinaFlash.Infrastructure.Server.Services.SocialService>();
         services.AddScoped<IFeedService, VinaFlash.Infrastructure.Server.Services.FeedService>();
+        services.AddScoped<IFriendEngagementService, VinaFlash.Infrastructure.Server.Services.FriendEngagementService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAuditLogService, VinaFlash.Infrastructure.Server.Services.AuditLogService>();
         services.Configure<VinaFlash.Infrastructure.Server.Storage.R2StorageOptions>(
             configuration.GetSection(VinaFlash.Infrastructure.Server.Storage.R2StorageOptions.SectionName));

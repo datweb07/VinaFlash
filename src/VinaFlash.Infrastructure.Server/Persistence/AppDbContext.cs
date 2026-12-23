@@ -62,6 +62,11 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     // System-Generated Feed Reactions (Giai đoạn 8)
     public DbSet<ActivityReaction> ActivityReactions => Set<ActivityReaction>();
 
+    // Friend Gifts, Friend Streaks & Friends Quests (Giai đoạn 9)
+    public DbSet<FriendGift> FriendGifts => Set<FriendGift>();
+    public DbSet<FriendStreak> FriendStreaks => Set<FriendStreak>();
+    public DbSet<FriendsQuest> FriendsQuests => Set<FriendsQuest>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -555,6 +560,41 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasQueryFilter(r => !r.IsDeleted);
+        });
+
+        // --- Friend Gifts, Friend Streaks & Friends Quests (Giai đoạn 9) ---
+
+        builder.Entity<FriendGift>(entity =>
+        {
+            entity.ToTable("friend_gifts");
+            entity.HasKey(g => g.Id);
+            entity.Property(g => g.GiftCode).HasMaxLength(80).IsRequired();
+            entity.Property(g => g.GiftName).HasMaxLength(140).IsRequired();
+            entity.Property(g => g.PresetMessageCode).HasMaxLength(60).IsRequired();
+            entity.Property(g => g.IdempotencyKey).HasMaxLength(160).IsRequired();
+            entity.HasIndex(g => g.IdempotencyKey).IsUnique();
+            entity.HasIndex(g => new { g.SenderUserId, g.CreatedAt });
+            entity.HasIndex(g => new { g.ReceiverUserId, g.Status, g.CreatedAt });
+            entity.HasQueryFilter(g => !g.IsDeleted);
+        });
+
+        builder.Entity<FriendStreak>(entity =>
+        {
+            entity.ToTable("friend_streaks");
+            entity.HasKey(s => s.Id);
+            entity.HasIndex(s => new { s.UserAId, s.UserBId }).IsUnique();
+            entity.HasQueryFilter(s => !s.IsDeleted);
+        });
+
+        builder.Entity<FriendsQuest>(entity =>
+        {
+            entity.ToTable("friends_quests");
+            entity.HasKey(q => q.Id);
+            entity.Property(q => q.WeekKey).HasMaxLength(16).IsRequired();
+            entity.Property(q => q.Title).HasMaxLength(180).IsRequired();
+            entity.HasIndex(q => new { q.UserAId, q.UserBId, q.WeekKey }).IsUnique();
+            entity.HasIndex(q => q.WeekKey);
+            entity.HasQueryFilter(q => !q.IsDeleted);
         });
     }
 }
