@@ -35,6 +35,10 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 // 4. Rate Limiting (bảo vệ login & submit attempt khỏi brute-force / spam XP)
 bool isTestingEnv = builder.Environment.IsEnvironment("Testing");
+if (!isTestingEnv)
+{
+    builder.Services.AddHostedService<VinaFlash.Infrastructure.Server.Services.LeagueWeeklySettlementBackgroundService>();
+}
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;

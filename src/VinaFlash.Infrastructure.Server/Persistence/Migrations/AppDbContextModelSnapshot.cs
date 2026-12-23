@@ -1182,6 +1182,150 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("friendships", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.LeagueGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("GroupNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("LeagueSeasonId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MemberCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Tier")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeagueSeasonId", "Tier", "GroupNumber")
+                        .IsUnique();
+
+                    b.ToTable("league_groups", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.LeagueMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("FinalRank")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDisqualified")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastXpEarnedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("LeagueGroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("LeagueSeasonId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("NextTier")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Outcome")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("RewardClaimed")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("RewardClaimedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RewardCoins")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RewardGems")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Tier")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("WeeklyXp")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeagueGroupId", "WeeklyXp");
+
+                    b.HasIndex("LeagueSeasonId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("league_members", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.LeagueSeason", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("FinalizedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsFinalized")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("StartsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WeekKey")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WeekKey")
+                        .IsUnique();
+
+                    b.HasIndex("IsFinalized", "EndsAtUtc");
+
+                    b.ToTable("league_seasons", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.Lesson", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2335,6 +2479,58 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("wallet_transactions", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.XpAnomalyFlag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<DateTime?>("ReviewedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedByAdminId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ThresholdXpPerHour")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("WeekKey")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int>("XpInWindow")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.HasIndex("UserId", "WeekKey");
+
+                    b.ToTable("xp_anomaly_flags", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Infrastructure.Server.Identity.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2581,6 +2777,28 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Navigation("Exercise");
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.LeagueGroup", b =>
+                {
+                    b.HasOne("VinaFlash.Domain.Entities.LeagueSeason", "Season")
+                        .WithMany("Groups")
+                        .HasForeignKey("LeagueSeasonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Season");
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.LeagueMember", b =>
+                {
+                    b.HasOne("VinaFlash.Domain.Entities.LeagueGroup", "Group")
+                        .WithMany("Members")
+                        .HasForeignKey("LeagueGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.Lesson", b =>
                 {
                     b.HasOne("VinaFlash.Domain.Entities.Unit", "Unit")
@@ -2720,6 +2938,16 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
             modelBuilder.Entity("VinaFlash.Domain.Entities.Deck", b =>
                 {
                     b.Navigation("Cards");
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.LeagueGroup", b =>
+                {
+                    b.Navigation("Members");
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.LeagueSeason", b =>
+                {
+                    b.Navigation("Groups");
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.Lesson", b =>

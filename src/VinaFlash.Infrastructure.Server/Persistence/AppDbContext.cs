@@ -74,6 +74,12 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<EventShopItem> EventShopItems => Set<EventShopItem>();
     public DbSet<UserEventProgress> UserEventProgresses => Set<UserEventProgress>();
 
+    // League 2.0 & Anti-Cheat Anomaly Flags (Giai đoạn 11)
+    public DbSet<LeagueSeason> LeagueSeasons => Set<LeagueSeason>();
+    public DbSet<LeagueGroup> LeagueGroups => Set<LeagueGroup>();
+    public DbSet<LeagueMember> LeagueMembers => Set<LeagueMember>();
+    public DbSet<XpAnomalyFlag> XpAnomalyFlags => Set<XpAnomalyFlag>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -696,6 +702,58 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasQueryFilter(p => !p.IsDeleted);
+        });
+
+        // --- League 2.0 & Anti-Cheat Anomaly Flags (Giai đoạn 11) ---
+
+        builder.Entity<LeagueSeason>(entity =>
+        {
+            entity.ToTable("league_seasons");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.WeekKey).HasMaxLength(16).IsRequired();
+            entity.HasIndex(s => s.WeekKey).IsUnique();
+            entity.HasIndex(s => new { s.IsFinalized, s.EndsAtUtc });
+            entity.HasQueryFilter(s => !s.IsDeleted);
+        });
+
+        builder.Entity<LeagueGroup>(entity =>
+        {
+            entity.ToTable("league_groups");
+            entity.HasKey(g => g.Id);
+            entity.HasIndex(g => new { g.LeagueSeasonId, g.Tier, g.GroupNumber }).IsUnique();
+
+            entity.HasOne(g => g.Season)
+                .WithMany(s => s.Groups)
+                .HasForeignKey(g => g.LeagueSeasonId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(g => !g.IsDeleted);
+        });
+
+        builder.Entity<LeagueMember>(entity =>
+        {
+            entity.ToTable("league_members");
+            entity.HasKey(m => m.Id);
+            entity.HasIndex(m => new { m.LeagueSeasonId, m.UserId }).IsUnique();
+            entity.HasIndex(m => new { m.LeagueGroupId, m.WeeklyXp });
+
+            entity.HasOne(m => m.Group)
+                .WithMany(g => g.Members)
+                .HasForeignKey(m => m.LeagueGroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(m => !m.IsDeleted);
+        });
+
+        builder.Entity<XpAnomalyFlag>(entity =>
+        {
+            entity.ToTable("xp_anomaly_flags");
+            entity.HasKey(f => f.Id);
+            entity.Property(f => f.WeekKey).HasMaxLength(16).IsRequired();
+            entity.Property(f => f.Reason).HasMaxLength(400).IsRequired();
+            entity.HasIndex(f => new { f.Status, f.CreatedAt });
+            entity.HasIndex(f => new { f.UserId, f.WeekKey });
+            entity.HasQueryFilter(f => !f.IsDeleted);
         });
     }
 }
