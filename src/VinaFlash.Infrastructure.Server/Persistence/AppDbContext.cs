@@ -38,6 +38,11 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<ShopItem> ShopItems => Set<ShopItem>();
     public DbSet<UserInventoryItem> UserInventoryItems => Set<UserInventoryItem>();
 
+    // Practice Center & Mistake Notebook (Giai đoạn 4)
+    public DbSet<ExerciseTag> ExerciseTags => Set<ExerciseTag>();
+    public DbSet<UserMistake> UserMistakes => Set<UserMistake>();
+    public DbSet<PracticeSessionLog> PracticeSessionLogs => Set<PracticeSessionLog>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -336,6 +341,53 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasQueryFilter(u => !u.IsDeleted);
+        });
+
+        // --- Practice Center & Mistake Notebook (Giai đoạn 4) ---
+
+        builder.Entity<ExerciseTag>(entity =>
+        {
+            entity.ToTable("exercise_tags");
+            entity.HasKey(t => t.Id);
+            entity.Property(t => t.Topic).HasMaxLength(120).IsRequired();
+            entity.Property(t => t.GrammarNoteTitle).HasMaxLength(160);
+            entity.Property(t => t.GrammarNoteBody).HasMaxLength(1000);
+            entity.Property(t => t.GrammarExampleEn).HasMaxLength(300);
+            entity.Property(t => t.GrammarExampleVi).HasMaxLength(300);
+            entity.HasIndex(t => t.ExerciseId).IsUnique();
+            entity.HasIndex(t => new { t.Skill, t.CefrLevel, t.Topic });
+
+            entity.HasOne(t => t.Exercise)
+                .WithMany()
+                .HasForeignKey(t => t.ExerciseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(t => !t.IsDeleted);
+        });
+
+        builder.Entity<UserMistake>(entity =>
+        {
+            entity.ToTable("user_mistakes");
+            entity.HasKey(m => m.Id);
+            entity.Property(m => m.Topic).HasMaxLength(120).IsRequired();
+            entity.HasIndex(m => new { m.UserId, m.ExerciseId }).IsUnique();
+            entity.HasIndex(m => new { m.UserId, m.IsResolved, m.Skill });
+
+            entity.HasOne(m => m.Exercise)
+                .WithMany()
+                .HasForeignKey(m => m.ExerciseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(m => !m.IsDeleted);
+        });
+
+        builder.Entity<PracticeSessionLog>(entity =>
+        {
+            entity.ToTable("practice_session_logs");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.Topic).HasMaxLength(120);
+            entity.HasIndex(p => new { p.UserId, p.CompletedAtUtc });
+            entity.HasQueryFilter(p => !p.IsDeleted);
         });
     }
 }
