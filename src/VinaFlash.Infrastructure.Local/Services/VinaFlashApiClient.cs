@@ -6,6 +6,7 @@ using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Practice;
 
 namespace VinaFlash.Infrastructure.Local.Services;
 
@@ -129,6 +130,18 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<PurchaseShopItemResponse>> PurchaseShopItemAsync(PurchaseShopItemRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<PurchaseShopItemResponse>(HttpMethod.Post, "/api/shop/purchase", request, expectBody: true, ct);
+
+    public Task<Result<PracticeOverviewDto>> GetPracticeOverviewAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<PracticeOverviewDto>(HttpMethod.Get, "/api/practice/overview", body: null, expectBody: true, ct);
+
+    public Task<Result<PracticeSessionDto>> BuildPracticeSessionAsync(PracticeSessionRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PracticeSessionDto>(HttpMethod.Post, "/api/practice/session", request, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<MistakeItemDto>>> GetPracticeMistakesAsync(int limit = 50, CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<MistakeItemDto>>(HttpMethod.Get, $"/api/practice/mistakes?limit={Math.Clamp(limit, 1, 100)}", body: null, expectBody: true, ct);
+
+    public Task<Result<SubmitPracticeResultDto>> SubmitPracticeSessionAsync(SubmitPracticeResultRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<SubmitPracticeResultDto>(HttpMethod.Post, "/api/practice/submit", request, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,

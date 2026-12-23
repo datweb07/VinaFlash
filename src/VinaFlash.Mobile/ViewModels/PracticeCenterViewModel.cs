@@ -1,0 +1,739 @@
+using System.Collections.ObjectModel;
+using System.Text.Json;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using VinaFlash.Application.Exercises;
+using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Practice;
+using VinaFlash.Application.Rewards;
+using VinaFlash.Domain.Enums;
+using VinaFlash.Mobile.Components;
+
+namespace VinaFlash.Mobile.ViewModels;
+
+public sealed partial class SkillChipOption : ObservableObject
+{
+    public SkillType Skill { get; init; }
+    public string DisplayName { get; init; } = string.Empty;
+    public double StrengthPercent { get; init; }
+    public int UnresolvedMistakes { get; init; }
+    public bool IsWeak { get; init; }
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    public string Subtitle => IsWeak
+        ? $"{StrengthPercent:0}% • Cần ôn ({UnresolvedMistakes} lỗi)"
+        : $"{StrengthPercent:0}%";
+
+    public ComponentTone Tone => IsSelected
+        ? ComponentTone.Accent
+        : (IsWeak ? ComponentTone.Warning : ComponentTone.Neutral);
+
+    partial void OnIsSelectedChanged(bool value) => OnPropertyChanged(nameof(Tone));
+}
+
+public sealed partial class PracticeCenterViewModel : BaseViewModel
+{
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+
+    private readonly IApiClient _apiClient;
+    private readonly ILocalLearningRepository _learningRepository;
+    private readonly ILocalWalletRepository _walletRepository;
+    private readonly ITokenStorageService _tokenStorage;
+    private readonly IAnswerGradingService _gradingService;
+    private readonly ITextToSpeechService _tts;
+    private readonly IRewardQueue _rewardQueue;
+
+    private PracticeSessionDto? _activeSession;
+    private int _currentQuestionIndex;
+    private readonly List<PracticeAnswerItemDto> _submittedAnswers = new();
+    private readonly List<VocabularyItemDto> _wrongVocabularyForSm2 = new();
+
+    private MultipleChoicePayload? _mcPayload;
+    private TranslatePayload? _translatePayload;
+    private FillBlankPayload? _fillBlankPayload;
+    private ListenAndTypePayload? _listenTypePayload;
+    private ListenChoosePayload? _listenChoosePayload;
+    private WordOrderPayload? _wordOrderPayload;
+    private int? _selectedChoiceIndex;
+
+    // 4 chế độ hiển thị chính của trang
+    [ObservableProperty]
+    private bool _isHubVisible = true;
+
+    [ObservableProperty]
+    private bool _isGrammarIntroVisible;
+
+    [ObservableProperty]
+    private bool _isPlayerVisible;
+
+    [ObservableProperty]
+    private bool _isSummaryVisible;
+
+    // Trạng thái Hub
+    [ObservableProperty]
+    private bool _isOfflineMode;
+
+    [ObservableProperty]
+    private string _offlineBannerText = string.Empty;
+
+    [ObservableProperty]
+    private int _unresolvedMistakesCount;
+
+    [ObservableProperty]
+    private int _dueFlashcardsCount;
+
+    [ObservableProperty]
+    private string _dailyPracticeCapText = "Hôm nay: 0/30 XP • 0/20 Xu";
+
+    [ObservableProperty]
+    private int _selectedDurationMinutes = 5;
+
+    [ObservableProperty]
+    private string _selectedTopic = "Tất cả chủ đề";
+
+    [ObservableProperty]
+    private SkillType? _selectedSkill;
+
+    // Thẻ giải thích ngữ pháp Anh–Việt trước khi làm bài
+    [ObservableProperty]
+    private string _grammarTipTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _grammarTipBody = string.Empty;
+
+    [ObservableProperty]
+    private string _grammarTipExampleEn = string.Empty;
+
+    [ObservableProperty]
+    private string _grammarTipExampleVi = string.Empty;
+
+    // Trạng thái Player luyện tập
+    [ObservableProperty]
+    private string _sessionTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _questionProgressText = "1 / 5";
+
+    [ObservableProperty]
+    private double _questionProgressRatio;
+
+    [ObservableProperty]
+    private string _currentSkillBadge = string.Empty;
+
+    [ObservableProperty]
+    private string _currentPrompt = string.Empty;
+
+    [ObservableProperty]
+    private string _currentSourceText = string.Empty;
+
+    [ObservableProperty]
+    private string _currentAudioText = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasCurrentAudio;
+
+    [ObservableProperty]
+    private bool _isChoiceQuestion;
+
+    [ObservableProperty]
+    private bool _isTextQuestion;
+
+    [ObservableProperty]
+    private string _userAnswerText = string.Empty;
+
+    [ObservableProperty]
+    private bool _isQuestionChecked;
+
+    [ObservableProperty]
+    private string _questionFeedbackTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _questionFeedbackMessage = string.Empty;
+
+    [ObservableProperty]
+    private ComponentTone _questionFeedbackTone = ComponentTone.Success;
+
+    // Tổng kết phiên
+    [ObservableProperty]
+    private string _summaryAccuracyText = "0%";
+
+    [ObservableProperty]
+    private string _summaryRewardText = "+0 XP • +0 Xu";
+
+    [ObservableProperty]
+    private string _summaryMistakeText = string.Empty;
+
+    [ObservableProperty]
+    private string _summarySm2BridgeText = string.Empty;
+
+    public bool HasMistakes => UnresolvedMistakesCount > 0;
+    public ComponentTone Duration5Tone => SelectedDurationMinutes == 5 ? ComponentTone.Accent : ComponentTone.Neutral;
+    public ComponentTone Duration10Tone => SelectedDurationMinutes == 10 ? ComponentTone.Accent : ComponentTone.Neutral;
+    public ComponentTone Duration15Tone => SelectedDurationMinutes == 15 ? ComponentTone.Accent : ComponentTone.Neutral;
+
+    public ObservableCollection<SkillChipOption> SkillOptions { get; } = new();
+    public ObservableCollection<string> TopicOptions { get; } = new();
+    public ObservableCollection<MistakeItemDto> RecentMistakes { get; } = new();
+    public ObservableCollection<ChoiceOptionItem> ChoiceItems { get; } = new();
+
+    public PracticeCenterViewModel(
+        IApiClient apiClient,
+        ILocalLearningRepository learningRepository,
+        ILocalWalletRepository walletRepository,
+        ITokenStorageService tokenStorage,
+        IAnswerGradingService gradingService,
+        ITextToSpeechService tts,
+        IRewardQueue rewardQueue)
+    {
+        _apiClient = apiClient;
+        _learningRepository = learningRepository;
+        _walletRepository = walletRepository;
+        _tokenStorage = tokenStorage;
+        _gradingService = gradingService;
+        _tts = tts;
+        _rewardQueue = rewardQueue;
+        Title = "Trung tâm tự luyện tập";
+    }
+
+    partial void OnSelectedDurationMinutesChanged(int value)
+    {
+        OnPropertyChanged(nameof(Duration5Tone));
+        OnPropertyChanged(nameof(Duration10Tone));
+        OnPropertyChanged(nameof(Duration15Tone));
+    }
+
+    partial void OnUnresolvedMistakesCountChanged(int value) => OnPropertyChanged(nameof(HasMistakes));
+
+    [RelayCommand]
+    public async Task LoadOverviewAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        ErrorMessage = null;
+        IsOfflineMode = false;
+
+        try
+        {
+            var token = await _tokenStorage.GetAccessTokenAsync();
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                await LoadOfflineFallbackOverviewAsync("Bạn chưa đăng nhập. Vẫn có thể luyện tập offline với các câu hỏi đã tải sẵn!");
+                return;
+            }
+
+            var overviewTask = _apiClient.GetPracticeOverviewAsync();
+            var mistakesTask = _apiClient.GetPracticeMistakesAsync(10);
+            await Task.WhenAll(overviewTask, mistakesTask);
+
+            var overviewRes = overviewTask.Result;
+            if (!overviewRes.IsSuccess || overviewRes.Value is null)
+            {
+                await LoadOfflineFallbackOverviewAsync("Đang ngoại tuyến — chuyển sang luyện tập từ ngân hàng câu hỏi cục bộ.");
+                return;
+            }
+
+            var ov = overviewRes.Value;
+            UnresolvedMistakesCount = ov.UnresolvedMistakesCount;
+            DueFlashcardsCount = ov.DueFlashcardsCount;
+            DailyPracticeCapText = $"Hôm nay: {ov.PracticeXpEarnedToday}/{ov.PracticeDailyXpCap} XP • {ov.PracticeCoinsEarnedToday}/{ov.PracticeDailyCoinCap} Xu";
+
+            SkillOptions.Clear();
+            foreach (var s in ov.SkillStrengths)
+            {
+                SkillOptions.Add(new SkillChipOption
+                {
+                    Skill = s.Skill,
+                    DisplayName = s.DisplayName,
+                    StrengthPercent = s.StrengthPercent,
+                    UnresolvedMistakes = s.UnresolvedMistakesCount,
+                    IsWeak = s.IsWeak,
+                    IsSelected = SelectedSkill == s.Skill
+                });
+            }
+
+            TopicOptions.Clear();
+            TopicOptions.Add("Tất cả chủ đề");
+            foreach (var t in ov.AvailableTopics)
+            {
+                TopicOptions.Add(t);
+            }
+
+            RecentMistakes.Clear();
+            if (mistakesTask.Result.IsSuccess && mistakesTask.Result.Value is not null)
+            {
+                foreach (var m in mistakesTask.Result.Value)
+                {
+                    RecentMistakes.Add(m);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Không thể tải Trung tâm luyện tập: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task LoadOfflineFallbackOverviewAsync(string notice)
+    {
+        IsOfflineMode = true;
+        OfflineBannerText = notice;
+        UnresolvedMistakesCount = 0;
+        DailyPracticeCapText = "Chế độ offline • Thưởng sẽ được tính khi online";
+
+        SkillOptions.Clear();
+        foreach (var s in PracticeSessionSelector.AnalyzeSkillStrengths(Array.Empty<SkillHistorySample>()))
+        {
+            SkillOptions.Add(new SkillChipOption
+            {
+                Skill = s.Skill,
+                DisplayName = s.DisplayName,
+                StrengthPercent = s.StrengthPercent,
+                UnresolvedMistakes = 0,
+                IsWeak = false,
+                IsSelected = SelectedSkill == s.Skill
+            });
+        }
+
+        TopicOptions.Clear();
+        TopicOptions.Add("Tất cả chủ đề");
+        RecentMistakes.Clear();
+        await _learningRepository.EnsureSeededAsync();
+    }
+
+    [RelayCommand]
+    private void SelectDuration(string? minutesText)
+    {
+        if (int.TryParse(minutesText, out int m))
+        {
+            SelectedDurationMinutes = m;
+        }
+    }
+
+    [RelayCommand]
+    private void SelectSkill(SkillChipOption? option)
+    {
+        if (option is null) return;
+        bool nextSelected = !option.IsSelected;
+        foreach (var s in SkillOptions)
+        {
+            s.IsSelected = false;
+        }
+
+        option.IsSelected = nextSelected;
+        SelectedSkill = nextSelected ? option.Skill : null;
+    }
+
+    [RelayCommand]
+    private Task StartSmartDailySessionAsync() =>
+        StartSessionAsync(new PracticeSessionRequest(PracticeMode.SmartDaily, DurationMinutes: SelectedDurationMinutes));
+
+    [RelayCommand]
+    private Task StartMistakeNotebookSessionAsync() =>
+        StartSessionAsync(new PracticeSessionRequest(PracticeMode.MistakeNotebook, DurationMinutes: SelectedDurationMinutes));
+
+    [RelayCommand]
+    private Task StartFilteredSessionAsync()
+    {
+        string? topic = string.Equals(SelectedTopic, "Tất cả chủ đề", StringComparison.Ordinal)
+            ? null
+            : SelectedTopic;
+
+        return StartSessionAsync(new PracticeSessionRequest(
+            Mode: PracticeMode.BySkillAndTopic,
+            Skill: SelectedSkill,
+            Topic: topic,
+            DurationMinutes: SelectedDurationMinutes));
+    }
+
+    private async Task StartSessionAsync(PracticeSessionRequest request)
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        ErrorMessage = null;
+
+        try
+        {
+            PracticeSessionDto? session = null;
+
+            if (!IsOfflineMode)
+            {
+                var res = await _apiClient.BuildPracticeSessionAsync(request);
+                if (res.IsSuccess && res.Value is not null)
+                {
+                    session = res.Value;
+                }
+            }
+
+            session ??= await BuildOfflineFallbackSessionAsync(request);
+
+            if (session.Exercises.Count == 0)
+            {
+                ErrorMessage = request.Mode == PracticeMode.MistakeNotebook
+                    ? "Sổ lỗi sai hiện đang trống — tuyệt vời!"
+                    : "Chưa có câu hỏi phù hợp bộ lọc này. Hãy thử chọn kỹ năng hoặc chủ đề khác.";
+                return;
+            }
+
+            _activeSession = session;
+            _currentQuestionIndex = 0;
+            _submittedAnswers.Clear();
+            _wrongVocabularyForSm2.Clear();
+            SessionTitle = session.Title;
+
+            if (session.IntroGrammarTip is not null)
+            {
+                GrammarTipTitle = session.IntroGrammarTip.Title;
+                GrammarTipBody = session.IntroGrammarTip.Body;
+                GrammarTipExampleEn = session.IntroGrammarTip.ExampleEn ?? string.Empty;
+                GrammarTipExampleVi = session.IntroGrammarTip.ExampleVi ?? string.Empty;
+                SwitchView(grammarIntro: true);
+            }
+            else
+            {
+                SwitchView(player: true);
+                LoadCurrentQuestion();
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Không thể khởi tạo phiên luyện tập: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task<PracticeSessionDto> BuildOfflineFallbackSessionAsync(PracticeSessionRequest request)
+    {
+        await _learningRepository.EnsureSeededAsync();
+        var courses = await _learningRepository.GetCoursesAsync();
+        var pool = new List<TaggedExerciseCandidate>();
+
+        if (courses.Count > 0)
+        {
+            var detail = await _learningRepository.GetCourseDetailAsync(courses[0].Id);
+            if (detail is not null)
+            {
+                foreach (var unit in detail.Units.Take(4))
+                {
+                    foreach (var lesson in unit.Lessons)
+                    {
+                        var lessonDetail = await _learningRepository.GetLessonDetailAsync(lesson.Id);
+                        if (lessonDetail is null) continue;
+
+                        foreach (var ex in lessonDetail.Exercises)
+                        {
+                            var skill = PracticeSessionSelector.InferSkillFromExerciseType(ex.Type);
+                            GrammarTipDto? tip = skill == SkillType.Grammar
+                                ? new GrammarTipDto(
+                                    "Mẹo ngữ pháp nhanh",
+                                    "Chú ý chia động từ theo chủ ngữ và trật tự từ S + V + O trong câu tiếng Anh.",
+                                    "She works at a coffee shop.",
+                                    "Cô ấy làm việc tại một quán cà phê.")
+                                : null;
+
+                            pool.Add(new TaggedExerciseCandidate(
+                                ex.Id, ex.Type, ex.Prompt, ex.Explanation, ex.PayloadJson,
+                                skill, CefrLevel.A1, unit.Title, tip,
+                                IsUnresolvedMistake: false, MistakeWrongCount: 0, MistakeConsecutiveCorrect: 0));
+                        }
+                    }
+                }
+            }
+        }
+
+        var selected = PracticeSessionSelector.SelectQuestions(pool, request);
+        return new PracticeSessionDto(
+            Guid.NewGuid(),
+            request.Mode,
+            $"Luyện tập offline ({request.DurationMinutes} phút)",
+            request.DurationMinutes,
+            selected.FirstOrDefault(x => x.GrammarTip is not null)?.GrammarTip,
+            selected);
+    }
+
+    [RelayCommand]
+    private void ContinueFromGrammarIntro()
+    {
+        SwitchView(player: true);
+        LoadCurrentQuestion();
+    }
+
+    private void LoadCurrentQuestion()
+    {
+        if (_activeSession is null || _currentQuestionIndex >= _activeSession.Exercises.Count) return;
+
+        var ex = _activeSession.Exercises[_currentQuestionIndex];
+        QuestionProgressText = $"{_currentQuestionIndex + 1} / {_activeSession.Exercises.Count}";
+        QuestionProgressRatio = (double)_currentQuestionIndex / _activeSession.Exercises.Count;
+        CurrentSkillBadge = $"{PracticeSessionSelector.GetSkillDisplayName(ex.Skill).ToUpperInvariant()} • {ex.CefrLevel}";
+        CurrentPrompt = ex.Prompt;
+        CurrentSourceText = string.Empty;
+        CurrentAudioText = string.Empty;
+        HasCurrentAudio = false;
+        UserAnswerText = string.Empty;
+        IsQuestionChecked = false;
+        IsChoiceQuestion = false;
+        IsTextQuestion = false;
+        _selectedChoiceIndex = null;
+        ChoiceItems.Clear();
+
+        _mcPayload = null;
+        _translatePayload = null;
+        _fillBlankPayload = null;
+        _listenTypePayload = null;
+        _listenChoosePayload = null;
+        _wordOrderPayload = null;
+
+        switch (ex.Type)
+        {
+            case ExerciseType.MultipleChoice:
+                _mcPayload = JsonSerializer.Deserialize<MultipleChoicePayload>(ex.PayloadJson, JsonOptions);
+                IsChoiceQuestion = true;
+                if (_mcPayload is not null)
+                {
+                    if (!string.IsNullOrWhiteSpace(_mcPayload.AudioText))
+                    {
+                        CurrentAudioText = _mcPayload.AudioText;
+                        HasCurrentAudio = true;
+                    }
+                    for (int i = 0; i < _mcPayload.Options.Count; i++)
+                    {
+                        ChoiceItems.Add(new ChoiceOptionItem { Index = i, Badge = ((char)('A' + i)).ToString(), Text = _mcPayload.Options[i] });
+                    }
+                }
+                break;
+
+            case ExerciseType.ListenChoose:
+                _listenChoosePayload = JsonSerializer.Deserialize<ListenChoosePayload>(ex.PayloadJson, JsonOptions);
+                IsChoiceQuestion = true;
+                if (_listenChoosePayload is not null)
+                {
+                    CurrentAudioText = _listenChoosePayload.TtsText;
+                    HasCurrentAudio = true;
+                    for (int i = 0; i < _listenChoosePayload.Options.Count; i++)
+                    {
+                        ChoiceItems.Add(new ChoiceOptionItem { Index = i, Badge = ((char)('A' + i)).ToString(), Text = _listenChoosePayload.Options[i] });
+                    }
+                }
+                break;
+
+            case ExerciseType.FillBlank:
+                _fillBlankPayload = JsonSerializer.Deserialize<FillBlankPayload>(ex.PayloadJson, JsonOptions);
+                IsTextQuestion = true;
+                CurrentSourceText = _fillBlankPayload?.SentenceWithBlank ?? string.Empty;
+                break;
+
+            case ExerciseType.ListenAndType:
+                _listenTypePayload = JsonSerializer.Deserialize<ListenAndTypePayload>(ex.PayloadJson, JsonOptions);
+                IsTextQuestion = true;
+                CurrentAudioText = _listenTypePayload?.TtsText ?? string.Empty;
+                HasCurrentAudio = !string.IsNullOrWhiteSpace(CurrentAudioText);
+                CurrentSourceText = "Nghe và gõ lại câu tiếng Anh bạn nghe được.";
+                break;
+
+            case ExerciseType.WordOrder:
+                _wordOrderPayload = JsonSerializer.Deserialize<WordOrderPayload>(ex.PayloadJson, JsonOptions);
+                IsTextQuestion = true;
+                CurrentSourceText = _wordOrderPayload is not null
+                    ? $"{_wordOrderPayload.SourceText}\nTừ gợi ý: {string.Join(" / ", _wordOrderPayload.CorrectTokens.OrderBy(_ => Random.Shared.Next()))}"
+                    : string.Empty;
+                break;
+
+            default:
+                _translatePayload = JsonSerializer.Deserialize<TranslatePayload>(ex.PayloadJson, JsonOptions);
+                IsTextQuestion = true;
+                CurrentSourceText = _translatePayload?.SourceText ?? ex.Prompt;
+                break;
+        }
+    }
+
+    [RelayCommand]
+    private async Task PlayQuestionAudioAsync()
+    {
+        if (string.IsNullOrWhiteSpace(CurrentAudioText)) return;
+        try { await _tts.SpeakAsync(CurrentAudioText); } catch { }
+    }
+
+    [RelayCommand]
+    private void SelectChoice(ChoiceOptionItem? option)
+    {
+        if (option is null || IsQuestionChecked) return;
+        _selectedChoiceIndex = option.Index;
+        foreach (var item in ChoiceItems)
+        {
+            item.State = item.Index == option.Index ? AnswerOptionState.Selected : AnswerOptionState.Default;
+        }
+    }
+
+    [RelayCommand]
+    private void CheckCurrentQuestion()
+    {
+        if (_activeSession is null || IsQuestionChecked) return;
+        var ex = _activeSession.Exercises[_currentQuestionIndex];
+
+        AnswerGradeResult grade = ex.Type switch
+        {
+            ExerciseType.MultipleChoice when _mcPayload is not null =>
+                _gradingService.GradeMultipleChoice(_selectedChoiceIndex ?? -1, _mcPayload.CorrectIndex, _mcPayload.Options),
+            ExerciseType.ListenChoose when _listenChoosePayload is not null =>
+                _gradingService.GradeMultipleChoice(_selectedChoiceIndex ?? -1, _listenChoosePayload.CorrectIndex, _listenChoosePayload.Options),
+            ExerciseType.FillBlank when _fillBlankPayload is not null =>
+                _gradingService.GradeTextAnswer(UserAnswerText, _fillBlankPayload.AcceptedAnswers),
+            ExerciseType.ListenAndType when _listenTypePayload is not null =>
+                _gradingService.GradeTextAnswer(UserAnswerText, _listenTypePayload.AcceptedAnswers),
+            ExerciseType.WordOrder when _wordOrderPayload is not null =>
+                _gradingService.GradeTextAnswer(UserAnswerText, [string.Join(" ", _wordOrderPayload.CorrectTokens)]),
+            _ when _translatePayload is not null =>
+                _gradingService.GradeTextAnswer(UserAnswerText, _translatePayload.AcceptedAnswers),
+            _ => new AnswerGradeResult(AnswerGradeStatus.Correct, string.Empty, "Đã ghi nhận.")
+        };
+
+        IsQuestionChecked = true;
+        bool isCorrect = grade.IsAccepted;
+        QuestionFeedbackTitle = isCorrect ? "Chính xác!" : "Chưa chính xác (đã lưu vào Sổ lỗi sai)";
+        QuestionFeedbackMessage = grade.FeedbackMessage;
+        QuestionFeedbackTone = isCorrect ? ComponentTone.Success : ComponentTone.Error;
+
+        _submittedAnswers.Add(new PracticeAnswerItemDto(ex.ExerciseId, ex.Skill, ex.Topic, isCorrect));
+
+        // Cầu nối SM-2: nếu trả lời sai câu từ vựng/dịch -> gom vào danh sách tự thêm vào bộ thẻ "Từ vựng đã học"
+        if (!isCorrect && !string.IsNullOrWhiteSpace(grade.CanonicalAnswer))
+        {
+            string front = !string.IsNullOrWhiteSpace(CurrentSourceText) ? CurrentSourceText : ex.Prompt;
+            if (front.Length <= 160 && grade.CanonicalAnswer.Length <= 200)
+            {
+                _wrongVocabularyForSm2.Add(new VocabularyItemDto(front, grade.CanonicalAnswer));
+            }
+        }
+    }
+
+    [RelayCommand]
+    private async Task NextQuestionAsync()
+    {
+        if (_activeSession is null) return;
+
+        if (_currentQuestionIndex + 1 < _activeSession.Exercises.Count)
+        {
+            _currentQuestionIndex++;
+            LoadCurrentQuestion();
+            return;
+        }
+
+        await FinishSessionAsync();
+    }
+
+    private async Task FinishSessionAsync()
+    {
+        if (_activeSession is null) return;
+
+        int total = _submittedAnswers.Count;
+        int correct = _submittedAnswers.Count(a => a.IsCorrect);
+        double acc = total > 0 ? Math.Round((double)correct / total * 100.0, 1) : 0;
+
+        SummaryAccuracyText = $"{acc:0.#}% ({correct}/{total} câu đúng)";
+        SummaryRewardText = "Đang tính phần thưởng...";
+        SummaryMistakeText = string.Empty;
+        SummarySm2BridgeText = string.Empty;
+
+        // Cầu nối SM-2: tự đưa các từ làm sai vào bộ thẻ "Từ vựng đã học"
+        if (_wrongVocabularyForSm2.Count > 0)
+        {
+            int addedToSm2 = await _learningRepository.AddVocabularyToLearnedDeckAsync(_wrongVocabularyForSm2);
+            if (addedToSm2 > 0)
+            {
+                SummarySm2BridgeText = $"Đã tự động thêm {addedToSm2} từ bạn hay nhầm vào bộ thẻ \"Từ vựng đã học\" (SM-2) để ôn lại!";
+            }
+        }
+
+        if (!IsOfflineMode)
+        {
+            var submitRes = await _apiClient.SubmitPracticeSessionAsync(new SubmitPracticeResultRequest(
+                SessionId: _activeSession.SessionId,
+                Mode: _activeSession.Mode,
+                Skill: SelectedSkill,
+                Topic: string.Equals(SelectedTopic, "Tất cả chủ đề", StringComparison.Ordinal) ? null : SelectedTopic,
+                DurationMinutes: _activeSession.DurationMinutes,
+                Answers: _submittedAnswers));
+
+            if (submitRes.IsSuccess && submitRes.Value is not null)
+            {
+                var dto = submitRes.Value;
+                SummaryRewardText = $"+{dto.XpAwarded} XP • +{dto.CoinsAwarded} Xu" +
+                    (dto.HitDailyPracticeCap ? " (đã chạm trần luyện tập hôm nay)" : string.Empty);
+                SummaryMistakeText = dto.NewlyResolvedMistakesCount > 0
+                    ? $"Tuyệt vời! Bạn đã khắc phục xong {dto.NewlyResolvedMistakesCount} lỗi sai (còn {dto.RemainingMistakesCount} lỗi)."
+                    : $"Sổ lỗi sai hiện còn {dto.RemainingMistakesCount} câu cần ôn.";
+
+                // Phát hiệu ứng thưởng GĐ1 & làm mới cache ví
+                var rewards = new List<RewardEvent>();
+                if (dto.XpAwarded > 0) rewards.Add(RewardEvent.XpGained(dto.XpAwarded, "Thưởng hoàn thành phiên luyện tập"));
+                if (dto.CoinsAwarded > 0)
+                {
+                    rewards.Add(new RewardEvent
+                    {
+                        Type = RewardEventType.CoinsReceived,
+                        Title = $"+{dto.CoinsAwarded} Xu",
+                        Subtitle = "Thưởng Trung tâm tự luyện tập",
+                        Amount = dto.CoinsAwarded,
+                        IconKey = "coin",
+                        MergeKey = "practice_coins"
+                    });
+                }
+                if (rewards.Count > 0)
+                {
+                    await _rewardQueue.EnqueueRangeAsync(rewards);
+                }
+
+                var walletRes = await _apiClient.GetWalletAsync();
+                if (walletRes.IsSuccess && walletRes.Value is not null)
+                {
+                    await _walletRepository.SaveSnapshotAsync(walletRes.Value);
+                }
+            }
+        }
+        else
+        {
+            SummaryRewardText = "Hoàn thành phiên luyện tập offline!";
+        }
+
+        SwitchView(summary: true);
+    }
+
+    [RelayCommand]
+    private async Task ReturnToHubAsync()
+    {
+        SwitchView(hub: true);
+        await LoadOverviewAsync();
+    }
+
+    [RelayCommand]
+    private async Task GoBackAsync()
+    {
+        if (!IsHubVisible)
+        {
+            await ReturnToHubAsync();
+            return;
+        }
+
+        await Shell.Current.GoToAsync("..");
+    }
+
+    private void SwitchView(bool hub = false, bool grammarIntro = false, bool player = false, bool summary = false)
+    {
+        IsHubVisible = hub;
+        IsGrammarIntroVisible = grammarIntro;
+        IsPlayerVisible = player;
+        IsSummaryVisible = summary;
+    }
+}
