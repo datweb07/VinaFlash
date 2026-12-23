@@ -5,6 +5,7 @@ using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Events;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.League;
 using VinaFlash.Application.Services;
 using VinaFlash.Application.Social;
 using VinaFlash.Domain.Entities;
@@ -36,6 +37,7 @@ public sealed class LessonProgressService : ILessonProgressService
     private readonly IEconomyService _economyService;
     private readonly IFriendEngagementService _friendEngagementService;
     private readonly ISeasonalEventService _seasonalEventService;
+    private readonly ILeagueService _leagueService;
 
     public LessonProgressService(
         AppDbContext db,
@@ -43,7 +45,8 @@ public sealed class LessonProgressService : ILessonProgressService
         IDateTimeProvider clock,
         IEconomyService economyService,
         IFriendEngagementService friendEngagementService,
-        ISeasonalEventService seasonalEventService)
+        ISeasonalEventService seasonalEventService,
+        ILeagueService leagueService)
     {
         _db = db;
         _xpCalculator = xpCalculator;
@@ -51,6 +54,7 @@ public sealed class LessonProgressService : ILessonProgressService
         _economyService = economyService;
         _friendEngagementService = friendEngagementService;
         _seasonalEventService = seasonalEventService;
+        _leagueService = leagueService;
     }
 
     public async Task<Result<LessonAttemptResultDto>> SubmitAttemptAsync(
@@ -295,6 +299,8 @@ public sealed class LessonProgressService : ILessonProgressService
                 xpDelta: xpCalc.XpAwarded,
                 perfectLessonsDelta: (xpCalc.IsPassed && request.WrongCount == 0 && request.TotalQuestions > 0) ? 1 : 0,
                 ct: ct);
+
+            await _leagueService.RecordWeeklyXpAndCheckAnomalyAsync(userId, xpCalc.XpAwarded, ct);
         }
 
         // 7. Đánh giá và mở khóa thành tích mới
