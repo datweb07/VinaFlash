@@ -158,6 +158,9 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("BronzeThreshold")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -171,6 +174,12 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<int?>("DiamondThreshold")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("GoldThreshold")
+                        .HasColumnType("integer");
+
                     b.Property<string>("IconName")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -182,7 +191,25 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Rarity")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RewardCoins")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RewardGems")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RewardItemCode")
+                        .HasColumnType("text");
+
                     b.Property<int>("RuleType")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SilverThreshold")
                         .HasColumnType("integer");
 
                     b.Property<int>("Threshold")
@@ -202,6 +229,49 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("achievements", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.ActivityEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DedupeKey")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<int>("EventType")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Visibility")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DedupeKey")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("activity_events", (string)null);
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.AppSetting", b =>
@@ -909,6 +979,71 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("profile_titles", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.QuestDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Period")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RewardCoins")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RewardGems")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RewardItemCode")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("RuleType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TargetValue")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Period", "SortOrder");
+
+                    b.ToTable("quest_definitions", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.ReviewLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1077,13 +1212,25 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("AchievedTier")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("AchievementId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ClaimedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ClaimedTier")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsRewardClaimed")
                         .HasColumnType("boolean");
 
                     b.Property<DateTime>("UnlockedAt")
@@ -1364,6 +1511,54 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("user_profile_stats", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.UserQuestProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ClaimedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CurrentValue")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsClaimed")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PeriodKey")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("QuestDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestDefinitionId");
+
+                    b.HasIndex("UserId", "QuestDefinitionId", "PeriodKey")
+                        .IsUnique();
+
+                    b.ToTable("user_quest_progresses", (string)null);
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.Wallet", b =>
@@ -1739,6 +1934,17 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Exercise");
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.UserQuestProgress", b =>
+                {
+                    b.HasOne("VinaFlash.Domain.Entities.QuestDefinition", "QuestDefinition")
+                        .WithMany()
+                        .HasForeignKey("QuestDefinitionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("QuestDefinition");
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.WalletTransaction", b =>

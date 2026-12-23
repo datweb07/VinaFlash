@@ -174,6 +174,7 @@ if (!app.Environment.IsEnvironment("Testing"))
         await ShopSeeder.SeedAsync(app.Services);
         await PracticeTagSeeder.SeedAsync(app.Services);
         await AvatarSeeder.SeedAsync(app.Services);
+        await QuestAndMedalSeeder.SeedAsync(app.Services);
     }
     catch (Exception ex)
     {

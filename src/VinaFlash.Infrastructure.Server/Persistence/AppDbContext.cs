@@ -49,6 +49,11 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<ProfileTitle> ProfileTitles => Set<ProfileTitle>();
     public DbSet<UserProfileCustomization> UserProfileCustomizations => Set<UserProfileCustomization>();
 
+    // Achievements 2.0, Quests & Activity Events (Giai đoạn 6)
+    public DbSet<QuestDefinition> QuestDefinitions => Set<QuestDefinition>();
+    public DbSet<UserQuestProgress> UserQuestProgresses => Set<UserQuestProgress>();
+    public DbSet<ActivityEvent> ActivityEvents => Set<ActivityEvent>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -453,6 +458,47 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasIndex(u => u.Username).IsUnique();
             entity.HasIndex(u => u.FriendCode).IsUnique();
             entity.HasQueryFilter(u => !u.IsDeleted);
+        });
+
+        // --- Achievements 2.0, Quests & Activity Events (Giai đoạn 6) ---
+
+        builder.Entity<QuestDefinition>(entity =>
+        {
+            entity.ToTable("quest_definitions");
+            entity.HasKey(q => q.Id);
+            entity.Property(q => q.Code).HasMaxLength(80).IsRequired();
+            entity.Property(q => q.Title).HasMaxLength(160).IsRequired();
+            entity.Property(q => q.Description).HasMaxLength(400).IsRequired();
+            entity.Property(q => q.RewardItemCode).HasMaxLength(80);
+            entity.HasIndex(q => q.Code).IsUnique();
+            entity.HasIndex(q => new { q.Period, q.SortOrder });
+            entity.HasQueryFilter(q => !q.IsDeleted);
+        });
+
+        builder.Entity<UserQuestProgress>(entity =>
+        {
+            entity.ToTable("user_quest_progresses");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.PeriodKey).HasMaxLength(20).IsRequired();
+            entity.HasIndex(p => new { p.UserId, p.QuestDefinitionId, p.PeriodKey }).IsUnique();
+
+            entity.HasOne(p => p.QuestDefinition)
+                .WithMany()
+                .HasForeignKey(p => p.QuestDefinitionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(p => !p.IsDeleted);
+        });
+
+        builder.Entity<ActivityEvent>(entity =>
+        {
+            entity.ToTable("activity_events");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.PayloadJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.Property(e => e.DedupeKey).HasMaxLength(180).IsRequired();
+            entity.HasIndex(e => e.DedupeKey).IsUnique();
+            entity.HasIndex(e => new { e.UserId, e.CreatedAt });
+            entity.HasQueryFilter(e => !e.IsDeleted);
         });
     }
 }
