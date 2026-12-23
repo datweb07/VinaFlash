@@ -1,4 +1,5 @@
 using System.Text;
+using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Practice;
@@ -90,6 +91,7 @@ public static class DependencyInjection
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.ILessonProgressService, VinaFlash.Infrastructure.Server.Services.LessonProgressService>();
         services.AddScoped<IEconomyService, VinaFlash.Infrastructure.Server.Services.EconomyService>();
         services.AddScoped<IPracticeService, VinaFlash.Infrastructure.Server.Services.PracticeService>();
+        services.AddScoped<IAvatarProfileService, VinaFlash.Infrastructure.Server.Services.AvatarProfileService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAuditLogService, VinaFlash.Infrastructure.Server.Services.AuditLogService>();
         services.Configure<VinaFlash.Infrastructure.Server.Storage.R2StorageOptions>(
             configuration.GetSection(VinaFlash.Infrastructure.Server.Storage.R2StorageOptions.SectionName));

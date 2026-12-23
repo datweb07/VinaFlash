@@ -43,6 +43,12 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<UserMistake> UserMistakes => Set<UserMistake>();
     public DbSet<PracticeSessionLog> PracticeSessionLogs => Set<PracticeSessionLog>();
 
+    // Character Avatar & Profile Customization (Giai đoạn 5)
+    public DbSet<AvatarPart> AvatarParts => Set<AvatarPart>();
+    public DbSet<UserAvatar> UserAvatars => Set<UserAvatar>();
+    public DbSet<ProfileTitle> ProfileTitles => Set<ProfileTitle>();
+    public DbSet<UserProfileCustomization> UserProfileCustomizations => Set<UserProfileCustomization>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -388,6 +394,65 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(p => p.Topic).HasMaxLength(120);
             entity.HasIndex(p => new { p.UserId, p.CompletedAtUtc });
             entity.HasQueryFilter(p => !p.IsDeleted);
+        });
+
+        // --- Character Avatar & Profile Customization (Giai đoạn 5) ---
+
+        builder.Entity<AvatarPart>(entity =>
+        {
+            entity.ToTable("avatar_parts");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.Code).HasMaxLength(80).IsRequired();
+            entity.Property(p => p.Name).HasMaxLength(120).IsRequired();
+            entity.Property(p => p.AssetKey).HasMaxLength(120).IsRequired();
+            entity.Property(p => p.PrimaryColorHex).HasMaxLength(16).IsRequired();
+            entity.Property(p => p.SecondaryColorHex).HasMaxLength(16).IsRequired();
+            entity.Property(p => p.ShopItemCode).HasMaxLength(80);
+            entity.Property(p => p.RequiredAchievementCode).HasMaxLength(80);
+            entity.HasIndex(p => p.Code).IsUnique();
+            entity.HasIndex(p => new { p.Layer, p.SortOrder });
+            entity.HasQueryFilter(p => !p.IsDeleted);
+        });
+
+        builder.Entity<UserAvatar>(entity =>
+        {
+            entity.ToTable("user_avatars");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.BackgroundCode).HasMaxLength(80).IsRequired();
+            entity.Property(a => a.BodyCode).HasMaxLength(80).IsRequired();
+            entity.Property(a => a.FaceCode).HasMaxLength(80).IsRequired();
+            entity.Property(a => a.HairCode).HasMaxLength(80).IsRequired();
+            entity.Property(a => a.HatCode).HasMaxLength(80);
+            entity.Property(a => a.AccessoryCode).HasMaxLength(80);
+            entity.Property(a => a.FrameCode).HasMaxLength(80);
+            entity.HasIndex(a => a.UserId).IsUnique();
+            entity.HasQueryFilter(a => !a.IsDeleted);
+        });
+
+        builder.Entity<ProfileTitle>(entity =>
+        {
+            entity.ToTable("profile_titles");
+            entity.HasKey(t => t.Id);
+            entity.Property(t => t.Code).HasMaxLength(80).IsRequired();
+            entity.Property(t => t.Name).HasMaxLength(120).IsRequired();
+            entity.Property(t => t.Description).HasMaxLength(300).IsRequired();
+            entity.Property(t => t.ShopItemCode).HasMaxLength(80);
+            entity.HasIndex(t => t.Code).IsUnique();
+            entity.HasQueryFilter(t => !t.IsDeleted);
+        });
+
+        builder.Entity<UserProfileCustomization>(entity =>
+        {
+            entity.ToTable("user_profile_customizations");
+            entity.HasKey(u => u.Id);
+            entity.Property(u => u.Username).HasMaxLength(40).IsRequired();
+            entity.Property(u => u.FriendCode).HasMaxLength(16).IsRequired();
+            entity.Property(u => u.SelectedTitleCode).HasMaxLength(80);
+            entity.Property(u => u.ShowcasedAchievementIdsJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.HasIndex(u => u.UserId).IsUnique();
+            entity.HasIndex(u => u.Username).IsUnique();
+            entity.HasIndex(u => u.FriendCode).IsUnique();
+            entity.HasQueryFilter(u => !u.IsDeleted);
         });
     }
 }
