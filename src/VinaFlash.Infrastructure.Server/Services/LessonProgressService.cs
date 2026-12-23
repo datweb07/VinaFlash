@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
+using VinaFlash.Application.Events;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
 using VinaFlash.Application.Social;
@@ -34,19 +35,22 @@ public sealed class LessonProgressService : ILessonProgressService
     private readonly IDateTimeProvider _clock;
     private readonly IEconomyService _economyService;
     private readonly IFriendEngagementService _friendEngagementService;
+    private readonly ISeasonalEventService _seasonalEventService;
 
     public LessonProgressService(
         AppDbContext db,
         IXpStreakCalculator xpCalculator,
         IDateTimeProvider clock,
         IEconomyService economyService,
-        IFriendEngagementService friendEngagementService)
+        IFriendEngagementService friendEngagementService,
+        ISeasonalEventService seasonalEventService)
     {
         _db = db;
         _xpCalculator = xpCalculator;
         _clock = clock;
         _economyService = economyService;
         _friendEngagementService = friendEngagementService;
+        _seasonalEventService = seasonalEventService;
     }
 
     public async Task<Result<LessonAttemptResultDto>> SubmitAttemptAsync(
@@ -279,11 +283,18 @@ public sealed class LessonProgressService : ILessonProgressService
 
         await _db.SaveChangesAsync(ct);
 
-        // 6.5 GĐ9: Cập nhật Friend Streak & Friends Quest tuần khi người học có XP
+        // 6.5 GĐ9 & GĐ10: Cập nhật Friend Streak, Friends Quest tuần và Sự kiện theo mùa đang mở
         if (xpCalc.XpAwarded > 0)
         {
             await _friendEngagementService.RecordStudyForFriendStreaksAndQuestsAsync(
                 userId, todayLocal, xpCalc.XpAwarded, ct);
+
+            await _seasonalEventService.RecordActivityForActiveEventsAsync(
+                userId,
+                lessonsDelta: xpCalc.IsPassed ? 1 : 0,
+                xpDelta: xpCalc.XpAwarded,
+                perfectLessonsDelta: (xpCalc.IsPassed && request.WrongCount == 0 && request.TotalQuestions > 0) ? 1 : 0,
+                ct: ct);
         }
 
         // 7. Đánh giá và mở khóa thành tích mới

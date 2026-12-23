@@ -664,6 +664,166 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("decks", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.EventRewardTier", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("RequiredCurrency")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RewardAmount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RewardItemCode")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("RewardKind")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SeasonalEventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TierOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeasonalEventId", "TierOrder")
+                        .IsUnique();
+
+                    b.ToTable("event_reward_tiers", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.EventShopItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("CostEventCurrency")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("MaxPurchasesPerUser")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<int>("RewardAmount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RewardItemCode")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("RewardKind")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SeasonalEventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeasonalEventId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("event_shop_items", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.EventTask", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CurrencyReward")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("RuleType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SeasonalEventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TargetValue")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeasonalEventId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("event_tasks", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.Exercise", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1384,6 +1544,121 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("review_logs", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.SeasonalEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccentHexDark")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("AccentHexLight")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("BannerSubtitle")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("BannerTitle")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("CurrencyEmoji")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("CurrencyName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)");
+
+                    b.Property<DateTime>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsEmergencyDisabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MascotHatKey")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SoundThemeKey")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<DateTime>("StartsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SurfaceTintHexDark")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("SurfaceTintHexLight")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "StartsAtUtc", "EndsAtUtc");
+
+                    b.ToTable("seasonal_events", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.ShopItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1601,6 +1876,70 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("user_avatars", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.UserEventProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClaimedTaskCodesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ClaimedTierOrdersJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CurrentCurrencyBalance")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EarnedCurrencyTotal")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("LessonsCompletedInEvent")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PerfectLessonsInEvent")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PracticeSessionsInEvent")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PurchasedShopCountsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("SeasonalEventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SpeakingCompletedInEvent")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("XpEarnedInEvent")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeasonalEventId");
+
+                    b.HasIndex("UserId", "SeasonalEventId")
+                        .IsUnique();
+
+                    b.ToTable("user_event_progresses", (string)null);
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.UserInventoryItem", b =>
@@ -2187,6 +2526,39 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Navigation("Deck");
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.EventRewardTier", b =>
+                {
+                    b.HasOne("VinaFlash.Domain.Entities.SeasonalEvent", "SeasonalEvent")
+                        .WithMany("RewardTiers")
+                        .HasForeignKey("SeasonalEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SeasonalEvent");
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.EventShopItem", b =>
+                {
+                    b.HasOne("VinaFlash.Domain.Entities.SeasonalEvent", "SeasonalEvent")
+                        .WithMany("ShopItems")
+                        .HasForeignKey("SeasonalEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SeasonalEvent");
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.EventTask", b =>
+                {
+                    b.HasOne("VinaFlash.Domain.Entities.SeasonalEvent", "SeasonalEvent")
+                        .WithMany("Tasks")
+                        .HasForeignKey("SeasonalEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SeasonalEvent");
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.Exercise", b =>
                 {
                     b.HasOne("VinaFlash.Domain.Entities.Lesson", "Lesson")
@@ -2262,6 +2634,17 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Achievement");
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.UserEventProgress", b =>
+                {
+                    b.HasOne("VinaFlash.Domain.Entities.SeasonalEvent", "SeasonalEvent")
+                        .WithMany()
+                        .HasForeignKey("SeasonalEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SeasonalEvent");
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.UserInventoryItem", b =>
@@ -2344,6 +2727,15 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Navigation("Attempts");
 
                     b.Navigation("Exercises");
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.SeasonalEvent", b =>
+                {
+                    b.Navigation("RewardTiers");
+
+                    b.Navigation("ShopItems");
+
+                    b.Navigation("Tasks");
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.ShopItem", b =>
