@@ -241,6 +241,12 @@ public partial class AccountViewModel : BaseViewModel
     private void ToggleAuthMode() => IsRegisterMode = !IsRegisterMode;
 
     [RelayCommand]
+    private async Task OpenPracticeCenterAsync()
+    {
+        await Shell.Current.GoToAsync("practice-center");
+    }
+
+    [RelayCommand]
     private async Task OpenShadowingAsync()
     {
         await Shell.Current.GoToAsync("shadowing");

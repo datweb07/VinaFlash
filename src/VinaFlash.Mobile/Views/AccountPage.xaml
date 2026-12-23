@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Trung tâm tự luyện tập & Sổ lỗi sai -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Trung tâm tự luyện tập" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Phiên thông minh hôm nay, Sổ lỗi sai, chọn kỹ năng / chủ đề 5-10-15 phút." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Trung tâm tự luyện tập"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenPracticeCenterCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Chế độ Luyện nói Shadowing -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">

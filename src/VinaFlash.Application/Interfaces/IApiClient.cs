@@ -1,6 +1,7 @@
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
+using VinaFlash.Application.Practice;
 
 namespace VinaFlash.Application.Interfaces;
 
@@ -28,4 +29,10 @@ public interface IApiClient
     Task<Result<IReadOnlyList<ShopItemDto>>> GetShopCatalogAsync(CancellationToken ct = default);
     Task<Result<IReadOnlyList<InventoryItemDto>>> GetInventoryAsync(CancellationToken ct = default);
     Task<Result<PurchaseShopItemResponse>> PurchaseShopItemAsync(PurchaseShopItemRequest request, CancellationToken ct = default);
+
+    // Practice Center & Mistake Notebook (Giai đoạn 4)
+    Task<Result<PracticeOverviewDto>> GetPracticeOverviewAsync(CancellationToken ct = default);
+    Task<Result<PracticeSessionDto>> BuildPracticeSessionAsync(PracticeSessionRequest request, CancellationToken ct = default);
+    Task<Result<IReadOnlyList<MistakeItemDto>>> GetPracticeMistakesAsync(int limit = 50, CancellationToken ct = default);
+    Task<Result<SubmitPracticeResultDto>> SubmitPracticeSessionAsync(SubmitPracticeResultRequest request, CancellationToken ct = default);
 }
