@@ -5,6 +5,7 @@ using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
 using VinaFlash.Application.Services;
+using VinaFlash.Application.Social;
 using VinaFlash.Application.Speaking;
 using VinaFlash.Infrastructure.Server.Identity;
 using VinaFlash.Infrastructure.Server.Persistence;
@@ -94,6 +95,7 @@ public static class DependencyInjection
         services.AddScoped<IPracticeService, VinaFlash.Infrastructure.Server.Services.PracticeService>();
         services.AddScoped<IAvatarProfileService, VinaFlash.Infrastructure.Server.Services.AvatarProfileService>();
         services.AddScoped<IAchievementAndQuestService, VinaFlash.Infrastructure.Server.Services.AchievementAndQuestService>();
+        services.AddScoped<ISocialService, VinaFlash.Infrastructure.Server.Services.SocialService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAuditLogService, VinaFlash.Infrastructure.Server.Services.AuditLogService>();
         services.Configure<VinaFlash.Infrastructure.Server.Storage.R2StorageOptions>(
             configuration.GetSection(VinaFlash.Infrastructure.Server.Storage.R2StorageOptions.SectionName));

@@ -54,6 +54,11 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<UserQuestProgress> UserQuestProgresses => Set<UserQuestProgress>();
     public DbSet<ActivityEvent> ActivityEvents => Set<ActivityEvent>();
 
+    // Social: Friends, Follow & Reports (Giai đoạn 7)
+    public DbSet<Friendship> Friendships => Set<Friendship>();
+    public DbSet<Follow> Follows => Set<Follow>();
+    public DbSet<UserReport> UserReports => Set<UserReport>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -499,6 +504,37 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasIndex(e => e.DedupeKey).IsUnique();
             entity.HasIndex(e => new { e.UserId, e.CreatedAt });
             entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // --- Social: Friends, Follow & Reports (Giai đoạn 7) ---
+
+        builder.Entity<Friendship>(entity =>
+        {
+            entity.ToTable("friendships");
+            entity.HasKey(f => f.Id);
+            entity.HasIndex(f => new { f.UserAId, f.UserBId }).IsUnique();
+            entity.HasIndex(f => new { f.UserAId, f.Status });
+            entity.HasIndex(f => new { f.UserBId, f.Status });
+            entity.HasQueryFilter(f => !f.IsDeleted);
+        });
+
+        builder.Entity<Follow>(entity =>
+        {
+            entity.ToTable("follows");
+            entity.HasKey(f => f.Id);
+            entity.HasIndex(f => new { f.FollowerId, f.FolloweeId }).IsUnique();
+            entity.HasIndex(f => f.FolloweeId);
+            entity.HasQueryFilter(f => !f.IsDeleted);
+        });
+
+        builder.Entity<UserReport>(entity =>
+        {
+            entity.ToTable("user_reports");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Details).HasMaxLength(500);
+            entity.HasIndex(r => new { r.Status, r.CreatedAt });
+            entity.HasIndex(r => new { r.ReporterUserId, r.ReportedUserId, r.CreatedAt });
+            entity.HasQueryFilter(r => !r.IsDeleted);
         });
     }
 }
