@@ -4,6 +4,7 @@ using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
+using VinaFlash.Application.Social;
 
 namespace VinaFlash.Application.Interfaces;
 
@@ -49,4 +50,19 @@ public interface IApiClient
     Task<Result<ClaimRewardResponseDto>> ClaimAchievementRewardAsync(Guid achievementId, CancellationToken ct = default);
     Task<Result<IReadOnlyList<QuestProgressDto>>> GetQuestsAsync(CancellationToken ct = default);
     Task<Result<ClaimRewardResponseDto>> ClaimQuestRewardAsync(Guid questId, CancellationToken ct = default);
+
+    // Social: Friends, Follow, Privacy & Public Profiles (Giai đoạn 7)
+    Task<Result<IReadOnlyList<FriendSummaryDto>>> GetFriendsAsync(CancellationToken ct = default);
+    Task<Result<IReadOnlyList<FriendRequestDto>>> GetPendingFriendRequestsAsync(CancellationToken ct = default);
+    Task<Result<IReadOnlyList<UserSearchResultDto>>> SearchUsersAsync(string query, CancellationToken ct = default);
+    Task<Result<FriendRequestDto>> SendFriendRequestAsync(Guid targetUserId, CancellationToken ct = default);
+    Task<Result<bool>> RespondFriendRequestAsync(Guid friendshipId, bool accept, CancellationToken ct = default);
+    Task<Result<bool>> RemoveOrCancelFriendAsync(Guid targetUserId, CancellationToken ct = default);
+    Task<Result<ToggleFollowResponseDto>> ToggleFollowAsync(Guid targetUserId, CancellationToken ct = default);
+    Task<Result<bool>> BlockUserAsync(Guid targetUserId, CancellationToken ct = default);
+    Task<Result<bool>> UnblockUserAsync(Guid targetUserId, CancellationToken ct = default);
+    Task<Result<bool>> ReportUserAsync(CreateUserReportRequest request, CancellationToken ct = default);
+    Task<Result<PrivacySettingsDto>> GetPrivacySettingsAsync(CancellationToken ct = default);
+    Task<Result<PrivacySettingsDto>> UpdatePrivacySettingsAsync(PrivacySettingsDto settings, CancellationToken ct = default);
+    Task<Result<PublicUserProfileDto>> GetPublicProfileByUsernameAsync(string username, CancellationToken ct = default);
 }

@@ -9,6 +9,7 @@ using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
+using VinaFlash.Application.Social;
 
 namespace VinaFlash.Infrastructure.Local.Services;
 
@@ -168,6 +169,60 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<ClaimRewardResponseDto>> ClaimQuestRewardAsync(Guid questId, CancellationToken ct = default) =>
         SendAuthorizedAsync<ClaimRewardResponseDto>(HttpMethod.Post, $"/api/quests/{questId}/claim", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<FriendSummaryDto>>> GetFriendsAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<FriendSummaryDto>>(HttpMethod.Get, "/api/friends", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<FriendRequestDto>>> GetPendingFriendRequestsAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<FriendRequestDto>>(HttpMethod.Get, "/api/friends/requests", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<UserSearchResultDto>>> SearchUsersAsync(string query, CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<UserSearchResultDto>>(HttpMethod.Get, $"/api/friends/search?q={Uri.EscapeDataString(query ?? string.Empty)}", body: null, expectBody: true, ct);
+
+    public Task<Result<FriendRequestDto>> SendFriendRequestAsync(Guid targetUserId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<FriendRequestDto>(HttpMethod.Post, "/api/friends/requests", new SendFriendRequestDto(targetUserId), expectBody: true, ct);
+
+    public async Task<Result<bool>> RespondFriendRequestAsync(Guid friendshipId, bool accept, CancellationToken ct = default)
+    {
+        var res = await SendAuthorizedAsync<object>(HttpMethod.Post, $"/api/friends/requests/{friendshipId}/respond", new RespondFriendRequestDto(accept), expectBody: false, ct).ConfigureAwait(false);
+        return res.IsSuccess ? Result<bool>.Success(accept) : Result<bool>.Failure(res.ErrorCode ?? "ERROR", res.ErrorMessage ?? "Không thể phản hồi lời mời.");
+    }
+
+    public async Task<Result<bool>> RemoveOrCancelFriendAsync(Guid targetUserId, CancellationToken ct = default)
+    {
+        var res = await SendAuthorizedAsync<object>(HttpMethod.Delete, $"/api/friends/{targetUserId}", body: null, expectBody: false, ct).ConfigureAwait(false);
+        return res.IsSuccess ? Result<bool>.Success(true) : Result<bool>.Failure(res.ErrorCode ?? "ERROR", res.ErrorMessage ?? "Không thể hủy kết bạn.");
+    }
+
+    public Task<Result<ToggleFollowResponseDto>> ToggleFollowAsync(Guid targetUserId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<ToggleFollowResponseDto>(HttpMethod.Post, $"/api/friends/{targetUserId}/follow", body: null, expectBody: true, ct);
+
+    public async Task<Result<bool>> BlockUserAsync(Guid targetUserId, CancellationToken ct = default)
+    {
+        var res = await SendAuthorizedAsync<object>(HttpMethod.Post, $"/api/friends/{targetUserId}/block", body: null, expectBody: false, ct).ConfigureAwait(false);
+        return res.IsSuccess ? Result<bool>.Success(true) : Result<bool>.Failure(res.ErrorCode ?? "ERROR", res.ErrorMessage ?? "Không thể chặn người dùng.");
+    }
+
+    public async Task<Result<bool>> UnblockUserAsync(Guid targetUserId, CancellationToken ct = default)
+    {
+        var res = await SendAuthorizedAsync<object>(HttpMethod.Delete, $"/api/friends/{targetUserId}/block", body: null, expectBody: false, ct).ConfigureAwait(false);
+        return res.IsSuccess ? Result<bool>.Success(true) : Result<bool>.Failure(res.ErrorCode ?? "ERROR", res.ErrorMessage ?? "Không thể bỏ chặn người dùng.");
+    }
+
+    public async Task<Result<bool>> ReportUserAsync(CreateUserReportRequest request, CancellationToken ct = default)
+    {
+        var res = await SendAuthorizedAsync<object>(HttpMethod.Post, "/api/friends/reports", request, expectBody: false, ct).ConfigureAwait(false);
+        return res.IsSuccess ? Result<bool>.Success(true) : Result<bool>.Failure(res.ErrorCode ?? "ERROR", res.ErrorMessage ?? "Không thể gửi báo cáo.");
+    }
+
+    public Task<Result<PrivacySettingsDto>> GetPrivacySettingsAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<PrivacySettingsDto>(HttpMethod.Get, "/api/friends/privacy", body: null, expectBody: true, ct);
+
+    public Task<Result<PrivacySettingsDto>> UpdatePrivacySettingsAsync(PrivacySettingsDto settings, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PrivacySettingsDto>(HttpMethod.Put, "/api/friends/privacy", settings, expectBody: true, ct);
+
+    public Task<Result<PublicUserProfileDto>> GetPublicProfileByUsernameAsync(string username, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PublicUserProfileDto>(HttpMethod.Get, $"/api/profiles/{Uri.EscapeDataString(username ?? string.Empty)}", body: null, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,
