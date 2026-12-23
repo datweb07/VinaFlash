@@ -10,10 +10,12 @@
 
 ## Giao diện Mobile
 
-![alt text](Screenshot_1797906613.png)
-![alt text](Screenshot_1797906795.png)
-![alt text](Screenshot_1797906816.png)
-![alt text](Screenshot_1797906832.png)
+<p align="center">
+  <img src="Screenshot_1797906613.png" width="220" alt="Mobile screen 1" />
+  <img src="Screenshot_1797906795.png" width="220" alt="Mobile screen 2" />
+  <img src="Screenshot_1797906816.png" width="220" alt="Mobile screen 3" />
+  <img src="Screenshot_1797906832.png" width="220" alt="Mobile screen 4" />
+</p>
 
 ## Giao diện Admin
 
