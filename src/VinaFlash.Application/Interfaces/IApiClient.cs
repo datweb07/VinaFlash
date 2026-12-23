@@ -4,6 +4,7 @@ using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Events;
 using VinaFlash.Application.Feed;
+using VinaFlash.Application.League;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
 using VinaFlash.Application.Social;
@@ -89,4 +90,9 @@ public interface IApiClient
     Task<Result<ClaimEventRewardResponseDto>> ClaimEventTaskAsync(Guid eventId, Guid taskId, CancellationToken ct = default);
     Task<Result<ClaimEventRewardResponseDto>> ClaimEventTierAsync(Guid eventId, int tierOrder, CancellationToken ct = default);
     Task<Result<PurchaseEventShopItemResponseDto>> PurchaseEventShopItemAsync(Guid eventId, PurchaseEventShopItemRequest request, CancellationToken ct = default);
+
+    // League 2.0 & Scoped Leaderboards (Giai đoạn 11)
+    Task<Result<LeagueOverviewDto>> GetMyLeagueOverviewAsync(CancellationToken ct = default);
+    Task<Result<ClaimLeagueRewardResponseDto>> ClaimLeagueRewardAsync(Guid leagueMemberId, CancellationToken ct = default);
+    Task<Result<ScopedLeaderboardDto>> GetScopedLeaderboardAsync(VinaFlash.Domain.Enums.LeaderboardScope scope, int limit = 50, CancellationToken ct = default);
 }

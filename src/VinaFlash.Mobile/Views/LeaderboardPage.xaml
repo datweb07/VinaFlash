@@ -10,12 +10,12 @@
     Shell.TabBarIsVisible="False"
     Title="Bảng xếp hạng">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
 
-        <!-- Header Giải đấu (Nút quay lại + Tên giải + Thời gian còn lại) -->
+        <!-- Header Giải đấu (Nút quay lại + Tên giải + Thời gian còn lại + 5 bậc hạng) -->
         <VerticalStackLayout Grid.Row="0"
-                             Padding="16,14,16,16"
-                             Spacing="14"
+                             Padding="16,14,16,14"
+                             Spacing="12"
                              BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}">
 
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
@@ -36,7 +36,7 @@
                 </Border>
 
                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
-                    <Label Text="{Binding CurrentLeagueName}" Style="{StaticResource HeadlineStyle}" FontSize="22" />
+                    <Label Text="{Binding CurrentLeagueName}" Style="{StaticResource HeadlineStyle}" FontSize="20" />
                     <Label Text="{Binding LeagueSubtitle}" Style="{StaticResource CaptionStyle}" />
                 </VerticalStackLayout>
 
@@ -47,22 +47,18 @@
                         StrokeShape="RoundRectangle 14"
                         Padding="10,5"
                         VerticalOptions="Center">
-                    <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
-                        <Path Data="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"
-                              Fill="{StaticResource WarningLight}"
-                              Aspect="Uniform" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
-                        <Label Text="{Binding RemainingDaysText}"
-                               FontFamily="NunitoExtraBold"
-                               FontSize="12"
-                               TextColor="{StaticResource WarningLight}"
-                               VerticalOptions="Center" />
-                    </HorizontalStackLayout>
+                    <Label Text="{Binding RemainingDaysText}"
+                           FontFamily="NunitoExtraBold"
+                           FontSize="12"
+                           TextColor="{StaticResource WarningLight}"
+                           VerticalOptions="Center" />
                 </Border>
             </Grid>
 
-            <!-- Hàng 5 bậc Giải đấu (Đồng • Bạc • Vàng • Ngọc Bích • Hồng Ngọc) -->
-            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Tiers}"
-                                   Spacing="14"
+            <!-- Hàng 5 bậc Giải đấu (Đồng • Bạc • Vàng • Bạch kim • Kim cương) -->
+            <HorizontalStackLayout IsVisible="{Binding IsLeagueScope}"
+                                   BindableLayout.ItemsSource="{Binding Tiers}"
+                                   Spacing="12"
                                    HorizontalOptions="Center"
                                    VerticalOptions="Center">
                 <BindableLayout.ItemTemplate>
@@ -95,23 +91,68 @@
             </HorizontalStackLayout>
         </VerticalStackLayout>
 
-        <!-- Danh sách Xếp hạng thành viên trong giải -->
-        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
-            <ScrollView>
-                <VerticalStackLayout Padding="16,14,16,32" Spacing="10">
+        <!-- 4 Tab phạm vi Bảng xếp hạng -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,*,*,*"
+              ColumnSpacing="6"
+              Padding="16,10,16,6">
+            <components:OutlinedButton Grid.Column="0" Text="Giải tuần" IsCompact="True"
+                                       Tone="{Binding LeagueTabTone}"
+                                       Command="{Binding SelectScopeCommand}" CommandParameter="League" />
+            <components:OutlinedButton Grid.Column="1" Text="Bạn bè" IsCompact="True"
+                                       Tone="{Binding FriendsTabTone}"
+                                       Command="{Binding SelectScopeCommand}" CommandParameter="Friends" />
+            <components:OutlinedButton Grid.Column="2" Text="Tháng" IsCompact="True"
+                                       Tone="{Binding MonthlyTabTone}"
+                                       Command="{Binding SelectScopeCommand}" CommandParameter="Monthly" />
+            <components:OutlinedButton Grid.Column="3" Text="Tất cả" IsCompact="True"
+                                       Tone="{Binding AllTimeTabTone}"
+                                       Command="{Binding SelectScopeCommand}" CommandParameter="AllTime" />
+        </Grid>
 
-                    <!-- Nhãn Nhóm thăng hạng -->
-                    <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" Margin="0,0,0,4">
-                        <Path Data="M7,14L12,9L17,14H7Z"
-                              Fill="{StaticResource PrimaryLight}"
-                              Aspect="Uniform" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
-                        <Label Text="NHÓM THĂNG HẠNG TOP 3"
-                               FontFamily="NunitoExtraBold"
-                               FontSize="12"
-                               CharacterSpacing="0.8"
-                               TextColor="{StaticResource PrimaryLight}"
-                               VerticalOptions="Center" />
-                    </HorizontalStackLayout>
+        <!-- Danh sách Xếp hạng -->
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,8,16,32" Spacing="10">
+
+                    <!-- Lỗi / Thành công -->
+                    <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                    </Border>
+
+                    <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                            Style="{StaticResource SuccessBannerStyle}">
+                        <Label Text="{Binding StatusMessage}"
+                               FontFamily="NunitoBold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    </Border>
+
+                    <!-- Banner nhận thưởng giải đấu tuần trước -->
+                    <components:SurfaceCard IsVisible="{Binding HasPendingReward}" IsElevated="True">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding PendingRewardTitle}" Style="{StaticResource SectionTitleStyle}" />
+                            <Label Text="{Binding PendingRewardSubtitle}" Style="{StaticResource CaptionStyle}" />
+                            <components:PrimaryButton Text="🏆 Nhận thưởng giải đấu"
+                                                      Command="{Binding ClaimPendingRewardCommand}" />
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <!-- Nhãn khu vực xếp hạng -->
+                    <Label Text="{Binding ZoneHintText}"
+                           FontFamily="NunitoExtraBold"
+                           FontSize="12"
+                           CharacterSpacing="0.8"
+                           TextColor="{StaticResource PrimaryLight}"
+                           HorizontalTextAlignment="Center"
+                           Margin="0,2" />
+
+                    <!-- Trạng thái trống -->
+                    <components:SurfaceCard IsVisible="{Binding IsEmpty}">
+                        <Label Text="Chưa có dữ liệu xếp hạng cho mục này."
+                               Style="{StaticResource CaptionStyle}"
+                               HorizontalTextAlignment="Center" />
+                    </components:SurfaceCard>
 
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Players}" Spacing="8">
                         <BindableLayout.ItemTemplate>
@@ -121,8 +162,13 @@
                                         StrokeThickness="2"
                                         StrokeShape="RoundRectangle 16"
                                         Padding="12,10">
-                                    <Grid ColumnDefinitions="36,Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LeaderboardViewModel}}, Path=OpenPlayerProfileCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
 
+                                    <Grid ColumnDefinitions="36,Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
                                         <!-- Huy chương Top 3 hoặc số thứ hạng -->
                                         <Grid Grid.Column="0" HorizontalOptions="Center" VerticalOptions="Center">
                                             <Border IsVisible="{Binding IsTopThree}"
@@ -130,7 +176,7 @@
                                                     BackgroundColor="{Binding MedalColor}"
                                                     StrokeThickness="0"
                                                     StrokeShape="RoundRectangle 15">
-                                                <Label Text="{Binding Rank}"
+                                                <Label Text="{Binding RankLabel}"
                                                        FontFamily="NunitoBlack"
                                                        FontSize="14"
                                                        TextColor="#FFFFFF"
@@ -138,7 +184,7 @@
                                                        VerticalTextAlignment="Center" />
                                             </Border>
                                             <Label IsVisible="{Binding IsNotTopThree}"
-                                                   Text="{Binding Rank}"
+                                                   Text="{Binding RankLabel}"
                                                    FontFamily="NunitoExtraBold"
                                                    FontSize="15"
                                                    TextColor="{Binding RankNumberColor}"
@@ -160,19 +206,19 @@
                                                    VerticalTextAlignment="Center" />
                                         </Border>
 
-                                        <!-- Tên & Streak -->
+                                        <!-- Tên & Vùng xếp hạng / Streak -->
                                         <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="1">
                                             <Label Text="{Binding DisplayName}"
                                                    FontFamily="NunitoExtraBold"
                                                    FontSize="15"
                                                    TextColor="{Binding NameColor}"
                                                    LineBreakMode="TailTruncation" />
-                                            <Label Text="{Binding CurrentStreak, StringFormat='Chuỗi {0} ngày'}"
+                                            <Label Text="{Binding SubtitleText}"
                                                    Style="{StaticResource CaptionStyle}"
                                                    FontSize="12" />
                                         </VerticalStackLayout>
 
-                                        <!-- Điểm XP tuần -->
+                                        <!-- Điểm XP -->
                                         <Label Grid.Column="3"
                                                Text="{Binding WeeklyXp, StringFormat='{0} XP'}"
                                                FontFamily="NunitoExtraBold"

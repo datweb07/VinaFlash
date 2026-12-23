@@ -9,6 +9,7 @@ using VinaFlash.Application.Economy;
 using VinaFlash.Application.Events;
 using VinaFlash.Application.Feed;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.League;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
 using VinaFlash.Application.Social;
@@ -287,6 +288,15 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<PurchaseEventShopItemResponseDto>> PurchaseEventShopItemAsync(Guid eventId, PurchaseEventShopItemRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<PurchaseEventShopItemResponseDto>(HttpMethod.Post, $"/api/events/{eventId}/shop/purchase", request, expectBody: true, ct);
+
+    public Task<Result<LeagueOverviewDto>> GetMyLeagueOverviewAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<LeagueOverviewDto>(HttpMethod.Get, "/api/league/me", body: null, expectBody: true, ct);
+
+    public Task<Result<ClaimLeagueRewardResponseDto>> ClaimLeagueRewardAsync(Guid leagueMemberId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<ClaimLeagueRewardResponseDto>(HttpMethod.Post, $"/api/league/rewards/{leagueMemberId}/claim", body: null, expectBody: true, ct);
+
+    public Task<Result<ScopedLeaderboardDto>> GetScopedLeaderboardAsync(VinaFlash.Domain.Enums.LeaderboardScope scope, int limit = 50, CancellationToken ct = default) =>
+        SendAuthorizedAsync<ScopedLeaderboardDto>(HttpMethod.Get, $"/api/leaderboards?scope={scope}&limit={Math.Clamp(limit, 5, 100)}", body: null, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,
