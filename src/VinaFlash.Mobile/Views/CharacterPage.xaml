@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.CharacterPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:av="clr-namespace:VinaFlash.Application.Avatar;assembly=VinaFlash.Application"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:CharacterViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    Title="Nhân vật &amp; Hồ sơ">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Thanh tiêu đề -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Padding="16,14"
+              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+            <components:OutlinedButton Grid.Column="0"
+                                       Text="Quay lại"
+                                       IsCompact="True"
+                                       Tone="Neutral"
+                                       Command="{Binding GoBackCommand}" />
+            <Label Grid.Column="1"
+                   Text="Nhân vật của tôi"
+                   Style="{StaticResource SectionTitleStyle}"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center" />
+            <components:OutlinedButton Grid.Column="2"
+                                       Text="Cửa hàng"
+                                       IsCompact="True"
+                                       Tone="Accent"
+                                       Command="{Binding OpenShopCommand}" />
+        </Grid>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,12,16,32" Spacing="16">
+
+                    <!-- Lỗi & Trạng thái -->
+                    <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                    </Border>
+
+                    <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                            Style="{StaticResource SuccessBannerStyle}">
+                        <Label Text="{Binding StatusMessage}"
+                               FontFamily="NunitoBold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    </Border>
+
+                    <!-- XEM TRƯỚC AVATAR GHÉP 7 LỚP THỜI GIAN THỰC -->
+                    <components:SurfaceCard IsElevated="True">
+                        <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                            <GraphicsView x:Name="AvatarPreviewCanvas"
+                                          WidthRequest="176"
+                                          HeightRequest="176"
+                                          HorizontalOptions="Center" />
+
+                            <Label Text="{Binding CefrBandText}"
+                                   FontFamily="NunitoExtraBold"
+                                   FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                                   HorizontalTextAlignment="Center" />
+
+                            <Label Text="{Binding StatsSummaryText}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   HorizontalTextAlignment="Center" />
+
+                            <Label Text="{Binding JoinedDateText}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   FontSize="12"
+                                   HorizontalTextAlignment="Center" />
+
+                            <!-- Mã kết bạn -->
+                            <Border BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 10"
+                                    Padding="12,5"
+                                    HorizontalOptions="Center">
+                                <Label Text="{Binding FriendCodeText, StringFormat='Mã kết bạn: {0}'}"
+                                       FontFamily="NunitoBlack"
+                                       FontSize="13"
+                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+                            </Border>
+
+                            <!-- Nút Lưu / Hủy thay đổi trang phục -->
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding HasUnsavedAvatarChanges}">
+                                <components:OutlinedButton Grid.Column="0"
+                                                           Text="Hủy"
+                                                           Tone="Neutral"
+                                                           Command="{Binding CancelAvatarChangesCommand}" />
+                                <components:PrimaryButton Grid.Column="1"
+                                                          Text="LƯU NHÂN VẬT"
+                                                          Tone="Success"
+                                                          ButtonEnabled="{Binding CanSaveAvatar}"
+                                                          Command="{Binding SaveAvatarCommand}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <!-- TỦ ĐỒ 7 LỚP (Nền / Áo / Mặt / Tóc / Mũ / Phụ kiện / Khung) -->
+                    <components:SurfaceCard>
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Tủ đồ 7 lớp (chạm để thử ngay)" Style="{StaticResource SectionTitleStyle}" />
+
+                            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding LayerTabs}" Spacing="8">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:AvatarLayerTabItem">
+                                            <components:OutlinedButton Text="{Binding Title}"
+                                                                       IsCompact="True"
+                                                                       Tone="{Binding Tone}"
+                                                                       Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CharacterViewModel}}, Path=SelectLayerCommand}"
+                                                                       CommandParameter="{Binding .}" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </HorizontalStackLayout>
+                            </ScrollView>
+
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding VisibleParts}" Spacing="8">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:WardrobePartCardItem">
+                                        <Border BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                                Stroke="{Binding BorderColor}"
+                                                StrokeThickness="2"
+                                                StrokeShape="RoundRectangle 14"
+                                                Padding="12,10">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CharacterViewModel}}, Path=TryPartCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                                                <BoxView Grid.Column="0"
+                                                         WidthRequest="28"
+                                                         HeightRequest="28"
+                                                         CornerRadius="14"
+                                                         Color="{Binding SwatchColor}" />
+                                                <Label Grid.Column="1"
+                                                       Text="{Binding Name}"
+                                                       FontFamily="NunitoExtraBold"
+                                                       FontSize="15"
+                                                       VerticalTextAlignment="Center" />
+                                                <Label Grid.Column="2"
+                                                       Text="{Binding StatusBadge}"
+                                                       Style="{StaticResource CaptionStyle}"
+                                                       VerticalTextAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <!-- HỒ SƠ, TÊN HIỂN THỊ (LỌC TỪ CẤM), USERNAME, DANH HIỆU & 3 HUY HIỆU TRƯNG BÀY -->
+                    <components:SurfaceCard IsVisible="{Binding IsOfflineOrGuest, Converter={StaticResource InvertedBoolConverter}}">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Tùy chỉnh hồ sơ" Style="{StaticResource SectionTitleStyle}" />
+
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Tên hiển thị" Style="{StaticResource FieldLabelStyle}" />
+                                <Border Style="{StaticResource InputWrapperStyle}">
+                                    <Entry Style="{StaticResource FormEntryStyle}"
+                                           Placeholder="Ví dụ: Minh Anh"
+                                           Text="{Binding DisplayNameInput}" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Username duy nhất (a-z, 0-9, _)" Style="{StaticResource FieldLabelStyle}" />
+                                <Border Style="{StaticResource InputWrapperStyle}">
+                                    <Entry Style="{StaticResource FormEntryStyle}"
+                                           Placeholder="minh_anh_2026"
+                                           Text="{Binding UsernameInput}" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Danh hiệu đang dùng" Style="{StaticResource FieldLabelStyle}" />
+                                <FlexLayout Wrap="Wrap"
+                                            JustifyContent="Start"
+                                            BindableLayout.ItemsSource="{Binding AvailableTitles}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="av:ProfileTitleDto">
+                                            <Border Margin="0,0,8,8"
+                                                    Padding="10,6"
+                                                    BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 10">
+                                                <Label Text="{Binding Name}"
+                                                       FontFamily="NunitoExtraBold"
+                                                       FontSize="12"
+                                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </FlexLayout>
+                            </VerticalStackLayout>
+
+                            <!-- Chọn tối đa 3 huy hiệu trưng bày -->
+                            <VerticalStackLayout Spacing="6" IsVisible="{Binding HasUnlockedBadges}">
+                                <Label Text="Huy hiệu trưng bày (chọn tối đa 3)" Style="{StaticResource FieldLabelStyle}" />
+                                <FlexLayout Wrap="Wrap"
+                                            JustifyContent="Start"
+                                            BindableLayout.ItemsSource="{Binding UnlockedBadges}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:SelectableBadgeItem">
+                                            <components:OutlinedButton
+                                                Margin="0,0,8,8"
+                                                Text="{Binding Title}"
+                                                IsCompact="True"
+                                                Tone="{Binding Tone}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CharacterViewModel}}, Path=ToggleShowcaseBadgeCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </FlexLayout>
+                            </VerticalStackLayout>
+
+                            <components:PrimaryButton Text="LƯU HỒ SƠ"
+                                                      Tone="Accent"
+                                                      IsLoading="{Binding IsBusy}"
+                                                      Command="{Binding SaveProfileCustomizationCommand}" />
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+    </Grid>
+</ContentPage>

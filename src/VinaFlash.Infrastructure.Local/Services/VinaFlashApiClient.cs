@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
@@ -142,6 +143,18 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<SubmitPracticeResultDto>> SubmitPracticeSessionAsync(SubmitPracticeResultRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<SubmitPracticeResultDto>(HttpMethod.Post, "/api/practice/submit", request, expectBody: true, ct);
+
+    public Task<Result<CharacterProfileDto>> GetMyCharacterProfileAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<CharacterProfileDto>(HttpMethod.Get, "/api/profile/me", body: null, expectBody: true, ct);
+
+    public Task<Result<CharacterProfileDto>> UpdateMyCharacterProfileAsync(UpdateProfileCustomizationRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<CharacterProfileDto>(HttpMethod.Put, "/api/profile/me", request, expectBody: true, ct);
+
+    public Task<Result<AvatarWardrobeDto>> GetAvatarWardrobeAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<AvatarWardrobeDto>(HttpMethod.Get, "/api/avatar/parts", body: null, expectBody: true, ct);
+
+    public Task<Result<AvatarConfigDto>> UpdateMyAvatarAsync(UpdateAvatarRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<AvatarConfigDto>(HttpMethod.Put, "/api/avatar/me", request, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,

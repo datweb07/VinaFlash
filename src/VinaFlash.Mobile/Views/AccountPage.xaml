@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Quản lý Nhân vật & Tủ đồ Avatar -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Nhân vật &amp; Tủ đồ Avatar" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Phối đồ 7 lớp thời gian thực, chọn danh hiệu, mã kết bạn và 3 huy hiệu trưng bày." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Quản lý nhân vật"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenCharacterCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Trung tâm tự luyện tập & Sổ lỗi sai -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">
