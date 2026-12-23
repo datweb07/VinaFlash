@@ -3,6 +3,7 @@ using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Practice;
+using VinaFlash.Application.Quests;
 
 namespace VinaFlash.Application.Interfaces;
 
@@ -42,4 +43,10 @@ public interface IApiClient
     Task<Result<CharacterProfileDto>> UpdateMyCharacterProfileAsync(UpdateProfileCustomizationRequest request, CancellationToken ct = default);
     Task<Result<AvatarWardrobeDto>> GetAvatarWardrobeAsync(CancellationToken ct = default);
     Task<Result<AvatarConfigDto>> UpdateMyAvatarAsync(UpdateAvatarRequest request, CancellationToken ct = default);
+
+    // Achievements 2.0 & Quests (Giai đoạn 6)
+    Task<Result<IReadOnlyList<Achievement2Dto>>> GetAchievementsV2Async(CancellationToken ct = default);
+    Task<Result<ClaimRewardResponseDto>> ClaimAchievementRewardAsync(Guid achievementId, CancellationToken ct = default);
+    Task<Result<IReadOnlyList<QuestProgressDto>>> GetQuestsAsync(CancellationToken ct = default);
+    Task<Result<ClaimRewardResponseDto>> ClaimQuestRewardAsync(Guid questId, CancellationToken ct = default);
 }

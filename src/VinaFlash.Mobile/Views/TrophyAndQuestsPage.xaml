@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.TrophyAndQuestsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:TrophyAndQuestsViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    Title="Tủ Huy hiệu &amp; Nhiệm vụ">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- Thanh tiêu đề -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Padding="16,14"
+              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+            <components:OutlinedButton Grid.Column="0"
+                                       Text="Quay lại"
+                                       IsCompact="True"
+                                       Tone="Neutral"
+                                       Command="{Binding GoBackCommand}" />
+            <Label Grid.Column="1"
+                   Text="Huy hiệu &amp; Nhiệm vụ"
+                   Style="{StaticResource SectionTitleStyle}"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center" />
+            <BoxView Grid.Column="2" WidthRequest="64" Color="Transparent" />
+        </Grid>
+
+        <!-- Thanh chuyển 2 Tab: Nhiệm vụ / Tủ Huy hiệu -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10" Padding="16,6,16,10">
+            <components:OutlinedButton Grid.Column="0"
+                                       Text="Nhiệm vụ"
+                                       IsCompact="True"
+                                       Tone="{Binding QuestsTabTone}"
+                                       Command="{Binding SelectQuestsTabCommand}" />
+            <components:OutlinedButton Grid.Column="1"
+                                       Text="Tủ Huy hiệu"
+                                       IsCompact="True"
+                                       Tone="{Binding TrophyTabTone}"
+                                       Command="{Binding SelectTrophyTabCommand}" />
+        </Grid>
+
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,8,16,32" Spacing="14">
+
+                    <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                    </Border>
+
+                    <components:SurfaceCard IsVisible="{Binding IsOfflineOrGuest}" IsElevated="True">
+                        <Label Text="{Binding StatusMessage}" Style="{StaticResource MutedLabelStyle}" />
+                    </components:SurfaceCard>
+
+                    <!-- TAB 1: NHIỆM VỤ HẰNG NGÀY / HẰNG TUẦN / HẰNG THÁNG (NÚT CLAIM) -->
+                    <VerticalStackLayout IsVisible="{Binding IsQuestsTab}"
+                                         BindableLayout.ItemsSource="{Binding Quests}"
+                                         Spacing="12">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:QuestCardItem">
+                                <components:SurfaceCard>
+                                    <VerticalStackLayout Spacing="10">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <Border Grid.Column="0"
+                                                    HorizontalOptions="Start"
+                                                    BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 8"
+                                                    Padding="8,3">
+                                                <Label Text="{Binding PeriodBadge}"
+                                                       FontFamily="NunitoBlack"
+                                                       FontSize="10"
+                                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+                                            </Border>
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding RewardText}"
+                                                   FontFamily="NunitoExtraBold"
+                                                   FontSize="13"
+                                                   TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource GoldLight}}"
+                                                   VerticalTextAlignment="Center" />
+                                        </Grid>
+
+                                        <Label Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" />
+                                        <Label Text="{Binding Description}" Style="{StaticResource MutedLabelStyle}" FontSize="13" />
+
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                                            <components:VfProgressBar Grid.Column="0" Progress="{Binding ProgressRatio}" Tone="Success" />
+                                            <Label Grid.Column="1" Text="{Binding ProgressText}" Style="{StaticResource CaptionStyle}" />
+                                        </Grid>
+
+                                        <components:PrimaryButton IsVisible="{Binding CanClaim}"
+                                                                  Text="NHẬN THƯỞNG"
+                                                                  Tone="Success"
+                                                                  Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TrophyAndQuestsViewModel}}, Path=ClaimQuestCommand}"
+                                                                  CommandParameter="{Binding .}" />
+
+                                        <Label IsVisible="{Binding CanClaim, Converter={StaticResource InvertedBoolConverter}}"
+                                               Text="{Binding StatusLabel}"
+                                               Style="{StaticResource CaptionStyle}" />
+                                    </VerticalStackLayout>
+                                </components:SurfaceCard>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <!-- TAB 2: TỦ HUY HIỆU & HUÂN CHƯƠNG (ĐỒNG/BẠC/VÀNG/KIM CƯƠNG + CHIA SẺ ẢNH) -->
+                    <VerticalStackLayout IsVisible="{Binding IsTrophyTab}"
+                                         BindableLayout.ItemsSource="{Binding Achievements}"
+                                         Spacing="12">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:Achievement2CardItem">
+                                <components:SurfaceCard>
+                                    <VerticalStackLayout Spacing="10">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding KindAndRarityLabel}"
+                                                   FontFamily="NunitoBlack"
+                                                   FontSize="10"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                                                   VerticalTextAlignment="Center" />
+
+                                            <Border Grid.Column="1"
+                                                    BackgroundColor="{Binding TierBadgeBg}"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 8"
+                                                    Padding="8,3">
+                                                <Label Text="{Binding TierLabel}"
+                                                       FontFamily="NunitoExtraBold"
+                                                       FontSize="11"
+                                                       TextColor="{Binding TierBadgeText}" />
+                                            </Border>
+                                        </Grid>
+
+                                        <Label Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" />
+                                        <Label Text="{Binding Description}" Style="{StaticResource MutedLabelStyle}" FontSize="13" />
+
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                                            <components:VfProgressBar Grid.Column="0" Progress="{Binding ProgressRatio}" Tone="Accent" />
+                                            <Label Grid.Column="1" Text="{Binding ProgressText}" Style="{StaticResource CaptionStyle}" />
+                                        </Grid>
+
+                                        <Label Text="{Binding RewardText, StringFormat='Phần thưởng mỗi bậc: {0}'}"
+                                               Style="{StaticResource CaptionStyle}" />
+
+                                        <components:PrimaryButton IsVisible="{Binding CanClaim}"
+                                                                  Text="NHẬN THƯỞNG"
+                                                                  Tone="Success"
+                                                                  Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TrophyAndQuestsViewModel}}, Path=ClaimAchievementCommand}"
+                                                                  CommandParameter="{Binding .}" />
+
+                                        <components:OutlinedButton IsVisible="{Binding IsUnlocked}"
+                                                                   Text="Xem thẻ &amp; Chia sẻ ảnh"
+                                                                   IsCompact="True"
+                                                                   Tone="Accent"
+                                                                   Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TrophyAndQuestsViewModel}}, Path=OpenSharePreviewCommand}"
+                                                                   CommandParameter="{Binding .}" />
+                                    </VerticalStackLayout>
+                                </components:SurfaceCard>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <!-- OVERLAY CHIA SẺ THẺ THÀNH TÍCH THÀNH ẢNH PNG RA NGOÀI APP -->
+        <Grid Grid.Row="0" Grid.RowSpan="3"
+              IsVisible="{Binding HasSelectedShareCard}"
+              BackgroundColor="{StaticResource DialogScrimColor}"
+              Padding="24">
+            <VerticalStackLayout VerticalOptions="Center" Spacing="14" MaximumWidthRequest="360">
+
+                <!-- Khung thẻ sẽ được chụp thành ảnh PNG -->
+                <Border x:Name="ShareableAchievementCard"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource DialogSurfaceDark}}"
+                        Stroke="{StaticResource GoldLight}"
+                        StrokeThickness="3"
+                        StrokeShape="RoundRectangle 24"
+                        Padding="22">
+                    <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                        <Label Text="VINAFLASH • THÀNH TÍCH HỌC TẬP"
+                               FontFamily="NunitoBlack"
+                               FontSize="11"
+                               CharacterSpacing="1"
+                               TextColor="{StaticResource PrimaryLight}"
+                               HorizontalTextAlignment="Center" />
+
+                        <Border WidthRequest="72" HeightRequest="72"
+                                BackgroundColor="{StaticResource GoldLight}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 36"
+                                HorizontalOptions="Center">
+                            <Path Data="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"
+                                  Fill="White"
+                                  Aspect="Uniform"
+                                  WidthRequest="38"
+                                  HeightRequest="38"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center" />
+                        </Border>
+
+                        <Label Text="{Binding SelectedAchievementForShare.TierLabel}"
+                               FontFamily="NunitoBlack"
+                               FontSize="13"
+                               TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource GoldLight}}"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Text="{Binding SelectedAchievementForShare.Title}"
+                               FontFamily="NunitoBlack"
+                               FontSize="20"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Text="{Binding SelectedAchievementForShare.Description}"
+                               Style="{StaticResource MutedLabelStyle}"
+                               FontSize="13"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Text="{Binding SelectedAchievementForShare.UnlockedDateText}"
+                               Style="{StaticResource CaptionStyle}"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <components:PrimaryButton x:Name="ShareImageButton"
+                                          Text="CHIA SẺ THÀNH ẢNH"
+                                          Tone="Success" />
+
+                <components:OutlinedButton Text="Đóng"
+                                           Tone="Neutral"
+                                           Command="{Binding CloseSharePreviewCommand}" />
+            </VerticalStackLayout>
+        </Grid>
+
+    </Grid>
+</ContentPage>

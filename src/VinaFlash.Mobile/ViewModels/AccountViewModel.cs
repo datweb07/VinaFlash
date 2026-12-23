@@ -241,6 +241,12 @@ public partial class AccountViewModel : BaseViewModel
     private void ToggleAuthMode() => IsRegisterMode = !IsRegisterMode;
 
     [RelayCommand]
+    private async Task OpenTrophyAndQuestsAsync()
+    {
+        await Shell.Current.GoToAsync("trophy-quests");
+    }
+
+    [RelayCommand]
     private async Task OpenCharacterAsync()
     {
         await Shell.Current.GoToAsync("character");
