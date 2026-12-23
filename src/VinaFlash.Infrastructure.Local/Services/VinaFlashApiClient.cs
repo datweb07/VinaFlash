@@ -6,6 +6,7 @@ using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
+using VinaFlash.Application.Feed;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
@@ -223,6 +224,26 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<PublicUserProfileDto>> GetPublicProfileByUsernameAsync(string username, CancellationToken ct = default) =>
         SendAuthorizedAsync<PublicUserProfileDto>(HttpMethod.Get, $"/api/profiles/{Uri.EscapeDataString(username ?? string.Empty)}", body: null, expectBody: true, ct);
+
+    public Task<Result<FeedPageDto>> GetFeedAsync(string? cursor = null, int pageSize = 20, CancellationToken ct = default)
+    {
+        int clamped = Math.Clamp(pageSize, 1, 50);
+        string path = string.IsNullOrWhiteSpace(cursor)
+            ? $"/api/feed?pageSize={clamped}"
+            : $"/api/feed?pageSize={clamped}&cursor={Uri.EscapeDataString(cursor)}";
+        return SendAuthorizedAsync<FeedPageDto>(HttpMethod.Get, path, body: null, expectBody: true, ct);
+    }
+
+    public Task<Result<ToggleReactionResponse>> ToggleFeedReactionAsync(
+        Guid eventId,
+        VinaFlash.Domain.Enums.ReactionType reaction,
+        CancellationToken ct = default) =>
+        SendAuthorizedAsync<ToggleReactionResponse>(
+            HttpMethod.Post,
+            $"/api/feed/{eventId}/reactions",
+            new ToggleReactionRequest(reaction),
+            expectBody: true,
+            ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,
