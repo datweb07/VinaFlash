@@ -25,6 +25,8 @@ public partial class OutlinedButton : ContentView
         nameof(IsCompact), typeof(bool), typeof(OutlinedButton), false,
         propertyChanged: (b, _, _) => ((OutlinedButton)b).ApplyAppearance());
 
+    public event EventHandler? Clicked;
+
     public string Text
     {
         get => (string)GetValue(TextProperty);
@@ -64,6 +66,7 @@ public partial class OutlinedButton : ContentView
     public OutlinedButton()
     {
         InitializeComponent();
+        InnerButton.Clicked += (_, _) => Clicked?.Invoke(this, EventArgs.Empty);
         ApplyAppearance();
         if (Microsoft.Maui.Controls.Application.Current is not null)
         {
