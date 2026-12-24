@@ -31,69 +31,69 @@
                 Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
     </Style>
 
-    <!-- Typography (Nunito scale: 32/800, 24/800, 20/800, 16/600, 13/700, 15/800) -->
+    <!-- ===== Sáu kiểu chữ (mục 5.2). Trang mới chỉ dùng sáu key "Vf..."; các key cũ trỏ về đúng sáu kiểu này ===== -->
     <Style TargetType="Label">
         <Setter Property="FontFamily" Value="NunitoSemiBold" />
         <Setter Property="FontSize" Value="16" />
-        <Setter Property="LineHeight" Value="1.35" />
+        <Setter Property="LineHeight" Value="1.3" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
-    <!-- VinaFlash/Hiển thị: 32 / 800 -->
-    <Style x:Key="DisplayTitleStyle" TargetType="Label">
+    <Style x:Key="VfDisplay" TargetType="Label">
+        <Setter Property="FontFamily" Value="NunitoBlack" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+    </Style>
+
+    <Style x:Key="VfTitle" TargetType="Label">
         <Setter Property="FontFamily" Value="NunitoExtraBold" />
-        <Setter Property="FontSize" Value="32" />
-        <Setter Property="LineHeight" Value="1.35" />
+        <Setter Property="FontSize" Value="22" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
-    <!-- VinaFlash/Tiêu đề 1: 24 / 800 -->
-    <Style x:Key="HeadlineStyle" TargetType="Label">
+    <Style x:Key="VfHeading" TargetType="Label">
         <Setter Property="FontFamily" Value="NunitoExtraBold" />
-        <Setter Property="FontSize" Value="24" />
-        <Setter Property="LineHeight" Value="1.35" />
+        <Setter Property="FontSize" Value="17" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
-    <!-- VinaFlash/Tiêu đề 2: 20 / 800 -->
-    <Style x:Key="SectionTitleStyle" TargetType="Label">
-        <Setter Property="FontFamily" Value="NunitoExtraBold" />
-        <Setter Property="FontSize" Value="20" />
-        <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-    </Style>
-
-    <Style x:Key="CardTitleStyle" TargetType="Label">
-        <Setter Property="FontFamily" Value="NunitoExtraBold" />
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-    </Style>
-
-    <Style x:Key="FieldLabelStyle" TargetType="Label">
-        <Setter Property="FontFamily" Value="NunitoBold" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-    </Style>
-
-    <!-- VinaFlash/Nội dung phụ -->
-    <Style x:Key="MutedLabelStyle" TargetType="Label">
+    <Style x:Key="VfBody" TargetType="Label">
         <Setter Property="FontFamily" Value="NunitoSemiBold" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="LineHeight" Value="1.3" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+    </Style>
+
+    <Style x:Key="VfLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="NunitoExtraBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="CharacterSpacing" Value="0.8" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
     </Style>
 
-    <!-- VinaFlash/Chú thích: 13 / 700 -->
-    <Style x:Key="CaptionStyle" TargetType="Label">
-        <Setter Property="FontFamily" Value="NunitoBold" />
+    <Style x:Key="VfCaption" TargetType="Label">
+        <Setter Property="FontFamily" Value="NunitoSemiBold" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+                Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+    </Style>
+
+    <Style x:Key="DisplayTitleStyle" TargetType="Label" BasedOn="{StaticResource VfDisplay}" />
+    <Style x:Key="HeadlineStyle" TargetType="Label" BasedOn="{StaticResource VfTitle}" />
+    <Style x:Key="SectionTitleStyle" TargetType="Label" BasedOn="{StaticResource VfHeading}" />
+    <Style x:Key="CardTitleStyle" TargetType="Label" BasedOn="{StaticResource VfHeading}" />
+    <Style x:Key="MutedLabelStyle" TargetType="Label" BasedOn="{StaticResource VfCaption}" />
+    <Style x:Key="CaptionStyle" TargetType="Label" BasedOn="{StaticResource VfCaption}" />
+    <Style x:Key="FieldLabelStyle" TargetType="Label" BasedOn="{StaticResource VfCaption}">
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
     <!-- Dialog Global Styles (dùng chung cho toàn bộ hộp thoại qua IVfDialogService) -->
@@ -159,11 +159,11 @@
     <!-- Buttons (radius 16, Nunito ExtraBold 15, tracking 0.8) -->
     <Style x:Key="PrimaryButtonStyle" TargetType="Button">
         <Setter Property="BackgroundColor"
-                Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                Value="{DynamicResource ButtonPrimaryFace}" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
         <Setter Property="FontFamily" Value="NunitoExtraBold" />
-        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontSize" Value="16" />
         <Setter Property="CharacterSpacing" Value="0.8" />
         <Setter Property="CornerRadius" Value="16" />
         <Setter Property="HeightRequest" Value="52" />
@@ -188,11 +188,11 @@
 
     <Style x:Key="SecondaryButtonStyle" TargetType="Button">
         <Setter Property="BackgroundColor"
-                Value="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}" />
+                Value="{DynamicResource ButtonSecondaryFace}" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
         <Setter Property="FontFamily" Value="NunitoExtraBold" />
-        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontSize" Value="16" />
         <Setter Property="CharacterSpacing" Value="0.8" />
         <Setter Property="CornerRadius" Value="16" />
         <Setter Property="HeightRequest" Value="52" />
@@ -213,14 +213,14 @@
 
     <Style x:Key="DangerOutlineButtonStyle" TargetType="Button">
         <Setter Property="BackgroundColor"
-                Value="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                Value="{DynamicResource ButtonDangerFace}" />
         <Setter Property="BorderColor"
                 Value="{AppThemeBinding Light={StaticResource ErrorShadowLight}, Dark={StaticResource ErrorShadowDark}}" />
         <Setter Property="BorderWidth" Value="0" />
         <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
         <Setter Property="FontFamily" Value="NunitoExtraBold" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="16" />
         <Setter Property="CharacterSpacing" Value="0.8" />
         <Setter Property="CornerRadius" Value="16" />
         <Setter Property="Padding" Value="16,10" />

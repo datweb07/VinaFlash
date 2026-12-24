@@ -67,10 +67,7 @@ public partial class PrimaryButton : ContentView
     {
         InitializeComponent();
         UpdateVisualState();
-        if (Microsoft.Maui.Controls.Application.Current is not null)
-        {
-            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => UpdateVisualState();
-        }
+        this.OnDesignThemeChanged(UpdateVisualState);
     }
 
     private void OnButtonPressed(object? sender, EventArgs e)

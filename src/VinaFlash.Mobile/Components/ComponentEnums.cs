@@ -80,31 +80,23 @@ internal static class ThemeTokenHelper
         };
     }
 
+    public static Color Get(string key) =>
+        Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue(key, out var value) == true && value is Color color
+            ? color
+            : Colors.Transparent;
+
+    /// <summary>Màu theo cặp token "{name}Light" / "{name}Dark".</summary>
+    public static Color Themed(string name) => Get(name + (IsDark ? "Dark" : "Light"));
+
     public static (Color Face, Color Shadow, Color Text) GetFilledButtonPalette(ComponentTone tone)
     {
-        var onColor = GetColor("OnPrimaryLight", "OnPrimaryDark", Colors.White);
-        return tone switch
+        var family = tone switch
         {
-            ComponentTone.Accent => (
-                GetColor("SecondaryLight", "SecondaryDark", Color.FromArgb("#1CB0F6")),
-                GetColor("SecondaryShadowLight", "SecondaryShadowDark", Color.FromArgb("#1899D6")),
-                onColor
-            ),
-            ComponentTone.Error => (
-                GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#FF4B4B")),
-                GetColor("ErrorShadowLight", "ErrorShadowDark", Color.FromArgb("#EA2B2B")),
-                onColor
-            ),
-            ComponentTone.Warning => (
-                GetColor("GoldLight", "GoldDark", Color.FromArgb("#FFC800")),
-                GetColor("GoldShadowLight", "GoldShadowDark", Color.FromArgb("#E5B200")),
-                onColor
-            ),
-            _ => (
-                GetColor("PrimaryLight", "PrimaryDark", Color.FromArgb("#58CC02")),
-                GetColor("PrimaryShadowLight", "PrimaryShadowDark", Color.FromArgb("#58A700")),
-                onColor
-            )
+            ComponentTone.Accent => "ButtonSecondary",
+            ComponentTone.Error => "ButtonDanger",
+            ComponentTone.Warning => "ButtonGold",
+            _ => "ButtonPrimary"
         };
+        return (Get(family + "Face"), Get(family + "Shadow"), Get("OnColor"));
     }
 }

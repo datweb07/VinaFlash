@@ -176,6 +176,11 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 **Chỉ đạt khi:** 249 test cũ xanh; có test giới hạn theo người dùng và theo IP thật; `X-Forwarded-For` giả không vượt được giới hạn.
 
 ### GĐ2. Hệ thống thiết kế
+
+> **Trạng thái (24/12/2026): đã làm xong trong thư mục làm việc, chờ duyệt.** 323 test đạt. APK arm64 22,41 MB. Ảnh trang trưng bày: `docs/screenshots/gd2-*.png` (máy ảo Pixel 8).
+> Sửa thêm lỗi từ GĐ1: APK build kèm `RuntimeIdentifier` bị đóng gói SQLite của Linux. Số 23,5 MB ở GĐ1 là của một APK lỗi.
+> Chưa kiểm chứng: điện thoại thật, TalkBack, APK do CI build.
+
 **Mã:** G5 (phần hình), G10.
 
 1. Token mới, sáu kiểu chữ, bỏ font Inter. Thay 79 dòng có mã màu viết thẳng trong `Views/` và `ViewModels/`.

@@ -26,7 +26,7 @@
             HeightRequest="52"
             CornerRadius="16"
             FontFamily="NunitoExtraBold"
-            FontSize="15"
+            FontSize="16"
             CharacterSpacing="0.8"
             Padding="20,0"
             Pressed="OnButtonPressed"

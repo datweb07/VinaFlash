@@ -39,14 +39,14 @@ public sealed partial class WordTokenItem : ObservableObject
     public bool BankShadowVisible => !IsSelected;
 
     public Color BankBackground => IsSelected
-        ? ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"))
-        : ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
+        ? ThemeTokenHelper.Themed("Border")
+        : ThemeTokenHelper.Themed("Canvas");
 
-    public Color BankBorder => ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
+    public Color BankBorder => ThemeTokenHelper.Themed("Border");
 
     public Color BankTextColor => IsSelected
         ? Colors.Transparent
-        : ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"));
+        : ThemeTokenHelper.Themed("TextPrimary");
 
     partial void OnIsSelectedChanged(bool value)
     {

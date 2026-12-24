@@ -20,16 +20,16 @@ public sealed partial class StageRoadmapViewModel : ObservableObject
     private bool _isSelected;
 
     public Color PillBackground => IsSelected
-        ? ThemeTokenHelper.GetColor("SecondarySoftLight", "SecondarySoftDark", Color.FromArgb("#DDF4FF"))
-        : ThemeTokenHelper.GetColor("SurfaceElevatedLight", "SurfaceElevatedDark", Color.FromArgb("#F7F7F7"));
+        ? ThemeTokenHelper.Themed("SecondarySoft")
+        : ThemeTokenHelper.Themed("SurfaceElevated");
 
     public Color PillBorder => IsSelected
-        ? ThemeTokenHelper.GetColor("SecondaryLight", "SecondaryDark", Color.FromArgb("#1CB0F6"))
-        : ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
+        ? ThemeTokenHelper.Themed("Secondary")
+        : ThemeTokenHelper.Themed("Border");
 
     public Color TitleColor => IsSelected
-        ? ThemeTokenHelper.GetColor("SecondaryTextLight", "SecondaryTextDark", Color.FromArgb("#06658D"))
-        : ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"));
+        ? ThemeTokenHelper.Themed("SecondaryText")
+        : ThemeTokenHelper.Themed("TextPrimary");
 
     partial void OnIsSelectedChanged(bool value)
     {
@@ -51,14 +51,14 @@ public sealed class UnitRoadmapViewModel
     public string ProgressLabel { get; init; } = string.Empty;
     public List<LessonNodeViewModel> Lessons { get; init; } = new();
 
-    // Chương lẻ màu xanh lục (#58CC02 / #58A700), Chương chẵn màu xanh lam (#1CB0F6 / #1899D6)
+    // Chương lẻ màu chính, chương chẵn màu phụ
     public Color BannerFaceColor => UnitNumber % 2 == 1
-        ? Color.FromArgb("#58CC02")
-        : Color.FromArgb("#1CB0F6");
+        ? ThemeTokenHelper.Get("PrimaryLight")
+        : ThemeTokenHelper.Get("SecondaryLight");
 
     public Color BannerShadowColor => UnitNumber % 2 == 1
-        ? Color.FromArgb("#58A700")
-        : Color.FromArgb("#1899D6");
+        ? ThemeTokenHelper.Get("PrimaryShadowLight")
+        : ThemeTokenHelper.Get("SecondaryShadowLight");
 }
 
 public sealed class LessonNodeViewModel
@@ -87,20 +87,19 @@ public sealed class LessonNodeViewModel
     public bool IsLockedNode => !IsUnlocked;
 
     public Color NodeFaceColor => IsCompleted || IsCurrent
-        ? Color.FromArgb("#58CC02")
-        : (IsUnlocked ? Color.FromArgb("#1CB0F6") : Color.FromArgb("#E5E5E5"));
+        ? ThemeTokenHelper.Get("PrimaryLight")
+        : (IsUnlocked ? ThemeTokenHelper.Get("SecondaryLight") : ThemeTokenHelper.Get("DisabledBgLight"));
 
     public Color NodeShadowColor => IsCompleted || IsCurrent
-        ? Color.FromArgb("#58A700")
-        : (IsUnlocked ? Color.FromArgb("#1899D6") : Color.FromArgb("#AFAFAF"));
+        ? ThemeTokenHelper.Get("PrimaryShadowLight")
+        : (IsUnlocked ? ThemeTokenHelper.Get("SecondaryShadowLight") : ThemeTokenHelper.Get("NodeLockedShadow"));
 
-    // Chữ và icon trên nền xanh lá / xanh lam là màu trắng (#FFFFFF)
     public Color NodeIconColor => IsUnlocked
-        ? Colors.White
-        : Color.FromArgb("#636363");
+        ? ThemeTokenHelper.Get("OnColor")
+        : ThemeTokenHelper.Get("TextMutedLight");
 
     public Color NodeRingColor => IsCurrent
-        ? Color.FromArgb("#58CC02")
+        ? ThemeTokenHelper.Get("PrimaryLight")
         : Colors.Transparent;
 }
 
@@ -368,7 +367,7 @@ public sealed partial class LearnViewModel : BaseViewModel
                 });
             }
 
-            // Chia lộ trình thành 3 Giai đoạn giống Duolingo (0-50, 50-100, 100-150)
+            // Chia lộ trình thành 3 Giai đoạn (0-50, 50-100, 100-150)
             var stageDefs = new (int Num, string Title, string Range, string Sub, int StartIdx, int Count)[]
             {
                 (1, "Giai đoạn 1", "0 - 50", "Nền tảng giao tiếp", 0, 3),

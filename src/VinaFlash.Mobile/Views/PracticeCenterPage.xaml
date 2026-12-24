@@ -127,7 +127,7 @@
                                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                                 <VerticalStackLayout Grid.Column="0">
                                                     <Label Text="{Binding Prompt}" FontFamily="NunitoBold" FontSize="13" LineBreakMode="TailTruncation" />
-                                                    <Label Text="{Binding Topic}" Style="{StaticResource CaptionStyle}" FontSize="11" />
+                                                    <Label Text="{Binding Topic}" Style="{StaticResource CaptionStyle}" FontSize="12" />
                                                 </VerticalStackLayout>
                                                 <Label Grid.Column="1"
                                                        Text="{Binding ConsecutiveCorrectCount, StringFormat='{0}/3 đúng'}"
@@ -201,7 +201,7 @@
                                 StrokeShape="RoundRectangle 14"
                                 Padding="14,12">
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="Ví dụ Anh - Việt" FontFamily="NunitoBlack" FontSize="11"
+                                <Label Text="Ví dụ Anh - Việt" FontFamily="NunitoBlack" FontSize="12"
                                        TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
                                 <Label Text="{Binding GrammarTipExampleEn}" FontFamily="NunitoExtraBold" FontSize="16" />
                                 <Label Text="{Binding GrammarTipExampleVi}" Style="{StaticResource MutedLabelStyle}" FontSize="14" />

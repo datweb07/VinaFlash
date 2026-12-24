@@ -26,12 +26,6 @@ public static class MauiProgram
                 fonts.AddFont("Nunito-Bold.ttf", "NunitoBold");
                 fonts.AddFont("Nunito-ExtraBold.ttf", "NunitoExtraBold");
                 fonts.AddFont("Nunito-Black.ttf", "NunitoBlack");
-
-                // Legacy aliases mapped to Nunito weights
-                fonts.AddFont("Nunito-Regular.ttf", "InterRegular");
-                fonts.AddFont("Nunito-SemiBold.ttf", "InterMedium");
-                fonts.AddFont("Nunito-Bold.ttf", "InterSemiBold");
-                fonts.AddFont("Nunito-ExtraBold.ttf", "InterBold");
             });
 
 #if DEBUG
@@ -115,6 +109,7 @@ public static class MauiProgram
         builder.Services.AddTransient<PrivacyCompliancePage>();
 #if DEBUG
         builder.Services.AddTransient<Views.Debug.RewardPlaygroundPage>();
+        builder.Services.AddTransient<Views.Debug.ComponentGalleryPage>();
 #endif
 
         ConfigureMinimalistInputHandlers();

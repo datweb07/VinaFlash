@@ -13,7 +13,7 @@ public sealed class LeagueTierViewModel
 {
     public int TierIndex { get; init; }
     public string Name { get; init; } = string.Empty;
-    public Color BadgeColor { get; init; } = Colors.Gray;
+    public Color BadgeColor { get; init; } = Colors.Transparent;
     public bool IsCurrent { get; init; }
     public bool IsUnlocked { get; init; }
     public bool IsLocked => !IsUnlocked;
@@ -36,34 +36,34 @@ public sealed class LeaguePlayerViewModel
     public bool IsTopThree => Rank is >= 1 and <= 3;
     public bool IsNotTopThree => !IsTopThree;
     public string RankLabel => Rank > 0 ? Rank.ToString() : "-";
-    public Color AvatarColor { get; init; } = Color.FromArgb("#1CB0F6");
+    public Color AvatarColor { get; init; } = ThemeTokenHelper.Get("SecondaryLight");
 
     public Color MedalColor => Rank switch
     {
-        1 => Color.FromArgb("#FFC800"),
-        2 => Color.FromArgb("#B0BEC5"),
-        3 => Color.FromArgb("#FF9600"),
+        1 => ThemeTokenHelper.Get("TierGold"),
+        2 => ThemeTokenHelper.Get("PodiumSilver"),
+        3 => ThemeTokenHelper.Get("WarningLight"),
         _ => Colors.Transparent
     };
 
     public Color RankNumberColor => Zone switch
     {
-        "Promotion" => Color.FromArgb("#58CC02"),
-        "Demotion" => Color.FromArgb("#FF4B4B"),
-        _ => ThemeTokenHelper.GetColor("TextSecondaryLight", "TextSecondaryDark", Color.FromArgb("#777777"))
+        "Promotion" => ThemeTokenHelper.Get("PrimaryLight"),
+        "Demotion" => ThemeTokenHelper.Get("ErrorLight"),
+        _ => ThemeTokenHelper.Themed("TextSecondary")
     };
 
     public Color RowBackground => IsCurrentUser
-        ? ThemeTokenHelper.GetColor("SecondarySoftLight", "SecondarySoftDark", Color.FromArgb("#DDF4FF"))
+        ? ThemeTokenHelper.Themed("SecondarySoft")
         : Colors.Transparent;
 
     public Color RowBorder => IsCurrentUser
-        ? Color.FromArgb("#1CB0F6")
+        ? ThemeTokenHelper.Get("SecondaryLight")
         : Colors.Transparent;
 
     public Color NameColor => IsCurrentUser
-        ? ThemeTokenHelper.GetColor("SecondaryTextLight", "SecondaryTextDark", Color.FromArgb("#06658D"))
-        : ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"));
+        ? ThemeTokenHelper.Themed("SecondaryText")
+        : ThemeTokenHelper.Themed("TextPrimary");
 }
 
 public sealed partial class LeaderboardViewModel : BaseViewModel
@@ -74,13 +74,14 @@ public sealed partial class LeaderboardViewModel : BaseViewModel
     private readonly ITokenStorageService _tokenStorage;
     private readonly IRewardQueue _rewardQueue;
 
-    private static readonly Color[] AvatarPalette =
+    // Đọc token lúc dùng (không phải lúc nạp lớp) để luôn có sẵn ResourceDictionary
+    private static Color[] AvatarPalette =>
     [
-        Color.FromArgb("#1CB0F6"),
-        Color.FromArgb("#CE82FF"),
-        Color.FromArgb("#FF9600"),
-        Color.FromArgb("#58CC02"),
-        Color.FromArgb("#FF4B4B")
+        ThemeTokenHelper.Get("SecondaryLight"),
+        ThemeTokenHelper.Get("AchievementLight"),
+        ThemeTokenHelper.Get("WarningLight"),
+        ThemeTokenHelper.Get("PrimaryLight"),
+        ThemeTokenHelper.Get("ErrorLight")
     ];
 
     public ObservableCollection<LeagueTierViewModel> Tiers { get; } = new();
@@ -363,13 +364,13 @@ public sealed partial class LeaderboardViewModel : BaseViewModel
 
     private void PopulateTiers(int activeTierIdx)
     {
-        var tierDefs = new (string Name, string ColorHex)[]
+        var tierDefs = new (string Name, string ColorKey)[]
         {
-            ("Hạng Đồng", "#CD7F32"),
-            ("Hạng Bạc", "#90A4AE"),
-            ("Hạng Vàng", "#FFC800"),
-            ("Hạng Bạch kim", "#1CB0F6"),
-            ("Hạng Kim cương", "#CE82FF")
+            ("Hạng Đồng", "TierBronze"),
+            ("Hạng Bạc", "TierSilver"),
+            ("Hạng Vàng", "TierGold"),
+            ("Hạng Bạch kim", "TierPlatinum"),
+            ("Hạng Kim cương", "TierDiamond")
         };
 
         Tiers.Clear();
@@ -379,7 +380,7 @@ public sealed partial class LeaderboardViewModel : BaseViewModel
             {
                 TierIndex = i,
                 Name = tierDefs[i].Name,
-                BadgeColor = Color.FromArgb(tierDefs[i].ColorHex),
+                BadgeColor = ThemeTokenHelper.Get(tierDefs[i].ColorKey),
                 IsCurrent = i == activeTierIdx,
                 IsUnlocked = i <= activeTierIdx
             });

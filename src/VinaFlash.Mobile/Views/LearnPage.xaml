@@ -118,7 +118,7 @@
                             </VerticalStackLayout>
                         </components:SurfaceCard>
 
-                        <!-- Bộ chọn Giai đoạn giống Duolingo (Giai đoạn 1: 0-50 • Giai đoạn 2: 50-100 • Giai đoạn 3: 100-150) -->
+                        <!-- Bộ chọn Giai đoạn (Giai đoạn 1: 0-50 • Giai đoạn 2: 50-100 • Giai đoạn 3: 100-150) -->
                         <VerticalStackLayout Spacing="8">
                             <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                 <Label Grid.Column="0" Text="Lộ trình học" FontFamily="NunitoExtraBold" FontSize="18" VerticalOptions="Center" />
@@ -160,7 +160,7 @@
                                 <DataTemplate x:DataType="vm:UnitRoadmapViewModel">
                                     <VerticalStackLayout Spacing="20">
 
-                                        <!-- Banner Chương 3D (CHỮ TRẮNG #FFFFFF trên nền xanh lá / xanh lam) -->
+                                        <!-- Banner Chương 3D (chữ trắng trên nền màu chương) -->
                                         <Grid>
                                             <Border BackgroundColor="{Binding BannerShadowColor}"
                                                     StrokeThickness="0"
@@ -176,11 +176,11 @@
                                                         <Label Text="{Binding Title}"
                                                                FontFamily="NunitoExtraBold"
                                                                FontSize="18"
-                                                               TextColor="#FFFFFF" />
+                                                               TextColor="{StaticResource OnColor}" />
                                                         <Label Text="{Binding Description}"
                                                                FontFamily="NunitoSemiBold"
                                                                FontSize="13"
-                                                               TextColor="#FFFFFF"
+                                                               TextColor="{StaticResource OnColor}"
                                                                Opacity="0.92"
                                                                IsVisible="{Binding Description, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                                                     </VerticalStackLayout>
@@ -190,7 +190,7 @@
                                                             FontFamily="NunitoExtraBold"
                                                             FontSize="12"
                                                             CharacterSpacing="0.6"
-                                                            BackgroundColor="#FFFFFF"
+                                                            BackgroundColor="{StaticResource OnColor}"
                                                             BorderColor="{Binding BannerShadowColor}"
                                                             BorderWidth="2"
                                                             TextColor="{Binding BannerShadowColor}"
@@ -358,7 +358,7 @@
 
         <!-- Sheet 1: Chọn mục tiêu ngày -->
         <Grid Grid.Row="0" Grid.RowSpan="2" ZIndex="100" IsVisible="{Binding IsGoalSheetOpen}">
-            <BoxView BackgroundColor="#66000000">
+            <BoxView BackgroundColor="{StaticResource Scrim}">
                 <BoxView.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding CloseGoalSheetCommand}" />
                 </BoxView.GestureRecognizers>
@@ -385,7 +385,7 @@
 
         <!-- Sheet 2: Chi tiết bài học -->
         <Grid Grid.Row="0" Grid.RowSpan="2" ZIndex="100" IsVisible="{Binding IsLessonSheetOpen}">
-            <BoxView BackgroundColor="#66000000">
+            <BoxView BackgroundColor="{StaticResource Scrim}">
                 <BoxView.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding CloseLessonSheetCommand}" />
                 </BoxView.GestureRecognizers>
@@ -403,7 +403,7 @@
                            TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" HorizontalTextAlignment="Center" />
                     <Label Text="{Binding SelectedLesson.Title}" Style="{StaticResource HeadlineStyle}" HorizontalTextAlignment="Center" />
                     <Border BackgroundColor="{StaticResource GoldLight}" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="14,5" HorizontalOptions="Center">
-                        <Label Text="{Binding SelectedLesson.RewardPillText}" FontFamily="NunitoExtraBold" FontSize="13" TextColor="#101B20" />
+                        <Label Text="{Binding SelectedLesson.RewardPillText}" FontFamily="NunitoExtraBold" FontSize="13" TextColor="{StaticResource OnGold}" />
                     </Border>
                     <components:PrimaryButton Margin="0,6,0,0" Text="{Binding SelectedLesson.StartButtonText}" Command="{Binding StartSelectedLessonCommand}" />
                 </VerticalStackLayout>
@@ -412,7 +412,7 @@
 
         <!-- Sheet 3: Bài đã khóa -->
         <Grid Grid.Row="0" Grid.RowSpan="2" ZIndex="100" IsVisible="{Binding IsLockedSheetOpen}">
-            <BoxView BackgroundColor="#66000000">
+            <BoxView BackgroundColor="{StaticResource Scrim}">
                 <BoxView.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding CloseLockedSheetCommand}" />
                 </BoxView.GestureRecognizers>
@@ -437,7 +437,7 @@
 
         <!-- Sheet 4: Hướng dẫn Chương -->
         <Grid Grid.Row="0" Grid.RowSpan="2" ZIndex="100" IsVisible="{Binding IsGuideSheetOpen}">
-            <BoxView BackgroundColor="#66000000">
+            <BoxView BackgroundColor="{StaticResource Scrim}">
                 <BoxView.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding CloseGuideSheetCommand}" />
                 </BoxView.GestureRecognizers>

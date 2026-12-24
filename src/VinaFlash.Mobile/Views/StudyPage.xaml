@@ -16,7 +16,7 @@
             <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                 <Label Grid.Column="0"
                        Text="{Binding ProgressText, StringFormat='Tiến độ: {0}'}"
-                       FontFamily="InterSemiBold"
+                       FontFamily="NunitoBold"
                        FontSize="14"
                        VerticalOptions="Center" />
 
@@ -66,7 +66,7 @@
                         <components:Chip Text="MẶT TRƯỚC" Tone="Accent" HorizontalOptions="Center" />
 
                         <Label Text="{Binding CurrentCard.FrontText}"
-                               FontFamily="InterBold"
+                               FontFamily="NunitoExtraBold"
                                FontSize="32"
                                HorizontalTextAlignment="Center" />
 
@@ -94,13 +94,13 @@
                             <components:Chip Text="NGHĨA &amp; VÍ DỤ" Tone="Success" HorizontalOptions="Center" />
 
                             <Label Text="{Binding CurrentCard.FrontText}"
-                                   FontFamily="InterSemiBold"
+                                   FontFamily="NunitoBold"
                                    FontSize="18"
                                    Style="{StaticResource MutedLabelStyle}"
                                    HorizontalTextAlignment="Center" />
 
                             <Label Text="{Binding CurrentCard.BackText}"
-                                   FontFamily="InterBold"
+                                   FontFamily="NunitoExtraBold"
                                    FontSize="24"
                                    HorizontalTextAlignment="Center" />
 
@@ -168,25 +168,25 @@
 
                     <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
                         <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
-                            <Label Text="{Binding AgainCount}" FontFamily="InterBold" FontSize="20"
+                            <Label Text="{Binding AgainCount}" FontFamily="NunitoExtraBold" FontSize="20"
                                    TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
                                    HorizontalTextAlignment="Center" />
                             <Label Text="Again" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
-                            <Label Text="{Binding HardCount}" FontFamily="InterBold" FontSize="20"
+                            <Label Text="{Binding HardCount}" FontFamily="NunitoExtraBold" FontSize="20"
                                    TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"
                                    HorizontalTextAlignment="Center" />
                             <Label Text="Hard" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
-                            <Label Text="{Binding GoodCount}" FontFamily="InterBold" FontSize="20"
+                            <Label Text="{Binding GoodCount}" FontFamily="NunitoExtraBold" FontSize="20"
                                    TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
                                    HorizontalTextAlignment="Center" />
                             <Label Text="Good" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="3" HorizontalOptions="Center" Spacing="2">
-                            <Label Text="{Binding EasyCount}" FontFamily="InterBold" FontSize="20"
+                            <Label Text="{Binding EasyCount}" FontFamily="NunitoExtraBold" FontSize="20"
                                    TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
                                    HorizontalTextAlignment="Center" />
                             <Label Text="Easy" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />

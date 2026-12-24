@@ -7,6 +7,9 @@ public partial class EmptyState : ContentView
     public static readonly BindableProperty GlyphProperty = BindableProperty.Create(
         nameof(Glyph), typeof(string), typeof(EmptyState), string.Empty);
 
+    public static readonly BindableProperty ImageSourceProperty = BindableProperty.Create(
+        nameof(ImageSource), typeof(string), typeof(EmptyState), string.Empty);
+
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(
         nameof(Title), typeof(string), typeof(EmptyState), string.Empty);
 
@@ -23,6 +26,12 @@ public partial class EmptyState : ContentView
     {
         get => (string)GetValue(GlyphProperty);
         set => SetValue(GlyphProperty, value);
+    }
+
+    public string ImageSource
+    {
+        get => (string)GetValue(ImageSourceProperty);
+        set => SetValue(ImageSourceProperty, value);
     }
 
     public string Title

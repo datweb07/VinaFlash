@@ -154,7 +154,7 @@
                     </Border>
                 </VerticalStackLayout>
 
-                <!-- 3. WORD ORDER (Dòng kẻ ngang căn lề kiểu Duolingo: chạm trả về, nhấn giữ kéo đổi thứ tự hoặc kéo xuống kho từ) -->
+                <!-- 3. WORD ORDER (Dòng kẻ ngang căn lề: chạm trả về, nhấn giữ kéo đổi thứ tự hoặc kéo xuống kho từ) -->
                 <VerticalStackLayout IsVisible="{Binding IsWordOrderMode}" Spacing="16">
 
                     <!-- Vùng ghép câu phía trên: chỉ dùng đường gạch ngang căn lề, không bọc khung -->
