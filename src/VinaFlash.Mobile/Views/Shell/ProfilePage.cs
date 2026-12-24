@@ -21,13 +21,37 @@ public sealed class ProfilePage : VfPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        // Lần đầu chưa có gì để xem: hiện khung xương thay vì màn trắng trong lúc chờ mạng
+        if (Body.Count == 0 || Body[0] is EmptyState)
+        {
+            Body.Clear();
+            foreach (double height in new double[] { 120, 40, 72, 72, 72 })
+            {
+                Body.Add(new SkeletonBox { BoxHeight = height });
+            }
+        }
+
         try
         {
             await LoadAsync();
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine(ex.Message);
+            System.Diagnostics.Debug.WriteLine(ex);
+            Body.Clear();
+            Body.Add(new EmptyState
+            {
+                ImageSource = "empty_state.png",
+                Title = AppStrings.ChuaTaiDuoc,
+                Description = AppStrings.DaCoLoiBanThuLai,
+                ActionText = AppStrings.ThuLai2,
+                ActionCommand = new Command(async () => await ReloadAsync())
+            });
         }
     }
 

@@ -815,6 +815,7 @@ public static class AppStrings
     public static string DangXuatMoiThietBi => Get(nameof(DangXuatMoiThietBi));
     public static string ChinhSachQuyenRiengTuWeb => Get(nameof(ChinhSachQuyenRiengTuWeb));
     public static string TrangYeuCauXoaTaiKhoan => Get(nameof(TrangYeuCauXoaTaiKhoan));
+    public static string GuiGopY => Get(nameof(GuiGopY));
     public static string PhongThuHieuUng => Get(nameof(PhongThuHieuUng));
     public static string DangXuatMoiThietBi2 => Get(nameof(DangXuatMoiThietBi2));
     public static string MoiDienThoaiVaMayTinh => Get(nameof(MoiDienThoaiVaMayTinh));

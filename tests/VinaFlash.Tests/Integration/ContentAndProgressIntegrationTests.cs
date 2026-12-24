@@ -67,6 +67,18 @@ public sealed class ContentAndProgressIntegrationTests : IClassFixture<VinaFlash
     }
 
     [Fact]
+    public async Task PendingCourse_IsSeededButHiddenFromLearners()
+    {
+        var client = await CreateAuthenticatedClientAsync();
+
+        var courses = await client.GetFromJsonAsync<List<CourseSummaryDto>>("/api/courses");
+        courses!.Should().NotContain(c => c.Title == "Tiếng Anh nền tảng");
+
+        var draftLesson = Guid.Parse("31000000-0000-0000-0000-000000000101");
+        (await client.GetAsync($"/api/lessons/{draftLesson}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task SubmitLessonAttempt_ShouldAwardXpIdempotently_UnlockNextLessonAndAchievements()
     {
         var client = await CreateAuthenticatedClientAsync();

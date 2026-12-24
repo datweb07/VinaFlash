@@ -815,6 +815,7 @@ Từ gợi ý: {1}</value></data>
   <data name="DoiMatKhau2" xml:space="preserve"><value>Đổi mật khẩu</value></data>
   <data name="DangXuatMoiThietBi" xml:space="preserve"><value>Đăng xuất hết</value></data>
   <data name="ChinhSachQuyenRiengTuWeb" xml:space="preserve"><value>Quyền riêng tư</value></data>
+  <data name="GuiGopY" xml:space="preserve"><value>Gửi góp ý</value></data>
   <data name="TrangYeuCauXoaTaiKhoan" xml:space="preserve"><value>Xóa trên web</value></data>
   <data name="PhongThuHieuUng" xml:space="preserve"><value>Phòng thử hiệu ứng</value></data>
   <data name="DangXuatMoiThietBi2" xml:space="preserve"><value>Đăng xuất mọi thiết bị?</value></data>

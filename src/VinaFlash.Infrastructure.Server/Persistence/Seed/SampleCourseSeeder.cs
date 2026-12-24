@@ -27,7 +27,9 @@ public static class SampleCourseSeeder
 
         await SeedDefaultSettingsAsync(db, ct);
         await SeedDefaultAchievementsAsync(db, ct);
-        await SeedSampleCourseAsync(db, ct);
+        await SeedCourseAsync(db, "sample-course-vi.json", ContentStatus.Published, ct);
+        // Giáo trình 48 bài nằm ở trạng thái chờ duyệt: người học chưa thấy cho tới khi quản trị viên duyệt và xuất bản
+        await SeedCourseAsync(db, "course-48-vi.json", ContentStatus.InReview, ct);
     }
 
     private static async Task SeedDefaultSettingsAsync(AppDbContext db, CancellationToken ct)
@@ -90,11 +92,11 @@ public static class SampleCourseSeeder
         }
     }
 
-    private static async Task SeedSampleCourseAsync(AppDbContext db, CancellationToken ct)
+    private static async Task SeedCourseAsync(AppDbContext db, string fileName, ContentStatus status, CancellationToken ct)
     {
         var assembly = Assembly.GetExecutingAssembly();
         var resourceName = assembly.GetManifestResourceNames()
-            .FirstOrDefault(n => n.EndsWith("sample-course-vi.json", StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(n => n.EndsWith(fileName, StringComparison.OrdinalIgnoreCase));
 
         if (resourceName is null)
         {
@@ -127,7 +129,7 @@ public static class SampleCourseSeeder
             Title = seedModel.Title,
             Description = seedModel.Description,
             Level = seedModel.Level,
-            Status = ContentStatus.Published,
+            Status = status,
             SortOrder = seedModel.SortOrder,
             CreatedAt = now,
             UpdatedAt = now
@@ -141,7 +143,7 @@ public static class SampleCourseSeeder
                 CourseId = course.Id,
                 Title = unitSeed.Title,
                 Description = unitSeed.Description,
-                Status = ContentStatus.Published,
+                Status = status,
                 SortOrder = unitSeed.SortOrder,
                 CreatedAt = now,
                 UpdatedAt = now
@@ -155,7 +157,7 @@ public static class SampleCourseSeeder
                     UnitId = unit.Id,
                     Title = lessonSeed.Title,
                     Description = lessonSeed.Description,
-                    Status = ContentStatus.Published,
+                    Status = status,
                     SortOrder = lessonSeed.SortOrder,
                     XpReward = lessonSeed.XpReward,
                     VocabularyJson = lessonSeed.Vocabulary is { Count: > 0 }

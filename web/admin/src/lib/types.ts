@@ -1,6 +1,6 @@
 // Typed contracts khớp với OpenAPI của VinaFlash.Api (có thể sinh lại bằng `npm run gen:api`)
 
-export type ContentStatus = 0 | 1; // 0 = Draft, 1 = Published
+export type ContentStatus = 0 | 1 | 2; // 0 = Draft, 1 = Published, 2 = InReview
 
 export type ExerciseType =
   | 0 // MultipleChoice

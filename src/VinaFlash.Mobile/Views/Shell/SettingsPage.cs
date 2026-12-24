@@ -118,6 +118,7 @@ public sealed class SettingsPage : VfPage
         }
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionAbout });
+        if (web is not null) Body.Add(LinkButton(AppStrings.GuiGopY, $"{web}/feedback"));
         var version = Styled(string.Format(AppStrings.Version, AppInfo.Current.VersionString), "VfCaption");
         version.MinimumHeightRequest = 48;
         var tap = new TapGestureRecognizer();

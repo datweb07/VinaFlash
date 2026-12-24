@@ -26,7 +26,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private readonly Label _streak = new() { VerticalOptions = LayoutOptions.Center };
     private readonly Label _coins = new() { VerticalOptions = LayoutOptions.Center };
     private readonly Label _gems = new() { VerticalOptions = LayoutOptions.Center };
-    private readonly Label _chapter = new() { LineBreakMode = LineBreakMode.TailTruncation };
+    private readonly Label _chapter = new() { LineBreakMode = LineBreakMode.WordWrap, MaxLines = 2 };
     private readonly Label _chapterNumber = new();
     private readonly Border _bannerFace = new() { StrokeThickness = 0, Margin = new Thickness(0, 0, 0, 4), Padding = new Thickness(16, 12) };
     private readonly Border _bannerShadow = new() { StrokeThickness = 0, Margin = new Thickness(0, 4, 0, 0) };

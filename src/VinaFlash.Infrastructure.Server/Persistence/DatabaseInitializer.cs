@@ -13,7 +13,7 @@ namespace VinaFlash.Infrastructure.Server.Persistence;
 public static class DatabaseInitializer
 {
     /// <summary>Tăng số này mỗi khi sửa nội dung trong bất kỳ seeder nào, nếu không dữ liệu mới sẽ không được nạp.</summary>
-    public const int SeedVersion = 1;
+    public const int SeedVersion = 2;
 
     public const string SeedVersionKey = "system.seed.version";
 
