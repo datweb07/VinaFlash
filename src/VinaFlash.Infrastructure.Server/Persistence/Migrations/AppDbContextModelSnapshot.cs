@@ -1885,6 +1885,9 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime?>("ReadAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("SentAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -2510,6 +2513,35 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.HasIndex("IsPublished", "CefrLevel");
 
                     b.ToTable("story_readings", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.StreakFreezeUsage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("DateLocal")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "DateLocal")
+                        .IsUnique();
+
+                    b.ToTable("streak_freeze_usages", (string)null);
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.Unit", b =>
@@ -3626,6 +3658,15 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Card");
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.StreakFreezeUsage", b =>
+                {
+                    b.HasOne("VinaFlash.Infrastructure.Server.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.Unit", b =>

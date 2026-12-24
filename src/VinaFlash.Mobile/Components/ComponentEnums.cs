@@ -20,7 +20,10 @@ public enum AnswerOptionState
     Default,
     Selected,
     Correct,
-    Wrong
+    Wrong,
+
+    /// <summary>Cặp đã nối đúng: vẫn hiện nhưng làm xám và không bấm được.</summary>
+    Matched
 }
 
 /// <summary>

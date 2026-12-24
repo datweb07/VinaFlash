@@ -376,6 +376,32 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
         await conn.InsertOrReplaceAsync(stats).ConfigureAwait(false);
     }
 
+    public async Task<IReadOnlyList<VocabularyItemDto>> GetAllVocabularyAsync(CancellationToken ct = default)
+    {
+        var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
+        var lessons = await conn.Table<LessonRecord>().ToListAsync().ConfigureAwait(false);
+        var words = new List<VocabularyItemDto>();
+        foreach (var lesson in lessons)
+        {
+            var detail = await GetLessonDetailAsync(lesson.Id, ct).ConfigureAwait(false);
+            if (detail is not null) words.AddRange(detail.Vocabulary);
+        }
+
+        return words;
+    }
+
+    public async Task<IReadOnlyList<DateOnly>> GetStudyDaysAsync(int year, int month, CancellationToken ct = default)
+    {
+        var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
+        var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
+        var rows = await conn.Table<LessonAttemptRecord>().Where(a => a.XpAwarded > 0).ToListAsync().ConfigureAwait(false);
+        return rows
+            .Select(r => _xpCalculator.ResolveLocalDate(DateTime.SpecifyKind(r.CompletedAt, DateTimeKind.Utc), stats.TimeZoneId))
+            .Where(d => d.Year == year && d.Month == month)
+            .Distinct()
+            .ToList();
+    }
+
     public async Task<IReadOnlyList<SyncLessonAttemptDto>> GetUnsyncedAttemptsAsync(CancellationToken ct = default)
     {
         var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);

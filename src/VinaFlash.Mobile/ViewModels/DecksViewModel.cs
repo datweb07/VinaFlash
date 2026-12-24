@@ -155,11 +155,10 @@ public partial class DecksViewModel : BaseViewModel
             return;
         }
 
-        var name = await Shell.Current.DisplayPromptAsync(
-            title: "Tạo bộ thẻ mới",
-            message: "Nhập tên bộ thẻ từ vựng:",
-            accept: "Tạo",
-            cancel: "Hủy",
+        var name = await _dialogService.PromptAsync(
+            "Tạo bộ thẻ mới",
+            "Nhập tên bộ thẻ từ vựng:",
+            "Tạo",
             placeholder: "Ví dụ: TOEIC 700, Giao tiếp công sở...",
             maxLength: 100);
 
@@ -168,11 +167,11 @@ public partial class DecksViewModel : BaseViewModel
             return;
         }
 
-        var description = await Shell.Current.DisplayPromptAsync(
-            title: "Mô tả (tùy chọn)",
-            message: "Ghi chú ngắn cho bộ thẻ này:",
-            accept: "Lưu",
-            cancel: "Bỏ qua",
+        var description = await _dialogService.PromptAsync(
+            "Mô tả (tùy chọn)",
+            "Ghi chú ngắn cho bộ thẻ này:",
+            "Lưu",
+            "Bỏ qua",
             placeholder: "Ví dụ: Ôn mỗi tối 15 phút",
             maxLength: 500);
 

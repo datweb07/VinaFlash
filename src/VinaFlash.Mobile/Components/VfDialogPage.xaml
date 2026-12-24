@@ -47,6 +47,12 @@
                     <Label x:Name="MessageLabel" Style="{StaticResource DialogMessageStyle}" />
                 </VerticalStackLayout>
 
+                <!-- Ô nhập và danh sách lựa chọn, chỉ hiện khi cần -->
+                <Border x:Name="InputBox" Style="{StaticResource InputWrapperStyle}" IsVisible="False">
+                    <Entry x:Name="Input" Style="{StaticResource FormEntryStyle}" />
+                </Border>
+                <VerticalStackLayout x:Name="Options" Spacing="10" IsVisible="False" />
+
                 <!-- Các nút hành động chuẩn 3D VinaFlash -->
                 <VerticalStackLayout Spacing="10" Margin="0,6,0,0">
                     <components:PrimaryButton x:Name="ConfirmButton" />

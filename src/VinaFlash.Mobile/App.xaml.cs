@@ -1,3 +1,4 @@
+using VinaFlash.Application.Interfaces;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.Services.Rewards;
@@ -34,7 +35,12 @@ public partial class App : Microsoft.Maui.Controls.Application
             _autoSync.StartMonitoring();
             _rewardHost.Start();
         };
-        window.Resumed += (_, _) => _ = _autoSync.SyncNowSilentAsync();
+        window.Resumed += (_, _) =>
+        {
+            _ = _autoSync.SyncNowSilentAsync();
+            _ = RefreshHomeAsync();
+        };
+        _ = WakeServerAsync();
         window.Stopped += (_, _) => _ = _autoSync.SyncNowSilentAsync();
         window.Destroying += (_, _) =>
         {
@@ -50,5 +56,32 @@ public partial class App : Microsoft.Maui.Controls.Application
         };
 
         return window;
+    }
+
+    /// <summary>Gọi /health ngầm để đánh thức máy chủ, rồi lấy số liệu trang chủ. Không chặn giao diện.</summary>
+    private static async Task WakeServerAsync()
+    {
+        try
+        {
+            var services = IPlatformApplication.Current!.Services;
+            await services.GetRequiredService<IApiClient>().PingAsync();
+            await RefreshHomeAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message);
+        }
+    }
+
+    private static async Task RefreshHomeAsync()
+    {
+        try
+        {
+            await IPlatformApplication.Current!.Services.GetRequiredService<IHomeSnapshotService>().RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message);
+        }
     }
 }

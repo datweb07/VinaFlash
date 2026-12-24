@@ -323,7 +323,9 @@ public sealed class SyncController : ControllerBase
 
         // 4. Đồng bộ LessonAttempts qua ILessonProgressService (idempotent + server tự tính XP chống gian lận)
         int attemptsInserted = 0;
-        foreach (var incoming in request.LessonAttempts ?? [])
+        var rejectedAttempts = new List<Guid>();
+        // Theo thứ tự học để chuỗi ngày cộng đúng
+        foreach (var incoming in (request.LessonAttempts ?? []).OrderBy(a => a.CompletedAt))
         {
             var submitResult = await _progressService.SubmitAttemptAsync(
                 userId,
@@ -337,6 +339,11 @@ public sealed class SyncController : ControllerBase
                     CompletedAtUtc: incoming.CompletedAt),
                 ct);
 
+            if (!submitResult.IsSuccess)
+            {
+                rejectedAttempts.Add(incoming.Id);
+            }
+
             if (submitResult.IsSuccess && submitResult.Value is { IsDuplicate: false })
             {
                 attemptsInserted++;
@@ -349,6 +356,7 @@ public sealed class SyncController : ControllerBase
             CardsUpserted: cardsUpserted,
             ReviewLogsInserted: logsInserted,
             ConflictsResolvedByServer: conflictsResolvedByServer,
-            LessonAttemptsInserted: attemptsInserted));
+            LessonAttemptsInserted: attemptsInserted,
+            RejectedAttemptIds: rejectedAttempts));
     }
 }

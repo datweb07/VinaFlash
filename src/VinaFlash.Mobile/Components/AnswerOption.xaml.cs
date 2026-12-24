@@ -65,6 +65,9 @@ public partial class AnswerOption : ContentView
 
     private void ApplyState()
     {
+        // Ô đã nối xong không nhận chạm nữa
+        InputTransparent = State == AnswerOptionState.Matched;
+        SemanticProperties.SetHint(this, State == AnswerOptionState.Matched ? "Đã nối đúng" : string.Empty);
         var textPrimary = ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"));
         var borderDefault = ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
         var canvas = ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
@@ -73,19 +76,16 @@ public partial class AnswerOption : ContentView
         {
             case AnswerOptionState.Selected:
             {
-                var (bg, fg, border) = ThemeTokenHelper.GetTonePalette(ComponentTone.Accent);
+                var (bg, _, border) = ThemeTokenHelper.GetTonePalette(ComponentTone.Accent);
                 OptionBorder.BackgroundColor = bg;
                 OptionBorder.Stroke = new SolidColorBrush(border);
                 BadgeBorder.BackgroundColor = Colors.Transparent;
                 BadgeBorder.Stroke = new SolidColorBrush(textPrimary);
                 BadgeLabel.TextColor = textPrimary;
                 TextLabel.TextColor = textPrimary;
-                CheckIcon.IsVisible = true;
-                CheckIcon.Fill = new SolidColorBrush(fg);
+                CheckIcon.IsVisible = false; // chỉ nền và viền xanh cho biết đang chọn
                 WrongIcon.IsVisible = false;
-                StatusLabel.Text = "Đã chọn";
-                StatusLabel.TextColor = fg;
-                StatusLabel.IsVisible = true;
+                StatusLabel.IsVisible = false;
                 break;
             }
             case AnswerOptionState.Correct:
@@ -120,6 +120,20 @@ public partial class AnswerOption : ContentView
                 StatusLabel.Text = "Sai";
                 StatusLabel.TextColor = textPrimary;
                 StatusLabel.IsVisible = true;
+                break;
+            }
+            case AnswerOptionState.Matched:
+            {
+                var muted = ThemeTokenHelper.GetColor("TextMutedLight", "TextMutedDark", Color.FromArgb("#AFAFAF"));
+                OptionBorder.BackgroundColor = ThemeTokenHelper.GetColor("SurfaceElevatedLight", "SurfaceElevatedDark", Color.FromArgb("#F7F7F7"));
+                OptionBorder.Stroke = new SolidColorBrush(borderDefault);
+                BadgeBorder.BackgroundColor = Colors.Transparent;
+                BadgeBorder.Stroke = new SolidColorBrush(borderDefault);
+                BadgeLabel.TextColor = muted;
+                TextLabel.TextColor = muted;
+                CheckIcon.IsVisible = false;
+                WrongIcon.IsVisible = false;
+                StatusLabel.IsVisible = false;
                 break;
             }
             default:

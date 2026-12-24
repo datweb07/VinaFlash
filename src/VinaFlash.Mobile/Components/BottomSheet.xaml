@@ -5,6 +5,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Name="Root">
 
+    <!-- Phải ghi rõ Content: ContentProperty của lớp này là SheetContent, nếu không cả bảng bị gán nhầm và không hiện gì -->
+    <ContentView.Content>
     <Grid>
         <!-- Nền mờ phía sau -->
         <BoxView
@@ -50,5 +52,6 @@
             </VerticalStackLayout>
         </Border>
     </Grid>
+    </ContentView.Content>
 
 </ContentView>

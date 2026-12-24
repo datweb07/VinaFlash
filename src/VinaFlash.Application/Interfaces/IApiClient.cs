@@ -123,6 +123,12 @@ public interface IApiClient
 
     // AI Tutor (Giai đoạn 15 - feature flag mặc định TẮT)
     Task<Result<AiTutorQuotaDto>> GetAiTutorStatusAsync(CancellationToken ct = default);
+
+    /// <summary>Đánh thức máy chủ đang ngủ. Không cần đăng nhập, không báo lỗi.</summary>
+    Task PingAsync(CancellationToken ct = default);
+    Task<Result<UnitChestDto>> OpenUnitChestAsync(Guid unitId, CancellationToken ct = default);
+    Task<Result<HomeDto>> GetHomeAsync(CancellationToken ct = default);
+    Task<Result<StreakCalendarDto>> GetStreakCalendarAsync(int year, int month, CancellationToken ct = default);
     Task<Result<IReadOnlyList<AiTutorScenarioDto>>> GetAiTutorScenariosAsync(CancellationToken ct = default);
     Task<Result<AiTutorSessionDto>> StartAiTutorSessionAsync(StartAiTutorSessionRequest request, CancellationToken ct = default);
     Task<Result<AiTutorTurnResponse>> SendAiTutorMessageAsync(Guid sessionId, SendAiTutorMessageRequest request, CancellationToken ct = default);

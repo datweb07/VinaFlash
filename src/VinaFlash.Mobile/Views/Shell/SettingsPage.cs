@@ -125,7 +125,7 @@ public sealed class SettingsPage : VfPage
         _versionTaps = 0;
 #if DEBUG
         const string playground = "Phòng thử hiệu ứng", gallery = "Component";
-        var choice = await DisplayActionSheetAsync("Debug", AppStrings.Cancel, null, playground, gallery);
+        var choice = await Service<IVfDialogService>().ChooseAsync("Debug", [playground, gallery], AppStrings.Cancel);
         if (choice == playground) Go("reward-playground");
         else if (choice == gallery) Go("component-gallery");
 #else
@@ -153,6 +153,7 @@ public sealed class SettingsPage : VfPage
         }
 
         await tokens.ClearSessionAsync();
+        await Service<IHomeSnapshotService>().ClearAsync();
         await BuildAsync();
     }
 }

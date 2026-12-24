@@ -40,6 +40,10 @@ public interface ILocalLearningRepository
 
     Task<LocalProfileStatsDto> GetProfileStatsAsync(CancellationToken ct = default);
     Task UpdatePreferencesLocallyAsync(int dailyGoalXp, string timeZoneId, CancellationToken ct = default);
+    /// <summary>Toàn bộ từ vựng của các bài đã đóng kèm app, để chọn "Từ của ngày".</summary>
+    Task<IReadOnlyList<VocabularyItemDto>> GetAllVocabularyAsync(CancellationToken ct = default);
+    /// <summary>Những ngày có học (được XP) ghi trên máy này, trong một tháng.</summary>
+    Task<IReadOnlyList<DateOnly>> GetStudyDaysAsync(int year, int month, CancellationToken ct = default);
     Task<IReadOnlyList<SyncLessonAttemptDto>> GetUnsyncedAttemptsAsync(CancellationToken ct = default);
     Task MarkAttemptsSyncedAsync(IEnumerable<Guid> attemptIds, CancellationToken ct = default);
     Task ApplyRemoteAttemptsAsync(IEnumerable<SyncLessonAttemptDto> remoteAttempts, CancellationToken ct = default);

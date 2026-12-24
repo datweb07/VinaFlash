@@ -351,6 +351,27 @@ public sealed class VinaFlashApiClient : IApiClient
     public Task<Result<IReadOnlyList<NotificationHistoryItemDto>>> GetNotificationHistoryAsync(int limit = 30, CancellationToken ct = default) =>
         SendAuthorizedAsync<IReadOnlyList<NotificationHistoryItemDto>>(HttpMethod.Get, $"/api/notifications/history?limit={Math.Clamp(limit, 1, 100)}", body: null, expectBody: true, ct);
 
+    public async Task PingAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            using var response = await _httpClient.GetAsync($"{GetBaseUrl().TrimEnd('/')}/health", ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException or UriFormatException)
+        {
+            // Mất mạng hay máy chủ chưa dậy: app vẫn dùng dữ liệu trong máy
+        }
+    }
+
+    public Task<Result<UnitChestDto>> OpenUnitChestAsync(Guid unitId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<UnitChestDto>(HttpMethod.Post, $"/api/progress/units/{unitId}/chest", body: null, expectBody: true, ct);
+
+    public Task<Result<HomeDto>> GetHomeAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<HomeDto>(HttpMethod.Get, "/api/home", body: null, expectBody: true, ct);
+
+    public Task<Result<StreakCalendarDto>> GetStreakCalendarAsync(int year, int month, CancellationToken ct = default) =>
+        SendAuthorizedAsync<StreakCalendarDto>(HttpMethod.Get, $"/api/progress/streak-calendar?year={year}&month={month}", body: null, expectBody: true, ct);
+
     public Task<Result<AiTutorQuotaDto>> GetAiTutorStatusAsync(CancellationToken ct = default) =>
         SendAuthorizedAsync<AiTutorQuotaDto>(HttpMethod.Get, "/api/ai-tutor/status", body: null, expectBody: true, ct);
 

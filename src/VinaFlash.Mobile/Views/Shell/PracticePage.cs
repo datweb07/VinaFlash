@@ -1,33 +1,66 @@
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Practice;
+using VinaFlash.Application.Services;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Views;
 
-/// <summary>Tab Luyện tập: mọi lối ôn lại và luyện kỹ năng.</summary>
+/// <summary>Tab Luyện tập (mục 6.2): ôn hôm nay, củng cố, kỹ năng, khám phá.</summary>
 public sealed class PracticePage : VfPage
 {
     private readonly DecksViewModel _decks;
     private readonly IApiClient _api;
+    private readonly IHomeSnapshotService _home;
     private readonly ListRow _cards;
+    private readonly ListRow _mistakes;
     private readonly ListRow _tutor;
+    private readonly PrimaryButton _start;
+    private readonly Label _xpHint;
+    private readonly SurfaceCard _word = new() { IsVisible = false };
 
-    public PracticePage(DecksViewModel decks, IApiClient api)
+    public PracticePage(DecksViewModel decks, IApiClient api, IHomeSnapshotService home)
         : base(AppStrings.TabPractice, profile: true, tab: AppTab.Practice)
     {
-        _decks = decks;
-        _api = api;
+        (_decks, _api, _home) = (decks, api, home);
+        _mistakes = Row("shield.png", "Lỗi sai cần sửa", "practice-center?start=mistakes");
         _cards = Row("ic_book.png", AppStrings.PracticeDecks, "decks");
         _tutor = Row("flashy_hello.png", AppStrings.PracticeTutor, "ai-tutor");
         _tutor.IsVisible = false;
+        _start = new PrimaryButton { Text = "BẮT ĐẦU", Command = new Command(() => Go("practice-center?start=daily")) };
+        _xpHint = Styled(string.Empty, "VfCaption");
+        _xpHint.IsVisible = false;
 
+        Body.Add(new SurfaceCard
+        {
+            Content = new VerticalStackLayout
+            {
+                Spacing = 12,
+                Children =
+                {
+                    new Image { Source = "flashy_cheer.png", HeightRequest = 96, HorizontalOptions = LayoutOptions.Center },
+                    Styled("Ôn tập hôm nay", "VfTitle"),
+                    _start,
+                    _xpHint
+                }
+            }
+        });
+
+        Body.Add(_word);
+
+        Body.Add(new SectionHeader { Title = "Củng cố" });
+        Body.Add(_mistakes);
         Body.Add(_cards);
-        Body.Add(Row("shield.png", AppStrings.PracticeCenter, "practice-center"));
+
         Body.Add(new SectionHeader { Title = AppStrings.PracticeSkills });
-        Body.Add(Row("flashy_cheer.png", AppStrings.PracticeSpeak, "shadowing"));
+        Body.Add(Row("node_listen_dark.png", "Nghe", "practice-center?skill=Listening"));
+        Body.Add(Row("node_speak_dark.png", "Nói", "practice-center?skill=Speaking"));
+        Body.Add(Row("flashy_cheer.png", "Phát âm", "shadowing"));
+
         Body.Add(new SectionHeader { Title = AppStrings.PracticeExplore });
-        Body.Add(Row("ic_book.png", AppStrings.PracticeLibrary, "rich-content"));
+        Body.Add(Row("ic_book.png", "Truyện ngắn", "rich-content?tab=Stories"));
+        Body.Add(Row("flashy_thinking.png", "Từ điển", "rich-content?tab=Dictionary"));
         Body.Add(Row("tab_league.png", AppStrings.PracticeStats, "stats"));
         Body.Add(_tutor);
     }
@@ -35,19 +68,52 @@ public sealed class PracticePage : VfPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await _decks.LoadDecksCommand.ExecuteAsync(null);
-        _cards.BadgeCount = _decks.Decks.Sum(d => d.DueCards);
-
-        // Gia sư chỉ hiện khi máy chủ bật
         try
         {
-            var status = await _api.GetAiTutorStatusAsync();
-            _tutor.IsVisible = status.IsSuccess && status.Value is { IsFeatureEnabled: true, IsEmergencyDisabled: false };
+            await _decks.LoadDecksCommand.ExecuteAsync(null);
+            _cards.BadgeCount = _decks.Decks.Sum(d => d.DueCards);
+            await ShowWordOfDayAsync();
+
+            // Gia sư chỉ hiện khi máy chủ bật
+            _tutor.IsVisible = (await _home.RefreshAsync() ?? await _home.GetCachedAsync())?.AiTutorEnabled == true;
+
+            var overview = await _api.GetPracticeOverviewAsync();
+            _mistakes.BadgeCount = overview.IsSuccess ? overview.Value?.UnresolvedMistakesCount ?? 0 : 0;
+            ShowXp(overview.IsSuccess ? overview.Value : null);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex.Message);
-            _tutor.IsVisible = false;
         }
+    }
+
+    /// <summary>Số XP tối đa phiên này còn nhận được. Khách hay mất mạng không được cộng nên không ghi.</summary>
+    private void ShowXp(PracticeOverviewDto? overview)
+    {
+        int xp = overview is null ? 0 : PracticeRewardCalculator.Calculate(5, 1, 1, overview.PracticeXpEarnedToday, 0).XpAwarded;
+        _start.Text = xp > 0 ? $"BẮT ĐẦU +{xp} XP" : "BẮT ĐẦU";
+        _xpHint.Text = xp > 0 ? "Trả lời đúng hết để nhận đủ" : "Hôm nay bạn đã nhận đủ XP luyện tập";
+        _xpHint.IsVisible = overview is not null;
+    }
+
+    private async Task ShowWordOfDayAsync()
+    {
+        var learning = IPlatformApplication.Current!.Services.GetRequiredService<ILocalLearningRepository>();
+        var word = WordOfDay.Pick(await learning.GetAllVocabularyAsync(), w => w.FrontText, DateOnly.FromDateTime(DateTime.Now));
+        _word.IsVisible = word is not null;
+        if (word is null) return;
+
+        var speech = IPlatformApplication.Current.Services.GetRequiredService<ITextToSpeechService>();
+        _word.Content = new VerticalStackLayout
+        {
+            Spacing = 6,
+            Children =
+            {
+                Styled("Từ của ngày", "VfCaption"),
+                Styled(word.FrontText, "VfTitle"),
+                Styled(string.IsNullOrWhiteSpace(word.Phonetic) ? word.BackText : $"{word.Phonetic} · {word.BackText}", "VfBody"),
+                new OutlinedButton { Text = "Nghe", IsCompact = true, Tone = ComponentTone.Accent, HorizontalOptions = LayoutOptions.Start, Command = new Command(async () => await speech.SpeakAsync(word.FrontText)) }
+            }
+        };
     }
 }

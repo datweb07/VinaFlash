@@ -59,7 +59,8 @@ public sealed record PracticeSessionRequest(
     SkillType? Skill = null,
     CefrLevel? CefrLevel = null,
     string? Topic = null,
-    int DurationMinutes = 5);
+    int DurationMinutes = 5,
+    Guid? UnitId = null);
 
 public sealed record PracticeSessionDto(
     Guid SessionId,

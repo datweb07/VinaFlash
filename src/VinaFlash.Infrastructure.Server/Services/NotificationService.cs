@@ -207,6 +207,14 @@ public sealed class NotificationService : INotificationService
         CancellationToken ct = default)
     {
         int safe = Math.Clamp(limit, 1, 100);
+        // Mở hộp thư là đã đọc
+        var unread = await _db.NotificationLogs.Where(l => l.UserId == userId && l.ReadAtUtc == null).ToListAsync(ct);
+        if (unread.Count > 0)
+        {
+            foreach (var log in unread) log.ReadAtUtc = _clock.UtcNow;
+            await _db.SaveChangesAsync(ct);
+        }
+
         return await _db.NotificationLogs.AsNoTracking()
             .Where(l => l.UserId == userId)
             .OrderByDescending(l => l.SentAtUtc)

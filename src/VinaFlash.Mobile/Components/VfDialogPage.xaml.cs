@@ -58,6 +58,41 @@ public partial class VfDialogPage : ContentPage
         }
     }
 
+    /// <summary>Chữ người dùng đã nhập (hộp thoại nhập liệu).</summary>
+    public string InputText => Input.Text ?? string.Empty;
+
+    /// <summary>Lựa chọn đã bấm (hộp thoại chọn), null nếu hủy.</summary>
+    public string? Choice { get; private set; }
+
+    public void UseInput(string? initialValue, string? placeholder, int maxLength, Keyboard? keyboard)
+    {
+        InputBox.IsVisible = true;
+        Input.Text = initialValue ?? string.Empty;
+        Input.Placeholder = placeholder ?? string.Empty;
+        Input.MaxLength = maxLength;
+        Input.Keyboard = keyboard ?? Keyboard.Default;
+        SemanticProperties.SetDescription(Input, TitleLabel.Text);
+    }
+
+    public void UseOptions(IReadOnlyList<string> options)
+    {
+        ConfirmButton.IsVisible = false;
+        Options.IsVisible = true;
+        foreach (var option in options)
+        {
+            Options.Add(new OutlinedButton
+            {
+                Text = option,
+                Tone = ComponentTone.Accent,
+                Command = new Command(async () =>
+                {
+                    Choice = option;
+                    await CloseAsync(true);
+                })
+            });
+        }
+    }
+
     protected override void OnAppearing()
     {
         base.OnAppearing();

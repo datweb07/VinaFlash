@@ -15,4 +15,7 @@ public sealed class NotificationLog : BaseEntity
     public bool WasDeliveredPush { get; set; }
     public DateOnly SentDateLocal { get; set; }
     public DateTime SentAtUtc { get; set; } = DateTime.UtcNow;
+
+    /// <summary>Đặt khi người dùng mở hộp thư; dùng để đếm số thông báo chưa đọc.</summary>
+    public DateTime? ReadAtUtc { get; set; }
 }

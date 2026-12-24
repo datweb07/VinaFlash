@@ -81,20 +81,9 @@
                         </VerticalStackLayout>
                     </components:SurfaceCard>
 
-                    <!-- Chọn độ dài phiên (5 / 10 / 15 phút) -->
-                    <components:SurfaceCard>
-                        <VerticalStackLayout Spacing="10">
-                            <Label Text="Độ dài phiên luyện tập" Style="{StaticResource SectionTitleStyle}" />
-                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                                <components:OutlinedButton Grid.Column="0" Text="5 phút" IsCompact="True" Tone="{Binding Duration5Tone}"
-                                                           Command="{Binding SelectDurationCommand}" CommandParameter="5" />
-                                <components:OutlinedButton Grid.Column="1" Text="10 phút" IsCompact="True" Tone="{Binding Duration10Tone}"
-                                                           Command="{Binding SelectDurationCommand}" CommandParameter="10" />
-                                <components:OutlinedButton Grid.Column="2" Text="15 phút" IsCompact="True" Tone="{Binding Duration15Tone}"
-                                                           Command="{Binding SelectDurationCommand}" CommandParameter="15" />
-                            </Grid>
-                        </VerticalStackLayout>
-                    </components:SurfaceCard>
+                    
+
+                    <components:OutlinedButton Text="Tùy chỉnh" Tone="Accent" Clicked="OnToggleFilters" />
 
                     <!-- Sổ lỗi sai -->
                     <components:SurfaceCard>
@@ -148,7 +137,38 @@
                         </VerticalStackLayout>
                     </components:SurfaceCard>
 
-                    <!-- Luyện theo Kỹ năng & Chủ đề -->
+                    
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <!-- Bảng đáy "Tùy chỉnh": độ dài, kỹ năng, chủ đề -->
+        <Grid x:Name="FilterSheet" Grid.Row="0" Grid.RowSpan="9" ZIndex="100" IsVisible="False">
+            <BoxView Color="#80000000">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnToggleFilters" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border VerticalOptions="End" MaximumHeightRequest="520" StrokeThickness="0" StrokeShape="RoundRectangle 24,24,0,0" Padding="16"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+                <ScrollView>
+                    <VerticalStackLayout Spacing="14">
+                        <!-- Chọn độ dài phiên (5 / 10 / 15 phút) -->
+                    <components:SurfaceCard>
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Độ dài phiên luyện tập" Style="{StaticResource SectionTitleStyle}" />
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                <components:OutlinedButton Grid.Column="0" Text="5 phút" IsCompact="True" Tone="{Binding Duration5Tone}"
+                                                           Command="{Binding SelectDurationCommand}" CommandParameter="5" />
+                                <components:OutlinedButton Grid.Column="1" Text="10 phút" IsCompact="True" Tone="{Binding Duration10Tone}"
+                                                           Command="{Binding SelectDurationCommand}" CommandParameter="10" />
+                                <components:OutlinedButton Grid.Column="2" Text="15 phút" IsCompact="True" Tone="{Binding Duration15Tone}"
+                                                           Command="{Binding SelectDurationCommand}" CommandParameter="15" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+                        <!-- Luyện theo Kỹ năng & Chủ đề -->
                     <components:SurfaceCard>
                         <VerticalStackLayout Spacing="12">
                             <Label Text="Chọn kỹ năng &amp; chủ đề" Style="{StaticResource SectionTitleStyle}" />
@@ -182,10 +202,11 @@
                                                        Command="{Binding StartFilteredSessionCommand}" />
                         </VerticalStackLayout>
                     </components:SurfaceCard>
-
-                </VerticalStackLayout>
-            </ScrollView>
-        </RefreshView>
+                        <components:OutlinedButton Text="Đóng" Tone="Neutral" Clicked="OnToggleFilters" />
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+        </Grid>
 
         <!-- CHẾ ĐỘ 2: THẺ GIẢI THÍCH NGỮ PHÁP (ANH-VIỆT) TRƯỚC KHI LÀM BÀI -->
         <ScrollView Grid.Row="1" IsVisible="{Binding IsGrammarIntroVisible}">

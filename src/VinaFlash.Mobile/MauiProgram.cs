@@ -87,6 +87,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<PracticePage>();
         builder.Services.AddTransient<ProfilePage>();
         builder.Services.AddTransient<SettingsPage>();
+        builder.Services.AddSingleton<IHomeSnapshotService, VinaFlash.Infrastructure.Local.Services.HomeSnapshotService>();
+        builder.Services.AddTransient<StreakPage>();
         builder.Services.AddTransient<AuthPage>();
         builder.Services.AddTransient<OnboardingPage>();
         builder.Services.AddTransient<TrophyAndQuestsBadgesPage>();
