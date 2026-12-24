@@ -308,6 +308,168 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("activity_reactions", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.AiTutorMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClientIdempotencyKey")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<int>("CompletionTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("EstimatedCostUsd")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.Property<string>("GentleCorrectionJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("PromptTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProviderName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("UsedVoiceInput")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId", "ClientIdempotencyKey");
+
+                    b.HasIndex("SessionId", "CreatedAt");
+
+                    b.ToTable("ai_tutor_messages", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.AiTutorSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CefrLevel")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("EstimatedCostUsd")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PersonaName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("ScenarioCode")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("ScenarioTitle")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TurnCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("ai_tutor_sessions", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.AiTutorUsageLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("TotalCompletionTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("TotalEstimatedCostUsd")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.Property<int>("TotalPromptTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TurnsUsed")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("UsageDateUtc")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsageDateUtc");
+
+                    b.HasIndex("UserId", "UsageDateUtc")
+                        .IsUnique();
+
+                    b.ToTable("ai_tutor_usage_logs", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.AppSetting", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3150,6 +3312,17 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Navigation("ActivityEvent");
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.AiTutorMessage", b =>
+                {
+                    b.HasOne("VinaFlash.Domain.Entities.AiTutorSession", "Session")
+                        .WithMany("Messages")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Session");
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.Card", b =>
                 {
                     b.HasOne("VinaFlash.Domain.Entities.Deck", "Deck")
@@ -3362,6 +3535,11 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
             modelBuilder.Entity("VinaFlash.Domain.Entities.Achievement", b =>
                 {
                     b.Navigation("UserAchievements");
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.AiTutorSession", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.Card", b =>
