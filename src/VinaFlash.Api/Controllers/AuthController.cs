@@ -121,6 +121,61 @@ public sealed class AuthController : ControllerBase
         return NoContent();
     }
 
+    [HttpGet("features")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(AuthFeaturesDto), StatusCodes.Status200OK)]
+    public IActionResult Features([FromServices] IPasswordService passwords, [FromServices] IConfiguration configuration)
+    {
+        var web = configuration["Web:PublicUrl"]?.Trim().TrimEnd('/');
+        return Ok(new AuthFeaturesDto(passwords.ResetAvailable, string.IsNullOrEmpty(web) ? null : web));
+    }
+
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingSetup.AuthPassword)]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request,
+        [FromServices] IPasswordService passwords, CancellationToken ct)
+    {
+        var result = await passwords.RequestResetAsync(request, ct);
+        return result.IsSuccess
+            ? NoContent()
+            : Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingSetup.AuthPassword)]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request,
+        [FromServices] IPasswordService passwords, CancellationToken ct)
+    {
+        var result = await passwords.ResetAsync(request, ct);
+        return result.IsSuccess
+            ? NoContent()
+            : Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: StatusCodes.Status400BadRequest);
+    }
+
+    [HttpPost("change-password")]
+    [Authorize]
+    [EnableRateLimiting(RateLimitingSetup.AuthPassword)]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request,
+        [FromServices] IPasswordService passwords, CancellationToken ct)
+    {
+        var result = await passwords.ChangeAsync(User.GetUserId(), request, ct);
+        return result.IsSuccess
+            ? Ok(result.Value)
+            : Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: StatusCodes.Status400BadRequest);
+    }
+
+    [HttpPost("logout-all")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> LogoutAll([FromServices] IPasswordService passwords, CancellationToken ct)
+    {
+        await passwords.SignOutEverywhereAsync(User.GetUserId(), ct);
+        return NoContent();
+    }
+
     [HttpGet("me")]
     [Authorize]
     [ProducesResponseType(typeof(UserProfileDto), StatusCodes.Status200OK)]

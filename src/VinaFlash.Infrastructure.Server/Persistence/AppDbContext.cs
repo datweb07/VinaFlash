@@ -96,6 +96,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<UserDeviceToken> UserDeviceTokens => Set<UserDeviceToken>();
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
     public DbSet<NotificationLog> NotificationLogs => Set<NotificationLog>();
+    public DbSet<PasswordResetCode> PasswordResetCodes => Set<PasswordResetCode>();
 
     // AI Tutor (Giai đoạn 15 - feature flag mặc định TẮT)
     public DbSet<AiTutorSession> AiTutorSessions => Set<AiTutorSession>();
@@ -919,6 +920,17 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasIndex(p => p.UserId).IsUnique();
             entity.HasQueryFilter(p => !p.IsDeleted);
         });
+
+        builder.Entity<PasswordResetCode>(e =>
+        {
+            e.ToTable("password_reset_codes");
+            e.Property(x => x.CodeHash).HasMaxLength(128);
+            e.HasIndex(x => new { x.UserId, x.CreatedAt });
+        });
+
+        // Null không bị tính là trùng nên chỉ chặn những thông báo có khóa
+        builder.Entity<NotificationLog>().HasIndex(x => new { x.UserId, x.DedupeKey }).IsUnique();
+        builder.Entity<NotificationLog>().Property(x => x.DedupeKey).HasMaxLength(120);
 
         builder.Entity<NotificationLog>(entity =>
         {

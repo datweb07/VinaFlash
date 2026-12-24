@@ -34,6 +34,7 @@ Routing.RegisterRoute("decks", typeof(DecksPage));
         Routing.RegisterRoute("profile", typeof(ProfilePage));
         Routing.RegisterRoute("settings", typeof(SettingsPage));
         Routing.RegisterRoute("auth", typeof(AuthPage));
+        Routing.RegisterRoute("password", typeof(PasswordPage));
         Routing.RegisterRoute("streak", typeof(StreakPage));
         Routing.RegisterRoute("onboarding", typeof(OnboardingPage));
         Routing.RegisterRoute("badges", typeof(BadgesPage));

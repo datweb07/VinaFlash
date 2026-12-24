@@ -1,3 +1,4 @@
+using VinaFlash.Application.Notifications;
 namespace VinaFlash.Mobile.Services;
 
 public interface IAppPreferencesService
@@ -112,8 +113,14 @@ public sealed class MauiDailyReminderService : IDailyReminderService
 {
     public async Task<(bool Granted, string StatusMessage)> ConfigureDailyReminderAsync(bool enabled, string hhMm)
     {
+        if (!NotificationPolicyEngine.TryParseTime(hhMm, out _))
+        {
+            return (false, "Giờ nhắc phải có dạng HH:mm, ví dụ 20:00.");
+        }
+
         if (!enabled)
         {
+            Reminders.SetDaily(false, hhMm);
             return (true, "Đã tắt nhắc học hằng ngày.");
         }
 
@@ -133,7 +140,13 @@ public sealed class MauiDailyReminderService : IDailyReminderService
         }
 #endif
 
-        return (true, $"Đã bật nhắc học hằng ngày lúc {hhMm} (theo múi giờ thiết bị).");
+#if ANDROID
+        Reminders.SetDaily(true, hhMm);
+        return (true, $"Đã hẹn nhắc học lúc {hhMm} mỗi ngày (giờ trên máy).");
+#else
+        await Task.CompletedTask;
+        return (false, "Nhắc học trên máy hiện chỉ có ở bản Android.");
+#endif
     }
 
 #if ANDROID

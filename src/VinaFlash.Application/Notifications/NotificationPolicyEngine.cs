@@ -118,6 +118,7 @@ public static class NotificationPolicyEngine
             NotificationCategory.LeagueWeeklyResult => (
                 "Kết quả giải đấu tuần đã có 🏆",
                 "Mở Bảng xếp hạng để xem thứ hạng và nhận phần thưởng cuối tuần của bạn!"),
+            NotificationCategory.Announcement => ("VinaFlash", who),
             _ => (
                 "VinaFlash",
                 "Chúc bạn một ngày học tiếng Anh thật vui!")

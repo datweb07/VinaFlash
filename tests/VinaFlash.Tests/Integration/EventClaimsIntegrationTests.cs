@@ -218,7 +218,7 @@ public sealed class EventClaimsIntegrationTests : IClassFixture<VinaFlashApiFact
 
         var paid = await WithDbAsync(db => db.WalletTransactions.CountAsync(t => t.UserId == userId));
         paid.Should().Be(1);
-        var notes = await WithDbAsync(db => db.NotificationLogs.CountAsync(n => n.UserId == userId && n.Category == NotificationCategory.SeasonalEvent));
+        var notes = await WithDbAsync(db => db.NotificationLogs.CountAsync(n => n.UserId == userId && n.Category == NotificationCategory.SeasonalEvent && n.DedupeKey == null));
         notes.Should().Be(1);
     }
 

@@ -83,6 +83,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IHomeSnapshotService, VinaFlash.Infrastructure.Local.Services.HomeSnapshotService>();
         builder.Services.AddTransient<StreakPage>();
         builder.Services.AddTransient<AuthPage>();
+        builder.Services.AddTransient<PasswordPage>();
         builder.Services.AddTransient<OnboardingPage>();
         builder.Services.AddTransient<DeckDetailPage>();
         builder.Services.AddTransient<CardEditorPage>();

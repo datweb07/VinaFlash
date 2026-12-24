@@ -255,6 +255,13 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 
 **Chỉ đạt khi:** nhắc học kêu khi app đã đóng và sau khi khởi động lại máy. **Cần điện thoại thật.**
 
+**Trạng thái (24/12/2026):** đã triển khai; 366 test, build Release Windows, Android tới bước dex và build trang quản trị đạt. **CHƯA ĐẠT tiêu chí:** chưa thử trên điện thoại thật.
+
+- Hướng dẫn cài đặt và danh sách kiểm thử trên máy: `docs/SETUP_THONG_BAO.md`. Migration: `AddNotificationsAndPasswordReset`.
+- Nhắc học, giữ chuỗi, sự kiện do máy tự hẹn; máy chủ không đẩy trùng các loại này.
+- Firebase dùng `Xamarin.Firebase.Messaging` 124.1.2 để giữ Android 5 (bản 125 đòi Android 6). FCM chưa thử với dự án Firebase thật.
+- Trang công khai `/privacy` và `/delete-account` (mục 9.3) đã có trong web quản trị; cấu hình ở mục D của tài liệu cài đặt.
+
 ### GĐ8. Câu chữ và trang quản trị
 **Mã:** H9, G5 (emoji còn lại), N5.
 

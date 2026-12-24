@@ -61,6 +61,14 @@ public sealed class NotificationsController : ControllerBase
         return Ok(await _notificationService.GetHistoryAsync(User.GetUserId(), limit, ct));
     }
 
+    [HttpPost("read")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> MarkAllRead(CancellationToken ct)
+    {
+        await _notificationService.MarkAllReadAsync(User.GetUserId(), ct);
+        return NoContent();
+    }
+
     public sealed record TestSelfDispatchRequest(NotificationCategory Category, string? SubjectName = null);
 
     [HttpPost("test-dispatch")]

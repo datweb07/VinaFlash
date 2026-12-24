@@ -92,7 +92,16 @@ public partial class NotificationSettingsViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private void SelectTab(string tab) => ActiveTab = tab;
+    private async Task SelectTab(string tab)
+    {
+        ActiveTab = tab;
+        // Mở hộp thư là đã đọc; chấm "mới" vẫn giữ tới lần tải sau để người dùng thấy cái nào mới
+        if (tab == "History" && History.Any(h => !h.IsRead)) await _apiClient.MarkNotificationsReadAsync();
+    }
+
+    [RelayCommand]
+    private static async Task OpenAsync(NotificationHistoryItemDto item) =>
+        await Shell.Current.GoToAsync(ReminderSchedule.RouteOf(item.Category));
 
     [RelayCommand]
     private void SelectDailyCap(string capText)
@@ -120,12 +129,11 @@ public partial class NotificationSettingsViewModel : BaseViewModel
             if (prefTask.Result.IsSuccess && prefTask.Result.Value is not null)
             {
                 var p = prefTask.Result.Value;
-                DailyReminderEnabled = p.DailyReminderEnabled;
-                DailyReminderTimeLocal = p.DailyReminderTimeLocal;
                 StreakAtRiskEnabled = p.StreakAtRiskEnabled;
                 FriendSocialEnabled = p.FriendSocialEnabled;
                 SeasonalEventsEnabled = p.SeasonalEventsEnabled;
-                EventReminders.SetEnabled(p.SeasonalEventsEnabled);
+                Reminders.SetEventsEnabled(p.SeasonalEventsEnabled);
+                Reminders.SetStreakEnabled(p.StreakAtRiskEnabled);
                 LeagueResultsEnabled = p.LeagueResultsEnabled;
                 QuietHoursEnabled = p.QuietHoursEnabled;
                 QuietHoursStartLocal = p.QuietHoursStartLocal;
@@ -165,7 +173,8 @@ public partial class NotificationSettingsViewModel : BaseViewModel
             var (granted, localMsg) = await _reminderService.ConfigureDailyReminderAsync(DailyReminderEnabled, DailyReminderTimeLocal);
             _appPreferences.DailyReminderEnabled = granted && DailyReminderEnabled;
             _appPreferences.DailyReminderTime = DailyReminderTimeLocal;
-            EventReminders.SetEnabled(SeasonalEventsEnabled);
+            Reminders.SetEventsEnabled(SeasonalEventsEnabled);
+            Reminders.SetStreakEnabled(StreakAtRiskEnabled);
 
             // 2. Đồng bộ tùy chọn lên Server (giờ yên tĩnh, trần ngày, từng loại Push)
             var res = await _apiClient.UpdateNotificationPreferencesAsync(new NotificationPreferenceDto(

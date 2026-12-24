@@ -14,6 +14,9 @@ interface CampaignRow {
   status: string;
   targetCount: number;
   openedCount: number;
+  pushedCount: number;
+  blockedCount: number;
+  failedCount: number;
   createdAt: string;
 }
 
@@ -77,7 +80,7 @@ export default function CampaignsAndAiPage() {
   const sendMutation = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/admin/campaigns/${id}/send`, { method: "POST" }),
     onSuccess: () => {
-      toast.success("Đã phát chiến dịch thông báo & ghi AuditLog.");
+      toast.success("Đã xử lý chiến dịch. Xem số liệu trong danh sách.");
       qc.invalidateQueries({ queryKey: ["admin-campaigns"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -192,6 +195,7 @@ export default function CampaignsAndAiPage() {
             <option value="All">Tất cả người dùng</option>
             <option value="StreakAtRisk">Đang có Streak cần giữ</option>
             <option value="Active7Days">Hoạt động 7 ngày qua</option>
+            <option value="Inactive3Days">Vắng 3 ngày trở lên</option>
           </select>
         </div>
         <Button
@@ -220,7 +224,8 @@ export default function CampaignsAndAiPage() {
                 <div>
                   <p className="text-sm font-bold">{c.title}</p>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    Nhóm: {c.audienceSegment} • Mục tiêu: {c.targetCount} • Đã mở: {c.openedCount}
+                    Nhóm: {c.audienceSegment} • Vào hộp thư: {c.targetCount} • Đã đẩy: {c.pushedCount} • Bị chặn:{" "}
+                    {c.blockedCount} • Lỗi: {c.failedCount}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -231,7 +236,7 @@ export default function CampaignsAndAiPage() {
                       disabled={sendMutation.isPending}
                       onClick={() => sendMutation.mutate(c.id)}
                     >
-                      Phát ngay
+                      {c.status === "Sending" ? "Gửi tiếp" : "Phát ngay"}
                     </Button>
                   )}
                 </div>

@@ -15,7 +15,9 @@ public sealed class AuthPage : VfPage, IQueryAttributable
     private readonly Label _error;
     private readonly PrimaryButton _submit;
     private readonly OutlinedButton _switch;
+    private readonly OutlinedButton _forgot;
     private bool _register;
+    private bool _canReset;
 
     public AuthPage() : base(AppStrings.Profile, back: true)
     {
@@ -32,6 +34,12 @@ public sealed class AuthPage : VfPage, IQueryAttributable
         Body.Add(_error);
         Body.Add(_submit);
         Body.Add(_switch);
+        _forgot = new OutlinedButton
+        {
+            Text = "Quên mật khẩu?", IsTextOnly = true, Tone = ComponentTone.Neutral, IsVisible = false,
+            Command = new Command(() => Go("password"))
+        };
+        Body.Add(_forgot);
         SetMode(false);
     }
 
@@ -45,6 +53,16 @@ public sealed class AuthPage : VfPage, IQueryAttributable
         _submit.Text = register ? AppStrings.SignUp : AppStrings.SignIn;
         _switch.Text = register ? $"{AppStrings.HaveAccount} {AppStrings.SignIn}" : $"{AppStrings.NoAccount} {AppStrings.SignUp}";
         _error.IsVisible = false;
+        _forgot.IsVisible = !register && _canReset;
+    }
+
+    /// <summary>Máy chủ chưa cấu hình gửi email thì không hiện nút, tránh hứa suông.</summary>
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        var features = await Service<IApiClient>().GetAuthFeaturesAsync();
+        _canReset = features.IsSuccess && features.Value?.PasswordReset == true;
+        _forgot.IsVisible = !_register && _canReset;
     }
 
     private async Task SubmitAsync()
@@ -73,6 +91,7 @@ public sealed class AuthPage : VfPage, IQueryAttributable
 
             // Đẩy bài đã học khi còn là khách lên tài khoản; máy chủ chống trùng theo mã lượt học
             await Service<ISyncService>().SyncNowAsync();
+            Services.PushRegistration.Sync();
             await Service<IHomeSnapshotService>().RefreshAsync(force: true);
             await Shell.Current.GoToAsync("..");
         }

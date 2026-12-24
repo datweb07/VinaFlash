@@ -16,6 +16,7 @@ public static class RateLimitingSetup
     public const string AuthLogin = "auth-login";
     public const string AuthRegister = "auth-register";
     public const string AuthRefresh = "auth-refresh";
+    public const string AuthPassword = "auth-password";
     public const string AttemptSubmit = "attempt-submit";
     public const string ShopPurchase = "shop-purchase";
     public const string SpeakingAssess = "speaking-assess";
@@ -45,6 +46,7 @@ public static class RateLimitingSetup
             AddFixedWindow(AuthLogin, 10, minute, perIp: true);
             AddFixedWindow(AuthRegister, 10, TimeSpan.FromMinutes(10), perIp: true);
             AddFixedWindow(AuthRefresh, 30, minute, perIp: true);
+            AddFixedWindow(AuthPassword, 10, TimeSpan.FromMinutes(10), perIp: true);
             AddFixedWindow(InternalJobs, 10, minute, perIp: true);
             AddFixedWindow(AttemptSubmit, 30, minute, perIp: false);
             AddFixedWindow(ShopPurchase, 20, minute, perIp: false);

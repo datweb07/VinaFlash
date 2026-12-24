@@ -1900,6 +1900,9 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<int>("BlockedCount")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Body")
                         .IsRequired()
                         .HasMaxLength(600)
@@ -1911,10 +1914,16 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Property<Guid>("CreatedByAdminId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("FailedCount")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
                     b.Property<int>("OpenedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PushedCount")
                         .HasColumnType("integer");
 
                     b.Property<DateTime?>("ScheduledAtUtc")
@@ -1960,8 +1969,15 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Property<int>("Category")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("CountsTowardCap")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DedupeKey")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -1990,6 +2006,9 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .HasColumnType("boolean");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId", "DedupeKey")
+                        .IsUnique();
 
                     b.HasIndex("UserId", "SentAtUtc");
 
@@ -2063,6 +2082,45 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("notification_preferences", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.PasswordResetCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UsedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("password_reset_codes", (string)null);
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.PracticeSessionLog", b =>

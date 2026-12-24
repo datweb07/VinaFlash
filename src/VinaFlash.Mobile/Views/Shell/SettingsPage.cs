@@ -77,7 +77,8 @@ public sealed class SettingsPage : VfPage
         });
 
         Body.Add(new SectionHeader { Title = AppStrings.Notifications });
-        Body.Add(Row("ic_bell.png", AppStrings.NotificationRow, "notifications"));
+        int unread = signedIn ? (await Service<IHomeSnapshotService>().GetCachedAsync())?.UnreadNotifications ?? 0 : 0;
+        Body.Add(Row("ic_bell.png", AppStrings.NotificationRow, "notifications", unread));
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionSoundDisplay });
         var app = Microsoft.Maui.Controls.Application.Current!;
@@ -98,6 +99,23 @@ public sealed class SettingsPage : VfPage
         Body.Add(new SectionHeader { Title = AppStrings.SectionPrivacy });
         Body.Add(Row("tab_social.png", AppStrings.ProfileVisibilityRow, "friends?tab=privacy"));
         Body.Add(Row("ic_lock.png", AppStrings.PrivacyRow, "privacy-compliance"));
+        if (signedIn)
+        {
+            Body.Add(Row("ic_lock.png", "Đổi mật khẩu", "password?mode=change"));
+            Body.Add(new OutlinedButton
+            {
+                Text = "Đăng xuất mọi thiết bị", IsTextOnly = true, Tone = ComponentTone.Error,
+                Command = new Command(async () => await SignOutEverywhereAsync())
+            });
+        }
+
+        // Lấy địa chỉ web từ máy chủ; chưa cấu hình hoặc mất mạng thì không hiện liên kết chết
+        var web = (await Service<IApiClient>().GetAuthFeaturesAsync()).Value?.WebUrl;
+        if (web is not null)
+        {
+            Body.Add(LinkButton("Chính sách quyền riêng tư (web)", $"{web}/privacy"));
+            Body.Add(LinkButton("Trang yêu cầu xóa tài khoản", $"{web}/delete-account"));
+        }
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionAbout });
         var version = Styled(string.Format(AppStrings.Version, AppInfo.Current.VersionString), "VfCaption");
@@ -143,6 +161,34 @@ public sealed class SettingsPage : VfPage
 #else
         await Task.CompletedTask;
 #endif
+    }
+
+    private static OutlinedButton LinkButton(string text, string url) => new()
+    {
+        Text = text, IsTextOnly = true, Tone = ComponentTone.Accent,
+        Command = new Command(async () => await Launcher.Default.OpenAsync(url))
+    };
+
+    private async Task SignOutEverywhereAsync()
+    {
+        var dialogs = Service<IVfDialogService>();
+        if (!await dialogs.ConfirmAsync("Đăng xuất mọi thiết bị?",
+                "Mọi điện thoại và máy tính đang đăng nhập tài khoản này, kể cả máy này, sẽ phải đăng nhập lại.",
+                "Đăng xuất tất cả", AppStrings.Cancel, isDanger: true))
+        {
+            return;
+        }
+
+        var result = await Service<IApiClient>().LogoutEverywhereAsync();
+        if (!result.IsSuccess)
+        {
+            await dialogs.AlertAsync("Chưa đăng xuất được", "Kiểm tra kết nối mạng rồi thử lại nhé.");
+            return;
+        }
+
+        await Service<ITokenStorageService>().ClearSessionAsync();
+        await Service<IHomeSnapshotService>().ClearAsync();
+        await BuildAsync();
     }
 
     private async Task SignOutAsync()

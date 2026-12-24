@@ -1,3 +1,4 @@
+using VinaFlash.Application.Notifications;
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Common;
@@ -18,12 +19,16 @@ public sealed class LeagueService : ILeagueService
     private readonly IDateTimeProvider _clock;
     private readonly IStreakService _streakService;
 
+    private readonly INotificationService _notifications;
+
     public LeagueService(
         AppDbContext db,
         IEconomyService economyService,
         IDateTimeProvider clock,
-        IStreakService streakService)
+        IStreakService streakService,
+        INotificationService notifications)
     {
+        _notifications = notifications;
         _db = db;
         _economyService = economyService;
         _clock = clock;
@@ -401,6 +406,12 @@ public sealed class LeagueService : ILeagueService
         season.FinalizedAtUtc = now;
         season.MarkUpdated(now);
         await _db.SaveChangesAsync(ct);
+
+        foreach (var userId in season.Groups.SelectMany(g => g.Members).Select(m => m.UserId).Distinct().ToList())
+        {
+            await _notifications.TryDispatchAsync(new NotificationDispatchRequest(
+                userId, NotificationCategory.LeagueWeeklyResult, DedupeKey: $"league:{weekKey}"), ct);
+        }
 
         return new LeagueSettlementSummaryDto(weekKey, AlreadyFinalized: false, groupsProcessed, membersFinalized, promotedCount, demotedCount);
     }

@@ -1,3 +1,5 @@
+using VinaFlash.Application.Notifications;
+using VinaFlash.Infrastructure.Server.Services;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Compliance;
 using VinaFlash.Application.Interfaces;
@@ -90,6 +92,9 @@ public sealed class DailyMaintenanceJob : IScheduledJob
                 .Where(e => e.CreatedAt < feedCutoff).ExecuteDeleteAsync(ct);
             int jobs = await _db.JobRuns
                 .Where(j => j.StartedAtUtc < jobCutoff && j.Status != JobRunStatus.Running).ExecuteDeleteAsync(ct);
+            var codeCutoff = now.AddDays(-1);
+            await _db.PasswordResetCodes.IgnoreQueryFilters()
+                .Where(c => c.ExpiresAtUtc < codeCutoff).ExecuteDeleteAsync(ct);
             processed += notifications + events + jobs;
             return $"dọn {notifications} thông báo, {events} tin bảng tin, {jobs} nhật ký việc";
         });
@@ -109,5 +114,61 @@ public sealed class DailyMaintenanceJob : IScheduledJob
                 notes.Add($"LỖI {name}: {ex.GetBaseException().Message}");
             }
         }
+    }
+}
+
+/// <summary>
+/// Gửi chiến dịch đến giờ; khi công tắc FCM bật thì đẩy tin "sự kiện bắt đầu" cho người có thiết bị.
+/// Nhắc học và giữ chuỗi do điện thoại tự hẹn nên máy chủ không gửi, tránh báo hai lần.
+/// </summary>
+public sealed class RemindersJob : IScheduledJob
+{
+    private readonly AppDbContext _db;
+    private readonly ICampaignSender _campaigns;
+    private readonly INotificationService _notifications;
+    private readonly IDateTimeProvider _clock;
+
+    public RemindersJob(AppDbContext db, ICampaignSender campaigns, INotificationService notifications, IDateTimeProvider clock)
+    {
+        _db = db;
+        _campaigns = campaigns;
+        _notifications = notifications;
+        _clock = clock;
+    }
+
+    public string Name => "reminders";
+
+    public async Task<JobResult> RunAsync(CancellationToken ct)
+    {
+        var now = _clock.UtcNow;
+        int campaigns = await _campaigns.SendDueAsync(ct);
+
+        var flag = await _db.AppSettings.AsNoTracking()
+            .Where(s => s.Key == NotificationPolicyEngine.FcmFeatureFlagKey)
+            .Select(s => s.ValueJson)
+            .FirstOrDefaultAsync(ct);
+        int pushed = 0;
+        if (string.Equals(flag?.Trim(), "true", StringComparison.OrdinalIgnoreCase))
+        {
+            var events = await _db.SeasonalEvents.AsNoTracking()
+                .Where(e => !e.IsEmergencyDisabled && e.Status != SeasonalEventStatus.Draft
+                    && e.StartsAtUtc <= now && e.EndsAtUtc > now && e.StartsAtUtc > now.AddDays(-3))
+                .Select(e => new { e.Id, e.Name })
+                .ToListAsync(ct);
+            var owners = events.Count == 0 ? [] : await _db.UserDeviceTokens.AsNoTracking()
+                .Where(t => t.IsActive).Select(t => t.UserId).Distinct().ToListAsync(ct);
+
+            foreach (var ev in events)
+            {
+                foreach (var userId in owners)
+                {
+                    var result = await _notifications.DispatchAsync(new NotificationDispatchRequest(
+                        userId, NotificationCategory.SeasonalEvent, ev.Name, DedupeKey: $"event-start:{ev.Id:N}"), ct);
+                    if (result.PushSent) pushed++;
+                }
+            }
+        }
+
+        return new JobResult(campaigns + pushed, 0, $"Xử lý {campaigns} chiến dịch, đẩy {pushed} tin sự kiện.");
     }
 }

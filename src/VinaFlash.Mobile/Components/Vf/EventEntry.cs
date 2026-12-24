@@ -55,7 +55,11 @@ public sealed class EventEntry : ContentView
 
     private void Show(HomeDto? home)
     {
-        if (home is not null) EventReminders.Sync(home.ActiveEvents ?? []);
+        if (home is not null)
+        {
+            Reminders.SyncEvents(home.ActiveEvents ?? []);
+            if (home.StudiedToday) Reminders.MarkStudied(home.Streak);
+        }
 
         var active = (home?.ActiveEvents ?? [])
             .Where(e => !e.IsEmergencyDisabled && e.EndsAtUtc + SeasonalEventPolicy.ClaimGrace > DateTime.UtcNow)
