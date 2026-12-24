@@ -5,6 +5,7 @@ using VinaFlash.Application.Economy;
 using VinaFlash.Application.Events;
 using VinaFlash.Application.Feed;
 using VinaFlash.Application.League;
+using VinaFlash.Application.Notifications;
 using VinaFlash.Application.Personalization;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
@@ -111,4 +112,10 @@ public interface IApiClient
     Task<Result<DailySpotlightDto>> GetDailySpotlightAsync(CancellationToken ct = default);
     Task<Result<IReadOnlyList<OfflineContentPackDto>>> GetOfflineContentPacksAsync(CancellationToken ct = default);
     Task<Result<OfflineContentPackPayloadDto>> DownloadOfflineContentPackAsync(string packId, CancellationToken ct = default);
+
+    // Notifications & Preferences (Giai đoạn 14)
+    Task<Result<NotificationPreferenceDto>> GetNotificationPreferencesAsync(CancellationToken ct = default);
+    Task<Result<NotificationPreferenceDto>> UpdateNotificationPreferencesAsync(NotificationPreferenceDto request, CancellationToken ct = default);
+    Task<Result<bool>> RegisterDeviceTokenAsync(RegisterDeviceTokenRequest request, CancellationToken ct = default);
+    Task<Result<IReadOnlyList<NotificationHistoryItemDto>>> GetNotificationHistoryAsync(int limit = 30, CancellationToken ct = default);
 }
