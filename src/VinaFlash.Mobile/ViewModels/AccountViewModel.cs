@@ -241,6 +241,12 @@ public partial class AccountViewModel : BaseViewModel
     private void ToggleAuthMode() => IsRegisterMode = !IsRegisterMode;
 
     [RelayCommand]
+    private async Task OpenRichContentAsync()
+    {
+        await Shell.Current.GoToAsync("rich-content");
+    }
+
+    [RelayCommand]
     private async Task OpenPersonalizationAsync()
     {
         await Shell.Current.GoToAsync("personalization");
