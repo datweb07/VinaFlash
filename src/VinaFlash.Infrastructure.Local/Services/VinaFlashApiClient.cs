@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using VinaFlash.Application.AiTutor;
 using VinaFlash.Application.Avatar;
+using VinaFlash.Application.Compliance;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
@@ -364,6 +365,24 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<AiTutorPracticeDrillDto>> GenerateAiTutorPracticeDrillAsync(Guid sessionId, CancellationToken ct = default) =>
         SendAuthorizedAsync<AiTutorPracticeDrillDto>(HttpMethod.Post, $"/api/ai-tutor/sessions/{sessionId}/practice-drill", body: null, expectBody: true, ct);
+
+    public Task<Result<PrivacyPolicyDocumentDto>> GetPrivacyPolicyAsync(CancellationToken ct = default) =>
+        SendAnonymousAsync<PrivacyPolicyDocumentDto>(HttpMethod.Get, "/api/privacy/policy", body: null, ct);
+
+    public Task<Result<PrivacyComplianceStatusDto>> GetPrivacyStatusAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<PrivacyComplianceStatusDto>(HttpMethod.Get, "/api/privacy/status", body: null, expectBody: true, ct);
+
+    public Task<Result<PrivacyComplianceStatusDto>> UpdatePrivacyConsentsAsync(UpdateConsentsRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PrivacyComplianceStatusDto>(HttpMethod.Put, "/api/privacy/consents", request, expectBody: true, ct);
+
+    public Task<Result<UserDataExportDto>> ExportMyPersonalDataAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<UserDataExportDto>(HttpMethod.Get, "/api/privacy/export", body: null, expectBody: true, ct);
+
+    public Task<Result<PrivacyComplianceStatusDto>> RequestAccountDeletionAsync(RequestAccountDeletionRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PrivacyComplianceStatusDto>(HttpMethod.Post, "/api/privacy/delete-request", request, expectBody: true, ct);
+
+    public Task<Result<PrivacyComplianceStatusDto>> CancelAccountDeletionAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<PrivacyComplianceStatusDto>(HttpMethod.Post, "/api/privacy/delete-cancel", body: null, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,

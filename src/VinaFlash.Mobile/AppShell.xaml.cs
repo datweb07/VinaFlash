@@ -29,6 +29,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("rich-content", typeof(RichContentLibraryPage));
         Routing.RegisterRoute("notifications", typeof(NotificationSettingsPage));
         Routing.RegisterRoute("ai-tutor", typeof(AiTutorPage));
+        Routing.RegisterRoute("privacy-compliance", typeof(PrivacyCompliancePage));
 #if DEBUG
         Routing.RegisterRoute("reward-playground", typeof(Views.Debug.RewardPlaygroundPage));
 #endif

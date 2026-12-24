@@ -1,5 +1,6 @@
 using VinaFlash.Application.AiTutor;
 using VinaFlash.Application.Avatar;
+using VinaFlash.Application.Compliance;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
@@ -126,4 +127,12 @@ public interface IApiClient
     Task<Result<AiTutorSessionDto>> StartAiTutorSessionAsync(StartAiTutorSessionRequest request, CancellationToken ct = default);
     Task<Result<AiTutorTurnResponse>> SendAiTutorMessageAsync(Guid sessionId, SendAiTutorMessageRequest request, CancellationToken ct = default);
     Task<Result<AiTutorPracticeDrillDto>> GenerateAiTutorPracticeDrillAsync(Guid sessionId, CancellationToken ct = default);
+
+    // Privacy & Compliance (Giai đoạn 17)
+    Task<Result<PrivacyPolicyDocumentDto>> GetPrivacyPolicyAsync(CancellationToken ct = default);
+    Task<Result<PrivacyComplianceStatusDto>> GetPrivacyStatusAsync(CancellationToken ct = default);
+    Task<Result<PrivacyComplianceStatusDto>> UpdatePrivacyConsentsAsync(UpdateConsentsRequest request, CancellationToken ct = default);
+    Task<Result<UserDataExportDto>> ExportMyPersonalDataAsync(CancellationToken ct = default);
+    Task<Result<PrivacyComplianceStatusDto>> RequestAccountDeletionAsync(RequestAccountDeletionRequest request, CancellationToken ct = default);
+    Task<Result<PrivacyComplianceStatusDto>> CancelAccountDeletionAsync(CancellationToken ct = default);
 }

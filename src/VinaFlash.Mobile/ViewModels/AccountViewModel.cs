@@ -244,6 +244,12 @@ public partial class AccountViewModel : BaseViewModel
     private void ToggleAuthMode() => IsRegisterMode = !IsRegisterMode;
 
     [RelayCommand]
+    private async Task OpenPrivacyComplianceAsync()
+    {
+        await Shell.Current.GoToAsync("privacy-compliance");
+    }
+
+    [RelayCommand]
     private async Task OpenAiTutorAsync()
     {
         await Shell.Current.GoToAsync("ai-tutor");

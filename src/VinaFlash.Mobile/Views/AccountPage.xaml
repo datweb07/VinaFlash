@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Quyền riêng tư, Tuân thủ & Dữ liệu cá nhân -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Quyền riêng tư &amp; Dữ liệu cá nhân" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Cổng tuổi dưới 16, đồng ý Micro/AI/Phân tích, chính sách bảo mật, xuất dữ liệu JSON và xóa tài khoản." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Trung tâm Quyền riêng tư"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenPrivacyComplianceCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- AI Gia sư nhập vai (feature flag mặc định TẮT) -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">
