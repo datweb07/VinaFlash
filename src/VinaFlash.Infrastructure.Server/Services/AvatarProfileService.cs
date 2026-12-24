@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
+using VinaFlash.Application.Compliance;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
@@ -207,7 +208,18 @@ public sealed class AvatarProfileService : IAvatarProfileService
         UpdateProfileCustomizationRequest request,
         CancellationToken ct = default)
     {
+        var nameCheck = PrivacyAndModerationPolicy.ValidateDisplayNameOrUsername(request.DisplayName, isUsername: false);
+        if (!nameCheck.IsAllowed)
+        {
+            return Result<CharacterProfileDto>.Failure(nameCheck.ErrorCode ?? "INVALID_DISPLAY_NAME", nameCheck.ErrorMessageVi ?? "Tên hiển thị không hợp lệ.");
+        }
+
         string normalizedUsername = request.Username.Trim().ToLowerInvariant();
+        var usernameCheck = PrivacyAndModerationPolicy.ValidateDisplayNameOrUsername(normalizedUsername, isUsername: true);
+        if (!usernameCheck.IsAllowed)
+        {
+            return Result<CharacterProfileDto>.Failure(usernameCheck.ErrorCode ?? "INVALID_USERNAME", usernameCheck.ErrorMessageVi ?? "Username không hợp lệ.");
+        }
 
         bool usernameTaken = await _db.UserProfileCustomizations
             .AsNoTracking()

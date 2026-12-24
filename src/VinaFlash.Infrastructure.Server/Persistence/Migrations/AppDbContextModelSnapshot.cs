@@ -2846,6 +2846,70 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("user_mistakes", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.UserPrivacyCompliance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AiTutorConsentGranted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AnalyticsConsentGranted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("AnonymizedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("BirthYear")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeletionReason")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<DateTime?>("DeletionRequestedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsUnder16")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("MicrophoneConsentGranted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("PolicyAcceptedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PolicyVersionAccepted")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTime?>("ScheduledAnonymizationAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScheduledAnonymizationAtUtc");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("user_privacy_compliances", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.UserProfileCustomization", b =>
                 {
                     b.Property<Guid>("Id")
