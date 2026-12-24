@@ -332,7 +332,9 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
             stats.TodayXp += xpCalc.XpAwarded;
 
             DateOnly? lastStudy = DateOnly.TryParse(stats.LastStudyDateLocalIso, out var parsed) ? parsed : null;
-            var streak = _xpCalculator.UpdateStreak(lastStudy, todayLocal, stats.CurrentStreak, stats.LongestStreak);
+            var streak = _xpCalculator.UpdateStreakWithFreeze(
+                lastStudy, todayLocal, stats.CurrentStreak, stats.LongestStreak, stats.StreakFreezes);
+            if (streak.StreakFreezeConsumed) stats.StreakFreezes -= 1;
             stats.CurrentStreak = streak.CurrentStreak;
             stats.LongestStreak = streak.LongestStreak;
             stats.LastStudyDateLocalIso = streak.LastStudyDateLocal.ToString("yyyy-MM-dd");
@@ -349,15 +351,19 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
     {
         var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
         var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
-        var todayIso = _xpCalculator.ResolveLocalDate(_clock.UtcNow, stats.TimeZoneId).ToString("yyyy-MM-dd");
+        var todayLocal = _xpCalculator.ResolveLocalDate(_clock.UtcNow, stats.TimeZoneId);
+        var todayIso = todayLocal.ToString("yyyy-MM-dd");
         int todayXp = stats.TodayDateLocalIso == todayIso ? stats.TodayXp : 0;
 
         int unsynced = await conn.Table<LessonAttemptRecord>().CountAsync(a => !a.IsSynced).ConfigureAwait(false);
         DateOnly? lastStudy = DateOnly.TryParse(stats.LastStudyDateLocalIso, out var parsed) ? parsed : null;
 
+        int streak = _xpCalculator.GetEffectiveStreak(lastStudy, todayLocal, stats.CurrentStreak, stats.StreakFreezes);
+        DateOnly? validThrough = streak > 0 ? lastStudy?.AddDays(stats.StreakFreezes > 0 ? 2 : 1) : null;
+
         return new LocalProfileStatsDto(
-            stats.TotalXp, todayXp, stats.DailyGoalXp, stats.CurrentStreak,
-            stats.LongestStreak, stats.TimeZoneId, lastStudy, unsynced);
+            stats.TotalXp, todayXp, stats.DailyGoalXp, streak,
+            stats.LongestStreak, stats.TimeZoneId, lastStudy, unsynced, validThrough);
     }
 
     public async Task UpdatePreferencesLocallyAsync(int dailyGoalXp, string timeZoneId, CancellationToken ct = default)
@@ -426,6 +432,7 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
         var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
         stats.TotalXp = Math.Max(stats.TotalXp, remoteStats.TotalXp);
         stats.CurrentStreak = remoteStats.CurrentStreak;
+        stats.StreakFreezes = remoteStats.StreakFreezeCount;
         stats.LongestStreak = Math.Max(stats.LongestStreak, remoteStats.LongestStreak);
         stats.DailyGoalXp = remoteStats.DailyGoalXp;
         stats.TimeZoneId = remoteStats.TimeZoneId;

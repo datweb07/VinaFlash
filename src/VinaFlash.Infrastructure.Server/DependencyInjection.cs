@@ -16,6 +16,7 @@ using VinaFlash.Application.Services;
 using VinaFlash.Application.Social;
 using VinaFlash.Application.Speaking;
 using VinaFlash.Infrastructure.Server.Identity;
+using VinaFlash.Infrastructure.Server.Jobs;
 using VinaFlash.Infrastructure.Server.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -38,7 +39,10 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection chưa được cấu hình.");
 
         services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(connectionString));
+            options.UseNpgsql(connectionString, npgsql =>
+                // Neon ngủ sau vài phút không dùng nên kết nối đầu tiên có thể đứt. Transaction viết tay phải bọc trong
+                // Database.CreateExecutionStrategy(), nếu không EF sẽ báo lỗi.
+                npgsql.EnableRetryOnFailure(maxRetryCount: 4, maxRetryDelay: TimeSpan.FromSeconds(5), errorCodesToAdd: null)));
 
         // 2. ASP.NET Core Identity
         services.AddIdentityCore<AppUser>(options =>
@@ -85,6 +89,19 @@ public static class DependencyInjection
                     IssuerSigningKey = signingKey,
                     ClockSkew = TimeSpan.FromSeconds(30)
                 };
+                jwtBearerOptions.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        var idClaim = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                        var status = context.HttpContext.RequestServices.GetRequiredService<IAccountStatusService>();
+                        if (!Guid.TryParse(idClaim, out var userId) ||
+                            !await status.CanUseAccountAsync(userId, context.HttpContext.RequestAborted))
+                        {
+                            context.Fail("Tài khoản đã bị khóa hoặc không còn tồn tại.");
+                        }
+                    }
+                };
             });
 
         services.AddAuthorization();
@@ -96,9 +113,12 @@ public static class DependencyInjection
         services.AddSingleton<VinaFlash.Application.Exercises.IAnswerGradingService, VinaFlash.Application.Exercises.AnswerGradingService>();
         services.AddSingleton<IPronunciationAssessor, LocalPronunciationAssessor>();
         services.AddSingleton<IXpStreakCalculator, XpStreakCalculator>();
+        services.AddMemoryCache();
+        services.AddScoped<IAccountStatusService, AccountStatusService>();
         services.AddScoped<JwtTokenGenerator>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.ILessonProgressService, VinaFlash.Infrastructure.Server.Services.LessonProgressService>();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Services.IStreakService, VinaFlash.Infrastructure.Server.Services.StreakService>();
         services.AddScoped<IEconomyService, VinaFlash.Infrastructure.Server.Services.EconomyService>();
         services.AddScoped<IPracticeService, VinaFlash.Infrastructure.Server.Services.PracticeService>();
         services.AddScoped<IAvatarProfileService, VinaFlash.Infrastructure.Server.Services.AvatarProfileService>();
@@ -116,6 +136,10 @@ public static class DependencyInjection
             configuration.GetSection(VinaFlash.Infrastructure.Server.Services.AiTutorOptions.SectionName));
         services.AddHttpClient<IAiTutor, VinaFlash.Infrastructure.Server.Services.HttpAiTutorProvider>();
         services.AddScoped<IAiTutorService, VinaFlash.Infrastructure.Server.Services.AiTutorService>();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAgeGuard, VinaFlash.Infrastructure.Server.Services.AgeGuard>();
+        services.AddScoped<IScheduledJob, LeagueSettleJob>();
+        services.AddScoped<IScheduledJob, DailyMaintenanceJob>();
+        services.AddScoped<IJobRunner, JobRunner>();
         services.AddScoped<IComplianceService, VinaFlash.Infrastructure.Server.Services.ComplianceService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAuditLogService, VinaFlash.Infrastructure.Server.Services.AuditLogService>();
         services.Configure<VinaFlash.Infrastructure.Server.Storage.R2StorageOptions>(

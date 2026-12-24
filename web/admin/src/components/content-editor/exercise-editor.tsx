@@ -424,7 +424,7 @@ export function ExerciseEditor({
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <label className="text-xs font-medium">Thời lượng nói tối đa (3–60 giây)</label>
+                <label className="text-xs font-medium">Thời lượng nói tối đa (3-60 giây)</label>
                 <Input
                   type="number"
                   min={3}
@@ -434,7 +434,7 @@ export function ExerciseEditor({
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Điểm đạt tối thiểu (30–100%)</label>
+                <label className="text-xs font-medium">Điểm đạt tối thiểu (30-100%)</label>
                 <Input
                   type="number"
                   min={30}

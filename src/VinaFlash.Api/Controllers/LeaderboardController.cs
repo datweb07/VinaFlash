@@ -6,6 +6,7 @@ using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
 using VinaFlash.Infrastructure.Server.Persistence;
+using VinaFlash.Infrastructure.Server.Services;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -17,12 +18,15 @@ public sealed class LeaderboardController : ControllerBase
     private readonly AppDbContext _db;
     private readonly IXpStreakCalculator _xpCalculator;
     private readonly IDateTimeProvider _clock;
+    private readonly IStreakService _streakService;
 
-    public LeaderboardController(AppDbContext db, IXpStreakCalculator xpCalculator, IDateTimeProvider clock)
+    public LeaderboardController(AppDbContext db, IXpStreakCalculator xpCalculator, IDateTimeProvider clock,
+        IStreakService streakService)
     {
         _db = db;
         _xpCalculator = xpCalculator;
         _clock = clock;
+        _streakService = streakService;
     }
 
     [HttpGet("weekly")]
@@ -54,11 +58,9 @@ public sealed class LeaderboardController : ControllerBase
             .Select(u => new { u.Id, u.DisplayName })
             .ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
 
-        var streaks = await _db.UserProfileStats
-            .AsNoTracking()
-            .Where(s => top20Ids.Contains(s.UserId))
-            .Select(s => new { s.UserId, s.CurrentStreak })
-            .ToDictionaryAsync(s => s.UserId, s => s.CurrentStreak, ct);
+        var streaks = await _streakService.GetEffectiveManyAsync(
+            await _db.UserProfileStats.AsNoTracking().Where(s => top20Ids.Contains(s.UserId)).ToListAsync(ct),
+            ct);
 
         var topEntries = weeklyScores
             .Take(20)

@@ -16,15 +16,18 @@ public sealed class LeagueService : ILeagueService
     private readonly AppDbContext _db;
     private readonly IEconomyService _economyService;
     private readonly IDateTimeProvider _clock;
+    private readonly IStreakService _streakService;
 
     public LeagueService(
         AppDbContext db,
         IEconomyService economyService,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        IStreakService streakService)
     {
         _db = db;
         _economyService = economyService;
         _clock = clock;
+        _streakService = streakService;
     }
 
     public async Task<LeagueOverviewDto> GetMyLeagueOverviewAsync(Guid currentUserId, CancellationToken ct = default)
@@ -252,9 +255,10 @@ public sealed class LeagueService : ILeagueService
                 .Take(safeLimit)
                 .ToListAsync(ct);
 
+            var friendStreaks = await _streakService.GetEffectiveManyAsync(stats, ct);
             var entries = await BuildScopedEntriesAsync(
                 currentUserId,
-                stats.Select(s => (s.UserId, s.TotalXp, s.CurrentStreak)).ToList(),
+                stats.Select(s => (s.UserId, s.TotalXp, friendStreaks[s.UserId])).ToList(),
                 ct);
             return new ScopedLeaderboardDto(scope, "Bạn bè (Tổng XP)", entries);
         }
@@ -272,9 +276,9 @@ public sealed class LeagueService : ILeagueService
 
             var filtered = monthlyRows.Where(x => !blockedSet.Contains(x.UserId)).Take(safeLimit).ToList();
             var ids = filtered.Select(x => x.UserId).ToList();
-            var streaks = await _db.UserProfileStats.AsNoTracking()
-                .Where(s => ids.Contains(s.UserId))
-                .ToDictionaryAsync(s => s.UserId, s => s.CurrentStreak, ct);
+            var streaks = await _streakService.GetEffectiveManyAsync(
+                await _db.UserProfileStats.AsNoTracking().Where(s => ids.Contains(s.UserId)).ToListAsync(ct),
+                ct);
 
             var entries = await BuildScopedEntriesAsync(
                 currentUserId,
@@ -291,9 +295,10 @@ public sealed class LeagueService : ILeagueService
             .ToListAsync(ct);
 
         var filteredAll = allTimeStats.Where(s => !blockedSet.Contains(s.UserId)).Take(safeLimit).ToList();
+        var allStreaks = await _streakService.GetEffectiveManyAsync(filteredAll, ct);
         var allEntries = await BuildScopedEntriesAsync(
             currentUserId,
-            filteredAll.Select(s => (s.UserId, s.TotalXp, s.CurrentStreak)).ToList(),
+            filteredAll.Select(s => (s.UserId, s.TotalXp, allStreaks[s.UserId])).ToList(),
             ct);
         return new ScopedLeaderboardDto(LeaderboardScope.AllTime, "Tất cả thời gian", allEntries);
     }
@@ -518,6 +523,10 @@ public sealed class LeagueService : ILeagueService
         {
             return (season, existingMember, existingMember.Group);
         }
+
+        // Chốt lười: người đầu tiên vào mùa mới chốt luôn các tuần đã kết thúc, phòng khi việc định kỳ chưa chạy.
+        // Phải làm trước khi xếp hạng khởi đầu, nếu không người vừa thăng hạng sẽ bị xếp lại hạng cũ.
+        await SettleAllEndedSeasonsAsync(ct);
 
         // Xác định hạng khởi đầu từ mùa gần nhất đã chốt (mặc định Đồng)
         var lastSettledTier = await _db.LeagueMembers

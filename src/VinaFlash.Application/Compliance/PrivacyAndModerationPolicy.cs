@@ -12,6 +12,7 @@ public static partial class PrivacyAndModerationPolicy
 {
     public const string CurrentPolicyVersion = "2026.1-VN-PDPD";
     public const int DefaultDeletionGraceDays = 14;
+    public const int MinimumSocialAge = 16;
     public const string RequiredDeletionConfirmPhrase = "XOA TAI KHOAN";
     public const string MonetizationStatusNote = "Chưa làm (không bán gói trả phí, không bán lợi thế thi đấu League).";
 
@@ -45,7 +46,7 @@ public static partial class PrivacyAndModerationPolicy
             return true;
         }
 
-        return (today.Year - birthYear.Value) < 16;
+        return (today.Year - birthYear.Value) < MinimumSocialAge;
     }
 
     /// <summary>

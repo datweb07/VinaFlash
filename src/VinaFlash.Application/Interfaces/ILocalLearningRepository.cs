@@ -11,7 +11,8 @@ public sealed record LocalProfileStatsDto(
     int LongestStreak,
     string TimeZoneId,
     DateOnly? LastStudyDateLocal,
-    int UnsyncedAttemptsCount);
+    int UnsyncedAttemptsCount,
+    DateOnly? StreakValidThroughLocal = null);
 
 public sealed record LocalAttemptSaveResult(
     Guid AttemptId,

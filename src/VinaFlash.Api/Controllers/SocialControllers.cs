@@ -24,6 +24,7 @@ public sealed class FriendsController : ControllerBase
     }
 
     [HttpGet]
+    [RequiresSocialAge]
     [ProducesResponseType(typeof(IReadOnlyList<FriendSummaryDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetFriends(CancellationToken ct)
     {
@@ -32,6 +33,7 @@ public sealed class FriendsController : ControllerBase
     }
 
     [HttpGet("requests")]
+    [RequiresSocialAge]
     [ProducesResponseType(typeof(IReadOnlyList<FriendRequestDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPendingRequests(CancellationToken ct)
     {
@@ -40,6 +42,7 @@ public sealed class FriendsController : ControllerBase
     }
 
     [HttpGet("search")]
+    [RequiresSocialAge]
     [EnableRateLimiting("friend-search")]
     [ProducesResponseType(typeof(IReadOnlyList<UserSearchResultDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -55,6 +58,7 @@ public sealed class FriendsController : ControllerBase
     }
 
     [HttpPost("requests")]
+    [RequiresSocialAge]
     [ProducesResponseType(typeof(FriendRequestDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -73,6 +77,7 @@ public sealed class FriendsController : ControllerBase
     }
 
     [HttpPost("requests/{friendshipId:guid}/respond")]
+    [RequiresSocialAge]
     [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -111,6 +116,7 @@ public sealed class FriendsController : ControllerBase
     }
 
     [HttpPost("{targetUserId:guid}/follow")]
+    [RequiresSocialAge]
     [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]

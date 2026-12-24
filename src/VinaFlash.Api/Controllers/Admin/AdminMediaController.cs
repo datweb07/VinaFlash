@@ -24,19 +24,22 @@ public sealed class AdminMediaController : ControllerBase
     private readonly IAuditLogService _audit;
     private readonly IDateTimeProvider _clock;
     private readonly IValidator<PresignMediaRequest> _presignValidator;
+    private readonly IWebHostEnvironment _environment;
 
     public AdminMediaController(
         AppDbContext db,
         IMediaStorageService storage,
         IAuditLogService audit,
         IDateTimeProvider clock,
-        IValidator<PresignMediaRequest> presignValidator)
+        IValidator<PresignMediaRequest> presignValidator,
+        IWebHostEnvironment environment)
     {
         _db = db;
         _storage = storage;
         _audit = audit;
         _clock = clock;
         _presignValidator = presignValidator;
+        _environment = environment;
     }
 
     [HttpGet]
@@ -65,6 +68,8 @@ public sealed class AdminMediaController : ControllerBase
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Presign([FromBody] PresignMediaRequest request, CancellationToken ct)
     {
+        if (!_storage.IsCloudConfigured && !IsLocalStorageAllowed) return StorageNotConfigured();
+
         var validation = await _presignValidator.ValidateAsync(request, ct);
         if (!validation.IsValid) return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
 
@@ -116,6 +121,8 @@ public sealed class AdminMediaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> LocalUpload(Guid id, CancellationToken ct)
     {
+        if (!_storage.IsCloudConfigured && !IsLocalStorageAllowed) return StorageNotConfigured();
+
         if (_storage.IsCloudConfigured)
         {
             return Problem(title: "CLOUD_ENABLED", detail: "Hệ thống đang dùng Cloudflare R2, vui lòng upload bằng presigned URL.", statusCode: StatusCodes.Status400BadRequest);
@@ -170,6 +177,14 @@ public sealed class AdminMediaController : ControllerBase
 
         return NoContent();
     }
+
+    /// <summary>Ổ đĩa của Render mất sạch mỗi lần triển khai hoặc ngủ dậy, nên chỉ máy dev mới được lưu tại chỗ.</summary>
+    private bool IsLocalStorageAllowed => _environment.IsDevelopment() || _environment.IsEnvironment("Testing");
+
+    private ObjectResult StorageNotConfigured() => Problem(
+        title: "MEDIA_STORAGE_NOT_CONFIGURED",
+        detail: "Chưa cấu hình nơi lưu ảnh và âm thanh (Cloudflare R2) nên không thể tải lên. Hãy đặt các biến R2__* trên Render rồi thử lại.",
+        statusCode: StatusCodes.Status503ServiceUnavailable);
 
     private static string GetLocalMediaDirectory() =>
         Path.Combine(AppContext.BaseDirectory, "AppData", "media");

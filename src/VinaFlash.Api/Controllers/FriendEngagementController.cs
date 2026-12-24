@@ -6,6 +6,7 @@ using VinaFlash.Application.Social;
 namespace VinaFlash.Api.Controllers;
 
 [ApiController]
+[RequiresSocialAge]
 [Authorize]
 [Route("api/friends")]
 public sealed class FriendEngagementController : ControllerBase

@@ -236,7 +236,7 @@
                     <VerticalStackLayout IsVisible="{Binding IsDictionaryTab}" Spacing="12">
                         <components:SurfaceCard IsElevated="True">
                             <VerticalStackLayout Spacing="10">
-                                <Label Text="Tra từ điển Anh – Việt (IPA)" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="Tra từ điển Anh - Việt (IPA)" Style="{StaticResource SectionTitleStyle}" />
                                 <Border Style="{StaticResource InputWrapperStyle}">
                                     <Entry Style="{StaticResource FormEntryStyle}"
                                            Placeholder="Nhập từ tiếng Anh (vd: coffee, reservation, tickets...)"

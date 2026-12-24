@@ -228,7 +228,7 @@
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="Đo trình độ &amp; Cá nhân hóa" Style="{StaticResource SectionTitleStyle}" />
-                        <Label Text="Biểu đồ Radar 5 kỹ năng, Placement Test 2.0 thích ứng A1–B2, chọn mục tiêu học và nhắc ôn bài cũ." Style="{StaticResource CaptionStyle}" />
+                        <Label Text="Biểu đồ Radar 5 kỹ năng, Placement Test 2.0 thích ứng A1-B2, chọn mục tiêu học và nhắc ôn bài cũ." Style="{StaticResource CaptionStyle}" />
                         <components:OutlinedButton Text="Mở Đo trình độ &amp; Mục tiêu"
                                                    Tone="Accent"
                                                    Command="{Binding OpenPersonalizationCommand}" />
@@ -283,7 +283,7 @@
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="Tủ Huy hiệu &amp; Nhiệm vụ 2.0" Style="{StaticResource SectionTitleStyle}" />
-                        <Label Text="Nhận thưởng nhiệm vụ ngày/tuần/tháng, huân chương Đồng–Kim cương và chia sẻ thành tích." Style="{StaticResource CaptionStyle}" />
+                        <Label Text="Nhận thưởng nhiệm vụ ngày/tuần/tháng, huân chương Đồng-Kim cương và chia sẻ thành tích." Style="{StaticResource CaptionStyle}" />
                         <components:OutlinedButton Text="Mở Tủ Huy hiệu &amp; Nhiệm vụ"
                                                    Tone="Accent"
                                                    Command="{Binding OpenTrophyAndQuestsCommand}" />

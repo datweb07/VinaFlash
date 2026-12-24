@@ -17,11 +17,14 @@ public sealed class FeedService : IFeedService
 {
     private readonly AppDbContext _db;
     private readonly IDateTimeProvider _clock;
+    private readonly IAgeGuard _ageGuard;
 
-    public FeedService(AppDbContext db, IDateTimeProvider clock)
+    public FeedService(AppDbContext db, IDateTimeProvider clock,
+        IAgeGuard ageGuard)
     {
         _db = db;
         _clock = clock;
+        _ageGuard = ageGuard;
     }
 
     public async Task<FeedPageDto> GetFeedAsync(
@@ -58,6 +61,10 @@ public sealed class FeedService : IFeedService
         foreach (var id in friendSet) candidateActors.Add(id);
         foreach (var id in followingIds) candidateActors.Add(id);
         candidateActors.ExceptWith(blockedSet);
+        var restrictedActors = await _ageGuard.RestrictedUserIds()
+            .Where(id => candidateActors.Contains(id))
+            .ToListAsync(ct);
+        candidateActors.ExceptWith(restrictedActors);
 
         // 2. Lấy cài đặt quyền riêng tư hiện hành của từng tác giả (có hiệu lực ngay tức thì)
         var customizations = await _db.UserProfileCustomizations
@@ -252,7 +259,7 @@ public sealed class FeedService : IFeedService
                 isFriend: isFriend,
                 isBlockedEitherWay: isBlocked);
 
-            if (!canView)
+            if (!canView || await _ageGuard.IsRestrictedAsync(ev.UserId, ct))
             {
                 return Result<ToggleReactionResponse>.Failure("EVENT_NOT_FOUND", "Không tìm thấy hoạt động.");
             }

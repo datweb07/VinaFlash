@@ -91,6 +91,8 @@ public sealed class UserProfileStatsRecord
     public int DailyGoalXp { get; set; } = 20;
     public string TimeZoneId { get; set; } = "Asia/Ho_Chi_Minh";
     public string? LastStudyDateLocalIso { get; set; }
+    /// <summary>Số khiên giữ chuỗi theo lần đồng bộ gần nhất.</summary>
+    public int StreakFreezes { get; set; }
     public int TodayXp { get; set; }
     public string? TodayDateLocalIso { get; set; }
     public DateTime UpdatedAt { get; set; }

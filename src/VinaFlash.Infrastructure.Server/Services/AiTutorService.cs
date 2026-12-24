@@ -18,17 +18,20 @@ public sealed class AiTutorService : IAiTutorService
     private readonly IAiTutor _provider;
     private readonly IDateTimeProvider _clock;
     private readonly IAuditLogService _audit;
+    private readonly IAgeGuard _ageGuard;
 
     public AiTutorService(
         AppDbContext db,
         IAiTutor provider,
         IDateTimeProvider clock,
-        IAuditLogService audit)
+        IAuditLogService audit,
+        IAgeGuard ageGuard)
     {
         _db = db;
         _provider = provider;
         _clock = clock;
         _audit = audit;
+        _ageGuard = ageGuard;
     }
 
     public IReadOnlyList<AiTutorScenarioDto> GetScenarios()
@@ -43,9 +46,12 @@ public sealed class AiTutorService : IAiTutorService
 
         int used = usage?.TurnsUsed ?? 0;
         int remaining = Math.Max(0, flags.DailyTurnLimit - used);
+        bool restricted = await _ageGuard.IsRestrictedAsync(userId, ct);
         bool available = AiTutorPolicyAndGuardEngine.IsTutorAvailable(flags.IsEnabled, flags.IsEmergencyDisabled);
 
-        string notice = !available
+        string notice = restricted
+            ? AgeGuard.Message
+            : !available
             ? (flags.IsEmergencyDisabled
                 ? "AI Gia sư đang tạm dừng khẩn cấp để bảo trì an toàn."
                 : "AI Gia sư hiện đang TẮT theo cấu hình hệ thống (feature flag).")
@@ -54,7 +60,7 @@ public sealed class AiTutorService : IAiTutorService
                 : $"Còn {remaining}/{flags.DailyTurnLimit} lượt hội thoại AI hôm nay.";
 
         return new AiTutorQuotaDto(
-            IsFeatureEnabled: flags.IsEnabled,
+            IsFeatureEnabled: flags.IsEnabled && !restricted,
             IsEmergencyDisabled: flags.IsEmergencyDisabled,
             DailyTurnLimit: flags.DailyTurnLimit,
             TurnsUsedToday: used,

@@ -1,10 +1,8 @@
-using System.Threading.RateLimiting;
 using FluentValidation;
-using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Serilog;
 using VinaFlash.Api.Middleware;
+using VinaFlash.Api.Startup;
 using VinaFlash.Application.Validators;
 using VinaFlash.Infrastructure.Server;
 using VinaFlash.Infrastructure.Server.Persistence;
@@ -33,76 +31,12 @@ builder.Services.AddMemoryCache();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-// 4. Rate Limiting (bảo vệ login & submit attempt khỏi brute-force / spam XP)
+// Nội dung khóa học là JSON lớn, nén giúp mạng di động tải nhanh hơn. API không dùng cookie nên bật cho HTTPS an toàn.
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
+
+// 4. Giới hạn tần suất (tắt trong môi trường Testing để bộ test tích hợp không bị chặn)
 bool isTestingEnv = builder.Environment.IsEnvironment("Testing");
-if (!isTestingEnv)
-{
-    builder.Services.AddHostedService<VinaFlash.Infrastructure.Server.Services.LeagueWeeklySettlementBackgroundService>();
-}
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-
-    options.AddPolicy("auth-login", httpContext =>
-        isTestingEnv
-            ? RateLimitPartition.GetNoLimiter("testing")
-            : RateLimitPartition.GetFixedWindowLimiter(
-                partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                factory: _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 10,
-                    Window = TimeSpan.FromMinutes(1),
-                    QueueLimit = 0
-                }));
-
-    options.AddPolicy("attempt-submit", httpContext =>
-        isTestingEnv
-            ? RateLimitPartition.GetNoLimiter("testing")
-            : RateLimitPartition.GetFixedWindowLimiter(
-                partitionKey: httpContext.User?.Identity?.Name ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                factory: _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 30,
-                    Window = TimeSpan.FromMinutes(1),
-                    QueueLimit = 0
-                }));
-
-    options.AddPolicy("shop-purchase", httpContext =>
-        isTestingEnv
-            ? RateLimitPartition.GetNoLimiter("testing")
-            : RateLimitPartition.GetFixedWindowLimiter(
-                partitionKey: httpContext.User?.Identity?.Name ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                factory: _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 20,
-                    Window = TimeSpan.FromMinutes(1),
-                    QueueLimit = 0
-                }));
-
-    options.AddPolicy("speaking-assess", httpContext =>
-        isTestingEnv
-            ? RateLimitPartition.GetNoLimiter("testing")
-            : RateLimitPartition.GetFixedWindowLimiter(
-                partitionKey: httpContext.User?.Identity?.Name ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                factory: _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 30,
-                    Window = TimeSpan.FromMinutes(1),
-                    QueueLimit = 0
-                }));
-
-    options.AddPolicy("friend-search", httpContext =>
-        isTestingEnv
-            ? RateLimitPartition.GetNoLimiter("testing")
-            : RateLimitPartition.GetFixedWindowLimiter(
-                partitionKey: httpContext.User?.Identity?.Name ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                factory: _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 20,
-                    Window = TimeSpan.FromMinutes(1),
-                    QueueLimit = 0
-                }));
-});
+builder.Services.AddVinaFlashRateLimiting(disabled: isTestingEnv);
 
 // 5. CORS có kiểm soát theo cấu hình
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
@@ -130,39 +64,44 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Backend API cho ứng dụng học tiếng Anh VinaFlash (Lộ trình học + Flashcard SM-2 + Gamification + Sync offline-first)."
     });
 
-    var jwtScheme = new OpenApiSecurityScheme
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
         Description = "Nhập JWT Bearer token (chỉ cần dán chuỗi token, không cần gõ chữ 'Bearer ').",
         In = ParameterLocation.Header,
         Type = SecuritySchemeType.Http,
         Scheme = "bearer",
-        BearerFormat = "JWT",
-        Reference = new OpenApiReference
-        {
-            Type = ReferenceType.SecurityScheme,
-            Id = "Bearer"
-        }
-    };
-
-    options.AddSecurityDefinition("Bearer", jwtScheme);
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+        BearerFormat = "JWT"
+    });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
-        { jwtScheme, Array.Empty<string>() }
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 });
 
 var app = builder.Build();
 
+if (!isTestingEnv)
+{
+    StartupConfigurationGuard.EnsureValid(app.Configuration, app.Environment);
+}
+
+bool autoMigrate = app.Configuration.GetValue<bool>("Database:AutoMigrate");
+
+// Lệnh "migrate": chạy migration + nạp dữ liệu gốc rồi thoát. Bước CI gọi lệnh này TRƯỚC khi triển khai bản mới.
+if (args.Length > 0 && string.Equals(args[0], "migrate", StringComparison.OrdinalIgnoreCase))
+{
+    await DatabaseInitializer.MigrateAndSeedAsync(app.Services, app.Logger);
+    return;
+}
+
 // CLI subcommand: tạo tài khoản Admin đầu tiên trực tiếp từ terminal (không hard-code mật khẩu)
 // Ví dụ: dotnet run --project src/VinaFlash.Api -- seed-admin --email admin@vinaflash.vn --password "..."
 if (args.Length > 0 && string.Equals(args[0], "seed-admin", StringComparison.OrdinalIgnoreCase))
 {
-    if (app.Configuration.GetValue<bool>("Database:AutoMigrate"))
+    if (autoMigrate)
     {
-        using var scope = app.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.Database.MigrateAsync();
+        await DatabaseInitializer.MigrateAndSeedAsync(app.Services, app.Logger);
     }
 
     int exitCode = await AdminCliSeeder.RunCliAsync(app.Services, args.Skip(1).ToArray());
@@ -170,33 +109,22 @@ if (args.Length > 0 && string.Equals(args[0], "seed-admin", StringComparison.Ord
     return;
 }
 
+// Thứ tự bắt buộc: IP thật → xử lý lỗi → CORS → xác thực → giới hạn tần suất → phân quyền.
+app.UseTrustedForwardedHeaders();
 app.UseExceptionHandler();
 
-if (!app.Environment.IsEnvironment("Testing"))
+if (!isTestingEnv)
 {
     app.UseSerilogRequestLogging();
 
-    try
+    // Máy dev / Docker Compose bật cờ này. Lỗi thì dừng hẳn: chạy tiếp với database sai cấu trúc còn khó dò hơn.
+    if (autoMigrate)
     {
-        if (app.Configuration.GetValue<bool>("Database:AutoMigrate"))
-        {
-            using var scope = app.Services.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            await db.Database.MigrateAsync();
-        }
-
-        await RoleSeeder.SeedRolesAsync(app.Services);
-        await SampleCourseSeeder.SeedAsync(app.Services);
-        await ShopSeeder.SeedAsync(app.Services);
-        await PracticeTagSeeder.SeedAsync(app.Services);
-        await AvatarSeeder.SeedAsync(app.Services);
-        await QuestAndMedalSeeder.SeedAsync(app.Services);
-        await SeasonalEventSeeder.SeedAsync(app.Services);
-        await RichContentSeeder.SeedAsync(app.Services);
+        await DatabaseInitializer.MigrateAndSeedAsync(app.Services, app.Logger);
     }
-    catch (Exception ex)
+    else
     {
-        app.Logger.LogWarning(ex, "Chưa thể khởi tạo Database/Roles/SampleCourse (hãy kiểm tra kết nối PostgreSQL).");
+        await DatabaseInitializer.EnsureNoPendingMigrationsAsync(app.Services, app.Logger);
     }
 }
 
@@ -207,9 +135,10 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger
 }
 
 app.UseHttpsRedirection();
+app.UseResponseCompression();
 app.UseCors("DefaultCors");
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", utcNow = DateTime.UtcNow }))

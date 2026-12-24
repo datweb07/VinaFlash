@@ -16,6 +16,7 @@ public sealed class PracticeService : IPracticeService
     private readonly IXpStreakCalculator _xpCalculator;
     private readonly IEconomyService _economyService;
     private readonly ILessonProgressService _progressService;
+    private readonly IStreakService _streakService;
     private readonly IDateTimeProvider _clock;
 
     public PracticeService(
@@ -23,12 +24,14 @@ public sealed class PracticeService : IPracticeService
         IXpStreakCalculator xpCalculator,
         IEconomyService economyService,
         ILessonProgressService progressService,
+        IStreakService streakService,
         IDateTimeProvider clock)
     {
         _db = db;
         _xpCalculator = xpCalculator;
         _economyService = economyService;
         _progressService = progressService;
+        _streakService = streakService;
         _clock = clock;
     }
 
@@ -297,15 +300,11 @@ public sealed class PracticeService : IPracticeService
             xpToday,
             coinsToday);
 
+        StudyStreakResult? streak = null;
         if (reward.XpAwarded > 0)
         {
             stats.TotalXp += reward.XpAwarded;
-            var streakUpdate = _xpCalculator.UpdateStreak(
-                stats.LastStudyDateLocal, todayLocal, stats.CurrentStreak, stats.LongestStreak);
-            stats.CurrentStreak = streakUpdate.CurrentStreak;
-            stats.LongestStreak = streakUpdate.LongestStreak;
-            stats.LastStudyDateLocal = streakUpdate.LastStudyDateLocal;
-            stats.MarkUpdated(now);
+            streak = await _streakService.RecordStudyAsync(stats, todayLocal, now, ct);
 
             var activity = await _db.DailyActivities
                 .FirstOrDefaultAsync(d => d.UserId == userId && d.ActivityDateLocal == todayLocal, ct);
@@ -367,6 +366,12 @@ public sealed class PracticeService : IPracticeService
         });
 
         await _db.SaveChangesAsync(ct);
+
+        if (streak is not null)
+        {
+            // Luyện tập có thể là hoạt động đầu tiên trong ngày. Không trao ở đây thì bài học sau đó không còn thấy mốc nữa.
+            await _streakService.AwardMilestoneAsync(userId, streak, todayLocal, ct);
+        }
 
         int remainingMistakes = await _db.UserMistakes
             .AsNoTracking()

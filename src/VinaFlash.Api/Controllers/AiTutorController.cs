@@ -33,6 +33,7 @@ public sealed class AiTutorController : ControllerBase
     }
 
     [HttpPost("sessions")]
+    [RequiresSocialAge]
     [ProducesResponseType(typeof(AiTutorSessionDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
@@ -51,6 +52,7 @@ public sealed class AiTutorController : ControllerBase
     }
 
     [HttpGet("sessions/{sessionId:guid}")]
+    [RequiresSocialAge]
     [ProducesResponseType(typeof(AiTutorSessionDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetSession(Guid sessionId, CancellationToken ct)
@@ -65,6 +67,7 @@ public sealed class AiTutorController : ControllerBase
     }
 
     [HttpPost("sessions/{sessionId:guid}/messages")]
+    [RequiresSocialAge]
     [ProducesResponseType(typeof(AiTutorTurnResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
@@ -92,6 +95,7 @@ public sealed class AiTutorController : ControllerBase
     }
 
     [HttpPost("sessions/{sessionId:guid}/practice-drill")]
+    [RequiresSocialAge]
     [ProducesResponseType(typeof(AiTutorPracticeDrillDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GeneratePracticeDrill(Guid sessionId, CancellationToken ct)

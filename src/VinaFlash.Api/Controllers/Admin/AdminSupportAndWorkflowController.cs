@@ -6,6 +6,7 @@ using VinaFlash.Application.AiTutor;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Services;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Infrastructure.Server.Persistence;
 using VinaFlash.Infrastructure.Server.Services;
@@ -22,19 +23,25 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
     private readonly IAiTutorService _aiTutor;
     private readonly IAuditLogService _audit;
     private readonly IDateTimeProvider _clock;
+    private readonly IStreakService _streakService;
+    private readonly IXpStreakCalculator _xpCalculator;
 
     public AdminSupportAndWorkflowController(
         AppDbContext db,
         IEconomyService economy,
         IAiTutorService aiTutor,
         IAuditLogService audit,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        IStreakService streakService,
+        IXpStreakCalculator xpCalculator)
     {
         _db = db;
         _economy = economy;
         _aiTutor = aiTutor;
         _audit = audit;
         _clock = clock;
+        _streakService = streakService;
+        _xpCalculator = xpCalculator;
     }
 
     // --- 1. HỖ TRỢ NGƯỜI DÙNG (Tra cứu ví/streak & Khôi phục streak có AuditLog) ---
@@ -54,7 +61,7 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
         var users = await query
             .OrderByDescending(u => u.CreatedAt)
             .Take(30)
-            .Select(u => new { u.Id, u.Email, u.DisplayName, u.CreatedAt, u.LockoutEnd })
+            .Select(u => new { u.Id, u.Email, u.DisplayName, u.CreatedAt, u.IsLocked, u.LockoutEnd })
             .ToListAsync(ct);
 
         var ids = users.Select(u => u.Id).ToList();
@@ -65,14 +72,15 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
             .Where(w => ids.Contains(w.UserId))
             .ToDictionaryAsync(w => w.UserId, ct);
 
+        var streaks = await _streakService.GetEffectiveManyAsync(stats.Values.ToList(), ct);
         return Ok(users.Select(u => new
         {
             u.Id,
             u.Email,
             u.DisplayName,
             u.CreatedAt,
-            isLocked = u.LockoutEnd > DateTimeOffset.UtcNow,
-            currentStreak = stats.TryGetValue(u.Id, out var st) ? st.CurrentStreak : 0,
+            isLocked = u.IsLocked || u.LockoutEnd > DateTimeOffset.UtcNow,
+            currentStreak = streaks.GetValueOrDefault(u.Id),
             totalXp = stats.TryGetValue(u.Id, out var st2) ? st2.TotalXp : 0,
             coins = wallets.TryGetValue(u.Id, out var w) ? w.Coins : 0,
             gems = wallets.TryGetValue(u.Id, out var w2) ? w2.Gems : 0
@@ -98,6 +106,7 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
         {
             user = new { user.Id, user.Email, user.DisplayName, user.CreatedAt },
             stats,
+            effectiveStreak = await _streakService.GetEffectiveAsync(stats, ct),
             wallet,
             transactions,
             recentActivities
@@ -131,7 +140,7 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
         {
             stats.LongestStreak = stats.CurrentStreak;
         }
-        stats.LastStudyDateLocal = DateOnly.FromDateTime(_clock.UtcNow);
+        stats.LastStudyDateLocal = _xpCalculator.ResolveLocalDate(_clock.UtcNow, stats.TimeZoneId);
         stats.MarkUpdated(_clock.UtcNow);
         await _db.SaveChangesAsync(ct);
 

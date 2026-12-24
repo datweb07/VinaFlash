@@ -1,6 +1,6 @@
 # VinaFlash - Offline-First Flashcard App & .NET Backend API
 
-[![.NET](https://img.shields.io/badge/.NET-8.0%20LTS%20%2F%20MAUI%2010-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-10%20LTS%20%2F%20MAUI%2010-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-Offline%20Local-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)

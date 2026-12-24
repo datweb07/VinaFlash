@@ -1,7 +1,7 @@
 # ============================================================
-# Stage 1: Build & Publish (.NET 8 SDK Alpine)
+# Stage 1: Build & Publish (.NET 10 SDK Alpine)
 # ============================================================
-FROM mcr.microsoft.com/dotnet/sdk:8.0-alpine AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
 WORKDIR /src
 
 # Copy riêng các file .csproj trước để tận dụng Docker layer cache khi restore NuGet
@@ -24,20 +24,21 @@ RUN dotnet publish src/VinaFlash.Api/VinaFlash.Api.csproj \
     --no-restore
 
 # ============================================================
-# Stage 2: Runtime (.NET 8 ASP.NET Core Alpine - nhẹ & an toàn)
+# Stage 2: Runtime (.NET 10 ASP.NET Core Alpine - nhẹ & an toàn)
 # ============================================================
-FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
 WORKDIR /app
 
-# Cài curl để Docker healthcheck gọi /health
-RUN apk add --no-cache curl
+# curl: để Docker healthcheck gọi /health
+# krb5-libs: Npgsql nạp thư viện này khi mở kết nối, thiếu thì mỗi lần khởi động log báo lỗi
+RUN apk add --no-cache curl krb5-libs
 
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 
 COPY --from=build /app/publish .
 
-# Chạy dưới quyền non-root chuẩn bảo mật của .NET 8 container image
+# Chạy dưới quyền non-root chuẩn bảo mật của .NET 10 container image
 USER $APP_UID
 
 ENTRYPOINT ["dotnet", "VinaFlash.Api.dll"]

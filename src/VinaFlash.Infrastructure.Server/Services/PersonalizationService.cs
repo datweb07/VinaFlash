@@ -71,7 +71,7 @@ public sealed class PersonalizationService : IPersonalizationService
                 SkillLabelVi: ProficiencyAndAdaptiveEngine.GetSkillLabelVi(g.Key.Skill),
                 Topic: g.Key.Topic,
                 UnresolvedMistakes: g.Count(),
-                SuggestedActionVi: $"Ôn nhanh {g.Count()} câu hay sai ở kỹ năng {ProficiencyAndAdaptiveEngine.GetSkillLabelVi(g.Key.Skill)} – {g.Key.Topic}"))
+                SuggestedActionVi: $"Ôn nhanh {g.Count()} câu hay sai ở kỹ năng {ProficiencyAndAdaptiveEngine.GetSkillLabelVi(g.Key.Skill)} - {g.Key.Topic}"))
             .OrderByDescending(w => w.UnresolvedMistakes)
             .Take(5)
             .ToList();

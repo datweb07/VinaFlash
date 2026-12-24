@@ -371,9 +371,9 @@ public sealed partial class LearnViewModel : BaseViewModel
             // Chia lộ trình thành 3 Giai đoạn giống Duolingo (0-50, 50-100, 100-150)
             var stageDefs = new (int Num, string Title, string Range, string Sub, int StartIdx, int Count)[]
             {
-                (1, "Giai đoạn 1", "0 – 50", "Nền tảng giao tiếp", 0, 3),
-                (2, "Giai đoạn 2", "50 – 100", "Giao tiếp thực tế", 3, 3),
-                (3, "Giai đoạn 3", "100 – 150", "Tự tin hội thoại", 6, Math.Max(0, allUnits.Count - 6))
+                (1, "Giai đoạn 1", "0 - 50", "Nền tảng giao tiếp", 0, 3),
+                (2, "Giai đoạn 2", "50 - 100", "Giao tiếp thực tế", 3, 3),
+                (3, "Giai đoạn 3", "100 - 150", "Tự tin hội thoại", 6, Math.Max(0, allUnits.Count - 6))
             };
 
             foreach (var def in stageDefs)

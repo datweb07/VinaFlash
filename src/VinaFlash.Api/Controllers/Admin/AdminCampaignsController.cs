@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Services;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Infrastructure.Server.Persistence;
 using VinaFlash.Infrastructure.Server.Services;
@@ -18,12 +19,18 @@ public sealed class AdminCampaignsController : ControllerBase
     private readonly AppDbContext _db;
     private readonly IAuditLogService _audit;
     private readonly IDateTimeProvider _clock;
+    private readonly IStreakService _streakService;
+    private readonly IXpStreakCalculator _xpCalculator;
 
-    public AdminCampaignsController(AppDbContext db, IAuditLogService audit, IDateTimeProvider clock)
+    public AdminCampaignsController(AppDbContext db, IAuditLogService audit, IDateTimeProvider clock,
+        IStreakService streakService,
+        IXpStreakCalculator xpCalculator)
     {
         _db = db;
         _audit = audit;
         _clock = clock;
+        _streakService = streakService;
+        _xpCalculator = xpCalculator;
     }
 
     [HttpGet]
@@ -92,7 +99,7 @@ public sealed class AdminCampaignsController : ControllerBase
         var now = _clock.UtcNow;
         int targetCount = campaign.AudienceSegment switch
         {
-            "StreakAtRisk" => await _db.UserProfileStats.AsNoTracking().CountAsync(s => s.CurrentStreak > 0, ct),
+            "StreakAtRisk" => await CountStreakAtRiskAsync(now, ct),
             "Active7Days" => await _db.DailyActivities.AsNoTracking()
                 .Where(d => d.ActivityDateLocal >= DateOnly.FromDateTime(now.AddDays(-7)))
                 .Select(d => d.UserId).Distinct().CountAsync(ct),
@@ -111,5 +118,17 @@ public sealed class AdminCampaignsController : ControllerBase
             HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
 
         return Ok(campaign);
+    }
+
+    /// <summary>Chuỗi vẫn còn hiệu lực nhưng hôm nay (theo giờ của từng người) chưa học.</summary>
+    private async Task<int> CountStreakAtRiskAsync(DateTime now, CancellationToken ct)
+    {
+        var oldest = DateOnly.FromDateTime(now).AddDays(-3);
+        var candidates = await _db.UserProfileStats.AsNoTracking()
+            .Where(s => s.CurrentStreak > 0 && s.LastStudyDateLocal >= oldest)
+            .ToListAsync(ct);
+        var streaks = await _streakService.GetEffectiveManyAsync(candidates, ct);
+        return candidates.Count(s =>
+            streaks[s.UserId] > 0 && s.LastStudyDateLocal < _xpCalculator.ResolveLocalDate(now, s.TimeZoneId));
     }
 }

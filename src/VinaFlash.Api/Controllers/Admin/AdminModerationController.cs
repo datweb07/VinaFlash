@@ -5,6 +5,7 @@ using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Infrastructure.Server.Identity;
 using VinaFlash.Infrastructure.Server.Persistence;
 using VinaFlash.Infrastructure.Server.Services;
 
@@ -18,12 +19,15 @@ public sealed class AdminModerationController : ControllerBase
     private readonly AppDbContext _db;
     private readonly IAuditLogService _audit;
     private readonly IDateTimeProvider _clock;
+    private readonly IAccountStatusService _accountStatus;
 
-    public AdminModerationController(AppDbContext db, IAuditLogService audit, IDateTimeProvider clock)
+    public AdminModerationController(AppDbContext db, IAuditLogService audit, IDateTimeProvider clock,
+        IAccountStatusService accountStatus)
     {
         _db = db;
         _audit = audit;
         _clock = clock;
+        _accountStatus = accountStatus;
     }
 
     [HttpGet("reports")]
@@ -43,7 +47,7 @@ public sealed class AdminModerationController : ControllerBase
         var userIds = reports.SelectMany(r => new[] { r.ReporterUserId, r.ReportedUserId }).Distinct().ToList();
         var users = await _db.Users.AsNoTracking()
             .Where(u => userIds.Contains(u.Id))
-            .ToDictionaryAsync(u => u.Id, u => new { u.DisplayName, u.Email, u.LockoutEnd }, ct);
+            .ToDictionaryAsync(u => u.Id, u => new { u.DisplayName, u.Email, IsLocked = u.IsLockedNow() }, ct);
 
         var items = reports.Select(r => new
         {
@@ -52,7 +56,7 @@ public sealed class AdminModerationController : ControllerBase
             reporterName = users.TryGetValue(r.ReporterUserId, out var rep) ? rep.DisplayName : "Unknown",
             r.ReportedUserId,
             reportedName = users.TryGetValue(r.ReportedUserId, out var target) ? target.DisplayName : "Unknown",
-            reportedLocked = users.TryGetValue(r.ReportedUserId, out var t2) && t2.LockoutEnd > DateTimeOffset.UtcNow,
+            reportedLocked = users.TryGetValue(r.ReportedUserId, out var t2) && t2.IsLocked,
             reason = r.Reason.ToString(),
             r.Details,
             status = r.Status.ToString(),
@@ -101,6 +105,7 @@ public sealed class AdminModerationController : ControllerBase
         }
 
         await _db.SaveChangesAsync(ct);
+        _accountStatus.Invalidate(report.ReportedUserId);
 
         await _audit.RecordAsync(
             adminId, "MODERATION_REPORT_RESOLVE", "UserReport", report.Id.ToString(),

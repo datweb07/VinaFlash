@@ -70,7 +70,7 @@ public static partial class ProfileContentFilter
         string normalized = username.Trim().ToLowerInvariant();
         if (!UsernameRegex().IsMatch(normalized))
         {
-            reason = "Username chỉ gồm 3–24 ký tự chữ thường (a-z), số (0-9) và dấu gạch dưới (_).";
+            reason = "Username chỉ gồm 3-24 ký tự chữ thường (a-z), số (0-9) và dấu gạch dưới (_).";
             return false;
         }
 

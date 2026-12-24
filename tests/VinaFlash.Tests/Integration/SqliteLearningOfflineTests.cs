@@ -76,4 +76,18 @@ public sealed class SqliteLearningOfflineTests : IAsyncLifetime
         await _sut.MarkAttemptsSyncedAsync([saveResult.AttemptId]);
         (await _sut.GetUnsyncedAttemptsAsync()).Should().BeEmpty();
     }
+
+    [Theory]
+    [InlineData(1, 0, 7)]
+    [InlineData(2, 0, 0)]
+    [InlineData(2, 1, 7)]
+    [InlineData(3, 1, 0)]
+    public async Task ProfileStats_ShowEffectiveStreak_FromLastSync(int daysAgo, int freezes, int expected)
+    {
+        var today = new XpStreakCalculator().ResolveLocalDate(DateTime.UtcNow, "Asia/Ho_Chi_Minh");
+        await _sut.ApplyRemoteProfileStatsAsync(new VinaFlash.Application.DTOs.SyncUserProfileStatsDto(
+            100, 7, 7, 20, "Asia/Ho_Chi_Minh", today.AddDays(-daysAgo), 5, DateTime.UtcNow, freezes));
+
+        (await _sut.GetProfileStatsAsync()).CurrentStreak.Should().Be(expected);
+    }
 }

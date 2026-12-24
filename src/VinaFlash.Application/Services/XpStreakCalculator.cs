@@ -39,6 +39,16 @@ public interface IXpStreakCalculator
         int currentStreak,
         int longestStreak,
         int availableStreakFreezes);
+
+    /// <summary>
+    /// Chuỗi thực sự còn hiệu lực tại <paramref name="todayLocal"/>. Giá trị lưu trong database chỉ đổi khi người dùng học,
+    /// nên mọi nơi HIỂN THỊ chuỗi phải đi qua hàm này.
+    /// </summary>
+    int GetEffectiveStreak(
+        DateOnly? lastStudyDateLocal,
+        DateOnly todayLocal,
+        int currentStreak,
+        int availableStreakFreezes);
 }
 
 /// <summary>
@@ -124,11 +134,12 @@ public sealed class XpStreakCalculator : IXpStreakCalculator
         int safeCurrent = Math.Max(0, currentStreak);
         int safeLongest = Math.Max(safeCurrent, longestStreak);
 
-        if (lastStudyDateLocal.HasValue && lastStudyDateLocal.Value == todayLocal)
+        // Lớn hơn hôm nay khi người dùng đổi sang múi giờ phía tây: vẫn là đã học, không được tính là đứt chuỗi.
+        if (lastStudyDateLocal.HasValue && lastStudyDateLocal.Value >= todayLocal)
         {
             // Đã học hôm nay: giữ nguyên streak (hoặc đảm bảo tối thiểu 1)
             int kept = Math.Max(1, safeCurrent);
-            return new StreakUpdateResult(kept, Math.Max(safeLongest, kept), todayLocal, false);
+            return new StreakUpdateResult(kept, Math.Max(safeLongest, kept), lastStudyDateLocal.Value, false);
         }
 
         if (lastStudyDateLocal.HasValue && lastStudyDateLocal.Value == todayLocal.AddDays(-1))
@@ -156,10 +167,10 @@ public sealed class XpStreakCalculator : IXpStreakCalculator
         int safeCurrent = Math.Max(0, currentStreak);
         int safeLongest = Math.Max(safeCurrent, longestStreak);
 
-        if (lastStudyDateLocal.HasValue && lastStudyDateLocal.Value == todayLocal)
+        if (lastStudyDateLocal.HasValue && lastStudyDateLocal.Value >= todayLocal)
         {
             int kept = Math.Max(1, safeCurrent);
-            return new StreakUpdateWithFreezeResult(kept, Math.Max(safeLongest, kept), todayLocal, false, false);
+            return new StreakUpdateWithFreezeResult(kept, Math.Max(safeLongest, kept), lastStudyDateLocal.Value, false, false);
         }
 
         if (lastStudyDateLocal.HasValue && lastStudyDateLocal.Value == todayLocal.AddDays(-1))
@@ -179,5 +190,21 @@ public sealed class XpStreakCalculator : IXpStreakCalculator
         }
 
         return new StreakUpdateWithFreezeResult(1, Math.Max(safeLongest, 1), todayLocal, true, false);
+    }
+
+    public int GetEffectiveStreak(
+        DateOnly? lastStudyDateLocal,
+        DateOnly todayLocal,
+        int currentStreak,
+        int availableStreakFreezes)
+    {
+        if (!lastStudyDateLocal.HasValue || currentStreak <= 0) return 0;
+
+        // Học hôm nay hoặc hôm qua: chuỗi còn nguyên (hôm nay vẫn còn thời gian để học).
+        if (lastStudyDateLocal.Value >= todayLocal.AddDays(-1)) return currentStreak;
+
+        // Bỏ lỡ đúng một ngày và còn khiên: học hôm nay thì khiên sẽ giữ chuỗi, khớp với UpdateStreakWithFreeze.
+        bool protectedByFreeze = lastStudyDateLocal.Value == todayLocal.AddDays(-2) && availableStreakFreezes > 0;
+        return protectedByFreeze ? currentStreak : 0;
     }
 }

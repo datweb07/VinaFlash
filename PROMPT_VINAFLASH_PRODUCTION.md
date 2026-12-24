@@ -84,7 +84,7 @@ Không dùng cú Duo hay bất kỳ nhân vật nào (kể cả bản vẽ lại
 - **G3.** `FloatingNavBar` chỉ có ở 4 trang. Các trang như Giải đấu, Bảng tin, Nhiệm vụ mở kiểu trang con với nút chữ "Quay lại".
 - **G4.** `SeasonalEventsPage.xaml` gồm banner toàn chữ và ba tab danh sách thẻ. Đầu banner in dòng "🎅 Mascot đội Mũ Giáng sinh" thay vì vẽ linh vật đội mũ.
 - **G5.** `Resources/Images` chỉ có đúng một logo. Emoji hệ thống đang bị dùng thay cho hình minh họa.
-- **G6.** `LearnViewModel` ghi cứng "Mốc 0 – 50 / 50 – 100 / 100 – 150" trong khi khóa học chỉ có 8 chương, 15 bài.
+- **G6.** `LearnViewModel` ghi cứng "Mốc 0 - 50 / 50 - 100 / 100 - 150" trong khi khóa học chỉ có 8 chương, 15 bài.
 - **G7.** Nhiệm vụ "Hoàn thành 2 bài" trên `LearnPage` đếm **tổng số bài từng hoàn thành**, không phải hôm nay. Học xong 2 bài đầu tiên thì mãi mãi hiện 2/2.
 - **G8.** Có **ba bộ nhiệm vụ ngày khác nhau**: trong `LearnViewModel`, trong `GET api/progress/summary`, và trong `GET api/quests`. Chỉ giữ `api/quests` làm nguồn sự thật.
 - **G9.** Nhiều danh sách dùng `BindableLayout` trong `ScrollView`, không tái sử dụng phần tử, sẽ giật khi dài.
@@ -221,7 +221,7 @@ Mỗi component phải có đủ trạng thái: thường, đang nhấn, vô hi�
 - Tự vẽ bộ SVG riêng trong `Resources/Images`, dùng `MauiImage`: 5 biểu tượng tab, rương ba trạng thái, xu, kim cương, khiên, lửa, cúp 5 hạng, 6 tư thế Flashy (chào, vui, cổ vũ, buồn ngủ, suy nghĩ, ăn mừng), minh họa trạng thái trống, và bộ hình sự kiện ở mục 8.
 - Cùng một phong cách: hình khối phẳng, bo tròn, không viền đen, tối đa 4 sắc mỗi hình. Nếu một hình chưa đẹp, dùng hình khối đơn giản chứ không thay bằng emoji.
 - Nếu dùng tài nguyên ngoài: chỉ nhận giấy phép cho dùng thương mại, ghi nguồn trong `docs/ASSET_LICENSES.md`.
-- Chuyển động 120–300ms. Nút lún 4dp khi nhấn. Thanh tiến độ chạy mượt. Rương mở có pháo giấy. Tôn trọng `IReduceMotionService` ở mọi hiệu ứng.
+- Chuyển động 120-300ms. Nút lún 4dp khi nhấn. Thanh tiến độ chạy mượt. Rương mở có pháo giấy. Tôn trọng `IReduceMotionService` ở mọi hiệu ứng.
 
 ---
 
@@ -398,7 +398,7 @@ Huy hiệu nổi ở tab Học · banner ở tab Nhiệm vụ · dòng "+5 Bông
 - Trao thưởng đủ 5 loại: xu, kim cương, vật phẩm, trang phục, danh hiệu. Không tìm thấy vật phẩm thì **trả lỗi và hoàn tác**, không báo thành công.
 - Hết sự kiện: 72 giờ tiếp theo vẫn nhận được phần thưởng đã đạt, không tích thêm được. Sau đó tự trao các mốc còn sót và tạo thông báo.
 - `GET api/events/active` trả đủ dữ liệu cho huy hiệu và trang chính trong một lần gọi.
-- Ngày cố định theo giờ Việt Nam. Giáng sinh: 15/12 – 26/12/2026. Tết Đinh Mùi: mùng 1 là 06/02/2027, sự kiện 01/02 – 12/02/2027. Viết bước cập nhật dữ liệu cho bản ghi **đã tồn tại** ở production mà không mất tiến độ người dùng. Nếu lúc triển khai sự kiện Giáng sinh đã qua, hỏi tôi trước khi rút ngắn.
+- Ngày cố định theo giờ Việt Nam. Giáng sinh: 15/12 - 26/12/2026. Tết Đinh Mùi: mùng 1 là 06/02/2027, sự kiện 01/02 - 12/02/2027. Viết bước cập nhật dữ liệu cho bản ghi **đã tồn tại** ở production mà không mất tiến độ người dùng. Nếu lúc triển khai sự kiện Giáng sinh đã qua, hỏi tôi trước khi rút ngắn.
 - Tạo đầy đủ nhiệm vụ, mốc, quà ngày và vật phẩm cho Tết. Cân bằng số lượng: người học 2 bài mỗi ngày đạt mốc cuối sau khoảng 70% thời gian sự kiện. Trình bày phép tính trong báo cáo.
 
 ### 8.5. Quản trị sự kiện
@@ -500,7 +500,7 @@ Kiểm tra lại trên trang chính thức trước khi làm, vì hạn mức c�
 
 Khóa hiện có 8 chương, 15 bài; ba chương cuối mỗi chương chỉ có 1 bài. Người dùng thật sẽ học hết trong vài ngày, giao diện đẹp cũng không giữ được họ.
 
-- Mục tiêu tối thiểu trước khi phát hành rộng: **8 chương × 6 bài = 48 bài**, mỗi bài 10–14 câu, ít nhất 5 dạng bài, xen kẽ nghe và nói, bài cuối chương là ôn tập.
+- Mục tiêu tối thiểu trước khi phát hành rộng: **8 chương × 6 bài = 48 bài**, mỗi bài 10-14 câu, ít nhất 5 dạng bài, xen kẽ nghe và nói, bài cuối chương là ôn tập.
 - Lặp lại từ cũ có chủ đích ở các bài sau. Mỗi chương có trang sổ tay: mẫu câu và mẹo ngắn cho người Việt.
 - Soạn vào file JSON đúng cấu trúc `sample-course-vi.json`, giữ nguyên mã của bài cũ để không mất tiến độ. Viết kiểm tra tự động: đáp án có trong lựa chọn, không trùng câu, không thiếu nghĩa.
 - Đánh dấu toàn bộ nội dung mới là **bản nháp chờ duyệt**. Tôi duyệt từng chương rồi mới xuất bản.
@@ -543,7 +543,7 @@ Từ GĐ3 trở đi, chuỗi mới phải viết đúng mục 7 ngay từ đầu
 ## 14. MẪU BÁO CÁO SAU MỖI GIAI ĐOẠN
 
 ```
-GĐ[n] – [tên]
+GĐ[n] - [tên]
 ĐÃ LÀM: tối đa 7 dòng, nêu điều người dùng sẽ thấy khác đi
 MÃ LỖI ĐÃ SỬA: ví dụ G1, F7, E5
 KIỂM CHỨNG: lệnh đã chạy và kết quả thật (số test đạt / tổng)

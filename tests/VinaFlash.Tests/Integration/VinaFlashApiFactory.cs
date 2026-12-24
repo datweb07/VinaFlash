@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -12,17 +13,33 @@ namespace VinaFlash.Tests.Integration;
 /// <summary>
 /// WebApplicationFactory chạy trên SQLite In-Memory thật (hỗ trợ khóa ngoại & unique index)
 /// giúp integration test chạy cực nhanh và độc lập với Docker.
+/// Đặt biến VINAFLASH_TEST_POSTGRES (chuỗi kết nối, không kèm Database) để chạy đúng bộ test này trên PostgreSQL thật:
+/// mỗi factory tạo một database riêng, chạy đủ migration rồi xóa khi xong.
 /// </summary>
-public sealed class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
+    private readonly string? _postgres = Environment.GetEnvironmentVariable("VINAFLASH_TEST_POSTGRES") is { Length: > 0 } server
+        ? $"{server.TrimEnd(';')};Database=vf_test_{Guid.NewGuid():N};Maximum Pool Size=10"
+        : null;
+
+    public const string JobSecret = "IntegrationTest_JobSecret_AtLeast32Characters";
+
+    protected virtual string EnvironmentName => "Testing";
 
     public async Task InitializeAsync()
     {
         await _connection.OpenAsync();
+        if (_postgres is not null)
+        {
+            // Ngoài môi trường Testing, API từ chối khởi động nếu database chưa migrate, nên phải migrate trước khi dựng host
+            await using var migrator = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(_postgres).Options);
+            await migrator.Database.MigrateAsync();
+        }
+
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.Database.EnsureCreatedAsync();
+        if (_postgres is null) await db.Database.EnsureCreatedAsync();
         await RoleSeeder.SeedRolesAsync(Services);
         await VinaFlash.Infrastructure.Server.Persistence.Seed.SampleCourseSeeder.SeedAsync(Services);
         await VinaFlash.Infrastructure.Server.Persistence.Seed.ShopSeeder.SeedAsync(Services);
@@ -35,6 +52,12 @@ public sealed class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsync
 
     public new async Task DisposeAsync()
     {
+        if (_postgres is not null)
+        {
+            using var scope = Services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureDeletedAsync();
+        }
+
         await _connection.CloseAsync();
         await _connection.DisposeAsync();
         await base.DisposeAsync();
@@ -42,7 +65,7 @@ public sealed class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsync
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(EnvironmentName);
 
         builder.ConfigureAppConfiguration((_, config) =>
         {
@@ -53,7 +76,8 @@ public sealed class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsync
                 ["Jwt:Audience"] = "VinaFlash.TestClients",
                 ["Jwt:SecretKey"] = "IntegrationTest_SuperSecretKey_AtLeast32CharactersLong!",
                 ["Jwt:AccessTokenMinutes"] = "15",
-                ["Jwt:RefreshTokenDays"] = "14"
+                ["Jwt:RefreshTokenDays"] = "14",
+                ["Jobs:Secret"] = JobSecret
             });
         });
 
@@ -61,9 +85,14 @@ public sealed class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsync
         {
             services.RemoveAll(typeof(DbContextOptions<AppDbContext>));
             services.RemoveAll(typeof(AppDbContext));
+            // Từ EF Core 9, cấu hình UseNpgsql được đăng ký riêng, phải gỡ thì mới thay được bằng SQLite
+            services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
 
             services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlite(_connection));
+            {
+                if (_postgres is null) options.UseSqlite(_connection);
+                else options.UseNpgsql(_postgres, npgsql => npgsql.EnableRetryOnFailure());
+            });
         });
     }
 }

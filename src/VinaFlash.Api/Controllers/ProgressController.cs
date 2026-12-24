@@ -24,6 +24,7 @@ public sealed class ProgressController : ControllerBase
     private readonly IDateTimeProvider _clock;
     private readonly IValidator<SubmitLessonAttemptRequest> _attemptValidator;
     private readonly IValidator<UpdateLearningPreferencesRequest> _preferencesValidator;
+    private readonly IStreakService _streakService;
 
     public ProgressController(
         AppDbContext db,
@@ -31,7 +32,8 @@ public sealed class ProgressController : ControllerBase
         IXpStreakCalculator xpCalculator,
         IDateTimeProvider clock,
         IValidator<SubmitLessonAttemptRequest> attemptValidator,
-        IValidator<UpdateLearningPreferencesRequest> preferencesValidator)
+        IValidator<UpdateLearningPreferencesRequest> preferencesValidator,
+        IStreakService streakService)
     {
         _db = db;
         _progressService = progressService;
@@ -39,6 +41,7 @@ public sealed class ProgressController : ControllerBase
         _clock = clock;
         _attemptValidator = attemptValidator;
         _preferencesValidator = preferencesValidator;
+        _streakService = streakService;
     }
 
     [HttpPost("attempts")]
@@ -112,7 +115,7 @@ public sealed class ProgressController : ControllerBase
             TotalXp: stats.TotalXp,
             TodayXp: todayXp,
             DailyGoalXp: stats.DailyGoalXp,
-            CurrentStreak: stats.CurrentStreak,
+            CurrentStreak: await _streakService.GetEffectiveAsync(stats, ct),
             LongestStreak: stats.LongestStreak,
             TimeZoneId: stats.TimeZoneId,
             LastStudyDateLocal: stats.LastStudyDateLocal,

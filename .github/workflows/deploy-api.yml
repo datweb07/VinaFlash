@@ -1,0 +1,72 @@
+name: Deploy API (migrate rồi mới triển khai)
+
+# Chạy sau khi "VinaFlash CI" xanh trên main: cập nhật database production, xong mới gọi Render triển khai bản mới.
+# Cần 2 secret: PRODUCTION_DB_CONNECTION (chuỗi kết nối TRỰC TIẾP của Neon, không có "-pooler") và RENDER_DEPLOY_HOOK_URL.
+# Chưa cấu hình thì workflow bỏ qua kèm cảnh báo. Xem docs/PRODUCTION_DEPLOYMENT.md.
+on:
+  workflow_run:
+    workflows: [ "VinaFlash CI" ]
+    types: [ completed ]
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate-and-deploy:
+    # event == 'push' để PR từ bên ngoài không bao giờ chạm tới secret production
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TARGET_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+    steps:
+      - name: Check configuration
+        id: config
+        env:
+          DB: ${{ secrets.PRODUCTION_DB_CONNECTION }}
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$DB" ] && [ -n "$HOOK" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Chưa có PRODUCTION_DB_CONNECTION hoặc RENDER_DEPLOY_HOOK_URL nên không migrate, không triển khai."
+          fi
+
+      - name: Checkout source
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET_SHA }}
+
+      - name: Setup .NET 10 SDK
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Migrate and seed production database
+        if: steps.config.outputs.ready == 'true'
+        env:
+          ASPNETCORE_ENVIRONMENT: Production
+          ConnectionStrings__DefaultConnection: ${{ secrets.PRODUCTION_DB_CONNECTION }}
+        run: |
+          # Lệnh migrate không ký token nào, chỉ cần một khóa hợp lệ để qua bước kiểm tra cấu hình
+          Jwt__SecretKey="$(openssl rand -hex 32)"
+          export Jwt__SecretKey
+          dotnet run --project src/VinaFlash.Api --configuration Release --no-launch-profile -- migrate
+
+      - name: Trigger Render deploy
+        if: steps.config.outputs.ready == 'true'
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl -fsS --retry 3 --retry-delay 10 -o /dev/null -X POST "${HOOK}&ref=${TARGET_SHA}"

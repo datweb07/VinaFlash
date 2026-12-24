@@ -16,17 +16,20 @@ public sealed class FriendEngagementService : IFriendEngagementService
     private readonly IEconomyService _economyService;
     private readonly IXpStreakCalculator _xpCalculator;
     private readonly IDateTimeProvider _clock;
+    private readonly IAgeGuard _ageGuard;
 
     public FriendEngagementService(
         AppDbContext db,
         IEconomyService economyService,
         IXpStreakCalculator xpCalculator,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        IAgeGuard ageGuard)
     {
         _db = db;
         _economyService = economyService;
         _xpCalculator = xpCalculator;
         _clock = clock;
+        _ageGuard = ageGuard;
     }
 
     public async Task<IReadOnlyList<GiftCatalogItemDto>> GetGiftCatalogAsync(Guid currentUserId, CancellationToken ct = default)
@@ -174,7 +177,8 @@ public sealed class FriendEngagementService : IFriendEngagementService
 
         var eligibility = new FriendEngagementPolicy.GiftEligibilityCheck(
             IsSelf: currentUserId == request.ReceiverUserId,
-            IsAcceptedFriend: friendship?.Status == FriendshipStatus.Accepted,
+            IsAcceptedFriend: friendship?.Status == FriendshipStatus.Accepted &&
+                              !await _ageGuard.IsRestrictedAsync(request.ReceiverUserId, ct),
             IsBlockedEitherWay: friendship?.Status == FriendshipStatus.Blocked,
             SenderAccountAge: now - sender.CreatedAt,
             SenderCompletedLessons: completedLessons,
@@ -335,9 +339,11 @@ public sealed class FriendEngagementService : IFriendEngagementService
 
     public async Task<IReadOnlyList<FriendStreakDto>> GetFriendStreaksAsync(Guid currentUserId, CancellationToken ct = default)
     {
+        var restrictedIds = _ageGuard.RestrictedUserIds();
         var friendships = await _db.Friendships
             .AsNoTracking()
             .Where(f => (f.UserAId == currentUserId || f.UserBId == currentUserId) &&
+                        !restrictedIds.Contains(f.UserAId == currentUserId ? f.UserBId : f.UserAId) &&
                         f.Status == FriendshipStatus.Accepted)
             .ToListAsync(ct);
 
@@ -421,7 +427,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
             .AsNoTracking()
             .AnyAsync(f => f.UserAId == userA && f.UserBId == userB && f.Status == FriendshipStatus.Accepted, ct);
 
-        if (!isFriend)
+        if (!isFriend || await _ageGuard.IsRestrictedAsync(friendUserId, ct))
         {
             return Result<NudgeFriendResponseDto>.Failure("NOT_FRIENDS", "Chỉ có thể nhắc học người đã kết bạn.");
         }
@@ -586,7 +592,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
             .AsNoTracking()
             .AnyAsync(f => f.UserAId == userA && f.UserBId == userB && f.Status == FriendshipStatus.Accepted, ct);
 
-        if (!isFriend)
+        if (!isFriend || await _ageGuard.IsRestrictedAsync(friendUserId, ct))
         {
             return Result<FriendsQuestDto>.Failure("NOT_FRIENDS", "Chỉ có thể mở nhiệm vụ chung với người đã kết bạn.");
         }

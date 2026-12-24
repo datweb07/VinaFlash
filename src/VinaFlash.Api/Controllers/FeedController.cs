@@ -6,6 +6,7 @@ using VinaFlash.Application.Feed;
 namespace VinaFlash.Api.Controllers;
 
 [ApiController]
+[RequiresSocialAge]
 [Authorize]
 [Route("api/[controller]")]
 public sealed class FeedController : ControllerBase

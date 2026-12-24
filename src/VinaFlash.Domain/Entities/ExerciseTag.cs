@@ -5,7 +5,7 @@ namespace VinaFlash.Domain.Entities;
 
 /// <summary>
 /// Bảng gắn thẻ mở rộng 1-1 cho <see cref="Exercise"/> hiện có (tái sử dụng ngân hàng câu hỏi thay vì nhân bản bảng).
-/// Hỗ trợ lọc theo kỹ năng, cấp CEFR, chủ đề và thẻ giải thích ngữ pháp ngắn (Anh–Việt) trước khi làm bài.
+/// Hỗ trợ lọc theo kỹ năng, cấp CEFR, chủ đề và thẻ giải thích ngữ pháp ngắn (Anh-Việt) trước khi làm bài.
 /// </summary>
 public sealed class ExerciseTag : BaseEntity
 {

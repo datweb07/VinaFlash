@@ -7,14 +7,17 @@ services:
     dockerfilePath: ./src/VinaFlash.Api/Dockerfile
     dockerContext: .
     plan: free
+    # /health không chạm database. Đừng đổi sang /health/ready: Render gọi liên tục sẽ giữ Neon thức và đốt hạn mức.
     healthCheckPath: /health
+    # Triển khai do .github/workflows/deploy-api.yml gọi sau khi đã migrate database
+    autoDeployTrigger: "off"
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
       - key: Database__AutoMigrate
-        value: "true"
+        value: "false"
       - key: Swagger__Enabled
-        value: "true"
+        value: "false"
       - key: ConnectionStrings__DefaultConnection
         sync: false
       - key: Jwt__Issuer
@@ -22,6 +25,9 @@ services:
       - key: Jwt__Audience
         value: VinaFlash.Clients
       - key: Jwt__SecretKey
+        sync: false
+      # Khóa cho lịch GitHub Actions gọi việc định kỳ, ít nhất 32 ký tự, trùng với secret JOBS_SECRET
+      - key: Jobs__Secret
         sync: false
       - key: Cors__AllowedOrigins__0
         sync: false

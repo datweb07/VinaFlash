@@ -196,7 +196,6 @@ public sealed class EconomyService : IEconomyService
                 }
             }
 
-            await using var tx = await _db.Database.BeginTransactionAsync(ct);
             var now = _clock.UtcNow;
             var wallet = await GetOrCreateWalletInternalAsync(userId, now, ct);
 
@@ -230,7 +229,6 @@ public sealed class EconomyService : IEconomyService
 
             _db.WalletTransactions.Add(ledgerEntry);
             await _db.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
 
             return Result<WalletTransactionDto>.Success(ToDto(ledgerEntry));
         }
@@ -278,7 +276,6 @@ public sealed class EconomyService : IEconomyService
                 return Result<WalletTransactionDto>.Success(ToDto(existing));
             }
 
-            await using var tx = await _db.Database.BeginTransactionAsync(ct);
             var now = _clock.UtcNow;
             var wallet = await GetOrCreateWalletInternalAsync(userId, now, ct);
 
@@ -322,7 +319,6 @@ public sealed class EconomyService : IEconomyService
 
             _db.WalletTransactions.Add(ledgerEntry);
             await _db.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
 
             return Result<WalletTransactionDto>.Success(ToDto(ledgerEntry));
         }
@@ -387,7 +383,6 @@ public sealed class EconomyService : IEconomyService
                 return Result<PurchaseShopItemResponse>.Failure("ITEM_NOT_FOUND", "Vật phẩm không tồn tại hoặc đã ngừng bán.");
             }
 
-            await using var tx = await _db.Database.BeginTransactionAsync(ct);
 
             var inventory = await _db.UserInventoryItems
                 .FirstOrDefaultAsync(u => u.UserId == userId && u.ShopItemId == item.Id, ct);
@@ -421,7 +416,7 @@ public sealed class EconomyService : IEconomyService
                         : $"Bạn cần {totalPrice} kim cương nhưng hiện chỉ có {currentBalance} kim cương.");
             }
 
-            // 3. Trừ ví + ghi sổ cái bất biến + cộng túi đồ trong cùng 1 transaction
+            // 3. Trừ ví + ghi sổ cái bất biến + cộng túi đồ trong cùng 1 SaveChanges (EF tự bọc transaction, tự thử lại an toàn)
             if (item.Currency == CurrencyType.Coin)
             {
                 wallet.Coins -= totalPrice;
@@ -476,7 +471,6 @@ public sealed class EconomyService : IEconomyService
             }
 
             await _db.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
 
             var updatedWallet = await GetWalletAsync(userId, ct);
             var (canBuyMore, nextReason) = EvaluatePurchaseEligibility(

@@ -175,6 +175,30 @@ public sealed class AdminSystemController : ControllerBase
         return Ok(new AppSettingDto(setting.Key, setting.ValueJson, setting.Description, setting.UpdatedAt));
     }
 
+    // ==================== VIỆC ĐỊNH KỲ ====================
+
+    [HttpGet("job-runs")]
+    public async Task<IActionResult> GetJobRuns(CancellationToken ct)
+    {
+        var runs = await _db.JobRuns.AsNoTracking()
+            .OrderByDescending(j => j.StartedAtUtc)
+            .Take(50)
+            .ToListAsync(ct);
+
+        return Ok(runs.Select(j => new
+        {
+            j.Id,
+            j.JobName,
+            status = j.Status.ToString(),
+            j.StartedAtUtc,
+            j.FinishedAtUtc,
+            j.ProcessedCount,
+            j.FailedCount,
+            j.Summary,
+            j.Error
+        }));
+    }
+
     // ==================== AUDIT LOGS ====================
 
     [HttpGet("audit-logs")]

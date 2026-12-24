@@ -87,7 +87,7 @@ public sealed class RichContentService : IRichContentService
             long totalBytes = levelStories.Sum(s => s.EstimatedBytes) + levelDict.Count * 600L;
             packs.Add(new OfflineContentPackDto(
                 PackId: $"pack_{level.ToString().ToLowerInvariant()}",
-                Title: level == CefrLevel.A1 ? "Gói ngoại tuyến A1 – Khởi đầu" : "Gói ngoại tuyến A2 – Giao tiếp & Công sở",
+                Title: level == CefrLevel.A1 ? "Gói ngoại tuyến A1 - Khởi đầu" : "Gói ngoại tuyến A2 - Giao tiếp & Công sở",
                 CefrLevel: level,
                 StoryCount: levelStories.Count,
                 DictionaryCount: levelDict.Count,
@@ -123,7 +123,7 @@ public sealed class RichContentService : IRichContentService
         long totalBytes = stories.Sum(s => s.EstimatedBytes) + packDict.Count * 600L;
         var metadata = new OfflineContentPackDto(
             PackId: packId!.Trim().ToLowerInvariant(),
-            Title: level == CefrLevel.A1 ? "Gói ngoại tuyến A1 – Khởi đầu" : "Gói ngoại tuyến A2 – Giao tiếp & Công sở",
+            Title: level == CefrLevel.A1 ? "Gói ngoại tuyến A1 - Khởi đầu" : "Gói ngoại tuyến A2 - Giao tiếp & Công sở",
             CefrLevel: level.Value,
             StoryCount: storyDetails.Count,
             DictionaryCount: packDict.Count,

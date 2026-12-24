@@ -14,25 +14,34 @@ interface SeasonalEventSummary {
   currencyName: string;
   startsAtUtc: string;
   endsAtUtc: string;
-  status: string;
-  emergencyDisabled: boolean;
+  status: number;
+  isEmergencyDisabled: boolean;
   priority: number;
-  theme?: {
-    primaryLightHex?: string;
-    primaryDarkHex?: string;
-    bannerText?: string;
-    mascotAccessory?: string;
-  };
+  theme: EventTheme;
+}
+
+interface EventTheme {
+  bannerTitle: string;
+  accentHexLight: string;
+  mascotHatKey: string;
 }
 
 interface HolidayTemplate {
-  code: string;
+  suggestedCode: string;
   name: string;
-  suggestedMonthDay: string;
+  suggestedDateNote: string;
   currencyName: string;
-  primaryLightHex: string;
-  primaryDarkHex: string;
+  theme: EventTheme;
 }
+
+/** Khớp enum SeasonalEventStatus của máy chủ (trả về dạng số). */
+const EVENT_STATUS_LABELS: Record<number, string> = {
+  0: "Bản nháp",
+  1: "Đã lên lịch",
+  2: "Đang diễn ra",
+  3: "Đã kết thúc",
+  4: "Đang tắt khẩn cấp",
+};
 
 export default function EventsAdminPage() {
   const qc = useQueryClient();
@@ -90,18 +99,20 @@ export default function EventsAdminPage() {
                       Mã: {ev.code} • Vật phẩm: {ev.currencyName}
                     </p>
                   </div>
-                  <Badge tone={ev.emergencyDisabled ? "error" : "success"}>
-                    {ev.emergencyDisabled ? "Đang tắt khẩn cấp" : ev.status}
+                  <Badge tone={ev.isEmergencyDisabled ? "error" : ev.status === 2 ? "success" : "neutral"}>
+                    {ev.isEmergencyDisabled
+                      ? "Đang tắt khẩn cấp"
+                      : EVENT_STATUS_LABELS[ev.status] ?? "Không rõ"}
                   </Badge>
                 </div>
 
                 {/* Preview Theme */}
                 <div
                   className="rounded-xl p-3 text-white text-xs font-semibold"
-                  style={{ backgroundColor: ev.theme?.primaryLightHex ?? "#2563EB" }}
+                  style={{ backgroundColor: ev.theme.accentHexLight }}
                 >
-                  Xem trước Banner: {ev.theme?.bannerText ?? ev.name} (Phụ kiện mascot:{" "}
-                  {ev.theme?.mascotAccessory ?? "mặc định"})
+                  Xem trước Banner: {ev.theme.bannerTitle} (Phụ kiện mascot:{" "}
+                  {ev.theme.mascotHatKey === "none" ? "không có" : ev.theme.mascotHatKey})
                 </div>
 
                 <p className="text-xs text-[var(--text-secondary)]">
@@ -111,13 +122,13 @@ export default function EventsAdminPage() {
 
                 <Button
                   size="sm"
-                  variant={ev.emergencyDisabled ? "primary" : "danger"}
+                  variant={ev.isEmergencyDisabled ? "primary" : "danger"}
                   disabled={emergencyMutation.isPending}
                   onClick={() =>
-                    emergencyMutation.mutate({ eventId: ev.eventId, disabled: !ev.emergencyDisabled })
+                    emergencyMutation.mutate({ eventId: ev.eventId, disabled: !ev.isEmergencyDisabled })
                   }
                 >
-                  {ev.emergencyDisabled ? "Mở lại sự kiện" : "Tắt khẩn cấp"}
+                  {ev.isEmergencyDisabled ? "Mở lại sự kiện" : "Tắt khẩn cấp"}
                 </Button>
               </div>
             ))}
@@ -127,25 +138,26 @@ export default function EventsAdminPage() {
 
       <SurfaceCard className="space-y-3">
         <h2 className="text-base font-semibold">Lịch mẫu 11 ngày lễ Việt Nam (WCAG AA)</h2>
+        {templatesQuery.isError && <ErrorBanner message={(templatesQuery.error as Error).message} />}
         {templatesQuery.isLoading ? (
           <Skeleton className="h-24" />
         ) : (
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {(templatesQuery.data ?? []).map((t) => (
               <div
-                key={t.code}
+                key={t.suggestedCode}
                 className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] p-3 text-xs"
               >
                 <div>
                   <p className="font-bold">{t.name}</p>
                   <p className="text-[var(--text-secondary)]">
-                    {t.suggestedMonthDay} • {t.currencyName}
+                    {t.suggestedDateNote} • {t.currencyName}
                   </p>
                 </div>
                 <span
                   className="h-5 w-5 rounded-full border border-white/40"
-                  style={{ backgroundColor: t.primaryLightHex }}
-                  title={t.primaryLightHex}
+                  style={{ backgroundColor: t.theme.accentHexLight }}
+                  title={t.theme.accentHexLight}
                 />
               </div>
             ))}
