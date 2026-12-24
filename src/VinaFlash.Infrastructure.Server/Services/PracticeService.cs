@@ -1,3 +1,4 @@
+using VinaFlash.Application.Events;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Economy;
@@ -17,6 +18,7 @@ public sealed class PracticeService : IPracticeService
     private readonly IEconomyService _economyService;
     private readonly ILessonProgressService _progressService;
     private readonly IStreakService _streakService;
+    private readonly ISeasonalEventService _seasonalEventService;
     private readonly IDateTimeProvider _clock;
 
     public PracticeService(
@@ -25,6 +27,7 @@ public sealed class PracticeService : IPracticeService
         IEconomyService economyService,
         ILessonProgressService progressService,
         IStreakService streakService,
+        ISeasonalEventService seasonalEventService,
         IDateTimeProvider clock)
     {
         _db = db;
@@ -32,6 +35,7 @@ public sealed class PracticeService : IPracticeService
         _economyService = economyService;
         _progressService = progressService;
         _streakService = streakService;
+        _seasonalEventService = seasonalEventService;
         _clock = clock;
     }
 
@@ -372,6 +376,11 @@ public sealed class PracticeService : IPracticeService
         {
             // Luyện tập có thể là hoạt động đầu tiên trong ngày. Không trao ở đây thì bài học sau đó không còn thấy mốc nữa.
             await _streakService.AwardMilestoneAsync(userId, streak, todayLocal, ct);
+        }
+
+        if (totalQuestions > 0)
+        {
+            await _seasonalEventService.RecordActivityForActiveEventsAsync(userId, practiceSessionsDelta: 1, ct: ct);
         }
 
         int remainingMistakes = await _db.UserMistakes

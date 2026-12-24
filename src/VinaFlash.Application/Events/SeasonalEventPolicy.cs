@@ -14,6 +14,19 @@ public static class SeasonalEventPolicy
 {
     public const double WcagAaNormalTextMinContrast = 4.5;
 
+    /// <summary>Sau khi kết thúc còn 72 giờ để nhận phần thưởng đã đạt.</summary>
+    public static readonly TimeSpan ClaimGrace = TimeSpan.FromHours(72);
+
+    /// <summary>Vật phẩm rơi ra khi qua một bài và khi xong một phiên luyện.</summary>
+    public const int LessonDrop = 5;
+    public const int PracticeDrop = 3;
+
+    public static bool CanStillClaim(
+        DateTime startsAtUtc, DateTime endsAtUtc, SeasonalEventStatus status, bool isEmergencyDisabled, DateTime utcNow) =>
+        IsEventActiveAt(startsAtUtc, endsAtUtc, status, isEmergencyDisabled, utcNow) ||
+        (!isEmergencyDisabled && status is SeasonalEventStatus.Active or SeasonalEventStatus.Scheduled or SeasonalEventStatus.Ended &&
+         NormalizeUtc(utcNow) >= NormalizeUtc(endsAtUtc) && NormalizeUtc(utcNow) < NormalizeUtc(endsAtUtc) + ClaimGrace);
+
     /// <summary>
     /// Sự kiện chỉ hoạt động trong khoảng nửa mở [StartsAtUtc, EndsAtUtc),
     /// chưa bị tắt khẩn cấp và không ở trạng thái Draft/Ended.
@@ -188,4 +201,16 @@ public static class SeasonalEventPolicy
     private static DateTime NormalizeUtc(DateTime dt) => dt.Kind == DateTimeKind.Local
         ? dt.ToUniversalTime()
         : DateTime.SpecifyKind(dt, DateTimeKind.Utc);
+
+    /// <summary>
+    /// Giờ nhắc "sự kiện sắp kết thúc": trước 24 giờ, nhưng không đánh thức ai. Rơi vào 21:00 - 08:00
+    /// thì dời sớm về 20:00 của buổi tối liền trước. Giờ tính theo múi giờ của <paramref name="endsAt"/>.
+    /// </summary>
+    public static DateTimeOffset ReminderTime(DateTimeOffset endsAt)
+    {
+        var at = endsAt.AddHours(-24);
+        if (at.Hour is >= 8 and < 21) return at;
+        var evening = new DateTimeOffset(at.Year, at.Month, at.Day, 20, 0, 0, at.Offset);
+        return at.Hour >= 21 ? evening : evening.AddDays(-1);
+    }
 }

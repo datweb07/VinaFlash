@@ -1,5 +1,7 @@
 using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Events;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Mobile.Services;
 
 namespace VinaFlash.Mobile.Components;
 
@@ -35,12 +37,28 @@ public sealed class EventEntry : ContentView
 
     public bool AsBadge { get; set; }
 
+    /// <summary>Giới thiệu đúng một lần khi sự kiện bắt đầu.</summary>
+    private static async Task IntroduceAsync(SeasonalEventSummaryDto item)
+    {
+        string key = $"event_intro_{item.EventId:N}";
+        if (item.EndsAtUtc <= DateTime.UtcNow || Preferences.Default.Get(key, false)) return;
+        var dialogs = IPlatformApplication.Current?.Services.GetService<IVfDialogService>();
+        if (dialogs is null) return;
+        Preferences.Default.Set(key, true);
+        if (await dialogs.ConfirmAsync(item.Name, item.Theme.BannerSubtitle, "Xem ngay", "Để sau"))
+        {
+            await Shell.Current.GoToAsync("seasonal-events");
+        }
+    }
+
     private void OnChanged(object? sender, HomeDto? home) => MainThread.BeginInvokeOnMainThread(() => Show(home));
 
     private void Show(HomeDto? home)
     {
+        if (home is not null) EventReminders.Sync(home.ActiveEvents ?? []);
+
         var active = (home?.ActiveEvents ?? [])
-            .Where(e => !e.IsEmergencyDisabled && e.EndsAtUtc > DateTime.UtcNow)
+            .Where(e => !e.IsEmergencyDisabled && e.EndsAtUtc + SeasonalEventPolicy.ClaimGrace > DateTime.UtcNow)
             .OrderByDescending(e => e.Priority)
             .Take(AsBadge ? 2 : 1)
             .ToList();
@@ -57,5 +75,6 @@ public sealed class EventEntry : ContentView
         }
 
         Content = stack;
+        if (AsBadge) _ = IntroduceAsync(active[0]);
     }
 }

@@ -67,6 +67,17 @@ public sealed class SeasonalEventsController : ControllerBase
         return Ok(result.Value);
     }
 
+    [HttpPost("{eventId:guid}/daily-gifts/{step:int}/claim")]
+    [ProducesResponseType(typeof(ClaimEventRewardResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ClaimDailyGift(Guid eventId, int step, CancellationToken ct)
+    {
+        var result = await _eventService.ClaimDailyGiftAsync(User.GetUserId(), eventId, step, ct);
+        return result.IsSuccess
+            ? Ok(result.Value)
+            : Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: StatusCodes.Status400BadRequest);
+    }
+
     [HttpPost("{eventId:guid}/shop/purchase")]
     [ProducesResponseType(typeof(PurchaseEventShopItemResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

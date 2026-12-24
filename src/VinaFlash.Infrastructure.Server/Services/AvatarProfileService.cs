@@ -370,7 +370,7 @@ public sealed class AvatarProfileService : IAvatarProfileService
     private static bool IsPartUnlocked(AvatarPart part, HashSet<string> ownedShopCodes, HashSet<string> unlockedAchCodes)
     {
         if (part.IsDefault || part.UnlockSource == AvatarUnlockSource.FreeDefault) return true;
-        if (part.UnlockSource == AvatarUnlockSource.Shop && !string.IsNullOrWhiteSpace(part.ShopItemCode))
+        if (part.UnlockSource is AvatarUnlockSource.Shop or AvatarUnlockSource.Event && !string.IsNullOrWhiteSpace(part.ShopItemCode))
         {
             return ownedShopCodes.Contains(part.ShopItemCode);
         }

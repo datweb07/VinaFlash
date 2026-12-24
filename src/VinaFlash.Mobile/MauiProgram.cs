@@ -67,7 +67,6 @@ public static class MauiProgram
         builder.Services.AddTransient<PracticeCenterViewModel>();
         builder.Services.AddTransient<CharacterViewModel>();
         builder.Services.AddTransient<PublicProfileViewModel>();
-        builder.Services.AddTransient<SeasonalEventsViewModel>();
         builder.Services.AddTransient<PersonalizationViewModel>();
         builder.Services.AddTransient<RichContentLibraryViewModel>();
         builder.Services.AddTransient<NotificationSettingsViewModel>();

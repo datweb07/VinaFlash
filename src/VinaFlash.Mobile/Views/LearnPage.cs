@@ -9,8 +9,17 @@ using VinaFlash.Mobile.ViewModels;
 namespace VinaFlash.Mobile.Views;
 
 /// <summary>Trang Học: thanh trên, banner chương dính và lộ trình một dòng chảy (CollectionView ảo hóa).</summary>
-public sealed class LearnPage : ContentPage
+public sealed class LearnPage : ContentPage, IQueryAttributable
 {
+    private bool _startCurrent;
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        // Nút "Học để nhận..." ở trang sự kiện mở thẳng bài hiện tại
+        _startCurrent |= query.TryGetValue("start", out var start) && start?.ToString() == "current";
+        query.Clear();
+    }
+
     private readonly LearnViewModel _viewModel;
     private readonly CollectionView _road;
     private readonly Image _flame = new() { WidthRequest = 24, HeightRequest = 24 };
@@ -123,6 +132,10 @@ public sealed class LearnPage : ContentPage
         await ShowFirstRunAsync();
         await _viewModel.LoadCommand.ExecuteAsync(null);
         Render();
+        if (!_startCurrent) return;
+        _startCurrent = false;
+        var node = _viewModel.Items.FirstOrDefault(i => i.Node.IsCurrent && i.Node.Kind == RoadNodeKind.Lesson)?.Node;
+        if (node is not null) await Shell.Current.GoToAsync($"lessonplayer?lessonId={node.LessonId}");
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)

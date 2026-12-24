@@ -47,4 +47,5 @@ public sealed class SeasonalEvent : BaseEntity
     public ICollection<EventTask> Tasks { get; set; } = new List<EventTask>();
     public ICollection<EventRewardTier> RewardTiers { get; set; } = new List<EventRewardTier>();
     public ICollection<EventShopItem> ShopItems { get; set; } = new List<EventShopItem>();
+    public ICollection<EventDailyGift> DailyGifts { get; set; } = new List<EventDailyGift>();
 }
