@@ -102,6 +102,9 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     // Admin 2.0 Campaigns (Giai đoạn 16)
     public DbSet<NotificationCampaign> NotificationCampaigns => Set<NotificationCampaign>();
 
+    // Privacy & Compliance (Giai đoạn 17)
+    public DbSet<UserPrivacyCompliance> UserPrivacyCompliances => Set<UserPrivacyCompliance>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -935,6 +938,19 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(c => c.Status).HasMaxLength(30).IsRequired();
             entity.HasIndex(c => new { c.Status, c.CreatedAt });
             entity.HasQueryFilter(c => !c.IsDeleted);
+        });
+
+        // --- Privacy & Compliance (Giai đoạn 17) ---
+
+        builder.Entity<UserPrivacyCompliance>(entity =>
+        {
+            entity.ToTable("user_privacy_compliances");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.PolicyVersionAccepted).HasMaxLength(40).IsRequired();
+            entity.Property(p => p.DeletionReason).HasMaxLength(400);
+            entity.HasIndex(p => p.UserId).IsUnique();
+            entity.HasIndex(p => p.ScheduledAnonymizationAtUtc);
+            entity.HasQueryFilter(p => !p.IsDeleted);
         });
     }
 }

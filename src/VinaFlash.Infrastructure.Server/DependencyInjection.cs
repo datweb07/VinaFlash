@@ -1,6 +1,7 @@
 using System.Text;
 using VinaFlash.Application.AiTutor;
 using VinaFlash.Application.Avatar;
+using VinaFlash.Application.Compliance;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Events;
 using VinaFlash.Application.Feed;
@@ -115,6 +116,7 @@ public static class DependencyInjection
             configuration.GetSection(VinaFlash.Infrastructure.Server.Services.AiTutorOptions.SectionName));
         services.AddHttpClient<IAiTutor, VinaFlash.Infrastructure.Server.Services.HttpAiTutorProvider>();
         services.AddScoped<IAiTutorService, VinaFlash.Infrastructure.Server.Services.AiTutorService>();
+        services.AddScoped<IComplianceService, VinaFlash.Infrastructure.Server.Services.ComplianceService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAuditLogService, VinaFlash.Infrastructure.Server.Services.AuditLogService>();
         services.Configure<VinaFlash.Infrastructure.Server.Storage.R2StorageOptions>(
             configuration.GetSection(VinaFlash.Infrastructure.Server.Storage.R2StorageOptions.SectionName));
