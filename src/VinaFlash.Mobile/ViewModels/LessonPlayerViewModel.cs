@@ -1175,7 +1175,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
                 EarnedXp = finalXp;
                 CurrentStreak = finalStreak;
-                SummarySyncStatus = "Đã đồng bộ với máy chủ";
+                SummarySyncStatus = apiRes.Value.EventCurrencyGained > 0
+                    ? $"Đã đồng bộ · +{apiRes.Value.EventCurrencyGained} {apiRes.Value.EventCurrencyName}"
+                    : "Đã đồng bộ với máy chủ";
 
                 // Làm mới cache ví ngay sau khi máy chủ cộng thưởng xu/kim cương
                 var walletRes = await _apiClient.GetWalletAsync();

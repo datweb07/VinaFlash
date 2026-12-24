@@ -31,5 +31,8 @@ public sealed class UserEventProgress : BaseEntity
     public string ClaimedTierOrdersJson { get; set; } = "[]";
     public string PurchasedShopCountsJson { get; set; } = "{}";
 
+    /// <summary>Khóa tương tranh: tăng mỗi lần ghi, ghi đè bản cũ sẽ bị từ chối.</summary>
+    public int Version { get; set; }
+
     public SeasonalEvent? SeasonalEvent { get; set; }
 }

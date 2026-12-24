@@ -297,6 +297,9 @@ public sealed class VinaFlashApiClient : IApiClient
     public Task<Result<PurchaseEventShopItemResponseDto>> PurchaseEventShopItemAsync(Guid eventId, PurchaseEventShopItemRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<PurchaseEventShopItemResponseDto>(HttpMethod.Post, $"/api/events/{eventId}/shop/purchase", request, expectBody: true, ct);
 
+    public Task<Result<ClaimEventRewardResponseDto>> ClaimEventDailyGiftAsync(Guid eventId, int step, CancellationToken ct = default) =>
+        SendAuthorizedAsync<ClaimEventRewardResponseDto>(HttpMethod.Post, $"/api/events/{eventId}/daily-gifts/{step}/claim", body: null, expectBody: true, ct);
+
     public Task<Result<LeagueOverviewDto>> GetMyLeagueOverviewAsync(CancellationToken ct = default) =>
         SendAuthorizedAsync<LeagueOverviewDto>(HttpMethod.Get, "/api/league/me", body: null, expectBody: true, ct);
 

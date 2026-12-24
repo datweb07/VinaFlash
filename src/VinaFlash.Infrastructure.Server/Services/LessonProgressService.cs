@@ -233,13 +233,15 @@ public sealed class LessonProgressService : ILessonProgressService
         await _db.SaveChangesAsync(ct);
 
         // 6.5 GĐ9 & GĐ10: Cập nhật Friend Streak, Friends Quest tuần và Sự kiện theo mùa đang mở
+        int eventDrop = 0;
         if (xpCalc.XpAwarded > 0)
         {
             await _friendEngagementService.RecordStudyForFriendStreaksAndQuestsAsync(
                 userId, todayLocal, xpCalc.XpAwarded, ct);
 
-            await _seasonalEventService.RecordActivityForActiveEventsAsync(
+            eventDrop = await _seasonalEventService.RecordActivityForActiveEventsAsync(
                 userId,
+                speakingDelta: attempt.SpokenCount,
                 lessonsDelta: xpCalc.IsPassed ? 1 : 0,
                 xpDelta: xpCalc.XpAwarded,
                 perfectLessonsDelta: (xpCalc.IsPassed && request.WrongCount == 0 && request.TotalQuestions > 0) ? 1 : 0,
@@ -283,8 +285,17 @@ public sealed class LessonProgressService : ILessonProgressService
             NewlyUnlockedAchievements: newlyUnlocked,
             CoinsAwarded: coinsAwarded,
             GemsAwarded: gemsAwarded,
-            StreakFreezeUsed: streak.FreezeUsed));
+            StreakFreezeUsed: streak.FreezeUsed,
+            EventCurrencyGained: eventDrop,
+            EventCurrencyName: eventDrop > 0 ? await TopEventCurrencyNameAsync(now, ct) : null));
     }
+
+    private Task<string?> TopEventCurrencyNameAsync(DateTime now, CancellationToken ct) =>
+        _db.SeasonalEvents.AsNoTracking()
+            .Where(e => !e.IsEmergencyDisabled && e.Status != SeasonalEventStatus.Draft && e.StartsAtUtc <= now && e.EndsAtUtc > now)
+            .OrderByDescending(e => e.Priority)
+            .Select(e => (string?)e.CurrencyName)
+            .FirstOrDefaultAsync(ct);
 
     public async Task<UserProfileStats> GetOrCreateStatsAsync(Guid userId, CancellationToken ct = default)
     {

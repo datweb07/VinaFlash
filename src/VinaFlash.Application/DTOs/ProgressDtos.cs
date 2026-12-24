@@ -28,7 +28,9 @@ public sealed record LessonAttemptResultDto(
     IReadOnlyList<UnlockedAchievementDto> NewlyUnlockedAchievements,
     int CoinsAwarded = 0,
     int GemsAwarded = 0,
-    bool StreakFreezeUsed = false);
+    bool StreakFreezeUsed = false,
+    int EventCurrencyGained = 0,
+    string? EventCurrencyName = null);
 
 public sealed record UnlockedAchievementDto(
     Guid AchievementId,

@@ -125,6 +125,7 @@ public partial class NotificationSettingsViewModel : BaseViewModel
                 StreakAtRiskEnabled = p.StreakAtRiskEnabled;
                 FriendSocialEnabled = p.FriendSocialEnabled;
                 SeasonalEventsEnabled = p.SeasonalEventsEnabled;
+                EventReminders.SetEnabled(p.SeasonalEventsEnabled);
                 LeagueResultsEnabled = p.LeagueResultsEnabled;
                 QuietHoursEnabled = p.QuietHoursEnabled;
                 QuietHoursStartLocal = p.QuietHoursStartLocal;
@@ -164,6 +165,7 @@ public partial class NotificationSettingsViewModel : BaseViewModel
             var (granted, localMsg) = await _reminderService.ConfigureDailyReminderAsync(DailyReminderEnabled, DailyReminderTimeLocal);
             _appPreferences.DailyReminderEnabled = granted && DailyReminderEnabled;
             _appPreferences.DailyReminderTime = DailyReminderTimeLocal;
+            EventReminders.SetEnabled(SeasonalEventsEnabled);
 
             // 2. Đồng bộ tùy chọn lên Server (giờ yên tĩnh, trần ngày, từng loại Push)
             var res = await _apiClient.UpdateNotificationPreferencesAsync(new NotificationPreferenceDto(

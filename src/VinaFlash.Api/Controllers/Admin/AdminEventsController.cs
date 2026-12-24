@@ -36,6 +36,22 @@ public sealed class AdminEventsController : ControllerBase
         return Ok(SeasonalEventPolicy.GetVietnameseHolidayTemplates());
     }
 
+    [HttpGet("{eventId:guid}")]
+    [ProducesResponseType(typeof(AdminEventConfigDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Get(Guid eventId, CancellationToken ct)
+    {
+        var result = await _eventService.AdminGetEventAsync(eventId, ct);
+        return result.IsSuccess
+            ? Ok(result.Value)
+            : Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: StatusCodes.Status404NotFound);
+    }
+
+    [HttpGet("reward-options")]
+    [ProducesResponseType(typeof(IReadOnlyList<AdminRewardOptionDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> RewardOptions(CancellationToken ct) =>
+        Ok(await _eventService.AdminListRewardOptionsAsync(ct));
+
     [HttpPost]
     [ProducesResponseType(typeof(SeasonalEventSummaryDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -74,12 +90,12 @@ public sealed class AdminEventsController : ControllerBase
         return Ok(result.Value);
     }
 
-    public sealed record EmergencyToggleRequest(bool Disabled);
+    public sealed record EventEmergencyRequest(bool Disabled);
 
     [HttpPost("{eventId:guid}/emergency-toggle")]
     [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> EmergencyToggle(Guid eventId, [FromBody] EmergencyToggleRequest request, CancellationToken ct)
+    public async Task<IActionResult> EmergencyToggle(Guid eventId, [FromBody] EventEmergencyRequest request, CancellationToken ct)
     {
         var result = await _eventService.AdminSetEmergencyDisableAsync(eventId, request.Disabled, ct);
         if (!result.IsSuccess)

@@ -220,6 +220,29 @@ public sealed class AvatarCanvasDrawable : IDrawable
             canvas.DrawLine(cx - headR * 0.55f, topY + headR * 0.12f, cx, topY + headR * 1.32f);
             canvas.DrawLine(cx + headR * 0.55f, topY + headR * 0.12f, cx, topY + headR * 1.32f);
         }
+        else if (code == "hat_santa")
+        {
+            var cap = new PathF();
+            cap.MoveTo(cx - headR * 0.95f, topY + headR * 0.1f);
+            cap.QuadTo(cx - headR * 0.3f, topY - headR * 1.25f, cx + headR * 1.15f, topY - headR * 0.35f);
+            cap.LineTo(cx + headR * 0.95f, topY + headR * 0.1f);
+            cap.Close();
+            canvas.FillColor = Color.FromArgb("#E5393F");
+            canvas.FillPath(cap);
+            canvas.FillColor = Colors.White;
+            canvas.FillRoundedRectangle(cx - headR * 1.08f, topY - headR * 0.04f, headR * 2.16f, headR * 0.34f, headR * 0.17f);
+            canvas.FillCircle(cx + headR * 1.15f, topY - headR * 0.3f, headR * 0.22f);
+        }
+        else if (code == "hat_khan_dong")
+        {
+            // Khăn đóng: các nếp vải xếp chồng, viền vàng
+            canvas.FillColor = Color.FromArgb("#B91C1C");
+            canvas.FillRoundedRectangle(cx - headR * 1.08f, topY - headR * 0.5f, headR * 2.16f, headR * 0.72f, headR * 0.36f);
+            canvas.StrokeColor = Color.FromArgb("#FFC800");
+            canvas.StrokeSize = MathF.Max(2f, r * 0.03f);
+            canvas.DrawLine(cx - headR * 0.95f, topY - headR * 0.26f, cx, topY - headR * 0.04f);
+            canvas.DrawLine(cx, topY - headR * 0.04f, cx + headR * 0.95f, topY - headR * 0.26f);
+        }
         else if (code == "hat_cap_blue")
         {
             canvas.FillColor = Color.FromArgb("#1CB0F6");

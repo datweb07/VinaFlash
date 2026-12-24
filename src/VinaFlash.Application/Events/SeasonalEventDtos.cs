@@ -84,15 +84,27 @@ public sealed record SeasonalEventSummaryDto(
     int CurrentCurrencyBalance,
     SeasonalThemeConfigDto Theme);
 
+public sealed record EventDailyGiftDto(
+    int Step,
+    int RequiredLessons,
+    int CurrencyReward,
+    bool IsClaimed,
+    bool CanClaim);
+
 public sealed record SeasonalEventDetailDto(
     SeasonalEventSummaryDto Summary,
     IReadOnlyList<EventTaskDto> Tasks,
     IReadOnlyList<EventRewardTierDto> RewardTiers,
-    IReadOnlyList<EventShopItemDto> ShopItems);
+    IReadOnlyList<EventShopItemDto> ShopItems,
+    IReadOnlyList<EventDailyGiftDto>? DailyGifts = null,
+    int LessonsToday = 0,
+    DateTime? DayEndsAtUtc = null,
+    DateTime? ClaimEndsAtUtc = null);
 
 public sealed record ActiveEventsOverviewDto(
     SeasonalThemeConfigDto PrimaryTheme,
-    IReadOnlyList<SeasonalEventSummaryDto> ActiveEvents);
+    IReadOnlyList<SeasonalEventSummaryDto> ActiveEvents,
+    IReadOnlyList<SeasonalEventDetailDto>? Details = null);
 
 public sealed record ClaimEventRewardResponseDto(
     bool IsAlreadyClaimed,
@@ -136,7 +148,31 @@ public sealed record AdminUpsertSeasonalEventRequest(
     string SurfaceTintHexLight,
     string SurfaceTintHexDark,
     string MascotHatKey,
-    string SoundThemeKey);
+    string SoundThemeKey,
+    IReadOnlyList<AdminEventTaskInput>? Tasks = null,
+    IReadOnlyList<AdminEventTierInput>? RewardTiers = null,
+    IReadOnlyList<AdminEventDailyGiftInput>? DailyGifts = null,
+    IReadOnlyList<AdminEventShopItemInput>? ShopItems = null);
+
+public sealed record AdminEventTaskInput(
+    string Code, string Title, string Description, EventTaskRuleType RuleType, int TargetValue, int CurrencyReward);
+
+public sealed record AdminEventTierInput(
+    int TierOrder, int RequiredCurrency, string Title, EventRewardKind RewardKind, int RewardAmount, string? RewardItemCode);
+
+public sealed record AdminEventDailyGiftInput(int Step, int RequiredLessons, int CurrencyReward);
+
+public sealed record AdminEventShopItemInput(
+    string Code, string Name, string Description, int CostEventCurrency, int? MaxPurchasesPerUser,
+    EventRewardKind RewardKind, int RewardAmount, string? RewardItemCode);
+
+/// <summary>Toàn bộ cấu hình một sự kiện, dùng cho form sửa và nhân bản.</summary>
+public sealed record AdminEventConfigDto(
+    Guid EventId,
+    bool IsRunning,
+    AdminUpsertSeasonalEventRequest Config);
+
+public sealed record AdminRewardOptionDto(EventRewardKind Kind, string Code, string Name);
 
 public sealed record VietnameseHolidayTemplateDto(
     string SuggestedCode,
@@ -154,8 +190,12 @@ public interface ISeasonalEventService
     Task<Result<ClaimEventRewardResponseDto>> ClaimTaskAsync(Guid currentUserId, Guid eventId, Guid taskId, CancellationToken ct = default);
     Task<Result<ClaimEventRewardResponseDto>> ClaimTierAsync(Guid currentUserId, Guid eventId, int tierOrder, CancellationToken ct = default);
     Task<Result<PurchaseEventShopItemResponseDto>> PurchaseEventShopItemAsync(Guid currentUserId, Guid eventId, PurchaseEventShopItemRequest request, CancellationToken ct = default);
+    Task<Result<ClaimEventRewardResponseDto>> ClaimDailyGiftAsync(Guid currentUserId, Guid eventId, int step, CancellationToken ct = default);
+    Task<Result<AdminEventConfigDto>> AdminGetEventAsync(Guid eventId, CancellationToken ct = default);
+    Task<IReadOnlyList<AdminRewardOptionDto>> AdminListRewardOptionsAsync(CancellationToken ct = default);
 
-    Task RecordActivityForActiveEventsAsync(
+    /// <returns>Số vật phẩm sự kiện rơi ra từ lần học này.</returns>
+    Task<int> RecordActivityForActiveEventsAsync(
         Guid userId,
         int lessonsDelta = 0,
         int xpDelta = 0,

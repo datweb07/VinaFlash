@@ -96,6 +96,7 @@ public interface IApiClient
     Task<Result<ClaimEventRewardResponseDto>> ClaimEventTaskAsync(Guid eventId, Guid taskId, CancellationToken ct = default);
     Task<Result<ClaimEventRewardResponseDto>> ClaimEventTierAsync(Guid eventId, int tierOrder, CancellationToken ct = default);
     Task<Result<PurchaseEventShopItemResponseDto>> PurchaseEventShopItemAsync(Guid eventId, PurchaseEventShopItemRequest request, CancellationToken ct = default);
+    Task<Result<ClaimEventRewardResponseDto>> ClaimEventDailyGiftAsync(Guid eventId, int step, CancellationToken ct = default);
 
     // League 2.0 & Scoped Leaderboards (Giai đoạn 11)
     Task<Result<LeagueOverviewDto>> GetMyLeagueOverviewAsync(CancellationToken ct = default);

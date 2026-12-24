@@ -125,7 +125,7 @@ public sealed class SeasonalEventsIntegrationTests : IClassFixture<VinaFlashApiF
             Code = expiredCode,
             Name = "Sự kiện đã hết hạn",
             StartsAtUtc = DateTime.UtcNow.AddDays(-10),
-            EndsAtUtc = DateTime.UtcNow.AddMinutes(-1),
+            EndsAtUtc = DateTime.UtcNow.AddDays(-4), // quá cả 72 giờ nhận thưởng
             AccentHexLight = "#B91C1C"
         };
         var createExpired = await adminClient.PostAsJsonAsync("/api/admin/events", expiredReq);

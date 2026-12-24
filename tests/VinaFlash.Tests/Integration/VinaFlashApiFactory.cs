@@ -18,7 +18,9 @@ namespace VinaFlash.Tests.Integration;
 /// </summary>
 public class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly SqliteConnection _connection = new("DataSource=:memory:");
+    // File tạm thay vì :memory: để mỗi yêu cầu có kết nối riêng, nhờ đó test được các thao tác đồng thời
+    private readonly string _sqlitePath = Path.Combine(Path.GetTempPath(), $"vf_test_{Guid.NewGuid():N}.db");
+    private readonly SqliteConnection _connection;
     private readonly string? _postgres = Environment.GetEnvironmentVariable("VINAFLASH_TEST_POSTGRES") is { Length: > 0 } server
         ? $"{server.TrimEnd(';')};Database=vf_test_{Guid.NewGuid():N};Maximum Pool Size=10"
         : null;
@@ -26,6 +28,8 @@ public class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
     public const string JobSecret = "IntegrationTest_JobSecret_AtLeast32Characters";
 
     protected virtual string EnvironmentName => "Testing";
+
+    public VinaFlashApiFactory() => _connection = new SqliteConnection($"Data Source={_sqlitePath}");
 
     public async Task InitializeAsync()
     {
@@ -47,6 +51,10 @@ public class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
         await VinaFlash.Infrastructure.Server.Persistence.Seed.AvatarSeeder.SeedAsync(Services);
         await VinaFlash.Infrastructure.Server.Persistence.Seed.QuestAndMedalSeeder.SeedAsync(Services);
         await VinaFlash.Infrastructure.Server.Persistence.Seed.SeasonalEventSeeder.SeedAsync(Services);
+        // Ngày sự kiện là ngày thật cố định; test phải chạy được quanh năm nên dời Giáng sinh về hiện tại
+        var xmas = await db.SeasonalEvents.SingleAsync(e => e.Code == "xmas_winter_2026");
+        (xmas.StartsAtUtc, xmas.EndsAtUtc) = (DateTime.UtcNow.AddDays(-5), DateTime.UtcNow.AddDays(25));
+        await db.SaveChangesAsync();
         await VinaFlash.Infrastructure.Server.Persistence.Seed.RichContentSeeder.SeedAsync(Services);
     }
 
@@ -61,6 +69,15 @@ public class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
         await _connection.CloseAsync();
         await _connection.DisposeAsync();
         await base.DisposeAsync();
+        SqliteConnection.ClearAllPools();
+        try
+        {
+            File.Delete(_sqlitePath);
+        }
+        catch (IOException)
+        {
+            // Hệ điều hành còn giữ file thì để thư mục tạm tự dọn
+        }
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -90,7 +107,7 @@ public class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
 
             services.AddDbContext<AppDbContext>(options =>
             {
-                if (_postgres is null) options.UseSqlite(_connection);
+                if (_postgres is null) options.UseSqlite(_connection.ConnectionString);
                 else options.UseNpgsql(_postgres, npgsql => npgsql.EnableRetryOnFailure());
             });
         });

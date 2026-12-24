@@ -74,6 +74,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<EventRewardTier> EventRewardTiers => Set<EventRewardTier>();
     public DbSet<EventShopItem> EventShopItems => Set<EventShopItem>();
     public DbSet<UserEventProgress> UserEventProgresses => Set<UserEventProgress>();
+    public DbSet<EventClaim> EventClaims => Set<EventClaim>();
+    public DbSet<EventDailyGift> EventDailyGifts => Set<EventDailyGift>();
 
     // League 2.0 & Anti-Cheat Anomaly Flags (Giai đoạn 11)
     public DbSet<LeagueSeason> LeagueSeasons => Set<LeagueSeason>();
@@ -732,6 +734,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(p => p.ClaimedTierOrdersJson).HasColumnType(jsonColumnType).IsRequired();
             entity.Property(p => p.PurchasedShopCountsJson).HasColumnType(jsonColumnType).IsRequired();
             entity.HasIndex(p => new { p.UserId, p.SeasonalEventId }).IsUnique();
+            entity.Property(p => p.Version).IsConcurrencyToken();
 
             entity.HasOne(p => p.SeasonalEvent)
                 .WithMany()
@@ -739,6 +742,29 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasQueryFilter(p => !p.IsDeleted);
+        });
+
+        builder.Entity<EventClaim>(entity =>
+        {
+            entity.ToTable("event_claims");
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.Kind).HasMaxLength(16).IsRequired();
+            entity.Property(c => c.RefKey).HasMaxLength(160).IsRequired();
+            entity.Property(c => c.ResponseJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.HasIndex(c => new { c.UserId, c.SeasonalEventId, c.Kind, c.RefKey }).IsUnique();
+            entity.HasQueryFilter(c => !c.IsDeleted);
+        });
+
+        builder.Entity<EventDailyGift>(entity =>
+        {
+            entity.ToTable("event_daily_gifts");
+            entity.HasKey(g => g.Id);
+            entity.HasIndex(g => new { g.SeasonalEventId, g.Step }).IsUnique();
+            entity.HasOne(g => g.SeasonalEvent)
+                .WithMany(e => e.DailyGifts)
+                .HasForeignKey(g => g.SeasonalEventId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasQueryFilter(g => !g.IsDeleted);
         });
 
         // --- League 2.0 & Anti-Cheat Anomaly Flags (Giai đoạn 11) ---

@@ -18,6 +18,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     private readonly ContentView _host = new();
     private readonly ContentView _top = new() { Padding = new Thickness(20, 4) };
     private readonly double _bottom;
+    private readonly TabHeader _header;
     private bool _loading;
 
     protected VfDataPage(string title, AppTab? tab = null, bool back = false, View? trailing = null)
@@ -28,7 +29,8 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         _bottom = tab is null ? 32 : 128;
 
         _root = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star)] };
-        _root.Add(new TabHeader { Title = title, ShowBack = back, ShowProfile = tab is not null, Trailing = trailing });
+        _header = new TabHeader { Title = title, ShowBack = back, ShowProfile = tab is not null, Trailing = trailing };
+        _root.Add(_header);
         _root.Add(_banner, 0, 1);
         _root.Add(_top, 0, 2);
         _root.Add(_host, 0, 3);
@@ -59,6 +61,15 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     protected virtual void Decorate(T data, Grid root, CollectionView list)
     {
     }
+
+    /// <summary>Gán vào StyleId của một hàng để hàng đó không bị chừa lề.</summary>
+    protected const string Bleed = "bleed";
+
+    /// <summary>Màn tự vẽ phần đầu (khi có dữ liệu).</summary>
+    protected virtual bool HidesHeader => false;
+
+    /// <summary>Chỗ trống cuối danh sách, đủ cho nút ghim đáy.</summary>
+    protected virtual double FooterHeight => 0;
 
     /// <summary>Phần đứng yên phía trên danh sách (thanh chuyển mục). Chỉ hiện khi có dữ liệu.</summary>
     protected View? Top
@@ -161,15 +172,22 @@ public abstract class VfDataPage<T> : ContentPage where T : class
                 ItemTemplate = new DataTemplate(() =>
                 {
                     var cell = new ContentView { Padding = new Thickness(20, 6) };
-                    cell.BindingContextChanged += (_, _) => cell.Content = (cell.BindingContext as Func<View>)?.Invoke();
+                    cell.BindingContextChanged += (_, _) =>
+                    {
+                        var view = (cell.BindingContext as Func<View>)?.Invoke();
+                        // Khung cảnh đầu trang tràn viền
+                        cell.Padding = view?.StyleId == Bleed ? new Thickness(0) : new Thickness(20, 6);
+                        cell.Content = view;
+                    };
                     return cell;
                 }),
-                Footer = new BoxView { HeightRequest = _bottom, Opacity = 0 }
+                Footer = new BoxView { HeightRequest = Math.Max(_bottom, FooterHeight), Opacity = 0 }
             };
             _host.Content = list;
         }
 
         list.ItemsSource = rows;
+        _header.IsVisible = !HidesHeader;
         _top.IsVisible = _top.Content is not null;
         Decorate(data, _root, list);
     }
@@ -177,6 +195,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     private void ShowState(string title, string description, string? action, Func<Task>? onAction)
     {
         _top.IsVisible = false;
+        _header.IsVisible = true; // trạng thái trống và lỗi luôn có nút quay lại
         _host.Content = new EmptyState
         {
             ImageSource = "empty_state.png",

@@ -940,6 +940,84 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("dictionary_entries", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.EventClaim", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("RefKey")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("ResponseJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("SeasonalEventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "SeasonalEventId", "Kind", "RefKey")
+                        .IsUnique();
+
+                    b.ToTable("event_claims", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.EventDailyGift", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CurrencyReward")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("RequiredLessons")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SeasonalEventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Step")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeasonalEventId", "Step")
+                        .IsUnique();
+
+                    b.ToTable("event_daily_gifts", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.EventRewardTier", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2788,6 +2866,10 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.Property<int>("XpEarnedInEvent")
                         .HasColumnType("integer");
 
@@ -3556,6 +3638,17 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Navigation("Deck");
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.EventDailyGift", b =>
+                {
+                    b.HasOne("VinaFlash.Domain.Entities.SeasonalEvent", "SeasonalEvent")
+                        .WithMany("DailyGifts")
+                        .HasForeignKey("SeasonalEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SeasonalEvent");
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.EventRewardTier", b =>
                 {
                     b.HasOne("VinaFlash.Domain.Entities.SeasonalEvent", "SeasonalEvent")
@@ -3807,6 +3900,8 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.SeasonalEvent", b =>
                 {
+                    b.Navigation("DailyGifts");
+
                     b.Navigation("RewardTiers");
 
                     b.Navigation("ShopItems");

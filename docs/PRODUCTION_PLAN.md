@@ -236,6 +236,15 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 
 **Chỉ đạt khi:** tạo sự kiện từ web, chơi hết trên app; có test nhận đồng thời và gửi trùng.
 
+**Trạng thái (24/12/2026):** đã triển khai; 359 test, build Release Windows, compile Android và build trang quản trị đạt. **Chưa chạy trên thiết bị**, chưa chạy test với PostgreSQL.
+
+- Khóa tương tranh dùng cột `Version` thay cho `xmin` để test được trên SQLite. Migration: `AddEventClaimsAndDailyGifts`.
+- Ngày: Giáng sinh 15/12/2026 - hết 03/01/2027 (chủ dự án chọn kéo dài so với 26/12); Tết 01/02 - hết 12/02/2027.
+- Cân bằng với người học 2 bài/ngày (5 mỗi bài + quà ngày 5 + 5 = 20/ngày): Giáng sinh 14 ngày x 20 + 70 thử thách = 350 = mốc cuối (ngày 14/20, 70%). Tết 8 x 20 + 80 = 240 = mốc cuối (ngày 8/12, 67%).
+- Sửa thêm: Swagger trả lỗi 500 do trùng tên `EmergencyToggleRequest`; trang Luyện tập trong phiên sự kiện nay được tính.
+- Nhắc khi còn khoảng 24 giờ: thông báo cục bộ trên Android (không nhắc ban đêm), Windows không có. Mặc thử trang phục trong phần đổi quà. Phát hiện cho GĐ7: công tắc "nhắc học hằng ngày" hiện chỉ xin quyền, không đặt lịch nhắc nào.
+- Sự kiện tự tạo với mã vật phẩm lạ dùng tranh mùa đông.
+
 ### GĐ7. Thông báo, quên mật khẩu, việc định kỳ
 **Mã:** F1-F4, F6, H6 (nếu chưa làm ở GĐ1), N8, N12.
 
