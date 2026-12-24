@@ -1,8 +1,10 @@
 using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Effects;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Mobile.Services;
+using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Views;
 
@@ -82,8 +84,16 @@ public sealed class SettingsPage : VfPage
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionSoundDisplay });
         var app = Microsoft.Maui.Controls.Application.Current!;
-        Toggle(AppStrings.Sound, preferences.SoundEnabled, v => preferences.SoundEnabled = v);
-        Toggle(AppStrings.Haptic, preferences.HapticEnabled, v => preferences.HapticEnabled = v);
+        Toggle(AppStrings.Sound, preferences.SoundEnabled, v =>
+        {
+            preferences.SoundEnabled = v;
+            Service<ISoundEffectService>().Play(SoundEffect.Correct);
+        });
+        Toggle(AppStrings.Haptic, preferences.HapticEnabled, v =>
+        {
+            preferences.HapticEnabled = v;
+            Service<IHapticFeedbackService>().Play(HapticEffect.Milestone);
+        });
         Toggle(AppStrings.DarkMode, app.RequestedTheme == AppTheme.Dark, v =>
         {
             preferences.DarkModeOverride = v;
@@ -154,11 +164,9 @@ public sealed class SettingsPage : VfPage
     {
         if (++_versionTaps < 7) return;
         _versionTaps = 0;
-#if DEBUG
-        string playground = AppStrings.PhongThuHieuUng, gallery = "Component";
-        var choice = await Service<IVfDialogService>().ChooseAsync("Debug", [playground, gallery], AppStrings.Cancel);
-        if (choice == playground) Go("reward-playground");
-        else if (choice == gallery) Go("component-gallery");
+#if DEBUG || VF_LAB
+        await Task.CompletedTask;
+        Go("effects-lab");
 #else
         await Task.CompletedTask;
 #endif

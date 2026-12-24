@@ -30,7 +30,7 @@ public class UserFacingCopyTests
         ("Persistence/Migrations/", "mã do EF sinh"),
         ("Seed/AdminCliSeeder.cs", "thông báo dòng lệnh cho người vận hành"),
         ("VinaFlash.Api/Program.cs", "mô tả Swagger cho lập trình viên"),
-        ("Views/Debug/", "trang thử hiệu ứng cho lập trình viên, không có lối vào trong app"),
+        ("Views/DevTools/", "trang thử hiệu ứng cho lập trình viên, không có lối vào trong app"),
         ("Common/UserMessageMapper.cs", "chứa mẫu nhận diện thuật ngữ kỹ thuật"),
         ("Compliance/PrivacyAndModerationPolicy.cs:ProfanityTokens", "danh sách từ bị chặn")
     ];
@@ -177,7 +177,7 @@ public class UserFacingCopyTests
         var found = Directory.EnumerateFiles(mobile, "*.*", SearchOption.AllDirectories)
             .Select(p => p.Replace('\\', '/'))
             .Where(p => (p.EndsWith(".cs") || p.EndsWith(".xaml")) && !p.Contains("/bin/") && !p.Contains("/obj/")
-                && !p.Contains("/Views/Debug/") && !p.Contains("/Resources/"))
+                && !p.Contains("/Views/DevTools/") && !p.Contains("/Resources/"))
             .SelectMany(p => File.ReadLines(p).Select((line, i) => (p, line: Regex.Replace(line, @"//.*$|<!--.*?-->", ""), i)))
             // Thuộc tính [..] bắt buộc là hằng số nên không lấy được từ resx
             .Where(x => vietnamese.IsMatch(x.line) && !Regex.IsMatch(x.line, @"Debug\.|Trace\.|^\s*\["))

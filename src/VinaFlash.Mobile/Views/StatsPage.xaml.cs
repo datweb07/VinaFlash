@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Views;
@@ -11,17 +12,13 @@ public partial class StatsPage : ContentPage
         InitializeComponent();
         _viewModel = viewModel;
         BindingContext = _viewModel;
+        this.OnDesignThemeChanged(_viewModel.RefreshTheme);
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
         _viewModel.ChartDataUpdated += OnChartDataUpdated;
-        if (Microsoft.Maui.Controls.Application.Current is not null)
-        {
-            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += OnThemeChanged;
-        }
-
         await _viewModel.LoadStatsCommand.ExecuteAsync(null);
     }
 
@@ -29,13 +26,7 @@ public partial class StatsPage : ContentPage
     {
         base.OnDisappearing();
         _viewModel.ChartDataUpdated -= OnChartDataUpdated;
-        if (Microsoft.Maui.Controls.Application.Current is not null)
-        {
-            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged -= OnThemeChanged;
-        }
     }
 
     private void OnChartDataUpdated() => WeeklyChartView.Invalidate();
-
-    private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => _viewModel.RefreshTheme();
 }

@@ -79,7 +79,6 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
         try
         {
             var api = Service<IApiClient>();
-            var dialogs = Service<IVfDialogService>();
             if (_change)
             {
                 var changed = await api.ChangePasswordAsync(new ChangePasswordRequest(_current.Text ?? string.Empty, _password.Text ?? string.Empty));
@@ -92,8 +91,8 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
                 await Service<ITokenStorageService>().SaveSessionAsync(changed.Value);
                 PushRegistration.Sync();
                 _current.Text = _password.Text = string.Empty;
-                await dialogs.AlertAsync(AppStrings.DaDoiMatKhau, AppStrings.CacThietBiKhacDaDuoc);
                 await Shell.Current.GoToAsync("..");
+                Toast($"{AppStrings.DaDoiMatKhau}. {AppStrings.CacThietBiKhacDaDuoc}");
             }
             else if (!_codeSent)
             {
@@ -119,8 +118,8 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
 
                 _code.Text = _password.Text = string.Empty;
                 _codeSent = false;
-                await dialogs.AlertAsync(AppStrings.DaDatMatKhauMoi, AppStrings.BanDangNhapLaiBangMat);
                 await Shell.Current.GoToAsync("..");
+                Toast($"{AppStrings.DaDatMatKhauMoi}. {AppStrings.BanDangNhapLaiBangMat}");
             }
         }
         finally

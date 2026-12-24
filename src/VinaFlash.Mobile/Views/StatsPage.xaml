@@ -47,7 +47,7 @@
                             HeightRequest="168"
                             HorizontalOptions="Center" />
 
-                        <Border BackgroundColor="{AppThemeBinding Light={StaticResource AchievementSoft}, Dark={StaticResource AchievementSoftDark}}"
+                        <Border BackgroundColor="{AppThemeBinding Light={StaticResource AchievementSoftLight}, Dark={StaticResource AchievementSoftDark}}"
                                 StrokeThickness="0"
                                 StrokeShape="RoundRectangle 14"
                                 Padding="14,5"

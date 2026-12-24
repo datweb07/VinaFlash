@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <!-- Mỗi nhóm có id là một bộ phận. data-pivot = điểm xoay, data-parent = bộ phận cha.
+       Ánh sáng từ trên bên trái: mỗi chất liệu ba sắc độ (sáng, chính, tối). -->
+  <defs>
+    <linearGradient id="gBeam" gradientUnits="userSpaceOnUse" x1="160" y1="186" x2="160" y2="6">
+      <stop offset="0" stop-color="#FFE27A" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#FFE9A3" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFF6D6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gLid" gradientUnits="userSpaceOnUse" x1="92" y1="96" x2="236" y2="186">
+      <stop offset="0" stop-color="#FFB13D"/><stop offset="0.5" stop-color="#FF9600"/><stop offset="1" stop-color="#E07B00"/>
+    </linearGradient>
+    <linearGradient id="gBody" gradientUnits="userSpaceOnUse" x1="84" y1="186" x2="232" y2="262">
+      <stop offset="0" stop-color="#FFB13D"/><stop offset="0.45" stop-color="#FF9600"/><stop offset="1" stop-color="#E07B00"/>
+    </linearGradient>
+    <linearGradient id="gInner" gradientUnits="userSpaceOnUse" x1="160" y1="188" x2="160" y2="104">
+      <stop offset="0" stop-color="#FFC21A" stop-opacity="0.95"/><stop offset="0.45" stop-color="#FF9F0A" stop-opacity="0.4"/><stop offset="1" stop-color="#FF8A00" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shadow" data-pivot="160,276"><ellipse cx="160" cy="276" rx="98" ry="11" fill="#101B20" fill-opacity="0.16"/></g>
+
+  <g id="root" data-pivot="160,272"/>
+
+  <g id="beam" data-pivot="160,188" data-parent="root" data-hidden="true">
+    <path d="M94 188 L34 6 H286 L226 188 Z" fill="url(#gBeam)"/>
+  </g>
+
+  <g id="lid_open" data-pivot="160,176" data-parent="root" data-hidden="true">
+    <path d="M70 190 L70 178 C64 112 100 70 160 70 C220 70 256 112 250 178 V190 Z" fill="#D98A00"/>
+    <path d="M70 190 L70 178 C64 112 100 70 160 70 C166 70 172 70.4 178 71.4 C124 74 88 114 90 178 V190 Z" fill="#FFD84D"/>
+    <path d="M86 190 L86 178 C82 120 112 85 160 85 C208 85 238 120 234 178 V190 Z" fill="#9A4E00"/>
+    <path d="M97 190 L97 178 C94 130 120 97 160 97 C200 97 226 130 223 178 V190 Z" fill="#7A3C00"/>
+    <path d="M97 190 L97 178 C94 130 120 97 160 97 C164 97 168 97.3 172 98 C132 102 110 134 112 178 V190 Z" fill="#8C4600"/>
+    <path d="M97 190 V178 C94 130 120 97 160 97 C200 97 226 130 223 178 V190 Z" fill="url(#gInner)"/>
+  </g>
+
+  <g id="inside" data-pivot="160,190" data-parent="root" data-hidden="true">
+    <path d="M78 196 L88 172 H232 L242 196 Z" fill="#5E2C00"/>
+    <ellipse cx="160" cy="188" rx="66" ry="13" fill="#FFC800"/>
+    <ellipse cx="150" cy="184" rx="44" ry="8" fill="#FFE27A"/>
+  </g>
+
+  <g id="treasure" data-pivot="160,196" data-parent="root" data-hidden="true">
+    <circle cx="112" cy="186" r="15" fill="#E5A800"/><circle cx="112" cy="184" r="12" fill="#FFC800"/>
+    <circle cx="208" cy="186" r="15" fill="#E5A800"/><circle cx="208" cy="184" r="12" fill="#FFC800"/>
+    <circle cx="138" cy="180" r="17" fill="#E5A800"/><circle cx="138" cy="178" r="14" fill="#FFC800"/><path d="M128 174 A14 14 0 0 1 142 164.6 A17 17 0 0 0 130 180 Z" fill="#FFE27A"/>
+    <circle cx="184" cy="180" r="17" fill="#E5A800"/><circle cx="184" cy="178" r="14" fill="#FFC800"/><path d="M174 174 A14 14 0 0 1 188 164.6 A17 17 0 0 0 176 180 Z" fill="#FFE27A"/>
+    <path d="M150 168 H172 L180 178 L161 200 L142 178 Z" fill="#1CB0F6"/><path d="M150 168 H172 L166 178 H155 Z" fill="#A6E4FF"/><path d="M150 168 L155 178 H142 Z" fill="#5CC9FA"/><path d="M172 168 L180 178 H166 Z" fill="#1286C4"/>
+  </g>
+
+  <g id="body" data-pivot="160,272" data-parent="root">
+    <path d="M76 188 H244 L237 254 C236 265 230 270 220 270 H100 C90 270 84 265 83 254 Z" fill="url(#gBody)"/>
+    <path d="M214 188 H244 L237 254 C236 265 230 270 220 270 H206 C212 262 213 240 214 188 Z" fill="#D06F00" fill-opacity="0.55"/>
+    <path d="M79 217 H241 L240.4 223 H79.6 Z" fill="#C96A00" fill-opacity="0.7"/>
+    <path d="M82 243 H238 L237.4 249 H82.6 Z" fill="#C96A00" fill-opacity="0.7"/>
+    <path d="M98 188 H120 L122 270 H102 Z" fill="#FFC800"/><path d="M98 188 H105 L108.6 270 H102 Z" fill="#FFE27A"/><path d="M114 188 H120 L122 270 H116 Z" fill="#E5A800"/>
+    <path d="M200 188 H222 L218 270 H198 Z" fill="#FFC800"/><path d="M200 188 H206 L204 270 H198 Z" fill="#FFE27A"/><path d="M216 188 H222 L218 270 H212 Z" fill="#D98A00"/>
+    <circle cx="110.5" cy="206" r="3.6" fill="#D98A00"/><circle cx="112" cy="256" r="3.6" fill="#D98A00"/>
+    <circle cx="210" cy="206" r="3.6" fill="#B87400"/><circle cx="208" cy="256" r="3.6" fill="#B87400"/>
+    <path d="M72 184 H248 C251 184 253 186 253 189 V197 C253 200 251 202 248 202 H72 C69 202 67 200 67 197 V189 C67 186 69 184 72 184 Z" fill="#FFC800"/>
+    <path d="M72 184 H248 C251 184 253 186 253 189 H67 C67 186 69 184 72 184 Z" fill="#FFE27A"/>
+    <path d="M67 196 H253 V197 C253 200 251 202 248 202 H72 C69 202 67 200 67 197 Z" fill="#D98A00"/>
+  </g>
+
+  <g id="glow" data-pivot="160,185" data-parent="root" data-hidden="true">
+    <ellipse cx="160" cy="185" rx="96" ry="12" fill="#FFD84D" fill-opacity="0.45"/>
+    <ellipse cx="160" cy="185" rx="86" ry="6" fill="#FFFBEA"/>
+  </g>
+
+  <g id="lid" data-pivot="160,180" data-parent="root">
+    <path d="M70 180 V150 C70 112 104 92 160 92 C216 92 250 112 250 150 V180 Z" fill="url(#gLid)"/>
+    <path d="M220 104 C240 113 250 128 250 150 V180 H226 C228 150 228 126 220 104 Z" fill="#D06F00" fill-opacity="0.55"/>
+    <path d="M71 142 C84 136 236 136 249 142 L250 148 C236 142 84 142 70 148 Z" fill="#C96A00" fill-opacity="0.65"/>
+    <path d="M126 101 C112 104 101 109 93 115 C90 118 93 122 97 120 C106 115 116 111 128 109 C133 108 132 100 126 101 Z" fill="#FFF3DB" fill-opacity="0.85"/>
+    <path d="M97 107 C104 102 112 99 121 96.4 C115 118 114 150 114 180 H94 C93 150 94 124 97 107 Z" fill="#FFC800"/><path d="M97 107 L104.6 103 C100 122 100 150 100.6 180 H94 C93 150 94 124 97 107 Z" fill="#FFE27A"/><path d="M115 98.2 L121 96.4 C115 118 114 150 114 180 H108.6 C108 150 109 120 115 98.2 Z" fill="#E5A800"/>
+    <path d="M199 96.4 C208 99 216 102 223 107 C226 124 227 150 226 180 H206 C206 150 205 118 199 96.4 Z" fill="#FFC800"/><path d="M199 96.4 L205 98.2 C211 120 212 150 211.6 180 H206 C206 150 205 118 199 96.4 Z" fill="#FFE27A"/><path d="M217 103.4 L223 107 C226 124 227 150 226 180 H220 C221 150 221 124 217 103.4 Z" fill="#D98A00"/>
+    <path d="M70 168 H250 C252 168 254 170 254 172 V182 C254 185 252 186 250 186 H70 C68 186 66 185 66 182 V172 C66 170 68 168 70 168 Z" fill="#FFC800"/>
+    <path d="M70 168 H250 C252 168 254 170 254 172 V173 H66 V172 C66 170 68 168 70 168 Z" fill="#FFE27A"/>
+    <path d="M66 181 H254 V182 C254 185 252 186 250 186 H70 C68 186 66 185 66 182 Z" fill="#D98A00"/>
+  </g>
+
+  <g id="lock" data-pivot="160,172" data-parent="root">
+    <path d="M140 164 H180 C184 164 186 167 186 170 V198 C186 211 174 219 160 224 C146 219 134 211 134 198 V170 C134 167 136 164 140 164 Z" fill="#D98A00"/>
+    <path d="M141 168 H179 C181 168 182 169.500 182 171 V198 C182 208 172 215 160 219.600 C148 215 138 208 138 198 V171 C138 169.500 139 168 141 168 Z" fill="#FFD84D"/>
+    <path d="M141 168 H161 C150 176 146 192 150 214 C143 210 138 205 138 198 V171 C138 169.500 139 168 141 168 Z" fill="#FFEFA8"/>
+    <path d="M160 180 A8.500 8.500 0 0 1 164.600 195.600 L167 206 H153 L155.400 195.600 A8.500 8.500 0 0 1 160 180 Z" fill="#8C4600"/>
+  </g>
+
+  <g id="spark_a" data-pivot="82,104" data-hidden="true"><path d="M82 86 C84 98 88 102 100 104 C88 106 84 110 82 122 C80 110 76 106 64 104 C76 102 80 98 82 86 Z" fill="#FFE27A"/></g>
+  <g id="spark_b" data-pivot="246,92" data-hidden="true"><path d="M246 78 C247.600 87 251 90.400 260 92 C251 93.600 247.600 97 246 106 C244.400 97 241 93.600 232 92 C241 90.400 244.400 87 246 78 Z" fill="#FFD84D"/></g>
+  <g id="spark_c" data-pivot="262,150" data-hidden="true"><path d="M262 140 C263 146.500 265.500 149 272 150 C265.500 151 263 153.500 262 160 C261 153.500 258.500 151 252 150 C258.500 149 261 146.500 262 140 Z" fill="#FFE27A"/></g>
+</svg>

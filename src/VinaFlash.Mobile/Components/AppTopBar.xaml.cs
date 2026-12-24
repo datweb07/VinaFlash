@@ -21,10 +21,7 @@ public partial class AppTopBar : ContentView
     {
         InitializeComponent();
         UpdateThemeLabel();
-        if (Microsoft.Maui.Controls.Application.Current is not null)
-        {
-            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => UpdateThemeLabel();
-        }
+        this.OnDesignThemeChanged(UpdateThemeLabel);
     }
 
     private void OnToggleThemeTapped(object? sender, TappedEventArgs e)

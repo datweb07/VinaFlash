@@ -1,5 +1,6 @@
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
+using SkiaSharp.Views.Maui.Controls.Hosting;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Speaking;
 using VinaFlash.Infrastructure.Local;
@@ -19,6 +20,7 @@ public static class MauiProgram
         builder
             .UseMauiApp<App>()
             .UseMauiCommunityToolkit()
+            .UseSkiaSharp()
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("Nunito-Regular.ttf", "NunitoRegular");
@@ -41,9 +43,11 @@ public static class MauiProgram
         builder.Services.AddSingleton<IAppPreferencesService, MauiAppPreferencesService>();
         builder.Services.AddSingleton<IDailyReminderService, MauiDailyReminderService>();
         builder.Services.AddSingleton<IAutoSyncCoordinator, AutoSyncCoordinator>();
+        builder.Services.AddSingleton<IVfOverlayService, VfOverlayService>();
         builder.Services.AddSingleton<IVfDialogService, VfDialogService>();
         builder.Services.AddSingleton<IReduceMotionService, MauiReduceMotionService>();
         builder.Services.AddSingleton<IHapticFeedbackService, MauiHapticFeedbackService>();
+        builder.Services.AddSingleton<VinaFlash.Application.Effects.SoundGate>();
         builder.Services.AddSingleton<ISoundEffectService, MauiSoundEffectService>();
         builder.Services.AddSingleton<IRewardCelebrationHost, RewardCelebrationHost>();
         builder.Services.AddSingleton<ISpeechRecognizer, MauiSpeechRecognizer>();
@@ -108,9 +112,10 @@ public static class MauiProgram
         builder.Services.AddTransient<NotificationSettingsPage>();
         builder.Services.AddTransient<AiTutorPage>();
         builder.Services.AddTransient<PrivacyCompliancePage>();
-#if DEBUG
-        builder.Services.AddTransient<Views.Debug.RewardPlaygroundPage>();
-        builder.Services.AddTransient<Views.Debug.ComponentGalleryPage>();
+#if DEBUG || VF_LAB
+        builder.Services.AddTransient<Views.DevTools.RewardPlaygroundPage>();
+        builder.Services.AddTransient<Views.DevTools.ComponentGalleryPage>();
+        builder.Services.AddTransient<Views.DevTools.EffectsLabPage>();
 #endif
 
         ConfigureMinimalistInputHandlers();

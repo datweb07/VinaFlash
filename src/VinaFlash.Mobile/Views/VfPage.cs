@@ -1,4 +1,5 @@
 using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Services;
 
 namespace VinaFlash.Mobile.Views;
 
@@ -31,6 +32,9 @@ public abstract class VfPage : ContentPage
 
     protected static T Service<T>() where T : notnull =>
         IPlatformApplication.Current!.Services.GetRequiredService<T>();
+
+    /// <summary>Báo một việc đã xong mà không bắt người học bấm đóng.</summary>
+    protected static void Toast(string message) => Service<IVfOverlayService>().Toast(message);
 
     protected static Label Styled(string text, string style)
     {

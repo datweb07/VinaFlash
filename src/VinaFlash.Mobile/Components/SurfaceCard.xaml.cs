@@ -63,18 +63,15 @@ public class SurfaceCard : Border
         Padding = new Thickness(16);
 
         ApplyThemeColors();
-        if (Microsoft.Maui.Controls.Application.Current is not null)
-        {
-            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => ApplyThemeColors();
-        }
+        this.OnDesignThemeChanged(ApplyThemeColors);
     }
 
     private void ApplyThemeColors()
     {
         BackgroundColor = IsElevated
-            ? ThemeTokenHelper.GetColor("SurfaceElevatedLight", "SurfaceElevatedDark", Color.FromArgb("#F7F7F7"))
-            : ThemeTokenHelper.GetColor("SurfaceLight", "SurfaceDark", Colors.White);
-        Stroke = new SolidColorBrush(ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5")));
+            ? ThemeTokenHelper.Themed("SurfaceElevated")
+            : ThemeTokenHelper.Themed("Surface");
+        Stroke = new SolidColorBrush(ThemeTokenHelper.Themed("Border"));
     }
 
     private void SyncTapGesture()

@@ -7,7 +7,7 @@ public partial class VfProgressBar : ContentView
 {
     public static readonly BindableProperty ProgressProperty = BindableProperty.Create(
         nameof(Progress), typeof(double), typeof(VfProgressBar), 0.0,
-        propertyChanged: (b, _, _) => ((VfProgressBar)b).UpdateBar());
+        propertyChanged: (b, _, _) => ((VfProgressBar)b).UpdateBar(animate: true));
 
     public static readonly BindableProperty ToneProperty = BindableProperty.Create(
         nameof(Tone), typeof(ComponentTone), typeof(VfProgressBar), ComponentTone.Success,
@@ -38,37 +38,51 @@ public partial class VfProgressBar : ContentView
     {
         InitializeComponent();
         ApplyColor();
-        if (Microsoft.Maui.Controls.Application.Current is not null)
-        {
-            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => ApplyColor();
-        }
+        this.OnDesignThemeChanged(ApplyColor);
     }
 
-    private void OnTrackSizeChanged(object? sender, EventArgs e) => UpdateBar();
+    private void OnTrackSizeChanged(object? sender, EventArgs e) => UpdateBar(animate: false);
 
     private void ApplyColor()
     {
         Color fillColor = Tone switch
         {
-            ComponentTone.Error => ThemeTokenHelper.GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#FF4B4B")),
-            ComponentTone.Warning => ThemeTokenHelper.GetColor("GoldLight", "GoldDark", Color.FromArgb("#FFC800")),
-            ComponentTone.Accent => ThemeTokenHelper.GetColor("SecondaryLight", "SecondaryDark", Color.FromArgb("#1CB0F6")),
-            _ => ThemeTokenHelper.GetColor("PrimaryLight", "PrimaryDark", Color.FromArgb("#58CC02"))
+            ComponentTone.Error => ThemeTokenHelper.Themed("Error"),
+            ComponentTone.Warning => ThemeTokenHelper.Themed("Gold"),
+            ComponentTone.Accent => ThemeTokenHelper.Themed("Secondary"),
+            _ => ThemeTokenHelper.Themed("Primary")
         };
 
         FillBorder.BackgroundColor = fillColor;
         HighlightStrip.IsVisible = Tone is ComponentTone.Success or ComponentTone.Neutral;
     }
 
-    private void UpdateBar()
+    private double _shown = -1;
+
+    private void UpdateBar(bool animate)
     {
         if (TrackBorder.Width <= 0)
         {
             return;
         }
 
-        var clamped = Math.Clamp(Progress, 0.0, 1.0);
-        double targetWidth = clamped > 0 ? Math.Max(20.0, TrackBorder.Width * clamped) : 0.0;
-        FillBorder.WidthRequest = Math.Min(TrackBorder.Width, targetWidth);
+        double target = Math.Clamp(Progress, 0.0, 1.0);
+        if (!animate || _shown < 0)
+        {
+            Motion.Stop(this, "progress", settle: false);
+            Show(target);
+            return;
+        }
+
+        _ = Motion.Value(this, "progress", _shown, target, MotionTokens.Progress, Show, Easing.CubicInOut);
+    }
+
+    private void Show(double value)
+    {
+        _shown = value;
+        double full = TrackBorder.Width;
+        double width = value > 0 ? Math.Min(full, Math.Max(20.0, full * value)) : 0.0;
+        FillBorder.Opacity = value > 0 ? 1 : 0;
+        FillBorder.TranslationX = width - full;
     }
 }

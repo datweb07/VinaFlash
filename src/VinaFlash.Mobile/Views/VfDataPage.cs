@@ -50,6 +50,9 @@ public abstract class VfDataPage<T> : ContentPage where T : class
 
     protected IVfDialogService Dialogs { get; } = Service<IVfDialogService>();
 
+    /// <summary>Báo một việc đã xong mà không bắt người học bấm đóng.</summary>
+    protected static void Toast(string message) => Service<IVfOverlayService>().Toast(message);
+
     /// <summary>Tên tệp bản lưu của màn này.</summary>
     protected abstract string CacheName { get; }
 

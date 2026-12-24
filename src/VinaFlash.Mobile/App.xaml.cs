@@ -60,11 +60,16 @@ public partial class App : Microsoft.Maui.Controls.Application
         };
         window.Resumed += (_, _) =>
         {
+            SetEffectsActive(true);
             _ = _autoSync.SyncNowSilentAsync();
             _ = RefreshHomeAsync();
         };
         _ = WakeServerAsync();
-        window.Stopped += (_, _) => _ = _autoSync.SyncNowSilentAsync();
+        window.Stopped += (_, _) =>
+        {
+            SetEffectsActive(false);
+            _ = _autoSync.SyncNowSilentAsync();
+        };
         window.Destroying += (_, _) =>
         {
             _rewardHost.Stop();
@@ -79,6 +84,13 @@ public partial class App : Microsoft.Maui.Controls.Application
         };
 
         return window;
+    }
+
+    /// <summary>App ở nền thì không chuyển động, không kêu.</summary>
+    private static void SetEffectsActive(bool active)
+    {
+        Motion.SetAppActive(active);
+        IPlatformApplication.Current?.Services.GetService<VinaFlash.Application.Effects.SoundGate>()?.SetAppActive(active);
     }
 
     /// <summary>Gọi /health ngầm để đánh thức máy chủ, rồi lấy số liệu trang chủ. Không chặn giao diện.</summary>

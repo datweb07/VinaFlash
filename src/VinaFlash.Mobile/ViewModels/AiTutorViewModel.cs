@@ -156,7 +156,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         try
         {
             IsBusy = true;
-            _haptic.TriggerClick();
+            _haptic.Play(HapticEffect.Tap);
 
             var res = await _apiClient.StartAiTutorSessionAsync(
                 new StartAiTutorSessionRequest(scenario.Code, scenario.DefaultCefrLevel));
@@ -247,7 +247,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         try
         {
             IsSending = true;
-            _haptic.TriggerClick();
+            _haptic.Play(HapticEffect.Tap);
             string idemKey = Guid.NewGuid().ToString("N");
 
             var res = await _apiClient.SendAiTutorMessageAsync(
@@ -322,12 +322,12 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         bool isCorrect = string.Equals(option.Trim(), ActiveDrill.CorrectAnswer.Trim(), StringComparison.OrdinalIgnoreCase);
         if (isCorrect)
         {
-            _haptic.TriggerCelebration();
+            _haptic.Play(HapticEffect.Success);
             DrillFeedbackText = string.Format(AppStrings.ChinhXacFormat, ActiveDrill.ExplanationVi);
         }
         else
         {
-            _haptic.TriggerClick();
+            _haptic.Play(HapticEffect.Tap);
             DrillFeedbackText = string.Format(AppStrings.ChuaDungLamGoiYChuanFormat, ActiveDrill.CorrectAnswer, ActiveDrill.ExplanationVi);
         }
     }

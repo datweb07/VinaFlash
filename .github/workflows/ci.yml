@@ -15,6 +15,9 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Design tokens match generated files
+        run: python3 design/generate_tokens.py --check
+
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:

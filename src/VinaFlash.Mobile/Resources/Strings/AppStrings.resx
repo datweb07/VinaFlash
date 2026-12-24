@@ -61,8 +61,8 @@
   <data name="NotificationRow" xml:space="preserve"><value>Cài đặt thông báo</value></data>
   <data name="DailyGoal" xml:space="preserve"><value>Mục tiêu mỗi ngày</value></data>
   <data name="ShowHearts" xml:space="preserve"><value>Hiện trái tim</value></data>
-  <data name="Haptic" xml:space="preserve"><value>Rung khi chạm</value></data>
-  <data name="Sound" xml:space="preserve"><value>Âm thanh</value></data>
+  <data name="Haptic" xml:space="preserve"><value>Rung</value></data>
+  <data name="Sound" xml:space="preserve"><value>Hiệu ứng âm thanh</value></data>
   <data name="DarkMode" xml:space="preserve"><value>Chế độ tối</value></data>
   <data name="ReduceMotion" xml:space="preserve"><value>Giảm chuyển động</value></data>
   <data name="HighContrast" xml:space="preserve"><value>Tăng độ tương phản</value></data>
@@ -1065,4 +1065,11 @@ Từ gợi ý: {1}</value></data>
   <data name="BanHoc" xml:space="preserve"><value>Bạn học</value></data>
   <data name="DangMatMangBanVanHoc" xml:space="preserve"><value>Đang mất mạng. Bạn vẫn học được, tiến độ sẽ được lưu trên máy.</value></data>
   <data name="CongKhai" xml:space="preserve"><value>Công khai</value></data>
+  <data name="RuongThuong" xml:space="preserve"><value>Rương thưởng</value></data>
+  <data name="DangMoRuong" xml:space="preserve"><value>Đang mở rương…</value></data>
+  <data name="ChamDeThuLai" xml:space="preserve"><value>Chạm rương để thử lại</value></data>
+  <data name="BanNhanDuocFormat" xml:space="preserve"><value>Bạn nhận được {0}</value></data>
+  <data name="ViCuaBanFormat" xml:space="preserve"><value>Ví của bạn: {0} xu, {1} kim cương</value></data>
+  <data name="RuongDongLai" xml:space="preserve"><value>Rương chưa mở được</value></data>
+  <data name="ChamRuongDeMo" xml:space="preserve"><value>Chạm để mở</value></data>
 </root>

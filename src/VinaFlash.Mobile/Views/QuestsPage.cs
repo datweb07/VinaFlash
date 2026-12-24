@@ -171,8 +171,8 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
     private async Task NudgeAsync(Guid friendId)
     {
         var result = await Api.NudgeFriendAsync(friendId);
-        await Dialogs.AlertAsync(result.IsSuccess ? AppStrings.DaNhacBanAy : AppStrings.ChuaNhacDuoc,
-            result.IsSuccess ? result.Value!.Message : result.UserMessage(AppStrings.BanThuLaiSauNhe));
+        if (result.IsSuccess) Toast(result.Value!.Message);
+        else await Dialogs.AlertAsync(AppStrings.ChuaNhacDuoc, result.UserMessage(AppStrings.BanThuLaiSauNhe));
     }
 
     private async Task ClaimAsync(Func<Task<Result<ClaimRewardResponseDto>>> claim)

@@ -11,7 +11,6 @@ namespace VinaFlash.Mobile.Components;
 /// </summary>
 public sealed class RoadCell : ContentView
 {
-    private const string Pulse = "RoadPulse";
     private const string PlayIcon = "M8,5.14V19.14L19,12.14L8,5.14Z";
     private const string CheckIcon = "M9,16.17L4.83,12L3.41,13.41L9,19L21,7L19.59,5.59L9,16.17Z";
     private const string StarIcon = "M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z";
@@ -121,7 +120,7 @@ public sealed class RoadCell : ContentView
                 VerticalOptions = LayoutOptions.Center,
                 InputTransparent = true
             };
-            Breathe(ring);
+            Motion.Breathe(ring, 0.94, 1.09, 0.6, 1500);
             holder.Add(ring);
         }
 
@@ -142,8 +141,7 @@ public sealed class RoadCell : ContentView
         holder.Add(body);
 
         // Nhấn thì mặt nút lún xuống sát bóng đổ, thả ra thì nảy lên
-        AddTap(holder, item,
-            pressed => Press(top, pressed ? 6 : 0),
+        AddTap(holder, item, top,
             $"{node.Title}, {(node.IsCompleted ? AppStrings.DaXong : node.IsCurrent ? AppStrings.BaiDangHoc : node.IsUnlocked ? AppStrings.DaMo : AppStrings.DangKhoa)}");
         return holder;
 
@@ -169,17 +167,16 @@ public sealed class RoadCell : ContentView
             HeightRequest = 72,
             HorizontalOptions = LayoutOptions.Center
         };
-        if (ready) Breathe(image);
+        if (ready) Motion.Breathe(image, 0.94, 1.09, 0.6, 1500);
         var holder = new Grid { WidthRequest = 86, HeightRequest = 86, HorizontalOptions = LayoutOptions.Center, Children = { image } };
         var slot = new ContentView { Content = holder };
-        AddTap(holder, item,
-            pressed => Press(slot, pressed ? 6 : 0),
+        AddTap(holder, item, slot,
             item.ChestOpened ? AppStrings.RuongDaMo : ready ? AppStrings.RuongSanSang : AppStrings.RuongDangKhoa);
         return slot;
     }
 
     /// <summary>Nút trong suốt phủ lên trên: nhận chạm ổn định trong danh sách cuộn và báo lúc nhấn, lúc thả.</summary>
-    private void AddTap(Grid holder, RoadItem item, Action<bool> pressed, string description)
+    private void AddTap(Grid holder, RoadItem item, VisualElement face, string description)
     {
         var button = new Button
         {
@@ -191,32 +188,8 @@ public sealed class RoadCell : ContentView
             Command = _viewModel.TapCommand,
             CommandParameter = item
         };
-        button.Pressed += (_, _) => pressed(true);
-        button.Released += (_, _) => pressed(false);
+        PressBehavior.Attach(button, face, () => 6);
         SemanticProperties.SetDescription(button, description);
         holder.Add(button);
-    }
-
-    private static void Press(VisualElement target, double offset)
-    {
-        // Lún xuống ngay lập tức; chỉ lúc nảy lên mới chuyển động
-        target.AbortAnimation("TranslateTo");
-        if (offset > 0) target.TranslationY = offset;
-        else _ = target.TranslateToAsync(0, 0, 90, Easing.CubicOut);
-    }
-
-    /// <summary>Vòng phóng to thu nhỏ nhịp thở; tắt khi người dùng bật giảm chuyển động.</summary>
-    private static void Breathe(VisualElement target)
-    {
-        if (IPlatformApplication.Current?.Services.GetService<IAppPreferencesService>()?.ReduceMotionEnabled == true) return;
-
-        target.Loaded += (_, _) => new Animation
-        {
-            { 0.0, 0.5, new Animation(v => target.Scale = v, 0.94, 1.09, Easing.SinInOut) },
-            { 0.5, 1.0, new Animation(v => target.Scale = v, 1.09, 0.94, Easing.SinInOut) },
-            { 0.0, 0.5, new Animation(v => target.Opacity = v, 1.0, 0.6, Easing.SinInOut) },
-            { 0.5, 1.0, new Animation(v => target.Opacity = v, 0.6, 1.0, Easing.SinInOut) }
-        }.Commit(target, Pulse, rate: 16, length: 1500, repeat: () => target.IsLoaded);
-        target.Unloaded += (_, _) => target.AbortAnimation(Pulse);
     }
 }

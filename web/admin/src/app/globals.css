@@ -2,105 +2,81 @@
 
 /* ============================================================================
    VINAFLASH DESIGN SYSTEM TOKENS (Nunito • Light & Dark)
-   Đồng bộ 100% với Mobile (src/VinaFlash.Mobile/Resources/Styles/Colors.xaml)
+   Cùng nguồn với app: design/tokens.json
    ============================================================================ */
 
+/* TOKENS:START */
+/* File được sinh từ design/tokens.json. Không sửa tay; chạy: python design/generate_tokens.py */
 :root {
-  /* Nền & Bề mặt */
   --bg-canvas: #ffffff;
   --bg-surface: #ffffff;
   --bg-surface-hover: #f7f7f7;
   --border-subtle: #e5e5e5;
-
-  /* Kiểu chữ */
   --text-primary: #4b4b4b;
   --text-secondary: #777777;
   --text-muted: #636363;
   --text-disabled: #afafaf;
-
-  /* Màu chính (Primary Green) & Bóng lục */
   --accent-primary: #58cc02;
+  --semantic-success: #58cc02;
   --accent-primary-shadow: #58a700;
+  --semantic-success-border: #58a700;
   --accent-on-primary: #ffffff;
-
-  /* Màu phụ (Secondary Sky Blue) & Bóng lam */
+  --semantic-success-soft: #d7ffb8;
   --accent-secondary: #1cb0f6;
   --accent-secondary-shadow: #1899d6;
   --accent-secondary-text: #06658d;
   --accent-soft: #ddf4ff;
-
-  /* Trạng thái Đúng / Sai / Chuỗi / Điểm / Thành tích */
-  --semantic-success: #58cc02;
-  --semantic-success-border: #58a700;
-  --semantic-success-soft: #d7ffb8;
-
   --semantic-error: #ff4b4b;
   --semantic-error-shadow: #ea2b2b;
   --semantic-error-soft: #ffdfe0;
-
   --semantic-warning: #ff9600;
   --semantic-warning-text: #c47000;
   --semantic-warning-soft: #fff3db;
-
   --color-gold: #ffc800;
   --color-gold-shadow: #e5b200;
   --color-achievement: #ce82ff;
   --color-progress-highlight: #91e957;
-
-  /* Dialog Tokens (đồng bộ 100% với Mobile Colors.xaml) */
-  --dialog-scrim: rgba(16, 27, 32, 0.5);
   --dialog-surface: #ffffff;
   --dialog-border: #e5e5e5;
+  --dialog-scrim: rgba(16, 27, 32, 0.5);
   --dialog-radius: 24px;
 }
 
 .dark {
-  /* Nền & Bề mặt */
   --bg-canvas: #131f24;
   --bg-surface: #131f24;
   --bg-surface-hover: #202f36;
   --border-subtle: #37464f;
-
-  /* Kiểu chữ */
   --text-primary: #ffffff;
   --text-secondary: #afafaf;
   --text-muted: #afafaf;
   --text-disabled: #afafaf;
-
-  /* Màu chính & phụ */
   --accent-primary: #58cc02;
+  --semantic-success: #58cc02;
   --accent-primary-shadow: #58a700;
+  --semantic-success-border: #58a700;
   --accent-on-primary: #ffffff;
-
+  --semantic-success-soft: #1f3a12;
   --accent-secondary: #1cb0f6;
   --accent-secondary-shadow: #1899d6;
   --accent-secondary-text: #78d6ff;
   --accent-soft: #12303d;
-
-  /* Trạng thái */
-  --semantic-success: #58cc02;
-  --semantic-success-border: #58a700;
-  --semantic-success-soft: #1f3a12;
-
   --semantic-error: #ff4b4b;
   --semantic-error-shadow: #ea2b2b;
   --semantic-error-soft: #3a1618;
-
   --semantic-warning: #ff9600;
   --semantic-warning-text: #ff9600;
   --semantic-warning-soft: #3a2710;
-
   --color-gold: #ffc800;
   --color-gold-shadow: #e5b200;
   --color-achievement: #ce82ff;
   --color-progress-highlight: #91e957;
-
-  /* Dialog Tokens */
-  --dialog-scrim: rgba(16, 27, 32, 0.65);
   --dialog-surface: #202f36;
   --dialog-border: #37464f;
+  --dialog-scrim: rgba(16, 27, 32, 0.65);
   --dialog-radius: 24px;
 }
+/* TOKENS:END */
 
 @layer base {
   body {

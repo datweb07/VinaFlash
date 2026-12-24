@@ -3,6 +3,7 @@
     x:Class="VinaFlash.Mobile.Components.PrimaryButton"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:Name="Root">
 
     <Grid HeightRequest="56">
@@ -28,21 +29,9 @@
             FontFamily="NunitoExtraBold"
             FontSize="16"
             CharacterSpacing="0.8"
-            Padding="20,0"
-            Pressed="OnButtonPressed"
-            Released="OnButtonReleased" />
+            Padding="20,0" />
 
-        <ActivityIndicator
-            x:Name="LoadingIndicator"
-            IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
-            IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
-            Color="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}"
-            HeightRequest="20"
-            WidthRequest="20"
-            Margin="0,0,0,4"
-            HorizontalOptions="Center"
-            VerticalOptions="Center"
-            InputTransparent="True" />
+        <components:LoadingDots x:Name="Dots" Margin="0,0,0,4" />
     </Grid>
 
 </ContentView>

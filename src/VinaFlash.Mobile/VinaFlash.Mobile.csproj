@@ -29,6 +29,11 @@
 		<WindowsPackageType>None</WindowsPackageType>
 	</PropertyGroup>
 
+	<!-- Phòng thử trong bản Release để đo hiệu năng thật: thêm -p:VfLab=true. Bản phát hành không có. -->
+	<PropertyGroup Condition="'$(VfLab)' == 'true'">
+		<DefineConstants>$(DefineConstants);VF_LAB</DefineConstants>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<!-- App Icon (Mobile Android & Desktop Windows) -->
 		<MauiIcon Include="Resources\AppIcon\appicon.png" Color="#FFFFFF" />
@@ -53,6 +58,10 @@
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
 		<PackageReference Include="Plugin.Maui.Audio" Version="5.0.0" />
 		<PackageReference Include="QRCoder" Version="1.6.0" />
+		<!-- Hoạt họa Lottie (MIT), kéo theo SkiaSharp + Skottie -->
+		<PackageReference Include="SkiaSharp.Extended.UI.Maui" Version="3.0.0" />
+		<!-- Gói trên kéo theo lớp tương thích Xamarin.Forms bản .NET 9 làm hỏng bản Windows. Không dùng tới nên chặn hẳn. -->
+		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="$(MauiVersion)" ExcludeAssets="all" PrivateAssets="all" />
 	</ItemGroup>
 
 	<!-- Ghim bản đã vá GHSA-2m69-gcr7-jv3q cho thư viện SQLite đóng gói trong APK -->

@@ -1,0 +1,28 @@
+# Tài nguyên và giấy phép
+
+Mọi hình, âm thanh, hoạt họa và thư viện đi kèm app hoặc dùng để tạo ra chúng. Không rõ giấy phép thì không dùng.
+
+## Tự làm trong dự án
+
+| Tài nguyên | File trong app | Nguồn dựng |
+|---|---|---|
+| 23 hiệu ứng âm thanh | `src/VinaFlash.Mobile/Resources/Raw/sfx/*.ogg` | Tổng hợp bằng `tools/audio/build.py`, không dùng mẫu thu sẵn của ai |
+| Hoạt họa rương | `src/VinaFlash.Mobile/Resources/Raw/anim/chest.json` | Hình `tools/animation/rigs/chest.svg`, chuyển động `tools/animation/motions/chest.py` |
+| Ba phương án vẽ Flashy | Chưa đưa vào app | `tools/animation/rigs/flashy/*.svg` |
+
+## Thư viện thêm ở GĐ1
+
+| Tên | Phiên bản | Giấy phép | Dùng để | Có trong APK |
+|---|---|---|---|---|
+| [SkiaSharp.Extended.UI.Maui](https://github.com/mono/SkiaSharp.Extended) | 3.0.0 | MIT | Phát file Lottie | Có |
+| [SkiaSharp](https://github.com/mono/SkiaSharp), kèm Skottie | theo gói trên | MIT (Skia: BSD 3 điều khoản) | Vẽ hoạt họa | Có, là phần lớn mức tăng dung lượng |
+| [lottie-web](https://github.com/airbnb/lottie-web) | xem `tools/animation/package.json` | MIT | Xuất ảnh khung hình để duyệt | Không, chỉ dùng khi dựng |
+
+`Microsoft.Maui.Controls.Compatibility` có tên trong file dự án chỉ để **chặn** bản .NET 9 mà gói phát Lottie kéo theo; không đóng gói vào app.
+
+## Tùy chọn, chưa dùng
+
+Kenney chặn tải tự động nên chưa lấy được file nào. Muốn thay âm tự dựng thì tải ở đây (CC0, dùng thương mại được), đổi tên theo đúng danh sách trong `SoundCatalog` rồi đặt vào `src/VinaFlash.Mobile/Resources/Raw/sfx/`, dạng `.ogg` đơn âm 44,1 kHz:
+
+- Interface Sounds: https://kenney.nl/assets/interface-sounds
+- Music Jingles: https://kenney.nl/assets/music-jingles

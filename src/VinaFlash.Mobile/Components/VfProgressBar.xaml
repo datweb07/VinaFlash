@@ -13,13 +13,15 @@
         HeightRequest="{Binding BarHeight, Source={x:Reference Root}}"
         SizeChanged="OnTrackSizeChanged">
 
+        <!-- Phần đầy rộng bằng cả thanh rồi trượt vào từ bên trái: chạy mượt vì không phải dàn lại trang mỗi khung hình -->
+        <Grid>
         <Border
             x:Name="FillBorder"
-            HorizontalOptions="Start"
+            HorizontalOptions="Fill"
+            Opacity="0"
             StrokeThickness="0"
             StrokeShape="RoundRectangle 8"
-            HeightRequest="{Binding BarHeight, Source={x:Reference Root}}"
-            WidthRequest="0">
+            HeightRequest="{Binding BarHeight, Source={x:Reference Root}}">
             <!-- Dải ánh sáng #91E957 phía trên chuẩn VinaFlash ProgressBar -->
             <Border
                 x:Name="HighlightStrip"
@@ -31,6 +33,7 @@
                 VerticalOptions="Start"
                 Opacity="0.9" />
         </Border>
+        </Grid>
     </Border>
 
 </ContentView>

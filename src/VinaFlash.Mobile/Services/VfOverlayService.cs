@@ -1,0 +1,87 @@
+using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Components.Rewards;
+
+namespace VinaFlash.Mobile.Services;
+
+/// <summary>
+/// Mọi thứ hiện đè lên trang đều đi qua đây: hộp thoại (phải quyết định ngay), bảng đáy (xem thêm, chọn),
+/// thông báo ngắn (việc đã xong) và màn ăn mừng. Mở trùng một lớp phủ đang hiện thì bị bỏ qua.
+/// </summary>
+public interface IVfOverlayService
+{
+    /// <summary>true nếu người dùng đồng ý; false nếu hủy hoặc hộp thoại y hệt đang mở sẵn.</summary>
+    Task<bool> DialogAsync(VfDialogPage dialog);
+
+    /// <summary>Mở bảng đáy, xong khi bảng đã đóng.</summary>
+    Task SheetAsync(string title, string? subtitle, View content);
+
+    /// <summary>Đóng bảng đáy đang mở, xong khi bảng đã trượt xuống hết.</summary>
+    Task CloseSheetAsync();
+
+    void Toast(string message, ToastTone tone = ToastTone.Success);
+
+    /// <summary>Hiện toàn màn hình, mỗi lúc chỉ một màn. Trả về khi người dùng đi tiếp.</summary>
+    Task<TResult?> CelebrateAsync<TResult>(Func<ICelebration<TResult>> create);
+}
+
+public sealed class VfOverlayService : IVfOverlayService
+{
+    private readonly SemaphoreSlim _celebrating = new(1, 1);
+    private readonly List<VfOverlayPage> _open = [];
+    private VfToastView? _toast;
+
+    public Task<bool> DialogAsync(VfDialogPage dialog) => ShowAsync(dialog);
+
+    public Task SheetAsync(string title, string? subtitle, View content) =>
+        MainThread.InvokeOnMainThreadAsync(() => ShowAsync(new VfSheetPage(title, subtitle, content)));
+
+    public Task CloseSheetAsync() => MainThread.InvokeOnMainThreadAsync(async () =>
+    {
+        if (_open.OfType<VfSheetPage>().LastOrDefault() is { } sheet) await sheet.CloseAsync(true);
+    });
+
+    public void Toast(string message, ToastTone tone = ToastTone.Success) => MainThread.BeginInvokeOnMainThread(() =>
+    {
+        if (Shell.Current is not { } shell) return;
+        var page = shell.Navigation.ModalStack.LastOrDefault() ?? shell.CurrentPage;
+        if (page is null) return;
+        _ = _toast?.DismissAsync();
+        _toast = VfToastView.Show(page, message, tone);
+    });
+
+    public async Task<TResult?> CelebrateAsync<TResult>(Func<ICelebration<TResult>> create)
+    {
+        await _celebrating.WaitAsync();
+        try
+        {
+            if (Shell.Current is null) return default;
+            var page = await MainThread.InvokeOnMainThreadAsync(async () =>
+            {
+                var celebration = create();
+                await Shell.Current.Navigation.PushModalAsync((Page)celebration, animated: false);
+                return celebration;
+            });
+            return await page.ResultTask;
+        }
+        finally
+        {
+            _celebrating.Release();
+        }
+    }
+
+    private Task<bool> ShowAsync(VfOverlayPage page) => MainThread.InvokeOnMainThreadAsync(async () =>
+    {
+        bool duplicate = _open.Any(o => o.GetType() == page.GetType() && (page is VfSheetPage || o.Key == page.Key));
+        if (Shell.Current is null || duplicate) return false;
+        _open.Add(page);
+        try
+        {
+            await Shell.Current.Navigation.PushModalAsync(page, animated: false);
+            return await page.Result;
+        }
+        finally
+        {
+            _open.Remove(page);
+        }
+    });
+}

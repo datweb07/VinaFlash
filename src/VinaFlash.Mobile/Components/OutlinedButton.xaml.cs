@@ -76,33 +76,16 @@ public partial class OutlinedButton : ContentView
     {
         InitializeComponent();
         InnerButton.Clicked += (_, _) => Clicked?.Invoke(this, EventArgs.Empty);
+        PressBehavior.Attach(InnerButton, InnerButton, () => IsCompact || IsTextOnly ? 2 : DesignTokens.SizePressDepth, ShadowLayer);
         ApplyAppearance();
-        if (Microsoft.Maui.Controls.Application.Current is not null)
-        {
-            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += OnThemeChanged;
-        }
-    }
-
-    private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => ApplyAppearance();
-
-    private void OnButtonPressed(object? sender, EventArgs e)
-    {
-        if (!IsTextOnly)
-        {
-            InnerButton.TranslationY = IsCompact ? 2 : 4;
-        }
-    }
-
-    private void OnButtonReleased(object? sender, EventArgs e)
-    {
-        InnerButton.TranslationY = 0;
+        this.OnDesignThemeChanged(ApplyAppearance);
     }
 
     private void ApplyAppearance()
     {
-        var canvas = ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
-        var defaultBorder = ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
-        var secondaryText = ThemeTokenHelper.GetColor("SecondaryTextLight", "SecondaryTextDark", Color.FromArgb("#06658D"));
+        var canvas = ThemeTokenHelper.Themed("Canvas");
+        var defaultBorder = ThemeTokenHelper.Themed("Border");
+        var secondaryText = ThemeTokenHelper.Themed("SecondaryText");
 
         var (softBg, fg, toneBorder) = ThemeTokenHelper.GetTonePalette(Tone);
 
