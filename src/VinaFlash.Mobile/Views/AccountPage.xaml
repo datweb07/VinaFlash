@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- AI Gia sư nhập vai (feature flag mặc định TẮT) -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="AI Gia sư nhập vai (Thử nghiệm)" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Hội thoại gọi món, hỏi đường, phỏng vấn bằng chữ &amp; giọng nói, sửa lỗi nhẹ nhàng cuối lượt (bật qua feature flag)." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở AI Gia sư nhập vai"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenAiTutorCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Thông báo & Widget màn hình chính -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">
