@@ -55,3 +55,9 @@ secrets.json
 # OS files
 .DS_Store
 Thumbs.db
+
+src/VinaFlash.Mobile/Platforms/Android/google-services.json
+
+# Khóa máy chủ Firebase: tuyệt đối không commit
+service-account*.json
+*firebase-adminsdk*.json

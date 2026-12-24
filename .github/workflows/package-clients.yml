@@ -43,6 +43,20 @@ jobs:
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
 
+      - name: Restore google-services.json
+        shell: pwsh
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if ($env:GOOGLE_SERVICES_JSON_BASE64) {
+            [IO.File]::WriteAllBytes(
+              "src/VinaFlash.Mobile/Platforms/Android/google-services.json",
+              [Convert]::FromBase64String($env:GOOGLE_SERVICES_JSON_BASE64)
+            )
+          } else {
+            Write-Output "::warning::Chưa có secret GOOGLE_SERVICES_JSON_BASE64 - APK này không nhận được thông báo đẩy."
+          }
+
       - name: Publish Android APK (Release)
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL || '' }}

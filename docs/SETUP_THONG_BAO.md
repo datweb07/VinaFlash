@@ -63,7 +63,11 @@ Trang quản trị → **Thành tích & Cấu hình** → khóa `notifications.f
 
 ### C4. Build app có Firebase
 - Build trên máy: chỉ cần file `google-services.json` đúng chỗ.
-- Build trên GitHub Actions: file phải có trong repo. File này không chứa khóa máy chủ nên commit được; nếu repo công khai và bạn không muốn lộ, lưu nó thành secret và ghi ra file trong workflow trước bước build.
+- Build trên GitHub Actions: file đã nằm trong `.gitignore`, hai workflow build Android ghi nó ra từ secret. Tạo chuỗi base64 rồi lưu thành secret `GOOGLE_SERVICES_JSON_BASE64` (Settings → Secrets and variables → Actions):
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("src\VinaFlash.Mobile\Platforms\Android\google-services.json")) | Set-Clipboard
+```
 
 Không có file, app vẫn build và chạy bình thường, chỉ không nhận tin đẩy.
 
