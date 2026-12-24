@@ -164,7 +164,20 @@ public sealed class AuthService : IAuthService
             return Result<bool>.Success(true);
         }
 
-        token.RevokedAt = _clock.UtcNow;
+        var now = _clock.UtcNow;
+        token.RevokedAt = now;
+
+        // GĐ14: Tự động hủy kích hoạt token thông báo đẩy khi đăng xuất để bảo vệ quyền riêng tư
+        var activeDeviceTokens = await _dbContext.UserDeviceTokens
+            .Where(d => d.UserId == token.UserId && d.IsActive)
+            .ToListAsync(ct);
+
+        foreach (var device in activeDeviceTokens)
+        {
+            device.IsActive = false;
+            device.MarkUpdated(now);
+        }
+
         await _dbContext.SaveChangesAsync(ct);
         return Result<bool>.Success(true);
     }

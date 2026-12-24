@@ -89,6 +89,11 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<DictionaryEntry> DictionaryEntries => Set<DictionaryEntry>();
     public DbSet<DailyWordIdiom> DailyWordIdioms => Set<DailyWordIdiom>();
 
+    // Notifications & Device Tokens (Giai đoạn 14)
+    public DbSet<UserDeviceToken> UserDeviceTokens => Set<UserDeviceToken>();
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+    public DbSet<NotificationLog> NotificationLogs => Set<NotificationLog>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -827,6 +832,42 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(d => d.UsageTipVi).HasMaxLength(400);
             entity.HasIndex(d => new { d.FeatureDate, d.IsIdiom });
             entity.HasQueryFilter(d => !d.IsDeleted);
+        });
+
+        // --- Notifications & Device Tokens (Giai đoạn 14) ---
+
+        builder.Entity<UserDeviceToken>(entity =>
+        {
+            entity.ToTable("user_device_tokens");
+            entity.HasKey(t => t.Id);
+            entity.Property(t => t.Token).HasMaxLength(512).IsRequired();
+            entity.Property(t => t.DeviceName).HasMaxLength(120);
+            entity.HasIndex(t => t.Token).IsUnique();
+            entity.HasIndex(t => new { t.UserId, t.IsActive });
+            entity.HasQueryFilter(t => !t.IsDeleted);
+        });
+
+        builder.Entity<NotificationPreference>(entity =>
+        {
+            entity.ToTable("notification_preferences");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.DailyReminderTimeLocal).HasMaxLength(10).IsRequired();
+            entity.Property(p => p.QuietHoursStartLocal).HasMaxLength(10).IsRequired();
+            entity.Property(p => p.QuietHoursEndLocal).HasMaxLength(10).IsRequired();
+            entity.Property(p => p.TimeZoneId).HasMaxLength(80).IsRequired();
+            entity.HasIndex(p => p.UserId).IsUnique();
+            entity.HasQueryFilter(p => !p.IsDeleted);
+        });
+
+        builder.Entity<NotificationLog>(entity =>
+        {
+            entity.ToTable("notification_logs");
+            entity.HasKey(l => l.Id);
+            entity.Property(l => l.Title).HasMaxLength(200).IsRequired();
+            entity.Property(l => l.Body).HasMaxLength(500).IsRequired();
+            entity.HasIndex(l => new { l.UserId, l.SentDateLocal });
+            entity.HasIndex(l => new { l.UserId, l.SentAtUtc });
+            entity.HasQueryFilter(l => !l.IsDeleted);
         });
     }
 }
