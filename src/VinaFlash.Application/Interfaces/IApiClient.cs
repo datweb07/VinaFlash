@@ -1,3 +1,4 @@
+using VinaFlash.Application.AiTutor;
 using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
@@ -118,4 +119,11 @@ public interface IApiClient
     Task<Result<NotificationPreferenceDto>> UpdateNotificationPreferencesAsync(NotificationPreferenceDto request, CancellationToken ct = default);
     Task<Result<bool>> RegisterDeviceTokenAsync(RegisterDeviceTokenRequest request, CancellationToken ct = default);
     Task<Result<IReadOnlyList<NotificationHistoryItemDto>>> GetNotificationHistoryAsync(int limit = 30, CancellationToken ct = default);
+
+    // AI Tutor (Giai đoạn 15 - feature flag mặc định TẮT)
+    Task<Result<AiTutorQuotaDto>> GetAiTutorStatusAsync(CancellationToken ct = default);
+    Task<Result<IReadOnlyList<AiTutorScenarioDto>>> GetAiTutorScenariosAsync(CancellationToken ct = default);
+    Task<Result<AiTutorSessionDto>> StartAiTutorSessionAsync(StartAiTutorSessionRequest request, CancellationToken ct = default);
+    Task<Result<AiTutorTurnResponse>> SendAiTutorMessageAsync(Guid sessionId, SendAiTutorMessageRequest request, CancellationToken ct = default);
+    Task<Result<AiTutorPracticeDrillDto>> GenerateAiTutorPracticeDrillAsync(Guid sessionId, CancellationToken ct = default);
 }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using VinaFlash.Application.AiTutor;
 using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
@@ -348,6 +349,21 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<IReadOnlyList<NotificationHistoryItemDto>>> GetNotificationHistoryAsync(int limit = 30, CancellationToken ct = default) =>
         SendAuthorizedAsync<IReadOnlyList<NotificationHistoryItemDto>>(HttpMethod.Get, $"/api/notifications/history?limit={Math.Clamp(limit, 1, 100)}", body: null, expectBody: true, ct);
+
+    public Task<Result<AiTutorQuotaDto>> GetAiTutorStatusAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<AiTutorQuotaDto>(HttpMethod.Get, "/api/ai-tutor/status", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<AiTutorScenarioDto>>> GetAiTutorScenariosAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<AiTutorScenarioDto>>(HttpMethod.Get, "/api/ai-tutor/scenarios", body: null, expectBody: true, ct);
+
+    public Task<Result<AiTutorSessionDto>> StartAiTutorSessionAsync(StartAiTutorSessionRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<AiTutorSessionDto>(HttpMethod.Post, "/api/ai-tutor/sessions", request, expectBody: true, ct);
+
+    public Task<Result<AiTutorTurnResponse>> SendAiTutorMessageAsync(Guid sessionId, SendAiTutorMessageRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<AiTutorTurnResponse>(HttpMethod.Post, $"/api/ai-tutor/sessions/{sessionId}/messages", request, expectBody: true, ct);
+
+    public Task<Result<AiTutorPracticeDrillDto>> GenerateAiTutorPracticeDrillAsync(Guid sessionId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<AiTutorPracticeDrillDto>(HttpMethod.Post, $"/api/ai-tutor/sessions/{sessionId}/practice-drill", body: null, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,
