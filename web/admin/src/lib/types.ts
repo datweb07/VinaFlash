@@ -11,7 +11,9 @@ export type ExerciseType =
   | 5 // ListenAndType
   | 6 // ListenChoose
   | 7 // MatchPairs
-  | 8; // Speaking
+  | 8 // Speaking
+  | 9 // ErrorCorrection
+  | 10; // GuidedTranslation
 
 export const EXERCISE_TYPE_LABELS: Record<ExerciseType, string> = {
   0: "Trắc nghiệm (Multiple Choice)",
@@ -23,6 +25,8 @@ export const EXERCISE_TYPE_LABELS: Record<ExerciseType, string> = {
   6: "Nghe & Chọn (Listen & Choose)",
   7: "Ghép cặp (Match Pairs)",
   8: "Luyện nói (Speaking)",
+  9: "Sửa câu sai (Error Correction)",
+  10: "Dịch câu có gợi ý (Guided Translation)",
 };
 
 export interface PagedResult<T> {

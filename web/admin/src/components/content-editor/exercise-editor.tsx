@@ -48,6 +48,19 @@ function defaultPayloadFor(type: ExerciseType): Record<string, unknown> {
         maxDurationSeconds: 12,
         passScoreThreshold: 70,
       };
+    case 9:
+      return {
+        incorrectSentence: "She go to work every day.",
+        wrongSegment: "go",
+        acceptedCorrections: ["She goes to work every day.", "goes"],
+        hintVi: "Chủ ngữ ngôi 3 số ít ở thì hiện tại đơn.",
+      };
+    case 10:
+      return {
+        sourceTextVi: "Tôi muốn một ly cà phê sữa đá.",
+        hintWordsEn: ["would like", "iced milk coffee"],
+        acceptedAnswers: ["I would like an iced milk coffee.", "I'd like an iced milk coffee."],
+      };
   }
 }
 
@@ -434,6 +447,83 @@ export function ExerciseEditor({
           </div>
         )}
 
+        {type === 9 && (
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <label className="text-xs font-medium">Câu chứa lỗi sai</label>
+              <Input
+                placeholder="She go to work every day."
+                value={String(payloadObj.incorrectSentence ?? "")}
+                onChange={(e) => updateField("incorrectSentence", e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium">Từ/cụm bị sai cần làm nổi bật</label>
+              <Input
+                placeholder="go"
+                value={String(payloadObj.wrongSegment ?? "")}
+                onChange={(e) => updateField("wrongSegment", e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium">Các đáp án sửa đúng chấp nhận được (mỗi dòng 1 đáp án)</label>
+              <Textarea
+                value={((payloadObj.acceptedCorrections as string[] | undefined) ?? []).join("\n")}
+                onChange={(e) =>
+                  updateField(
+                    "acceptedCorrections",
+                    e.target.value.split("\n").map((s) => s.trim()).filter(Boolean)
+                  )
+                }
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium">Gợi ý tiếng Việt (tùy chọn)</label>
+              <Input
+                value={String(payloadObj.hintVi ?? "")}
+                onChange={(e) => updateField("hintVi", e.target.value)}
+              />
+            </div>
+          </div>
+        )}
+
+        {type === 10 && (
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <label className="text-xs font-medium">Câu tiếng Việt nguồn</label>
+              <Input
+                placeholder="Tôi muốn một ly cà phê sữa đá."
+                value={String(payloadObj.sourceTextVi ?? "")}
+                onChange={(e) => updateField("sourceTextVi", e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium">Từ gợi ý tiếng Anh (cách nhau bởi dấu phẩy)</label>
+              <Input
+                value={((payloadObj.hintWordsEn as string[] | undefined) ?? []).join(", ")}
+                onChange={(e) =>
+                  updateField(
+                    "hintWordsEn",
+                    e.target.value.split(",").map((s) => s.trim()).filter(Boolean)
+                  )
+                }
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium">Các bản dịch chấp nhận được (mỗi dòng 1 đáp án)</label>
+              <Textarea
+                value={((payloadObj.acceptedAnswers as string[] | undefined) ?? []).join("\n")}
+                onChange={(e) =>
+                  updateField(
+                    "acceptedAnswers",
+                    e.target.value.split("\n").map((s) => s.trim()).filter(Boolean)
+                  )
+                }
+              />
+            </div>
+          </div>
+        )}
+
         <div className="space-y-1">
           <label className="text-xs font-medium">Giải thích sau khi chấm bài</label>
           <Textarea
@@ -570,6 +660,38 @@ export function ExerciseEditor({
                 <span className="text-[11px] underline text-[var(--text-secondary)]">
                   Không nói được lúc này
                 </span>
+              </div>
+            </div>
+          )}
+
+          {type === 9 && (
+            <div className="space-y-2">
+              <div className="rounded-xl border border-[var(--semantic-error)] bg-[var(--bg-surface)] p-3 text-sm font-medium">
+                {String(payloadObj.incorrectSentence || "Câu chứa lỗi sai...")}
+              </div>
+              {Boolean(payloadObj.hintVi) && (
+                <p className="text-xs text-[var(--text-secondary)]">Gợi ý: {String(payloadObj.hintVi)}</p>
+              )}
+              <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-2.5 text-xs text-[var(--text-secondary)]">
+                Nhập câu đã sửa đúng...
+              </div>
+            </div>
+          )}
+
+          {type === 10 && (
+            <div className="space-y-2">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-sm font-medium">
+                {String(payloadObj.sourceTextVi || "Câu tiếng Việt cần dịch...")}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {((payloadObj.hintWordsEn as string[] | undefined) ?? []).map((w, idx) => (
+                  <span
+                    key={idx}
+                    className="rounded-full border border-[var(--accent-secondary)] px-2.5 py-0.5 text-[11px] font-medium"
+                  >
+                    {w}
+                  </span>
+                ))}
               </div>
             </div>
           )}

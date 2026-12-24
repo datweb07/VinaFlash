@@ -84,6 +84,11 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<UserLearningGoal> UserLearningGoals => Set<UserLearningGoal>();
     public DbSet<ProficiencySnapshot> ProficiencySnapshots => Set<ProficiencySnapshot>();
 
+    // Rich Content Library (Giai đoạn 13)
+    public DbSet<StoryReading> StoryReadings => Set<StoryReading>();
+    public DbSet<DictionaryEntry> DictionaryEntries => Set<DictionaryEntry>();
+    public DbSet<DailyWordIdiom> DailyWordIdioms => Set<DailyWordIdiom>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -777,6 +782,51 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(s => s.Source).HasMaxLength(60).IsRequired();
             entity.HasIndex(s => new { s.UserId, s.RecordedAtUtc });
             entity.HasQueryFilter(s => !s.IsDeleted);
+        });
+
+        // --- Rich Content Library (Giai đoạn 13) ---
+
+        builder.Entity<StoryReading>(entity =>
+        {
+            entity.ToTable("story_readings");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.Slug).HasMaxLength(120).IsRequired();
+            entity.Property(s => s.Title).HasMaxLength(180).IsRequired();
+            entity.Property(s => s.Subtitle).HasMaxLength(300).IsRequired();
+            entity.Property(s => s.Topic).HasMaxLength(100).IsRequired();
+            entity.Property(s => s.LinesJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.Property(s => s.QuestionsJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.HasIndex(s => s.Slug).IsUnique();
+            entity.HasIndex(s => new { s.IsPublished, s.CefrLevel });
+            entity.HasQueryFilter(s => !s.IsDeleted);
+        });
+
+        builder.Entity<DictionaryEntry>(entity =>
+        {
+            entity.ToTable("dictionary_entries");
+            entity.HasKey(d => d.Id);
+            entity.Property(d => d.Word).HasMaxLength(100).IsRequired();
+            entity.Property(d => d.Ipa).HasMaxLength(100).IsRequired();
+            entity.Property(d => d.PartOfSpeech).HasMaxLength(40).IsRequired();
+            entity.Property(d => d.MeaningVi).HasMaxLength(300).IsRequired();
+            entity.Property(d => d.ExampleEn).HasMaxLength(400);
+            entity.Property(d => d.ExampleVi).HasMaxLength(400);
+            entity.HasIndex(d => d.Word).IsUnique();
+            entity.HasQueryFilter(d => !d.IsDeleted);
+        });
+
+        builder.Entity<DailyWordIdiom>(entity =>
+        {
+            entity.ToTable("daily_word_idioms");
+            entity.HasKey(d => d.Id);
+            entity.Property(d => d.Expression).HasMaxLength(160).IsRequired();
+            entity.Property(d => d.Ipa).HasMaxLength(160).IsRequired();
+            entity.Property(d => d.MeaningVi).HasMaxLength(300).IsRequired();
+            entity.Property(d => d.ExampleEn).HasMaxLength(400).IsRequired();
+            entity.Property(d => d.ExampleVi).HasMaxLength(400).IsRequired();
+            entity.Property(d => d.UsageTipVi).HasMaxLength(400);
+            entity.HasIndex(d => new { d.FeatureDate, d.IsIdiom });
+            entity.HasQueryFilter(d => !d.IsDeleted);
         });
     }
 }
