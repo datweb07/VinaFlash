@@ -538,7 +538,7 @@ public sealed class LessonProgressService : ILessonProgressService
             }
         }
 
-        // 3. Thưởng mốc Streak (Xu + Kim cương — kim cương chỉ kiếm qua mốc/thành tích/sự kiện)
+        // 3. Thưởng mốc Streak (Xu + Kim cương - kim cương chỉ kiếm qua mốc/thành tích/sự kiện)
         if (streakAfter > streakBefore && EconomyRewardCalculator.IsGemStreakMilestone(streakAfter))
         {
             if (formulas.StreakMilestoneCoins > 0)

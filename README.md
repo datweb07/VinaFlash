@@ -21,3 +21,28 @@
 
 ![alt text](image.png)
 ![alt text](image-1.png)
+
+## Cách thiết lập ở local
+
+### 1. Chạy Kiểm thử (249 Unit + Integration + Security Tests)
+```powershell
+dotnet test tests/VinaFlash.Tests/VinaFlash.Tests.csproj --verbosity minimal
+```
+
+### 2. Chạy Backend API
+```powershell
+dotnet run --project src/VinaFlash.Api
+```
+
+### 3. Build Mobile App (Windows & Android)
+```powershell
+dotnet build src/VinaFlash.Mobile/VinaFlash.Mobile.csproj -f net10.0-windows10.0.19041.0
+
+dotnet build src/VinaFlash.Mobile/VinaFlash.Mobile.csproj -f net10.0-android -p:AndroidSdkDirectory=D:\Sdk
+```
+
+### 4. Chạy Web Admin 2.0
+```powershell
+npm --prefix web/admin run typecheck
+npm --prefix web/admin run dev
+```

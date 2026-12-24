@@ -33,7 +33,7 @@ public enum QuestPeriod
 }
 
 /// <summary>
-/// Loại sự kiện tự động sinh ra cho Feed cộng đồng (Giai đoạn 8 — người dùng không tự viết bài).
+/// Loại sự kiện tự động sinh ra cho Feed cộng đồng (Giai đoạn 8 - người dùng không tự viết bài).
 /// </summary>
 public enum ActivityEventType
 {

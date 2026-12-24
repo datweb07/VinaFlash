@@ -50,7 +50,7 @@
                        VerticalOptions="Center" />
             </HorizontalStackLayout>
 
-            <!-- Xu (Coins) — chạm để mở Cửa hàng -->
+            <!-- Xu (Coins) - chạm để mở Cửa hàng -->
             <HorizontalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center"
                                    IsVisible="{Binding ShowWallet, Source={x:Reference Root}}">
                 <HorizontalStackLayout.GestureRecognizers>
@@ -69,7 +69,7 @@
                        VerticalOptions="Center" />
             </HorizontalStackLayout>
 
-            <!-- Kim cương (Gems) — chạm để mở Cửa hàng -->
+            <!-- Kim cương (Gems) - chạm để mở Cửa hàng -->
             <HorizontalStackLayout Grid.Column="3" Spacing="4" VerticalOptions="Center"
                                    IsVisible="{Binding ShowWallet, Source={x:Reference Root}}">
                 <HorizontalStackLayout.GestureRecognizers>

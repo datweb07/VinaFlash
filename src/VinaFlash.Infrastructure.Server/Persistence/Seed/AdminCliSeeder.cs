@@ -7,7 +7,7 @@ using VinaFlash.Infrastructure.Server.Identity;
 namespace VinaFlash.Infrastructure.Server.Persistence.Seed;
 
 /// <summary>
-/// Tạo tài khoản Admin đầu tiên thông qua lệnh terminal (CLI) — tuyệt đối KHÔNG hard-code
+/// Tạo tài khoản Admin đầu tiên thông qua lệnh terminal (CLI) - tuyệt đối KHÔNG hard-code
 /// email/mật khẩu trong mã nguồn và KHÔNG bao giờ ghi mật khẩu vào log.
 /// </summary>
 public static class AdminCliSeeder

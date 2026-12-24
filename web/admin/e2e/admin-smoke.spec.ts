@@ -1,5 +1,5 @@
 /**
- * VinaFlash Web Admin 2.0 E2E Smoke Spec (Playwright) — Giai đoạn 18
+ * VinaFlash Web Admin 2.0 E2E Smoke Spec (Playwright) - Giai đoạn 18
  *
  * Cách chạy (sau khi bật API + web/admin):
  *   ADMIN_EMAIL=admin@vinaflash.vn ADMIN_PASSWORD=... npx playwright test web/admin/e2e/admin-smoke.spec.ts

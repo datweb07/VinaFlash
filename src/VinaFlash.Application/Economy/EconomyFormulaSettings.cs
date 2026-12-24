@@ -5,7 +5,7 @@ namespace VinaFlash.Application.Economy;
 /// <summary>
 /// Bảng công thức thưởng tập trung cho toàn hệ thống, đọc được từ AppSetting (key: "economyFormulas").
 /// Mọi quy tắc kiếm xu/kim cương đều có trần theo ngày để chống farm.
-/// Kim cương (Gem) chỉ kiếm qua thành tích, mốc streak hoặc sự kiện — không bán tiền thật ở giai đoạn này.
+/// Kim cương (Gem) chỉ kiếm qua thành tích, mốc streak hoặc sự kiện - không bán tiền thật ở giai đoạn này.
 /// </summary>
 public sealed record EconomyFormulaSettings
 {

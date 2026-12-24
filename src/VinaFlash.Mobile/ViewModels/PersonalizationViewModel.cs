@@ -178,7 +178,7 @@ public partial class PersonalizationViewModel : BaseViewModel
                 ErrorMessage = dashTask.Result.ErrorCode switch
                 {
                     "NOT_AUTHENTICATED" => "Đăng nhập để đồng bộ lịch sử đo trình độ. Bạn vẫn có thể làm bài kiểm tra ước lượng ngoại tuyến!",
-                    "NETWORK_ERROR" => "Đang ngoại tuyến — bạn vẫn có thể làm Placement Test 2.0 ước lượng trên máy.",
+                    "NETWORK_ERROR" => "Đang ngoại tuyến - bạn vẫn có thể làm Placement Test 2.0 ước lượng trên máy.",
                     _ => dashTask.Result.ErrorMessage ?? "Không tải được bảng cá nhân hóa."
                 };
                 RadarUpdated?.Invoke(this, CurrentRadar);

@@ -147,7 +147,7 @@ public sealed class SeasonalEventService : ISeasonalEventService
 
         if (ev is null || !SeasonalEventPolicy.IsEventActiveAt(ev.StartsAtUtc, ev.EndsAtUtc, ev.Status, ev.IsEmergencyDisabled, now))
         {
-            return Result<ClaimEventRewardResponseDto>.Failure("EVENT_NOT_ACTIVE", "Sự kiện đã hết hạn hoặc tạm đóng — không thể nhận thưởng.");
+            return Result<ClaimEventRewardResponseDto>.Failure("EVENT_NOT_ACTIVE", "Sự kiện đã hết hạn hoặc tạm đóng - không thể nhận thưởng.");
         }
 
         var task = ev.Tasks.FirstOrDefault(t => t.Id == taskId);
@@ -205,7 +205,7 @@ public sealed class SeasonalEventService : ISeasonalEventService
 
         if (ev is null || !SeasonalEventPolicy.IsEventActiveAt(ev.StartsAtUtc, ev.EndsAtUtc, ev.Status, ev.IsEmergencyDisabled, now))
         {
-            return Result<ClaimEventRewardResponseDto>.Failure("EVENT_NOT_ACTIVE", "Sự kiện đã hết hạn hoặc tạm đóng — không thể nhận thưởng mốc.");
+            return Result<ClaimEventRewardResponseDto>.Failure("EVENT_NOT_ACTIVE", "Sự kiện đã hết hạn hoặc tạm đóng - không thể nhận thưởng mốc.");
         }
 
         var tier = ev.RewardTiers.FirstOrDefault(t => t.TierOrder == tierOrder);

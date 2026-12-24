@@ -17,7 +17,7 @@ public sealed class LeagueMember : BaseEntity
     public int WeeklyXp { get; set; }
 
     /// <summary>
-    /// Thời điểm đạt mốc WeeklyXp hiện tại — dùng để phân định hòa điểm công bằng (ai đạt trước xếp trên).
+    /// Thời điểm đạt mốc WeeklyXp hiện tại - dùng để phân định hòa điểm công bằng (ai đạt trước xếp trên).
     /// </summary>
     public DateTime? LastXpEarnedAtUtc { get; set; }
 

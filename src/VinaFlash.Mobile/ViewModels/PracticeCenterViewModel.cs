@@ -233,7 +233,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             var overviewRes = overviewTask.Result;
             if (!overviewRes.IsSuccess || overviewRes.Value is null)
             {
-                await LoadOfflineFallbackOverviewAsync("Đang ngoại tuyến — chuyển sang luyện tập từ ngân hàng câu hỏi cục bộ.");
+                await LoadOfflineFallbackOverviewAsync("Đang ngoại tuyến - chuyển sang luyện tập từ ngân hàng câu hỏi cục bộ.");
                 return;
             }
 
@@ -378,7 +378,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             if (session.Exercises.Count == 0)
             {
                 ErrorMessage = request.Mode == PracticeMode.MistakeNotebook
-                    ? "Sổ lỗi sai hiện đang trống — tuyệt vời!"
+                    ? "Sổ lỗi sai hiện đang trống - tuyệt vời!"
                     : "Chưa có câu hỏi phù hợp bộ lọc này. Hãy thử chọn kỹ năng hoặc chủ đề khác.";
                 return;
             }

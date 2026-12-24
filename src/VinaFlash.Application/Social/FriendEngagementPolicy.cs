@@ -157,7 +157,7 @@ public static class FriendEngagementPolicy
                 0,
                 IsAtRisk: false,
                 IsBroken: true,
-                GentleMessage: "Chuỗi học chung tạm nghỉ mất rồi — không sao cả, cùng học hôm nay để bắt đầu chuỗi mới nhé!");
+                GentleMessage: "Chuỗi học chung tạm nghỉ mất rồi - không sao cả, cùng học hôm nay để bắt đầu chuỗi mới nhé!");
         }
 
         if (iStudiedToday && friendStudiedToday)

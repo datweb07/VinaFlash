@@ -3,7 +3,7 @@ using VinaFlash.Mobile.Components;
 namespace VinaFlash.Mobile.Services;
 
 /// <summary>
-/// Dịch vụ hộp thoại dùng chung toàn hệ thống VinaFlash — thay thế DisplayAlert mặc định của OS.
+/// Dịch vụ hộp thoại dùng chung toàn hệ thống VinaFlash - thay thế DisplayAlert mặc định của OS.
 /// </summary>
 public interface IVfDialogService
 {

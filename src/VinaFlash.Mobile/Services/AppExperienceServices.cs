@@ -43,7 +43,7 @@ public sealed class MauiAppPreferencesService : IAppPreferencesService
     }
 
     /// <summary>
-    /// Feature flag hệ thống tim (hearts) — MẶC ĐỊNH TẮT.
+    /// Feature flag hệ thống tim (hearts) - MẶC ĐỊNH TẮT.
     /// </summary>
     public bool HeartsEnabled
     {

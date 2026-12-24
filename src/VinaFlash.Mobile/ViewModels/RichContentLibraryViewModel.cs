@@ -245,7 +245,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
             else if (_offlineStoryCache.Count > 0)
             {
                 foreach (var s in _offlineStoryCache.Values.Select(x => x.Summary)) Stories.Add(s);
-                ErrorMessage = "Đang ngoại tuyến — hiển thị các bài đọc đã tải sẵn trên máy.";
+                ErrorMessage = "Đang ngoại tuyến - hiển thị các bài đọc đã tải sẵn trên máy.";
             }
             else
             {
@@ -452,7 +452,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
             row.DownloadProgress = 1.0;
             row.IsDownloaded = true;
             row.StatusLabel = $"Đã tải trên máy ({TapToTranslateTokenizer.FormatPackSize(savedBytes)})";
-            StatusMessage = $"Đã tải xong \"{row.Title}\" — bạn có thể đọc không cần mạng!";
+            StatusMessage = $"Đã tải xong \"{row.Title}\" - bạn có thể đọc không cần mạng!";
         }
         finally
         {
