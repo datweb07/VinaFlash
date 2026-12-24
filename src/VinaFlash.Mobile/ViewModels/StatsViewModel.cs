@@ -258,7 +258,7 @@ public partial class StatsViewModel : BaseViewModel
     [RelayCommand]
     private async Task OpenLeaderboardAsync()
     {
-        await Shell.Current.GoToAsync("leaderboard");
+        await Shell.Current.GoToAsync("//league");
     }
 
     private void PopulateLocalGamification(LocalProfileStatsDto local, int reviewsToday)

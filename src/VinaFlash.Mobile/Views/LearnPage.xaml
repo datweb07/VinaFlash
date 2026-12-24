@@ -352,7 +352,9 @@
         </RefreshView>
 
         <!-- 3. Floating Bottom Nav Bar (giữ nguyên bản gốc) -->
-        <components:FloatingNavBar Grid.Row="0" Grid.RowSpan="2" ActiveTab="Learn" />
+        <components:EventEntry Grid.Row="1" AsBadge="True" HorizontalOptions="End" VerticalOptions="Start" Margin="0,8,8,0" />
+
+        <components:AppTabBar Grid.Row="0" Grid.RowSpan="2" ActiveTab="Learn" />
 
         <!-- 4 BOTTOM SHEETS TRỰC TIẾP (ZIndex=100, không qua wrapper ContentView nên 100% ổn định trên Android) -->
 

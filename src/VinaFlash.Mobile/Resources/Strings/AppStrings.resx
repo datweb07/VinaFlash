@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabLearn" xml:space="preserve"><value>Học</value></data>
+  <data name="TabPractice" xml:space="preserve"><value>Luyện tập</value></data>
+  <data name="TabQuests" xml:space="preserve"><value>Nhiệm vụ</value></data>
+  <data name="TabLeague" xml:space="preserve"><value>Giải đấu</value></data>
+  <data name="TabSocial" xml:space="preserve"><value>Bạn bè</value></data>
+  <data name="Back" xml:space="preserve"><value>Quay lại</value></data>
+  <data name="Profile" xml:space="preserve"><value>Hồ sơ</value></data>
+  <data name="Settings" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="Later" xml:space="preserve"><value>Để sau</value></data>
+  <data name="Continue" xml:space="preserve"><value>Tiếp tục</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="Loading" xml:space="preserve"><value>Đang tải</value></data>
+  <data name="PracticeDecks" xml:space="preserve"><value>Thẻ từ vựng</value></data>
+  <data name="PracticeCenter" xml:space="preserve"><value>Ôn lỗi sai</value></data>
+  <data name="PracticeSkills" xml:space="preserve"><value>Kỹ năng</value></data>
+  <data name="PracticeSpeak" xml:space="preserve"><value>Nói theo mẫu</value></data>
+  <data name="PracticeExplore" xml:space="preserve"><value>Khám phá</value></data>
+  <data name="PracticeLibrary" xml:space="preserve"><value>Đọc, nghe, từ điển</value></data>
+  <data name="PracticeStats" xml:space="preserve"><value>Thống kê thẻ</value></data>
+  <data name="PracticeTutor" xml:space="preserve"><value>Trò chuyện cùng Flashy</value></data>
+  <data name="SocialGifts" xml:space="preserve"><value>Quà và chuỗi bạn bè</value></data>
+  <data name="AddFriend" xml:space="preserve"><value>Thêm bạn</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Thông báo</value></data>
+  <data name="QuestsFriends" xml:space="preserve"><value>Nhiệm vụ bạn bè</value></data>
+  <data name="ProfileJoined" xml:space="preserve"><value>Tham gia từ tháng {0}</value></data>
+  <data name="ProfileFriends" xml:space="preserve"><value>{0} bạn bè</value></data>
+  <data name="ProfileStreak" xml:space="preserve"><value>Chuỗi</value></data>
+  <data name="ProfileXp" xml:space="preserve"><value>Tổng XP</value></data>
+  <data name="ProfileRank" xml:space="preserve"><value>Hạng</value></data>
+  <data name="ProfileWords" xml:space="preserve"><value>Từ đã học</value></data>
+  <data name="ProfileBadges" xml:space="preserve"><value>Huy hiệu</value></data>
+  <data name="SeeAll" xml:space="preserve"><value>Xem tất cả</value></data>
+  <data name="ProfileSkills" xml:space="preserve"><value>Kỹ năng của bạn</value></data>
+  <data name="ProfileFriendStreaks" xml:space="preserve"><value>Chuỗi bạn bè</value></data>
+  <data name="ChangeOutfit" xml:space="preserve"><value>Đổi trang phục</value></data>
+  <data name="StreakDays" xml:space="preserve"><value>{0} ngày</value></data>
+  <data name="Guest" xml:space="preserve"><value>Khách</value></data>
+  <data name="GuestHint" xml:space="preserve"><value>Tạo tài khoản để lưu tiến độ.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Đăng nhập</value></data>
+  <data name="SignUp" xml:space="preserve"><value>Tạo tài khoản</value></data>
+  <data name="HaveAccount" xml:space="preserve"><value>Đã có tài khoản?</value></data>
+  <data name="NoAccount" xml:space="preserve"><value>Chưa có tài khoản?</value></data>
+  <data name="DisplayName" xml:space="preserve"><value>Tên hiển thị</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Password" xml:space="preserve"><value>Mật khẩu</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>Ít nhất 8 ký tự, có hoa và số</value></data>
+  <data name="AuthFailed" xml:space="preserve"><value>Email hoặc mật khẩu chưa đúng. Bạn thử lại nhé.</value></data>
+  <data name="NoNetwork" xml:space="preserve"><value>Không có kết nối mạng. Kiểm tra rồi thử lại nhé.</value></data>
+  <data name="SectionAccount" xml:space="preserve"><value>Tài khoản</value></data>
+  <data name="SectionLearning" xml:space="preserve"><value>Học tập</value></data>
+  <data name="SectionSoundDisplay" xml:space="preserve"><value>Âm thanh và hiển thị</value></data>
+  <data name="SectionPrivacy" xml:space="preserve"><value>Quyền riêng tư</value></data>
+  <data name="SectionAbout" xml:space="preserve"><value>Giới thiệu</value></data>
+  <data name="PrivacyRow" xml:space="preserve"><value>Dữ liệu và xóa tài khoản</value></data>
+  <data name="NotificationRow" xml:space="preserve"><value>Cài đặt thông báo</value></data>
+  <data name="DailyGoal" xml:space="preserve"><value>Mục tiêu mỗi ngày</value></data>
+  <data name="ShowHearts" xml:space="preserve"><value>Hiện trái tim</value></data>
+  <data name="Haptic" xml:space="preserve"><value>Rung khi chạm</value></data>
+  <data name="Sound" xml:space="preserve"><value>Âm thanh</value></data>
+  <data name="DarkMode" xml:space="preserve"><value>Chế độ tối</value></data>
+  <data name="ReduceMotion" xml:space="preserve"><value>Giảm chuyển động</value></data>
+  <data name="HighContrast" xml:space="preserve"><value>Tăng độ tương phản</value></data>
+  <data name="Version" xml:space="preserve"><value>Phiên bản {0}</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Đăng xuất</value></data>
+  <data name="SignOutQuestion" xml:space="preserve"><value>Đăng xuất khỏi máy này?</value></data>
+  <data name="SignOutDetail" xml:space="preserve"><value>Tiến độ đã lưu trên máy vẫn còn.</value></data>
+  <data name="UpdatedAt" xml:space="preserve"><value>Đã cập nhật lúc {0}</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Chào bạn, mình là Flashy</value></data>
+  <data name="WelcomeBody" xml:space="preserve"><value>Mỗi ngày vài phút là đủ.</value></data>
+  <data name="Start" xml:space="preserve"><value>Bắt đầu</value></data>
+  <data name="ReasonTitle" xml:space="preserve"><value>Bạn học để làm gì?</value></data>
+  <data name="ReasonWork" xml:space="preserve"><value>Công việc</value></data>
+  <data name="ReasonStudy" xml:space="preserve"><value>Học tập</value></data>
+  <data name="ReasonTravel" xml:space="preserve"><value>Du lịch</value></data>
+  <data name="ReasonFun" xml:space="preserve"><value>Sở thích</value></data>
+  <data name="GoalTitle" xml:space="preserve"><value>Mục tiêu mỗi ngày</value></data>
+  <data name="GoalXp" xml:space="preserve"><value>{0} XP</value></data>
+  <data name="LevelTitle" xml:space="preserve"><value>Bạn biết tiếng Anh chưa?</value></data>
+  <data name="LevelNew" xml:space="preserve"><value>Mới bắt đầu</value></data>
+  <data name="LevelSome" xml:space="preserve"><value>Tôi biết một ít</value></data>
+  <data name="SaveTitle" xml:space="preserve"><value>Lưu tiến độ của bạn</value></data>
+  <data name="SaveBody" xml:space="preserve"><value>Tài khoản giúp bạn không mất bài đã học.</value></data>
+  <data name="ReminderTitle" xml:space="preserve"><value>Nhắc bạn học mỗi ngày?</value></data>
+  <data name="ReminderBody" xml:space="preserve"><value>Máy sẽ hỏi quyền gửi thông báo.</value></data>
+  <data name="ReminderAllow" xml:space="preserve"><value>Bật nhắc học</value></data>
+  <data name="EventBadgeName" xml:space="preserve"><value>Sự kiện</value></data>
+  <data name="ProfileVisibilityRow" xml:space="preserve"><value>Ai xem được hồ sơ</value></data>
+</root>

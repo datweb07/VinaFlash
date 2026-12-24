@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:StatsViewModel"
     Shell.NavBarIsVisible="False"
@@ -13,19 +14,14 @@
     <Grid RowDefinitions="Auto,*">
 
         <!-- 1. Top Stats Bar (Streak • XP • Tim) -->
-        <components:TopStatsBar
-            Grid.Row="0"
-            ShowLanguage="False"
-            Streak="{Binding CurrentStreakDays}"
-            Xp="{Binding TotalXp}"
-            Hearts="{Binding HeartsCount}" />
+        <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.PracticeStats}" ShowBack="True" />
 
         <!-- 2. Nội dung Thành tích -->
         <RefreshView Grid.Row="1"
                      IsRefreshing="{Binding IsRefreshing}"
                      Command="{Binding LoadStatsCommand}">
             <ScrollView>
-                <VerticalStackLayout Padding="16,18,16,104" Spacing="18">
+                <VerticalStackLayout Padding="16,18,16,32" Spacing="18">
 
                     <!-- Tiêu đề căn giữa -->
                     <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
@@ -182,8 +178,5 @@
                 </VerticalStackLayout>
             </ScrollView>
         </RefreshView>
-
-        <!-- 3. Floating Bottom Nav Bar (giữ nguyên bản gốc) -->
-        <components:FloatingNavBar Grid.Row="0" Grid.RowSpan="2" ActiveTab="Achievements" />
     </Grid>
 </ContentPage>

@@ -191,6 +191,9 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 **Chỉ đạt khi:** chụp được trang trưng bày ở nền sáng và nền tối.
 
 ### GĐ3. Khung điều hướng
+
+> **Trạng thái (24/12/2026): đã làm xong trong thư mục làm việc, chờ duyệt.** Theo yêu cầu, giữ thanh điều hướng cong cũ (không làm thanh phẳng). Bảng kiểm: `docs/GD3_BANG_KIEM.md`. Chỉ kiểm bằng compile và 332 test, chưa chạy trên máy.
+
 **Mã:** G1, G2, G3.
 
 1. `AppTabBar` 5 tab, bỏ `FloatingNavBar` và ngăn kéo, route cũ thành chuyển hướng.

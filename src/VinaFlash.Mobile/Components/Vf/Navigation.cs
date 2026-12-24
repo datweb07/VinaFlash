@@ -1,85 +1,177 @@
 using System.Windows.Input;
+using VinaFlash.Application.Services;
+using VinaFlash.Mobile.Resources.Strings;
 
 namespace VinaFlash.Mobile.Components;
 
-/// <summary>Thanh năm tab phẳng, sát đáy (mục 4.1).</summary>
+/// <summary>Thứ tự các tab trên thanh, từ trái sang. "Học" nằm ở nút tròn giữa.</summary>
+public enum AppTab { Practice, Quests, Learn, League, Social }
+
+/// <summary>
+/// Thanh điều hướng năm tab, giữ hình dạng cũ của dự án: thanh bo tròn lõm cong ở giữa, nút "Học" nổi.
+/// </summary>
 public sealed class AppTabBar : VfComponent
 {
-    private static readonly (string Icon, string Label)[] Tabs =
+    private static readonly (string Icon, Func<string> Label, string Route)[] Tabs =
     [
-        ("tab_learn.png", "Học"),
-        ("tab_practice.png", "Luyện tập"),
-        ("tab_quests.png", "Nhiệm vụ"),
-        ("tab_league.png", "Giải đấu"),
-        ("tab_social.png", "Bạn bè")
+        ("tab_practice.png", () => AppStrings.TabPractice, AppRoutes.Practice),
+        ("tab_quests.png", () => AppStrings.TabQuests, AppRoutes.Quests),
+        ("tab_learn.png", () => AppStrings.TabLearn, AppRoutes.Learn),
+        ("tab_league.png", () => AppStrings.TabLeague, AppRoutes.League),
+        ("tab_social.png", () => AppStrings.TabSocial, AppRoutes.Social)
     ];
 
-    public static readonly BindableProperty SelectedIndexProperty = Prop<AppTabBar, int>(nameof(SelectedIndex));
-    public static readonly BindableProperty BadgedTabsProperty = Prop<AppTabBar, IReadOnlyCollection<int>>(nameof(BadgedTabs));
-    public static readonly BindableProperty CommandProperty = Prop<AppTabBar, ICommand>(nameof(Command));
+    public static readonly BindableProperty ActiveTabProperty = Prop<AppTabBar, AppTab>(nameof(ActiveTab), AppTab.Learn);
+    public static readonly BindableProperty BadgedTabsProperty = Prop<AppTabBar, IReadOnlyCollection<AppTab>>(nameof(BadgedTabs));
 
-    public int SelectedIndex { get => (int)GetValue(SelectedIndexProperty); set => SetValue(SelectedIndexProperty, value); }
+    public AppTabBar() => VerticalOptions = LayoutOptions.End;
 
-    /// <summary>Chỉ số các tab đang có việc mới (hiện chấm đỏ).</summary>
-    public IReadOnlyCollection<int>? BadgedTabs { get => (IReadOnlyCollection<int>?)GetValue(BadgedTabsProperty); set => SetValue(BadgedTabsProperty, value); }
+    public AppTab ActiveTab { get => (AppTab)GetValue(ActiveTabProperty); set => SetValue(ActiveTabProperty, value); }
 
-    /// <summary>Nhận chỉ số tab được chọn.</summary>
-    public ICommand? Command { get => (ICommand?)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
-
-    public event EventHandler<int>? TabSelected;
+    /// <summary>Các tab đang có việc mới (hiện chấm đỏ).</summary>
+    public IReadOnlyCollection<AppTab>? BadgedTabs { get => (IReadOnlyCollection<AppTab>?)GetValue(BadgedTabsProperty); set => SetValue(BadgedTabsProperty, value); }
 
     protected override View Build()
     {
-        var row = new Grid { HeightRequest = 64, Padding = new Thickness(4, 4), ColumnSpacing = 4 };
+        var root = new Grid { HeightRequest = 94, Margin = new Thickness(14, 0, 14, 12) };
+        root.Add(new GraphicsView
+        {
+            HeightRequest = 64,
+            VerticalOptions = LayoutOptions.End,
+            InputTransparent = true,
+            Drawable = new NotchedBarDrawable(ThemeTokenHelper.Themed("SurfaceElevated"), ThemeTokenHelper.Themed("Border"))
+        });
 
+        var row = new Grid { HeightRequest = 64, VerticalOptions = LayoutOptions.End, Padding = new Thickness(6, 0) };
         for (int i = 0; i < Tabs.Length; i++)
         {
-            int index = i;
-            var (icon, name) = Tabs[i];
-            bool selected = i == SelectedIndex;
-            bool badged = BadgedTabs?.Contains(i) == true;
-
-            var label = Text(name, "VfCaption", ThemeTokenHelper.Themed(selected ? "SecondaryText" : "TextSecondary"));
-            label.FontSize = 11;
-            label.FontFamily = "NunitoExtraBold";
-            label.HorizontalOptions = LayoutOptions.Center;
-            label.MaxLines = 1;
-
-            var stack = new VerticalStackLayout { VerticalOptions = LayoutOptions.Center, Children = { Icon(icon, 28), label } };
-            var content = new Grid { Children = { stack } };
-            if (badged)
-            {
-                var dot = Block(10, 10, 999);
-                dot.BackgroundColor = ThemeTokenHelper.Get("ErrorLight");
-                dot.HorizontalOptions = LayoutOptions.Center;
-                dot.VerticalOptions = LayoutOptions.Start;
-                dot.Margin = new Thickness(28, 4, 0, 0);
-                content.Add(dot);
-            }
-
-            var cell = Box(content,
-                selected ? ThemeTokenHelper.Themed("SecondarySoft") : Colors.Transparent,
-                selected ? ThemeTokenHelper.Get("SecondaryLight") : Colors.Transparent, 12);
-
-            var description = $"Tab {name}{(selected ? ", đang chọn" : string.Empty)}{(badged ? ", có việc mới" : string.Empty)}";
-            row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-            row.Add(Tappable(cell, description, () =>
-            {
-                SelectedIndex = index;
-                TabSelected?.Invoke(this, index);
-                Execute(Command, index);
-            }), i);
+            // Ô giữa rộng hơn để chừa đủ chỗ cho vết lõm
+            row.ColumnDefinitions.Add(new ColumnDefinition(i == (int)AppTab.Learn ? new GridLength(96) : GridLength.Star));
         }
 
-        var border = new BoxView { HeightRequest = 2, Color = ThemeTokenHelper.Themed("Border") };
-        return new VerticalStackLayout
+        foreach (AppTab tab in Enum.GetValues<AppTab>())
         {
-            BackgroundColor = ThemeTokenHelper.Themed("Canvas"),
-            Children = { border, row }
-        };
+            if (tab != AppTab.Learn) row.Add(SideCell(tab), (int)tab);
+        }
+
+        root.Add(row);
+        root.Add(CenterButton());
+        root.Add(CenterLabel());
+        return root;
     }
 
-    protected override View BuildSkeleton() => Block(-1, 66, 0);
+    private View SideCell(AppTab tab)
+    {
+        var (icon, name, _) = Tabs[(int)tab];
+        bool selected = tab == ActiveTab;
+
+        var stack = new VerticalStackLayout { VerticalOptions = LayoutOptions.Center, Children = { Icon(icon, 28), TabLabel(name(), selected) } };
+        var content = new Grid { Children = { stack } };
+        if (BadgedTabs?.Contains(tab) == true) content.Add(Dot(new Thickness(26, 4, 0, 0)));
+
+        var cell = Box(content,
+            selected ? ThemeTokenHelper.Themed("SecondarySoft") : Colors.Transparent,
+            selected ? ThemeTokenHelper.Get("SecondaryLight") : Colors.Transparent, 12);
+        cell.Margin = new Thickness(1, 6);
+        return Tappable(cell, Describe(tab, name()), () => Open(tab));
+    }
+
+    private View CenterButton()
+    {
+        var (icon, name, _) = Tabs[(int)AppTab.Learn];
+        bool selected = ActiveTab == AppTab.Learn;
+
+        var content = new Grid { Children = { Icon(icon, 32) } };
+        if (BadgedTabs?.Contains(AppTab.Learn) == true) content.Add(Dot(new Thickness(30, 6, 0, 0)));
+
+        var circle = Box(content,
+            ThemeTokenHelper.Themed(selected ? "SecondarySoft" : "Canvas"),
+            selected ? ThemeTokenHelper.Get("SecondaryLight") : ThemeTokenHelper.Themed("Border"), 999, 3);
+        var button = Tappable(circle, Describe(AppTab.Learn, name()), () => Open(AppTab.Learn));
+        button.WidthRequest = 56;
+        button.HeightRequest = 56;
+        button.Margin = new Thickness(0, 4, 0, 0);
+        button.HorizontalOptions = LayoutOptions.Center;
+        button.VerticalOptions = LayoutOptions.Start;
+        return button;
+    }
+
+    private View CenterLabel()
+    {
+        var label = TabLabel(Tabs[(int)AppTab.Learn].Label(), ActiveTab == AppTab.Learn);
+        label.VerticalOptions = LayoutOptions.End;
+        label.Margin = new Thickness(0, 0, 0, 5);
+        label.InputTransparent = true;
+        AutomationProperties.SetIsInAccessibleTree(label, false);
+        return label;
+    }
+
+    private static Label TabLabel(string name, bool selected)
+    {
+        var label = Text(name, "VfCaption", ThemeTokenHelper.Themed(selected ? "SecondaryText" : "TextSecondary"));
+        label.FontSize = 11;
+        label.FontFamily = "NunitoExtraBold";
+        label.HorizontalOptions = LayoutOptions.Center;
+        label.MaxLines = 1;
+        return label;
+    }
+
+    private static Border Dot(Thickness margin)
+    {
+        var dot = Block(10, 10, 999);
+        dot.BackgroundColor = ThemeTokenHelper.Get("ErrorLight");
+        dot.HorizontalOptions = LayoutOptions.Center;
+        dot.VerticalOptions = LayoutOptions.Start;
+        dot.Margin = margin;
+        return dot;
+    }
+
+    private string Describe(AppTab tab, string name) =>
+        $"Tab {name}{(tab == ActiveTab ? ", đang chọn" : string.Empty)}{(BadgedTabs?.Contains(tab) == true ? ", có việc mới" : string.Empty)}";
+
+    private void Open(AppTab tab)
+    {
+        if (tab != ActiveTab && Shell.Current is { } shell) _ = shell.GoToAsync(Tabs[(int)tab].Route);
+    }
+
+    protected override View BuildSkeleton() => Block(-1, 64, 30);
+
+    /// <summary>Nền thanh bo tròn với đường cong lõm (Bezier) ở giữa cho nút nổi.</summary>
+    private sealed class NotchedBarDrawable(Color fill, Color stroke) : IDrawable
+    {
+        public void Draw(ICanvas canvas, RectF dirtyRect)
+        {
+            float w = dirtyRect.Width;
+            float h = dirtyRect.Height;
+            if (w <= 40 || h <= 20) return;
+
+            float r = Math.Min(30f, h / 2f);
+            float cx = w / 2f;
+            const float notchHalf = 60f;
+            const float notchDepth = 39f;
+
+            var path = new PathF();
+            path.MoveTo(r, 1f);
+            path.LineTo(cx - notchHalf, 1f);
+            path.CurveTo(cx - 42f, 1f, cx - 35f, notchDepth, cx, notchDepth);
+            path.CurveTo(cx + 35f, notchDepth, cx + 42f, 1f, cx + notchHalf, 1f);
+            path.LineTo(w - r, 1f);
+            path.CurveTo(w - 1f, 1f, w - 1f, 1f, w - 1f, r);
+            path.LineTo(w - 1f, h - r);
+            path.CurveTo(w - 1f, h - 1f, w - 1f, h - 1f, w - r, h - 1f);
+            path.LineTo(r, h - 1f);
+            path.CurveTo(1f, h - 1f, 1f, h - 1f, 1f, h - r);
+            path.LineTo(1f, r);
+            path.CurveTo(1f, 1f, 1f, 1f, r, 1f);
+            path.Close();
+
+            canvas.FillColor = fill;
+            canvas.FillPath(path);
+            canvas.StrokeColor = stroke;
+            canvas.StrokeSize = 2f;
+            canvas.DrawPath(path);
+        }
+    }
 }
 
 /// <summary>Tiêu đề tab căn trái, cùng vị trí ở mọi tab.</summary>
@@ -88,7 +180,15 @@ public sealed class TabHeader : VfComponent
     public static readonly BindableProperty TitleProperty = Prop<TabHeader, string>(nameof(Title), string.Empty);
     public static readonly BindableProperty TrailingProperty = Prop<TabHeader, View>(nameof(Trailing));
 
+    public static readonly BindableProperty ShowBackProperty = Prop<TabHeader, bool>(nameof(ShowBack));
+    public static readonly BindableProperty ShowProfileProperty = Prop<TabHeader, bool>(nameof(ShowProfile));
+
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
+
+    public bool ShowBack { get => (bool)GetValue(ShowBackProperty); set => SetValue(ShowBackProperty, value); }
+
+    /// <summary>Avatar ở góc trái để mở Hồ sơ.</summary>
+    public bool ShowProfile { get => (bool)GetValue(ShowProfileProperty); set => SetValue(ShowProfileProperty, value); }
 
     /// <summary>Nút ở góc phải (chuông, thêm bạn...).</summary>
     public View? Trailing { get => (View?)GetValue(TrailingProperty); set => SetValue(TrailingProperty, value); }
@@ -103,14 +203,26 @@ public sealed class TabHeader : VfComponent
         {
             MinimumHeightRequest = 56,
             Padding = new Thickness(20, 4),
-            ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)],
+            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)],
             ColumnSpacing = 8
         };
-        grid.Add(title);
+        if (ShowBack || ShowProfile)
+        {
+            var leading = new VfIconButton
+            {
+                IconSource = ShowBack ? "ic_prev.png" : "ic_profile.png",
+                Description = ShowBack ? AppStrings.Back : AppStrings.Profile
+            };
+            leading.Clicked += (_, _) => _ = Shell.Current.GoToAsync(ShowBack ? ".." : "profile");
+            grid.Padding = new Thickness(8, 4, 12, 4);
+            grid.Add(leading);
+        }
+
+        grid.Add(title, 1);
         if (Trailing is { } trailing)
         {
             (trailing.Parent as Layout)?.Remove(trailing);
-            grid.Add(trailing, 1);
+            grid.Add(trailing, 2);
         }
 
         return grid;

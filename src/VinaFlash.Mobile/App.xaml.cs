@@ -18,6 +18,7 @@ public partial class App : Microsoft.Maui.Controls.Application
     {
         InitializeComponent();
         DesignTheme.Initialize(this, preferences.HighContrastEnabled);
+        if (preferences.DarkModeOverride is { } dark) UserAppTheme = dark ? AppTheme.Dark : AppTheme.Light;
         _shell = shell;
         _autoSync = autoSync;
         _rewardHost = rewardHost;

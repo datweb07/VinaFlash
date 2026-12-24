@@ -388,8 +388,8 @@ public sealed partial class LeaderboardViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task GoBackAsync()
+    private async Task OpenProfileAsync()
     {
-        await Shell.Current.GoToAsync("..");
+        await Shell.Current.GoToAsync("profile");
     }
 }

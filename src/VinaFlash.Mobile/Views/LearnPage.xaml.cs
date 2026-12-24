@@ -1,3 +1,6 @@
+using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Services;
+using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Views;
@@ -17,6 +20,7 @@ public partial class LearnPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        await ShowFirstRunAsync();
         await _viewModel.LoadCommand.ExecuteAsync(null);
     }
 
@@ -85,5 +89,24 @@ public partial class LearnPage : ContentPage
         if (element.BindingContext is not StageRoadmapViewModel stage) return;
 
         _viewModel.SelectStageCommand.Execute(stage);
+    }
+
+    /// <summary>Mở phần chào mừng cho người mới, và lời mời lưu tiến độ sau bài đầu tiên.</summary>
+    private static async Task ShowFirstRunAsync()
+    {
+        var services = IPlatformApplication.Current!.Services;
+        var preferences = services.GetRequiredService<IAppPreferencesService>();
+        var stats = await services.GetRequiredService<ILocalLearningRepository>().GetProfileStatsAsync();
+        var token = await services.GetRequiredService<ITokenStorageService>().GetAccessTokenAsync();
+        WidgetStateBridge.UpdateWidgetSnapshot(stats.CurrentStreak, stats.TodayXp, stats.DailyGoalXp, stats.StreakValidThroughLocal);
+
+        if (FirstRunPolicy.ShouldShowOnboarding(preferences.OnboardingCompleted, !string.IsNullOrWhiteSpace(token), stats.TotalXp))
+        {
+            await Shell.Current.GoToAsync("onboarding");
+        }
+        else if (FirstRunPolicy.ShouldShowAfterFirstLesson(preferences.PendingFirstLessonPrompt, stats.TotalXp))
+        {
+            await Shell.Current.GoToAsync("onboarding?mode=after");
+        }
     }
 }

@@ -4,31 +4,17 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:TrophyAndQuestsViewModel"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False"
-    Title="Tủ Huy hiệu &amp; Nhiệm vụ">
+    Title="Nhiệm vụ">
 
     <Grid RowDefinitions="Auto,Auto,*">
 
         <!-- Thanh tiêu đề -->
-        <Grid Grid.Row="0"
-              ColumnDefinitions="Auto,*,Auto"
-              Padding="16,14"
-              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
-            <components:OutlinedButton Grid.Column="0"
-                                       Text="Quay lại"
-                                       IsCompact="True"
-                                       Tone="Neutral"
-                                       Command="{Binding GoBackCommand}" />
-            <Label Grid.Column="1"
-                   Text="Huy hiệu &amp; Nhiệm vụ"
-                   Style="{StaticResource SectionTitleStyle}"
-                   HorizontalTextAlignment="Center"
-                   VerticalTextAlignment="Center" />
-            <BoxView Grid.Column="2" WidthRequest="64" Color="Transparent" />
-        </Grid>
+        <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.TabQuests}" ShowProfile="True" />
 
         <!-- Thanh chuyển 2 Tab: Nhiệm vụ / Tủ Huy hiệu -->
         <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10" Padding="16,6,16,10">
@@ -46,7 +32,13 @@
 
         <RefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
-                <VerticalStackLayout Padding="16,8,16,32" Spacing="14">
+                <VerticalStackLayout Padding="16,8,16,128" Spacing="14">
+
+                    <components:EventEntry />
+                    <components:ListRow IsVisible="{Binding IsQuestsTab}"
+                                        IconSource="tab_social.png"
+                                        Title="{x:Static strings:AppStrings.QuestsFriends}"
+                                        Command="{Binding OpenFriendQuestsCommand}" />
 
                     <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
                         <Label Text="{Binding ErrorMessage}"
@@ -237,5 +229,7 @@
             </VerticalStackLayout>
         </Grid>
 
+
+        <components:AppTabBar Grid.Row="0" Grid.RowSpan="3" ActiveTab="Quests" />
     </Grid>
 </ContentPage>

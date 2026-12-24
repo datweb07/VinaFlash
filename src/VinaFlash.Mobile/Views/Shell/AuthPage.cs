@@ -1,0 +1,110 @@
+using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Interfaces;
+using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Resources.Strings;
+
+namespace VinaFlash.Mobile.Views;
+
+/// <summary>Đăng nhập / tạo tài khoản. Thành công thì gộp ngay tiến độ khách trên máy vào tài khoản.</summary>
+public sealed class AuthPage : VfPage, IQueryAttributable
+{
+    private readonly Entry _name = Field(AppStrings.DisplayName);
+    private readonly Entry _email = Field(AppStrings.Email, Keyboard.Email);
+    private readonly Entry _password = Field(AppStrings.PasswordHint, password: true);
+    private readonly View _nameBox;
+    private readonly Label _error;
+    private readonly PrimaryButton _submit;
+    private readonly OutlinedButton _switch;
+    private bool _register;
+
+    public AuthPage() : base(AppStrings.Profile, back: true)
+    {
+        _nameBox = Labeled(AppStrings.DisplayName, _name);
+        _error = Styled(string.Empty, "VfBody");
+        _error.SetAppThemeColor(Label.TextColorProperty, ThemeTokenHelper.Get("ErrorLight"), ThemeTokenHelper.Get("ErrorDark"));
+        _error.IsVisible = false;
+        _submit = new PrimaryButton { Command = new Command(async () => await SubmitAsync()) };
+        _switch = new OutlinedButton { IsTextOnly = true, Tone = ComponentTone.Accent, Command = new Command(() => SetMode(!_register)) };
+
+        Body.Add(_nameBox);
+        Body.Add(Labeled(AppStrings.Email, _email));
+        Body.Add(Labeled(AppStrings.Password, _password));
+        Body.Add(_error);
+        Body.Add(_submit);
+        Body.Add(_switch);
+        SetMode(false);
+    }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query) =>
+        SetMode(query.TryGetValue("mode", out var mode) && mode?.ToString() == "register");
+
+    private void SetMode(bool register)
+    {
+        _register = register;
+        _nameBox.IsVisible = register;
+        _submit.Text = register ? AppStrings.SignUp : AppStrings.SignIn;
+        _switch.Text = register ? $"{AppStrings.HaveAccount} {AppStrings.SignIn}" : $"{AppStrings.NoAccount} {AppStrings.SignUp}";
+        _error.IsVisible = false;
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_submit.IsLoading) return;
+        _error.IsVisible = false;
+        _submit.IsLoading = true;
+        try
+        {
+            var api = Service<IApiClient>();
+            var email = (_email.Text ?? string.Empty).Trim();
+            var result = _register
+                ? await api.RegisterAsync(new RegisterRequest(email, _password.Text ?? string.Empty, (_name.Text ?? string.Empty).Trim()))
+                : await api.LoginAsync(new LoginRequest(email, _password.Text ?? string.Empty));
+
+            if (!result.IsSuccess || result.Value is null)
+            {
+                Show(result.ErrorCode == "NETWORK_ERROR" ? AppStrings.NoNetwork
+                    : _register ? result.ErrorMessage ?? AppStrings.NoNetwork
+                    : AppStrings.AuthFailed);
+                return;
+            }
+
+            await Service<ITokenStorageService>().SaveSessionAsync(result.Value);
+            _password.Text = string.Empty;
+
+            // Đẩy bài đã học khi còn là khách lên tài khoản; máy chủ chống trùng theo mã lượt học
+            await Service<ISyncService>().SyncNowAsync();
+            await Shell.Current.GoToAsync("..");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message);
+            Show(AppStrings.NoNetwork);
+        }
+        finally
+        {
+            _submit.IsLoading = false;
+        }
+    }
+
+    private void Show(string message)
+    {
+        _error.Text = message;
+        _error.IsVisible = true;
+        SemanticScreenReader.Announce(message);
+    }
+
+    private static Entry Field(string placeholder, Keyboard? keyboard = null, bool password = false)
+    {
+        var entry = new Entry { Placeholder = placeholder, IsPassword = password, Keyboard = keyboard ?? Keyboard.Default };
+        entry.SetDynamicResource(StyleProperty, "FormEntryStyle");
+        SemanticProperties.SetDescription(entry, placeholder);
+        return entry;
+    }
+
+    private static View Labeled(string label, Entry entry)
+    {
+        var wrapper = new Border { Content = entry };
+        wrapper.SetDynamicResource(StyleProperty, "InputWrapperStyle");
+        return new VerticalStackLayout { Spacing = 6, Children = { Styled(label, "VfHeading"), wrapper } };
+    }
+}

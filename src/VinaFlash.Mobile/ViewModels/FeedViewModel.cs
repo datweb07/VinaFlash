@@ -236,5 +236,11 @@ public partial class FeedViewModel : BaseViewModel
     private async Task OpenFriendsAsync() => await Shell.Current.GoToAsync("friends");
 
     [RelayCommand]
+    private async Task OpenNotificationsAsync() => await Shell.Current.GoToAsync("notifications");
+
+    [RelayCommand]
+    private async Task OpenFriendEngagementAsync() => await Shell.Current.GoToAsync("friend-engagement");
+
+    [RelayCommand]
     private async Task GoBackAsync() => await Shell.Current.GoToAsync("..");
 }

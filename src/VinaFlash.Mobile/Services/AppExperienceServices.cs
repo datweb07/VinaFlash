@@ -6,6 +6,10 @@ public interface IAppPreferencesService
     bool SoundEnabled { get; set; }
     bool ReduceMotionEnabled { get; set; }
     bool HighContrastEnabled { get; set; }
+    bool? DarkModeOverride { get; set; }
+    bool OnboardingCompleted { get; set; }
+    bool PendingFirstLessonPrompt { get; set; }
+    string LearnReason { get; set; }
     bool DailyReminderEnabled { get; set; }
     string DailyReminderTime { get; set; }
     bool HeartsEnabled { get; set; }
@@ -29,6 +33,34 @@ public sealed class MauiAppPreferencesService : IAppPreferencesService
     {
         get => Preferences.Default.Get("vf_reduce_motion_enabled", false);
         set => Preferences.Default.Set("vf_reduce_motion_enabled", value);
+    }
+
+    public bool? DarkModeOverride
+    {
+        get => Preferences.Default.ContainsKey("vf_dark_mode") ? Preferences.Default.Get("vf_dark_mode", false) : null;
+        set
+        {
+            if (value is { } dark) Preferences.Default.Set("vf_dark_mode", dark);
+            else Preferences.Default.Remove("vf_dark_mode");
+        }
+    }
+
+    public bool OnboardingCompleted
+    {
+        get => Preferences.Default.Get("vf_onboarding_done", false);
+        set => Preferences.Default.Set("vf_onboarding_done", value);
+    }
+
+    public bool PendingFirstLessonPrompt
+    {
+        get => Preferences.Default.Get("vf_first_lesson_prompt", false);
+        set => Preferences.Default.Set("vf_first_lesson_prompt", value);
+    }
+
+    public string LearnReason
+    {
+        get => Preferences.Default.Get("vf_learn_reason", string.Empty);
+        set => Preferences.Default.Set("vf_learn_reason", value);
     }
 
     public bool HighContrastEnabled

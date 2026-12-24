@@ -94,6 +94,8 @@ public partial class TopStatsBar : ContentView
         set => SetValue(OpenShopCommandProperty, value);
     }
 
+    public ICommand OpenProfileCommand { get; } = new Command(() => _ = Shell.Current?.GoToAsync("profile"));
+
     public TopStatsBar()
     {
         InitializeComponent();
