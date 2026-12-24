@@ -105,6 +105,9 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     // Privacy & Compliance (Giai đoạn 17)
     public DbSet<UserPrivacyCompliance> UserPrivacyCompliances => Set<UserPrivacyCompliance>();
 
+    // Nhật ký việc định kỳ
+    public DbSet<JobRun> JobRuns => Set<JobRun>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -768,6 +771,18 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasQueryFilter(m => !m.IsDeleted);
+        });
+
+        builder.Entity<JobRun>(entity =>
+        {
+            entity.ToTable("job_runs");
+            entity.HasKey(j => j.Id);
+            entity.Property(j => j.JobName).HasMaxLength(60).IsRequired();
+            entity.Property(j => j.Summary).HasMaxLength(1000);
+            entity.Property(j => j.Error).HasMaxLength(1000);
+            entity.HasIndex(j => j.StartedAtUtc);
+            // Khóa chống chạy trùng: mỗi việc chỉ có tối đa một dòng Running (0)
+            entity.HasIndex(j => j.JobName).IsUnique().HasFilter("\"Status\" = 0");
         });
 
         builder.Entity<XpAnomalyFlag>(entity =>

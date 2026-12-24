@@ -4,7 +4,7 @@ using VinaFlash.Domain.Enums;
 namespace VinaFlash.Domain.Entities;
 
 /// <summary>
-/// Mục từ điển Anh–Việt phục vụ tính năng chạm-để-dịch trong bài đọc & thêm nhanh vào Flashcard SM-2.
+/// Mục từ điển Anh-Việt phục vụ tính năng chạm-để-dịch trong bài đọc & thêm nhanh vào Flashcard SM-2.
 /// </summary>
 public sealed class DictionaryEntry : BaseEntity
 {

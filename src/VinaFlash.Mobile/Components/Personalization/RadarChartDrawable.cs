@@ -11,7 +11,7 @@ public sealed class RadarChartDrawable : IDrawable
     public RadarSkillScoresDto Scores { get; set; } = new(
         30, 30, 30, 30, 30, 30,
         Domain.Enums.CefrLevel.A1,
-        "A1 – Sơ cấp",
+        "A1 - Sơ cấp",
         ProficiencyAndAdaptiveEngine.ProficiencyDisclaimerVi);
 
     public bool IsDarkTheme { get; set; }

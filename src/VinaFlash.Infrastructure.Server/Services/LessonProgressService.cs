@@ -38,6 +38,7 @@ public sealed class LessonProgressService : ILessonProgressService
     private readonly IFriendEngagementService _friendEngagementService;
     private readonly ISeasonalEventService _seasonalEventService;
     private readonly ILeagueService _leagueService;
+    private readonly IStreakService _streakService;
 
     public LessonProgressService(
         AppDbContext db,
@@ -46,7 +47,8 @@ public sealed class LessonProgressService : ILessonProgressService
         IEconomyService economyService,
         IFriendEngagementService friendEngagementService,
         ISeasonalEventService seasonalEventService,
-        ILeagueService leagueService)
+        ILeagueService leagueService,
+        IStreakService streakService)
     {
         _db = db;
         _xpCalculator = xpCalculator;
@@ -55,6 +57,7 @@ public sealed class LessonProgressService : ILessonProgressService
         _friendEngagementService = friendEngagementService;
         _seasonalEventService = seasonalEventService;
         _leagueService = leagueService;
+        _streakService = streakService;
     }
 
     public async Task<Result<LessonAttemptResultDto>> SubmitAttemptAsync(
@@ -101,7 +104,7 @@ public sealed class LessonProgressService : ILessonProgressService
                 TotalXp: stats.TotalXp,
                 TodayXp: existingTodayXp,
                 DailyGoalXp: stats.DailyGoalXp,
-                CurrentStreak: stats.CurrentStreak,
+                CurrentStreak: await _streakService.GetEffectiveAsync(stats, ct),
                 LongestStreak: stats.LongestStreak,
                 NewlyUnlockedAchievements: Array.Empty<UnlockedAchievementDto>()));
         }
@@ -195,8 +198,7 @@ public sealed class LessonProgressService : ILessonProgressService
         }
 
         int todayXpBefore = activity.XpEarned;
-        int streakBefore = stats.CurrentStreak;
-        bool streakFreezeUsed = false;
+        var streak = new StudyStreakResult(stats.CurrentStreak, stats.CurrentStreak, FreezeUsed: false);
 
         if (xpCalc.IsPassed)
         {
@@ -208,42 +210,7 @@ public sealed class LessonProgressService : ILessonProgressService
             activity.XpEarned += xpCalc.XpAwarded;
             stats.TotalXp += xpCalc.XpAwarded;
 
-            int availableFreezes = await _economyService.GetStreakFreezeCountAsync(userId, ct);
-            var streakUpdate = _xpCalculator.UpdateStreakWithFreeze(
-                stats.LastStudyDateLocal,
-                todayLocal,
-                stats.CurrentStreak,
-                stats.LongestStreak,
-                availableFreezes);
-
-            if (streakUpdate.StreakFreezeConsumed)
-            {
-                streakFreezeUsed = await _economyService.TryConsumeStreakFreezeAsync(userId, ct);
-                if (!streakFreezeUsed)
-                {
-                    // Fallback an toàn nếu khiên vừa bị tiêu thụ bởi luồng khác
-                    var fallback = _xpCalculator.UpdateStreak(
-                        stats.LastStudyDateLocal,
-                        todayLocal,
-                        stats.CurrentStreak,
-                        stats.LongestStreak);
-                    stats.CurrentStreak = fallback.CurrentStreak;
-                    stats.LongestStreak = fallback.LongestStreak;
-                    stats.LastStudyDateLocal = fallback.LastStudyDateLocal;
-                }
-                else
-                {
-                    stats.CurrentStreak = streakUpdate.CurrentStreak;
-                    stats.LongestStreak = streakUpdate.LongestStreak;
-                    stats.LastStudyDateLocal = streakUpdate.LastStudyDateLocal;
-                }
-            }
-            else
-            {
-                stats.CurrentStreak = streakUpdate.CurrentStreak;
-                stats.LongestStreak = streakUpdate.LongestStreak;
-                stats.LastStudyDateLocal = streakUpdate.LastStudyDateLocal;
-            }
+            streak = await _streakService.RecordStudyAsync(stats, todayLocal, now, ct);
         }
 
         activity.MarkUpdated(now);
@@ -254,35 +221,6 @@ public sealed class LessonProgressService : ILessonProgressService
         if (user is not null)
         {
             user.LastActiveAt = now;
-        }
-
-        // GĐ8: Tự phát sự kiện Feed trong cùng transaction khi đạt mốc Streak nổi bật
-        if (stats.CurrentStreak > streakBefore &&
-            stats.CurrentStreak is 3 or 7 or 14 or 30 or 50 or 100 or 365)
-        {
-            string streakDedupe = $"streak:{userId:N}:{stats.CurrentStreak}";
-            bool alreadyEmitted = await _db.ActivityEvents
-                .AsNoTracking()
-                .AnyAsync(e => e.DedupeKey == streakDedupe, ct);
-            if (!alreadyEmitted)
-            {
-                var visibility = await _db.UserProfileCustomizations
-                    .AsNoTracking()
-                    .Where(c => c.UserId == userId)
-                    .Select(c => (ProfileVisibility?)c.Visibility)
-                    .FirstOrDefaultAsync(ct) ?? ProfileVisibility.Private;
-
-                _db.ActivityEvents.Add(new ActivityEvent
-                {
-                    UserId = userId,
-                    EventType = ActivityEventType.StreakMilestone,
-                    PayloadJson = $"{{\"streakDays\":{stats.CurrentStreak}}}",
-                    Visibility = visibility,
-                    DedupeKey = streakDedupe,
-                    CreatedAt = now,
-                    UpdatedAt = now
-                });
-            }
         }
 
         await _db.SaveChangesAsync(ct);
@@ -314,8 +252,7 @@ public sealed class LessonProgressService : ILessonProgressService
             todayXpBefore,
             activity.XpEarned,
             stats.DailyGoalXp,
-            streakBefore,
-            stats.CurrentStreak,
+            streak,
             newlyUnlocked,
             ct);
 
@@ -330,12 +267,12 @@ public sealed class LessonProgressService : ILessonProgressService
             TotalXp: stats.TotalXp,
             TodayXp: activity.XpEarned,
             DailyGoalXp: stats.DailyGoalXp,
-            CurrentStreak: stats.CurrentStreak,
+            CurrentStreak: await _streakService.GetEffectiveAsync(stats, ct),
             LongestStreak: stats.LongestStreak,
             NewlyUnlockedAchievements: newlyUnlocked,
             CoinsAwarded: coinsAwarded,
             GemsAwarded: gemsAwarded,
-            StreakFreezeUsed: streakFreezeUsed));
+            StreakFreezeUsed: streak.FreezeUsed));
     }
 
     public async Task<UserProfileStats> GetOrCreateStatsAsync(Guid userId, CancellationToken ct = default)
@@ -476,8 +413,7 @@ public sealed class LessonProgressService : ILessonProgressService
         int todayXpBefore,
         int todayXpAfter,
         int dailyGoalXp,
-        int streakBefore,
-        int streakAfter,
+        StudyStreakResult streak,
         IReadOnlyList<UnlockedAchievementDto> newlyUnlocked,
         CancellationToken ct)
     {
@@ -538,47 +474,10 @@ public sealed class LessonProgressService : ILessonProgressService
             }
         }
 
-        // 3. Thưởng mốc Streak (Xu + Kim cương - kim cương chỉ kiếm qua mốc/thành tích/sự kiện)
-        if (streakAfter > streakBefore && EconomyRewardCalculator.IsGemStreakMilestone(streakAfter))
-        {
-            if (formulas.StreakMilestoneCoins > 0)
-            {
-                var streakCoinRes = await _economyService.CreditAsync(
-                    userId,
-                    CurrencyType.Coin,
-                    formulas.StreakMilestoneCoins,
-                    WalletTransactionReason.StreakMilestone,
-                    idempotencyKey: $"streak_coins:{userId:N}:{streakAfter}:{todayLocal:yyyyMMdd}",
-                    referenceId: streakAfter.ToString(),
-                    note: $"Mốc chuỗi {streakAfter} ngày liên tiếp",
-                    enforceDailyCoinCap: false,
-                    ct: ct);
-
-                if (streakCoinRes.IsSuccess && streakCoinRes.Value is not null)
-                {
-                    totalCoins += streakCoinRes.Value.Amount;
-                }
-            }
-
-            if (formulas.StreakMilestoneGems > 0)
-            {
-                var streakGemRes = await _economyService.CreditAsync(
-                    userId,
-                    CurrencyType.Gem,
-                    formulas.StreakMilestoneGems,
-                    WalletTransactionReason.StreakMilestone,
-                    idempotencyKey: $"streak_gems:{userId:N}:{streakAfter}:{todayLocal:yyyyMMdd}",
-                    referenceId: streakAfter.ToString(),
-                    note: $"Mốc chuỗi {streakAfter} ngày liên tiếp",
-                    enforceDailyCoinCap: false,
-                    ct: ct);
-
-                if (streakGemRes.IsSuccess && streakGemRes.Value is not null)
-                {
-                    totalGems += streakGemRes.Value.Amount;
-                }
-            }
-        }
+        // 3. Thưởng mốc chuỗi ngày (dùng chung với luyện tập)
+        var (streakCoins, streakGems) = await _streakService.AwardMilestoneAsync(userId, streak, todayLocal, ct);
+        totalCoins += streakCoins;
+        totalGems += streakGems;
 
         // 4. Kim cương thưởng mở khóa thành tích mới
         if (formulas.AchievementUnlockGems > 0)

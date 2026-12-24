@@ -1,0 +1,54 @@
+name: Scheduled jobs
+
+# Thay cho tác vụ nền trong API (gói Render Free ngủ sau 15 phút nên tác vụ nền không đáng tin).
+# Cần: secret JOBS_SECRET (trùng với biến Jobs__Secret trên Render) và API_BASE_URL (variable hoặc secret).
+# Lưu ý: GitHub tự tắt lịch của repo công khai sau 60 ngày không có hoạt động. Bật lại ở tab Actions.
+on:
+  schedule:
+    - cron: "20 0 * * 1"   # 07:20 thứ Hai giờ Việt Nam, ngay sau khi tuần giải đấu kết thúc
+    - cron: "10 19 * * *"  # 02:10 mỗi đêm giờ Việt Nam
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Việc cần chạy
+        type: choice
+        options: [ daily-maintenance, league-settle ]
+        default: daily-maintenance
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      JOB: ${{ inputs.job || (github.event.schedule == '20 0 * * 1' && 'league-settle' || 'daily-maintenance') }}
+      API: ${{ vars.API_BASE_URL || secrets.API_BASE_URL }}
+      JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
+
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -n "$API" ] && [ -n "$JOBS_SECRET" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Chưa có API_BASE_URL hoặc JOBS_SECRET nên việc định kỳ KHÔNG chạy."
+          fi
+
+      - name: Wake the API
+        if: steps.config.outputs.ready == 'true'
+        run: curl -fsS --retry 8 --retry-delay 15 --retry-all-errors --max-time 90 "${API%/}/health"
+
+      - name: Run job
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          status=$(curl -sS -o body.json -w '%{http_code}' --max-time 660 \
+            --retry 3 --retry-delay 30 --retry-connrefused \
+            -X POST -H "X-Job-Key: ${JOBS_SECRET}" -H "Content-Length: 0" \
+            "${API%/}/api/internal/jobs/${JOB}")
+          echo "${JOB}: HTTP ${status}"
+          cat body.json; echo
+          # 409 = lần chạy khác đang làm việc này, không phải lỗi
+          [ "$status" = "200" ] || [ "$status" = "409" ]

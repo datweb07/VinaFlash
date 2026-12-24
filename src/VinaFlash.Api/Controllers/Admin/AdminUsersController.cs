@@ -23,19 +23,25 @@ public sealed class AdminUsersController : ControllerBase
     private readonly IAuditLogService _audit;
     private readonly IDateTimeProvider _clock;
     private readonly IValidator<UpdateUserRoleRequest> _roleValidator;
+    private readonly IStreakService _streakService;
+    private readonly IAccountStatusService _accountStatus;
 
     public AdminUsersController(
         AppDbContext db,
         UserManager<AppUser> userManager,
         IAuditLogService audit,
         IDateTimeProvider clock,
-        IValidator<UpdateUserRoleRequest> roleValidator)
+        IValidator<UpdateUserRoleRequest> roleValidator,
+        IStreakService streakService,
+        IAccountStatusService accountStatus)
     {
         _db = db;
         _userManager = userManager;
         _audit = audit;
         _clock = clock;
         _roleValidator = roleValidator;
+        _streakService = streakService;
+        _accountStatus = accountStatus;
     }
 
     [HttpGet]
@@ -112,6 +118,7 @@ public sealed class AdminUsersController : ControllerBase
             .GroupBy(x => x.UserId)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(x => x.RoleName).ToList());
 
+        var streaks = await _streakService.GetEffectiveManyAsync(statsMap.Values.ToList(), ct);
         var items = users.Select(u =>
         {
             statsMap.TryGetValue(u.Id, out var s);
@@ -120,9 +127,9 @@ public sealed class AdminUsersController : ControllerBase
                 u.Email ?? string.Empty,
                 u.DisplayName,
                 rolesByUser.GetValueOrDefault(u.Id, Array.Empty<string>()),
-                u.IsLocked,
+                u.IsLockedNow(),
                 s?.TotalXp ?? 0,
-                s?.CurrentStreak ?? 0,
+                streaks.GetValueOrDefault(u.Id),
                 u.CreatedAt,
                 u.LastActiveAt);
         }).ToList();
@@ -171,11 +178,11 @@ public sealed class AdminUsersController : ControllerBase
             user.Email ?? string.Empty,
             user.DisplayName,
             roles,
-            user.IsLocked,
+            user.IsLockedNow(),
             user.CreatedAt,
             user.LastActiveAt,
             stats?.TotalXp ?? 0,
-            stats?.CurrentStreak ?? 0,
+            await _streakService.GetEffectiveAsync(stats, ct),
             stats?.LongestStreak ?? 0,
             stats?.DailyGoalXp ?? 20,
             stats?.TimeZoneId ?? "Asia/Ho_Chi_Minh",
@@ -224,6 +231,7 @@ public sealed class AdminUsersController : ControllerBase
         }
 
         await _db.SaveChangesAsync(ct);
+        _accountStatus.Invalidate(id);
         await _audit.RecordAsync(actorId, "USER_LOCK", "User", id.ToString(), new { email = user.Email, revokedTokens = activeTokens.Count }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
         return NoContent();
     }
@@ -238,7 +246,9 @@ public sealed class AdminUsersController : ControllerBase
         if (user is null) return NotFound();
 
         user.IsLocked = false;
+        user.LockoutEnd = null;
         await _db.SaveChangesAsync(ct);
+        _accountStatus.Invalidate(id);
         await _audit.RecordAsync(actorId, "USER_UNLOCK", "User", id.ToString(), new { email = user.Email }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
         return NoContent();
     }

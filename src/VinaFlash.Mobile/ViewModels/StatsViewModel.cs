@@ -367,7 +367,7 @@ public partial class StatsViewModel : BaseViewModel
                 }
 
                 HasLeaderboard = LeaderboardEntries.Count > 0;
-                LeaderboardNote = $"Tuần {lbRes.Value.WeekStartLocal:dd/MM} – {lbRes.Value.WeekEndLocal:dd/MM}";
+                LeaderboardNote = $"Tuần {lbRes.Value.WeekStartLocal:dd/MM} - {lbRes.Value.WeekEndLocal:dd/MM}";
             }
             else
             {

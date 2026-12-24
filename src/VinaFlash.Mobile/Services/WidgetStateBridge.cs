@@ -10,8 +10,11 @@ public static class WidgetStateBridge
     public const string KeyStreak = "streak";
     public const string KeyTodayXp = "today_xp";
     public const string KeyDailyGoalXp = "daily_goal_xp";
+    public const string KeyStreakValidThrough = "streak_valid_through";
+    public const string KeySnapshotDate = "snapshot_date";
+    public const string DateFormat = "yyyy-MM-dd";
 
-    public static void UpdateWidgetSnapshot(int streak, int todayXp, int dailyGoalXp)
+    public static void UpdateWidgetSnapshot(int streak, int todayXp, int dailyGoalXp, DateOnly? streakValidThrough)
     {
 #if ANDROID
         try
@@ -24,6 +27,9 @@ public static class WidgetStateBridge
                 editor.PutInt(KeyStreak, Math.Max(0, streak));
                 editor.PutInt(KeyTodayXp, Math.Max(0, todayXp));
                 editor.PutInt(KeyDailyGoalXp, Math.Max(10, dailyGoalXp));
+                // Widget tự vẽ lại khi app không mở, nên phải biết số liệu còn đúng tới ngày nào
+                editor.PutString(KeyStreakValidThrough, streakValidThrough?.ToString(DateFormat, System.Globalization.CultureInfo.InvariantCulture));
+                editor.PutString(KeySnapshotDate, DateTime.Now.ToString(DateFormat, System.Globalization.CultureInfo.InvariantCulture));
                 editor.Apply();
             }
 

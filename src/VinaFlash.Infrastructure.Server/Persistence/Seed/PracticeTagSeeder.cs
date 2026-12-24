@@ -7,7 +7,7 @@ using VinaFlash.Domain.Enums;
 namespace VinaFlash.Infrastructure.Server.Persistence.Seed;
 
 /// <summary>
-/// Tự động gắn thẻ kỹ năng, CEFR, chủ đề và thẻ giải thích ngữ pháp Anh–Việt cho các Exercise hiện có (idempotent).
+/// Tự động gắn thẻ kỹ năng, CEFR, chủ đề và thẻ giải thích ngữ pháp Anh-Việt cho các Exercise hiện có (idempotent).
 /// Tái sử dụng 100% ngân hàng Exercise thay vì tạo bảng câu hỏi trùng lặp.
 /// </summary>
 public static class PracticeTagSeeder

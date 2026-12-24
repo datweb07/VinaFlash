@@ -5,7 +5,7 @@ namespace VinaFlash.Application.Notifications;
 
 /// <summary>
 /// Quy tắc thông báo nhẹ nhàng thuần Application (0 dependency DB/UI):
-/// - Tôn trọng giờ yên tĩnh (hỗ trợ cả khoảng qua nửa đêm như 22:00–07:00).
+/// - Tôn trọng giờ yên tĩnh (hỗ trợ cả khoảng qua nửa đêm như 22:00-07:00).
 /// - Chỉ nhắc "sắp mất streak" khi hôm nay người dùng CHƯA học.
 /// - Trần tối đa N thông báo/ngày (mặc định 3) và lời nhắn tích cực, không gây áp lực/xấu hổ.
 /// </summary>

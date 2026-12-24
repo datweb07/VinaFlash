@@ -25,6 +25,13 @@ public sealed class VinaFlashStreakWidgetProvider : AppWidgetProvider
         int todayXp = prefs?.GetInt(WidgetStateBridge.KeyTodayXp, 0) ?? 0;
         int dailyGoal = prefs?.GetInt(WidgetStateBridge.KeyDailyGoalXp, 20) ?? 20;
 
+        // So sánh chuỗi yyyy-MM-dd theo thứ tự chữ cũng là so sánh theo ngày
+        string today = DateTime.Now.ToString(WidgetStateBridge.DateFormat, System.Globalization.CultureInfo.InvariantCulture);
+        string? validThrough = prefs?.GetString(WidgetStateBridge.KeyStreakValidThrough, null);
+        if (validThrough is not null && string.CompareOrdinal(today, validThrough) > 0) streak = 0;
+        string? snapshotDate = prefs?.GetString(WidgetStateBridge.KeySnapshotDate, null);
+        if (snapshotDate is not null && snapshotDate != today) todayXp = 0;
+
         foreach (int widgetId in appWidgetIds)
         {
             var views = new RemoteViews(context.PackageName, Resource.Layout.widget_streak_goal);

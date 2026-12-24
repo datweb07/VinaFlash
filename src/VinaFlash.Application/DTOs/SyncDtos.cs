@@ -63,7 +63,8 @@ public record SyncUserProfileStatsDto(
     string TimeZoneId,
     DateOnly? LastStudyDateLocal,
     int HeartsCurrent,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    int StreakFreezeCount = 0);
 
 public record SyncPullResponse(
     DateTime ServerTimestampUtc,

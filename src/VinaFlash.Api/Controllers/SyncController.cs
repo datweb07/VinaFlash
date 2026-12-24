@@ -25,17 +25,20 @@ public sealed class SyncController : ControllerBase
     private readonly IDateTimeProvider _clock;
     private readonly ILessonProgressService _progressService;
     private readonly IEconomyService _economyService;
+    private readonly IStreakService _streakService;
 
     public SyncController(
         AppDbContext dbContext,
         IDateTimeProvider clock,
         ILessonProgressService progressService,
-        IEconomyService economyService)
+        IEconomyService economyService,
+        IStreakService streakService)
     {
         _dbContext = dbContext;
         _clock = clock;
         _progressService = progressService;
         _economyService = economyService;
+        _streakService = streakService;
     }
 
     [HttpGet("pull")]
@@ -116,13 +119,22 @@ public sealed class SyncController : ControllerBase
                 a.CreatedAt, a.UpdatedAt, a.IsDeleted))
             .ToListAsync(ct);
 
-        var stats = await _dbContext.UserProfileStats
+        // Gửi chuỗi còn hiệu lực để APK cũ (hiển thị thẳng số này) không khoe chuỗi đã đứt
+        var statsEntity = await _dbContext.UserProfileStats
             .AsNoTracking()
-            .Where(s => s.UserId == userId)
-            .Select(s => new SyncUserProfileStatsDto(
-                s.TotalXp, s.CurrentStreak, s.LongestStreak, s.DailyGoalXp,
-                s.TimeZoneId, s.LastStudyDateLocal, s.HeartsCurrent, s.UpdatedAt))
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(s => s.UserId == userId, ct);
+        var stats = statsEntity is null
+            ? null
+            : new SyncUserProfileStatsDto(
+                statsEntity.TotalXp,
+                await _streakService.GetEffectiveAsync(statsEntity, ct),
+                statsEntity.LongestStreak,
+                statsEntity.DailyGoalXp,
+                statsEntity.TimeZoneId,
+                statsEntity.LastStudyDateLocal,
+                statsEntity.HeartsCurrent,
+                statsEntity.UpdatedAt,
+                StreakFreezeCount: await _economyService.GetStreakFreezeCountAsync(userId, ct));
 
         var wallet = await _economyService.GetWalletAsync(userId, ct);
 

@@ -198,7 +198,7 @@ public partial class AccountViewModel : BaseViewModel
         Coins = cachedWallet.Coins;
         Gems = cachedWallet.Gems;
         SelectedDailyGoalXp = localStats.DailyGoalXp;
-        WidgetStateBridge.UpdateWidgetSnapshot(CurrentStreak, localStats.TodayXp, SelectedDailyGoalXp);
+        WidgetStateBridge.UpdateWidgetSnapshot(CurrentStreak, localStats.TodayXp, SelectedDailyGoalXp, localStats.StreakValidThroughLocal);
         IsDarkMode = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
         HapticEnabled = _appPreferences.HapticEnabled;
         SoundEnabled = _appPreferences.SoundEnabled;
@@ -217,7 +217,7 @@ public partial class AccountViewModel : BaseViewModel
 
         await _learningRepository.UpdatePreferencesLocallyAsync(goal, "Asia/Ho_Chi_Minh");
         var updatedStats = await _learningRepository.GetProfileStatsAsync();
-        WidgetStateBridge.UpdateWidgetSnapshot(updatedStats.CurrentStreak, updatedStats.TodayXp, goal);
+        WidgetStateBridge.UpdateWidgetSnapshot(updatedStats.CurrentStreak, updatedStats.TodayXp, goal, updatedStats.StreakValidThroughLocal);
         _autoSync.ScheduleSync();
 
         if (IsLoggedIn)

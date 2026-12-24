@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace VinaFlash.Api.Middleware;
 
 /// <summary>
-/// Xử lý ngoại lệ toàn cục theo chuẩn .NET 8 IExceptionHandler + RFC 7807 ProblemDetails.
+/// Xử lý ngoại lệ toàn cục theo chuẩn IExceptionHandler + RFC 7807 ProblemDetails.
 /// Không bao giờ lộ stack trace ở môi trường Production và luôn đính kèm TraceId để tra cứu log.
 /// </summary>
 public sealed class GlobalExceptionHandler : IExceptionHandler

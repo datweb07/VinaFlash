@@ -15,15 +15,18 @@ public sealed class AvatarProfileService : IAvatarProfileService
     private readonly AppDbContext _db;
     private readonly ILessonProgressService _progressService;
     private readonly IDateTimeProvider _clock;
+    private readonly IStreakService _streakService;
 
     public AvatarProfileService(
         AppDbContext db,
         ILessonProgressService progressService,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        IStreakService streakService)
     {
         _db = db;
         _progressService = progressService;
         _clock = clock;
+        _streakService = streakService;
     }
 
     public async Task<CharacterProfileDto> GetMyProfileAsync(Guid userId, CancellationToken ct = default)
@@ -71,7 +74,7 @@ public sealed class AvatarProfileService : IAvatarProfileService
             FriendCode: customization.FriendCode,
             JoinedAtUtc: user.CreatedAt,
             TotalXp: stats.TotalXp,
-            CurrentStreak: stats.CurrentStreak,
+            CurrentStreak: await _streakService.GetEffectiveAsync(stats, ct),
             LongestStreak: stats.LongestStreak,
             CompletedLessonsCount: completedLessons,
             EstimatedCefrBand: ProfileContentFilter.EstimateCefrBand(stats.TotalXp),

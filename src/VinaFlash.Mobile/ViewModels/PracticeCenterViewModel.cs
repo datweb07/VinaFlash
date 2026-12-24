@@ -99,7 +99,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     [ObservableProperty]
     private SkillType? _selectedSkill;
 
-    // Thẻ giải thích ngữ pháp Anh–Việt trước khi làm bài
+    // Thẻ giải thích ngữ pháp Anh-Việt trước khi làm bài
     [ObservableProperty]
     private string _grammarTipTitle = string.Empty;
 

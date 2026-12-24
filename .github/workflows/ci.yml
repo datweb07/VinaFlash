@@ -8,19 +8,17 @@ on:
 
 jobs:
   backend-build-and-test:
-    name: Backend API & Tests (.NET 8)
+    name: Backend API & Tests (.NET 10)
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Setup .NET SDKs (8.0 for API/Tests + 10.0 for global.json)
+      - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          dotnet-version: 10.0.x
 
       - name: Restore Backend & Test projects
         run: |
@@ -35,6 +33,47 @@ jobs:
 
       - name: Verify Docker Image Build
         run: docker build -f src/VinaFlash.Api/Dockerfile -t vinaflash-api:ci .
+
+  postgres-tests:
+    name: Migrations & Tests on PostgreSQL 16
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ci_only
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check that every model change has a migration
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project src/VinaFlash.Infrastructure.Server --startup-project src/VinaFlash.Api
+
+      - name: Run the production "migrate" command twice (second run must be a no-op)
+        env:
+          ASPNETCORE_ENVIRONMENT: Production
+          ConnectionStrings__DefaultConnection: Host=localhost;Database=vinaflash_ci;Username=postgres;Password=ci_only
+        run: |
+          Jwt__SecretKey="$(openssl rand -hex 32)"
+          export Jwt__SecretKey
+          dotnet run --project src/VinaFlash.Api --configuration Release --no-launch-profile -- migrate
+          dotnet run --project src/VinaFlash.Api --configuration Release --no-launch-profile --no-build -- migrate
+
+      - name: Run the full test suite on PostgreSQL
+        env:
+          VINAFLASH_TEST_POSTGRES: Host=localhost;Username=postgres;Password=ci_only
+        run: dotnet test tests/VinaFlash.Tests/VinaFlash.Tests.csproj --configuration Release
 
   web-admin-build:
     name: Web Admin (Next.js TypeScript)
@@ -56,6 +95,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
 
       - name: TypeScript Strict Check
         run: npm run typecheck

@@ -18,14 +18,30 @@ interface ModerationReport {
 }
 
 interface XpAnomalyRow {
-  id: string;
-  userId: string;
+  flagId: string;
+  displayName: string;
+  username: string;
   weekKey: string;
   xpInWindow: number;
   thresholdXpPerHour: number;
   reason: string;
-  status: string;
+  status: number;
 }
+
+/** Khớp enum AnomalyFlagStatus của máy chủ (trả về dạng số). */
+const ANOMALY_OPEN = 0;
+const ANOMALY_STATUS_LABELS: Record<number, string> = {
+  0: "Chờ xem xét",
+  1: "Hợp lệ",
+  2: "Đã loại khỏi League",
+};
+
+const REPORT_STATUS_LABELS: Record<string, string> = {
+  Open: "Chờ xử lý",
+  Reviewed: "Đã xem xét",
+  Dismissed: "Đã bác bỏ",
+  ActionTaken: "Đã xử lý",
+};
 
 export default function ModerationAndFraudPage() {
   const qc = useQueryClient();
@@ -45,7 +61,7 @@ export default function ModerationAndFraudPage() {
       apiFetch(`/api/admin/moderation/reports/${reportId}/resolve`, {
         method: "POST",
         body: JSON.stringify({
-          resolutionStatus: lockUser ? 1 : 2,
+          resolutionStatus: lockUser ? 3 : 2, // ActionTaken : Dismissed
           actionNote: lockUser ? "Khóa tài khoản vi phạm từ hàng đợi kiểm duyệt" : "Bác bỏ báo cáo sau khi xác minh",
           lockReportedUser: lockUser,
           lockDays: 7,
@@ -62,7 +78,7 @@ export default function ModerationAndFraudPage() {
     mutationFn: ({ flagId, disqualify }: { flagId: string; disqualify: boolean }) =>
       apiFetch(`/api/admin/league/anomalies/${flagId}/review`, {
         method: "POST",
-        body: JSON.stringify({ disqualifyFromLeague: disqualify }),
+        body: JSON.stringify({ confirmDisqualify: disqualify }),
       }),
     onSuccess: () => {
       toast.success("Đã cập nhật kết quả rà soát gian lận League.");
@@ -104,7 +120,7 @@ export default function ModerationAndFraudPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge tone={r.status === "Open" ? "warning" : "neutral"}>{r.status}</Badge>
+                  <Badge tone={r.status === "Open" ? "warning" : "neutral"}>{REPORT_STATUS_LABELS[r.status] ?? r.status}</Badge>
                   {r.status === "Open" && (
                     <>
                       <Button
@@ -144,26 +160,28 @@ export default function ModerationAndFraudPage() {
           <div className="space-y-2">
             {(anomaliesQuery.data ?? []).map((a) => (
               <div
-                key={a.id}
+                key={a.flagId}
                 className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
                   <p className="text-sm font-bold">
-                    User {a.userId.slice(0, 8)} • Tuần {a.weekKey}
+                    {a.displayName} (@{a.username}) • Tuần {a.weekKey}
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">
                     {a.xpInWindow} XP/giờ (ngưỡng {a.thresholdXpPerHour}) - {a.reason}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge tone={a.status === "Open" ? "error" : "neutral"}>{a.status}</Badge>
-                  {a.status === "Open" && (
+                  <Badge tone={a.status === ANOMALY_OPEN ? "error" : "neutral"}>
+                    {ANOMALY_STATUS_LABELS[a.status] ?? "Không rõ"}
+                  </Badge>
+                  {a.status === ANOMALY_OPEN && (
                     <>
                       <Button
                         size="sm"
                         variant="secondary"
                         disabled={reviewAnomalyMutation.isPending}
-                        onClick={() => reviewAnomalyMutation.mutate({ flagId: a.id, disqualify: false })}
+                        onClick={() => reviewAnomalyMutation.mutate({ flagId: a.flagId, disqualify: false })}
                       >
                         Hợp lệ
                       </Button>
@@ -171,7 +189,7 @@ export default function ModerationAndFraudPage() {
                         size="sm"
                         variant="danger"
                         disabled={reviewAnomalyMutation.isPending}
-                        onClick={() => reviewAnomalyMutation.mutate({ flagId: a.id, disqualify: true })}
+                        onClick={() => reviewAnomalyMutation.mutate({ flagId: a.flagId, disqualify: true })}
                       >
                         Loại khỏi League
                       </Button>

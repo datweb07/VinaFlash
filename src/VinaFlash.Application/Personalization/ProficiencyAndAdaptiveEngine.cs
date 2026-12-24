@@ -12,7 +12,7 @@ namespace VinaFlash.Application.Personalization;
 public static class ProficiencyAndAdaptiveEngine
 {
     public const string ProficiencyDisclaimerVi =
-        "Lưu ý: Điểm trình độ và mức CEFR (A1–B2) là ước lượng dựa trên kết quả học tập trong VinaFlash nhằm cá nhân hóa lộ trình, không phải chứng chỉ tiếng Anh chính thức.";
+        "Lưu ý: Điểm trình độ và mức CEFR (A1-B2) là ước lượng dựa trên kết quả học tập trong VinaFlash nhằm cá nhân hóa lộ trình, không phải chứng chỉ tiếng Anh chính thức.";
 
     public sealed record SkillPerformanceSample(
         SkillType Skill,
@@ -48,11 +48,11 @@ public static class ProficiencyAndAdaptiveEngine
 
     public static string GetCefrLabelVi(CefrLevel level) => level switch
     {
-        CefrLevel.A1 => "A1 – Sơ cấp (Khởi đầu)",
-        CefrLevel.A2 => "A2 – Cơ bản (Giao tiếp quen thuộc)",
-        CefrLevel.B1 => "B1 – Trung cấp (Độc lập)",
-        CefrLevel.B2 => "B2 – Trung cao cấp (Tự tin)",
-        _ => "A1 – Sơ cấp"
+        CefrLevel.A1 => "A1 - Sơ cấp (Khởi đầu)",
+        CefrLevel.A2 => "A2 - Cơ bản (Giao tiếp quen thuộc)",
+        CefrLevel.B1 => "B1 - Trung cấp (Độc lập)",
+        CefrLevel.B2 => "B2 - Trung cao cấp (Tự tin)",
+        _ => "A1 - Sơ cấp"
     };
 
     public static string GetSkillLabelVi(SkillType skill) => skill switch
@@ -254,7 +254,7 @@ public static class ProficiencyAndAdaptiveEngine
     }
 
     /// <summary>
-    /// Ngân hàng 12 câu hỏi chuẩn hóa A1–B2 cho Placement Test 2.0 thích ứng (3 câu mỗi bậc).
+    /// Ngân hàng 12 câu hỏi chuẩn hóa A1-B2 cho Placement Test 2.0 thích ứng (3 câu mỗi bậc).
     /// </summary>
     public static IReadOnlyList<AdaptivePlacementQuestionDto> GetDefaultAdaptiveBank() =>
     [

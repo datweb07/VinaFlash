@@ -14,11 +14,17 @@ public sealed class SocialService : ISocialService
 {
     private readonly AppDbContext _db;
     private readonly IDateTimeProvider _clock;
+    private readonly IStreakService _streakService;
+    private readonly IAgeGuard _ageGuard;
 
-    public SocialService(AppDbContext db, IDateTimeProvider clock)
+    public SocialService(AppDbContext db, IDateTimeProvider clock,
+        IStreakService streakService,
+        IAgeGuard ageGuard)
     {
         _db = db;
         _clock = clock;
+        _streakService = streakService;
+        _ageGuard = ageGuard;
     }
 
     public async Task<PrivacySettingsDto> GetPrivacySettingsAsync(Guid userId, CancellationToken ct = default)
@@ -35,10 +41,12 @@ public sealed class SocialService : ISocialService
         PrivacySettingsDto settings,
         CancellationToken ct = default)
     {
+        // Dưới 16 tuổi: hồ sơ luôn Riêng tư, dù app cũ gửi giá trị nào
+        bool restricted = await _ageGuard.IsRestrictedAsync(userId, ct);
         var customization = await GetOrCreateCustomizationAsync(userId, ct);
-        customization.Visibility = settings.Visibility;
-        customization.ShowStreakOnProfile = settings.ShowStreakOnProfile;
-        customization.ShowActivityOnFeed = settings.ShowActivityOnFeed;
+        customization.Visibility = restricted ? ProfileVisibility.Private : settings.Visibility;
+        customization.ShowStreakOnProfile = !restricted && settings.ShowStreakOnProfile;
+        customization.ShowActivityOnFeed = !restricted && settings.ShowActivityOnFeed;
         customization.MarkUpdated(_clock.UtcNow);
         await _db.SaveChangesAsync(ct);
 
@@ -71,9 +79,11 @@ public sealed class SocialService : ISocialService
         string qLower = trimmed.ToLowerInvariant();
         string qUpper = trimmed.ToUpperInvariant();
 
+        var restrictedIds = _ageGuard.RestrictedUserIds();
         var matches = await _db.UserProfileCustomizations
             .AsNoTracking()
             .Where(c => c.UserId != currentUserId &&
+                        !restrictedIds.Contains(c.UserId) &&
                         (c.Username.Contains(qLower) || c.FriendCode == qUpper))
             .OrderBy(c => c.Username)
             .Take(25)
@@ -159,9 +169,11 @@ public sealed class SocialService : ISocialService
 
     public async Task<IReadOnlyList<FriendSummaryDto>> GetFriendsAsync(Guid currentUserId, CancellationToken ct = default)
     {
+        var restrictedIds = _ageGuard.RestrictedUserIds();
         var friendships = await _db.Friendships
             .AsNoTracking()
             .Where(f => (f.UserAId == currentUserId || f.UserBId == currentUserId) &&
+                        !restrictedIds.Contains(f.UserAId == currentUserId ? f.UserBId : f.UserAId) &&
                         f.Status == FriendshipStatus.Accepted)
             .OrderByDescending(f => f.AcceptedAtUtc ?? f.UpdatedAt)
             .ToListAsync(ct);
@@ -206,6 +218,8 @@ public sealed class SocialService : ISocialService
                 .Where(t => titleCodes.Contains(t.Code))
                 .ToDictionaryAsync(t => t.Code, t => t.Name, ct);
 
+        var streaks = await _streakService.GetEffectiveManyAsync(stats.Values.ToList(), ct);
+
         return friendships.Select(f =>
         {
             var otherId = f.GetOtherUserId(currentUserId);
@@ -224,7 +238,7 @@ public sealed class SocialService : ISocialService
                 Username: username,
                 TitleName: titleName,
                 TotalXp: st?.TotalXp ?? 0,
-                CurrentStreak: showStreak ? (st?.CurrentStreak ?? 0) : null,
+                CurrentStreak: showStreak ? streaks.GetValueOrDefault(otherId) : null,
                 Avatar: av is not null ? ToConfigDto(av) : DefaultAvatar(),
                 FriendsSinceUtc: f.AcceptedAtUtc ?? f.UpdatedAt);
         }).ToList();
@@ -232,9 +246,11 @@ public sealed class SocialService : ISocialService
 
     public async Task<IReadOnlyList<FriendRequestDto>> GetPendingRequestsAsync(Guid currentUserId, CancellationToken ct = default)
     {
+        var restrictedIds = _ageGuard.RestrictedUserIds();
         var pending = await _db.Friendships
             .AsNoTracking()
             .Where(f => (f.UserAId == currentUserId || f.UserBId == currentUserId) &&
+                        !restrictedIds.Contains(f.UserAId == currentUserId ? f.UserBId : f.UserAId) &&
                         f.Status == FriendshipStatus.Pending)
             .OrderByDescending(f => f.UpdatedAt)
             .ToListAsync(ct);
@@ -290,7 +306,8 @@ public sealed class SocialService : ISocialService
         }
 
         var targetUser = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == targetUserId, ct);
-        if (targetUser is null)
+        // Không nói rõ lý do là tuổi, để người lạ không dò được ai là trẻ em
+        if (targetUser is null || await _ageGuard.IsRestrictedAsync(targetUserId, ct))
         {
             return Result<FriendRequestDto>.Failure("USER_NOT_FOUND", "Không tìm thấy người dùng.");
         }
@@ -381,6 +398,11 @@ public sealed class SocialService : ISocialService
             return Result<bool>.Failure("FORBIDDEN", "Bạn không thể tự phản hồi lời mời do chính mình gửi.");
         }
 
+        if (accept && await _ageGuard.IsRestrictedAsync(friendship.RequesterId, ct))
+        {
+            return Result<bool>.Failure("REQUEST_NOT_FOUND", "Lời mời kết bạn không tồn tại hoặc đã được xử lý.");
+        }
+
         var now = _clock.UtcNow;
         if (accept)
         {
@@ -451,6 +473,11 @@ public sealed class SocialService : ISocialService
             existing.SoftDelete(now);
             await _db.SaveChangesAsync(ct);
             return Result<bool>.Success(false);
+        }
+
+        if (await _ageGuard.IsRestrictedAsync(targetUserId, ct))
+        {
+            return Result<bool>.Failure("USER_NOT_FOUND", "Không tìm thấy người dùng.");
         }
 
         if (existing is not null && existing.IsDeleted)
@@ -642,6 +669,12 @@ public sealed class SocialService : ISocialService
             isBlocked,
             isFriend);
 
+        if (canView && viewerUserId != targetUserId)
+        {
+            canView = !await _ageGuard.IsRestrictedAsync(viewerUserId, ct) &&
+                      !await _ageGuard.IsRestrictedAsync(targetUserId, ct);
+        }
+
         if (!canView)
         {
             // Trả đồng nhất PROFILE_NOT_FOUND (404) để không lộ trạng thái riêng tư hay bị chặn
@@ -703,7 +736,7 @@ public sealed class SocialService : ISocialService
             TitleName: titleName,
             JoinedAtUtc: user.CreatedAt,
             TotalXp: totalXp,
-            CurrentStreak: revealStreak ? (stats?.CurrentStreak ?? 0) : null,
+            CurrentStreak: revealStreak ? await _streakService.GetEffectiveAsync(stats, ct) : null,
             CompletedLessonsCount: completedLessons,
             EstimatedCefrBand: ProfileContentFilter.EstimateCefrBand(totalXp),
             Avatar: avatar is not null ? ToConfigDto(avatar) : DefaultAvatar(),

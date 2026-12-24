@@ -118,7 +118,7 @@
                             </VerticalStackLayout>
                         </components:SurfaceCard>
 
-                        <!-- Bộ chọn Giai đoạn giống Duolingo (Giai đoạn 1: 0–50 • Giai đoạn 2: 50–100 • Giai đoạn 3: 100–150) -->
+                        <!-- Bộ chọn Giai đoạn giống Duolingo (Giai đoạn 1: 0-50 • Giai đoạn 2: 50-100 • Giai đoạn 3: 100-150) -->
                         <VerticalStackLayout Spacing="8">
                             <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                 <Label Grid.Column="0" Text="Lộ trình học" FontFamily="NunitoExtraBold" FontSize="18" VerticalOptions="Center" />

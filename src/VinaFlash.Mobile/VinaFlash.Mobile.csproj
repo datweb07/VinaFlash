@@ -54,6 +54,11 @@
 		<PackageReference Include="Plugin.Maui.Audio" Version="5.0.0" />
 	</ItemGroup>
 
+	<!-- Ghim bản đã vá GHSA-2m69-gcr7-jv3q cho thư viện SQLite đóng gói trong APK -->
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="2.1.14" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<ProjectReference Include="..\VinaFlash.Application\VinaFlash.Application.csproj" />
 		<ProjectReference Include="..\VinaFlash.Infrastructure.Local\VinaFlash.Infrastructure.Local.csproj" />

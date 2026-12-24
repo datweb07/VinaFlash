@@ -70,7 +70,7 @@ Cột "Cách xác nhận": **Chạy** = đã tái hiện bằng test tạm, gọ
 
 | Mã | Kết luận | Cách | Bằng chứng |
 |---|---|---|---|
-| G1 | **Đúng** | Đọc | `AccountPage.xaml` dài 405 dòng: 13 thẻ "Mở …" (dòng 184–324), thẻ Debug (327), form đăng nhập ở dòng 338. Thẻ Debug chỉ hiện ở bản debug |
+| G1 | **Đúng** | Đọc | `AccountPage.xaml` dài 405 dòng: 13 thẻ "Mở …" (dòng 184-324), thẻ Debug (327), form đăng nhập ở dòng 338. Thẻ Debug chỉ hiện ở bản debug |
 | G2 | **Đã khác** | Đọc | Ngăn kéo có 5 mục. "Ôn tập từ vựng" và "Mục tiêu XP" trùng với tab. Ba mục còn lại **không trùng**: Bảng xếp hạng, Kiểm tra xếp lớp, đổi Sáng/Tối. Khi bỏ ngăn kéo ở GĐ3 phải có chỗ mới cho cả ba |
 | G3 | **Đúng** | Đọc | Chỉ có ở `LearnPage`, `DecksPage`, `StatsPage`, `AccountPage`. Nút "Quay lại" bằng chữ xuất hiện ở các trang con |
 | G4 | **Đúng** | Đọc | `SeasonalEventsPage.xaml:110-121` (ba tab), `SeasonalEventsViewModel.cs:398-403` (chuỗi "🎅 Mascot đội Mũ Giáng sinh") |
@@ -156,7 +156,12 @@ Phát hiện N6 (phân vùng theo `Identity.Name`) đã gộp vào H2.
 Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ đạt khi" theo mục 13 của tài liệu yêu cầu.
 
 ### GĐ1. Nền hạ tầng
-**Mã:** H1–H5, H7, H8, F5, F7, N1–N3, N11, N13; đề xuất thêm H6 và bản vá N4, N5.
+
+> **Trạng thái (24/12/2026): đã làm xong trong thư mục làm việc, chờ duyệt.** 314 test đạt trên cả SQLite và PostgreSQL 16 (249 cũ + 65 mới). APK arm64 23,5 MB.
+> Chưa kiểm chứng: Render thật (IP người dùng, Deploy Hook), Neon thật, lịch GitHub Actions, app trên điện thoại.
+> Hạn mức tra ngày 24/12/2026: Render Free 750 giờ/tháng, ngủ sau 15 phút, thức dậy khoảng 1 phút. Neon Free 100 CU-giờ/tháng mỗi dự án (khoảng 400 giờ ở mức 0,25 CU), ngủ sau 5 phút.
+
+**Mã:** H1-H5, H7, H8, F5, F7, N1-N3, N11, N13; đề xuất thêm H6 và bản vá N4, N5.
 
 1. **.NET 10** cho 6 dự án, Dockerfile, CI, `dotnet-ef`. Tách thành commit riêng để dễ quay lui.
 2. **Middleware** theo mục 9.4. Phân vùng theo `NameIdentifier`. Thêm giới hạn cho `register`, `refresh`. Test bằng môi trường không phải `Testing`.
@@ -209,7 +214,7 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 **Chỉ đạt khi:** một nguồn nhiệm vụ; mọi màn đủ 5 trạng thái.
 
 ### GĐ6. Sự kiện
-**Mã:** G4, E1–E6, N4, N9.
+**Mã:** G4, E1-E6, N4, N9.
 
 1. `event_claims`, `event_daily_gifts`, khóa tương tranh, một giao dịch cho mỗi lần nhận hoặc đổi. `EconomyService` tham gia giao dịch hiện hành (đang tự mở ở 3 chỗ).
 2. Trao đủ 5 loại thưởng, không tìm thấy thì hoàn tác.
@@ -219,7 +224,7 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 **Chỉ đạt khi:** tạo sự kiện từ web, chơi hết trên app; có test nhận đồng thời và gửi trùng.
 
 ### GĐ7. Thông báo, quên mật khẩu, việc định kỳ
-**Mã:** F1–F4, F6, H6 (nếu chưa làm ở GĐ1), N8, N12.
+**Mã:** F1-F4, F6, H6 (nếu chưa làm ở GĐ1), N8, N12.
 
 1. Nhắc học bằng `AlarmManager`, khôi phục sau khi khởi động lại máy, 4 kênh Android.
 2. Hộp thư tách khỏi đẩy thông báo, có trạng thái đã đọc. FCM sau công tắc.
@@ -262,11 +267,11 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 **Trước GĐ1**
 
 1. **Đưa khung việc định kỳ lên GĐ1?** F5 thuộc GĐ1 nhưng cần bộ hẹn giờ vốn xếp ở GĐ7. Đề xuất: làm `api/internal/jobs`, `job_runs`, `daily-maintenance` và `league-settle` ngay ở GĐ1, qua đó sửa luôn H6 để thôi đốt hạn mức Neon. GĐ7 chỉ còn `reminders`.
-2. **Đồng ý thêm N1–N5, N11, N13 vào GĐ1?** N1 và N3 liên quan quyền riêng tư nên không nên đợi. N4 và N5 chỉ là vá tên trường.
+2. **Đồng ý thêm N1-N5, N11, N13 vào GĐ1?** N1 và N3 liên quan quyền riêng tư nên không nên đợi. N4 và N5 chỉ là vá tên trường.
 
 **Trước GĐ6, nhưng nên xem sớm**
 
-3. **Sự kiện Giáng sinh trên production.** Theo tài liệu, sự kiện kết thúc 26/12/2026, tức là trước khi GĐ6 xong. Bản ghi hiện tại có thể kéo dài tới khoảng 17–18/01 tùy ngày máy chủ chạy seed lần đầu. Rút ngắn về 26/12, giữ nguyên tới khi tự hết, hay đặt ngày khác? Xem ngày thật bằng lệnh SQL chỉ đọc trên Neon:
+3. **Sự kiện Giáng sinh trên production.** Theo tài liệu, sự kiện kết thúc 26/12/2026, tức là trước khi GĐ6 xong. Bản ghi hiện tại có thể kéo dài tới khoảng 17-18/01 tùy ngày máy chủ chạy seed lần đầu. Rút ngắn về 26/12, giữ nguyên tới khi tự hết, hay đặt ngày khác? Xem ngày thật bằng lệnh SQL chỉ đọc trên Neon:
 
    ```sql
    SELECT * FROM seasonal_events WHERE "Code" IN ('xmas_winter_2026', 'tet_nguyen_dan_2027');
