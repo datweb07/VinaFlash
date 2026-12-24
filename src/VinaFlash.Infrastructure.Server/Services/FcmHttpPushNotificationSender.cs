@@ -1,7 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using VinaFlash.Application.Notifications;
 using VinaFlash.Domain.Enums;
@@ -19,16 +18,16 @@ public sealed class FcmHttpPushNotificationSender : IPushNotificationSender
     private static readonly HttpClient SharedHttp = new() { Timeout = TimeSpan.FromSeconds(10) };
 
     private readonly AppDbContext _db;
-    private readonly IConfiguration _configuration;
+    private readonly FcmAccessTokenProvider _tokens;
     private readonly ILogger<FcmHttpPushNotificationSender> _logger;
 
     public FcmHttpPushNotificationSender(
         AppDbContext db,
-        IConfiguration configuration,
+        FcmAccessTokenProvider tokens,
         ILogger<FcmHttpPushNotificationSender> logger)
     {
         _db = db;
-        _configuration = configuration;
+        _tokens = tokens;
         _logger = logger;
     }
 
@@ -53,32 +52,39 @@ public sealed class FcmHttpPushNotificationSender : IPushNotificationSender
             return false;
         }
 
-        // 2. Đọc cấu hình từ User Secrets / Biến môi trường (không hard-code secret)
-        string? projectId = _configuration["Fcm:ProjectId"];
-        string? bearerToken = _configuration["Fcm:BearerToken"];
-        if (string.IsNullOrWhiteSpace(projectId) || string.IsNullOrWhiteSpace(bearerToken))
-        {
-            _logger.LogWarning("FCM feature flag đang bật nhưng thiếu Fcm:ProjectId hoặc Fcm:BearerToken.");
-            return false;
-        }
-
+        // 2. Mã truy cập tự tạo từ tài khoản dịch vụ (biến môi trường, không nằm trong mã nguồn)
         try
         {
+            var access = await _tokens.GetAsync(ct);
+            if (access is null)
+            {
+                _logger.LogWarning("FCM đang bật nhưng thiếu Fcm:ServiceAccountJson hợp lệ.");
+                return false;
+            }
+
             using var req = new HttpRequestMessage(
                 HttpMethod.Post,
-                $"https://fcm.googleapis.com/v1/projects/{projectId.Trim()}/messages:send");
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearerToken.Trim());
+                $"https://fcm.googleapis.com/v1/projects/{access.ProjectId}/messages:send");
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", access.Token);
+            // Chỉ gửi phần dữ liệu: app tự dựng thông báo để chọn đúng kênh và mở đúng màn hình
             req.Content = JsonContent.Create(new
             {
                 message = new
                 {
                     token = deviceToken,
-                    notification = new { title, body },
-                    data = new { category = category.ToString() }
+                    android = new { priority = "HIGH" },
+                    data = new { category = category.ToString(), title, body }
                 }
             });
 
             using var resp = await SharedHttp.SendAsync(req, ct);
+            if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                // UNREGISTERED: app đã bị gỡ hoặc mã đã đổi, đừng gửi vào đó nữa
+                await _db.UserDeviceTokens.Where(t => t.Token == deviceToken)
+                    .ExecuteUpdateAsync(set => set.SetProperty(t => t.IsActive, false), ct);
+            }
+
             return resp.IsSuccessStatusCode;
         }
         catch (Exception ex)

@@ -9,7 +9,8 @@ public enum NotificationCategory
     FeedReaction = 4,
     FriendNudge = 5,
     SeasonalEvent = 6,
-    LeagueWeeklyResult = 7
+    LeagueWeeklyResult = 7,
+    Announcement = 8
 }
 
 public enum DevicePlatform

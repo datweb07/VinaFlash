@@ -1,3 +1,4 @@
+using VinaFlash.Application.Notifications;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Economy;
@@ -18,13 +19,17 @@ public sealed class FriendEngagementService : IFriendEngagementService
     private readonly IDateTimeProvider _clock;
     private readonly IAgeGuard _ageGuard;
 
+    private readonly INotificationService _notifications;
+
     public FriendEngagementService(
         AppDbContext db,
         IEconomyService economyService,
         IXpStreakCalculator xpCalculator,
         IDateTimeProvider clock,
-        IAgeGuard ageGuard)
+        IAgeGuard ageGuard,
+        INotificationService notifications)
     {
+        _notifications = notifications;
         _db = db;
         _economyService = economyService;
         _xpCalculator = xpCalculator;
@@ -243,6 +248,8 @@ public sealed class FriendEngagementService : IFriendEngagementService
 
         _db.FriendGifts.Add(gift);
         await _db.SaveChangesAsync(ct);
+        await _notifications.TryDispatchAsync(new NotificationDispatchRequest(
+            request.ReceiverUserId, NotificationCategory.GiftReceived, sender.DisplayName), ct);
 
         var senderCustUsername = await _db.UserProfileCustomizations.AsNoTracking()
             .Where(c => c.UserId == currentUserId)
@@ -460,6 +467,8 @@ public sealed class FriendEngagementService : IFriendEngagementService
         fs.MarkUpdated(now);
 
         await _db.SaveChangesAsync(ct);
+        var myName = await _db.Users.AsNoTracking().Where(u => u.Id == currentUserId).Select(u => u.DisplayName).FirstOrDefaultAsync(ct);
+        await _notifications.TryDispatchAsync(new NotificationDispatchRequest(friendUserId, NotificationCategory.FriendNudge, myName), ct);
 
         return Result<NudgeFriendResponseDto>.Success(new NudgeFriendResponseDto(
             FriendUserId: friendUserId,

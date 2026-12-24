@@ -57,6 +57,9 @@
 
 	<!-- Ghim bản đã vá GHSA-2m69-gcr7-jv3q cho thư viện SQLite đóng gói trong APK -->
 	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<PackageReference Include="Xamarin.Firebase.Messaging" Version="124.1.2" />
+		<!-- Chỉ có khi bạn tải file từ Firebase (xem docs/SETUP_THONG_BAO.md); không có thì app bỏ qua FCM -->
+		<GoogleServicesJson Include="Platforms\Android\google-services.json" Condition="Exists('Platforms\Android\google-services.json')" />
 		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="2.1.14" />
 		<!-- Chặn bản SQLite cho Linux (kéo theo từ Infrastructure.Local): lọt vào APK thì app không mở được dữ liệu -->
 		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" ExcludeAssets="all" PrivateAssets="all" />

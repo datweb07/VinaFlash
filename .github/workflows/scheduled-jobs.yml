@@ -7,12 +7,14 @@ on:
   schedule:
     - cron: "20 0 * * 1"   # 07:20 thứ Hai giờ Việt Nam, ngay sau khi tuần giải đấu kết thúc
     - cron: "10 19 * * *"  # 02:10 mỗi đêm giờ Việt Nam
+    - cron: "0 5 * * *"    # 12:00 giờ Việt Nam: reminders
+    - cron: "0 12 * * *"   # 19:00 giờ Việt Nam: reminders
   workflow_dispatch:
     inputs:
       job:
         description: Việc cần chạy
         type: choice
-        options: [ daily-maintenance, league-settle ]
+        options: [ daily-maintenance, league-settle, reminders ]
         default: daily-maintenance
 
 permissions: {}
@@ -22,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      JOB: ${{ inputs.job || (github.event.schedule == '20 0 * * 1' && 'league-settle' || 'daily-maintenance') }}
+      JOB: ${{ inputs.job || (github.event.schedule == '20 0 * * 1' && 'league-settle' || (github.event.schedule == '10 19 * * *' && 'daily-maintenance' || 'reminders')) }}
       API: ${{ vars.API_BASE_URL || secrets.API_BASE_URL }}
       JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
 

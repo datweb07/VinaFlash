@@ -137,6 +137,11 @@ public static class DependencyInjection
         services.AddHttpClient<IAiTutor, VinaFlash.Infrastructure.Server.Services.HttpAiTutorProvider>();
         services.AddScoped<IAiTutorService, VinaFlash.Infrastructure.Server.Services.AiTutorService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAgeGuard, VinaFlash.Infrastructure.Server.Services.AgeGuard>();
+        services.AddSingleton<VinaFlash.Application.Interfaces.IEmailSender, VinaFlash.Infrastructure.Server.Services.BrevoEmailSender>();
+        services.AddScoped<VinaFlash.Application.Interfaces.IPasswordService, VinaFlash.Infrastructure.Server.Identity.PasswordService>();
+        services.AddSingleton<VinaFlash.Infrastructure.Server.Services.FcmAccessTokenProvider>();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Services.ICampaignSender, VinaFlash.Infrastructure.Server.Services.CampaignSender>();
+        services.AddScoped<IScheduledJob, RemindersJob>();
         services.AddScoped<IScheduledJob, LeagueSettleJob>();
         services.AddScoped<IScheduledJob, DailyMaintenanceJob>();
         services.AddScoped<IJobRunner, JobRunner>();

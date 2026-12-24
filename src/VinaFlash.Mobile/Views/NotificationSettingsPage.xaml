@@ -61,7 +61,7 @@
                                 <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                     <VerticalStackLayout Grid.Column="0">
                                         <Label Text="Nhắc học hằng ngày" FontFamily="NunitoExtraBold" FontSize="15" />
-                                        <Label Text="Lời nhắc nhẹ nhàng đúng giờ bạn chọn" Style="{StaticResource CaptionStyle}" />
+                                        <Label Text="Máy này tự nhắc đúng giờ, kể cả khi đã đóng app (bản Android)" Style="{StaticResource CaptionStyle}" />
                                     </VerticalStackLayout>
                                     <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding DailyReminderEnabled}" />
                                 </Grid>
@@ -100,7 +100,7 @@
                                 <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                     <VerticalStackLayout Grid.Column="0">
                                         <Label Text="Sự kiện theo mùa" FontFamily="NunitoExtraBold" FontSize="15" />
-                                        <Label Text="Thông báo khi có sự kiện Tết, Giáng sinh, Trung thu..." Style="{StaticResource CaptionStyle}" />
+                                        <Label Text="Sự kiện mới và nhắc khi còn khoảng 24 giờ" Style="{StaticResource CaptionStyle}" />
                                     </VerticalStackLayout>
                                     <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding SeasonalEventsEnabled}" />
                                 </Grid>
@@ -175,7 +175,20 @@
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="notif:NotificationHistoryItemDto">
                                     <components:SurfaceCard IsElevated="True" CardPadding="14">
+                                        <components:SurfaceCard.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotificationSettingsViewModel}}, Path=OpenCommand, x:DataType=vm:NotificationSettingsViewModel}"
+                                                CommandParameter="{Binding .}" />
+                                        </components:SurfaceCard.GestureRecognizers>
                                         <VerticalStackLayout Spacing="4">
+                                            <Label Text="● Mới" FontFamily="NunitoExtraBold" FontSize="12"
+                                                   TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsRead}" Value="True">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
                                             <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
                                             <Label Text="{Binding Body}" Style="{StaticResource CaptionStyle}" />
                                             <Label Text="{Binding SentAtUtc, StringFormat='{0:HH:mm dd/MM/yyyy}'}" Style="{StaticResource CaptionStyle}" FontSize="12" />

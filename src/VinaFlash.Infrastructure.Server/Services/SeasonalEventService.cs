@@ -1,3 +1,4 @@
+using VinaFlash.Application.Notifications;
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -18,11 +19,15 @@ public sealed class SeasonalEventService : ISeasonalEventService
     private readonly IEconomyService _economyService;
     private readonly IDateTimeProvider _clock;
 
+    private readonly INotificationService _notifications;
+
     public SeasonalEventService(
         AppDbContext db,
         IEconomyService economyService,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        INotificationService notifications)
     {
+        _notifications = notifications;
         _db = db;
         _economyService = economyService;
         _clock = clock;
@@ -58,6 +63,13 @@ public sealed class SeasonalEventService : ISeasonalEventService
         if (shown.Count == 0)
         {
             return new ActiveEventsOverviewDto(SeasonalThemeConfigDto.OfflineFallback, Array.Empty<SeasonalEventSummaryDto>(), []);
+        }
+
+        foreach (var ev in shown.Where(e => e.StartsAtUtc <= now && e.EndsAtUtc > now))
+        {
+            await _notifications.TryDispatchAsync(new NotificationDispatchRequest(
+                currentUserId, NotificationCategory.SeasonalEvent, ev.Name,
+                DedupeKey: $"event-start:{ev.Id:N}", InboxOnly: true), ct);
         }
 
         var details = new List<SeasonalEventDetailDto>();

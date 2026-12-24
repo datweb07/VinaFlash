@@ -143,62 +143,80 @@ public sealed class NotificationService : INotificationService
         return rows.Count;
     }
 
+    /// <summary>
+    /// Luôn ghi vào hộp thư; việc đẩy ra ngoài máy mới bị chặn bởi tùy chọn, giờ yên tĩnh và giới hạn mỗi ngày.
+    /// </summary>
     public async Task<NotificationDispatchResultDto> DispatchAsync(
         NotificationDispatchRequest request,
         CancellationToken ct = default)
     {
         var now = _clock.UtcNow;
-        var pref = await GetOrCreatePreferenceAsync(request.TargetUserId, now, ct);
-        var prefDto = ToDto(pref);
+        var (defaultTitle, defaultBody) = NotificationPolicyEngine.BuildGentleCopy(request.Category, request.CustomSubjectName);
+        string title = request.Title ?? defaultTitle;
+        string body = request.Body ?? defaultBody;
 
+        if (request.DedupeKey is { } key && await _db.NotificationLogs.IgnoreQueryFilters()
+                .AnyAsync(l => l.UserId == request.TargetUserId && l.DedupeKey == key, ct))
+        {
+            return new NotificationDispatchResultDto(false, false, "DUPLICATE", title, body);
+        }
+
+        var pref = await GetOrCreatePreferenceAsync(request.TargetUserId, now, ct);
         var localDate = _xpCalculator.ResolveLocalDate(now, pref.TimeZoneId);
-        var localTime = ResolveLocalTime(now, pref.TimeZoneId);
 
         bool hasStudiedToday = await _db.DailyActivities.AsNoTracking()
             .AnyAsync(d => d.UserId == request.TargetUserId &&
                            d.ActivityDateLocal == localDate &&
                            (d.XpEarned > 0 || d.LessonsCompleted > 0 || d.CardsReviewed > 0), ct);
 
-        int sentToday = await _db.NotificationLogs.AsNoTracking()
-            .CountAsync(l => l.UserId == request.TargetUserId && l.SentDateLocal == localDate, ct);
+        // Giới hạn mỗi ngày chỉ tính những lần được phép làm phiền, không tính tin chỉ nằm trong hộp thư
+        int pushedToday = await _db.NotificationLogs.AsNoTracking()
+            .CountAsync(l => l.UserId == request.TargetUserId && l.SentDateLocal == localDate && l.CountsTowardCap, ct);
 
-        var eval = NotificationPolicyEngine.EvaluateDispatch(prefDto, request.Category, localTime, hasStudiedToday, sentToday);
-        var (title, body) = NotificationPolicyEngine.BuildGentleCopy(request.Category, request.CustomSubjectName);
+        var eval = NotificationPolicyEngine.EvaluateDispatch(
+            ToDto(pref), request.Category, ResolveLocalTime(now, pref.TimeZoneId), hasStudiedToday, pushedToday);
 
-        if (!eval.Allowed)
+        bool delivered = false;
+        if (eval.Allowed && !request.InboxOnly)
         {
-            return new NotificationDispatchResultDto(false, false, eval.SuppressedReason, title, body);
-        }
+            var tokens = await _db.UserDeviceTokens.AsNoTracking()
+                .Where(t => t.UserId == request.TargetUserId && t.IsActive)
+                .Select(t => t.Token)
+                .ToListAsync(ct);
 
-        var activeTokens = await _db.UserDeviceTokens.AsNoTracking()
-            .Where(t => t.UserId == request.TargetUserId && t.IsActive)
-            .Select(t => t.Token)
-            .ToListAsync(ct);
-
-        bool anyPushDelivered = false;
-        foreach (var token in activeTokens)
-        {
-            if (await _pushSender.SendAsync(token, title, body, request.Category, ct))
+            foreach (var token in tokens)
             {
-                anyPushDelivered = true;
+                delivered |= await _pushSender.SendAsync(token, title, body, request.Category, ct);
             }
         }
 
-        _db.NotificationLogs.Add(new NotificationLog
+        var log = new NotificationLog
         {
             UserId = request.TargetUserId,
             Category = request.Category,
             Title = title,
             Body = body,
-            WasDeliveredPush = anyPushDelivered,
+            DedupeKey = request.DedupeKey,
+            WasDeliveredPush = delivered,
+            CountsTowardCap = eval.Allowed && !request.InboxOnly,
             SentDateLocal = localDate,
             SentAtUtc = now,
             CreatedAt = now,
             UpdatedAt = now
-        });
-        await _db.SaveChangesAsync(ct);
+        };
+        _db.NotificationLogs.Add(log);
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException) when (request.DedupeKey is not null)
+        {
+            // Một yêu cầu song song vừa ghi cùng khóa; bỏ bản này khỏi context để lần lưu sau không lỗi
+            _db.Entry(log).State = EntityState.Detached;
+            return new NotificationDispatchResultDto(false, false, "DUPLICATE", title, body);
+        }
 
-        return new NotificationDispatchResultDto(true, anyPushDelivered, null, title, body);
+        return new NotificationDispatchResultDto(eval.Allowed, delivered, eval.SuppressedReason, title, body);
     }
 
     public async Task<IReadOnlyList<NotificationHistoryItemDto>> GetHistoryAsync(
@@ -207,21 +225,20 @@ public sealed class NotificationService : INotificationService
         CancellationToken ct = default)
     {
         int safe = Math.Clamp(limit, 1, 100);
-        // Mở hộp thư là đã đọc
-        var unread = await _db.NotificationLogs.Where(l => l.UserId == userId && l.ReadAtUtc == null).ToListAsync(ct);
-        if (unread.Count > 0)
-        {
-            foreach (var log in unread) log.ReadAtUtc = _clock.UtcNow;
-            await _db.SaveChangesAsync(ct);
-        }
-
         return await _db.NotificationLogs.AsNoTracking()
             .Where(l => l.UserId == userId)
             .OrderByDescending(l => l.SentAtUtc)
             .Take(safe)
             .Select(l => new NotificationHistoryItemDto(
-                l.Id, l.Category, l.Title, l.Body, l.WasDeliveredPush, l.SentAtUtc))
+                l.Id, l.Category, l.Title, l.Body, l.WasDeliveredPush, l.SentAtUtc, l.ReadAtUtc != null))
             .ToListAsync(ct);
+    }
+
+    public async Task MarkAllReadAsync(Guid userId, CancellationToken ct = default)
+    {
+        var now = _clock.UtcNow;
+        await _db.NotificationLogs.Where(l => l.UserId == userId && l.ReadAtUtc == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(l => l.ReadAtUtc, now), ct);
     }
 
     private async Task<NotificationPreference> GetOrCreatePreferenceAsync(Guid userId, DateTime now, CancellationToken ct)

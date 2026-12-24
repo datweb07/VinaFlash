@@ -1,3 +1,4 @@
+using VinaFlash.Application.Notifications;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Avatar;
@@ -17,10 +18,14 @@ public sealed class SocialService : ISocialService
     private readonly IStreakService _streakService;
     private readonly IAgeGuard _ageGuard;
 
+    private readonly INotificationService _notifications;
+
     public SocialService(AppDbContext db, IDateTimeProvider clock,
         IStreakService streakService,
-        IAgeGuard ageGuard)
+        IAgeGuard ageGuard,
+        INotificationService notifications)
     {
+        _notifications = notifications;
         _db = db;
         _clock = clock;
         _streakService = streakService;
@@ -394,6 +399,7 @@ public sealed class SocialService : ISocialService
             existing.AcceptedAtUtc = now;
             existing.MarkUpdated(now);
             await _db.SaveChangesAsync(ct);
+            await NotifyAcceptedAsync(targetUserId, currentUserId, ct);
 
             return Result<FriendRequestDto>.Success(await BuildRequestDtoAsync(existing, currentUserId, targetUser.DisplayName, ct));
         }
@@ -407,6 +413,7 @@ public sealed class SocialService : ISocialService
             existing.AcceptedAtUtc = null;
             existing.MarkUpdated(now);
             await _db.SaveChangesAsync(ct);
+            await NotifyRequestAsync(currentUserId, targetUserId, ct);
 
             return Result<FriendRequestDto>.Success(await BuildRequestDtoAsync(existing, currentUserId, targetUser.DisplayName, ct));
         }
@@ -422,6 +429,7 @@ public sealed class SocialService : ISocialService
         };
         _db.Friendships.Add(friendship);
         await _db.SaveChangesAsync(ct);
+        await NotifyRequestAsync(currentUserId, targetUserId, ct);
 
         return Result<FriendRequestDto>.Success(await BuildRequestDtoAsync(friendship, currentUserId, targetUser.DisplayName, ct));
     }
@@ -468,8 +476,22 @@ public sealed class SocialService : ISocialService
         }
 
         await _db.SaveChangesAsync(ct);
+        if (accept) await NotifyAcceptedAsync(friendship.RequesterId, currentUserId, ct);
         return Result<bool>.Success(accept);
     }
+
+    private async Task NotifyRequestAsync(Guid fromUserId, Guid toUserId, CancellationToken ct) =>
+        await _notifications.TryDispatchAsync(new NotificationDispatchRequest(
+            toUserId, NotificationCategory.FriendRequest, await NameOfAsync(fromUserId, ct)), ct);
+
+    private async Task NotifyAcceptedAsync(Guid requesterId, Guid accepterId, CancellationToken ct) =>
+        await _notifications.TryDispatchAsync(new NotificationDispatchRequest(
+            requesterId, NotificationCategory.FriendRequest,
+            Title: "Bạn có thêm một người bạn 🤝",
+            Body: $"{await NameOfAsync(accepterId, ct)} đã đồng ý kết bạn với bạn."), ct);
+
+    private async Task<string> NameOfAsync(Guid userId, CancellationToken ct) =>
+        await _db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.DisplayName).FirstOrDefaultAsync(ct) ?? "Một người bạn";
 
     public async Task<Result<bool>> CancelOrRemoveFriendshipAsync(
         Guid currentUserId,

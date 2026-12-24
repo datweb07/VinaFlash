@@ -137,7 +137,8 @@ Web Admin dùng mô hình **BFF + `httpOnly` cookie**, không bao giờ lưu JWT
 | `AiTutor__ApiKey` | Tùy chọn | Key Gemini/OpenAI - **đọc qua User Secrets / Env, không log** |
 | `AiTutor__Model` | Tùy chọn | `gemini-2.0-flash` |
 | `Fcm__ProjectId` | Tùy chọn | Firebase Project ID (chỉ dùng khi bật flag FCM) |
-| `Fcm__BearerToken` | Tùy chọn | OAuth2 Bearer token cho FCM HTTP v1 |
+| `Fcm__ServiceAccountJson` | Tùy chọn | File tài khoản dịch vụ Firebase (base64), xem `SETUP_THONG_BAO.md` |
+| `Email__BrevoApiKey`, `Email__FromAddress` | Tùy chọn | Quên mật khẩu, xem `SETUP_THONG_BAO.md` |
 
 ### Feature Flags an toàn mặc định TẮT (bảng `app_settings` - bật từ Admin Console)
 - `ai.tutor.enabled` = `"false"` (tắt khẩn cấp: `ai.tutor.emergency_disabled` = `"true"`)

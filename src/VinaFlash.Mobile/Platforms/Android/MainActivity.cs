@@ -17,12 +17,23 @@ public class MainActivity : MauiAppCompatActivity
     {
         base.OnCreate(savedInstanceState);
         OpenInvite(Intent);
+        OpenNotification(Intent);
     }
 
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
         OpenInvite(intent);
+        OpenNotification(intent);
+    }
+
+    // Chạm vào thông báo thì mở đúng màn hình
+    private static void OpenNotification(Intent? intent)
+    {
+        var route = intent?.GetStringExtra(Platforms.Android.AndroidReminders.RouteExtra);
+        if (string.IsNullOrEmpty(route)) return;
+        intent!.RemoveExtra(Platforms.Android.AndroidReminders.RouteExtra);
+        App.OpenRoute(route);
     }
 
     // Mở từ liên kết hoặc mã QR mời bạn

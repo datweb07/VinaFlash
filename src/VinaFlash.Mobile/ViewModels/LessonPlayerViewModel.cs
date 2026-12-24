@@ -1194,6 +1194,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         }
 
         if (isProvisional) _autoSync.ScheduleSync(3000);
+        if (finalXp > 0) Services.Reminders.MarkStudied(finalStreak);
 
         try
         {

@@ -26,7 +26,11 @@ public sealed record UnregisterDeviceTokenRequest(string Token);
 public sealed record NotificationDispatchRequest(
     Guid TargetUserId,
     NotificationCategory Category,
-    string? CustomSubjectName = null);
+    string? CustomSubjectName = null,
+    string? Title = null,
+    string? Body = null,
+    string? DedupeKey = null,
+    bool InboxOnly = false);
 
 public sealed record NotificationDispatchResultDto(
     bool Allowed,
@@ -41,7 +45,8 @@ public sealed record NotificationHistoryItemDto(
     string Title,
     string Body,
     bool WasDeliveredPush,
-    DateTime SentAtUtc);
+    DateTime SentAtUtc,
+    bool IsRead = false);
 
 /// <summary>
 /// Cổng trừu tượng gửi Push Notification (FCM HTTP v1 / NoOp khi tắt feature flag) để không phụ thuộc cứng vào SDK ngoài.
@@ -60,4 +65,5 @@ public interface INotificationService
     Task<int> DeactivateAllUserTokensAsync(Guid userId, CancellationToken ct = default);
     Task<NotificationDispatchResultDto> DispatchAsync(NotificationDispatchRequest request, CancellationToken ct = default);
     Task<IReadOnlyList<NotificationHistoryItemDto>> GetHistoryAsync(Guid userId, int limit = 30, CancellationToken ct = default);
+    Task MarkAllReadAsync(Guid userId, CancellationToken ct = default);
 }

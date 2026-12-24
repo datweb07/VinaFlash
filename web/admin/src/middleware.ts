@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/api/auth/login", "/icon.png", "/apple-icon.png", "/logo.png"];
+const PUBLIC_PATHS = ["/privacy", "/delete-account", "/login", "/api/auth/login", "/icon.png", "/apple-icon.png", "/logo.png"];
 const STATIC_ASSET_REGEX = /\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|otf|css|js|map)$/i;
 
 export function middleware(request: NextRequest) {

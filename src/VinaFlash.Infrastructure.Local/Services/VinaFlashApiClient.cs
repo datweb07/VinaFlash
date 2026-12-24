@@ -51,6 +51,28 @@ public sealed class VinaFlashApiClient : IApiClient
     public Task<Result<AuthResponse>> LoginAsync(LoginRequest request, CancellationToken ct = default) =>
         SendAnonymousAsync<AuthResponse>(HttpMethod.Post, "/api/auth/login", request, ct);
 
+    public Task<Result<AuthFeaturesDto>> GetAuthFeaturesAsync(CancellationToken ct = default) =>
+        SendAnonymousAsync<AuthFeaturesDto>(HttpMethod.Get, "/api/auth/features", body: null, ct);
+
+    public async Task<Result<bool>> ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken ct = default) =>
+        Done(await SendAnonymousAsync<object>(HttpMethod.Post, "/api/auth/forgot-password", request, ct).ConfigureAwait(false));
+
+    public async Task<Result<bool>> ResetPasswordAsync(ResetPasswordRequest request, CancellationToken ct = default) =>
+        Done(await SendAnonymousAsync<object>(HttpMethod.Post, "/api/auth/reset-password", request, ct).ConfigureAwait(false));
+
+    public Task<Result<AuthResponse>> ChangePasswordAsync(ChangePasswordRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<AuthResponse>(HttpMethod.Post, "/api/auth/change-password", request, expectBody: true, ct);
+
+    public async Task<Result<bool>> LogoutEverywhereAsync(CancellationToken ct = default) =>
+        Done(await SendAuthorizedAsync<object>(HttpMethod.Post, "/api/auth/logout-all", body: null, expectBody: false, ct).ConfigureAwait(false));
+
+    public async Task<Result<bool>> MarkNotificationsReadAsync(CancellationToken ct = default) =>
+        Done(await SendAuthorizedAsync<object>(HttpMethod.Post, "/api/notifications/read", body: null, expectBody: false, ct).ConfigureAwait(false));
+
+    private static Result<bool> Done(Result<object> result) => result.IsSuccess
+        ? Result<bool>.Success(true)
+        : Result<bool>.Failure(result.ErrorCode ?? "ERROR", result.ErrorMessage ?? "Chưa thực hiện được.");
+
     public Task<Result<AuthResponse>> RefreshAsync(string refreshToken, CancellationToken ct = default) =>
         SendAnonymousAsync<AuthResponse>(HttpMethod.Post, "/api/auth/refresh", new RefreshTokenRequest(refreshToken), ct);
 

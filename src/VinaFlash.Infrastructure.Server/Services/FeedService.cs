@@ -1,3 +1,4 @@
+using VinaFlash.Application.Notifications;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
@@ -19,9 +20,13 @@ public sealed class FeedService : IFeedService
     private readonly IDateTimeProvider _clock;
     private readonly IAgeGuard _ageGuard;
 
+    private readonly INotificationService _notifications;
+
     public FeedService(AppDbContext db, IDateTimeProvider clock,
-        IAgeGuard ageGuard)
+        IAgeGuard ageGuard,
+        INotificationService notifications)
     {
+        _notifications = notifications;
         _db = db;
         _clock = clock;
         _ageGuard = ageGuard;
@@ -308,6 +313,14 @@ public sealed class FeedService : IFeedService
         }
 
         await _db.SaveChangesAsync(ct);
+
+        if (myReaction is not null && ev.UserId != currentUserId)
+        {
+            var myName = await _db.Users.AsNoTracking().Where(u => u.Id == currentUserId).Select(u => u.DisplayName).FirstOrDefaultAsync(ct);
+            await _notifications.TryDispatchAsync(new NotificationDispatchRequest(
+                ev.UserId, NotificationCategory.FeedReaction, myName,
+                DedupeKey: $"react:{eventId:N}:{currentUserId:N}"), ct);
+        }
 
         var allReactions = await _db.ActivityReactions
             .AsNoTracking()

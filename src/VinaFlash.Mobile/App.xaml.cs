@@ -23,15 +23,24 @@ public partial class App : Microsoft.Maui.Controls.Application
         _shell = shell;
         _autoSync = autoSync;
         _rewardHost = rewardHost;
+
+        // Người đã bật nhắc học từ bản cũ (chưa hề được hẹn) được hẹn ngay ở lần mở này
+#if ANDROID
+        Platforms.Android.AndroidReminders.CreateChannels();
+#endif
+        Reminders.SetDaily(preferences.DailyReminderEnabled, preferences.DailyReminderTime);
+        PushRegistration.Sync();
     }
 
     /// <summary>Mở trang Thêm bạn với mã đã điền sẵn. Lúc khởi động nguội phải đợi Shell dựng xong.</summary>
-    public static void OpenInvite(string code) => MainThread.BeginInvokeOnMainThread(async () =>
+    public static void OpenInvite(string code) => OpenRoute($"friends?code={Uri.EscapeDataString(code)}");
+
+    public static void OpenRoute(string route) => MainThread.BeginInvokeOnMainThread(async () =>
     {
         try
         {
             for (int i = 0; i < 40 && Shell.Current?.CurrentPage is null; i++) await Task.Delay(250);
-            if (Shell.Current is not null) await Shell.Current.GoToAsync($"friends?code={Uri.EscapeDataString(code)}");
+            if (Shell.Current is not null) await Shell.Current.GoToAsync(route);
         }
         catch (Exception ex)
         {
