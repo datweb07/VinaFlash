@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -51,7 +53,7 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
     {
         _learningRepository = learningRepository;
         _apiClient = apiClient;
-        Title = "Kiểm tra xếp lớp";
+        Title = AppStrings.KiemTraXepLop;
     }
 
     [RelayCommand]
@@ -70,7 +72,7 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
             var courses = await _learningRepository.GetCoursesAsync();
             if (courses.Count == 0)
             {
-                ErrorMessage = "Chưa có dữ liệu khóa học.";
+                ErrorMessage = AppStrings.ChuaCoDuLieuKhoaHoc;
                 return;
             }
 
@@ -105,7 +107,7 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể tải bài kiểm tra xếp lớp: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheTaiBaiKiemTra);
         }
         finally
         {
@@ -203,8 +205,8 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
         {
         }
 
-        ResultLevel = acc >= 0.8 ? "A1+ (Mở thẳng Chương 2)" : (acc >= 0.5 ? "A1 Cơ bản (Mở Bài 2)" : "A0 Mới bắt đầu (Bài 1)");
-        ResultMessage = $"Bạn trả lời đúng {_correctCount}/{_questions.Count} câu ({Math.Round(acc * 100)}%). Lộ trình đã được điều chỉnh phù hợp!";
+        ResultLevel = acc >= 0.8 ? AppStrings.A1MoThangChuong2 : (acc >= 0.5 ? AppStrings.A1CoBanMoBai2 : AppStrings.A0MoiBatDauBai1);
+        ResultMessage = string.Format(AppStrings.BanTraLoiDungCauLoFormat, _correctCount, _questions.Count, Math.Round(acc * 100));
         IsCompleted = true;
     }
 

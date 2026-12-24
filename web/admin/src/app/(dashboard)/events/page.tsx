@@ -86,7 +86,7 @@ export default function EventsAdminPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-base font-bold">{ev.name}</p>
-                    <p className="text-xs text-[var(--text-secondary)]">Mã: {ev.code} • Vật phẩm: {ev.currencyName}</p>
+                    <p className="text-xs text-[var(--text-secondary)]">Vật phẩm: {ev.currencyName}</p>
                   </div>
                   <Badge tone={ev.isEmergencyDisabled ? "error" : ev.status === 2 ? "success" : "neutral"}>
                     {ev.isEmergencyDisabled ? "Đang tắt khẩn cấp" : STATUS_LABELS[ev.status] ?? "Không rõ"}

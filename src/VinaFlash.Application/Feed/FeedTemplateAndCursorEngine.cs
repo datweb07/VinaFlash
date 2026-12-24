@@ -74,8 +74,8 @@ public static class FeedTemplateAndCursorEngine
             string people = $"{actor} và {otherActors} người khác";
             return eventType switch
             {
-                ActivityEventType.LeaguePromoted => ($"{people} đã lên hạng {leagueName}! 🏆", null),
-                ActivityEventType.StreakMilestone => ($"{people} đạt chuỗi học {streakDays} ngày! 🔥", null),
+                ActivityEventType.LeaguePromoted => ($"{people} đã lên hạng {leagueName}!", null),
+                ActivityEventType.StreakMilestone => ($"{people} đạt chuỗi học {streakDays} ngày!", null),
                 _ => ($"{people} đã hoàn thành {unitTitle}!", null)
             };
         }
@@ -116,13 +116,13 @@ public static class FeedTemplateAndCursorEngine
             $"{actor} vừa thăng bậc {tierLabel} cho huân chương \"{title}\"!",
             "Kiên trì mỗi ngày để tiến tới bậc Kim cương."),
         ActivityEventType.StreakMilestone => (
-            $"{actor} đạt chuỗi học {streakDays} ngày liên tiếp! 🔥",
+            $"{actor} đạt chuỗi học {streakDays} ngày liên tiếp!",
             "Giữ vững phong độ học tiếng Anh không ngắt quãng."),
         ActivityEventType.UnitCompleted => (
             $"{actor} vừa hoàn thành {unitTitle}!",
             "Thêm một cột mốc vững chắc trên lộ trình."),
         ActivityEventType.LeaguePromoted => (
-            $"{actor} vừa lên hạng {leagueName}! 🏆",
+            $"{actor} vừa lên hạng {leagueName}!",
             "Thăng hạng xuất sắc tại giải đấu tuần."),
         ActivityEventType.QuestCompleted => (
             $"{actor} vừa hoàn thành nhiệm vụ \"{title}\"!",

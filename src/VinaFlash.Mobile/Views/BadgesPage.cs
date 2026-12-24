@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Quests;
@@ -14,7 +15,7 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
 {
     private bool _claiming;
 
-    public BadgesPage() : base("Tủ huy hiệu", back: true)
+    public BadgesPage() : base(AppStrings.TuHuyHieu, back: true)
     {
     }
 
@@ -25,7 +26,7 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
         var result = await Api.GetAchievementsV2Async();
         return result.IsSuccess && result.Value is not null
             ? Result<BadgesData>.Success(new BadgesData([.. result.Value]))
-            : Result<BadgesData>.Failure(result.ErrorCode ?? "ERROR", result.ErrorMessage ?? "Không tải được tủ huy hiệu.");
+            : Result<BadgesData>.Failure(result.ErrorCode ?? "ERROR", result.UserMessage(AppStrings.KhongTaiDuocTuHuyHieu));
     }
 
     protected override IReadOnlyList<Func<View>> Rows(BadgesData data) =>
@@ -33,18 +34,18 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
 
     private static string TierName(Achievement2Dto a) => a.AchievedTier switch
     {
-        MedalTier.Diamond => "Bậc Kim cương",
-        MedalTier.Gold => "Bậc Vàng",
-        MedalTier.Silver => "Bậc Bạc",
-        MedalTier.Bronze => a.Kind == AchievementKind.Medal ? "Bậc Đồng" : "Đã mở khóa",
-        _ => "Chưa mở khóa"
+        MedalTier.Diamond => AppStrings.BacKimCuong,
+        MedalTier.Gold => AppStrings.BacVang,
+        MedalTier.Silver => AppStrings.BacBac,
+        MedalTier.Bronze => a.Kind == AchievementKind.Medal ? AppStrings.BacDong : AppStrings.DaMoKhoa,
+        _ => AppStrings.ChuaMoKhoa
     };
 
     private View AchievementCard(Achievement2Dto a)
     {
         var views = new List<View>
         {
-            Styled($"{(a.Kind == AchievementKind.Medal ? "HUÂN CHƯƠNG" : "HUY HIỆU")} · {TierName(a)}", "VfLabel"),
+            Styled($"{(a.Kind == AchievementKind.Medal ? AppStrings.HuanChuong : AppStrings.HuyHieu)} · {TierName(a)}", "VfLabel"),
             Styled(a.Title, "VfHeading"),
             Styled(a.Description, "VfCaption"),
             new VfProgressBar
@@ -54,8 +55,8 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
             },
             Styled($"{Math.Min(a.CurrentValue, a.NextThreshold)} / {a.NextThreshold}", "VfCaption")
         };
-        if (a.CanClaim) views.Add(Action("NHẬN THƯỞNG", () => ClaimAsync(a)));
-        if (a.IsUnlocked) views.Add(Action("CHIA SẺ", () => OpenShare(a), ComponentTone.Neutral));
+        if (a.CanClaim) views.Add(Action(AppStrings.NhanThuong, () => ClaimAsync(a)));
+        if (a.IsUnlocked) views.Add(Action(AppStrings.ChiaSe, () => OpenShare(a), ComponentTone.Neutral));
         return Card([.. views]);
     }
 
@@ -68,12 +69,12 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
                 Spacing = 10,
                 Children =
                 {
-                    Centered("VINAFLASH · THÀNH TÍCH HỌC TẬP", "VfLabel"),
+                    Centered(AppStrings.VinaflashThanhTichHocTap, "VfLabel"),
                     new Image { Source = "flashy_celebrate.png", HeightRequest = 96 },
                     Centered(TierName(a), "VfLabel"),
                     Centered(a.Title, "VfTitle"),
                     Centered(a.Description, "VfCaption"),
-                    Centered(a.UnlockedAtUtc is { } at ? $"Đạt ngày {at.ToLocalTime():dd/MM/yyyy}" : string.Empty, "VfCaption")
+                    Centered(a.UnlockedAtUtc is { } at ? string.Format(AppStrings.DatNgayFormat, at.ToLocalTime()) : string.Empty, "VfCaption")
                 }
             }
         };
@@ -88,8 +89,8 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
             Children =
             {
                 card,
-                Action("CHIA SẺ THÀNH ẢNH", () => ShareAsync(card)),
-                Action("ĐÓNG", () =>
+                Action(AppStrings.ChiaSeThanhAnh, () => ShareAsync(card)),
+                Action(AppStrings.Dong2, () =>
                 {
                     root.Remove(overlay);
                     return Task.CompletedTask;
@@ -122,7 +123,7 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
                 await capture.CopyToAsync(file, ScreenshotFormat.Png);
             }
 
-            await Share.Default.RequestAsync(new ShareFileRequest { Title = "Chia sẻ thành tích VinaFlash", File = new ShareFile(path) });
+            await Share.Default.RequestAsync(new ShareFileRequest { Title = AppStrings.ChiaSeThanhTichVinaflash, File = new ShareFile(path) });
         }
         catch (Exception ex)
         {
@@ -140,7 +141,7 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
             var result = await Api.ClaimAchievementRewardAsync(a.Id);
             if (!result.IsSuccess || result.Value is null)
             {
-                await Dialogs.AlertAsync("Chưa nhận được thưởng", result.ErrorMessage ?? "Kiểm tra kết nối rồi thử lại nhé.");
+                await Dialogs.AlertAsync(AppStrings.ChuaNhanDuocThuong, result.UserMessage(AppStrings.KiemTraKetNoiRoiThu));
                 return;
             }
 
@@ -149,17 +150,17 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
             var rewards = new List<RewardEvent>();
             if (!claim.IsAlreadyClaimed && a.Kind == AchievementKind.Medal)
             {
-                rewards.Add(new RewardEvent { Type = RewardEventType.MedalUnlocked, Title = claim.Title, Subtitle = "Đã nhận thưởng huân chương!", IconKey = "medal_star" });
+                rewards.Add(new RewardEvent { Type = RewardEventType.MedalUnlocked, Title = claim.Title, Subtitle = AppStrings.DaNhanThuongHuanChuong, IconKey = "medal_star" });
             }
 
             if (claim.CoinsAwarded > 0)
             {
-                rewards.Add(new RewardEvent { Type = RewardEventType.CoinsReceived, Title = $"+{claim.CoinsAwarded} Xu", Subtitle = claim.Title, Amount = claim.CoinsAwarded, IconKey = "coin", MergeKey = "claim_coins" });
+                rewards.Add(new RewardEvent { Type = RewardEventType.CoinsReceived, Title = string.Format(AppStrings.XuFormat, claim.CoinsAwarded), Subtitle = claim.Title, Amount = claim.CoinsAwarded, IconKey = "coin", MergeKey = "claim_coins" });
             }
 
             if (claim.GemsAwarded > 0)
             {
-                rewards.Add(new RewardEvent { Type = RewardEventType.GemsReceived, Title = $"+{claim.GemsAwarded} Kim cương", Subtitle = claim.Title, Amount = claim.GemsAwarded, IconKey = "gem", MergeKey = "claim_gems" });
+                rewards.Add(new RewardEvent { Type = RewardEventType.GemsReceived, Title = string.Format(AppStrings.KimCuongFormat2, claim.GemsAwarded), Subtitle = claim.Title, Amount = claim.GemsAwarded, IconKey = "gem", MergeKey = "claim_gems" });
             }
 
             if (rewards.Count > 0) await Service<IRewardQueue>().EnqueueRangeAsync(rewards);

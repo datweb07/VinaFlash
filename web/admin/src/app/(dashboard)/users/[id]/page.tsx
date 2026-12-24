@@ -33,7 +33,7 @@ export default function UserDetailPage() {
         method: "POST",
       }),
     onSuccess: (res) => {
-      toast.success(`Đã thu hồi ${res.revokedCount} refresh token.`);
+      toast.success(`Đã đăng xuất ${res.revokedCount} phiên.`);
       qc.invalidateQueries({ queryKey: ["admin-user-detail", params.id] });
     },
     onError: (err: Error) => toast.error(err.message),
@@ -73,7 +73,7 @@ export default function UserDetailPage() {
           disabled={revokeMutation.isPending}
           onClick={() => revokeMutation.mutate()}
         >
-          Thu hồi toàn bộ token
+          Đăng xuất mọi thiết bị
         </Button>
       </div>
 
@@ -84,7 +84,7 @@ export default function UserDetailPage() {
           <p className="text-xs text-[var(--text-secondary)]">Mục tiêu: {user.dailyGoalXp} XP/ngày</p>
         </SurfaceCard>
         <SurfaceCard>
-          <p className="text-xs text-[var(--text-secondary)]">Chuỗi Streak</p>
+          <p className="text-xs text-[var(--text-secondary)]">Chuỗi ngày học</p>
           <p className="mt-1 text-2xl font-bold text-[var(--semantic-warning-text)]">
             {user.currentStreak} ngày
           </p>

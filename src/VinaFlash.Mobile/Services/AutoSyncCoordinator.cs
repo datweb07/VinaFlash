@@ -1,3 +1,4 @@
+using VinaFlash.Application.Common;
 using System.Diagnostics;
 using VinaFlash.Application.Interfaces;
 
@@ -133,7 +134,7 @@ public sealed class AutoSyncCoordinator : IAutoSyncCoordinator, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"[AutoSync] Silent sync skipped: {ex.Message}");
+            Debug.WriteLine(UserMessageMapper.FromException(ex, "[AutoSync] Silent sync skipped. Bạn thử lại nhé."));
         }
         finally
         {

@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -23,7 +25,7 @@ public sealed partial class SkillChipOption : ObservableObject
     private bool _isSelected;
 
     public string Subtitle => IsWeak
-        ? $"{StrengthPercent:0}% • Cần ôn ({UnresolvedMistakes} lỗi)"
+        ? string.Format(AppStrings.CanOnLoiFormat, StrengthPercent, UnresolvedMistakes)
         : $"{StrengthPercent:0}%";
 
     public ComponentTone Tone => IsSelected
@@ -88,13 +90,13 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     private int _dueFlashcardsCount;
 
     [ObservableProperty]
-    private string _dailyPracticeCapText = "Hôm nay: 0/30 XP • 0/20 Xu";
+    private string _dailyPracticeCapText = AppStrings.HomNay030Xp0;
 
     [ObservableProperty]
     private int _selectedDurationMinutes = 5;
 
     [ObservableProperty]
-    private string _selectedTopic = "Tất cả chủ đề";
+    private string _selectedTopic = AppStrings.TatCaChuDe;
 
     [ObservableProperty]
     private SkillType? _selectedSkill;
@@ -197,7 +199,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         _gradingService = gradingService;
         _tts = tts;
         _rewardQueue = rewardQueue;
-        Title = "Trung tâm tự luyện tập";
+        Title = AppStrings.TrungTamTuLuyenTap;
     }
 
     partial void OnSelectedDurationMinutesChanged(int value)
@@ -222,7 +224,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             var token = await _tokenStorage.GetAccessTokenAsync();
             if (string.IsNullOrWhiteSpace(token))
             {
-                await LoadOfflineFallbackOverviewAsync("Bạn chưa đăng nhập. Vẫn có thể luyện tập offline với các câu hỏi đã tải sẵn!");
+                await LoadOfflineFallbackOverviewAsync(AppStrings.BanChuaDangNhapVanCo);
                 return;
             }
 
@@ -233,14 +235,14 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             var overviewRes = overviewTask.Result;
             if (!overviewRes.IsSuccess || overviewRes.Value is null)
             {
-                await LoadOfflineFallbackOverviewAsync("Đang ngoại tuyến - chuyển sang luyện tập từ ngân hàng câu hỏi cục bộ.");
+                await LoadOfflineFallbackOverviewAsync(AppStrings.DangKhongCoMangBanLuyen);
                 return;
             }
 
             var ov = overviewRes.Value;
             UnresolvedMistakesCount = ov.UnresolvedMistakesCount;
             DueFlashcardsCount = ov.DueFlashcardsCount;
-            DailyPracticeCapText = $"Hôm nay: {ov.PracticeXpEarnedToday}/{ov.PracticeDailyXpCap} XP • {ov.PracticeCoinsEarnedToday}/{ov.PracticeDailyCoinCap} Xu";
+            DailyPracticeCapText = string.Format(AppStrings.HomNayXpXuFormat, ov.PracticeXpEarnedToday, ov.PracticeDailyXpCap, ov.PracticeCoinsEarnedToday, ov.PracticeDailyCoinCap);
 
             SkillOptions.Clear();
             foreach (var s in ov.SkillStrengths)
@@ -257,7 +259,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             }
 
             TopicOptions.Clear();
-            TopicOptions.Add("Tất cả chủ đề");
+            TopicOptions.Add(AppStrings.TatCaChuDe);
             foreach (var t in ov.AvailableTopics)
             {
                 TopicOptions.Add(t);
@@ -274,7 +276,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể tải Trung tâm luyện tập: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheTaiTrungTamLuyen);
         }
         finally
         {
@@ -287,7 +289,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         IsOfflineMode = true;
         OfflineBannerText = notice;
         UnresolvedMistakesCount = 0;
-        DailyPracticeCapText = "Chế độ offline • Thưởng sẽ được tính khi online";
+        DailyPracticeCapText = AppStrings.KhongCoMangThuongTinhSau;
 
         SkillOptions.Clear();
         foreach (var s in PracticeSessionSelector.AnalyzeSkillStrengths(Array.Empty<SkillHistorySample>()))
@@ -304,7 +306,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         }
 
         TopicOptions.Clear();
-        TopicOptions.Add("Tất cả chủ đề");
+        TopicOptions.Add(AppStrings.TatCaChuDe);
         RecentMistakes.Clear();
         await _learningRepository.EnsureSeededAsync();
     }
@@ -347,7 +349,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     [RelayCommand]
     private Task StartFilteredSessionAsync()
     {
-        string? topic = string.Equals(SelectedTopic, "Tất cả chủ đề", StringComparison.Ordinal)
+        string? topic = string.Equals(SelectedTopic, AppStrings.TatCaChuDe, StringComparison.Ordinal)
             ? null
             : SelectedTopic;
 
@@ -382,8 +384,8 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             if (session.Exercises.Count == 0)
             {
                 ErrorMessage = request.Mode == PracticeMode.MistakeNotebook
-                    ? "Sổ lỗi sai hiện đang trống - tuyệt vời!"
-                    : "Chưa có câu hỏi phù hợp bộ lọc này. Hãy thử chọn kỹ năng hoặc chủ đề khác.";
+                    ? AppStrings.SoLoiSaiHienDangTrong
+                    : AppStrings.ChuaCoCauHoiPhuHop;
                 return;
             }
 
@@ -409,7 +411,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể khởi tạo phiên luyện tập: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheKhoiTaoPhienLuyen);
         }
         finally
         {
@@ -440,10 +442,10 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
                             var skill = PracticeSessionSelector.InferSkillFromExerciseType(ex.Type);
                             GrammarTipDto? tip = skill == SkillType.Grammar
                                 ? new GrammarTipDto(
-                                    "Mẹo ngữ pháp nhanh",
-                                    "Chú ý chia động từ theo chủ ngữ và trật tự từ S + V + O trong câu tiếng Anh.",
+                                    AppStrings.MeoNguPhapNhanh,
+                                    AppStrings.ChuYChiaDongTuTheo,
                                     "She works at a coffee shop.",
-                                    "Cô ấy làm việc tại một quán cà phê.")
+                                    AppStrings.CoAyLamViecTaiMot)
                                 : null;
 
                             pool.Add(new TaggedExerciseCandidate(
@@ -460,7 +462,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         return new PracticeSessionDto(
             Guid.NewGuid(),
             request.Mode,
-            $"Luyện tập offline ({request.DurationMinutes} phút)",
+            string.Format(AppStrings.LuyenTapTrenMayPhutFormat, request.DurationMinutes),
             request.DurationMinutes,
             selected.FirstOrDefault(x => x.GrammarTip is not null)?.GrammarTip,
             selected);
@@ -543,14 +545,14 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
                 IsTextQuestion = true;
                 CurrentAudioText = _listenTypePayload?.TtsText ?? string.Empty;
                 HasCurrentAudio = !string.IsNullOrWhiteSpace(CurrentAudioText);
-                CurrentSourceText = "Nghe và gõ lại câu tiếng Anh bạn nghe được.";
+                CurrentSourceText = AppStrings.NgheVaGoLaiCauTieng;
                 break;
 
             case ExerciseType.WordOrder:
                 _wordOrderPayload = JsonSerializer.Deserialize<WordOrderPayload>(ex.PayloadJson, JsonOptions);
                 IsTextQuestion = true;
                 CurrentSourceText = _wordOrderPayload is not null
-                    ? $"{_wordOrderPayload.SourceText}\nTừ gợi ý: {string.Join(" / ", _wordOrderPayload.CorrectTokens.OrderBy(_ => Random.Shared.Next()))}"
+                    ? string.Format(AppStrings.TuGoiYFormat, _wordOrderPayload.SourceText, string.Join(" / ", _wordOrderPayload.CorrectTokens.OrderBy(_ => Random.Shared.Next())))
                     : string.Empty;
                 break;
 
@@ -600,12 +602,12 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
                 _gradingService.GradeTextAnswer(UserAnswerText, [string.Join(" ", _wordOrderPayload.CorrectTokens)]),
             _ when _translatePayload is not null =>
                 _gradingService.GradeTextAnswer(UserAnswerText, _translatePayload.AcceptedAnswers),
-            _ => new AnswerGradeResult(AnswerGradeStatus.Correct, string.Empty, "Đã ghi nhận.")
+            _ => new AnswerGradeResult(AnswerGradeStatus.Correct, string.Empty, AppStrings.DaGhiNhan)
         };
 
         IsQuestionChecked = true;
         bool isCorrect = grade.IsAccepted;
-        QuestionFeedbackTitle = isCorrect ? "Chính xác!" : "Chưa chính xác (đã lưu vào Sổ lỗi sai)";
+        QuestionFeedbackTitle = isCorrect ? AppStrings.ChinhXac : AppStrings.ChuaChinhXacDaLuuVao;
         QuestionFeedbackMessage = grade.FeedbackMessage;
         QuestionFeedbackTone = isCorrect ? ComponentTone.Success : ComponentTone.Error;
 
@@ -645,8 +647,8 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         int correct = _submittedAnswers.Count(a => a.IsCorrect);
         double acc = total > 0 ? Math.Round((double)correct / total * 100.0, 1) : 0;
 
-        SummaryAccuracyText = $"{acc:0.#}% ({correct}/{total} câu đúng)";
-        SummaryRewardText = "Đang tính phần thưởng...";
+        SummaryAccuracyText = string.Format(AppStrings.CauDungFormat, acc, correct, total);
+        SummaryRewardText = AppStrings.DangTinhPhanThuong;
         SummaryMistakeText = string.Empty;
         SummarySm2BridgeText = string.Empty;
 
@@ -656,7 +658,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             int addedToSm2 = await _learningRepository.AddVocabularyToLearnedDeckAsync(_wrongVocabularyForSm2);
             if (addedToSm2 > 0)
             {
-                SummarySm2BridgeText = $"Đã tự động thêm {addedToSm2} từ bạn hay nhầm vào bộ thẻ \"Từ vựng đã học\" (SM-2) để ôn lại!";
+                SummarySm2BridgeText = string.Format(AppStrings.DaTuDongThemTuBanFormat, addedToSm2);
             }
         }
 
@@ -666,7 +668,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
                 SessionId: _activeSession.SessionId,
                 Mode: _activeSession.Mode,
                 Skill: SelectedSkill,
-                Topic: string.Equals(SelectedTopic, "Tất cả chủ đề", StringComparison.Ordinal) ? null : SelectedTopic,
+                Topic: string.Equals(SelectedTopic, AppStrings.TatCaChuDe, StringComparison.Ordinal) ? null : SelectedTopic,
                 DurationMinutes: _activeSession.DurationMinutes,
                 Answers: _submittedAnswers));
 
@@ -674,21 +676,21 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             {
                 var dto = submitRes.Value;
                 SummaryRewardText = $"+{dto.XpAwarded} XP • +{dto.CoinsAwarded} Xu" +
-                    (dto.HitDailyPracticeCap ? " (đã chạm trần luyện tập hôm nay)" : string.Empty);
+                    (dto.HitDailyPracticeCap ? AppStrings.DaChamTranLuyenTapHom : string.Empty);
                 SummaryMistakeText = dto.NewlyResolvedMistakesCount > 0
-                    ? $"Tuyệt vời! Bạn đã khắc phục xong {dto.NewlyResolvedMistakesCount} lỗi sai (còn {dto.RemainingMistakesCount} lỗi)."
-                    : $"Sổ lỗi sai hiện còn {dto.RemainingMistakesCount} câu cần ôn.";
+                    ? string.Format(AppStrings.TuyetVoiBanDaKhacPhucFormat, dto.NewlyResolvedMistakesCount, dto.RemainingMistakesCount)
+                    : string.Format(AppStrings.SoLoiSaiHienConCauFormat, dto.RemainingMistakesCount);
 
                 // Phát hiệu ứng thưởng GĐ1 & làm mới cache ví
                 var rewards = new List<RewardEvent>();
-                if (dto.XpAwarded > 0) rewards.Add(RewardEvent.XpGained(dto.XpAwarded, "Thưởng hoàn thành phiên luyện tập"));
+                if (dto.XpAwarded > 0) rewards.Add(RewardEvent.XpGained(dto.XpAwarded, AppStrings.ThuongHoanThanhPhienLuyenTap));
                 if (dto.CoinsAwarded > 0)
                 {
                     rewards.Add(new RewardEvent
                     {
                         Type = RewardEventType.CoinsReceived,
-                        Title = $"+{dto.CoinsAwarded} Xu",
-                        Subtitle = "Thưởng Trung tâm tự luyện tập",
+                        Title = string.Format(AppStrings.XuFormat, dto.CoinsAwarded),
+                        Subtitle = AppStrings.ThuongTrungTamTuLuyenTap,
                         Amount = dto.CoinsAwarded,
                         IconKey = "coin",
                         MergeKey = "practice_coins"
@@ -708,7 +710,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         }
         else
         {
-            SummaryRewardText = "Hoàn thành phiên luyện tập offline!";
+            SummaryRewardText = AppStrings.HoanThanhPhienLuyenTap;
         }
 
         SwitchView(summary: true);

@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Personalization;
 using VinaFlash.Mobile.Components.Personalization;
 using VinaFlash.Mobile.ViewModels;
@@ -54,7 +55,7 @@ public partial class PersonalizationPage : ContentPage
 
             await Share.Default.RequestAsync(new ShareFileRequest
             {
-                Title = "Chia sẻ ước lượng trình độ VinaFlash",
+                Title = AppStrings.ChiaSeUocLuongTrinhDo,
                 File = new ShareFile(tempPath)
             });
         }

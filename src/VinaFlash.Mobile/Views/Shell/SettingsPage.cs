@@ -63,7 +63,7 @@ public sealed class SettingsPage : VfPage
         }
 
         Body.Add(goals);
-        Toggle("Luyện nói bằng micro", preferences.SpeakingEnabled, async enabled =>
+        Toggle(AppStrings.LuyenNoiBangMicro, preferences.SpeakingEnabled, async enabled =>
         {
             preferences.SpeakingEnabled = enabled;
             if (!signedIn) return;
@@ -71,8 +71,8 @@ public sealed class SettingsPage : VfPage
                 new UpdateLearningPreferencesRequest(stats.DailyGoalXp, TimeZone, enabled));
             if (!saved.IsSuccess)
             {
-                await Service<IVfDialogService>().AlertAsync("Chưa lưu lên máy chủ",
-                    "Nhiệm vụ hằng ngày sẽ cập nhật khi bạn bật tắt lại lúc có mạng.");
+                await Service<IVfDialogService>().AlertAsync(AppStrings.ChuaLuuDuoc,
+                    AppStrings.NhiemVuHangNgaySeCap);
             }
         });
 
@@ -101,10 +101,10 @@ public sealed class SettingsPage : VfPage
         Body.Add(Row("ic_lock.png", AppStrings.PrivacyRow, "privacy-compliance"));
         if (signedIn)
         {
-            Body.Add(Row("ic_lock.png", "Đổi mật khẩu", "password?mode=change"));
+            Body.Add(Row("ic_lock.png", AppStrings.DoiMatKhau2, "password?mode=change"));
             Body.Add(new OutlinedButton
             {
-                Text = "Đăng xuất mọi thiết bị", IsTextOnly = true, Tone = ComponentTone.Error,
+                Text = AppStrings.DangXuatMoiThietBi, IsTextOnly = true, Tone = ComponentTone.Error,
                 Command = new Command(async () => await SignOutEverywhereAsync())
             });
         }
@@ -113,8 +113,8 @@ public sealed class SettingsPage : VfPage
         var web = (await Service<IApiClient>().GetAuthFeaturesAsync()).Value?.WebUrl;
         if (web is not null)
         {
-            Body.Add(LinkButton("Chính sách quyền riêng tư (web)", $"{web}/privacy"));
-            Body.Add(LinkButton("Trang yêu cầu xóa tài khoản", $"{web}/delete-account"));
+            Body.Add(LinkButton(AppStrings.ChinhSachQuyenRiengTuWeb, $"{web}/privacy"));
+            Body.Add(LinkButton(AppStrings.TrangYeuCauXoaTaiKhoan, $"{web}/delete-account"));
         }
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionAbout });
@@ -154,7 +154,7 @@ public sealed class SettingsPage : VfPage
         if (++_versionTaps < 7) return;
         _versionTaps = 0;
 #if DEBUG
-        const string playground = "Phòng thử hiệu ứng", gallery = "Component";
+        string playground = AppStrings.PhongThuHieuUng, gallery = "Component";
         var choice = await Service<IVfDialogService>().ChooseAsync("Debug", [playground, gallery], AppStrings.Cancel);
         if (choice == playground) Go("reward-playground");
         else if (choice == gallery) Go("component-gallery");
@@ -172,9 +172,9 @@ public sealed class SettingsPage : VfPage
     private async Task SignOutEverywhereAsync()
     {
         var dialogs = Service<IVfDialogService>();
-        if (!await dialogs.ConfirmAsync("Đăng xuất mọi thiết bị?",
-                "Mọi điện thoại và máy tính đang đăng nhập tài khoản này, kể cả máy này, sẽ phải đăng nhập lại.",
-                "Đăng xuất tất cả", AppStrings.Cancel, isDanger: true))
+        if (!await dialogs.ConfirmAsync(AppStrings.DangXuatMoiThietBi2,
+                AppStrings.MoiDienThoaiVaMayTinh,
+                AppStrings.DangXuatTatCa, AppStrings.Cancel, isDanger: true))
         {
             return;
         }
@@ -182,7 +182,7 @@ public sealed class SettingsPage : VfPage
         var result = await Service<IApiClient>().LogoutEverywhereAsync();
         if (!result.IsSuccess)
         {
-            await dialogs.AlertAsync("Chưa đăng xuất được", "Kiểm tra kết nối mạng rồi thử lại nhé.");
+            await dialogs.AlertAsync(AppStrings.ChuaDangXuatDuoc, AppStrings.KiemTraKetNoiMangRoi);
             return;
         }
 

@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.Interfaces;
@@ -37,7 +38,7 @@ public sealed partial class LearnViewModel : BaseViewModel
         _learning = learning;
         _wallet = wallet;
         _home = home;
-        Title = "Học";
+        Title = AppStrings.TabLearn;
         _wallet.WalletChanged += (_, w) => MainThread.BeginInvokeOnMainThread(() => (Coins, Gems) = (w.Coins, w.Gems));
     }
 

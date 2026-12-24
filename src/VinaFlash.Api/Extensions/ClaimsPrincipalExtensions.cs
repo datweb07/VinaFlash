@@ -14,6 +14,6 @@ public static class ClaimsPrincipalExtensions
             return userId;
         }
 
-        throw new UnauthorizedAccessException("Token không chứa định danh người dùng hợp lệ.");
+        throw new UnauthorizedAccessException("Phiên đăng nhập không hợp lệ, bạn đăng nhập lại nhé.");
     }
 }

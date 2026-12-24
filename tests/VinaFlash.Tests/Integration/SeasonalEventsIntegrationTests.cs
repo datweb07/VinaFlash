@@ -110,7 +110,7 @@ public sealed class SeasonalEventsIntegrationTests : IClassFixture<VinaFlashApiF
             Name: "Bad Contrast", Description: "Test",
             StartsAtUtc: DateTime.UtcNow.AddDays(-1), EndsAtUtc: DateTime.UtcNow.AddDays(5),
             TimeZoneId: "Asia/Ho_Chi_Minh", Priority: 10, Status: SeasonalEventStatus.Active,
-            CurrencyCode: "star", CurrencyName: "Sao", CurrencyEmoji: "⭐",
+            CurrencyCode: "star", CurrencyName: "Sao", CurrencyEmoji: "",
             BannerTitle: "Test", BannerSubtitle: "Test",
             AccentHexLight: "#FFF59D", AccentHexDark: "#58CC02",
             SurfaceTintHexLight: "#EAF8F0", SurfaceTintHexDark: "#1B2E24",

@@ -269,6 +269,14 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 
 **Chỉ đạt khi:** `UserFacingCopyTests` xanh; không còn `ex.Message` trên giao diện.
 
+**Trạng thái (24/12/2026):** ĐẠT. `UserFacingCopyTests` xanh; app không còn đưa `ex.Message` lên giao diện.
+
+- Lỗi đi qua `UserMessageMapper` (app) và `apiFetch` (trang quản trị).
+- Test quét resx, XAML, chuỗi C#, seed và layout Android; ngoại lệ ghi kèm lý do trong test.
+- N5 đã vá từ trước; kiểm lại đúng tên trường và kiểu trạng thái.
+- Bổ sung sau: chữ của app đã nằm trong `AppStrings.resx`; nút tối đa 3 từ, tiêu đề tối đa 5 từ (có test); emoji thay bằng SVG; nhật ký quản trị hiện bằng chữ.
+- Migration `ClearEventCurrencyEmoji` xóa biểu tượng ký tự của sự kiện trong dữ liệu; APK cũ sẽ thấy trống ở chỗ đó.
+
 ### GĐ9. Nội dung và phát hành
 **Mã:** N10.
 

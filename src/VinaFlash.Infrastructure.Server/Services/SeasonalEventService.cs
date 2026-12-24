@@ -667,7 +667,7 @@ public sealed class SeasonalEventService : ISeasonalEventService
         entity.Status = request.Status;
         entity.CurrencyCode = request.CurrencyCode.Trim().ToLowerInvariant();
         entity.CurrencyName = request.CurrencyName.Trim();
-        entity.CurrencyEmoji = string.IsNullOrWhiteSpace(request.CurrencyEmoji) ? "🎁" : request.CurrencyEmoji.Trim();
+        entity.CurrencyEmoji = string.Empty;
         entity.BannerTitle = request.BannerTitle.Trim();
         entity.BannerSubtitle = request.BannerSubtitle.Trim();
         entity.AccentHexLight = request.AccentHexLight.Trim();

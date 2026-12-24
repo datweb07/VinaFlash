@@ -9,7 +9,7 @@
     x:DataType="vm:StatsViewModel"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False"
-    Title="Thành tích">
+    Title="{x:Static strings:AppStrings.ThanhTich}">
 
     <Grid RowDefinitions="Auto,*">
 
@@ -25,10 +25,10 @@
 
                     <!-- Tiêu đề căn giữa -->
                     <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                        <Label Text="Thành tích"
+                        <Label Text="{x:Static strings:AppStrings.ThanhTich}"
                                Style="{StaticResource DisplayTitleStyle}"
                                HorizontalTextAlignment="Center" />
-                        <Label Text="Mỗi ngày một bước tiến!"
+                        <Label Text="{x:Static strings:AppStrings.MoiNgayMotBuocTien}"
                                Style="{StaticResource MutedLabelStyle}"
                                HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
@@ -52,7 +52,7 @@
                                 StrokeShape="RoundRectangle 14"
                                 Padding="14,5"
                                 HorizontalOptions="Center">
-                            <Label Text="HUY HIỆU ĐẦU"
+                            <Label Text="{x:Static strings:AppStrings.HuyHieuDau}"
                                    FontFamily="NunitoExtraBold"
                                    FontSize="12"
                                    CharacterSpacing="0.8"
@@ -71,20 +71,20 @@
 
                         <components:PrimaryButton
                             Margin="0,6,0,0"
-                            Text="VÀO HỌC"
+                            Text="{x:Static strings:AppStrings.VaoHoc}"
                             Command="{Binding GoToLearnCommand}" />
                     </VerticalStackLayout>
 
                     <!-- Nhiệm vụ nằm ở một nơi duy nhất: tab Nhiệm vụ -->
                     <components:ListRow Margin="0,8,0,0"
                                         IconSource="tab_quests.png"
-                                        Title="Xem nhiệm vụ hôm nay"
+                                        Title="{x:Static strings:AppStrings.XemNhiemVuHomNay}"
                                         Command="{Binding OpenQuestsCommand}" />
 
                     <!-- Danh sách Huy hiệu -->
                     <components:SurfaceCard>
                         <VerticalStackLayout Spacing="12">
-                            <Label Text="Huy hiệu thành tích" Style="{StaticResource SectionTitleStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.HuyHieuThanhTich}" Style="{StaticResource SectionTitleStyle}" />
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Achievements}" Spacing="10">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="vm:AchievementItemViewModel">
@@ -92,7 +92,7 @@
                                             <VerticalStackLayout Grid.Column="0" Spacing="2">
                                                 <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
                                                 <Label Text="{Binding Description}" Style="{StaticResource MutedLabelStyle}" FontSize="13" />
-                                                <Label Text="{Binding ProgressText, StringFormat='Tiến độ: {0}'}" Style="{StaticResource CaptionStyle}" />
+                                                <Label Text="{Binding ProgressText, StringFormat={x:Static strings:AppStrings.TienDoFormat}}" Style="{StaticResource CaptionStyle}" />
                                             </VerticalStackLayout>
                                             <components:Chip Grid.Column="1" Text="{Binding StatusText}" Tone="{Binding Tone}" VerticalOptions="Center" />
                                         </Grid>
@@ -107,7 +107,7 @@
                         <VerticalStackLayout Spacing="12">
                             <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                 <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                    <Label Text="Bảng xếp hạng tuần" Style="{StaticResource SectionTitleStyle}" />
+                                    <Label Text="{x:Static strings:AppStrings.BangXepHangTuan}" Style="{StaticResource SectionTitleStyle}" />
                                     <Label Text="{Binding LeaderboardNote}" Style="{StaticResource CaptionStyle}" />
                                 </VerticalStackLayout>
                                 <Border Grid.Column="1"
@@ -124,7 +124,7 @@
                             </Grid>
 
                             <Label IsVisible="{Binding HasLeaderboard, Converter={StaticResource InvertedBoolConverter}}"
-                                   Text="Chưa có dữ liệu bảng xếp hạng. Hãy đăng nhập và hoàn thành bài học để lên hạng!"
+                                   Text="{x:Static strings:AppStrings.ChuaCoDuLieuBangXep}"
                                    Style="{StaticResource MutedLabelStyle}" />
 
                             <VerticalStackLayout IsVisible="{Binding HasLeaderboard}"
@@ -150,8 +150,8 @@
                     <components:SurfaceCard>
                         <VerticalStackLayout Spacing="12">
                             <Grid ColumnDefinitions="*,Auto">
-                                <Label Grid.Column="0" Text="Hoạt động 7 ngày gần nhất" Style="{StaticResource SectionTitleStyle}" />
-                                <Label Grid.Column="1" Text="Lượt ôn / ngày" Style="{StaticResource CaptionStyle}" VerticalOptions="Center" />
+                                <Label Grid.Column="0" Text="{x:Static strings:AppStrings.HoatDong7NgayGanNhat}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Grid.Column="1" Text="{x:Static strings:AppStrings.LuotOnNgay}" Style="{StaticResource CaptionStyle}" VerticalOptions="Center" />
                             </Grid>
 
                             <GraphicsView x:Name="WeeklyChartView"

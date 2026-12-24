@@ -79,7 +79,7 @@ public sealed class LocalSyncService : ISyncService
             var pushResult = await _apiClient.PushAsync(pushRequest, ct).ConfigureAwait(false);
             if (!pushResult.IsSuccess || pushResult.Value is null)
             {
-                return new SyncSummaryDto(false, pushResult.ErrorMessage ?? "Đẩy dữ liệu lên máy chủ thất bại.", sinceUtc);
+                return new SyncSummaryDto(false, pushResult.ErrorMessage ?? "Chưa gửi được tiến độ.", sinceUtc);
             }
 
             pushedDecks = pushResult.Value.DecksUpserted;
@@ -101,7 +101,7 @@ public sealed class LocalSyncService : ISyncService
         var pullResult = await _apiClient.PullAsync(sinceUtc, ct).ConfigureAwait(false);
         if (!pullResult.IsSuccess || pullResult.Value is null)
         {
-            return new SyncSummaryDto(false, pullResult.ErrorMessage ?? "Kéo dữ liệu từ máy chủ thất bại.", sinceUtc);
+            return new SyncSummaryDto(false, pullResult.ErrorMessage ?? "Chưa tải được dữ liệu mới.", sinceUtc);
         }
 
         var pulled = pullResult.Value;

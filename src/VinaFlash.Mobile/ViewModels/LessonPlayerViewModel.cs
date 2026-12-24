@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Text.Json;
@@ -117,7 +119,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     {
         if (firstOfDay && streak > 0)
         {
-            _followUps.Enqueue(new ResultStep("flame.png", $"Chuỗi {streak} ngày", "Mai học tiếp để giữ lửa nhé."));
+            _followUps.Enqueue(new ResultStep("flame.png", string.Format(AppStrings.ChuoiNgayFormat, streak), AppStrings.MaiHocTiepDeGiuLua));
         }
 
         var before = _questsBefore is null ? null : await _questsBefore;
@@ -127,12 +129,12 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             .Take(3).ToList();
         if (moved is { Count: > 0 })
         {
-            _followUps.Enqueue(new ResultStep("chest_ready.png", "Nhiệm vụ tiến thêm",
+            _followUps.Enqueue(new ResultStep("chest_ready.png", AppStrings.NhiemVuTienThem,
                 string.Join("\n", moved.Select(q => $"{q.Title}: {Math.Min(q.CurrentValue, q.TargetValue)}/{q.TargetValue}"))));
         }
         else if (goalXp > 0 && todayXp > 0)
         {
-            _followUps.Enqueue(new ResultStep("chest_ready.png", "Mục tiêu hôm nay", $"{Math.Min(todayXp, goalXp)}/{goalXp} XP"));
+            _followUps.Enqueue(new ResultStep("chest_ready.png", AppStrings.MucTieuHomNay, $"{Math.Min(todayXp, goalXp)}/{goalXp} XP"));
         }
 
         if (_home is null) return;
@@ -261,10 +263,10 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     [ObservableProperty]
     private bool _hasSpeakingTempRecording;
 
-    public string SpeakingMicButtonText => IsSpeakingListening ? "DỪNG NGHE" : "NHẤN ĐỂ NÓI";
-    public string SpeakingRecordButtonText => IsRecordingSpeakingSample ? "Dừng ghi âm" : "Ghi âm để nghe lại";
+    public string SpeakingMicButtonText => IsSpeakingListening ? AppStrings.DungNghe : AppStrings.NhanDeNoi;
+    public string SpeakingRecordButtonText => IsRecordingSpeakingSample ? AppStrings.DungGhiAm : AppStrings.GhiAmDeNgheLai;
     public bool CanSkipSpeaking => _speakingSkipsUsed < SpeakingFeatureSettings.Default.MaxSkipSpeakingPerLesson;
-    public string SkipSpeakingButtonText => $"Không nói được lúc này (còn {Math.Max(0, SpeakingFeatureSettings.Default.MaxSkipSpeakingPerLesson - _speakingSkipsUsed)})";
+    public string SkipSpeakingButtonText => string.Format(AppStrings.KhongNoiDuocLucNayConFormat, Math.Max(0, SpeakingFeatureSettings.Default.MaxSkipSpeakingPerLesson - _speakingSkipsUsed));
 
     public ObservableCollection<WordScoreChipItem> SpeakingWordScores { get; } = new();
 
@@ -367,7 +369,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         _tempAudio = tempAudio;
         _reduceMotion = reduceMotion;
         IsHeartsEnabled = appPreferences.HeartsEnabled;
-        Title = "Bài học";
+        Title = AppStrings.BaiHoc;
     }
 
     partial void OnLessonIdStringChanged(string value)
@@ -393,7 +395,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             _lesson = await _learningRepository.GetLessonDetailAsync(lessonId);
             if (_lesson is null || _lesson.Exercises.Count == 0)
             {
-                ErrorMessage = "Không tìm thấy nội dung bài học.";
+                ErrorMessage = AppStrings.KhongTimThayNoiDungBai;
                 return;
             }
 
@@ -420,7 +422,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể mở bài học: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheMoBaiHocBan);
         }
         finally
         {
@@ -488,7 +490,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         {
             case ExerciseType.MultipleChoice:
             {
-                ExerciseTypeLabel = "TRẮC NGHIỆM";
+                ExerciseTypeLabel = AppStrings.TracNghiem;
                 _mcPayload = JsonSerializer.Deserialize<MultipleChoicePayload>(ex.PayloadJson, JsonOptions);
                 IsChoiceMode = true;
                 if (_mcPayload is not null)
@@ -512,7 +514,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
             case ExerciseType.ListenChoose:
             {
-                ExerciseTypeLabel = "NGHE & CHỌN";
+                ExerciseTypeLabel = AppStrings.NgheChon;
                 _listenChoosePayload = JsonSerializer.Deserialize<ListenChoosePayload>(ex.PayloadJson, JsonOptions);
                 IsChoiceMode = true;
                 if (_listenChoosePayload is not null)
@@ -535,7 +537,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             case ExerciseType.TranslateEnToVi:
             case ExerciseType.TranslateViToEn:
             {
-                ExerciseTypeLabel = ex.Type == ExerciseType.TranslateEnToVi ? "DỊCH ANH → VIỆT" : "DỊCH VIỆT → ANH";
+                ExerciseTypeLabel = ex.Type == ExerciseType.TranslateEnToVi ? AppStrings.DichAnhViet : AppStrings.DichVietAnh;
                 _translatePayload = JsonSerializer.Deserialize<TranslatePayload>(ex.PayloadJson, JsonOptions);
                 IsTextInputMode = true;
                 if (_translatePayload is not null)
@@ -552,7 +554,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
             case ExerciseType.FillBlank:
             {
-                ExerciseTypeLabel = "ĐIỀN VÀO CHỖ TRỐNG";
+                ExerciseTypeLabel = AppStrings.DienVaoChoTrong;
                 _fillBlankPayload = JsonSerializer.Deserialize<FillBlankPayload>(ex.PayloadJson, JsonOptions);
                 IsTextInputMode = true;
                 if (_fillBlankPayload is not null)
@@ -568,21 +570,21 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
             case ExerciseType.ListenAndType:
             {
-                ExerciseTypeLabel = "NGHE & GÕ LẠI";
+                ExerciseTypeLabel = AppStrings.NgheGoLai;
                 _listenTypePayload = JsonSerializer.Deserialize<ListenAndTypePayload>(ex.PayloadJson, JsonOptions);
                 IsTextInputMode = true;
                 if (_listenTypePayload is not null)
                 {
                     AudioTtsText = _listenTypePayload.TtsText;
                     HasAudio = true;
-                    SourceText = "Nhấn nút Phát âm để nghe và gõ lại chính xác câu tiếng Anh.";
+                    SourceText = AppStrings.NhanNutPhatAmDeNghe;
                     _ = PlayAudioAsync();
                 }
                 break;
             }
             case ExerciseType.WordOrder:
             {
-                ExerciseTypeLabel = "SẮP XẾP TỪ THÀNH CÂU";
+                ExerciseTypeLabel = AppStrings.SapXepTuThanhCau;
                 _wordOrderPayload = JsonSerializer.Deserialize<WordOrderPayload>(ex.PayloadJson, JsonOptions);
                 IsWordOrderMode = true;
                 if (_wordOrderPayload is not null)
@@ -601,7 +603,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
             case ExerciseType.MatchPairs:
             {
-                ExerciseTypeLabel = "GHÉP CẶP TỪ";
+                ExerciseTypeLabel = AppStrings.GhepCapTu;
                 _matchPairsPayload = JsonSerializer.Deserialize<MatchPairsPayload>(ex.PayloadJson, JsonOptions);
                 IsMatchPairsMode = true;
                 if (_matchPairsPayload is not null)
@@ -619,7 +621,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
             case ExerciseType.Speaking:
             {
-                ExerciseTypeLabel = "LUYỆN NÓI (SPEAKING)";
+                ExerciseTypeLabel = AppStrings.LuyenNoiSpeaking;
                 _speakingPayload = JsonSerializer.Deserialize<SpeakingPayload>(ex.PayloadJson, JsonOptions);
                 IsSpeakingMode = true;
                 ShowSpeakingManualFallback = !_speechRecognizer.IsNativeSpeechSupported || !_appPreferences.SpeakingEnabled;
@@ -631,8 +633,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                     AudioTtsText = _speakingPayload.TargetSentence;
                     HasAudio = true;
                     SpeakingCountdownText = ShowSpeakingManualFallback
-                        ? "Nhập câu bạn đọc vào ô bên dưới để chấm phát âm"
-                        : $"Nhấn micro và đọc rõ câu trên (tối đa {_speakingPayload.MaxDurationSeconds}s)";
+                        ? AppStrings.NhapCauBanDocVaoO
+                        : string.Format(AppStrings.NhanMicroVaDocRoCauFormat, _speakingPayload.MaxDurationSeconds);
                     SpeakingWaveform.ReduceMotion = _reduceMotion.IsReduceMotionEnabled;
                     SpeakingWaveform.Reset();
                     RequestSpeakingWaveformInvalidate?.Invoke();
@@ -688,7 +690,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
             if (!stt.IsSuccess)
             {
-                ErrorMessage = stt.ErrorMessage;
+                ErrorMessage = UserMessageMapper.For(null, stt.ErrorMessage, AppStrings.ChuaNgheRoBanThuLai);
                 SpeakingPermissionDeniedPermanently = stt.PermissionDeniedPermanently;
                 if (stt.ErrorCode is "FALLBACK_MANUAL_INPUT" or "SPEECH_SERVICE_UNAVAILABLE")
                 {
@@ -716,7 +718,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         if (_speakingPayload is null || IsChecked) return;
         if (string.IsNullOrWhiteSpace(SpeakingManualInput))
         {
-            ErrorMessage = "Hãy nhập câu tiếng Anh bạn vừa đọc để chấm phát âm.";
+            ErrorMessage = AppStrings.HayNhapCauTiengAnhBan;
             return;
         }
 
@@ -738,7 +740,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         IsRecordingSpeakingSample = started;
         if (!started)
         {
-            ErrorMessage = "Không thể khởi động ghi âm tạm thời. Hãy kiểm tra quyền Micro.";
+            ErrorMessage = AppStrings.KhongTheKhoiDongGhiAm;
         }
     }
 
@@ -765,8 +767,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         CleanupSpeakingSession();
         IsChecked = true;
-        FeedbackTitle = "Đã bỏ qua câu nói này";
-        FeedbackMessage = "Bạn có thể tiếp tục bài học mà không bị trừ điểm tim.";
+        FeedbackTitle = AppStrings.DaBoQuaCauNoiNay;
+        FeedbackMessage = AppStrings.BanCoTheTiepTucBai;
         FeedbackTone = ComponentTone.Warning;
         await Task.CompletedTask;
     }
@@ -782,8 +784,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             _speakingPayload.PassScoreThreshold);
 
         _lastSpeakingResult = assessment;
-        SpeakingRecognizedText = $"Bạn đã nói: \"{assessment.RecognizedText}\"";
-        SpeakingScoreLabel = $"Độ khớp phát âm: {assessment.OverallScorePercent:0.#}%";
+        SpeakingRecognizedText = string.Format(AppStrings.BanDaNoiFormat, assessment.RecognizedText);
+        SpeakingScoreLabel = string.Format(AppStrings.DoKhopPhatAmFormat, assessment.OverallScorePercent);
 
         SpeakingWordScores.Clear();
         foreach (var w in assessment.Words)
@@ -809,7 +811,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             {
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    SpeakingCountdownText = $"Đang nghe... còn {remaining}s";
+                    SpeakingCountdownText = string.Format(AppStrings.DangNgheConSFormat, remaining);
                     SpeakingWaveform.Advance(0.28);
                     RequestSpeakingWaveformInvalidate?.Invoke();
                 });
@@ -1037,7 +1039,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             case ExerciseType.Speaking when _speakingPayload is not null:
                 if (_lastSpeakingResult is null)
                 {
-                    ErrorMessage = "Hãy nhấn micro để đọc câu mẫu (hoặc bấm \"Không nói được lúc này\").";
+                    ErrorMessage = AppStrings.HayNhanMicroDeDocCau;
                     return;
                 }
                 grade = new AnswerGradeResult(
@@ -1049,7 +1051,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 break;
 
             default:
-                grade = new AnswerGradeResult(AnswerGradeStatus.Correct, "", "Đã ghi nhận.");
+                grade = new AnswerGradeResult(AnswerGradeStatus.Correct, "", AppStrings.DaGhiNhan);
                 break;
         }
 
@@ -1057,14 +1059,14 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         if (grade.Status == AnswerGradeStatus.Correct)
         {
             _correctCount++;
-            FeedbackTitle = "Chính xác!";
+            FeedbackTitle = AppStrings.ChinhXac;
             FeedbackTone = ComponentTone.Success;
             PerformHaptic(HapticFeedbackType.Click);
         }
         else if (grade.Status == AnswerGradeStatus.AlmostCorrect)
         {
             _correctCount++;
-            FeedbackTitle = "Gần đúng (chú ý chính tả)";
+            FeedbackTitle = AppStrings.GanDungChuYChinhTa;
             FeedbackTone = ComponentTone.Warning;
             PerformHaptic(HapticFeedbackType.Click);
         }
@@ -1076,8 +1078,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 HeartsRemaining--;
             }
             FeedbackTitle = IsHeartsEnabled && HeartsRemaining == 0
-                ? "Hết tim cho lượt học này"
-                : "Chưa chính xác";
+                ? AppStrings.HetTimChoLuotHocNay
+                : AppStrings.ChuaChinhXac;
             FeedbackTone = ComponentTone.Error;
             PerformHaptic(HapticFeedbackType.LongPress);
         }
@@ -1136,7 +1138,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         EarnedXp = localResult.ProvisionalXpAwarded;
         AccuracyPercent = localResult.AccuracyPercent;
         CurrentStreak = localResult.UpdatedStats.CurrentStreak;
-        SummarySyncStatus = "Đã lưu offline • Sẽ tự động đồng bộ khi có mạng";
+        SummarySyncStatus = AppStrings.DaLuuTrenMaySeDong;
         IsPreparingResult = true;
         IsCompleted = true;
 
@@ -1176,8 +1178,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 EarnedXp = finalXp;
                 CurrentStreak = finalStreak;
                 SummarySyncStatus = apiRes.Value.EventCurrencyGained > 0
-                    ? $"Đã đồng bộ · +{apiRes.Value.EventCurrencyGained} {apiRes.Value.EventCurrencyName}"
-                    : "Đã đồng bộ với máy chủ";
+                    ? string.Format(AppStrings.DaDongBoFormat, apiRes.Value.EventCurrencyGained, apiRes.Value.EventCurrencyName)
+                    : AppStrings.DaDongBo;
 
                 // Làm mới cache ví ngay sau khi máy chủ cộng thưởng xu/kim cương
                 var walletRes = await _apiClient.GetWalletAsync();
@@ -1250,8 +1252,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             rewards.Add(new RewardEvent
             {
                 Type = RewardEventType.CoinsReceived,
-                Title = $"+{coinsAwarded} Xu",
-                Subtitle = "Đã cộng vào ví VinaFlash của bạn",
+                Title = string.Format(AppStrings.XuFormat, coinsAwarded),
+                Subtitle = AppStrings.DaCongVaoViVinaflashCua,
                 Amount = coinsAwarded,
                 IconKey = "coin",
                 MergeKey = "coins_total",
@@ -1264,8 +1266,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             rewards.Add(new RewardEvent
             {
                 Type = RewardEventType.GemsReceived,
-                Title = $"+{gemsAwarded} Kim cương",
-                Subtitle = "Phần thưởng thành tích / mốc chuỗi",
+                Title = string.Format(AppStrings.KimCuongFormat2, gemsAwarded),
+                Subtitle = AppStrings.PhanThuongThanhTichMocChuoi,
                 Amount = gemsAwarded,
                 IconKey = "gem",
                 MergeKey = "gems_total",
@@ -1304,8 +1306,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         if (LessonVocabulary.Count == 0) return;
         int added = await _learningRepository.AddVocabularyToLearnedDeckAsync(LessonVocabulary);
         VocabularyAddedMessage = added > 0
-            ? $"Đã thêm {added} từ mới vào bộ thẻ \"{VinaFlash.Infrastructure.Local.Repositories.SqliteLearningRepository.LearnedVocabularyDeckName}\"."
-            : "Tất cả từ vựng bài này đã có sẵn trong bộ thẻ Ôn tập.";
+            ? string.Format(AppStrings.DaThemTuMoiVaoBoFormat, added, VinaFlash.Infrastructure.Local.Repositories.SqliteLearningRepository.LearnedVocabularyDeckName)
+            : AppStrings.TatCaTuVungBaiNay;
     }
 
     [RelayCommand]
@@ -1314,10 +1316,10 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         if (!IsCompleted)
         {
             bool confirm = await _dialogService.ConfirmAsync(
-                title: "Thoát bài học?",
-                message: "Tiến độ của bài học hiện tại sẽ không được lưu nếu bạn thoát giữa chừng.",
-                confirmText: "Thoát",
-                cancelText: "Học tiếp",
+                title: AppStrings.ThoatBaiHoc,
+                message: AppStrings.TienDoCuaBaiHocHien,
+                confirmText: AppStrings.Thoat,
+                cancelText: AppStrings.HocTiep,
                 isDanger: true);
             if (!confirm) return;
         }

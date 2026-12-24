@@ -3,11 +3,12 @@
     x:Class="VinaFlash.Mobile.Views.PrivacyCompliancePage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:comp="clr-namespace:VinaFlash.Application.Compliance;assembly=VinaFlash.Application"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:PrivacyComplianceViewModel"
-    Title="Quyền riêng tư &amp; Dữ liệu">
+    Title="{x:Static strings:AppStrings.QuyenRiengTuDuLieu}">
 
     <ScrollView>
         <VerticalStackLayout Padding="16,14,16,32" Spacing="16">
@@ -27,50 +28,50 @@
             <!-- 1. Cổng tuổi & Quyền đồng ý rõ ràng -->
             <components:SurfaceCard IsElevated="True">
                 <VerticalStackLayout Spacing="12">
-                    <Label Text="Cổng tuổi &amp; Đồng ý xử lý dữ liệu" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="{x:Static strings:AppStrings.NamSinhVaDongYXu}" Style="{StaticResource SectionTitleStyle}" />
                     <Label Text="{Binding PolicyVersionText}" Style="{StaticResource CaptionStyle}" />
 
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="Năm sinh (bảo vệ người học dưới 16 tuổi)" Style="{StaticResource FieldLabelStyle}" />
+                        <Label Text="{x:Static strings:AppStrings.NamSinhBaoVeNguoiHoc}" Style="{StaticResource FieldLabelStyle}" />
                         <Border Style="{StaticResource InputWrapperStyle}">
                             <Entry Style="{StaticResource FormEntryStyle}"
                                    Keyboard="Numeric"
-                                   Placeholder="Ví dụ: 2005"
+                                   Placeholder="{x:Static strings:AppStrings.ViDu2005}"
                                    Text="{Binding BirthYearText}" />
                         </Border>
                     </VerticalStackLayout>
 
                     <Border IsVisible="{Binding IsUnder16}" Style="{StaticResource SuccessBannerStyle}" Padding="10">
-                        <Label Text="Chế độ bảo vệ dưới 16 tuổi đang BẬT: Hồ sơ ở chế độ Riêng tư, tạm khóa Xã hội/Feed/Quà tặng và AI Gia sư. Bạn vẫn học đầy đủ bài học và flashcard."
+                        <Label Text="{x:Static strings:AppStrings.CheDoBaoVeDuoi16}"
                                FontFamily="NunitoBold" FontSize="12" />
                     </Border>
 
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                         <VerticalStackLayout Grid.Column="0">
-                            <Label Text="Đồng ý sử dụng Micro luyện nói" FontFamily="NunitoExtraBold" FontSize="14" />
-                            <Label Text="Mặc định không lưu file ghi âm lên máy chủ." Style="{StaticResource CaptionStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.DongYSuDungMicroLuyen}" FontFamily="NunitoExtraBold" FontSize="14" />
+                            <Label Text="{x:Static strings:AppStrings.MacDinhKhongLuuFileGhi}" Style="{StaticResource CaptionStyle}" />
                         </VerticalStackLayout>
                         <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding MicrophoneConsentGranted}" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                         <VerticalStackLayout Grid.Column="0">
-                            <Label Text="Đồng ý dùng AI Gia sư (khi bật)" FontFamily="NunitoExtraBold" FontSize="14" />
-                            <Label Text="Tự động khóa với tài khoản dưới 16 tuổi." Style="{StaticResource CaptionStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.DongYDungAiGiaSu}" FontFamily="NunitoExtraBold" FontSize="14" />
+                            <Label Text="{x:Static strings:AppStrings.TuDongKhoaVoiTaiKhoan}" Style="{StaticResource CaptionStyle}" />
                         </VerticalStackLayout>
                         <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding AiTutorConsentGranted}" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                         <VerticalStackLayout Grid.Column="0">
-                            <Label Text="Đồng ý phân tích cải thiện ứng dụng" FontFamily="NunitoExtraBold" FontSize="14" />
-                            <Label Text="Chỉ thu thập số liệu tổng hợp, không theo dõi quảng cáo." Style="{StaticResource CaptionStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.DongYPhanTichCaiThien}" FontFamily="NunitoExtraBold" FontSize="14" />
+                            <Label Text="{x:Static strings:AppStrings.ChiThuThapSoLieuTong}" Style="{StaticResource CaptionStyle}" />
                         </VerticalStackLayout>
                         <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding AnalyticsConsentGranted}" />
                     </Grid>
 
                     <components:PrimaryButton
-                        Text="Lưu đồng ý &amp; Xác nhận chính sách"
+                        Text="{x:Static strings:AppStrings.LuuDongYXacNhanChinh}"
                         IsLoading="{Binding IsBusy}"
                         Command="{Binding SaveConsentsCommand}" />
                 </VerticalStackLayout>
@@ -79,11 +80,11 @@
             <!-- 2. Xuất dữ liệu cá nhân -->
             <components:SurfaceCard IsElevated="True">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Xuất dữ liệu cá nhân (JSON)" Style="{StaticResource SectionTitleStyle}" />
-                    <Label Text="Tải về và chia sẻ bản sao dữ liệu tài khoản, thống kê học tập, ví và lịch sử đồng ý của riêng bạn."
+                    <Label Text="{x:Static strings:AppStrings.TaiDuLieuCuaToi}" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="{x:Static strings:AppStrings.TaiVeVaChiaSeBan}"
                            Style="{StaticResource CaptionStyle}" />
                     <components:OutlinedButton
-                        Text="Xuất &amp; Chia sẻ dữ liệu của tôi"
+                        Text="{x:Static strings:AppStrings.XuatChiaSeDuLieuCua}"
                         Tone="Accent"
                         Command="{Binding ExportDataCommand}" />
                 </VerticalStackLayout>
@@ -92,15 +93,15 @@
             <!-- 3. Xóa / Ẩn danh tài khoản (14 ngày) -->
             <components:SurfaceCard IsElevated="True">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Xóa / Ẩn danh tài khoản (14 ngày)" Style="{StaticResource SectionTitleStyle}" />
-                    <Label Text="Sau 14 ngày chờ xác nhận, toàn bộ thông tin định danh (email, tên, thiết bị, hoạt động xã hội) sẽ bị ẩn danh vĩnh viễn."
+                    <Label Text="{x:Static strings:AppStrings.XoaAnDanhTaiKhoan14}" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="{x:Static strings:AppStrings.Sau14NgayChoXacNhan}"
                            Style="{StaticResource CaptionStyle}" />
 
                     <Border IsVisible="{Binding HasPendingDeletion}" Style="{StaticResource ErrorBannerStyle}" Padding="10">
                         <VerticalStackLayout Spacing="8">
                             <Label Text="{Binding DeletionScheduleText}" FontFamily="NunitoBold" FontSize="13" />
                             <components:OutlinedButton
-                                Text="Hủy yêu cầu xóa tài khoản"
+                                Text="{x:Static strings:AppStrings.HuyYeuCauXoaTaiKhoan}"
                                 Tone="Accent"
                                 Command="{Binding CancelDeletionCommand}" />
                         </VerticalStackLayout>
@@ -109,16 +110,16 @@
                     <VerticalStackLayout Spacing="8" IsVisible="{Binding HasPendingDeletion, Converter={StaticResource InvertedBoolConverter}}">
                         <Border Style="{StaticResource InputWrapperStyle}">
                             <Entry Style="{StaticResource FormEntryStyle}"
-                                   Placeholder="Lý do (không bắt buộc)"
+                                   Placeholder="{x:Static strings:AppStrings.LyDoKhongBatBuoc}"
                                    Text="{Binding DeletionReason}" />
                         </Border>
                         <Border Style="{StaticResource InputWrapperStyle}">
                             <Entry Style="{StaticResource FormEntryStyle}"
-                                   Placeholder="Nhập chính xác: XOA TAI KHOAN"
+                                   Placeholder="{x:Static strings:AppStrings.NhapChinhXacXoaTaiKhoan}"
                                    Text="{Binding DeletionConfirmPhrase}" />
                         </Border>
                         <components:PrimaryButton
-                            Text="Yêu cầu xóa tài khoản"
+                            Text="{x:Static strings:AppStrings.YeuCauXoaTaiKhoan}"
                             Tone="Error"
                             Command="{Binding RequestDeletionCommand}" />
                     </VerticalStackLayout>
@@ -128,8 +129,8 @@
             <!-- 4. Chính sách quyền riêng tư & Kiếm tiền -->
             <components:SurfaceCard IsElevated="True">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Chính sách bảo vệ dữ liệu cá nhân" Style="{StaticResource SectionTitleStyle}" />
-                    <Label Text="{Binding MonetizationStatusText, StringFormat='Kiếm tiền / Mua hàng: {0}'}"
+                    <Label Text="{x:Static strings:AppStrings.ChinhSachBaoVeDuLieu}" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="{Binding MonetizationStatusText, StringFormat={x:Static strings:AppStrings.KiemTienMuaHangFormat}}"
                            FontFamily="NunitoBold" FontSize="12" />
 
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding PolicySections}" Spacing="8">

@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.Interfaces;
@@ -56,16 +58,16 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
 
     // Dự đoán khoảng cách ôn tập tiếp theo hiển thị trên 4 nút đánh giá
     [ObservableProperty]
-    private string _againIntervalLabel = "1 ngày";
+    private string _againIntervalLabel = AppStrings.T1Ngay;
 
     [ObservableProperty]
-    private string _hardIntervalLabel = "1 ngày";
+    private string _hardIntervalLabel = AppStrings.T1Ngay;
 
     [ObservableProperty]
-    private string _goodIntervalLabel = "1 ngày";
+    private string _goodIntervalLabel = AppStrings.T1Ngay;
 
     [ObservableProperty]
-    private string _easyIntervalLabel = "4 ngày";
+    private string _easyIntervalLabel = AppStrings.T4Ngay;
 
     // Thống kê cuối phiên học
     [ObservableProperty]
@@ -101,7 +103,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
         _clock = clock;
         _autoSync = autoSync;
 
-        Title = "Ôn tập";
+        Title = AppStrings.OnTap;
         AutoSpeakOnFlip = Preferences.Default.Get(AutoSpeakPreferenceKey, true);
     }
 
@@ -149,11 +151,11 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
             var deck = await _deckRepository.GetByIdAsync(_deckId);
             if (deck is null)
             {
-                ErrorMessage = "Không tìm thấy bộ thẻ để ôn tập.";
+                ErrorMessage = AppStrings.KhongTimThayBoTheDe;
                 return;
             }
 
-            Title = $"Ôn tập: {deck.Name}";
+            Title = string.Format(AppStrings.OnTapFormat, deck.Name);
 
             var now = _clock.UtcNow;
             var allCards = await _cardRepository.GetByDeckIdAsync(_deckId);
@@ -184,7 +186,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể khởi tạo phiên ôn tập: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheKhoiTaoPhienOn);
         }
         finally
         {
@@ -295,7 +297,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể lưu kết quả ôn tập: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheLuuKetQuaOn);
         }
         finally
         {
@@ -343,9 +345,9 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
     private static string FormatInterval(int days) =>
         days switch
         {
-            <= 1 => "1 ngày",
-            < 30 => $"{days} ngày",
-            < 365 => $"{Math.Round(days / 30.0, 1)} tháng",
-            _ => $"{Math.Round(days / 365.0, 1)} năm"
+            <= 1 => AppStrings.T1Ngay,
+            < 30 => string.Format(AppStrings.StreakDays, days),
+            < 365 => string.Format(AppStrings.ThangFormat2, Math.Round(days / 30.0, 1)),
+            _ => string.Format(AppStrings.NamFormat, Math.Round(days / 365.0, 1))
         };
 }

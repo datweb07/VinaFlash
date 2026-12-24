@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using System.Windows.Input;
 using VinaFlash.Application.Services;
 using VinaFlash.Mobile.Components.Rewards;
@@ -34,9 +35,9 @@ public sealed class RewardChest : VfComponent
         this.AbortAnimation("shake");
         var (file, description) = State switch
         {
-            ChestState.Ready => ("chest_ready.png", "Rương thưởng đã sẵn sàng, chạm để nhận"),
-            ChestState.Opened => ("chest_open.png", "Rương thưởng đã mở"),
-            _ => ("chest_locked.png", "Rương thưởng còn khóa")
+            ChestState.Ready => ("chest_ready.png", AppStrings.RuongThuongDaSanSangCham),
+            ChestState.Opened => ("chest_open.png", AppStrings.RuongThuongDaMo),
+            _ => ("chest_locked.png", AppStrings.RuongThuongConKhoa)
         };
 
         var image = Icon(file, Size);
@@ -125,7 +126,7 @@ public sealed class ProgressWithChest : VfComponent
         head.Add(count, 1);
 
         var bar = new VfProgressBar { Progress = (double)current / target, VerticalOptions = LayoutOptions.Center };
-        SemanticProperties.SetDescription(bar, $"{Title}: {current} trên {target}");
+        SemanticProperties.SetDescription(bar, string.Format(AppStrings.TrenFormat, Title, current, target));
 
         (_chest.Parent as Layout)?.Remove(_chest);
         _chest.State = IsClaimed ? ChestState.Opened : current >= target ? ChestState.Ready : ChestState.Locked;
@@ -151,7 +152,7 @@ public sealed class DualProgressBar : VfComponent
     public static readonly BindableProperty MyValueProperty = Prop<DualProgressBar, int>(nameof(MyValue));
     public static readonly BindableProperty PartnerValueProperty = Prop<DualProgressBar, int>(nameof(PartnerValue));
     public static readonly BindableProperty TargetProperty = Prop<DualProgressBar, int>(nameof(Target), 1);
-    public static readonly BindableProperty PartnerNameProperty = Prop<DualProgressBar, string>(nameof(PartnerName), "Bạn học");
+    public static readonly BindableProperty PartnerNameProperty = Prop<DualProgressBar, string>(nameof(PartnerName), AppStrings.BanHoc);
 
     public int MyValue { get => (int)GetValue(MyValueProperty); set => SetValue(MyValueProperty, value); }
     public int PartnerValue { get => (int)GetValue(PartnerValueProperty); set => SetValue(PartnerValueProperty, value); }
@@ -181,13 +182,13 @@ public sealed class DualProgressBar : VfComponent
         track.HeightRequest = 16;
 
         var legend = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)] };
-        legend.Add(Text($"Bạn: {MyValue} XP", "VfCaption"));
+        legend.Add(Text(string.Format(AppStrings.BanXpFormat, MyValue), "VfCaption"));
         var other = Text($"{PartnerName}: {PartnerValue} XP", "VfCaption");
         other.HorizontalOptions = LayoutOptions.End;
         legend.Add(other, 1);
 
         var stack = new VerticalStackLayout { Spacing = 4, Children = { track, legend } };
-        SemanticProperties.SetDescription(track, $"Bạn góp {MyValue} XP, {PartnerName} góp {PartnerValue} XP, mục tiêu {Target} XP");
+        SemanticProperties.SetDescription(track, string.Format(AppStrings.BanGopXpGopXpMucFormat, MyValue, PartnerName, PartnerValue, Target));
         return stack;
     }
 
@@ -264,7 +265,7 @@ public sealed class EventBadge : VfComponent
         var stack = new VerticalStackLayout { MinimumWidthRequest = 112, Spacing = 2, Children = { circle, countdown } };
 
         var time = EndsAtUtc is { } end ? CountdownText.Format(end - DateTime.UtcNow) : string.Empty;
-        var badge = Tappable(stack, $"Sự kiện {EventName}. {time}", () => Execute(Command));
+        var badge = Tappable(stack, string.Format(AppStrings.SuKienFormat, EventName, time), () => Execute(Command));
         badge.HorizontalOptions = LayoutOptions.Center;
         return badge;
     }
@@ -292,9 +293,9 @@ public sealed class RewardTrack : VfComponent
         {
             var (status, icon) = item.State switch
             {
-                ChestState.Opened => ("đã nhận", "ic_check.png"),
-                ChestState.Ready => ("chạm để nhận", item.IconSource),
-                _ => ("còn khóa", "ic_lock.png")
+                ChestState.Opened => (AppStrings.DaNhan, "ic_check.png"),
+                ChestState.Ready => (AppStrings.ChamDeNhan, item.IconSource),
+                _ => (AppStrings.ConKhoa, "ic_lock.png")
             };
             var label = Text(item.Label, "VfCaption");
             label.HorizontalOptions = LayoutOptions.Center;

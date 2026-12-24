@@ -56,7 +56,7 @@ export default function HealthPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Sức khỏe hệ thống</h1>
+          <h1 className="text-2xl font-semibold">Tình trạng hoạt động</h1>
           <p className="text-sm text-[var(--text-secondary)]">
             Kiểm tra kết nối trực tiếp từ Web Admin BFF đến Backend VinaFlash API (<code>/health</code>).
           </p>
@@ -82,8 +82,8 @@ export default function HealthPage() {
       ) : healthQuery.data ? (
         <SurfaceCard className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Trạng thái Backend API</span>
-            <Badge tone="success">{healthQuery.data.status.toUpperCase()}</Badge>
+            <span className="text-sm font-medium">Trạng thái hệ thống</span>
+            <Badge tone="success">{healthQuery.data.status.toLowerCase() === "healthy" ? "Đang chạy tốt" : "Có vấn đề"}</Badge>
           </div>
           <div className="flex items-center justify-between text-sm">
             <span className="text-[var(--text-secondary)]">Độ trễ phản hồi (BFF → API)</span>

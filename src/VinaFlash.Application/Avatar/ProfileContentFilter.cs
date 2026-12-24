@@ -63,20 +63,20 @@ public static partial class ProfileContentFilter
     {
         if (string.IsNullOrWhiteSpace(username))
         {
-            reason = "Username không được để trống.";
+            reason = "Tên người dùng không được để trống.";
             return false;
         }
 
         string normalized = username.Trim().ToLowerInvariant();
         if (!UsernameRegex().IsMatch(normalized))
         {
-            reason = "Username chỉ gồm 3-24 ký tự chữ thường (a-z), số (0-9) và dấu gạch dưới (_).";
+            reason = "Tên người dùng chỉ gồm 3-24 ký tự chữ thường (a-z), số (0-9) và dấu gạch dưới (_).";
             return false;
         }
 
         if (ContainsProhibitedTerms(normalized))
         {
-            reason = "Username chứa từ khóa bị cấm hoặc trùng với tên hệ thống.";
+            reason = "Tên người dùng chứa từ khóa bị cấm hoặc trùng với tên hệ thống.";
             return false;
         }
 
@@ -184,7 +184,7 @@ public sealed class UpdateProfileCustomizationRequestValidator : AbstractValidat
             {
                 if (ProfileContentFilter.IsValidUsername(username, out var reason))
                     return true;
-                ctx.MessageFormatter.AppendArgument("Reason", reason ?? "Username không hợp lệ.");
+                ctx.MessageFormatter.AppendArgument("Reason", reason ?? "Tên người dùng không hợp lệ.");
                 return false;
             })
             .WithMessage("{Reason}");

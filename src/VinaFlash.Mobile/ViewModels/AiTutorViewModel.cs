@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -43,7 +45,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     private bool _isFeatureAvailable;
 
     [ObservableProperty]
-    private string _quotaBannerText = "Đang kiểm tra trạng thái AI Gia sư...";
+    private string _quotaBannerText = AppStrings.DangKiemTraTrangThaiAi;
 
     [ObservableProperty]
     private AiTutorSessionDto? _activeSession;
@@ -88,7 +90,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         _tts = tts;
         _speechRecognizer = speechRecognizer;
         _haptic = haptic;
-        Title = "AI Gia sư nhập vai";
+        Title = AppStrings.AiGiaSuNhapVai;
     }
 
     [RelayCommand]
@@ -119,8 +121,8 @@ public sealed partial class AiTutorViewModel : BaseViewModel
                 IsOffline = statusRes.ErrorCode == "NETWORK_ERROR";
                 IsFeatureAvailable = false;
                 QuotaBannerText = IsOffline
-                    ? "Bạn đang ngoại tuyến. AI Gia sư cần kết nối mạng để hội thoại."
-                    : (statusRes.ErrorMessage ?? "Không thể kiểm tra trạng thái AI Gia sư.");
+                    ? AppStrings.AiGiaSuCanCoMang
+                    : (statusRes.UserMessage(AppStrings.KhongTheKiemTraTrangThai));
                 return;
             }
 
@@ -130,7 +132,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         {
             IsOffline = true;
             IsFeatureAvailable = false;
-            ErrorMessage = $"Không tải được AI Gia sư: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTaiDuocAiGiaSu);
         }
         finally
         {
@@ -160,7 +162,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
                 new StartAiTutorSessionRequest(scenario.Code, scenario.DefaultCefrLevel));
             if (!res.IsSuccess || res.Value is null)
             {
-                ErrorMessage = res.ErrorMessage ?? "Không thể bắt đầu phiên hội thoại.";
+                ErrorMessage = res.UserMessage(AppStrings.KhongTheBatDauPhienHoi);
                 return;
             }
 
@@ -199,12 +201,12 @@ public sealed partial class AiTutorViewModel : BaseViewModel
 
         if (!_speechRecognizer.IsNativeSpeechSupported)
         {
-            StatusMessage = "Thiết bị này chưa hỗ trợ micro STT trực tiếp; bạn hãy nhập câu tiếng Anh bằng bàn phím nhé.";
+            StatusMessage = AppStrings.ThietBiNayChuaHoTro;
             return;
         }
 
         ErrorMessage = null;
-        StatusMessage = "Đang nghe giọng tiếng Anh của bạn...";
+        StatusMessage = AppStrings.DangNgheGiongTiengAnhCua;
         IsListeningVoice = true;
 
         try
@@ -214,11 +216,11 @@ public sealed partial class AiTutorViewModel : BaseViewModel
             {
                 DraftMessage = stt.Transcript.Trim();
                 UsedVoiceForDraft = true;
-                StatusMessage = "Đã nhận giọng nói! Bạn có thể chỉnh nhẹ rồi nhấn Gửi.";
+                StatusMessage = AppStrings.DaNhanGiongNoiBanCo;
             }
             else
             {
-                StatusMessage = stt.ErrorMessage ?? "Chưa nghe rõ, bạn có thể nói lại hoặc nhập bằng chữ.";
+                StatusMessage = UserMessageMapper.For(null, stt.ErrorMessage, AppStrings.ChuaNgheRoBanCoThe);
             }
         }
         finally
@@ -238,7 +240,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         var localCheck = AiTutorPolicyAndGuardEngine.ModerateInput(DraftMessage);
         if (localCheck.Outcome != AiModerationOutcome.Allowed)
         {
-            ErrorMessage = localCheck.ReasonVi ?? "Nội dung chưa phù hợp.";
+            ErrorMessage = localCheck.ReasonVi ?? AppStrings.NoiDungChuaPhuHop;
             return;
         }
 
@@ -254,7 +256,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
 
             if (!res.IsSuccess || res.Value is null)
             {
-                ErrorMessage = res.ErrorMessage ?? "Không thể gửi tin nhắn lúc này.";
+                ErrorMessage = res.UserMessage(AppStrings.KhongTheGuiTinNhanLuc);
                 return;
             }
 
@@ -300,7 +302,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
             var res = await _apiClient.GenerateAiTutorPracticeDrillAsync(ActiveSession.Id);
             if (!res.IsSuccess || res.Value is null)
             {
-                StatusMessage = res.ErrorMessage ?? "Phiên này chưa có lỗi nào cần ôn lại.";
+                StatusMessage = res.UserMessage(AppStrings.PhienNayChuaCoLoiNao);
                 return;
             }
 
@@ -321,12 +323,12 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         if (isCorrect)
         {
             _haptic.TriggerCelebration();
-            DrillFeedbackText = $"Chính xác! {ActiveDrill.ExplanationVi}";
+            DrillFeedbackText = string.Format(AppStrings.ChinhXacFormat, ActiveDrill.ExplanationVi);
         }
         else
         {
             _haptic.TriggerClick();
-            DrillFeedbackText = $"Chưa đúng lắm. Gợi ý chuẩn: \"{ActiveDrill.CorrectAnswer}\" - {ActiveDrill.ExplanationVi}";
+            DrillFeedbackText = string.Format(AppStrings.ChuaDungLamGoiYChuanFormat, ActiveDrill.CorrectAnswer, ActiveDrill.ExplanationVi);
         }
     }
 
@@ -350,7 +352,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
             {
                 Id = msg.Id,
                 IsUser = isUser,
-                SenderLabel = isUser ? (msg.UsedVoiceInput ? "Bạn (Giọng nói)" : "Bạn") : session.PersonaName,
+                SenderLabel = isUser ? (msg.UsedVoiceInput ? AppStrings.BanGiongNoi : AppStrings.Ban) : session.PersonaName,
                 Content = msg.Content,
                 UsedVoiceInput = msg.UsedVoiceInput,
                 Correction = msg.Correction,

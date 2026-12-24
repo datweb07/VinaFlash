@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Quests;
@@ -19,7 +20,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
 {
     private bool _claiming;
 
-    public QuestsPage() : base("Nhiệm vụ", AppTab.Quests)
+    public QuestsPage() : base(AppStrings.TabQuests, AppTab.Quests)
     {
     }
 
@@ -30,7 +31,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         var quests = await Api.GetQuestsAsync();
         if (!quests.IsSuccess || quests.Value is null)
         {
-            return Result<QuestsData>.Failure(quests.ErrorCode ?? "ERROR", quests.ErrorMessage ?? "Không tải được nhiệm vụ.");
+            return Result<QuestsData>.Failure(quests.ErrorCode ?? "ERROR", quests.UserMessage(AppStrings.KhongTaiDuocNhiemVu));
         }
 
         // Hai phần phụ: lỗi (chưa đủ tuổi, máy chủ cũ) thì chỉ ẩn phần đó
@@ -59,13 +60,13 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
             });
         }
 
-        rows.Add(() => Styled("Nhiệm vụ bạn bè", "VfHeading"));
+        rows.Add(() => Styled(AppStrings.QuestsFriends, "VfHeading"));
         if (data.FriendQuests.Count == 0)
         {
             rows.Add(() => new ListRow
             {
                 IconSource = "ic_add_friend.png",
-                Title = "Mời bạn cùng làm nhiệm vụ",
+                Title = AppStrings.MoiBanCungLamNhiemVu,
                 Command = new Command(async () => await Shell.Current.GoToAsync("friend-engagement"))
             });
         }
@@ -74,14 +75,14 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
             foreach (var quest in data.FriendQuests) rows.Add(() => FriendCard(quest));
         }
 
-        AddSection(rows, "Nhiệm vụ hằng ngày", data.Quests.Where(q => q.Period == QuestPeriod.Daily));
-        AddSection(rows, "Nhiệm vụ tuần", data.Quests.Where(q => q.Period == QuestPeriod.Weekly));
-        AddSection(rows, "Thêm trong tháng", monthly.Skip(1));
+        AddSection(rows, AppStrings.NhiemVuHangNgay, data.Quests.Where(q => q.Period == QuestPeriod.Daily));
+        AddSection(rows, AppStrings.NhiemVuTuan, data.Quests.Where(q => q.Period == QuestPeriod.Weekly));
+        AddSection(rows, AppStrings.ThemTrongThang, monthly.Skip(1));
 
         rows.Add(() => new ListRow
         {
             IconSource = "cup_gold.png",
-            Title = "Tủ huy hiệu",
+            Title = AppStrings.TuHuyHieu,
             Command = new Command(async () => await Shell.Current.GoToAsync("badges"))
         });
         return rows;
@@ -119,7 +120,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
                 Spacing = 8,
                 Children =
                 {
-                    Styled($"NHIỆM VỤ THÁNG {today.Month} · CÒN {daysLeft} NGÀY", "VfLabel"),
+                    Styled(string.Format(AppStrings.NhiemVuThangConNgayFormat, today.Month, daysLeft), "VfLabel"),
                     Card(Progress(quest))
                 }
             }
@@ -139,7 +140,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
             PartnerName = quest.PartnerDisplayName
         };
         var people = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
-        people.Add(new AvatarBubble { DisplayName = "Tôi", Size = 40 });
+        people.Add(new AvatarBubble { DisplayName = AppStrings.Toi2, Size = 40 });
         var title = Styled(quest.Title, "VfBody");
         title.HorizontalTextAlignment = TextAlignment.Center;
         people.Add(title, 1);
@@ -149,18 +150,18 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         {
             people,
             bar,
-            Styled($"Bạn {quest.MyXp} XP · {quest.PartnerDisplayName} {quest.PartnerXp} XP", "VfCaption")
+            Styled(string.Format(AppStrings.BanXpXpFormat, quest.MyXp, quest.PartnerDisplayName, quest.PartnerXp), "VfCaption")
         };
 
         if (quest.IsCompleted && !quest.IsClaimed)
         {
-            views.Add(Action("NHẬN THƯỞNG", () => ClaimFriendAsync(quest.QuestId)));
+            views.Add(Action(AppStrings.NhanThuong, () => ClaimFriendAsync(quest.QuestId)));
         }
         else if (!quest.IsCompleted)
         {
             var buttons = new Grid { ColumnSpacing = 8, ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)] };
-            buttons.Add(Action("NHẮC NHẸ", () => NudgeAsync(quest.PartnerUserId), ComponentTone.Neutral));
-            buttons.Add(Action("TẶNG QUÀ", () => Shell.Current.GoToAsync("friend-engagement"), ComponentTone.Accent), 1);
+            buttons.Add(Action(AppStrings.NhacNhe, () => NudgeAsync(quest.PartnerUserId), ComponentTone.Neutral));
+            buttons.Add(Action(AppStrings.TangQua, () => Shell.Current.GoToAsync("friend-engagement"), ComponentTone.Accent), 1);
             views.Add(buttons);
         }
 
@@ -170,8 +171,8 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
     private async Task NudgeAsync(Guid friendId)
     {
         var result = await Api.NudgeFriendAsync(friendId);
-        await Dialogs.AlertAsync(result.IsSuccess ? "Đã nhắc bạn ấy" : "Chưa nhắc được",
-            result.IsSuccess ? result.Value!.Message : result.ErrorMessage ?? "Bạn thử lại sau nhé.");
+        await Dialogs.AlertAsync(result.IsSuccess ? AppStrings.DaNhacBanAy : AppStrings.ChuaNhacDuoc,
+            result.IsSuccess ? result.Value!.Message : result.UserMessage(AppStrings.BanThuLaiSauNhe));
     }
 
     private async Task ClaimAsync(Func<Task<Result<ClaimRewardResponseDto>>> claim)
@@ -183,7 +184,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
             var result = await claim();
             if (!result.IsSuccess || result.Value is null)
             {
-                await Dialogs.AlertAsync("Chưa nhận được thưởng", result.ErrorMessage ?? "Bạn thử lại sau nhé.");
+                await Dialogs.AlertAsync(AppStrings.ChuaNhanDuocThuong, result.UserMessage(AppStrings.BanThuLaiSauNhe));
                 return;
             }
 
@@ -201,11 +202,11 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         var result = await Api.ClaimFriendsQuestAsync(questId);
         if (!result.IsSuccess || result.Value is null)
         {
-            await Dialogs.AlertAsync("Chưa nhận được thưởng", result.ErrorMessage ?? "Bạn thử lại sau nhé.");
+            await Dialogs.AlertAsync(AppStrings.ChuaNhanDuocThuong, result.UserMessage(AppStrings.BanThuLaiSauNhe));
             return;
         }
 
-        await CelebrateAsync(result.Value.Wallet, result.Value.CoinsAwarded, result.Value.GemsAwarded, "Nhiệm vụ bạn bè");
+        await CelebrateAsync(result.Value.Wallet, result.Value.CoinsAwarded, result.Value.GemsAwarded, AppStrings.QuestsFriends);
         await ReloadAsync();
     }
 
@@ -215,12 +216,12 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         var rewards = new List<RewardEvent>();
         if (coins > 0)
         {
-            rewards.Add(new RewardEvent { Type = RewardEventType.CoinsReceived, Title = $"+{coins} Xu", Subtitle = title, Amount = coins, IconKey = "coin", MergeKey = "claim_coins" });
+            rewards.Add(new RewardEvent { Type = RewardEventType.CoinsReceived, Title = string.Format(AppStrings.XuFormat, coins), Subtitle = title, Amount = coins, IconKey = "coin", MergeKey = "claim_coins" });
         }
 
         if (gems > 0)
         {
-            rewards.Add(new RewardEvent { Type = RewardEventType.GemsReceived, Title = $"+{gems} Kim cương", Subtitle = title, Amount = gems, IconKey = "gem", MergeKey = "claim_gems" });
+            rewards.Add(new RewardEvent { Type = RewardEventType.GemsReceived, Title = string.Format(AppStrings.KimCuongFormat2, gems), Subtitle = title, Amount = gems, IconKey = "gem", MergeKey = "claim_gems" });
         }
 
         if (rewards.Count > 0) await Service<IRewardQueue>().EnqueueRangeAsync(rewards);

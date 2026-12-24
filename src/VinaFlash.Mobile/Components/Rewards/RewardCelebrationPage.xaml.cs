@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using System.Diagnostics;
 using Microsoft.Maui.Controls.Shapes;
 using VinaFlash.Application.Rewards;
@@ -84,11 +85,11 @@ public partial class RewardCelebrationPage : ContentPage
         else if (_reward.Type == RewardEventType.StreakMilestone && _reward.Amount > 0)
         {
             CounterLabel.IsVisible = true;
-            CounterLabel.Text = _reduceMotion ? $"{_reward.Amount} NGÀY" : "0 NGÀY";
+            CounterLabel.Text = _reduceMotion ? string.Format(AppStrings.NgayFormat, _reward.Amount) : AppStrings.T0Ngay;
         }
         else if (_reward.Type is RewardEventType.CoinsReceived or RewardEventType.GemsReceived && _reward.Amount > 0)
         {
-            string unit = _reward.Type == RewardEventType.CoinsReceived ? "XU" : "KIM CƯƠNG";
+            string unit = _reward.Type == RewardEventType.CoinsReceived ? "XU" : AppStrings.KimCuong;
             CounterLabel.IsVisible = true;
             CounterLabel.Text = _reduceMotion ? $"+{_reward.Amount} {unit}" : $"+0 {unit}";
         }
@@ -100,12 +101,12 @@ public partial class RewardCelebrationPage : ContentPage
         ActionButton.Tone = style.ButtonTone;
         if (_reward.Type == RewardEventType.GiftReceived)
         {
-            ActionButton.Text = "MỞ QUÀ";
+            ActionButton.Text = AppStrings.MoQua;
             ActionButton.Command = new Command(async () => await HandleGiftActionAsync());
         }
         else
         {
-            ActionButton.Text = "TIẾP TỤC";
+            ActionButton.Text = AppStrings.TiepTuc;
             ActionButton.Command = new Command(async () => await CloseAsync());
         }
     }
@@ -172,7 +173,7 @@ public partial class RewardCelebrationPage : ContentPage
                 StartFlamePulse();
                 if (_reward.Amount > 0)
                 {
-                    StartNumberCounter(_reward.Amount, v => $"{v} NGÀY", 700);
+                    StartNumberCounter(_reward.Amount, v => string.Format(AppStrings.NgayFormat, v), 700);
                 }
                 break;
 
@@ -196,7 +197,7 @@ public partial class RewardCelebrationPage : ContentPage
                 }
                 else if (_reward.Type == RewardEventType.GemsReceived && _reward.Amount > 0)
                 {
-                    StartNumberCounter(_reward.Amount, v => $"+{v} KIM CƯƠNG", 650);
+                    StartNumberCounter(_reward.Amount, v => string.Format(AppStrings.KimCuongFormat, v), 650);
                 }
                 break;
 
@@ -336,10 +337,10 @@ public partial class RewardCelebrationPage : ContentPage
         HeroIconPath.Data = (Geometry?)new PathGeometryConverter().ConvertFromInvariantString(openStarPath);
         HeroBadge.BackgroundColor = ThemeTokenHelper.GetColor("GoldLight", "GoldDark", Color.FromArgb("#FFC800"));
         SubtitleLabel.Text = _reward.Amount > 1
-            ? $"Chúc mừng! Bạn nhận được x{_reward.Amount} phần quà mới."
-            : "Chúc mừng! Phần quà đã được thêm vào hành trang của bạn.";
+            ? string.Format(AppStrings.ChucMungBanNhanDuocXFormat, _reward.Amount)
+            : AppStrings.ChucMungPhanQuaDaDuoc;
         SubtitleLabel.IsVisible = true;
-        ActionButton.Text = "TUYỆT VỜI!";
+        ActionButton.Text = AppStrings.TuyetVoi;
 
         if (!_reduceMotion)
         {
@@ -412,7 +413,7 @@ public partial class RewardCelebrationPage : ContentPage
     private static CelebrationVisualStyle ResolveStyle(RewardEventType type) => type switch
     {
         RewardEventType.LessonCompleted => new(
-            "HOÀN THÀNH BÀI HỌC",
+            AppStrings.HoanThanhBaiHoc,
             ThemeTokenHelper.GetColor("PrimaryLight", "PrimaryDark", Color.FromArgb("#58CC02")),
             ThemeTokenHelper.GetColor("PrimaryShadowLight", "PrimaryShadowDark", Color.FromArgb("#58A700")),
             ThemeTokenHelper.GetColor("PrimarySoftLight", "PrimarySoftDark", Color.FromArgb("#D7FFB8")),
@@ -421,7 +422,7 @@ public partial class RewardCelebrationPage : ContentPage
             "M19,5H17V3H7V5H5C3.9,5 3,5.9 3,7V8C3,10.55 4.92,12.63 7.39,12.94C8.02,14.44 9.37,15.57 11,15.9V19H7V21H17V19H13V15.9C14.63,15.57 15.98,14.44 16.61,12.94C19.08,12.63 21,10.55 21,8V7C21,5.9 20.1,5 19,5Z"),
 
         RewardEventType.XpGained => new(
-            "ĐIỂM KINH NGHIỆM",
+            AppStrings.DiemKinhNghiem,
             ThemeTokenHelper.GetColor("GoldLight", "GoldDark", Color.FromArgb("#FFC800")),
             ThemeTokenHelper.GetColor("GoldShadowLight", "GoldShadowDark", Color.FromArgb("#E5B200")),
             ThemeTokenHelper.GetColor("WarningSoftLight", "WarningSoftDark", Color.FromArgb("#FFF3DB")),
@@ -430,7 +431,7 @@ public partial class RewardCelebrationPage : ContentPage
             "M13,2L3,14H12L11,22L21,10H12L13,2Z"),
 
         RewardEventType.DailyGoalReached => new(
-            "MỤC TIÊU HẰNG NGÀY",
+            AppStrings.MucTieuHangNgay,
             ThemeTokenHelper.GetColor("SecondaryLight", "SecondaryDark", Color.FromArgb("#1CB0F6")),
             ThemeTokenHelper.GetColor("SecondaryShadowLight", "SecondaryShadowDark", Color.FromArgb("#1899D6")),
             ThemeTokenHelper.GetColor("SecondarySoftLight", "SecondarySoftDark", Color.FromArgb("#DDF4FF")),
@@ -439,7 +440,7 @@ public partial class RewardCelebrationPage : ContentPage
             "M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,16.5L6.5,12L7.91,10.59L11,13.67L16.59,8.09L18,9.5L11,16.5Z"),
 
         RewardEventType.StreakMilestone => new(
-            "MỐC CHUỖI NGÀY HỌC",
+            AppStrings.MocChuoiNgayHoc,
             ThemeTokenHelper.GetColor("WarningLight", "WarningDark", Color.FromArgb("#FF9600")),
             ThemeTokenHelper.GetColor("WarningTextLight", "WarningTextDark", Color.FromArgb("#C47000")),
             ThemeTokenHelper.GetColor("WarningSoftLight", "WarningSoftDark", Color.FromArgb("#FFF3DB")),
@@ -448,7 +449,7 @@ public partial class RewardCelebrationPage : ContentPage
             "M13.5,0.67C13.5,0.67 14.24,3.32 14.24,5.47C14.24,7.53 12.89,9.2 10.83,9.2C8.76,9.2 7.2,7.53 7.2,5.47L7.23,5.11C5.21,7.51 4,10.62 4,14C4,18.42 7.58,22 12,22C16.42,22 20,18.42 20,14C20,8.61 17.41,3.8 13.5,0.67Z"),
 
         RewardEventType.BadgeUnlocked or RewardEventType.MedalUnlocked or RewardEventType.AvatarUnlocked => new(
-            type == RewardEventType.MedalUnlocked ? "HUÂN CHƯƠNG MỚI" : "HUY HIỆU MỚI",
+            type == RewardEventType.MedalUnlocked ? AppStrings.HuanChuongMoi : AppStrings.HuyHieuMoi,
             ThemeTokenHelper.GetColor("AchievementLight", "AchievementDark", Color.FromArgb("#CE82FF")),
             Color.FromArgb("#A355DB"),
             Color.FromArgb("#F5E8FF"),
@@ -457,7 +458,7 @@ public partial class RewardCelebrationPage : ContentPage
             "M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"),
 
         RewardEventType.GiftReceived => new(
-            "HỘP QUÀ BẤT NGỜ",
+            AppStrings.HopQuaBatNgo,
             ThemeTokenHelper.GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#FF4B4B")),
             ThemeTokenHelper.GetColor("ErrorShadowLight", "ErrorShadowDark", Color.FromArgb("#EA2B2B")),
             ThemeTokenHelper.GetColor("ErrorSoftLight", "ErrorSoftDark", Color.FromArgb("#FFDFE0")),
@@ -466,7 +467,7 @@ public partial class RewardCelebrationPage : ContentPage
             "M20,6H17.82C17.93,5.69 18,5.35 18,5A3,3 0 0,0 15,2C13.95,2 13.04,2.54 12.5,3.35L12,4.02L11.5,3.34C10.96,2.54 10.05,2 9,2A3,3 0 0,0 6,5C6,5.35 6.07,5.69 6.18,6H4A2,2 0 0,0 2,8V11A2,2 0 0,0 4,13V19A2,2 0 0,0 6,21H18A2,2 0 0,0 20,19V13A2,2 0 0,0 22,11V8A2,2 0 0,0 20,6M11,19H6V13H11V19M18,19H13V13H18V19Z"),
 
         RewardEventType.LeagueChanged => new(
-            "THĂNG HẠNG GIẢI ĐẤU",
+            AppStrings.ThangHangGiaiDau,
             ThemeTokenHelper.GetColor("SecondaryLight", "SecondaryDark", Color.FromArgb("#1CB0F6")),
             ThemeTokenHelper.GetColor("SecondaryShadowLight", "SecondaryShadowDark", Color.FromArgb("#1899D6")),
             ThemeTokenHelper.GetColor("SecondarySoftLight", "SecondarySoftDark", Color.FromArgb("#DDF4FF")),
@@ -475,7 +476,7 @@ public partial class RewardCelebrationPage : ContentPage
             "M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1Z"),
 
         _ => new(
-            "VẬT PHẨM MỚI",
+            AppStrings.VatPhamMoi,
             ThemeTokenHelper.GetColor("GoldLight", "GoldDark", Color.FromArgb("#FFC800")),
             ThemeTokenHelper.GetColor("GoldShadowLight", "GoldShadowDark", Color.FromArgb("#E5B200")),
             ThemeTokenHelper.GetColor("WarningSoftLight", "WarningSoftDark", Color.FromArgb("#FFF3DB")),

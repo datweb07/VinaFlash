@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using System.Windows.Input;
 
 namespace VinaFlash.Mobile.Components;
@@ -67,7 +68,7 @@ public partial class AnswerOption : ContentView
     {
         // Ô đã nối xong không nhận chạm nữa
         InputTransparent = State == AnswerOptionState.Matched;
-        SemanticProperties.SetHint(this, State == AnswerOptionState.Matched ? "Đã nối đúng" : string.Empty);
+        SemanticProperties.SetHint(this, State == AnswerOptionState.Matched ? AppStrings.DaNoiDung : string.Empty);
         var textPrimary = ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"));
         var borderDefault = ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
         var canvas = ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
@@ -100,7 +101,7 @@ public partial class AnswerOption : ContentView
                 CheckIcon.IsVisible = true;
                 CheckIcon.Fill = new SolidColorBrush(textPrimary);
                 WrongIcon.IsVisible = false;
-                StatusLabel.Text = "Đúng";
+                StatusLabel.Text = AppStrings.Dung;
                 StatusLabel.TextColor = textPrimary;
                 StatusLabel.IsVisible = true;
                 break;
@@ -117,7 +118,7 @@ public partial class AnswerOption : ContentView
                 CheckIcon.IsVisible = false;
                 WrongIcon.IsVisible = true;
                 WrongIcon.Fill = new SolidColorBrush(textPrimary);
-                StatusLabel.Text = "Sai";
+                StatusLabel.Text = AppStrings.Sai;
                 StatusLabel.TextColor = textPrimary;
                 StatusLabel.IsVisible = true;
                 break;

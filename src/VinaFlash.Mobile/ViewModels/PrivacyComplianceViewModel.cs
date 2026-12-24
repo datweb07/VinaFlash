@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -63,7 +65,7 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
     {
         _apiClient = apiClient;
         _haptic = haptic;
-        Title = "Quyền riêng tư & Dữ liệu";
+        Title = AppStrings.QuyenRiengTuDuLieu;
     }
 
     [RelayCommand]
@@ -83,7 +85,7 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
                 ? policyRes.Value
                 : PrivacyAndModerationPolicy.GetPolicyDocument();
 
-            PolicyVersionText = $"Phiên bản chính sách: {policy.Version} (Hiệu lực: {policy.EffectiveDate})";
+            PolicyVersionText = string.Format(AppStrings.PhienBanChinhSachHieuLucFormat, policy.Version, policy.EffectiveDate);
             MonetizationStatusText = policy.MonetizationNote;
             PolicySections.Clear();
             foreach (var sec in policy.Sections)
@@ -97,11 +99,11 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
                 IsOffline = statusRes.ErrorCode == "NETWORK_ERROR";
                 if (IsOffline)
                 {
-                    StatusMessage = "Đang ngoại tuyến - hiển thị bản Chính sách bảo mật lưu sẵn trên máy.";
+                    StatusMessage = AppStrings.DangKhongCoMangDayLa;
                 }
                 else
                 {
-                    ErrorMessage = statusRes.ErrorMessage ?? "Vui lòng đăng nhập để quản lý quyền riêng tư tài khoản.";
+                    ErrorMessage = statusRes.UserMessage(AppStrings.VuiLongDangNhapDeQuan);
                 }
                 return;
             }
@@ -126,7 +128,7 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
         {
             if (!int.TryParse(BirthYearText.Trim(), out int year))
             {
-                ErrorMessage = "Năm sinh phải là 4 chữ số hợp lệ (ví dụ: 2005).";
+                ErrorMessage = AppStrings.NamSinhPhaiLa4Chu;
                 return;
             }
             parsedBirthYear = year;
@@ -146,14 +148,14 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
 
             if (!res.IsSuccess || res.Value is null)
             {
-                ErrorMessage = res.ErrorMessage ?? "Không thể lưu cài đặt quyền riêng tư.";
+                ErrorMessage = res.UserMessage(AppStrings.KhongTheLuuCaiDatQuyen);
                 return;
             }
 
             ApplyStatus(res.Value);
             StatusMessage = res.Value.IsUnder16
-                ? "Đã lưu! Vì tài khoản dưới 16 tuổi, hồ sơ đã tự động chuyển sang Riêng tư và tắt Xã hội/AI để bảo vệ an toàn."
-                : "Đã lưu cài đặt đồng ý & cổng tuổi thành công.";
+                ? AppStrings.DaLuuViTaiKhoanDuoi
+                : AppStrings.DaLuuCaiDatDongY;
         }
         finally
         {
@@ -176,7 +178,7 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
             var res = await _apiClient.ExportMyPersonalDataAsync();
             if (!res.IsSuccess || res.Value is null)
             {
-                ErrorMessage = res.ErrorMessage ?? "Không thể xuất dữ liệu cá nhân lúc này.";
+                ErrorMessage = res.UserMessage(AppStrings.KhongTheXuatDuLieuCa);
                 return;
             }
 
@@ -186,15 +188,15 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
 
             await Share.Default.RequestAsync(new ShareFileRequest
             {
-                Title = "Bản sao dữ liệu cá nhân VinaFlash",
+                Title = AppStrings.BanSaoDuLieuCaNhan,
                 File = new ShareFile(filePath)
             });
 
-            StatusMessage = "Đã xuất và mở chia sẻ file JSON dữ liệu cá nhân của bạn.";
+            StatusMessage = AppStrings.DaXuatVaMoChiaSe;
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Lỗi khi xuất dữ liệu: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.LoiKhiXuatDuLieuBan);
         }
         finally
         {
@@ -219,13 +221,13 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
 
             if (!res.IsSuccess || res.Value is null)
             {
-                ErrorMessage = res.ErrorMessage ?? "Không thể gửi yêu cầu xóa tài khoản.";
+                ErrorMessage = res.UserMessage(AppStrings.KhongTheGuiYeuCauXoa);
                 return;
             }
 
             DeletionConfirmPhrase = string.Empty;
             ApplyStatus(res.Value);
-            StatusMessage = "Đã tiếp nhận yêu cầu xóa tài khoản. Bạn vẫn có thể hủy trong vòng 14 ngày.";
+            StatusMessage = AppStrings.DaTiepNhanYeuCauXoa;
         }
         finally
         {
@@ -248,12 +250,12 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
             var res = await _apiClient.CancelAccountDeletionAsync();
             if (!res.IsSuccess || res.Value is null)
             {
-                ErrorMessage = res.ErrorMessage ?? "Không thể hủy yêu cầu xóa tài khoản.";
+                ErrorMessage = res.UserMessage(AppStrings.KhongTheHuyYeuCauXoa);
                 return;
             }
 
             ApplyStatus(res.Value);
-            StatusMessage = "Đã hủy yêu cầu xóa tài khoản. Dữ liệu học tập của bạn tiếp tục được giữ nguyên.";
+            StatusMessage = AppStrings.DaHuyYeuCauXoaTai;
         }
         finally
         {
@@ -272,7 +274,7 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
 
         HasPendingDeletion = status.ScheduledAnonymizationAtUtc.HasValue;
         DeletionScheduleText = status.ScheduledAnonymizationAtUtc.HasValue
-            ? $"Tài khoản dự kiến được ẩn danh vĩnh viễn vào: {status.ScheduledAnonymizationAtUtc.Value.ToLocalTime():HH:mm dd/MM/yyyy}"
+            ? string.Format(AppStrings.TaiKhoanDuKienDuocAnFormat, status.ScheduledAnonymizationAtUtc.Value.ToLocalTime())
             : string.Empty;
     }
 }

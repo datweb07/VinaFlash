@@ -82,7 +82,7 @@ public sealed class LocalDatabaseSeeder : ILocalDatabaseSeeder
 
         cards.AddRange(CreateCards(itDeck.Id, now, new[]
         {
-            ("idempotent", "lũy đẳng (gọi nhiều lần vẫn cho cùng kết quả)", "/ˌaɪ.demˈpəʊ.tənt/", "PUT and DELETE HTTP methods should be idempotent.", "Backend API & Sync"),
+            ("idempotent", "lũy đẳng (gọi nhiều lần vẫn cho cùng kết quả)", "/ˌaɪ.demˈpəʊ.tənt/", "Saving the same form twice should not create two records.", "Backend API & Sync"),
             ("scalability", "khả năng mở rộng hệ thống", "/ˌskeɪ.ləˈbɪl.ə.ti/", "Stateless APIs improve horizontal scalability.", "System Design"),
             ("concurrency", "xử lý đồng thời", "/kənˈkʌr.ən.si/", "Use SemaphoreSlim to safely handle async concurrency.", "C# async/await"),
             ("latency", "độ trễ phản hồi", "/ˈleɪ.tən.si/", "Caching frequently accessed data reduces API latency.", "Performance"),
@@ -101,11 +101,11 @@ public sealed class LocalDatabaseSeeder : ILocalDatabaseSeeder
             ("collaborate", "phối hợp, cộng tác", "/kəˈlæb.ə.reɪt/", "Backend and mobile developers collaborate closely on API contracts.", "Teamwork"),
             ("streamline", "tinh gọn, tối ưu hóa quy trình", "/ˈstriːm.laɪn/", "GitHub Actions helps streamline our build and test pipeline.", "Công việc"),
             ("feasible", "khả thi, làm được", "/ˈfiː.zə.bəl/", "Is it feasible to finish the MVP by Friday?", "Lập kế hoạch"),
-            ("elaborate", "trình bày chi tiết hơn", "/ɪˈlæb.ə.reɪt/", "Could you elaborate on how SM-2 calculates intervals?", "Phỏng vấn"),
+            ("elaborate", "trình bày chi tiết hơn", "/ɪˈlæb.ə.reɪt/", "Could you elaborate on how spaced repetition calculates intervals?", "Phỏng vấn"),
             ("concise", "ngắn gọn, súc tích", "/kənˈsaɪs/", "Keep your pull request descriptions clear and concise.", "Code review"),
             ("proactive", "chủ động", "/ˌprəʊˈæk.tɪv/", "Interns who are proactive learn much faster.", "Thái độ làm việc"),
             ("trade-off", "sự đánh đổi giữa hai lựa chọn", "/ˈtreɪd.ɒf/", "Every architecture decision involves a trade-off.", "Phỏng vấn kỹ thuật"),
-            ("milestone", "cột mốc quan trọng", "/ˈmaɪl.stəʊn/", "Completing the offline mobile app is our first major milestone.", "Dự án")
+            ("milestone", "cột mốc quan trọng", "/ˈmaɪl.stəʊn/", "Completing the travel mobile app is our first major milestone.", "Dự án")
         }));
 
         await _cardRepository.AddRangeAsync(cards, ct).ConfigureAwait(false);

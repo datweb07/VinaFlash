@@ -162,7 +162,8 @@ public static class ExercisePayloadValidator
         }
         catch (JsonException ex)
         {
-            return (false, $"PayloadJson không đúng định dạng JSON: {ex.Message}");
+            System.Diagnostics.Trace.WriteLine(ex);
+            return (false, "Nội dung bài tập chưa đúng định dạng.");
         }
     }
 }

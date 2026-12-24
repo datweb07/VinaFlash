@@ -3,18 +3,19 @@
     x:Class="VinaFlash.Mobile.Views.AiTutorPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:ai="clr-namespace:VinaFlash.Application.AiTutor;assembly=VinaFlash.Application"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:AiTutorViewModel"
-    Title="AI Gia sư nhập vai">
+    Title="{x:Static strings:AppStrings.AiGiaSuNhapVai}">
 
     <Grid RowDefinitions="Auto,*,Auto">
         <!-- Thanh trạng thái hạn mức / feature flag -->
         <Border Grid.Row="0" Margin="16,12,16,4" Style="{StaticResource CardContainerStyle}" Padding="12">
             <VerticalStackLayout Spacing="4">
                 <Label Text="{Binding QuotaBannerText}" FontFamily="NunitoExtraBold" FontSize="14" />
-                <Label Text="An toàn dữ liệu: Không nhập email, SĐT, CCCD hay mật khẩu vào khung hội thoại."
+                <Label Text="{x:Static strings:AppStrings.AnToanDuLieuKhongNhap}"
                        Style="{StaticResource CaptionStyle}" />
             </VerticalStackLayout>
         </Border>
@@ -39,8 +40,8 @@
 
                 <!-- 1. CHỌN TÌNH HUỐNG NHẬP VAI (khi chưa vào phiên) -->
                 <VerticalStackLayout Spacing="12" IsVisible="{Binding HasActiveSession, Converter={StaticResource InvertedBoolConverter}}">
-                    <Label Text="Chọn tình huống nhập vai" Style="{StaticResource SectionTitleStyle}" />
-                    <Label Text="Luyện hội thoại theo tình huống thực tế với nhân vật VinaFlash, bằng chữ hoặc giọng nói."
+                    <Label Text="{x:Static strings:AppStrings.ChonTinhHuongNhapVai}" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="{x:Static strings:AppStrings.LuyenHoiThoaiTheoTinhHuong}"
                            Style="{StaticResource CaptionStyle}" />
 
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Scenarios}" Spacing="10">
@@ -53,10 +54,10 @@
                                             <Label Grid.Column="1" Text="{Binding DefaultCefrLevel}" FontFamily="NunitoExtraBold"
                                                    TextColor="{StaticResource PrimaryLight}" />
                                         </Grid>
-                                        <Label Text="{Binding PersonaName, StringFormat='Nhân vật: {0}'}" FontFamily="NunitoBold" FontSize="13" />
+                                        <Label Text="{Binding PersonaName, StringFormat={x:Static strings:AppStrings.NhanVatFormat}}" FontFamily="NunitoBold" FontSize="13" />
                                         <Label Text="{Binding DescriptionVi}" Style="{StaticResource CaptionStyle}" />
                                         <components:PrimaryButton
-                                            Text="Bắt đầu nhập vai"
+                                            Text="{x:Static strings:AppStrings.BatDauNhapVai}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AiTutorViewModel}}, Path=StartScenarioCommand}"
                                             CommandParameter="{Binding .}" />
                                     </VerticalStackLayout>
@@ -70,7 +71,7 @@
                 <VerticalStackLayout Spacing="12" IsVisible="{Binding HasActiveSession}">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Grid.Column="0" Text="{Binding ActivePersonaHeader}" Style="{StaticResource SectionTitleStyle}" VerticalOptions="Center" />
-                        <components:OutlinedButton Grid.Column="1" Text="Đổi tình huống" IsCompact="True"
+                        <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.DoiTinhHuong}" IsCompact="True"
                                                    Command="{Binding LeaveSessionCommand}" />
                     </Grid>
 
@@ -89,7 +90,7 @@
                                         <!-- Nút nghe giọng mẫu TTS cho câu của AI Gia sư -->
                                         <components:OutlinedButton
                                             IsVisible="{Binding IsAssistant}"
-                                            Text="Nghe phát âm"
+                                            Text="{x:Static strings:AppStrings.NghePhatAm}"
                                             IsCompact="True"
                                             HorizontalOptions="Start"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AiTutorViewModel}}, Path=PlayAssistantTtsCommand}"
@@ -100,11 +101,11 @@
                                                 Style="{StaticResource SuccessBannerStyle}"
                                                 Padding="10">
                                             <VerticalStackLayout Spacing="4">
-                                                <Label Text="Gợi ý sửa nhẹ nhàng:" FontFamily="NunitoExtraBold" FontSize="13" />
-                                                <Label Text="{Binding Correction.SuggestedPhrase, StringFormat='Nên nói: {0}'}"
+                                                <Label Text="{x:Static strings:AppStrings.GoiYSuaNheNhang}" FontFamily="NunitoExtraBold" FontSize="13" />
+                                                <Label Text="{Binding Correction.SuggestedPhrase, StringFormat={x:Static strings:AppStrings.NenNoiFormat}}"
                                                        FontFamily="NunitoBold" FontSize="14" />
                                                 <Label Text="{Binding Correction.ExplanationVi}" Style="{StaticResource CaptionStyle}" />
-                                                <Label Text="{Binding Correction.GrammarTipVi, StringFormat='Mẹo: {0}'}"
+                                                <Label Text="{Binding Correction.GrammarTipVi, StringFormat={x:Static strings:AppStrings.MeoFormat}}"
                                                        FontFamily="NunitoBold" FontSize="12" />
                                             </VerticalStackLayout>
                                         </Border>
@@ -117,7 +118,7 @@
                     <!-- Bài luyện tự sinh từ lỗi sai của chính người học -->
                     <components:SurfaceCard IsVisible="{Binding HasActiveDrill}" IsElevated="True">
                         <VerticalStackLayout Spacing="8">
-                            <Label Text="Bài luyện nhanh từ lỗi vừa gặp" Style="{StaticResource SectionTitleStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.BaiLuyenNhanhTuLoiVua}" Style="{StaticResource SectionTitleStyle}" />
                             <Label Text="{Binding ActiveDrill.PromptEn}" FontFamily="NunitoBold" FontSize="14" />
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding DrillOptions}" Spacing="6">
                                 <BindableLayout.ItemTemplate>
@@ -136,7 +137,7 @@
                     </components:SurfaceCard>
 
                     <components:OutlinedButton
-                        Text="Tạo bài luyện từ lỗi phiên này"
+                        Text="{x:Static strings:AppStrings.TaoBaiLuyenTuLoiPhien}"
                         Tone="Accent"
                         Command="{Binding RequestPracticeDrillCommand}" />
                 </VerticalStackLayout>
@@ -151,19 +152,19 @@
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                 <components:OutlinedButton
                     Grid.Column="0"
-                    Text="Micro"
+                    Text="{x:Static strings:AppStrings.Micro}"
                     IsCompact="True"
                     Command="{Binding SpeakVoiceInputCommand}" />
 
                 <Border Grid.Column="1" Style="{StaticResource InputWrapperStyle}">
                     <Entry Style="{StaticResource FormEntryStyle}"
-                           Placeholder="Nhập câu tiếng Anh của bạn..."
+                           Placeholder="{x:Static strings:AppStrings.NhapCauTiengAnhCuaBan}"
                            Text="{Binding DraftMessage}" />
                 </Border>
 
                 <components:PrimaryButton
                     Grid.Column="2"
-                    Text="Gửi"
+                    Text="{x:Static strings:AppStrings.Gui}"
                     IsLoading="{Binding IsSending}"
                     Command="{Binding SendMessageCommand}" />
             </Grid>

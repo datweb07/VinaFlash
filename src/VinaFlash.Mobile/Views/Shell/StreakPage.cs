@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
 using VinaFlash.Mobile.Components;
@@ -10,7 +11,7 @@ public sealed class StreakPage : VfPage
     private DateOnly _month;
     private bool _friends;
 
-    public StreakPage() : base("Chuỗi ngày", back: true)
+    public StreakPage() : base(AppStrings.ChuoiNgay, back: true)
     {
     }
 
@@ -52,8 +53,8 @@ public sealed class StreakPage : VfPage
         Body.Clear();
 
         var tabs = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = 8 };
-        tabs.Add(TabButton("Của bạn", !_friends, false), 0);
-        tabs.Add(TabButton("Bạn bè", _friends, true), 1);
+        tabs.Add(TabButton(AppStrings.CuaBan, !_friends, false), 0);
+        tabs.Add(TabButton(AppStrings.TabSocial, _friends, true), 1);
         Body.Add(tabs);
 
         if (_friends)
@@ -62,24 +63,24 @@ public sealed class StreakPage : VfPage
             {
                 foreach (var friend in friendStreaks)
                 {
-                    Body.Add(Row("flame.png", $"{friend.FriendDisplayName} · {friend.EffectiveStreak} ngày", "friend-engagement"));
+                    Body.Add(Row("flame.png", string.Format(AppStrings.NgayFormat3, friend.FriendDisplayName, friend.EffectiveStreak), "friend-engagement"));
                 }
             }
             else
             {
-                Body.Add(Centered(signedIn ? "Chưa có chuỗi học chung nào" : "Đăng nhập để học chung với bạn bè", "VfBody"));
-                Body.Add(new PrimaryButton { Text = signedIn ? "Mời bạn" : "Đăng nhập", Command = new Command(() => Go(signedIn ? "friend-engagement" : "auth")) });
+                Body.Add(Centered(signedIn ? AppStrings.ChuaCoChuoiHocChungNao : AppStrings.DangNhapDeHocChungVoi, "VfBody"));
+                Body.Add(new PrimaryButton { Text = signedIn ? AppStrings.MoiBan : AppStrings.SignIn, Command = new Command(() => Go(signedIn ? "friend-engagement" : "auth")) });
             }
 
             return;
         }
 
         Body.Add(new Image { Source = studiedToday ? "flame.png" : "flame_off.png", WidthRequest = 96, HeightRequest = 96, HorizontalOptions = LayoutOptions.Center });
-        Body.Add(Centered($"{streak} ngày", "VfDisplay"));
-        Body.Add(Centered(studiedToday ? "Tuyệt! Hôm nay đã giữ được chuỗi." : "Học một bài để giữ chuỗi nhé.", "VfBody"));
+        Body.Add(Centered(string.Format(AppStrings.StreakDays, streak), "VfDisplay"));
+        Body.Add(Centered(studiedToday ? AppStrings.TuyetHomNayDaGiuDuoc : AppStrings.HocMotBaiDeGiuChuoi, "VfBody"));
         if (!studiedToday)
         {
-            Body.Add(new PrimaryButton { Text = "Học ngay", Command = new Command(() => Go("//learn")) });
+            Body.Add(new PrimaryButton { Text = AppStrings.HocNgay, Command = new Command(() => Go("//learn")) });
         }
 
         Body.Add(new StreakCalendar
@@ -94,19 +95,19 @@ public sealed class StreakPage : VfPage
             })
         });
 
-        Body.Add(new SectionHeader { Title = "Mốc chuỗi" });
+        Body.Add(new SectionHeader { Title = AppStrings.MocChuoi });
         var milestones = new HorizontalStackLayout { Spacing = 8 };
         int longest = Math.Max(stats.LongestStreak, server?.LongestStreak ?? 0);
         foreach (var goal in StreakMonth.Milestones)
         {
-            milestones.Add(new Components.Chip { Text = longest >= goal ? $"✓ {goal}" : goal.ToString(), Tone = longest >= goal ? ComponentTone.Warning : ComponentTone.Neutral });
+            milestones.Add(new Components.Chip { Text = goal.ToString(), Tone = longest >= goal ? ComponentTone.Warning : ComponentTone.Neutral });
         }
 
         Body.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = milestones });
 
         int freezes = server?.StreakFreezes ?? (await Service<ILocalWalletRepository>().GetCachedWalletAsync()).StreakFreezeCount;
-        Body.Add(Row("shield.png", $"Khiên đang có: {freezes}", "shop"));
-        Body.Add(new OutlinedButton { Text = "Lấy thêm khiên", Tone = ComponentTone.Accent, Command = new Command(() => Go("shop")) });
+        Body.Add(Row("shield.png", string.Format(AppStrings.KhienDangCoFormat, freezes), "shop"));
+        Body.Add(new OutlinedButton { Text = AppStrings.LayThemKhien, Tone = ComponentTone.Accent, Command = new Command(() => Go("shop")) });
     }
 
     private View TabButton(string text, bool selected, bool friends) => new OutlinedButton

@@ -3,6 +3,7 @@
     x:Class="VinaFlash.Mobile.Views.StudyPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:enums="clr-namespace:VinaFlash.Domain.Enums;assembly=VinaFlash.Domain"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
@@ -15,13 +16,13 @@
         <VerticalStackLayout Grid.Row="0" Spacing="8">
             <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                 <Label Grid.Column="0"
-                       Text="{Binding ProgressText, StringFormat='Tiến độ: {0}'}"
+                       Text="{Binding ProgressText, StringFormat={x:Static strings:AppStrings.TienDoFormat}}"
                        FontFamily="NunitoBold"
                        FontSize="14"
                        VerticalOptions="Center" />
 
                 <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
-                    <Label Text="Tự phát âm"
+                    <Label Text="{x:Static strings:AppStrings.TuPhatAm}"
                            Style="{StaticResource CaptionStyle}"
                            VerticalOptions="Center" />
                     <components:VfToggleSwitch IsToggled="{Binding AutoSpeakOnFlip}" />
@@ -63,7 +64,7 @@
                                          VerticalOptions="Center"
                                          HorizontalOptions="Center"
                                          Spacing="14">
-                        <components:Chip Text="MẶT TRƯỚC" Tone="Accent" HorizontalOptions="Center" />
+                        <components:Chip Text="{x:Static strings:AppStrings.MatTruoc}" Tone="Accent" HorizontalOptions="Center" />
 
                         <Label Text="{Binding CurrentCard.FrontText}"
                                FontFamily="NunitoExtraBold"
@@ -77,12 +78,12 @@
                                IsVisible="{Binding CurrentCard.Phonetic, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
 
                         <components:OutlinedButton
-                            Text="Phát âm"
+                            Text="{x:Static strings:AppStrings.PhatAm}"
                             Tone="Accent"
                             HorizontalOptions="Center"
                             Command="{Binding SpeakWordCommand}" />
 
-                        <Label Text="Chạm vào thẻ để lật xem nghĩa"
+                        <Label Text="{x:Static strings:AppStrings.ChamVaoTheDeLatXem}"
                                Style="{StaticResource CaptionStyle}"
                                HorizontalTextAlignment="Center"
                                Margin="0,16,0,0" />
@@ -91,7 +92,7 @@
                     <!-- MẶT SAU -->
                     <ScrollView IsVisible="{Binding IsFlipped}" VerticalOptions="Center">
                         <VerticalStackLayout Spacing="14" VerticalOptions="Center">
-                            <components:Chip Text="NGHĨA &amp; VÍ DỤ" Tone="Success" HorizontalOptions="Center" />
+                            <components:Chip Text="{x:Static strings:AppStrings.NghiaViDu}" Tone="Success" HorizontalOptions="Center" />
 
                             <Label Text="{Binding CurrentCard.FrontText}"
                                    FontFamily="NunitoBold"
@@ -111,12 +112,12 @@
                                     StrokeShape="RoundRectangle 16"
                                     Padding="14">
                                 <VerticalStackLayout Spacing="8">
-                                    <Label Text="Ví dụ" Style="{StaticResource CaptionStyle}" />
+                                    <Label Text="{x:Static strings:AppStrings.ViDu}" Style="{StaticResource CaptionStyle}" />
                                     <Label Text="{Binding CurrentCard.ExampleSentence}"
                                            FontSize="14"
                                            FontAttributes="Italic" />
                                     <components:OutlinedButton
-                                        Text="Nghe câu ví dụ"
+                                        Text="{x:Static strings:AppStrings.NgheCauViDu}"
                                         Tone="Accent"
                                         IsCompact="True"
                                         HorizontalOptions="Start"
@@ -131,12 +132,12 @@
                                     StrokeShape="RoundRectangle 16"
                                     Padding="12">
                                 <VerticalStackLayout Spacing="4">
-                                    <Label Text="Ghi chú" Style="{StaticResource CaptionStyle}" />
+                                    <Label Text="{x:Static strings:AppStrings.GhiChu}" Style="{StaticResource CaptionStyle}" />
                                     <Label Text="{Binding CurrentCard.Notes}" FontSize="14" />
                                 </VerticalStackLayout>
                             </Border>
 
-                            <Label Text="Vuốt trái (Again) • Vuốt phải (Good) hoặc chọn mức đánh giá bên dưới"
+                            <Label Text="{x:Static strings:AppStrings.VuotTraiAgainVuotPhaiGood}"
                                    Style="{StaticResource CaptionStyle}"
                                    HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
@@ -148,9 +149,9 @@
             <components:EmptyState
                 IsVisible="{Binding IsEmptyQueue}"
                 Glyph="VF"
-                Title="Tuyệt vời!"
-                Description="Hôm nay không còn thẻ nào đến hạn hoặc thẻ mới trong hạn mức của bộ thẻ này."
-                ActionText="Quay lại bộ thẻ"
+                Title="{x:Static strings:AppStrings.TuyetVoi2}"
+                Description="{x:Static strings:AppStrings.HomNayKhongConTheNao}"
+                ActionText="{x:Static strings:AppStrings.QuayLaiBoThe}"
                 ActionCommand="{Binding FinishCommand}" />
 
             <!-- Hoàn thành phiên ôn tập -->
@@ -159,10 +160,10 @@
                 VerticalOptions="Center"
                 CardPadding="24">
                 <VerticalStackLayout Spacing="16">
-                    <Label Text="Hoàn thành phiên ôn tập!"
+                    <Label Text="{x:Static strings:AppStrings.HoanThanhPhienOnTap}"
                            Style="{StaticResource HeadlineStyle}"
                            HorizontalTextAlignment="Center" />
-                    <Label Text="{Binding ReviewedCount, StringFormat='Bạn đã hoàn thành {0} lượt ôn tập.'}"
+                    <Label Text="{Binding ReviewedCount, StringFormat={x:Static strings:AppStrings.BanDaHoanThanhLuotOnFormat}}"
                            Style="{StaticResource MutedLabelStyle}"
                            HorizontalTextAlignment="Center" />
 
@@ -171,30 +172,30 @@
                             <Label Text="{Binding AgainCount}" FontFamily="NunitoExtraBold" FontSize="20"
                                    TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
                                    HorizontalTextAlignment="Center" />
-                            <Label Text="Again" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppStrings.Again}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
                             <Label Text="{Binding HardCount}" FontFamily="NunitoExtraBold" FontSize="20"
                                    TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"
                                    HorizontalTextAlignment="Center" />
-                            <Label Text="Hard" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppStrings.Hard}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
                             <Label Text="{Binding GoodCount}" FontFamily="NunitoExtraBold" FontSize="20"
                                    TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
                                    HorizontalTextAlignment="Center" />
-                            <Label Text="Good" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppStrings.Good}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="3" HorizontalOptions="Center" Spacing="2">
                             <Label Text="{Binding EasyCount}" FontFamily="NunitoExtraBold" FontSize="20"
                                    TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
                                    HorizontalTextAlignment="Center" />
-                            <Label Text="Easy" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppStrings.Easy}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <components:PrimaryButton
-                        Text="Quay lại bộ thẻ"
+                        Text="{x:Static strings:AppStrings.QuayLaiBoThe}"
                         Command="{Binding FinishCommand}" />
                 </VerticalStackLayout>
             </components:SurfaceCard>
@@ -207,7 +208,7 @@
         <Grid Grid.Row="3" IsVisible="{Binding HasActiveCard}">
 
             <components:PrimaryButton
-                Text="Lật thẻ xem nghĩa"
+                Text="{x:Static strings:AppStrings.LatTheXemNghia}"
                 IsVisible="{Binding IsFlipped, Converter={StaticResource InvertedBoolConverter}}"
                 Command="{Binding FlipCardCommand}" />
 

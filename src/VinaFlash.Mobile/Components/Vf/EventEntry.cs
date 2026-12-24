@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Events;
 using VinaFlash.Application.Interfaces;
@@ -45,7 +46,7 @@ public sealed class EventEntry : ContentView
         var dialogs = IPlatformApplication.Current?.Services.GetService<IVfDialogService>();
         if (dialogs is null) return;
         Preferences.Default.Set(key, true);
-        if (await dialogs.ConfirmAsync(item.Name, item.Theme.BannerSubtitle, "Xem ngay", "Để sau"))
+        if (await dialogs.ConfirmAsync(item.Name, item.Theme.BannerSubtitle, "Xem ngay", AppStrings.Later))
         {
             await Shell.Current.GoToAsync("seasonal-events");
         }

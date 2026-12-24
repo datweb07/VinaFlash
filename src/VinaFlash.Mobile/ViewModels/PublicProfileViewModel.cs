@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -34,29 +36,29 @@ public partial class PublicProfileViewModel : BaseViewModel
     public bool HasProfile => Profile is not null && !IsNotFound;
     public string DisplayName => Profile?.DisplayName ?? string.Empty;
     public string UsernameTag => Profile is not null ? $"@{Profile.Username}" : string.Empty;
-    public string TitleName => Profile?.TitleName ?? "Học viên VinaFlash";
-    public string CefrBandText => Profile is not null ? $"Khoảng trình độ: {Profile.EstimatedCefrBand}" : string.Empty;
-    public string JoinedDateText => Profile is not null ? $"Tham gia từ {Profile.JoinedAtUtc.ToLocalTime():dd/MM/yyyy}" : string.Empty;
+    public string TitleName => Profile?.TitleName ?? AppStrings.HocVienVinaflash;
+    public string CefrBandText => Profile is not null ? string.Format(AppStrings.KhoangTrinhDoFormat, Profile.EstimatedCefrBand) : string.Empty;
+    public string JoinedDateText => Profile is not null ? string.Format(AppStrings.ThamGiaTuFormat, Profile.JoinedAtUtc.ToLocalTime()) : string.Empty;
     public string TotalXpText => Profile is not null ? Profile.TotalXp.ToString() : "0";
-    public string StreakText => Profile?.CurrentStreak.HasValue == true ? Profile.CurrentStreak.Value.ToString() : "Đang ẩn";
+    public string StreakText => Profile?.CurrentStreak.HasValue == true ? Profile.CurrentStreak.Value.ToString() : AppStrings.DangAn;
     public string LessonsCountText => Profile is not null ? Profile.CompletedLessonsCount.ToString() : "0";
-    public string FollowCountsText => Profile is not null ? $"{Profile.FollowersCount} người theo dõi • Đang theo dõi {Profile.FollowingCount}" : string.Empty;
+    public string FollowCountsText => Profile is not null ? string.Format(AppStrings.NguoiTheoDoiDangTheoDoiFormat, Profile.FollowersCount, Profile.FollowingCount) : string.Empty;
 
     public string FriendButtonText => Profile switch
     {
-        { IsFriend: true } => "Hủy kết bạn",
-        { HasPendingRequest: true } => "Hủy lời mời",
-        _ => "Kết bạn"
+        { IsFriend: true } => AppStrings.HuyKetBan,
+        { HasPendingRequest: true } => AppStrings.HuyLoiMoi,
+        _ => AppStrings.KetBan
     };
 
-    public string FollowButtonText => Profile?.IsFollowing == true ? "Đang theo dõi" : "Theo dõi";
+    public string FollowButtonText => Profile?.IsFollowing == true ? AppStrings.DangTheoDoi : AppStrings.TheoDoi;
     public bool HasShowcasedBadges => ShowcasedBadges.Count > 0;
 
     public PublicProfileViewModel(IApiClient apiClient, IVfDialogService dialogService)
     {
         _apiClient = apiClient;
         _dialogService = dialogService;
-        Title = "Hồ sơ người học";
+        Title = AppStrings.HoSoNguoiHoc;
     }
 
     partial void OnUsernameChanged(string value)
@@ -100,7 +102,7 @@ public partial class PublicProfileViewModel : BaseViewModel
             {
                 Profile = null;
                 IsNotFound = true;
-                ErrorMessage = res.ErrorMessage ?? "Hồ sơ này đang ở chế độ riêng tư hoặc không tồn tại.";
+                ErrorMessage = res.UserMessage(AppStrings.HoSoNayDangOChe);
                 return;
             }
 
@@ -129,23 +131,23 @@ public partial class PublicProfileViewModel : BaseViewModel
         if (Profile.IsFriend || Profile.HasPendingRequest)
         {
             bool confirm = await _dialogService.ConfirmAsync(
-                Profile.IsFriend ? "Hủy kết bạn" : "Thu hồi lời mời",
+                Profile.IsFriend ? AppStrings.HuyKetBan : AppStrings.ThuHoiLoiMoi,
                 Profile.IsFriend
-                    ? $"Bạn có chắc muốn hủy kết bạn với {Profile.DisplayName}?"
-                    : $"Thu hồi lời mời kết bạn đã gửi tới {Profile.DisplayName}?",
-                confirmText: "Đồng ý",
-                cancelText: "Đóng",
+                    ? string.Format(AppStrings.BanCoChacMuonHuyKetFormat, Profile.DisplayName)
+                    : string.Format(AppStrings.ThuHoiLoiMoiKetBanFormat, Profile.DisplayName),
+                confirmText: AppStrings.DongY,
+                cancelText: AppStrings.Dong,
                 isDanger: Profile.IsFriend);
             if (!confirm) return;
 
             var removeRes = await _apiClient.RemoveOrCancelFriendAsync(Profile.UserId);
             if (!removeRes.IsSuccess)
             {
-                ErrorMessage = removeRes.ErrorMessage ?? "Thao tác thất bại.";
+                ErrorMessage = removeRes.UserMessage(AppStrings.ThaoTacThatBai);
                 return;
             }
 
-            StatusMessage = Profile.IsFriend ? "Đã hủy kết bạn." : "Đã thu hồi lời mời kết bạn.";
+            StatusMessage = Profile.IsFriend ? AppStrings.DaHuyKetBan : AppStrings.DaThuHoiLoiMoiKet;
             await LoadAsync();
             return;
         }
@@ -153,11 +155,11 @@ public partial class PublicProfileViewModel : BaseViewModel
         var sendRes = await _apiClient.SendFriendRequestAsync(Profile.UserId);
         if (!sendRes.IsSuccess)
         {
-            ErrorMessage = sendRes.ErrorMessage ?? "Không thể gửi lời mời kết bạn.";
+            ErrorMessage = sendRes.UserMessage(AppStrings.KhongTheGuiLoiMoiKet);
             return;
         }
 
-        StatusMessage = $"Đã gửi lời mời kết bạn tới {Profile.DisplayName}!";
+        StatusMessage = string.Format(AppStrings.DaGuiLoiMoiKetBanFormat, Profile.DisplayName);
         await LoadAsync();
     }
 
@@ -171,13 +173,13 @@ public partial class PublicProfileViewModel : BaseViewModel
         var res = await _apiClient.ToggleFollowAsync(Profile.UserId);
         if (!res.IsSuccess || res.Value is null)
         {
-            ErrorMessage = res.ErrorMessage ?? "Không thể cập nhật trạng thái theo dõi.";
+            ErrorMessage = res.UserMessage(AppStrings.KhongTheCapNhatTrangThai);
             return;
         }
 
         StatusMessage = res.Value.IsFollowing
-            ? $"Đã theo dõi {Profile.DisplayName}."
-            : $"Đã bỏ theo dõi {Profile.DisplayName}.";
+            ? string.Format(AppStrings.DaTheoDoiFormat, Profile.DisplayName)
+            : string.Format(AppStrings.DaBoTheoDoiFormat, Profile.DisplayName);
         await LoadAsync();
     }
 
@@ -187,10 +189,10 @@ public partial class PublicProfileViewModel : BaseViewModel
         if (Profile is null || IsBusy) return;
 
         bool confirm = await _dialogService.ConfirmAsync(
-            "Chặn người dùng",
-            $"Khi chặn {Profile.DisplayName}, hai bạn sẽ không thấy hồ sơ, không tìm thấy nhau và tự động hủy theo dõi/kết bạn.",
-            confirmText: "Chặn ngay",
-            cancelText: "Hủy",
+            AppStrings.ChanNguoiDung,
+            string.Format(AppStrings.KhiChanHaiBanSeKhongFormat, Profile.DisplayName),
+            confirmText: AppStrings.ChanNgay,
+            cancelText: AppStrings.Cancel,
             isDanger: true);
 
         if (!confirm) return;
@@ -198,11 +200,11 @@ public partial class PublicProfileViewModel : BaseViewModel
         var res = await _apiClient.BlockUserAsync(Profile.UserId);
         if (!res.IsSuccess)
         {
-            ErrorMessage = res.ErrorMessage ?? "Không thể chặn người dùng này.";
+            ErrorMessage = res.UserMessage(AppStrings.KhongTheChanNguoiDungNay);
             return;
         }
 
-        await _dialogService.AlertAsync("Đã chặn", $"Bạn đã chặn {Profile.DisplayName}.");
+        await _dialogService.AlertAsync(AppStrings.DaChan, string.Format(AppStrings.BanDaChanFormat, Profile.DisplayName));
         await Shell.Current.GoToAsync("..");
     }
 
@@ -212,28 +214,28 @@ public partial class PublicProfileViewModel : BaseViewModel
         if (Profile is null || IsBusy || Shell.Current is null) return;
 
         string? choice = await _dialogService.ChooseAsync(
-            "Chọn lý do báo cáo",
-            ["Tên hiển thị không phù hợp", "Spam / Làm phiền", "Quấy rối", "Nghi vấn gian lận", "Lý do khác"]);
+            AppStrings.ChonLyDoBaoCao,
+            [AppStrings.TenHienThiKhongPhuHop, AppStrings.SpamLamPhien, AppStrings.QuayRoi, AppStrings.NghiVanGianLan, AppStrings.LyDoKhac]);
 
         if (string.IsNullOrWhiteSpace(choice)) return;
 
         ReportReason reason = choice switch
         {
-            "Tên hiển thị không phù hợp" => ReportReason.InappropriateName,
-            "Spam / Làm phiền" => ReportReason.Spam,
-            "Quấy rối" => ReportReason.Harassment,
-            "Nghi vấn gian lận" => ReportReason.Cheating,
+            _ when choice == AppStrings.TenHienThiKhongPhuHop => ReportReason.InappropriateName,
+            _ when choice == AppStrings.SpamLamPhien => ReportReason.Spam,
+            _ when choice == AppStrings.QuayRoi => ReportReason.Harassment,
+            _ when choice == AppStrings.NghiVanGianLan => ReportReason.Cheating,
             _ => ReportReason.Other
         };
 
         var res = await _apiClient.ReportUserAsync(new CreateUserReportRequest(Profile.UserId, reason, choice));
         if (!res.IsSuccess)
         {
-            ErrorMessage = res.ErrorMessage ?? "Không thể gửi báo cáo.";
+            ErrorMessage = res.UserMessage(AppStrings.KhongTheGuiBaoCao);
             return;
         }
 
-        StatusMessage = "Đã gửi báo cáo. Cảm ơn bạn đã góp phần giữ môi trường học tập an toàn!";
+        StatusMessage = AppStrings.DaGuiBaoCaoCamOn;
     }
 
     [RelayCommand]

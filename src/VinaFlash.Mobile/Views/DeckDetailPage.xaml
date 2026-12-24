@@ -3,6 +3,7 @@
     x:Class="VinaFlash.Mobile.Views.DeckDetailPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:domain="clr-namespace:VinaFlash.Domain.Entities;assembly=VinaFlash.Domain"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
@@ -10,8 +11,8 @@
     Title="{Binding Title}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Sửa" Command="{Binding EditDeckSettingsCommand}" />
-        <ToolbarItem Text="+ Thẻ" Command="{Binding AddCardCommand}" />
+        <ToolbarItem Text="{x:Static strings:AppStrings.Sua}" Command="{Binding EditDeckSettingsCommand}" />
+        <ToolbarItem Text="{x:Static strings:AppStrings.The}" Command="{Binding AddCardCommand}" />
     </ContentPage.ToolbarItems>
 
     <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16,16,16,12" RowSpacing="12">
@@ -26,28 +27,28 @@
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                     <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
                         <Label Text="{Binding TotalCards}" FontFamily="NunitoExtraBold" FontSize="22" HorizontalTextAlignment="Center" />
-                        <Label Text="Tổng thẻ" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                        <Label Text="{x:Static strings:AppStrings.TongThe}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
                         <Label Text="{Binding DueCards}" FontFamily="NunitoExtraBold" FontSize="22"
                                TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"
                                HorizontalTextAlignment="Center" />
-                        <Label Text="Cần ôn" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                        <Label Text="{x:Static strings:AppStrings.CanOn}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
                         <Label Text="{Binding NewCards}" FontFamily="NunitoExtraBold" FontSize="22"
                                TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
                                HorizontalTextAlignment="Center" />
-                        <Label Text="Thẻ mới" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                        <Label Text="{x:Static strings:AppStrings.TheMoi}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                 </Grid>
 
-                <Label Text="{Binding DailyNewCardLimit, StringFormat='Giới hạn thẻ mới mỗi ngày: {0} thẻ'}"
+                <Label Text="{Binding DailyNewCardLimit, StringFormat={x:Static strings:AppStrings.GioiHanTheMoiMoiNgayFormat}}"
                        Style="{StaticResource CaptionStyle}"
                        HorizontalTextAlignment="Center" />
 
                 <components:PrimaryButton
-                    Text="Bắt đầu ôn tập"
+                    Text="{x:Static strings:AppStrings.BatDauOnTap}"
                     Command="{Binding StartStudyCommand}" />
             </VerticalStackLayout>
         </components:SurfaceCard>
@@ -55,7 +56,7 @@
         <!-- Thanh tìm kiếm từ vựng -->
         <Border Grid.Row="1" Style="{StaticResource InputWrapperStyle}" Padding="4,0">
             <SearchBar
-                Placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..."
+                Placeholder="{x:Static strings:AppStrings.TimTheoTuTiengAnhHoac}"
                 BackgroundColor="Transparent"
                 Text="{Binding SearchText}" />
         </Border>
@@ -100,13 +101,13 @@
 
                                 <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
                                     <components:OutlinedButton
-                                        Text="Sửa"
+                                        Text="{x:Static strings:AppStrings.Sua}"
                                         Tone="Accent"
                                         IsCompact="True"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DeckDetailViewModel}}, Path=EditCardCommand}"
                                         CommandParameter="{Binding .}" />
                                     <components:OutlinedButton
-                                        Text="Xóa"
+                                        Text="{x:Static strings:AppStrings.Xoa}"
                                         Tone="Error"
                                         IsCompact="True"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DeckDetailViewModel}}, Path=DeleteCardCommand}"
@@ -122,9 +123,9 @@
             <components:EmptyState
                 IsVisible="{Binding IsEmpty}"
                 Glyph="+"
-                Title="Chưa có thẻ từ vựng"
-                Description="Thêm thẻ mới hoặc thay đổi từ khóa tìm kiếm."
-                ActionText="+ Thêm thẻ mới"
+                Title="{x:Static strings:AppStrings.ChuaCoTheTuVung}"
+                Description="{x:Static strings:AppStrings.ThemTheMoiHoacThayDoi}"
+                ActionText="{x:Static strings:AppStrings.ThemTheMoi2}"
                 ActionCommand="{Binding AddCardCommand}" />
 
             <!-- Skeleton Loading -->

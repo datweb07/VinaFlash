@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -89,12 +91,12 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
             var deck = await _deckRepository.GetByIdAsync(_deckId);
             if (deck is null)
             {
-                ErrorMessage = "Không tìm thấy bộ thẻ này.";
+                ErrorMessage = AppStrings.KhongTimThayBoTheNay;
                 return;
             }
 
             Title = deck.Name;
-            DeckDescription = deck.Description ?? "Chưa có mô tả";
+            DeckDescription = deck.Description ?? AppStrings.ChuaCoMoTa;
             DailyNewCardLimit = deck.DailyNewCardLimit;
 
             var cards = await _cardRepository.GetByDeckIdAsync(_deckId);
@@ -109,7 +111,7 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Lỗi tải danh sách thẻ: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.LoiTaiDanhSachTheBan);
         }
         finally
         {
@@ -148,10 +150,10 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
         }
 
         bool confirm = await _dialogService.ConfirmAsync(
-            title: "Xóa thẻ từ vựng?",
-            message: $"Bạn có chắc muốn xóa từ \"{card.FrontText}\" khỏi bộ thẻ này?",
-            confirmText: "Xóa",
-            cancelText: "Hủy",
+            title: AppStrings.XoaTheTuVung,
+            message: string.Format(AppStrings.BanCoChacMuonXoaTuFormat, card.FrontText),
+            confirmText: AppStrings.Xoa,
+            cancelText: AppStrings.Cancel,
             isDanger: true);
 
         if (!confirm)
@@ -167,7 +169,7 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể xóa thẻ: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheXoaTheBanThu);
         }
     }
 
@@ -186,9 +188,9 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
         }
 
         var newName = await _dialogService.PromptAsync(
-            "Sửa tên bộ thẻ",
-            "Tên bộ thẻ:",
-            "Tiếp tục",
+            AppStrings.SuaTenBoThe,
+            AppStrings.TenBoThe,
+            AppStrings.Continue,
             initialValue: deck.Name,
             maxLength: 100);
 
@@ -198,10 +200,10 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
         }
 
         var limitText = await _dialogService.PromptAsync(
-            "Giới hạn thẻ mới / ngày",
-            "Nhập số từ mới tối đa mỗi ngày (1 - 200):",
-            "Lưu",
-            "Giữ nguyên",
+            AppStrings.GioiHanTheMoiNgay,
+            AppStrings.NhapSoTuMoiToiDa,
+            AppStrings.Luu,
+            AppStrings.GiuNguyen,
             initialValue: deck.DailyNewCardLimit.ToString(),
             keyboard: Keyboard.Numeric);
 

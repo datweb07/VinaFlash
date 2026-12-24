@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Services;
@@ -9,18 +11,18 @@ namespace VinaFlash.Mobile.Views;
 /// </summary>
 public sealed class PasswordPage : VfPage, IQueryAttributable
 {
-    private const string Rule = "Ít nhất 8 ký tự, có chữ hoa, chữ thường và số.";
+    private static string Rule => AppStrings.ItNhat8KyTuCo;
 
-    private readonly Entry _email = Field("Email đăng ký", Keyboard.Email);
-    private readonly Entry _code = Field("Mã 6 số", Keyboard.Numeric);
-    private readonly Entry _current = Field("Mật khẩu hiện tại", password: true);
-    private readonly Entry _password = Field("Mật khẩu mới", password: true);
+    private readonly Entry _email = Field(AppStrings.EmailDangKy, Keyboard.Email);
+    private readonly Entry _code = Field(AppStrings.Ma6So, Keyboard.Numeric);
+    private readonly Entry _current = Field(AppStrings.MatKhauHienTai, password: true);
+    private readonly Entry _password = Field(AppStrings.MatKhauMoi, password: true);
     private readonly Label _message = Styled(string.Empty, "VfBody");
     private readonly PrimaryButton _submit;
     private bool _change;
     private bool _codeSent;
 
-    public PasswordPage() : base("Mật khẩu", back: true)
+    public PasswordPage() : base(AppStrings.Password, back: true)
     {
         _submit = new PrimaryButton { Command = new Command(async () => await SubmitAsync()) };
         Show(false);
@@ -35,26 +37,26 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
         Body.Clear();
         if (change)
         {
-            Body.Add(Styled("Đổi mật khẩu sẽ đăng xuất mọi thiết bị khác.", "VfCaption"));
+            Body.Add(Styled(AppStrings.DoiMatKhauSeDangXuat, "VfCaption"));
             Body.Add(Boxed(_current));
             Body.Add(Boxed(_password));
             Body.Add(Styled(Rule, "VfCaption"));
-            _submit.Text = "ĐỔI MẬT KHẨU";
+            _submit.Text = AppStrings.DoiMatKhau;
         }
         else if (!_codeSent)
         {
-            Body.Add(Styled("Nhập email, chúng tôi gửi mã đặt lại mật khẩu.", "VfCaption"));
+            Body.Add(Styled(AppStrings.NhapEmailChungToiGuiMa, "VfCaption"));
             Body.Add(Boxed(_email));
-            _submit.Text = "GỬI MÃ";
+            _submit.Text = AppStrings.GuiMa;
         }
         else
         {
             // Không khẳng định email có tài khoản hay không
-            Body.Add(Styled($"Nếu {_email.Text} có tài khoản, mã đã được gửi tới đó. Mã dùng được trong 15 phút.", "VfCaption"));
+            Body.Add(Styled(string.Format(AppStrings.NeuCoTaiKhoanMaDaFormat, _email.Text), "VfCaption"));
             Body.Add(Boxed(_code));
             Body.Add(Boxed(_password));
             Body.Add(Styled(Rule, "VfCaption"));
-            _submit.Text = "ĐẶT MẬT KHẨU MỚI";
+            _submit.Text = AppStrings.DatMatKhauMoi;
         }
 
         Body.Add(_message);
@@ -63,7 +65,7 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
         {
             Body.Add(new OutlinedButton
             {
-                Text = "Gửi lại mã", IsTextOnly = true, Tone = ComponentTone.Accent,
+                Text = AppStrings.GuiLaiMa, IsTextOnly = true, Tone = ComponentTone.Accent,
                 Command = new Command(() => { _codeSent = false; _message.Text = string.Empty; Show(false); })
             });
         }
@@ -90,7 +92,7 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
                 await Service<ITokenStorageService>().SaveSessionAsync(changed.Value);
                 PushRegistration.Sync();
                 _current.Text = _password.Text = string.Empty;
-                await dialogs.AlertAsync("Đã đổi mật khẩu", "Các thiết bị khác đã được đăng xuất.");
+                await dialogs.AlertAsync(AppStrings.DaDoiMatKhau, AppStrings.CacThietBiKhacDaDuoc);
                 await Shell.Current.GoToAsync("..");
             }
             else if (!_codeSent)
@@ -117,7 +119,7 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
 
                 _code.Text = _password.Text = string.Empty;
                 _codeSent = false;
-                await dialogs.AlertAsync("Đã đặt mật khẩu mới", "Bạn đăng nhập lại bằng mật khẩu mới nhé.");
+                await dialogs.AlertAsync(AppStrings.DaDatMatKhauMoi, AppStrings.BanDangNhapLaiBangMat);
                 await Shell.Current.GoToAsync("..");
             }
         }
@@ -129,12 +131,7 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
 
     private void Fail(string? code, string? message)
     {
-        _message.Text = code switch
-        {
-            "NETWORK_ERROR" => "Kiểm tra kết nối mạng rồi thử lại nhé.",
-            "HTTP_429" => "Bạn thử hơi nhiều lần. Đợi ít phút rồi thử lại.",
-            _ => message ?? "Chưa thực hiện được."
-        };
+        _message.Text = UserMessageMapper.For(code, message, AppStrings.ChuaThucHienDuoc);
         SemanticScreenReader.Announce(_message.Text);
     }
 

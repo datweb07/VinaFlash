@@ -54,7 +54,7 @@ public sealed class AiTutorService : IAiTutorService
             : !available
             ? (flags.IsEmergencyDisabled
                 ? "AI Gia sư đang tạm dừng khẩn cấp để bảo trì an toàn."
-                : "AI Gia sư hiện đang TẮT theo cấu hình hệ thống (feature flag).")
+                : "AI Gia sư hiện đang TẮT.")
             : remaining == 0
                 ? "Bạn đã dùng hết lượt AI Gia sư hôm nay. Quay lại vào ngày mai nhé!"
                 : $"Còn {remaining}/{flags.DailyTurnLimit} lượt hội thoại AI hôm nay.";

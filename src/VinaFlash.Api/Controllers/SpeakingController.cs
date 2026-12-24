@@ -79,7 +79,7 @@ public sealed class SpeakingController : ControllerBase
             {
                 return Problem(
                     title: "AUDIO_CONSENT_REQUIRED",
-                    detail: "Bạn cần đồng ý rõ ràng trước khi gửi dữ liệu giọng nói lên máy chủ.",
+                    detail: "Bạn cần đồng ý rõ ràng trước khi gửi giọng nói của bạn đi.",
                     statusCode: StatusCodes.Status400BadRequest);
             }
 

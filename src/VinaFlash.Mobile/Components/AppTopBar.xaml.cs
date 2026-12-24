@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+
 namespace VinaFlash.Mobile.Components;
 
 /// <summary>
@@ -38,6 +40,6 @@ public partial class AppTopBar : ContentView
     private void UpdateThemeLabel()
     {
         bool isDark = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
-        ThemeLabel.Text = isDark ? "Sáng" : "Tối";
+        ThemeLabel.Text = isDark ? AppStrings.Sang : AppStrings.Toi;
     }
 }

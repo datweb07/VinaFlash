@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.DTOs;
 
 namespace VinaFlash.Mobile.Controls;
@@ -25,7 +26,7 @@ public sealed class WeeklyActivityChartDrawable : IDrawable
         {
             canvas.FontColor = labelColor;
             canvas.FontSize = 13;
-            canvas.DrawString("Chưa có dữ liệu ôn tập", dirtyRect, HorizontalAlignment.Center, VerticalAlignment.Center);
+            canvas.DrawString(AppStrings.ChuaCoDuLieuOnTap, dirtyRect, HorizontalAlignment.Center, VerticalAlignment.Center);
             canvas.RestoreState();
             return;
         }

@@ -46,7 +46,7 @@ export default function LoginPage() {
       router.push("/");
       router.refresh();
     } catch {
-      setServerError("Không thể kết nối đến máy chủ.");
+      setServerError("Không kết nối được. Bạn thử lại sau.");
     }
   }
 

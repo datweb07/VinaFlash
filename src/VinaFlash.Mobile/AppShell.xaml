@@ -3,17 +3,18 @@
     x:Class="VinaFlash.Mobile.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:views="clr-namespace:VinaFlash.Mobile.Views"
     Shell.FlyoutBehavior="Disabled"
     Title="VinaFlash">
 
     <!-- Thanh tab gốc bị ẩn ở từng trang; điều hướng bằng AppTabBar -->
     <TabBar>
-        <ShellContent Title="Học" ContentTemplate="{DataTemplate views:LearnPage}" Route="learn" />
-        <ShellContent Title="Luyện tập" ContentTemplate="{DataTemplate views:PracticePage}" Route="practice" />
-        <ShellContent Title="Nhiệm vụ" ContentTemplate="{DataTemplate views:QuestsPage}" Route="quests" />
-        <ShellContent Title="Giải đấu" ContentTemplate="{DataTemplate views:LeaguePage}" Route="league" />
-        <ShellContent Title="Bạn bè" ContentTemplate="{DataTemplate views:SocialPage}" Route="social" />
+        <ShellContent Title="{x:Static strings:AppStrings.TabLearn}" ContentTemplate="{DataTemplate views:LearnPage}" Route="learn" />
+        <ShellContent Title="{x:Static strings:AppStrings.TabPractice}" ContentTemplate="{DataTemplate views:PracticePage}" Route="practice" />
+        <ShellContent Title="{x:Static strings:AppStrings.TabQuests}" ContentTemplate="{DataTemplate views:QuestsPage}" Route="quests" />
+        <ShellContent Title="{x:Static strings:AppStrings.TabLeague}" ContentTemplate="{DataTemplate views:LeaguePage}" Route="league" />
+        <ShellContent Title="{x:Static strings:AppStrings.TabSocial}" ContentTemplate="{DataTemplate views:SocialPage}" Route="social" />
     </TabBar>
 
 </Shell>

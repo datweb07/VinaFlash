@@ -93,7 +93,7 @@ public sealed class AuthService : IAuthService
 
         if (existingToken is null || existingToken.User is null)
         {
-            return Result<AuthResponse>.Failure("INVALID_REFRESH_TOKEN", "Refresh token không hợp lệ.");
+            return Result<AuthResponse>.Failure("INVALID_REFRESH_TOKEN", "Phiên đăng nhập không hợp lệ.");
         }
 
         if (existingToken.User.IsLockedNow())
@@ -117,12 +117,12 @@ public sealed class AuthService : IAuthService
             await _dbContext.SaveChangesAsync(ct);
             return Result<AuthResponse>.Failure(
                 "TOKEN_REUSE_DETECTED",
-                "Phát hiện sử dụng lại refresh token cũ. Tất cả phiên đăng nhập đã bị thu hồi vì lý do bảo mật.");
+                "Phiên đăng nhập có dấu hiệu bất thường nên đã đăng xuất mọi thiết bị. Bạn đăng nhập lại nhé.");
         }
 
         if (existingToken.IsExpired(now))
         {
-            return Result<AuthResponse>.Failure("REFRESH_TOKEN_EXPIRED", "Refresh token đã hết hạn, vui lòng đăng nhập lại.");
+            return Result<AuthResponse>.Failure("REFRESH_TOKEN_EXPIRED", "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
         }
 
         // Rotation: cấp cặp token mới và vô hiệu hóa refresh token cũ

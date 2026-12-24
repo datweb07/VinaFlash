@@ -7,6 +7,15 @@ public partial class OutlinedButton : ContentView
     public static readonly BindableProperty TextProperty = BindableProperty.Create(
         nameof(Text), typeof(string), typeof(OutlinedButton), string.Empty);
 
+    public static readonly BindableProperty IconSourceProperty = BindableProperty.Create(
+        nameof(IconSource), typeof(ImageSource), typeof(OutlinedButton));
+
+    public ImageSource? IconSource
+    {
+        get => (ImageSource?)GetValue(IconSourceProperty);
+        set => SetValue(IconSourceProperty, value);
+    }
+
     public static readonly BindableProperty CommandProperty = BindableProperty.Create(
         nameof(Command), typeof(ICommand), typeof(OutlinedButton));
 

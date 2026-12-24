@@ -3,17 +3,18 @@
     x:Class="VinaFlash.Mobile.Views.PlacementTestPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:PlacementTestViewModel"
-    Title="Kiểm tra xếp lớp">
+    Title="{x:Static strings:AppStrings.KiemTraXepLop}">
 
     <Grid RowDefinitions="Auto,*,Auto" Padding="16,16,16,20" RowSpacing="16">
 
         <VerticalStackLayout Grid.Row="0" Spacing="8"
                              IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
             <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="Kiểm tra xếp lớp nhanh" Style="{StaticResource SectionTitleStyle}" />
+                <Label Grid.Column="0" Text="{x:Static strings:AppStrings.KiemTraXepLopNhanh}" Style="{StaticResource SectionTitleStyle}" />
                 <Label Grid.Column="1" Text="{Binding ProgressText}" Style="{StaticResource CaptionStyle}" VerticalOptions="Center" />
             </Grid>
             <components:VfProgressBar Progress="{Binding ProgressRatio}" Tone="Accent" />
@@ -47,7 +48,7 @@
         <components:PrimaryButton
             Grid.Row="2"
             IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}"
-            Text="Câu tiếp theo"
+            Text="{x:Static strings:AppStrings.CauTiepTheo}"
             Command="{Binding SubmitAnswerCommand}" />
 
         <!-- Kết quả xếp lớp -->
@@ -55,10 +56,10 @@
                                 VerticalOptions="Center"
                                 IsVisible="{Binding IsCompleted}">
             <VerticalStackLayout Spacing="14">
-                <components:Chip Text="KẾT QUẢ XẾP LỚP" Tone="Success" HorizontalOptions="Center" />
+                <components:Chip Text="{x:Static strings:AppStrings.KetQuaXepLop}" Tone="Success" HorizontalOptions="Center" />
                 <Label Text="{Binding ResultLevel}" Style="{StaticResource HeadlineStyle}" HorizontalTextAlignment="Center" />
                 <Label Text="{Binding ResultMessage}" Style="{StaticResource MutedLabelStyle}" HorizontalTextAlignment="Center" />
-                <components:PrimaryButton Text="Bắt đầu theo lộ trình" Command="{Binding CloseCommand}" />
+                <components:PrimaryButton Text="{x:Static strings:AppStrings.BatDauTheoLoTrinh}" Command="{Binding CloseCommand}" />
             </VerticalStackLayout>
         </components:SurfaceCard>
 

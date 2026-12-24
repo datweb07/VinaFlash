@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using System.Reflection;
 
 namespace VinaFlash.Mobile.Config;
@@ -20,7 +21,7 @@ public static class ApiConfig
         if (string.IsNullOrWhiteSpace(value))
         {
             throw new InvalidOperationException(
-                "Chưa cấu hình API_BASE_URL trong file .env ở thư mục gốc (ví dụ: API_BASE_URL=https://your-service.onrender.com).");
+                AppStrings.ChuaCauHinhApiBaseUrl);
         }
 
         return value.Trim().TrimEnd('/');

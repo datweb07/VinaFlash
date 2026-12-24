@@ -24,11 +24,11 @@ public sealed class PracticePage : VfPage
         : base(AppStrings.TabPractice, profile: true, tab: AppTab.Practice)
     {
         (_decks, _api, _home) = (decks, api, home);
-        _mistakes = Row("shield.png", "Lỗi sai cần sửa", "practice-center?start=mistakes");
+        _mistakes = Row("shield.png", AppStrings.LoiSaiCanSua, "practice-center?start=mistakes");
         _cards = Row("ic_book.png", AppStrings.PracticeDecks, "decks");
         _tutor = Row("flashy_hello.png", AppStrings.PracticeTutor, "ai-tutor");
         _tutor.IsVisible = false;
-        _start = new PrimaryButton { Text = "BẮT ĐẦU", Command = new Command(() => Go("practice-center?start=daily")) };
+        _start = new PrimaryButton { Text = AppStrings.BatDau, Command = new Command(() => Go("practice-center?start=daily")) };
         _xpHint = Styled(string.Empty, "VfCaption");
         _xpHint.IsVisible = false;
 
@@ -40,7 +40,7 @@ public sealed class PracticePage : VfPage
                 Children =
                 {
                     new Image { Source = "flashy_cheer.png", HeightRequest = 96, HorizontalOptions = LayoutOptions.Center },
-                    Styled("Ôn tập hôm nay", "VfTitle"),
+                    Styled(AppStrings.OnTapHomNay, "VfTitle"),
                     _start,
                     _xpHint
                 }
@@ -49,18 +49,18 @@ public sealed class PracticePage : VfPage
 
         Body.Add(_word);
 
-        Body.Add(new SectionHeader { Title = "Củng cố" });
+        Body.Add(new SectionHeader { Title = AppStrings.CungCo });
         Body.Add(_mistakes);
         Body.Add(_cards);
 
         Body.Add(new SectionHeader { Title = AppStrings.PracticeSkills });
         Body.Add(Row("node_listen_dark.png", "Nghe", "practice-center?skill=Listening"));
-        Body.Add(Row("node_speak_dark.png", "Nói", "practice-center?skill=Speaking"));
-        Body.Add(Row("flashy_cheer.png", "Phát âm", "shadowing"));
+        Body.Add(Row("node_speak_dark.png", AppStrings.Noi, "practice-center?skill=Speaking"));
+        Body.Add(Row("flashy_cheer.png", AppStrings.PhatAm, "shadowing"));
 
         Body.Add(new SectionHeader { Title = AppStrings.PracticeExplore });
-        Body.Add(Row("ic_book.png", "Truyện ngắn", "rich-content?tab=Stories"));
-        Body.Add(Row("flashy_thinking.png", "Từ điển", "rich-content?tab=Dictionary"));
+        Body.Add(Row("ic_book.png", AppStrings.TruyenNgan, "rich-content?tab=Stories"));
+        Body.Add(Row("flashy_thinking.png", AppStrings.TuDien, "rich-content?tab=Dictionary"));
         Body.Add(Row("tab_league.png", AppStrings.PracticeStats, "stats"));
         Body.Add(_tutor);
     }
@@ -91,8 +91,8 @@ public sealed class PracticePage : VfPage
     private void ShowXp(PracticeOverviewDto? overview)
     {
         int xp = overview is null ? 0 : PracticeRewardCalculator.Calculate(5, 1, 1, overview.PracticeXpEarnedToday, 0).XpAwarded;
-        _start.Text = xp > 0 ? $"BẮT ĐẦU +{xp} XP" : "BẮT ĐẦU";
-        _xpHint.Text = xp > 0 ? "Trả lời đúng hết để nhận đủ" : "Hôm nay bạn đã nhận đủ XP luyện tập";
+        _start.Text = xp > 0 ? string.Format(AppStrings.BatDauXpFormat, xp) : AppStrings.BatDau;
+        _xpHint.Text = xp > 0 ? AppStrings.TraLoiDungHetDeNhan : AppStrings.HomNayBanDaNhanDu;
         _xpHint.IsVisible = overview is not null;
     }
 
@@ -109,10 +109,10 @@ public sealed class PracticePage : VfPage
             Spacing = 6,
             Children =
             {
-                Styled("Từ của ngày", "VfCaption"),
+                Styled(AppStrings.TuCuaNgay, "VfCaption"),
                 Styled(word.FrontText, "VfTitle"),
                 Styled(string.IsNullOrWhiteSpace(word.Phonetic) ? word.BackText : $"{word.Phonetic} · {word.BackText}", "VfBody"),
-                new OutlinedButton { Text = "Nghe", IsCompact = true, Tone = ComponentTone.Accent, HorizontalOptions = LayoutOptions.Start, Command = new Command(async () => await speech.SpeakAsync(word.FrontText)) }
+                new OutlinedButton { Text = AppStrings.Nghe, IsCompact = true, Tone = ComponentTone.Accent, HorizontalOptions = LayoutOptions.Start, Command = new Command(async () => await speech.SpeakAsync(word.FrontText)) }
             }
         };
     }

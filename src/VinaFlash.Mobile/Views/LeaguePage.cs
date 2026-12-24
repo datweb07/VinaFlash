@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.League;
@@ -16,7 +17,7 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
     private int _myRow = -1;
     private bool _claiming;
 
-    public LeaguePage() : base("Giải đấu", AppTab.League)
+    public LeaguePage() : base(AppStrings.TabLeague, AppTab.League)
     {
     }
 
@@ -33,22 +34,22 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
         if (data.MyWeeklyXp <= 0)
         {
             rows.Add(() => Card(
-                Styled("Học 1 bài để vào giải tuần này", "VfHeading"),
-                Action("ĐI HỌC", () => Shell.Current.GoToAsync("//learn"))));
+                Styled(AppStrings.Hoc1BaiDeVaoGiai, "VfHeading"),
+                Action(AppStrings.DiHoc, () => Shell.Current.GoToAsync("//learn"))));
             return rows;
         }
 
         string previous = string.Empty;
         foreach (var entry in data.Standings)
         {
-            if (entry.Zone == "Demotion" && previous != "Demotion") rows.Add(() => Divider("KHU VỰC XUỐNG HẠNG", "ButtonDangerFace"));
+            if (entry.Zone == "Demotion" && previous != "Demotion") rows.Add(() => Divider(AppStrings.KhuVucXuongHang, "ButtonDangerFace"));
             if (entry.IsCurrentUser) _myRow = rows.Count;
             rows.Add(() => Standing(entry));
 
             int index = data.Standings.ToList().IndexOf(entry);
             bool lastPromoted = entry.Zone == "Promotion" &&
                                 (index + 1 >= data.Standings.Count || data.Standings[index + 1].Zone != "Promotion");
-            if (lastPromoted) rows.Add(() => Divider("KHU VỰC THĂNG HẠNG", "PrimaryShadowLight"));
+            if (lastPromoted) rows.Add(() => Divider(AppStrings.KhuVucThangHang, "PrimaryShadowLight"));
             previous = entry.Zone;
         }
 
@@ -106,7 +107,7 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
         };
         if (data.IsMyAccountDisqualified)
         {
-            var note = Styled("Tài khoản đang bị tạm loại khỏi giải tuần này.", "VfCaption");
+            var note = Styled(AppStrings.TaiKhoanDangBiTamLoai, "VfCaption");
             note.HorizontalOptions = LayoutOptions.Center;
             stack.Add(note);
         }
@@ -135,7 +136,7 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
             Content = Line(left, Styled(entry.DisplayName, "VfBody"), Styled($"{entry.WeeklyXp} XP", "VfLabel"))
         };
         row.BackgroundColor = entry.IsCurrentUser ? ThemeTokenHelper.Themed("SurfaceElevated") : ThemeTokenHelper.Themed("Canvas");
-        SemanticProperties.SetDescription(row, $"Hạng {entry.Rank}, {entry.DisplayName}, {entry.WeeklyXp} XP");
+        SemanticProperties.SetDescription(row, string.Format(AppStrings.HangXpFormat, entry.Rank, entry.DisplayName, entry.WeeklyXp));
         return row;
     }
 
@@ -143,13 +144,13 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
     {
         string headline = reward.Outcome switch
         {
-            LeagueOutcome.Promoted => "Bạn đã thăng hạng!",
-            LeagueOutcome.Demoted => "Tuần này bạn xuống hạng",
-            _ => "Bạn đã giữ hạng"
+            LeagueOutcome.Promoted => AppStrings.BanDaThangHang,
+            LeagueOutcome.Demoted => AppStrings.TuanNayBanXuongHang,
+            _ => AppStrings.BanDaGiuHang
         };
         var cup = Picture(CupOf(reward.NextTier), 160);
         var title = Styled(headline, "VfTitle");
-        var detail = Styled($"Về đích hạng {reward.FinalRank} · +{reward.RewardCoins} xu · +{reward.RewardGems} kim cương", "VfBody");
+        var detail = Styled(string.Format(AppStrings.VeDichHangXuKimCuongFormat, reward.FinalRank, reward.RewardCoins, reward.RewardGems), "VfBody");
         foreach (var view in new View[] { cup, title, detail }) view.HorizontalOptions = LayoutOptions.Center;
 
         var page = new Grid
@@ -162,7 +163,7 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
                 {
                     Spacing = 16,
                     VerticalOptions = LayoutOptions.Center,
-                    Children = { cup, title, detail, Action("NHẬN THƯỞNG", () => ClaimAsync(reward)) }
+                    Children = { cup, title, detail, Action(AppStrings.NhanThuong, () => ClaimAsync(reward)) }
                 }
             }
         };
@@ -179,7 +180,7 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
             var result = await Api.ClaimLeagueRewardAsync(reward.LeagueMemberId);
             if (!result.IsSuccess || result.Value is null)
             {
-                await Dialogs.AlertAsync("Chưa nhận được thưởng", result.ErrorMessage ?? "Kiểm tra kết nối rồi thử lại nhé.");
+                await Dialogs.AlertAsync(AppStrings.ChuaNhanDuocThuong, result.UserMessage(AppStrings.KiemTraKetNoiRoiThu));
                 return;
             }
 

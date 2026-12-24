@@ -9,7 +9,7 @@
     x:DataType="vm:DecksViewModel"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False"
-    Title="Ôn tập">
+    Title="{x:Static strings:AppStrings.OnTap}">
 
     <Grid RowDefinitions="Auto,*">
 
@@ -25,10 +25,10 @@
 
                     <!-- Tiêu đề căn giữa chuẩn VinaFlash -->
                     <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                        <Label Text="Ôn tập"
+                        <Label Text="{x:Static strings:AppStrings.OnTap}"
                                Style="{StaticResource DisplayTitleStyle}"
                                HorizontalTextAlignment="Center" />
-                        <Label Text="Ghi nhớ lâu hơn với thẻ từ vựng."
+                        <Label Text="{x:Static strings:AppStrings.GhiNhoLauHonVoiThe}"
                                Style="{StaticResource MutedLabelStyle}"
                                HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
@@ -55,7 +55,7 @@
                                 StrokeShape="RoundRectangle 14"
                                 Padding="14,5"
                                 HorizontalOptions="Center">
-                            <Label Text="BỘ THẺ 01"
+                            <Label Text="{x:Static strings:AppStrings.BoThe01}"
                                    FontFamily="NunitoExtraBold"
                                    FontSize="12"
                                    CharacterSpacing="0.8"
@@ -74,15 +74,15 @@
 
                         <components:PrimaryButton
                             Margin="0,6,0,0"
-                            Text="ÔN TẬP NGAY"
+                            Text="{x:Static strings:AppStrings.OnTapNgay}"
                             Tone="Accent"
                             Command="{Binding StudyFeaturedDeckCommand}" />
                     </VerticalStackLayout>
 
                     <!-- Danh sách toàn bộ bộ thẻ SM-2 + nút tạo mới -->
                     <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0" VerticalOptions="Center">
-                        <Label Grid.Column="0" Text="Tất cả bộ thẻ" Style="{StaticResource SectionTitleStyle}" VerticalOptions="Center" />
-                        <components:OutlinedButton Grid.Column="1" Text="+ Bộ thẻ" Tone="Accent" IsCompact="True"
+                        <Label Grid.Column="0" Text="{x:Static strings:AppStrings.TatCaBoThe}" Style="{StaticResource SectionTitleStyle}" VerticalOptions="Center" />
+                        <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.BoThe}" Tone="Accent" IsCompact="True"
                                                    Command="{Binding CreateDeckCommand}" />
                     </Grid>
 
@@ -110,7 +110,7 @@
 
                                             <components:OutlinedButton
                                                 Grid.Column="1"
-                                                Text="Xóa"
+                                                Text="{x:Static strings:AppStrings.Xoa}"
                                                 Tone="Error"
                                                 IsCompact="True"
                                                 VerticalOptions="Start"
@@ -119,9 +119,9 @@
                                         </Grid>
 
                                         <HorizontalStackLayout Spacing="8">
-                                            <components:Chip Text="{Binding TotalCards, StringFormat='{0} thẻ'}" Tone="Accent" />
-                                            <components:Chip Text="{Binding DueCards, StringFormat='{0} đến hạn'}" Tone="Warning" />
-                                            <components:Chip Text="{Binding NewCards, StringFormat='{0} mới'}" Tone="Success" />
+                                            <components:Chip Text="{Binding TotalCards, StringFormat={x:Static strings:AppStrings.TheFormat}}" Tone="Accent" />
+                                            <components:Chip Text="{Binding DueCards, StringFormat={x:Static strings:AppStrings.DenHanFormat}}" Tone="Warning" />
+                                            <components:Chip Text="{Binding NewCards, StringFormat={x:Static strings:AppStrings.MoiFormat}}" Tone="Success" />
                                         </HorizontalStackLayout>
                                     </VerticalStackLayout>
                                 </components:SurfaceCard>
@@ -132,9 +132,9 @@
                     <components:EmptyState
                         IsVisible="{Binding IsEmpty}"
                         Glyph="VF"
-                        Title="Chưa có từ để ôn"
-                        Description="Học một bài hoặc tạo bộ thẻ mới để thêm từ vựng nhé!"
-                        ActionText="+ TẠO BỘ THẺ"
+                        Title="{x:Static strings:AppStrings.ChuaCoTuDeOn}"
+                        Description="{x:Static strings:AppStrings.HocMotBaiHoacTaoBo}"
+                        ActionText="{x:Static strings:AppStrings.TaoBoThe}"
                         ActionCommand="{Binding CreateDeckCommand}" />
 
                 </VerticalStackLayout>

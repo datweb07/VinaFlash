@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Personalization;
 
 namespace VinaFlash.Mobile.Components.Personalization;
@@ -11,7 +12,7 @@ public sealed class RadarChartDrawable : IDrawable
     public RadarSkillScoresDto Scores { get; set; } = new(
         30, 30, 30, 30, 30, 30,
         Domain.Enums.CefrLevel.A1,
-        "A1 - Sơ cấp",
+        AppStrings.A1SoCap,
         ProficiencyAndAdaptiveEngine.ProficiencyDisclaimerVi);
 
     public bool IsDarkTheme { get; set; }
@@ -28,10 +29,10 @@ public sealed class RadarChartDrawable : IDrawable
         var labels = new[]
         {
             $"Nghe\n{Scores.Listening}",
-            $"Nói\n{Scores.Speaking}",
-            $"Đọc\n{Scores.Reading}",
-            $"Viết\n{Scores.Writing}",
-            $"Từ vựng\n{Scores.Vocabulary}"
+            string.Format(AppStrings.NoiFormat, Scores.Speaking),
+            string.Format(AppStrings.DocFormat, Scores.Reading),
+            string.Format(AppStrings.VietFormat, Scores.Writing),
+            string.Format(AppStrings.TuVungFormat, Scores.Vocabulary)
         };
 
         var values = new[]

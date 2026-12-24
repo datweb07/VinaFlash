@@ -1,5 +1,6 @@
 "use client";
 
+import { contentStatusLabel } from "@/lib/labels";
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -38,7 +39,7 @@ export default function ContentWorkflowPage() {
     mutationFn: (lessonId: string) =>
       apiFetch(`/api/admin/workflow/lessons/${lessonId}/approve-publish`, { method: "POST" }),
     onSuccess: () => {
-      toast.success("Đã duyệt & xuất bản bài học (Published).");
+      toast.success("Đã duyệt & xuất bản bài học.");
       qc.invalidateQueries({ queryKey: ["admin-workflow-lessons"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -84,7 +85,7 @@ export default function ContentWorkflowPage() {
                         : "neutral"
                     }
                   >
-                    {lesson.status}
+                    {contentStatusLabel(lesson.status)}
                   </Badge>
                   {lesson.status === "Draft" && (
                     <Button

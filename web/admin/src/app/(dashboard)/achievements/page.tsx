@@ -140,7 +140,7 @@ export default function AchievementsAndSettingsPage() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge tone="accent">{a.code}</Badge>
+                    
                     <Badge tone={a.isActive ? "success" : "neutral"}>
                       {a.isActive ? "Đang bật" : "Đã tắt"}
                     </Badge>

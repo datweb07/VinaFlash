@@ -83,10 +83,10 @@ public static class FriendEngagementPolicy
 
     public static string ResolvePresetMessage(string? presetCode) => presetCode?.Trim().ToLowerInvariant() switch
     {
-        "msg_congrats" => "Chúc mừng thành tích mới của bạn! 🎉",
-        "msg_good_luck" => "Chúc bạn học tiếng Anh thật vui mỗi ngày! 🌟",
-        "msg_streak_save" => "Giữ vững chuỗi học chung của tụi mình nhé! 🔥",
-        _ => "Cố lên nhé! Hôm nay cùng học tiếng Anh nào! 💪"
+        "msg_congrats" => "Chúc mừng thành tích mới của bạn!",
+        "msg_good_luck" => "Chúc bạn học tiếng Anh thật vui mỗi ngày!",
+        "msg_streak_save" => "Giữ vững chuỗi học chung của tụi mình nhé!",
+        _ => "Cố lên nhé! Hôm nay cùng học tiếng Anh nào!"
     };
 
     /// <summary>
@@ -166,7 +166,7 @@ public static class FriendEngagementPolicy
                 storedStreak,
                 IsAtRisk: false,
                 IsBroken: false,
-                GentleMessage: $"Tuyệt vời! Cả hai đã giữ vững chuỗi {storedStreak} ngày hôm nay 🔥");
+                GentleMessage: $"Tuyệt vời! Cả hai đã giữ vững chuỗi {storedStreak} ngày hôm nay");
         }
 
         if (iStudiedToday && !friendStudiedToday)

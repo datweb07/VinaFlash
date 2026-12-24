@@ -326,7 +326,7 @@ public static class QuestAndMedalSeeder
             {
                 Code = "MONTHLY_CARDS_50",
                 Title = "Ôn tập 50 thẻ từ vựng trong tháng",
-                Description = "Ôn flashcard SM-2 ít nhất 50 lượt trong tháng này.",
+                Description = "Ôn thẻ từ vựng ít nhất 50 lượt trong tháng này.",
                 Period = QuestPeriod.Monthly,
                 RuleType = AchievementRuleType.CardsReviewed,
                 TargetValue = 50,

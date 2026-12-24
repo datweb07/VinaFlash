@@ -3,12 +3,13 @@
     x:Class="VinaFlash.Mobile.Views.ShadowingPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:ShadowingViewModel"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False"
-    Title="Luyện nói Shadowing">
+    Title="{x:Static strings:AppStrings.PracticeSpeak}">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
@@ -18,12 +19,12 @@
               Padding="16,14"
               BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
             <components:OutlinedButton Grid.Column="0"
-                                       Text="Quay lại"
+                                       Text="{x:Static strings:AppStrings.Back}"
                                        IsCompact="True"
                                        Tone="Neutral"
                                        Command="{Binding GoBackCommand}" />
             <Label Grid.Column="1"
-                   Text="Luyện nói Shadowing"
+                   Text="{x:Static strings:AppStrings.PracticeSpeak}"
                    Style="{StaticResource SectionTitleStyle}"
                    HorizontalTextAlignment="Center"
                    VerticalTextAlignment="Center" />
@@ -53,7 +54,7 @@
                                Style="{StaticResource MutedLabelStyle}"
                                FontSize="15" />
 
-                        <components:OutlinedButton Text="Nghe giọng mẫu (TTS)"
+                        <components:OutlinedButton Text="{x:Static strings:AppStrings.NgheGiongMauTts}"
                                                    Tone="Accent"
                                                    IsCompact="True"
                                                    HorizontalOptions="Start"
@@ -78,21 +79,21 @@
 
                         <!-- Nút mở cài đặt khi quyền micro bị từ chối vĩnh viễn -->
                         <components:OutlinedButton IsVisible="{Binding PermissionDeniedPermanently}"
-                                                   Text="Mở Cài đặt để bật quyền Micro"
+                                                   Text="{x:Static strings:AppStrings.MoCaiDatDeBatQuyen}"
                                                    Tone="Neutral"
                                                    IsCompact="True"
                                                    Command="{Binding OpenAppSettingsCommand}" />
 
                         <!-- Fallback nhập tay trên Windows / thiết bị không có Google STT -->
                         <VerticalStackLayout IsVisible="{Binding ShowManualFallback}" Spacing="8">
-                            <Label Text="Chế độ mô phỏng (Windows / không có STT):"
+                            <Label Text="{x:Static strings:AppStrings.MayNayChuaHoTroGhi}"
                                    Style="{StaticResource CaptionStyle}" />
                             <Border Style="{StaticResource InputWrapperStyle}">
                                 <Entry Style="{StaticResource FormEntryStyle}"
-                                       Placeholder="Nhập câu bạn vừa đọc để chấm từng từ..."
+                                       Placeholder="{x:Static strings:AppStrings.NhapCauBanVuaDocDe}"
                                        Text="{Binding ManualTranscriptInput}" />
                             </Border>
-                            <components:OutlinedButton Text="Chấm câu vừa nhập"
+                            <components:OutlinedButton Text="{x:Static strings:AppStrings.ChamCauVuaNhap}"
                                                        Tone="Accent"
                                                        IsCompact="True"
                                                        Command="{Binding AssessManualInputCommand}" />
@@ -142,8 +143,8 @@
                 <!-- Nghe lại giọng mình để so sánh với TTS (ghi âm tạm, tự xóa khi rời màn) -->
                 <components:SurfaceCard>
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="So sánh với giọng mẫu" Style="{StaticResource SectionTitleStyle}" />
-                        <Label Text="Bản ghi âm chỉ lưu tạm trong phiên này và tự động xóa khi bạn chuyển câu."
+                        <Label Text="{x:Static strings:AppStrings.SoSanhVoiGiongMau}" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="{x:Static strings:AppStrings.BanGhiAmChiLuuTam}"
                                Style="{StaticResource CaptionStyle}" />
                         <HorizontalStackLayout Spacing="10">
                             <components:OutlinedButton Text="{Binding RecordSampleButtonText}"
@@ -151,7 +152,7 @@
                                                        IsCompact="True"
                                                        Command="{Binding ToggleRecordSampleCommand}" />
                             <components:OutlinedButton IsVisible="{Binding HasTempRecording}"
-                                                       Text="Nghe lại giọng mình"
+                                                       Text="{x:Static strings:AppStrings.NgheLaiGiongMinh}"
                                                        Tone="Accent"
                                                        IsCompact="True"
                                                        Command="{Binding PlayOwnRecordingCommand}" />
@@ -169,11 +170,11 @@
               Padding="16,12"
               BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
             <components:OutlinedButton Grid.Column="0"
-                                       Text="Câu trước"
+                                       Text="{x:Static strings:AppStrings.CauTruoc}"
                                        Tone="Neutral"
                                        Command="{Binding PreviousPromptCommand}" />
             <components:PrimaryButton Grid.Column="1"
-                                      Text="CÂU TIẾP THEO"
+                                      Text="{x:Static strings:AppStrings.CauTiepTheo2}"
                                       Tone="Success"
                                       Command="{Binding NextPromptCommand}" />
         </Grid>

@@ -163,19 +163,19 @@ public sealed class FeedIntegrationTests : IClassFixture<VinaFlashApiFactory>
         var feed = await user.Client.GetFromJsonAsync<FeedPageDto>("/api/feed");
         Guid eventId = feed!.Items[0].EventId;
 
-        // 1. Thả ❤️ -> Total = 1, MyReaction = Heart
+        // 1. Thả tim -> Total = 1, MyReaction = Heart
         var r1 = await (await user.Client.PostAsJsonAsync($"/api/feed/{eventId}/reactions",
             new ToggleReactionRequest(ReactionType.Heart))).Content.ReadFromJsonAsync<ToggleReactionResponse>();
         r1!.TotalReactions.Should().Be(1);
         r1.MyReaction.Should().Be(ReactionType.Heart);
 
-        // 2. Đổi sang 🔥 -> Total vẫn = 1, MyReaction = Fire
+        // 2. Đổi sang lửa -> Total vẫn = 1, MyReaction = Fire
         var r2 = await (await user.Client.PostAsJsonAsync($"/api/feed/{eventId}/reactions",
             new ToggleReactionRequest(ReactionType.Fire))).Content.ReadFromJsonAsync<ToggleReactionResponse>();
         r2!.TotalReactions.Should().Be(1);
         r2.MyReaction.Should().Be(ReactionType.Fire);
 
-        // 3. Bấm lại 🔥 -> Gỡ bỏ -> Total = 0, MyReaction = null
+        // 3. Bấm lại lửa -> Gỡ bỏ -> Total = 0, MyReaction = null
         var r3 = await (await user.Client.PostAsJsonAsync($"/api/feed/{eventId}/reactions",
             new ToggleReactionRequest(ReactionType.Fire))).Content.ReadFromJsonAsync<ToggleReactionResponse>();
         r3!.TotalReactions.Should().Be(0);

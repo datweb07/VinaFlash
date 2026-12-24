@@ -70,7 +70,7 @@ public sealed class SocialService : ISocialService
         {
             return Result<IReadOnlyList<UserSearchResultDto>>.Failure(
                 "EMAIL_SEARCH_FORBIDDEN",
-                "Không hỗ trợ tìm kiếm theo email vì lý do bảo mật. Hãy nhập username hoặc mã kết bạn.");
+                "Không hỗ trợ tìm kiếm theo email vì lý do bảo mật. Hãy nhập tên người dùng hoặc mã kết bạn.");
         }
 
         string trimmed = query?.Trim() ?? string.Empty;
@@ -78,7 +78,7 @@ public sealed class SocialService : ISocialService
         {
             return Result<IReadOnlyList<UserSearchResultDto>>.Failure(
                 "QUERY_TOO_SHORT",
-                "Vui lòng nhập ít nhất 2 ký tự (username hoặc mã kết bạn).");
+                "Vui lòng nhập ít nhất 2 ký tự (tên người dùng hoặc mã kết bạn).");
         }
 
         string qLower = trimmed.ToLowerInvariant();
@@ -487,7 +487,7 @@ public sealed class SocialService : ISocialService
     private async Task NotifyAcceptedAsync(Guid requesterId, Guid accepterId, CancellationToken ct) =>
         await _notifications.TryDispatchAsync(new NotificationDispatchRequest(
             requesterId, NotificationCategory.FriendRequest,
-            Title: "Bạn có thêm một người bạn 🤝",
+            Title: "Bạn có thêm một người bạn",
             Body: $"{await NameOfAsync(accepterId, ct)} đã đồng ý kết bạn với bạn."), ct);
 
     private async Task<string> NameOfAsync(Guid userId, CancellationToken ct) =>
