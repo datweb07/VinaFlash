@@ -26,6 +26,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<LessonAttempt> LessonAttempts => Set<LessonAttempt>();
     public DbSet<UserProfileStats> UserProfileStats => Set<UserProfileStats>();
     public DbSet<DailyActivity> DailyActivities => Set<DailyActivity>();
+    public DbSet<StreakFreezeUsage> StreakFreezeUsages => Set<StreakFreezeUsage>();
     public DbSet<Achievement> Achievements => Set<Achievement>();
     public DbSet<UserAchievement> UserAchievements => Set<UserAchievement>();
     public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
@@ -276,6 +277,14 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasIndex(s => s.UserId).IsUnique();
             entity.HasIndex(s => s.TotalXp);
             entity.HasQueryFilter(s => !s.IsDeleted);
+        });
+
+        builder.Entity<StreakFreezeUsage>(entity =>
+        {
+            entity.ToTable("streak_freeze_usages");
+            entity.HasKey(u => u.Id);
+            entity.HasIndex(u => new { u.UserId, u.DateLocal }).IsUnique();
+            entity.HasOne<AppUser>().WithMany().HasForeignKey(u => u.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<DailyActivity>(entity =>

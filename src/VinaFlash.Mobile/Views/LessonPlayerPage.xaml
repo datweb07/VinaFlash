@@ -468,10 +468,23 @@
                 </components:SurfaceCard>
 
                 <components:PrimaryButton
-                    Text="Quay lại lộ trình học"
-                    Command="{Binding ExitLessonCommand}" />
+                    Text="Tiếp tục"
+                    IsLoading="{Binding IsPreparingResult}"
+                    Command="{Binding ContinueResultCommand}" />
             </VerticalStackLayout>
         </ScrollView>
+
+        <!-- Màn kết quả tiếp theo: chuỗi ngày, nhiệm vụ, sự kiện -->
+        <Grid Grid.Row="0" Grid.RowSpan="3" ZIndex="50" RowDefinitions="*,Auto" Padding="0,24"
+              IsVisible="{Binding HasResultStep}"
+              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+            <VerticalStackLayout VerticalOptions="Center" Spacing="16">
+                <Image Source="{Binding ResultStep.Art}" HeightRequest="140" HorizontalOptions="Center" />
+                <Label Text="{Binding ResultStep.Title}" Style="{StaticResource HeadlineStyle}" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding ResultStep.Body}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+            <components:PrimaryButton Grid.Row="1" Text="Tiếp tục" Command="{Binding ContinueResultCommand}" />
+        </Grid>
 
         <!-- THANH HÀNH ĐỘNG & PHẢN HỒI ĐÚNG/SAI Ở ĐÁY -->
         <VerticalStackLayout Grid.Row="2" Spacing="10"

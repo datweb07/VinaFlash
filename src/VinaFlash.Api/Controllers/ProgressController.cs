@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
 using VinaFlash.Domain.Enums;
@@ -71,6 +72,78 @@ public sealed class ProgressController : ControllerBase
         }
 
         return Ok(result.Value);
+    }
+
+    public const int ChestCoins = 30;
+    public const int ChestGems = 5;
+
+    /// <summary>Mở rương cuối chương: chỉ khi đã đạt mọi bài trong chương, mỗi người một lần.</summary>
+    [HttpPost("units/{unitId:guid}/chest")]
+    [ProducesResponseType(typeof(UnitChestDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> OpenUnitChest(Guid unitId, [FromServices] IEconomyService economy, CancellationToken ct)
+    {
+        var userId = User.GetUserId();
+        var lessonIds = await _db.Lessons.AsNoTracking()
+            .Where(l => l.UnitId == unitId && l.Status == ContentStatus.Published)
+            .Select(l => l.Id)
+            .ToListAsync(ct);
+        if (lessonIds.Count == 0)
+        {
+            return Problem(title: "UNIT_NOT_FOUND", detail: "Không tìm thấy chương này.", statusCode: StatusCodes.Status404NotFound);
+        }
+
+        int passed = await _db.LessonAttempts.AsNoTracking()
+            .Where(a => a.UserId == userId && a.IsPassed && lessonIds.Contains(a.LessonId))
+            .Select(a => a.LessonId)
+            .Distinct()
+            .CountAsync(ct);
+        if (passed < lessonIds.Count)
+        {
+            return Problem(title: "UNIT_NOT_COMPLETED", detail: "Hãy học xong mọi bài trong chương trước.", statusCode: StatusCodes.Status409Conflict);
+        }
+
+        var coinKey = $"unit_chest_coin:{userId:N}:{unitId:N}";
+        bool opened = await _db.WalletTransactions.AsNoTracking().AnyAsync(t => t.IdempotencyKey == coinKey, ct);
+
+        // Gọi lại cũng an toàn: khóa chống trùng giữ cho mỗi loại chỉ cộng một lần
+        await economy.CreditAsync(userId, CurrencyType.Coin, ChestCoins, WalletTransactionReason.UnitChest, coinKey,
+            referenceId: unitId.ToString(), note: "Rương cuối chương", enforceDailyCoinCap: false, ct: ct);
+        await economy.CreditAsync(userId, CurrencyType.Gem, ChestGems, WalletTransactionReason.UnitChest,
+            $"unit_chest_gem:{userId:N}:{unitId:N}", referenceId: unitId.ToString(), note: "Rương cuối chương",
+            enforceDailyCoinCap: false, ct: ct);
+
+        return Ok(new UnitChestDto(opened, opened ? 0 : ChestCoins, opened ? 0 : ChestGems));
+    }
+
+    [HttpGet("streak-calendar")]
+    [ProducesResponseType(typeof(StreakCalendarDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetStreakCalendar([FromQuery] int year, [FromQuery] int month, CancellationToken ct)
+    {
+        if (year is < 2000 or > 2100 || month is < 1 or > 12)
+        {
+            return Problem(title: "INVALID_MONTH", detail: "Tháng không hợp lệ.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var userId = User.GetUserId();
+        var stats = await _progressService.GetOrCreateStatsAsync(userId, ct);
+        var today = _xpCalculator.ResolveLocalDate(_clock.UtcNow, stats.TimeZoneId);
+        var first = new DateOnly(year, month, 1);
+        var last = first.AddMonths(1).AddDays(-1);
+
+        var studyDays = await _db.DailyActivities.AsNoTracking()
+            .Where(d => d.UserId == userId && d.ActivityDateLocal >= first && d.ActivityDateLocal <= last && d.XpEarned > 0)
+            .Select(d => d.ActivityDateLocal)
+            .ToListAsync(ct);
+        var freezeDays = await _db.StreakFreezeUsages.AsNoTracking()
+            .Where(u => u.UserId == userId && u.DateLocal >= first && u.DateLocal <= last)
+            .Select(u => u.DateLocal)
+            .ToListAsync(ct);
+        var freezes = await _db.UserInventoryItems.AsNoTracking()
+            .Where(i => i.UserId == userId && i.ShopItem != null && i.ShopItem.Category == ShopItemCategory.StreakFreeze)
+            .SumAsync(i => i.Quantity, ct);
+
+        return Ok(new StreakCalendarDto(year, month, studyDays, freezeDays,
+            await _streakService.GetEffectiveAsync(stats, ct), stats.LongestStreak, freezes, stats.LastStudyDateLocal >= today));
     }
 
     [HttpGet("summary")]

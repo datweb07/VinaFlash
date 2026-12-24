@@ -204,6 +204,9 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 **Chỉ đạt khi:** mọi dòng ở bảng 4.2 tới được trong 3 lần chạm (lập bảng kiểm đủ từng dòng); không còn thẻ "Mở …".
 
 ### GĐ4. Học, Luyện tập, Bài học, Chuỗi ngày
+
+> **Trạng thái (24/12/2026): đã làm trong thư mục làm việc, chờ duyệt.** Kiểm bằng compile và 341 test, chưa chạy trên máy. Đã bổ sung theo góp ý: trang Học theo kiểu cũ, hộp thoại riêng, thưởng rương chương (30 xu, 5 kim cương), ôn riêng từng chương, "Từ của ngày", số XP trên nút ôn tập. Chưa làm: `CollectionView` cho Trung tâm tự luyện.
+
 **Mã:** G6, G7, G9 (các trang này).
 
 1. `GET api/home`, `GET api/progress/streak-calendar`, bảng `streak_freeze_usages`.

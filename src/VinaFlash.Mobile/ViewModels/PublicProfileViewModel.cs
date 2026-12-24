@@ -211,17 +211,11 @@ public partial class PublicProfileViewModel : BaseViewModel
     {
         if (Profile is null || IsBusy || Shell.Current is null) return;
 
-        string? choice = await Shell.Current.DisplayActionSheetAsync(
+        string? choice = await _dialogService.ChooseAsync(
             "Chọn lý do báo cáo",
-            "Hủy",
-            null,
-            "Tên hiển thị không phù hợp",
-            "Spam / Làm phiền",
-            "Quấy rối",
-            "Nghi vấn gian lận",
-            "Lý do khác");
+            ["Tên hiển thị không phù hợp", "Spam / Làm phiền", "Quấy rối", "Nghi vấn gian lận", "Lý do khác"]);
 
-        if (string.IsNullOrWhiteSpace(choice) || choice == "Hủy") return;
+        if (string.IsNullOrWhiteSpace(choice)) return;
 
         ReportReason reason = choice switch
         {

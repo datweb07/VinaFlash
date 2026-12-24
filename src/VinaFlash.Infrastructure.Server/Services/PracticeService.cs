@@ -102,7 +102,8 @@ public sealed class PracticeService : IPracticeService
             .Where(e =>
                 e.Lesson != null && e.Lesson.Status == ContentStatus.Published &&
                 e.Lesson.Unit != null && e.Lesson.Unit.Status == ContentStatus.Published &&
-                e.Lesson.Unit.Course != null && e.Lesson.Unit.Course.Status == ContentStatus.Published)
+                e.Lesson.Unit.Course != null && e.Lesson.Unit.Course.Status == ContentStatus.Published &&
+                (request.UnitId == null || e.Lesson.UnitId == request.UnitId))
             .ToListAsync(ct);
 
         var tagsMap = await _db.ExerciseTags

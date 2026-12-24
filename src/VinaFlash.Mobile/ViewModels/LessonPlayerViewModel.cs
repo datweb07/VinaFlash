@@ -83,6 +83,70 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private readonly Services.IAppPreferencesService _appPreferences;
     private readonly Services.IAutoSyncCoordinator _autoSync;
     private readonly Services.IVfDialogService _dialogService;
+    private readonly IHomeSnapshotService? _home = IPlatformApplication.Current?.Services.GetService<IHomeSnapshotService>();
+
+    private readonly Queue<ResultStep> _followUps = new();
+    private Task<IReadOnlyList<VinaFlash.Application.Quests.QuestProgressDto>?>? _questsBefore;
+
+    [ObservableProperty]
+    private ResultStep? _resultStep;
+
+    [ObservableProperty]
+    private bool _isPreparingResult;
+
+    public bool HasResultStep => ResultStep is not null;
+
+    partial void OnResultStepChanged(ResultStep? value) => OnPropertyChanged(nameof(HasResultStep));
+
+    /// <summary>Mỗi màn một nút: hết hàng đợi thì về lộ trình.</summary>
+    [RelayCommand]
+    private async Task ContinueResultAsync()
+    {
+        if (_followUps.TryDequeue(out var next)) ResultStep = next;
+        else await ExitLessonCommand.ExecuteAsync(null);
+    }
+
+    private async Task<IReadOnlyList<VinaFlash.Application.Quests.QuestProgressDto>?> ReadQuestsAsync()
+    {
+        var result = await _apiClient.GetQuestsAsync();
+        return result.IsSuccess ? result.Value : null;
+    }
+
+    /// <summary>Chuỗi ngày (bài đầu trong ngày) → nhiệm vụ vừa tiến triển → vật phẩm sự kiện.</summary>
+    private async Task PrepareFollowUpsAsync(bool firstOfDay, int streak, int todayXp, int goalXp)
+    {
+        if (firstOfDay && streak > 0)
+        {
+            _followUps.Enqueue(new ResultStep("flame.png", $"Chuỗi {streak} ngày", "Mai học tiếp để giữ lửa nhé."));
+        }
+
+        var before = _questsBefore is null ? null : await _questsBefore;
+        var after = before is null ? null : await ReadQuestsAsync();
+        var moved = after?
+            .Where(q => q.CurrentValue > (before!.FirstOrDefault(b => b.QuestId == q.QuestId)?.CurrentValue ?? 0))
+            .Take(3).ToList();
+        if (moved is { Count: > 0 })
+        {
+            _followUps.Enqueue(new ResultStep("chest_ready.png", "Nhiệm vụ tiến thêm",
+                string.Join("\n", moved.Select(q => $"{q.Title}: {Math.Min(q.CurrentValue, q.TargetValue)}/{q.TargetValue}"))));
+        }
+        else if (goalXp > 0 && todayXp > 0)
+        {
+            _followUps.Enqueue(new ResultStep("chest_ready.png", "Mục tiêu hôm nay", $"{Math.Min(todayXp, goalXp)}/{goalXp} XP"));
+        }
+
+        if (_home is null) return;
+        var eventsBefore = (await _home.GetCachedAsync())?.ActiveEvents;
+        var eventsAfter = (await _home.RefreshAsync(force: true))?.ActiveEvents;
+        foreach (var item in eventsAfter ?? [])
+        {
+            var old = eventsBefore?.FirstOrDefault(e => e.EventId == item.EventId);
+            int earned = old is null ? 0 : item.EarnedCurrencyTotal - old.EarnedCurrencyTotal;
+            if (earned <= 0) continue;
+            _followUps.Enqueue(new ResultStep("chest_open.png", item.Name, $"+{earned} {item.CurrencyName}"));
+            break;
+        }
+    }
     private readonly IRewardQueue _rewardQueue;
     private readonly ISpeechRecognizer _speechRecognizer;
     private readonly IPronunciationAssessor _pronunciationAssessor;
@@ -322,6 +386,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         try
         {
+            _followUps.Clear();
+            ResultStep = null;
+            _questsBefore = ReadQuestsAsync();
             _lesson = await _learningRepository.GetLessonDetailAsync(lessonId);
             if (_lesson is null || _lesson.Exercises.Count == 0)
             {
@@ -873,7 +940,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     [RelayCommand]
     private async Task TapMatchNodeAsync(MatchPairNode? node)
     {
-        if (node is null || IsChecked || node.State == AnswerOptionState.Correct) return;
+        if (node is null || IsChecked || node.State is AnswerOptionState.Correct or AnswerOptionState.Matched) return;
 
         if (node.IsLeft)
         {
@@ -894,15 +961,15 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         var expected = _matchPairsPayload.Pairs.FirstOrDefault(p => p.Left == leftNode.Key);
         if (expected is not null && string.Equals(expected.Right, node.Key, StringComparison.OrdinalIgnoreCase))
         {
-            // Ghép đúng: nháy xanh ngắn rồi biến mất khỏi danh sách
+            // Ghép đúng: nháy xanh ngắn rồi ở lại dạng xám để người học còn xem
             leftNode.State = AnswerOptionState.Correct;
             node.State = AnswerOptionState.Correct;
             _matchedPairs[leftNode.Key] = node.Key;
             PerformHaptic(HapticFeedbackType.Click);
 
             await Task.Delay(260);
-            LeftMatchItems.Remove(leftNode);
-            RightMatchItems.Remove(node);
+            leftNode.State = AnswerOptionState.Matched;
+            node.State = AnswerOptionState.Matched;
 
             if (_matchedPairs.Count == _matchPairsPayload.Pairs.Count)
             {
@@ -1065,6 +1132,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         AccuracyPercent = localResult.AccuracyPercent;
         CurrentStreak = localResult.UpdatedStats.CurrentStreak;
         SummarySyncStatus = "Đã lưu offline • Sẽ tự động đồng bộ khi có mạng";
+        IsPreparingResult = true;
         IsCompleted = true;
 
         bool isProvisional = true;
@@ -1117,6 +1185,21 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             _autoSync.ScheduleSync(3000);
         }
 
+        if (isProvisional) _autoSync.ScheduleSync(3000);
+
+        try
+        {
+            await PrepareFollowUpsAsync(statsBefore.TodayXp == 0 && finalXp > 0, finalStreak, finalTodayXp, finalDailyGoalXp);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message);
+        }
+        finally
+        {
+            IsPreparingResult = false;
+        }
+
         // 3. Đưa chuỗi sự kiện ăn mừng vào RewardQueue (ưu tiên tuần tự, không chồng hiệu ứng)
         await EnqueueCompletionRewardsAsync(
             _lesson.Title,
@@ -1152,16 +1235,6 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         IReadOnlyList<UnlockedAchievementDto> unlockedAchievements)
     {
         var rewards = new List<RewardEvent>();
-
-        if (isPassed)
-        {
-            rewards.Add(RewardEvent.LessonCompleted(lessonTitle, accuracyPercent, xpAwarded, isProvisional));
-        }
-
-        if (xpAwarded > 0)
-        {
-            rewards.Add(RewardEvent.XpGained(xpAwarded, isProvisional: isProvisional));
-        }
 
         if (coinsAwarded > 0)
         {
@@ -1260,3 +1333,6 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         }
     }
 }
+
+/// <summary>Một màn trong chuỗi kết quả sau bài học.</summary>
+public sealed record ResultStep(string Art, string Title, string Body);

@@ -132,10 +132,18 @@ public sealed class LessonProgressService : ILessonProgressService
             return Result<LessonAttemptResultDto>.Failure("INVALID_DURATION", "Thời gian hoàn thành bài học bất thường.");
         }
 
+        // Bài học offline tính vào NGÀY ĐÃ HỌC. Chỉ lùi tối đa 14 ngày để đồng hồ máy không bịa được lịch sử xa.
+        var completedAtUtc = request.CompletedAtUtc is { } sent
+            ? (sent.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(sent, DateTimeKind.Utc) : sent.ToUniversalTime())
+            : now;
+        if (completedAtUtc > now.AddMinutes(5)) completedAtUtc = now;
+        if (completedAtUtc < now.AddDays(-14)) completedAtUtc = now.AddDays(-14);
+        var studyDate = _xpCalculator.ResolveLocalDate(completedAtUtc, stats.TimeZoneId);
+
         // 4. Đọc trần XP mỗi bài mỗi ngày từ AppSettings (mặc định 40)
         int dailyLessonCap = await GetIntSettingAsync("dailyXpCapPerLesson", XpStreakCalculator.DefaultDailyLessonXpCap, ct);
 
-        var startOfLocalDayUtc = now.Date.AddHours(-14); // Biên an toàn để lọc trong ngày
+        var startOfLocalDayUtc = completedAtUtc.Date.AddHours(-14); // Biên an toàn để lọc trong ngày
         var recentLessonAttempts = await _db.LessonAttempts
             .AsNoTracking()
             .Where(a => a.UserId == userId && a.LessonId == lesson.Id && a.CompletedAt >= startOfLocalDayUtc)
@@ -143,7 +151,7 @@ public sealed class LessonProgressService : ILessonProgressService
             .ToListAsync(ct);
 
         int xpAlreadyEarnedForLessonToday = recentLessonAttempts
-            .Where(a => _xpCalculator.ResolveLocalDate(a.CompletedAt, stats.TimeZoneId) == todayLocal)
+            .Where(a => _xpCalculator.ResolveLocalDate(a.CompletedAt, stats.TimeZoneId) == studyDate)
             .Sum(a => a.XpAwarded);
 
         // 5. Server tự tính XP (client không thể tự khai báo XP)
@@ -153,12 +161,6 @@ public sealed class LessonProgressService : ILessonProgressService
             request.CorrectCount,
             xpAlreadyEarnedForLessonToday,
             dailyLessonCap);
-
-        var completedAtUtc = request.CompletedAtUtc?.ToUniversalTime() ?? now;
-        if (completedAtUtc > now.AddMinutes(5))
-        {
-            completedAtUtc = now;
-        }
 
         var attempt = new LessonAttempt
         {
@@ -180,14 +182,14 @@ public sealed class LessonProgressService : ILessonProgressService
 
         // 6. Cập nhật UserProfileStats & DailyActivity
         var activity = await _db.DailyActivities
-            .FirstOrDefaultAsync(d => d.UserId == userId && d.ActivityDateLocal == todayLocal, ct);
+            .FirstOrDefaultAsync(d => d.UserId == userId && d.ActivityDateLocal == studyDate, ct);
 
         if (activity is null)
         {
             activity = new DailyActivity
             {
                 UserId = userId,
-                ActivityDateLocal = todayLocal,
+                ActivityDateLocal = studyDate,
                 XpEarned = 0,
                 LessonsCompleted = 0,
                 CardsReviewed = 0,
@@ -210,7 +212,7 @@ public sealed class LessonProgressService : ILessonProgressService
             activity.XpEarned += xpCalc.XpAwarded;
             stats.TotalXp += xpCalc.XpAwarded;
 
-            streak = await _streakService.RecordStudyAsync(stats, todayLocal, now, ct);
+            streak = await _streakService.RecordStudyAsync(stats, studyDate, now, ct);
         }
 
         activity.MarkUpdated(now);
@@ -248,7 +250,7 @@ public sealed class LessonProgressService : ILessonProgressService
         var (coinsAwarded, gemsAwarded) = await AwardEconomyRewardsAsync(
             userId,
             attempt,
-            todayLocal,
+            studyDate,
             todayXpBefore,
             activity.XpEarned,
             stats.DailyGoalXp,
@@ -265,7 +267,11 @@ public sealed class LessonProgressService : ILessonProgressService
             XpAwarded: attempt.XpAwarded,
             HitDailyLessonCap: xpCalc.HitDailyLessonCap,
             TotalXp: stats.TotalXp,
-            TodayXp: activity.XpEarned,
+            TodayXp: studyDate == todayLocal
+                ? activity.XpEarned
+                : await _db.DailyActivities.AsNoTracking()
+                    .Where(d => d.UserId == userId && d.ActivityDateLocal == todayLocal)
+                    .Select(d => d.XpEarned).FirstOrDefaultAsync(ct),
             DailyGoalXp: stats.DailyGoalXp,
             CurrentStreak: await _streakService.GetEffectiveAsync(stats, ct),
             LongestStreak: stats.LongestStreak,

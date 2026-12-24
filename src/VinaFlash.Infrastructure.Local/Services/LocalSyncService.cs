@@ -90,7 +90,10 @@ public sealed class LocalSyncService : ISyncService
 
             if (unsyncedAttempts.Count > 0)
             {
-                await _learningRepository.MarkAttemptsSyncedAsync(unsyncedAttempts.Select(a => a.Id), ct).ConfigureAwait(false);
+                // Lượt học máy chủ từ chối thì giữ lại để gửi lần sau, không bỏ mất
+                var rejected = pushResult.Value.RejectedAttemptIds ?? [];
+                await _learningRepository.MarkAttemptsSyncedAsync(
+                    unsyncedAttempts.Select(a => a.Id).Where(id => !rejected.Contains(id)), ct).ConfigureAwait(false);
             }
         }
 

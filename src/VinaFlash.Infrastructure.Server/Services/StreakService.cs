@@ -65,6 +65,13 @@ public sealed class StreakService : IStreakService
             }
         }
 
+        // Khiên che đúng ngày liền trước ngày học này
+        var covered = todayLocal.AddDays(-1);
+        if (freezeUsed && !await _db.StreakFreezeUsages.AnyAsync(u => u.UserId == stats.UserId && u.DateLocal == covered, ct))
+        {
+            _db.StreakFreezeUsages.Add(new StreakFreezeUsage { UserId = stats.UserId, DateLocal = covered, CreatedAt = now, UpdatedAt = now });
+        }
+
         stats.CurrentStreak = update.CurrentStreak;
         stats.LongestStreak = update.LongestStreak;
         stats.LastStudyDateLocal = update.LastStudyDateLocal;

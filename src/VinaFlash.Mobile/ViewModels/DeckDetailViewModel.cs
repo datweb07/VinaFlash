@@ -185,11 +185,10 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
             return;
         }
 
-        var newName = await Shell.Current.DisplayPromptAsync(
+        var newName = await _dialogService.PromptAsync(
             "Sửa tên bộ thẻ",
             "Tên bộ thẻ:",
-            accept: "Tiếp tục",
-            cancel: "Hủy",
+            "Tiếp tục",
             initialValue: deck.Name,
             maxLength: 100);
 
@@ -198,11 +197,11 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
             return;
         }
 
-        var limitText = await Shell.Current.DisplayPromptAsync(
+        var limitText = await _dialogService.PromptAsync(
             "Giới hạn thẻ mới / ngày",
             "Nhập số từ mới tối đa mỗi ngày (1 - 200):",
-            accept: "Lưu",
-            cancel: "Giữ nguyên",
+            "Lưu",
+            "Giữ nguyên",
             initialValue: deck.DailyNewCardLimit.ToString(),
             keyboard: Keyboard.Numeric);
 

@@ -341,6 +341,10 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         StartSessionAsync(new PracticeSessionRequest(PracticeMode.MistakeNotebook, DurationMinutes: SelectedDurationMinutes));
 
     [RelayCommand]
+    private Task StartUnitReviewAsync(Guid unitId) =>
+        StartSessionAsync(new PracticeSessionRequest(PracticeMode.SmartDaily, DurationMinutes: SelectedDurationMinutes, UnitId: unitId));
+
+    [RelayCommand]
     private Task StartFilteredSessionAsync()
     {
         string? topic = string.Equals(SelectedTopic, "Tất cả chủ đề", StringComparison.Ordinal)
@@ -424,7 +428,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             var detail = await _learningRepository.GetCourseDetailAsync(courses[0].Id);
             if (detail is not null)
             {
-                foreach (var unit in detail.Units.Take(4))
+                foreach (var unit in request.UnitId is { } only ? detail.Units.Where(u => u.Id == only) : detail.Units.Take(4))
                 {
                     foreach (var lesson in unit.Lessons)
                     {

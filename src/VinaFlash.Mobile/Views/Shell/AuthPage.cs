@@ -73,6 +73,7 @@ public sealed class AuthPage : VfPage, IQueryAttributable
 
             // Đẩy bài đã học khi còn là khách lên tài khoản; máy chủ chống trùng theo mã lượt học
             await Service<ISyncService>().SyncNowAsync();
+            await Service<IHomeSnapshotService>().RefreshAsync(force: true);
             await Shell.Current.GoToAsync("..");
         }
         catch (Exception ex)

@@ -87,7 +87,8 @@ public record SyncPushResponse(
     int CardsUpserted,
     int ReviewLogsInserted,
     int ConflictsResolvedByServer,
-    int LessonAttemptsInserted = 0);
+    int LessonAttemptsInserted = 0,
+    IReadOnlyList<Guid>? RejectedAttemptIds = null);
 
 public record SyncSummaryDto(
     bool IsSuccess,
