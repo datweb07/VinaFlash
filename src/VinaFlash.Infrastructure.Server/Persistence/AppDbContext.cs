@@ -94,6 +94,11 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
     public DbSet<NotificationLog> NotificationLogs => Set<NotificationLog>();
 
+    // AI Tutor (Giai đoạn 15 - feature flag mặc định TẮT)
+    public DbSet<AiTutorSession> AiTutorSessions => Set<AiTutorSession>();
+    public DbSet<AiTutorMessage> AiTutorMessages => Set<AiTutorMessage>();
+    public DbSet<AiTutorUsageLog> AiTutorUsageLogs => Set<AiTutorUsageLog>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -868,6 +873,51 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasIndex(l => new { l.UserId, l.SentDateLocal });
             entity.HasIndex(l => new { l.UserId, l.SentAtUtc });
             entity.HasQueryFilter(l => !l.IsDeleted);
+        });
+
+        // --- AI Tutor (Giai đoạn 15) ---
+
+        builder.Entity<AiTutorSession>(entity =>
+        {
+            entity.ToTable("ai_tutor_sessions");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.ScenarioCode).HasMaxLength(80).IsRequired();
+            entity.Property(s => s.ScenarioTitle).HasMaxLength(200).IsRequired();
+            entity.Property(s => s.PersonaName).HasMaxLength(80).IsRequired();
+            entity.Property(s => s.CefrLevel).HasMaxLength(10).IsRequired();
+            entity.Property(s => s.EstimatedCostUsd).HasPrecision(12, 6);
+            entity.HasIndex(s => new { s.UserId, s.CreatedAt });
+            entity.HasQueryFilter(s => !s.IsDeleted);
+        });
+
+        builder.Entity<AiTutorMessage>(entity =>
+        {
+            entity.ToTable("ai_tutor_messages");
+            entity.HasKey(m => m.Id);
+            entity.Property(m => m.Content).HasMaxLength(2000).IsRequired();
+            entity.Property(m => m.GentleCorrectionJson).HasColumnType(jsonColumnType);
+            entity.Property(m => m.EstimatedCostUsd).HasPrecision(12, 6);
+            entity.Property(m => m.ProviderName).HasMaxLength(80).IsRequired();
+            entity.Property(m => m.ClientIdempotencyKey).HasMaxLength(160);
+            entity.HasIndex(m => new { m.SessionId, m.CreatedAt });
+            entity.HasIndex(m => new { m.SessionId, m.ClientIdempotencyKey });
+
+            entity.HasOne(m => m.Session)
+                .WithMany(s => s.Messages)
+                .HasForeignKey(m => m.SessionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(m => !m.IsDeleted);
+        });
+
+        builder.Entity<AiTutorUsageLog>(entity =>
+        {
+            entity.ToTable("ai_tutor_usage_logs");
+            entity.HasKey(u => u.Id);
+            entity.Property(u => u.TotalEstimatedCostUsd).HasPrecision(12, 6);
+            entity.HasIndex(u => new { u.UserId, u.UsageDateUtc }).IsUnique();
+            entity.HasIndex(u => u.UsageDateUtc);
+            entity.HasQueryFilter(u => !u.IsDeleted);
         });
     }
 }
