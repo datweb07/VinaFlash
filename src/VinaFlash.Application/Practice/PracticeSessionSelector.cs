@@ -9,7 +9,7 @@ public sealed record PracticeRewardResult(
     bool HitDailyPracticeCap);
 
 /// <summary>
-/// Công thức thưởng cho Trung tâm tự luyện tập — cố tình thấp hơn bài lộ trình và có trần ngày riêng để chống farm:
+/// Công thức thưởng cho Trung tâm tự luyện tập - cố tình thấp hơn bài lộ trình và có trần ngày riêng để chống farm:
 /// - 5 phút (5 câu): tối đa 8 XP, 4 Xu
 /// - 10 phút (10 câu): tối đa 14 XP, 7 Xu
 /// - 15 phút (15 câu): tối đa 18 XP, 9 Xu

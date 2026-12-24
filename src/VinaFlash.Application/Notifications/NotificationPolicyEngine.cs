@@ -105,13 +105,13 @@ public static class NotificationPolicyEngine
                 $"{who} muốn cùng bạn đồng hành học tiếng Anh trên VinaFlash."),
             NotificationCategory.GiftReceived => (
                 "Bạn vừa nhận được một hộp quà 🎁",
-                $"{who} gửi tặng bạn một món quà cổ vũ — mở hộp thư quà để nhận nhé!"),
+                $"{who} gửi tặng bạn một món quà cổ vũ - mở hộp thư quà để nhận nhé!"),
             NotificationCategory.FeedReaction => (
                 "Bạn nhận được lời cổ vũ mới ❤️",
                 $"{who} vừa thả cảm xúc chúc mừng thành tích của bạn."),
             NotificationCategory.FriendNudge => (
                 "Lời nhắc nhẹ từ bạn học 👋",
-                $"{who} đang giữ chuỗi học chung cùng bạn — rảnh thì làm 1 bài ngắn nhé!"),
+                $"{who} đang giữ chuỗi học chung cùng bạn - rảnh thì làm 1 bài ngắn nhé!"),
             NotificationCategory.SeasonalEvent => (
                 "Sự kiện theo mùa mới đã mở 🎉",
                 $"Sự kiện {who} vừa bắt đầu với nhiều phần quà giới hạn thú vị."),

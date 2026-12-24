@@ -35,7 +35,7 @@ public sealed class LeaguePlayerViewModel
     public bool IsCurrentUser { get; init; }
     public bool IsTopThree => Rank is >= 1 and <= 3;
     public bool IsNotTopThree => !IsTopThree;
-    public string RankLabel => Rank > 0 ? Rank.ToString() : "—";
+    public string RankLabel => Rank > 0 ? Rank.ToString() : "-";
     public Color AvatarColor { get; init; } = Color.FromArgb("#1CB0F6");
 
     public Color MedalColor => Rank switch
@@ -93,7 +93,7 @@ public sealed partial class LeaderboardViewModel : BaseViewModel
     private string _currentLeagueName = "Hạng Đồng";
 
     [ObservableProperty]
-    private string _leagueSubtitle = "Giải đấu tuần 30 người — giữ vững nhóm đầu để thăng hạng!";
+    private string _leagueSubtitle = "Giải đấu tuần 30 người - giữ vững nhóm đầu để thăng hạng!";
 
     [ObservableProperty]
     private string _remainingDaysText = "Còn 3 ngày";
@@ -218,7 +218,7 @@ public sealed partial class LeaderboardViewModel : BaseViewModel
                 ? "Tài khoản đang tạm loại khỏi giải đấu tuần này do bất thường XP."
                 : ov.PromotionCutoffRank > 0
                     ? $"Top {ov.PromotionCutoffRank} thăng hạng" + (ov.DemotionStartRank > 0 ? $" • Từ hạng #{ov.DemotionStartRank} giáng hạng" : "")
-                    : "Hạng Kim cương cao nhất — bảo vệ vị trí dẫn đầu!";
+                    : "Hạng Kim cương cao nhất - bảo vệ vị trí dẫn đầu!";
 
             ZoneHintText = ov.PromotionCutoffRank > 0
                 ? $"TOP {ov.PromotionCutoffRank} THĂNG HẠNG"

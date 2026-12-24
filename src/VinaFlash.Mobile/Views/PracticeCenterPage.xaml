@@ -210,7 +210,7 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
-                <components:PrimaryButton Text="ĐÃ HIỂU — BẮT ĐẦU LÀM BÀI"
+                <components:PrimaryButton Text="ĐÃ HIỂU - BẮT ĐẦU LÀM BÀI"
                                           Tone="Success"
                                           Command="{Binding ContinueFromGrammarIntroCommand}" />
             </VerticalStackLayout>

@@ -97,7 +97,7 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
                 IsOffline = statusRes.ErrorCode == "NETWORK_ERROR";
                 if (IsOffline)
                 {
-                    StatusMessage = "Đang ngoại tuyến — hiển thị bản Chính sách bảo mật lưu sẵn trên máy.";
+                    StatusMessage = "Đang ngoại tuyến - hiển thị bản Chính sách bảo mật lưu sẵn trên máy.";
                 }
                 else
                 {

@@ -1,5 +1,5 @@
 /**
- * VinaFlash Load Test Script (k6) — Giai đoạn 18
+ * VinaFlash Load Test Script (k6) - Giai đoạn 18
  * Kiểm thử 3 luồng chịu tải chính: Feed, Leaderboard, và Submit Lesson Attempt.
  *
  * Cách chạy:

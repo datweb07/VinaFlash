@@ -29,7 +29,7 @@ public sealed record FriendRequestDto(
     DateTime CreatedAtUtc);
 
 /// <summary>
-/// Kết quả tìm kiếm người dùng (chỉ theo username hoặc mã kết bạn — KHÔNG BAO GIỜ trả về Email).
+/// Kết quả tìm kiếm người dùng (chỉ theo username hoặc mã kết bạn - KHÔNG BAO GIỜ trả về Email).
 /// </summary>
 public sealed record UserSearchResultDto(
     Guid UserId,

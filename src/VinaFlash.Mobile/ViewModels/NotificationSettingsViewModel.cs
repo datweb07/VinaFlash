@@ -133,7 +133,7 @@ public partial class NotificationSettingsViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = "Đang ngoại tuyến — thay đổi nhắc học cục bộ vẫn hoạt động trên máy.";
+                ErrorMessage = "Đang ngoại tuyến - thay đổi nhắc học cục bộ vẫn hoạt động trên máy.";
             }
 
             History.Clear();

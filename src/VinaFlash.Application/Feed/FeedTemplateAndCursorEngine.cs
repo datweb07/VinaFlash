@@ -51,7 +51,7 @@ public static class FeedTemplateAndCursorEngine
     }
 
     /// <summary>
-    /// Sinh câu trạng thái cố định từ mẫu (template) tiếng Việt — không bao giờ hiển thị văn bản tự do do user nhập.
+    /// Sinh câu trạng thái cố định từ mẫu (template) tiếng Việt - không bao giờ hiển thị văn bản tự do do user nhập.
     /// </summary>
     public static (string Headline, string? Detail) RenderMessage(
         string actorDisplayName,

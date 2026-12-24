@@ -86,7 +86,7 @@ export default function AuditLogsPage() {
                       {log.entityId ? ` (${log.entityId.slice(0, 8)}...)` : ""}
                     </td>
                     <td className="max-w-xs truncate px-4 py-2.5 text-xs text-[var(--text-secondary)]">
-                      {log.metadataJson ?? "—"}
+                      {log.metadataJson ?? "-"}
                     </td>
                   </tr>
                 ))}

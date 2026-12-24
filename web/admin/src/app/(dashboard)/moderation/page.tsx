@@ -100,7 +100,7 @@ export default function ModerationAndFraudPage() {
                     {r.reportedName} <span className="font-normal text-[var(--text-secondary)]">bị báo cáo bởi {r.reporterName}</span>
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    Lý do: {r.reason} {r.details ? `— ${r.details}` : ""}
+                    Lý do: {r.reason} {r.details ? `- ${r.details}` : ""}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -152,7 +152,7 @@ export default function ModerationAndFraudPage() {
                     User {a.userId.slice(0, 8)} • Tuần {a.weekKey}
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    {a.xpInWindow} XP/giờ (ngưỡng {a.thresholdXpPerHour}) — {a.reason}
+                    {a.xpInWindow} XP/giờ (ngưỡng {a.thresholdXpPerHour}) - {a.reason}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

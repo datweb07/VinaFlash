@@ -34,7 +34,7 @@ public sealed class SeasonalEvent : BaseEntity
     public string CurrencyName { get; set; } = string.Empty;
     public string CurrencyEmoji { get; set; } = "🎁";
 
-    // Cấu hình giao diện từ server (Remote Theme Config — đảm bảo đạt WCAG AA)
+    // Cấu hình giao diện từ server (Remote Theme Config - đảm bảo đạt WCAG AA)
     public string BannerTitle { get; set; } = string.Empty;
     public string BannerSubtitle { get; set; } = string.Empty;
     public string AccentHexLight { get; set; } = "#0B7A4B";

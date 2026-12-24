@@ -326,7 +326,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         else
         {
             _haptic.TriggerClick();
-            DrillFeedbackText = $"Chưa đúng lắm. Gợi ý chuẩn: \"{ActiveDrill.CorrectAnswer}\" — {ActiveDrill.ExplanationVi}";
+            DrillFeedbackText = $"Chưa đúng lắm. Gợi ý chuẩn: \"{ActiveDrill.CorrectAnswer}\" - {ActiveDrill.ExplanationVi}";
         }
     }
 
