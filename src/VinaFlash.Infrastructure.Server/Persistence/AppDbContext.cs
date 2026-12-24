@@ -99,6 +99,9 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<AiTutorMessage> AiTutorMessages => Set<AiTutorMessage>();
     public DbSet<AiTutorUsageLog> AiTutorUsageLogs => Set<AiTutorUsageLog>();
 
+    // Admin 2.0 Campaigns (Giai đoạn 16)
+    public DbSet<NotificationCampaign> NotificationCampaigns => Set<NotificationCampaign>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -918,6 +921,20 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasIndex(u => new { u.UserId, u.UsageDateUtc }).IsUnique();
             entity.HasIndex(u => u.UsageDateUtc);
             entity.HasQueryFilter(u => !u.IsDeleted);
+        });
+
+        // --- Admin 2.0 Notification Campaigns (Giai đoạn 16) ---
+
+        builder.Entity<NotificationCampaign>(entity =>
+        {
+            entity.ToTable("notification_campaigns");
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.Title).HasMaxLength(200).IsRequired();
+            entity.Property(c => c.Body).HasMaxLength(600).IsRequired();
+            entity.Property(c => c.AudienceSegment).HasMaxLength(40).IsRequired();
+            entity.Property(c => c.Status).HasMaxLength(30).IsRequired();
+            entity.HasIndex(c => new { c.Status, c.CreatedAt });
+            entity.HasQueryFilter(c => !c.IsDeleted);
         });
     }
 }
