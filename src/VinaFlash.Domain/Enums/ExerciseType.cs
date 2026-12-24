@@ -14,5 +14,7 @@ public enum ExerciseType
     ListenAndType = 5,
     ListenChoose = 6,
     MatchPairs = 7,
-    Speaking = 8
+    Speaking = 8,
+    ErrorCorrection = 9,
+    GuidedTranslation = 10
 }

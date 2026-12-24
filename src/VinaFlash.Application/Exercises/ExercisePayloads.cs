@@ -55,3 +55,20 @@ public sealed record SpeakingPayload(
     int MaxDurationSeconds = 12,
     double PassScoreThreshold = 70.0,
     string? AudioUrl = null);
+
+/// <summary>
+/// Payload cho bài tập Sửa câu sai (GĐ13): hiển thị câu chứa lỗi ngữ pháp/từ vựng để người học sửa lại.
+/// </summary>
+public sealed record ErrorCorrectionPayload(
+    string IncorrectSentence,
+    string WrongSegment,
+    IReadOnlyList<string> AcceptedCorrections,
+    string? HintVi = null);
+
+/// <summary>
+/// Payload cho bài tập Dịch cả câu có gợi ý từ vựng (GĐ13).
+/// </summary>
+public sealed record GuidedTranslationPayload(
+    string SourceTextVi,
+    IReadOnlyList<string> HintWordsEn,
+    IReadOnlyList<string> AcceptedAnswers);
