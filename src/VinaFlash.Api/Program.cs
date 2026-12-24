@@ -215,6 +215,18 @@ app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", utcNow = DateTime.UtcNow }))
    .AllowAnonymous();
 
+app.MapGet("/health/ready", async (AppDbContext db, CancellationToken ct) =>
+{
+    bool dbReady = await db.Database.CanConnectAsync(ct);
+    var payload = new
+    {
+        status = dbReady ? "ready" : "degraded",
+        database = dbReady ? "ok" : "unreachable",
+        utcNow = DateTime.UtcNow
+    };
+    return dbReady ? Results.Ok(payload) : Results.Json(payload, statusCode: StatusCodes.Status503ServiceUnavailable);
+}).AllowAnonymous();
+
 app.MapControllers();
 
 app.Run();
