@@ -41,8 +41,8 @@
 
                     <!-- Hero Huy hiệu nổi bật (Cúp vàng + Pill tím HUY HIỆU ĐẦU + Nút xanh lục VÀO HỌC) -->
                     <VerticalStackLayout Spacing="12" HorizontalOptions="Fill">
-                        <components:HeroIllustrationView
-                            Kind="Trophy"
+                        <Image
+                            Source="art_trophy.png"
                             WidthRequest="168"
                             HeightRequest="168"
                             HorizontalOptions="Center" />

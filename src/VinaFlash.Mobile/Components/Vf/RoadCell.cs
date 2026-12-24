@@ -36,7 +36,7 @@ public sealed class RoadCell : ContentView
         stack.Add(node.Kind == RoadNodeKind.Chest ? Chest(item) : Node(item));
         if (node.Kind != RoadNodeKind.Chest)
         {
-            var title = new Label { Text = node.Title, FontFamily = "NunitoBold", FontSize = 13, HorizontalTextAlignment = TextAlignment.Center, MaximumWidthRequest = 144 };
+            var title = new Label { Text = node.Title, FontFamily = "NunitoBold", FontSize = DesignTokens.FontCaption, HorizontalTextAlignment = TextAlignment.Center, MaximumWidthRequest = 144 };
             title.SetAppThemeColor(Label.TextColorProperty, ThemeTokenHelper.Get("TextSecondaryLight"), ThemeTokenHelper.Get("TextSecondaryDark"));
             stack.Add(title);
         }
@@ -45,15 +45,11 @@ public sealed class RoadCell : ContentView
         if (item.ShowMascot)
         {
             // Linh vật đứng phía đối diện hướng lệch của nút
-            cell.Add(new HeroIllustrationView
+            cell.Add(new FlashyView(100, canTap: true)
             {
-                Kind = HeroIllustrationKind.Flashy,
-                WidthRequest = 104,
-                HeightRequest = 98,
                 HorizontalOptions = node.Offset > 0 ? LayoutOptions.Start : LayoutOptions.End,
                 VerticalOptions = LayoutOptions.Center,
-                Margin = new Thickness(16, 0),
-                InputTransparent = true
+                Margin = new Thickness(16, 0)
             });
         }
 
@@ -67,7 +63,7 @@ public sealed class RoadCell : ContentView
         if (node.UnitNumber == 1) return new BoxView { HeightRequest = 12, Color = Colors.Transparent };
 
         var line = new Grid { Padding = new Thickness(20, 20, 20, 8), ColumnSpacing = 12, ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto), new(GridLength.Star)] };
-        var text = new Label { Text = RoadmapBuilder.ShortTitle(node.UnitTitle), FontFamily = "NunitoExtraBold", FontSize = 14, HorizontalTextAlignment = TextAlignment.Center, MaximumWidthRequest = 220 };
+        var text = new Label { Text = RoadmapBuilder.ShortTitle(node.UnitTitle), FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontBody, HorizontalTextAlignment = TextAlignment.Center, MaximumWidthRequest = 220 };
         text.SetAppThemeColor(Label.TextColorProperty, ThemeTokenHelper.Get("TextSecondaryLight"), ThemeTokenHelper.Get("TextSecondaryDark"));
         line.Add(Rule(), 0);
         line.Add(text, 1);
@@ -79,13 +75,13 @@ public sealed class RoadCell : ContentView
 
     private static View StartPill()
     {
-        var label = new Label { Text = AppStrings.BatDau, FontFamily = "NunitoExtraBold", FontSize = 12, CharacterSpacing = 0.8, TextColor = ThemeTokenHelper.Get("PrimaryShadowLight") };
+        var label = new Label { Text = AppStrings.BatDau, FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontCaption, CharacterSpacing = 0.8, TextColor = ThemeTokenHelper.Get("PrimaryShadowLight") };
         var pill = new Border
         {
             Content = label,
             Padding = new Thickness(12, 5),
             StrokeThickness = 2,
-            StrokeShape = new RoundRectangle { CornerRadius = 12 },
+            StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusSmall },
             HorizontalOptions = LayoutOptions.Center,
             Stroke = new SolidColorBrush(ThemeTokenHelper.Themed("Border"))
         };
@@ -113,7 +109,7 @@ public sealed class RoadCell : ContentView
                 WidthRequest = 80,
                 HeightRequest = 80,
                 StrokeThickness = 3,
-                StrokeShape = new RoundRectangle { CornerRadius = 40 },
+                StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusRound },
                 Stroke = new SolidColorBrush(ThemeTokenHelper.Get("PrimaryLight")),
                 BackgroundColor = Colors.Transparent,
                 HorizontalOptions = LayoutOptions.Center,
@@ -152,7 +148,7 @@ public sealed class RoadCell : ContentView
             VerticalOptions = vertical,
             BackgroundColor = color,
             StrokeThickness = 0,
-            StrokeShape = new RoundRectangle { CornerRadius = 30 }
+            StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusRound }
         };
     }
 
@@ -160,14 +156,21 @@ public sealed class RoadCell : ContentView
     {
         var node = item.Node;
         bool ready = node.IsCompleted && !item.ChestOpened;
-        var image = new Image
+        View image;
+        if (ready)
         {
-            Source = item.ChestOpened ? "chest_open.png" : ready ? "chest_ready.png" : "chest_locked.png",
-            WidthRequest = 72,
-            HeightRequest = 72,
-            HorizontalOptions = LayoutOptions.Center
-        };
-        if (ready) Motion.Breathe(image, 0.94, 1.09, 0.6, 1500);
+            // Chỉ rương nhận được mới cử động: nắp hé, ánh sáng lọt ra
+            var live = new VfLottieView("chest") { WidthRequest = 86, HeightRequest = 86 };
+            live.Loop("idle_ready");
+            Motion.WiggleLoop(live, 4);
+            image = live;
+        }
+        else
+        {
+            image = new Image { Source = item.ChestOpened ? "chest_open.png" : "chest_locked.png", WidthRequest = 76, HeightRequest = 76 };
+        }
+
+        image.HorizontalOptions = image.VerticalOptions = LayoutOptions.Center;
         var holder = new Grid { WidthRequest = 86, HeightRequest = 86, HorizontalOptions = LayoutOptions.Center, Children = { image } };
         var slot = new ContentView { Content = holder };
         AddTap(holder, item, slot,
@@ -182,7 +185,7 @@ public sealed class RoadCell : ContentView
         {
             BackgroundColor = Colors.Transparent,
             BorderWidth = 0,
-            CornerRadius = 43,
+            CornerRadius = (int)DesignTokens.RadiusRound,
             WidthRequest = 86,
             HeightRequest = 86,
             Command = _viewModel.TapCommand,

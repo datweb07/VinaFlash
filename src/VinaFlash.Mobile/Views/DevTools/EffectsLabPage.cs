@@ -27,6 +27,9 @@ public sealed class EffectsLabPage : VfPage
     {
         _sound.Preload();
         Chest();
+        LessonResult();
+        Feedback();
+        Mascot();
         Settings();
         Clips();
         Motions();
@@ -92,6 +95,65 @@ public sealed class EffectsLabPage : VfPage
             GC.Collect();
             samples.Add(GC.GetTotalMemory(true) / 1024);
             _status.Text = $"Lần {i}: {string.Join(" → ", samples)} KB";
+        }
+    }
+
+    // ---------------------------------------------------------------- Bài học và kết quả
+
+    private void LessonResult()
+    {
+        Header("Kết quả bài học (cả chuỗi)");
+        string streak = "", extra = "";
+        Pick("Chuỗi ngày", ["Ngày thường", "Mốc 7", "Mốc 30", "Mốc 100", "Khiên cứu"], 0, i => streak = new[] { "", "m7", "m30", "m100", "freeze" }[i]);
+        Pick("Thêm", ["Không", "Huy hiệu và sự kiện"], 0, i => extra = i == 1 ? "badge" : "");
+        Body.Add(new PrimaryButton
+        {
+            Text = "Chạy chuỗi kết quả",
+            Command = new Command(() => _ = LabScript.ShowResultAsync(LabScript.Sample($"{streak} {extra}"), _server == Server.Slow ? 5000 : 300))
+        });
+        Buttons(("Mất mạng", () => _ = LabScript.ShowResultAsync(LabScript.Sample("plain"), 300)));
+    }
+
+    private void Feedback()
+    {
+        Header("Chấm một câu");
+        var layer = new ComboLayer { HeightRequest = 260 };
+        var panel = new FeedbackPanel { Margin = new Thickness(-16, 0), Command = new Command(() => { }) };
+        var combo = new AnswerComboTracker();
+        Buttons(
+            ("Đúng", () => Show(AnswerOutcome.Correct, "Chính xác!", "", "")),
+            ("Gần đúng", () => Show(AnswerOutcome.Almost, "Gần đúng", "", "", AnswerDiff.Mark("I am a studant", "I am a student"))),
+            ("Sai", () => Show(AnswerOutcome.Wrong, "Chưa chính xác", "Đáp án: She goes to school", "Chủ ngữ ngôi thứ ba số ít thì động từ thêm -es")));
+        Body.Add(layer);
+        Body.Add(panel);
+
+        void Show(AnswerOutcome outcome, string title, string message, string why, IReadOnlyList<(string, bool)>? marks = null)
+        {
+            var step = combo.Record(outcome);
+            _sound.Play(step.Sound);
+            _ = layer.ShowAsync(step);
+            _ = panel.ShowAsync(new AnswerReport(outcome, step, title, message, why, marks));
+        }
+    }
+
+    private void Mascot()
+    {
+        Header("Flashy");
+        var host = new Grid { HeightRequest = 220 };
+        FlashyView flashy = null!;
+        Load("");
+        Body.Add(host);
+        Pick("Dáng", ["Gốc", "Khăn lửa", "Cánh lửa", "Phượng hoàng", "Vàng"], 0, i => Load(new[] { "", "firescarf", "firewing", "phoenix", "gold" }[i]));
+        Buttons([.. Enum.GetValues<FlashyMood>().Select(mood => (mood.ToString(), (Action)(() =>
+        {
+            if (mood is FlashyMood.Idle or FlashyMood.Think or FlashyMood.Sleep or FlashyMood.Fly) flashy.Rest(mood);
+            else _ = flashy.PlayAsync(mood);
+        })))]);
+
+        void Load(string palette)
+        {
+            host.Clear();
+            host.Add(flashy = new FlashyView(180, palette: palette, canTap: true) { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.End });
         }
     }
 

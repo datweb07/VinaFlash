@@ -1,0 +1,110 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Mobile.Services.Rewards;
+
+namespace VinaFlash.Mobile.Components;
+
+public enum FlashyMood { Idle, Wave, Cheer, Celebrate, Encourage, Think, Sleep, Fly }
+
+/// <summary>
+/// Flashy có khung xương, dùng chung cho mọi màn hình. Phản ứng xong thì tự về dáng nghỉ;
+/// mọi đoạn đều bắt đầu và kết thúc ở cùng một tư thế nên chuyển trạng thái không giật.
+/// </summary>
+public sealed class FlashyView : ContentView
+{
+    // Khung vẽ rộng hơn hình để nhảy, giơ tay không bị cắt (PAD trong tools/animation/motions/flashy.py)
+    private const double Art = 320, Side = 50, Top = 90, Bottom = 10;
+
+    private static readonly FlashyMood[] Reactions = [FlashyMood.Wave, FlashyMood.Cheer];
+
+    private readonly Grid _host = new();
+    private readonly string _palette;
+    private readonly double _size;
+    private VfLottieView? _main;
+    private VfLottieView? _rare;
+    private FlashyMood _rest = FlashyMood.Idle;
+    private int _taps;
+    private int _run;
+
+    public FlashyView(double size, FlashyMood rest = FlashyMood.Idle, string palette = "", bool canTap = false)
+    {
+        _size = size;
+        _palette = palette;
+        WidthRequest = HeightRequest = size;
+        Content = _host;
+        Rest(rest);
+        if (!canTap)
+        {
+            InputTransparent = true;
+            AutomationProperties.SetIsInAccessibleTree(this, false);
+            return;
+        }
+
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += (_, _) => React();
+        GestureRecognizers.Add(tap);
+        SemanticProperties.SetDescription(this, AppStrings.FlashyChaoBan);
+    }
+
+    /// <summary>Dáng nghỉ, lặp cho tới khi đổi.</summary>
+    public void Rest(FlashyMood mood)
+    {
+        _run++;
+        _rest = mood;
+        Layer(mood).Loop(Segment(mood));
+    }
+
+    /// <summary>Chờ nạp xong, để tiếng và hạt khớp với động tác.</summary>
+    public Task ReadyAsync() => Layer(_rest).ReadyAsync();
+
+    /// <summary>Diễn một lần rồi về dáng nghỉ.</summary>
+    public async Task PlayAsync(FlashyMood mood, CancellationToken skip = default)
+    {
+        int run = ++_run;
+        await Layer(mood).PlayAsync(Segment(mood), skip);
+        if (run == _run) Rest(_rest);
+    }
+
+    private void React()
+    {
+        IPlatformApplication.Current?.Services.GetService<IHapticFeedbackService>()?.Play(HapticEffect.Select);
+        _ = PlayAsync(Reactions[_taps++ % Reactions.Length]);
+    }
+
+    private static string Segment(FlashyMood mood) => mood switch
+    {
+        FlashyMood.Think => "idle_think",
+        FlashyMood.Sleep => "idle_sleep",
+        FlashyMood.Fly => "idle_fly",
+        _ => mood.ToString().ToLowerInvariant()
+    };
+
+    /// <summary>Hai file hoạt họa chồng nhau; file ít dùng chỉ nạp khi cần, đổi qua lại thì mờ chéo.</summary>
+    private VfLottieView Layer(FlashyMood mood)
+    {
+        bool rare = mood is FlashyMood.Think or FlashyMood.Sleep or FlashyMood.Fly;
+        var other = rare ? _main : _rare;
+        var layer = rare ? _rare ??= Create("flashy_more") : _main ??= Create("flashy");
+        if (other is { Opacity: > 0 })
+        {
+            layer.Opacity = 0;
+            _ = Motion.Fade(layer, 1);
+            _ = Motion.Fade(other, 0);
+            Motion.Stop(other, "lottie", settle: false);
+        }
+
+        return layer;
+
+        VfLottieView Create(string file)
+        {
+            double k = _size / Art;
+            var view = new VfLottieView(file, _palette)
+            {
+                WidthRequest = (Art + 2 * Side) * k,
+                HeightRequest = (Art + Top + Bottom) * k,
+                Margin = new Thickness(-Side * k, -Top * k, -Side * k, -Bottom * k)
+            };
+            _host.Add(view);
+            return view;
+        }
+    }
+}

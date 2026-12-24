@@ -53,8 +53,28 @@ public partial class VfProgressBar : ContentView
             _ => ThemeTokenHelper.Themed("Primary")
         };
 
-        FillBorder.BackgroundColor = fillColor;
+        if (FillBorder.BackgroundColor is { } old && FillBorder.IsLoaded && old != fillColor)
+        {
+            _ = Motion.Tint(FillBorder, "tint", old, fillColor, c => FillBorder.BackgroundColor = c, MotionTokens.Standard);
+        }
+        else
+        {
+            FillBorder.BackgroundColor = fillColor;
+        }
+
         HighlightStrip.IsVisible = Tone is ComponentTone.Success or ComponentTone.Neutral;
+    }
+
+    /// <summary>Vệt sáng quét dọc phần đã đầy.</summary>
+    public Task ShineAsync()
+    {
+        double end = TrackBorder.Width * Math.Clamp(Progress, 0, 1) - ShineStrip.WidthRequest;
+        if (end <= 0 || Motion.Reduced) return Task.CompletedTask;
+        return Motion.RunAsync(ShineStrip, "shine", MotionTokens.Progress, t =>
+        {
+            ShineStrip.TranslationX = end * t;
+            ShineStrip.Opacity = 0.55 * Math.Sin(t * Math.PI);
+        }, Easing.CubicInOut);
     }
 
     private double _shown = -1;

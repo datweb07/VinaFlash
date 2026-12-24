@@ -18,6 +18,9 @@ public interface IAppPreferencesService
 
     /// <summary>Tắt thì bài luyện nói chuyển sang gõ tay và không nhận nhiệm vụ nói.</summary>
     bool SpeakingEnabled { get; set; }
+
+    /// <summary>Ngày dùng khiên gần nhất đã được báo cho người học.</summary>
+    DateOnly? LastFreezeShown { get; set; }
 }
 
 public sealed class MauiAppPreferencesService : IAppPreferencesService
@@ -93,6 +96,12 @@ public sealed class MauiAppPreferencesService : IAppPreferencesService
     {
         get => Preferences.Default.Get("vf_hearts_enabled", false);
         set => Preferences.Default.Set("vf_hearts_enabled", value);
+    }
+
+    public DateOnly? LastFreezeShown
+    {
+        get => DateOnly.TryParseExact(Preferences.Default.Get("vf_last_freeze_shown", string.Empty), "yyyy-MM-dd", out var day) ? day : null;
+        set => Preferences.Default.Set("vf_last_freeze_shown", value?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty);
     }
 
     public bool SpeakingEnabled

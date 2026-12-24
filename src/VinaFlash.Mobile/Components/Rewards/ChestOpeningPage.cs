@@ -44,6 +44,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     private readonly (Border Pill, Image Icon, Label Number) _gems;
     private ChestLoot? _loot;
     private bool _waiting;
+    private bool _canRetry = true;
 
     public ChestOpeningPage(string palette, Func<Task<ChestClaim<ChestLoot>>> claim, ISoundEffectService sound, IHapticFeedbackService haptic, ChestWallet? wallet = null)
     {
@@ -53,6 +54,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         _sequence = new ChestOpeningSequence<ChestLoot>(this, async () =>
         {
             var result = await claim();
+            _canRetry = result.CanRetry;
             // Đọc kết quả ngay khi có, không bắt người dùng trình đọc màn hình chờ hoạt họa
             if (result.Reward is { } loot) SemanticScreenReader.Default.Announce(string.Format(AppStrings.BanNhanDuocFormat, Describe(loot)));
             return result;
@@ -225,7 +227,9 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         _waiting = false;
         _sound.Play(SoundEffect.Wrong);
         _haptic.Play(HapticEffect.Error);
-        string message = $"{error ?? AppStrings.RuongDongLai}. {AppStrings.ChamDeThuLai}";
+        string message = error ?? AppStrings.RuongDongLai;
+        if (_canRetry) message = $"{message.TrimEnd('.')}. {AppStrings.ChamDeThuLai}";
+        else _touch.IsVisible = false;
         Say(message);
         SemanticScreenReader.Default.Announce(message);
         _later.IsVisible = true;

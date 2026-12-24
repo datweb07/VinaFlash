@@ -39,7 +39,15 @@ public sealed class RewardChest : VfComponent
             _ => ("chest_locked.png", AppStrings.RuongThuongConKhoa)
         };
 
-        var image = Icon(file, Size);
+        View image = Icon(file, Size);
+        if (State == ChestState.Ready)
+        {
+            // Chỉ rương nhận được mới cử động: nắp hé, ánh sáng lọt ra
+            var live = new VfLottieView("chest", "quest") { WidthRequest = Size, HeightRequest = Size };
+            live.Loop("idle_ready");
+            image = live;
+        }
+
         var content = new Grid { WidthRequest = Math.Max(48, Size), HeightRequest = Math.Max(48, Size), Children = { image } };
         if (State != ChestState.Ready)
         {
@@ -51,7 +59,7 @@ public sealed class RewardChest : VfComponent
 
         if (State != ChestState.Ready) return Centered(content);
 
-        if (IsEnabled) Motion.WiggleLoop(image);
+        if (IsEnabled) Motion.WiggleLoop(image, 4);
 
         return Centered(Tappable(content, description, () =>
         {
@@ -96,7 +104,9 @@ public sealed class ProgressWithChest : VfComponent
     public static readonly BindableProperty IsClaimedProperty = Prop<ProgressWithChest, bool>(nameof(IsClaimed));
     public static readonly BindableProperty TitleProperty = Prop<ProgressWithChest, string>(nameof(Title), string.Empty);
     public static readonly BindableProperty CommandProperty = Prop<ProgressWithChest, ICommand>(nameof(Command));
+    public static readonly BindableProperty HasChestProperty = Prop<ProgressWithChest, bool>(nameof(HasChest), true);
 
+    public bool HasChest { get => (bool)GetValue(HasChestProperty); set => SetValue(HasChestProperty, value); }
     public int Current { get => (int)GetValue(CurrentProperty); set => SetValue(CurrentProperty, value); }
     public int Target { get => (int)GetValue(TargetProperty); set => SetValue(TargetProperty, value); }
     public bool IsClaimed { get => (bool)GetValue(IsClaimedProperty); set => SetValue(IsClaimedProperty, value); }
@@ -142,6 +152,7 @@ public sealed class ProgressWithChest : VfComponent
         _count.TextColor = ThemeTokenHelper.Themed("TextSecondary");
         _bar.Progress = (double)current / target;
         SemanticProperties.SetDescription(_bar, string.Format(AppStrings.TrenFormat, Title, current, target));
+        _chest.IsVisible = HasChest;
         _chest.State = IsClaimed ? ChestState.Opened : current >= target ? ChestState.Ready : ChestState.Locked;
         return _layout;
     }

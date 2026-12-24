@@ -6,9 +6,12 @@ using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Effects;
 using VinaFlash.Application.Exercises;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Quests;
 using VinaFlash.Application.Rewards;
+using VinaFlash.Application.Services;
 using VinaFlash.Application.Speaking;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components;
@@ -84,72 +87,29 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private readonly IApiClient _apiClient;
     private readonly Services.IAppPreferencesService _appPreferences;
     private readonly IHapticFeedbackService _haptic;
+    private readonly ISoundEffectService _sound;
     private readonly Services.IAutoSyncCoordinator _autoSync;
     private readonly Services.IVfDialogService _dialogService;
     private readonly IHomeSnapshotService? _home = IPlatformApplication.Current?.Services.GetService<IHomeSnapshotService>();
 
-    private readonly Queue<ResultStep> _followUps = new();
-    private Task<IReadOnlyList<VinaFlash.Application.Quests.QuestProgressDto>?>? _questsBefore;
+    private Task<IReadOnlyList<QuestProgressDto>?>? _questsBefore;
+    private readonly AnswerComboTracker _combo = new();
 
-    [ObservableProperty]
-    private ResultStep? _resultStep;
+    /// <summary>Một câu vừa chấm xong; trang lo phần nhìn, tiếng và rung đã phát ngay tại đây.</summary>
+    public event Action<AnswerReport>? AnswerChecked;
 
-    [ObservableProperty]
-    private bool _isPreparingResult;
+    /// <summary>Sang câu khác.</summary>
+    public event Action? ExerciseLoaded;
 
-    public bool HasResultStep => ResultStep is not null;
+    /// <summary>Học xong: số tính trên máy có ngay, bản đầy đủ tới sau khi máy chủ trả lời hoặc hết giờ chờ.</summary>
+    public event Action<SummaryScreen, Task<LessonResultPlan>>? LessonFinished;
 
-    partial void OnResultStepChanged(ResultStep? value) => OnPropertyChanged(nameof(HasResultStep));
-
-    /// <summary>Mỗi màn một nút: hết hàng đợi thì về lộ trình.</summary>
-    [RelayCommand]
-    private async Task ContinueResultAsync()
-    {
-        if (_followUps.TryDequeue(out var next)) ResultStep = next;
-        else await ExitLessonCommand.ExecuteAsync(null);
-    }
-
-    private async Task<IReadOnlyList<VinaFlash.Application.Quests.QuestProgressDto>?> ReadQuestsAsync()
+    private async Task<IReadOnlyList<QuestProgressDto>?> ReadQuestsAsync()
     {
         var result = await _apiClient.GetQuestsAsync();
         return result.IsSuccess ? result.Value : null;
     }
 
-    /// <summary>Chuỗi ngày (bài đầu trong ngày) → nhiệm vụ vừa tiến triển → vật phẩm sự kiện.</summary>
-    private async Task PrepareFollowUpsAsync(bool firstOfDay, int streak, int todayXp, int goalXp)
-    {
-        if (firstOfDay && streak > 0)
-        {
-            _followUps.Enqueue(new ResultStep("flame.png", string.Format(AppStrings.ChuoiNgayFormat, streak), AppStrings.MaiHocTiepDeGiuLua));
-        }
-
-        var before = _questsBefore is null ? null : await _questsBefore;
-        var after = before is null ? null : await ReadQuestsAsync();
-        var moved = after?
-            .Where(q => q.CurrentValue > (before!.FirstOrDefault(b => b.QuestId == q.QuestId)?.CurrentValue ?? 0))
-            .Take(3).ToList();
-        if (moved is { Count: > 0 })
-        {
-            _followUps.Enqueue(new ResultStep("chest_ready.png", AppStrings.NhiemVuTienThem,
-                string.Join("\n", moved.Select(q => $"{q.Title}: {Math.Min(q.CurrentValue, q.TargetValue)}/{q.TargetValue}"))));
-        }
-        else if (goalXp > 0 && todayXp > 0)
-        {
-            _followUps.Enqueue(new ResultStep("chest_ready.png", AppStrings.MucTieuHomNay, $"{Math.Min(todayXp, goalXp)}/{goalXp} XP"));
-        }
-
-        if (_home is null) return;
-        var eventsBefore = (await _home.GetCachedAsync())?.ActiveEvents;
-        var eventsAfter = (await _home.RefreshAsync(force: true))?.ActiveEvents;
-        foreach (var item in eventsAfter ?? [])
-        {
-            var old = eventsBefore?.FirstOrDefault(e => e.EventId == item.EventId);
-            int earned = old is null ? 0 : item.EarnedCurrencyTotal - old.EarnedCurrencyTotal;
-            if (earned <= 0) continue;
-            _followUps.Enqueue(new ResultStep("chest_open.png", item.Name, $"+{earned} {item.CurrencyName}"));
-            break;
-        }
-    }
     private readonly IRewardQueue _rewardQueue;
     private readonly ISpeechRecognizer _speechRecognizer;
     private readonly IPronunciationAssessor _pronunciationAssessor;
@@ -288,35 +248,11 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private bool _isChecked;
 
     [ObservableProperty]
-    private string _feedbackTitle = string.Empty;
-
-    [ObservableProperty]
-    private string _feedbackMessage = string.Empty;
-
-    [ObservableProperty]
     private string _explanationText = string.Empty;
-
-    [ObservableProperty]
-    private ComponentTone _feedbackTone = ComponentTone.Success;
 
     // Completion / Summary state
     [ObservableProperty]
     private bool _isCompleted;
-
-    [ObservableProperty]
-    private int _earnedXp;
-
-    [ObservableProperty]
-    private double _accuracyPercent;
-
-    [ObservableProperty]
-    private string _durationText = "00:00";
-
-    [ObservableProperty]
-    private int _currentStreak;
-
-    [ObservableProperty]
-    private string _summarySyncStatus = string.Empty;
 
     [ObservableProperty]
     private string _vocabularyAddedMessage = string.Empty;
@@ -366,6 +302,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         _appPreferences = appPreferences;
         _haptic = haptic;
         // Nạp sẵn tiếng khi vào bài để lúc chấm là kêu ngay
+        _sound = sound;
         sound.Preload();
         _autoSync = autoSync;
         _dialogService = dialogService;
@@ -395,8 +332,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         try
         {
-            _followUps.Clear();
-            ResultStep = null;
+            // Thưởng còn chờ thì để tới lúc học xong, không chen ngang bài
+            await _rewardQueue.PausePresentationAsync();
+            _combo.Reset();
             _questsBefore = ReadQuestsAsync();
             _lesson = await _learningRepository.GetLessonDetailAsync(lessonId);
             if (_lesson is null || _lesson.Exercises.Count == 0)
@@ -457,6 +395,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         _matchedPairs.Clear();
 
         IsChecked = false;
+        ExerciseLoaded?.Invoke();
         IsChoiceMode = false;
         IsTextInputMode = false;
         IsWordOrderMode = false;
@@ -773,9 +712,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         CleanupSpeakingSession();
         IsChecked = true;
-        FeedbackTitle = AppStrings.DaBoQuaCauNoiNay;
-        FeedbackMessage = AppStrings.BanCoTheTiepTucBai;
-        FeedbackTone = ComponentTone.Warning;
+        AnswerChecked?.Invoke(new AnswerReport(AnswerOutcome.Almost, new ComboStep(_combo.Count, ComboMoment.None, SoundEffect.TapSoft, _combo.Count >= AnswerComboTracker.HotFrom),
+            AppStrings.DaBoQuaCauNoiNay, AppStrings.BanCoTheTiepTucBai));
         await Task.CompletedTask;
     }
 
@@ -896,8 +834,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         token.IsSelected = true;
         SelectedWordTokens.Add(token);
-        _haptic.Play(HapticEffect.Select);
-        SyncWordOrderState();
+        SnapWord();
     }
 
     [RelayCommand]
@@ -907,8 +844,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         token.IsSelected = false;
         SelectedWordTokens.Remove(token);
-        _haptic.Play(HapticEffect.Select);
-        SyncWordOrderState();
+        SnapWord();
     }
 
     public void ReorderWordToken(WordTokenItem? dragged, WordTokenItem? target)
@@ -922,8 +858,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         // Dùng RemoveAt + Insert thay cho Move để BindableLayout trên Android cập nhật vị trí chính xác 100%
         SelectedWordTokens.RemoveAt(oldIndex);
         SelectedWordTokens.Insert(newIndex, dragged);
-        _haptic.Play(HapticEffect.Select);
-        SyncWordOrderState();
+        SnapWord();
     }
 
     public void MoveWordTokenToIndex(WordTokenItem? dragged, int targetIndex)
@@ -938,7 +873,13 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         SelectedWordTokens.RemoveAt(oldIndex);
         SelectedWordTokens.Insert(clamped, dragged);
+        SnapWord();
+    }
+
+    private void SnapWord()
+    {
         _haptic.Play(HapticEffect.Select);
+        _sound.Play(SoundEffect.WordSnap);
         SyncWordOrderState();
     }
 
@@ -978,6 +919,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             node.State = AnswerOptionState.Correct;
             _matchedPairs[leftNode.Key] = node.Key;
             _haptic.Play(HapticEffect.Success);
+            if (_matchedPairs.Count < _matchPairsPayload.Pairs.Count) _sound.Play(SoundEffect.WordSnap);
 
             await Task.Delay(260);
             leftNode.State = AnswerOptionState.Matched;
@@ -994,6 +936,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             leftNode.State = AnswerOptionState.Wrong;
             node.State = AnswerOptionState.Wrong;
             _haptic.Play(HapticEffect.Error);
+            _sound.Play(SoundEffect.Wrong);
 
             await Task.Delay(420);
             if (leftNode.State == AnswerOptionState.Wrong) leftNode.State = AnswerOptionState.Default;
@@ -1062,35 +1005,38 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         }
 
         IsChecked = true;
-        if (grade.Status == AnswerGradeStatus.Correct)
+        var outcome = grade.Status switch
         {
-            _correctCount++;
-            FeedbackTitle = AppStrings.ChinhXac;
-            FeedbackTone = ComponentTone.Success;
-            _haptic.Play(HapticEffect.Success);
-        }
-        else if (grade.Status == AnswerGradeStatus.AlmostCorrect)
+            AnswerGradeStatus.Correct => AnswerOutcome.Correct,
+            AnswerGradeStatus.AlmostCorrect => AnswerOutcome.Almost,
+            _ => AnswerOutcome.Wrong
+        };
+        var combo = _combo.Record(outcome);
+        _sound.Play(combo.Sound);
+
+        string title;
+        if (outcome == AnswerOutcome.Wrong)
         {
-            _correctCount++;
-            FeedbackTitle = AppStrings.GanDungChuYChinhTa;
-            FeedbackTone = ComponentTone.Warning;
-            _haptic.Play(HapticEffect.Warning);
+            _wrongCount++;
+            if (IsHeartsEnabled && HeartsRemaining > 0) HeartsRemaining--;
+            title = IsHeartsEnabled && HeartsRemaining == 0 ? AppStrings.HetTimChoLuotHocNay : AppStrings.ChuaChinhXac;
+            _haptic.Play(HapticEffect.Error);
         }
         else
         {
-            _wrongCount++;
-            if (IsHeartsEnabled && HeartsRemaining > 0)
-            {
-                HeartsRemaining--;
-            }
-            FeedbackTitle = IsHeartsEnabled && HeartsRemaining == 0
-                ? AppStrings.HetTimChoLuotHocNay
-                : AppStrings.ChuaChinhXac;
-            FeedbackTone = ComponentTone.Error;
-            _haptic.Play(HapticEffect.Error);
+            _correctCount++;
+            title = outcome == AnswerOutcome.Correct ? AppStrings.ChinhXac : AppStrings.GanDungChuYChinhTa;
+            _haptic.Play(outcome == AnswerOutcome.Correct ? HapticEffect.Success : HapticEffect.Warning);
         }
 
-        FeedbackMessage = grade.FeedbackMessage;
+        ProgressRatio = (double)(_currentIndex + 1) / _lesson.Exercises.Count;
+
+        // Đúng thì tiêu đề đã nói đủ; bài nói luôn kèm điểm phát âm; còn lại chỉ cần đáp án
+        string message = ex.Type == ExerciseType.Speaking ? grade.FeedbackMessage
+            : outcome == AnswerOutcome.Correct || grade.CanonicalAnswer.Length == 0 ? string.Empty
+            : string.Format(AppStrings.DapAnFormat, grade.CanonicalAnswer);
+        var marks = outcome == AnswerOutcome.Almost && IsTextInputMode ? AnswerDiff.Mark(UserTextAnswer, grade.CanonicalAnswer) : null;
+        AnswerChecked?.Invoke(new AnswerReport(outcome, combo, title, message, ExplanationText, marks));
     }
 
     private void MarkChoiceStates(int correctIndex)
@@ -1121,190 +1067,193 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         await CompleteLessonAsync();
     }
 
+    // Máy chủ chậm hơn mức này thì cho người học đi tiếp; phần tới muộn sẽ hiện ở hàng đợi thưởng
+    private static readonly TimeSpan ServerPatience = TimeSpan.FromSeconds(6);
+
     private async Task CompleteLessonAsync()
     {
-        if (_lesson is null) return;
-        _stopwatch.Stop();
-        int durationSec = Math.Max(3, (int)_stopwatch.Elapsed.TotalSeconds);
-        DurationText = TimeSpan.FromSeconds(durationSec).ToString(@"mm\:ss");
-        ProgressRatio = 1.0;
-
-        // Lấy trạng thái trước khi lưu để phát hiện mốc đạt mục tiêu ngày & tăng chuỗi streak
-        var statsBefore = await _learningRepository.GetProfileStatsAsync();
-
-        // 1. Lưu kết quả vào SQLite cục bộ ngay lập tức (Offline-First)
-        var localResult = await _learningRepository.RecordAttemptLocallyAsync(
-            _lesson.Id,
-            _lesson.Exercises.Count,
-            _correctCount,
-            _wrongCount,
-            durationSec,
-            spokenCount: _spokenCount);
-
-        EarnedXp = localResult.ProvisionalXpAwarded;
-        AccuracyPercent = localResult.AccuracyPercent;
-        CurrentStreak = localResult.UpdatedStats.CurrentStreak;
-        SummarySyncStatus = AppStrings.DaLuuTrenMaySeDong;
-        IsPreparingResult = true;
-        IsCompleted = true;
-
-        bool isProvisional = true;
-        int finalXp = localResult.ProvisionalXpAwarded;
-        int finalTodayXp = localResult.UpdatedStats.TodayXp;
-        int finalDailyGoalXp = localResult.UpdatedStats.DailyGoalXp;
-        int finalStreak = localResult.UpdatedStats.CurrentStreak;
-        int coinsAwarded = 0;
-        int gemsAwarded = 0;
-        IReadOnlyList<UnlockedAchievementDto> unlockedAchievements = Array.Empty<UnlockedAchievementDto>();
-
-        // 2. Best-effort gửi lên Backend nếu đang online & đã đăng nhập
+        if (_lesson is null || IsCompleted) return;
+        IsCompleted = true; // chạm nút hai lần liền không lưu hai lượt học
         try
         {
-            var apiRes = await _apiClient.SubmitLessonAttemptAsync(new SubmitLessonAttemptRequest(
-                AttemptId: localResult.AttemptId,
-                LessonId: _lesson.Id,
-                TotalQuestions: _lesson.Exercises.Count,
-                CorrectCount: _correctCount,
-                WrongCount: _wrongCount,
-                DurationSeconds: durationSec,
-                SpokenCount: _spokenCount));
-
-            if (apiRes.IsSuccess && apiRes.Value is not null)
-            {
-                await _learningRepository.MarkAttemptsSyncedAsync([localResult.AttemptId]);
-                isProvisional = false;
-                finalXp = apiRes.Value.XpAwarded;
-                finalTodayXp = apiRes.Value.TodayXp;
-                finalDailyGoalXp = apiRes.Value.DailyGoalXp;
-                finalStreak = apiRes.Value.CurrentStreak;
-                coinsAwarded = apiRes.Value.CoinsAwarded;
-                gemsAwarded = apiRes.Value.GemsAwarded;
-                unlockedAchievements = apiRes.Value.NewlyUnlockedAchievements;
-
-                EarnedXp = finalXp;
-                CurrentStreak = finalStreak;
-                SummarySyncStatus = apiRes.Value.EventCurrencyGained > 0
-                    ? string.Format(AppStrings.DaDongBoFormat, apiRes.Value.EventCurrencyGained, apiRes.Value.EventCurrencyName)
-                    : AppStrings.DaDongBo;
-
-                // Làm mới cache ví ngay sau khi máy chủ cộng thưởng xu/kim cương
-                var walletRes = await _apiClient.GetWalletAsync();
-                if (walletRes.IsSuccess && walletRes.Value is not null)
-                {
-                    await _walletRepository.SaveSnapshotAsync(walletRes.Value);
-                }
-            }
-        }
-        catch
-        {
-            // Tự động xếp lịch đồng bộ ngầm lại khi mạng ổn định
-            _autoSync.ScheduleSync(3000);
-        }
-
-        if (isProvisional) _autoSync.ScheduleSync(3000);
-        if (finalXp > 0) Services.Reminders.MarkStudied(finalStreak);
-
-        try
-        {
-            await PrepareFollowUpsAsync(statsBefore.TodayXp == 0 && finalXp > 0, finalStreak, finalTodayXp, finalDailyGoalXp);
+            await FinishLessonAsync(_lesson);
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine(ex.Message);
+            // Chưa lưu được trên máy: ở lại câu cuối để thử lại, không để màn hình trống
+            IsCompleted = false;
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.BanThuLaiSauNhe);
         }
-        finally
-        {
-            IsPreparingResult = false;
-        }
-
-        // 3. Đưa chuỗi sự kiện ăn mừng vào RewardQueue (ưu tiên tuần tự, không chồng hiệu ứng)
-        await EnqueueCompletionRewardsAsync(
-            _lesson.Title,
-            localResult.IsPassed,
-            AccuracyPercent,
-            finalXp,
-            coinsAwarded,
-            gemsAwarded,
-            statsBefore.TodayXp,
-            finalTodayXp,
-            finalDailyGoalXp,
-            statsBefore.CurrentStreak,
-            finalStreak,
-            isProvisional,
-            unlockedAchievements);
-
-        _autoSync.ScheduleSync(1500);
     }
 
-    private async Task EnqueueCompletionRewardsAsync(
-        string lessonTitle,
-        bool isPassed,
-        double accuracyPercent,
-        int xpAwarded,
-        int coinsAwarded,
-        int gemsAwarded,
-        int todayXpBefore,
-        int todayXpAfter,
-        int dailyGoalXp,
-        int streakBefore,
-        int streakAfter,
-        bool isProvisional,
-        IReadOnlyList<UnlockedAchievementDto> unlockedAchievements)
+    private async Task FinishLessonAsync(LessonDetailDto lesson)
     {
-        var rewards = new List<RewardEvent>();
+        _stopwatch.Stop();
+        int seconds = Math.Max(3, (int)_stopwatch.Elapsed.TotalSeconds);
+        var before = await _learningRepository.GetProfileStatsAsync();
 
-        if (coinsAwarded > 0)
+        // 1. Lưu trên máy trước: mất mạng vẫn có kết quả
+        var local = await _learningRepository.RecordAttemptLocallyAsync(
+            lesson.Id, lesson.Exercises.Count, _correctCount, _wrongCount, seconds, spokenCount: _spokenCount);
+        var after = local.UpdatedStats;
+        var today = after.LastStudyDateLocal ?? new XpStreakCalculator().ResolveLocalDate(DateTime.UtcNow, after.TimeZoneId);
+        var outcome = new LessonOutcome
+        {
+            Xp = local.ProvisionalXpAwarded,
+            AccuracyPercent = local.AccuracyPercent,
+            Seconds = seconds,
+            Today = today,
+            IsFirstOfDay = before.TodayXp == 0 && local.ProvisionalXpAwarded > 0,
+            StreakBefore = before.CurrentStreak,
+            StreakAfter = after.CurrentStreak,
+            StudyDays = await ReadWeekAsync(today),
+            TodayXpBefore = before.TodayXp,
+            TodayXpAfter = after.TodayXp,
+            DailyGoalXp = after.DailyGoalXp
+        };
+
+        // 2. Hỏi máy chủ trong lúc màn tổng kết đang diễn
+        LessonFinished?.Invoke(LessonResultPlanner.Build(outcome).Summary, PlanAsync(lesson, local.AttemptId, outcome));
+    }
+
+    private async Task<LessonResultPlan> PlanAsync(LessonDetailDto lesson, Guid attemptId, LessonOutcome local)
+    {
+        var final = local;
+        var server = AskServerAsync(lesson, attemptId, local);
+        if (await Task.WhenAny(server, Task.Delay(ServerPatience)) == server) final = await server;
+        else _ = QueueLateRewardsAsync(server);
+
+        if (final.Xp > 0) Services.Reminders.MarkStudied(final.StreakAfter);
+        _autoSync.ScheduleSync(final.IsProvisional ? 3000 : 1500);
+        if (final.FreezeUsed) _appPreferences.LastFreezeShown = final.Today.AddDays(-1);
+        return LessonResultPlanner.Build(final);
+    }
+
+    /// <summary>Gửi lượt học và đọc mọi thứ nó mang lại. Không bao giờ ném lỗi: hỏng chỗ nào thì thiếu chỗ đó.</summary>
+    private async Task<LessonOutcome> AskServerAsync(LessonDetailDto lesson, Guid attemptId, LessonOutcome local)
+    {
+        LessonOutcome outcome;
+        try
+        {
+            var result = await _apiClient.SubmitLessonAttemptAsync(new SubmitLessonAttemptRequest(
+                AttemptId: attemptId,
+                LessonId: lesson.Id,
+                TotalQuestions: lesson.Exercises.Count,
+                CorrectCount: _correctCount,
+                WrongCount: _wrongCount,
+                DurationSeconds: local.Seconds,
+                SpokenCount: _spokenCount));
+            if (!result.IsSuccess || result.Value is not { } saved) return local;
+
+            await _learningRepository.MarkAttemptsSyncedAsync([attemptId]);
+            outcome = local with
+            {
+                IsProvisional = false,
+                Xp = saved.XpAwarded,
+                TodayXpAfter = saved.TodayXp,
+                DailyGoalXp = saved.DailyGoalXp,
+                IsFirstOfDay = local.TodayXpBefore == 0 && saved.XpAwarded > 0,
+                StreakAfter = saved.CurrentStreak,
+                FreezeUsed = saved.StreakFreezeUsed,
+                Coins = saved.CoinsAwarded,
+                Gems = saved.GemsAwarded,
+                Badges = saved.NewlyUnlockedAchievements,
+                Event = saved.EventCurrencyGained > 0 ? new ResultEvent(AppStrings.SuKienTheoMua, saved.EventCurrencyGained, saved.EventCurrencyName ?? string.Empty) : null
+            };
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.Message);
+            return local;
+        }
+
+        // Đã lưu xong: đọc thêm ví, nhiệm vụ, sự kiện. Thiếu phần nào cũng không làm mất phần thưởng ở trên
+        await Task.WhenAll(TryAsync(SaveWalletAsync), TryAsync(ReadHomeAsync), TryAsync(CompareQuestsAsync));
+        return outcome;
+
+        async Task SaveWalletAsync()
+        {
+            var wallet = await _apiClient.GetWalletAsync();
+            if (wallet.Value is { } latest) await _walletRepository.SaveSnapshotAsync(latest);
+        }
+
+        async Task CompareQuestsAsync()
+        {
+            if (_questsBefore is null || await _questsBefore is not { } before) return;
+            var after = await ReadQuestsAsync();
+            outcome = outcome with { QuestsBefore = before, QuestsAfter = after };
+        }
+
+        async Task ReadHomeAsync()
+        {
+            if (_home is null) return;
+            var snapshot = await _home.RefreshAsync(force: true);
+            var named = snapshot?.ActiveEvents.FirstOrDefault(e => e.CurrencyName == outcome.Event?.Currency);
+            if (named is not null && outcome.Event is { } earned) outcome = outcome with { Event = earned with { Name = named.Name } };
+        }
+
+        static async Task TryAsync(Func<Task> work)
+        {
+            try
+            {
+                await work();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+            }
+        }
+    }
+
+    /// <summary>Những ngày đã học trong tuần này; tuần vắt qua hai tháng thì đọc cả hai.</summary>
+    private async Task<IReadOnlyCollection<DateOnly>> ReadWeekAsync(DateOnly today)
+    {
+        var days = new HashSet<DateOnly>(await _learningRepository.GetStudyDaysAsync(today.Year, today.Month));
+        var start = today.AddDays(-6);
+        if (start.Month != today.Month) days.UnionWith(await _learningRepository.GetStudyDaysAsync(start.Year, start.Month));
+        return days;
+    }
+
+    /// <summary>
+    /// Máy chủ trả lời sau khi chuỗi kết quả đã chốt: xu, kim cương, huy hiệu chưa được hiện nên đưa vào hàng đợi thưởng.
+    /// Đường này và chuỗi kết quả loại trừ nhau, không phần thưởng nào hiện hai lần.
+    /// </summary>
+    private async Task QueueLateRewardsAsync(Task<LessonOutcome> server)
+    {
+        var late = await server;
+        var rewards = new List<RewardEvent>();
+        if (late.Coins > 0)
         {
             rewards.Add(new RewardEvent
             {
                 Type = RewardEventType.CoinsReceived,
-                Title = string.Format(AppStrings.XuFormat, coinsAwarded),
+                Title = string.Format(AppStrings.XuFormat, late.Coins),
                 Subtitle = AppStrings.DaCongVaoViVinaflashCua,
-                Amount = coinsAwarded,
+                Amount = late.Coins,
                 IconKey = "coin",
-                MergeKey = "coins_total",
-                IsProvisional = false
+                MergeKey = "coins_total"
             });
         }
 
-        if (gemsAwarded > 0)
+        if (late.Gems > 0)
         {
             rewards.Add(new RewardEvent
             {
                 Type = RewardEventType.GemsReceived,
-                Title = string.Format(AppStrings.KimCuongFormat2, gemsAwarded),
+                Title = string.Format(AppStrings.KimCuongFormat2, late.Gems),
                 Subtitle = AppStrings.PhanThuongThanhTichMocChuoi,
-                Amount = gemsAwarded,
+                Amount = late.Gems,
                 IconKey = "gem",
-                MergeKey = "gems_total",
-                IsProvisional = false
+                MergeKey = "gems_total"
             });
         }
 
-        if (dailyGoalXp > 0 && todayXpBefore < dailyGoalXp && todayXpAfter >= dailyGoalXp)
-        {
-            rewards.Add(RewardEvent.DailyGoalReached(dailyGoalXp, isProvisional));
-        }
-
-        if (streakAfter > streakBefore && IsStreakMilestone(streakAfter))
-        {
-            rewards.Add(RewardEvent.StreakMilestone(streakAfter, isProvisional));
-        }
-
-        foreach (var badge in unlockedAchievements)
-        {
-            rewards.Add(RewardEvent.BadgeUnlocked(badge.Code, badge.Title, badge.Description, badge.IconName));
-        }
-
-        if (rewards.Count > 0)
-        {
-            await _rewardQueue.EnqueueRangeAsync(rewards);
-        }
+        rewards.AddRange(late.Badges.Select(b => RewardEvent.BadgeUnlocked(b.Code, b.Title, b.Description, b.IconName)));
+        if (rewards.Count > 0) await _rewardQueue.EnqueueRangeAsync(rewards);
     }
 
-    private static bool IsStreakMilestone(int streakDays) =>
-        streakDays is 1 or 3 or 7 or 14 or 30 or 50 or 100 or 365 ||
-        (streakDays > 30 && streakDays % 30 == 0);
+    /// <summary>Đã rời hẳn bài học: những phần thưởng đang chờ được phép hiện.</summary>
+    public Task ReleaseRewardsAsync() => _rewardQueue.ResumePresentationAsync();
 
     [RelayCommand]
     private async Task AddVocabularyToFlashcardsAsync()
@@ -1336,5 +1285,3 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
 }
 
-/// <summary>Một màn trong chuỗi kết quả sau bài học.</summary>
-public sealed record ResultStep(string Art, string Title, string Body);

@@ -29,7 +29,8 @@ REST = {"scale": [100, 100], "rotate": [0], "opacity": [100], "move": [0, 0]}
 def _value(part, prop, value):
     value = list(value) if isinstance(value, (list, tuple)) else [value]
     if prop == "move":
-        value = [value[0] + part["pivot"][0], value[1] + part["pivot"][1]]
+        dx, dy = part.get("shift", (0, 0))
+        value = [value[0] + part["pivot"][0] + dx, value[1] + part["pivot"][1] + dy]
     return [svgrig.r(v) for v in value]
 
 
@@ -79,6 +80,12 @@ def build(name):
     motion = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(motion)
     size, parts = svgrig.load(HERE / "rigs" / f"{motion.RIG}.svg")
+    # PAD = (trái, trên, phải, dưới): chừa chỗ quanh hình để nhảy, giơ tay không bị khung cắt
+    left, top, right, bottom = getattr(motion, "PAD", (0, 0, 0, 0))
+    size = [size[0] + left + right, size[1] + top + bottom]
+    for part in parts:
+        if not part["parent"]:
+            part["shift"] = (left, top)
     known = {p["id"] for p in parts}
     for scene in motion.SCENES:
         unknown = set(scene["tracks"]) - known

@@ -18,6 +18,12 @@ jobs:
       - name: Design tokens match generated files
         run: python3 design/generate_tokens.py --check
 
+      - name: Animations and mascot images match their rigs
+        run: |
+          python3 tools/animation/build.py --check
+          python3 tools/animation/check.py
+          python3 tools/animation/still.py --check
+
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:

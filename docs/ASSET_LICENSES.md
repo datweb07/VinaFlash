@@ -8,6 +8,10 @@ Mọi hình, âm thanh, hoạt họa và thư viện đi kèm app hoặc dùng �
 |---|---|---|
 | 23 hiệu ứng âm thanh | `src/VinaFlash.Mobile/Resources/Raw/sfx/*.ogg` | Tổng hợp bằng `tools/audio/build.py`, không dùng mẫu thu sẵn của ai |
 | Hoạt họa rương | `src/VinaFlash.Mobile/Resources/Raw/anim/chest.json` | Hình `tools/animation/rigs/chest.svg`, chuyển động `tools/animation/motions/chest.py` |
+| Hoạt họa Flashy | `src/VinaFlash.Mobile/Resources/Raw/anim/flashy.json`, `flashy_more.json` | Hình `tools/animation/rigs/flashy.svg` (dáng A), chuyển động `tools/animation/motions/flashy.py`, `flashy_more.py` |
+| Hoạt họa ngọn lửa chuỗi ngày | `src/VinaFlash.Mobile/Resources/Raw/anim/flame.json` | Hình `tools/animation/rigs/flame.svg`, chuyển động `tools/animation/motions/flame.py` |
+| Ảnh tĩnh Flashy, rương, lửa | `src/VinaFlash.Mobile/Resources/Images/{flashy_*,chest_*,flame,flame_off}.svg` | Xuất từ các bộ xương trên bằng `tools/animation/still.py` |
+| Tranh thẻ từ và cúp | `src/VinaFlash.Mobile/Resources/Images/art_flashcards.svg`, `art_trophy.svg` | Chuyển từ tranh vẽ bằng mã có sẵn của dự án |
 | Ba phương án vẽ Flashy | Chưa đưa vào app | `tools/animation/rigs/flashy/*.svg` |
 
 ## Thư viện thêm ở GĐ1

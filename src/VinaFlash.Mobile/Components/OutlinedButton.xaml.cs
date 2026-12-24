@@ -81,6 +81,13 @@ public partial class OutlinedButton : ContentView
         this.OnDesignThemeChanged(ApplyAppearance);
     }
 
+    /// <summary>Làm tròn lên: khung cha cắt phần lẻ của chiều rộng thì chữ cuối bị rớt.</summary>
+    protected override Size MeasureOverride(double widthConstraint, double heightConstraint)
+    {
+        var size = base.MeasureOverride(widthConstraint, heightConstraint);
+        return new Size(Math.Min(widthConstraint, Math.Ceiling(size.Width) + 1), size.Height);
+    }
+
     private void ApplyAppearance()
     {
         var canvas = ThemeTokenHelper.Themed("Canvas");

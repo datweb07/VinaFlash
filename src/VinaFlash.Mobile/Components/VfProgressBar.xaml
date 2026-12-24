@@ -33,6 +33,15 @@
                 VerticalOptions="Start"
                 Opacity="0.9" />
         </Border>
+        <Border
+            x:Name="ShineStrip"
+            BackgroundColor="{StaticResource OnColor}"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 8"
+            HorizontalOptions="Start"
+            WidthRequest="36"
+            Opacity="0"
+            InputTransparent="True" />
         </Grid>
     </Border>
 
