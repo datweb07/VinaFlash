@@ -4,7 +4,7 @@ import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { apiFetch } from "@/lib/api-client";
+import { ApiError, apiFetch } from "@/lib/api-client";
 import type { MediaAsset, PagedResult, PresignMediaResponse } from "@/lib/types";
 import { formatBytes, formatDateTime } from "@/lib/utils";
 import {
@@ -62,13 +62,14 @@ export default function MediaPage() {
           headers: { "Content-Type": file.type },
           body: file,
         });
-        if (!putRes.ok) throw new Error("Upload lên Cloudflare R2 thất bại.");
+        if (!putRes.ok) throw new Error("Chưa tải tệp lên được. Bạn thử lại nhé.");
       }
 
-      toast.success(`Đã tải lên ${file.name} (${presign.storageProvider}).`);
+      toast.success(`Đã tải lên ${file.name}.`);
       qc.invalidateQueries({ queryKey: ["admin-media"] });
     } catch (err) {
-      toast.error((err as Error).message);
+      console.error(err);
+      toast.error(err instanceof ApiError ? err.message : "Chưa tải tệp lên được. Bạn thử lại nhé.");
     } finally {
       setUploading(false);
       e.target.value = "";

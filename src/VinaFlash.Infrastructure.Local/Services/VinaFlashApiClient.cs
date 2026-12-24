@@ -130,7 +130,7 @@ public sealed class VinaFlashApiClient : IApiClient
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            return Result<CourseBundleDto?>.Failure("NETWORK_ERROR", $"Không kết nối được tới máy chủ: {ex.Message}");
+            return Result<CourseBundleDto?>.Failure("NETWORK_ERROR", UserMessageMapper.FromException(ex, UserMessageMapper.Offline));
         }
     }
 
@@ -373,7 +373,7 @@ public sealed class VinaFlashApiClient : IApiClient
     public async Task<Result<bool>> RegisterDeviceTokenAsync(RegisterDeviceTokenRequest request, CancellationToken ct = default)
     {
         var res = await SendAuthorizedAsync<object>(HttpMethod.Post, "/api/notifications/devices", request, expectBody: false, ct).ConfigureAwait(false);
-        return res.IsSuccess ? Result<bool>.Success(true) : Result<bool>.Failure(res.ErrorCode ?? "ERROR", res.ErrorMessage ?? "Không đăng ký được token.");
+        return res.IsSuccess ? Result<bool>.Success(true) : Result<bool>.Failure(res.ErrorCode ?? "ERROR", res.ErrorMessage ?? "Chưa bật được thông báo trên máy này.");
     }
 
     public Task<Result<IReadOnlyList<NotificationHistoryItemDto>>> GetNotificationHistoryAsync(int limit = 30, CancellationToken ct = default) =>
@@ -447,7 +447,7 @@ public sealed class VinaFlashApiClient : IApiClient
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            return Result<T>.Failure("NETWORK_ERROR", $"Không kết nối được tới máy chủ ({GetBaseUrl()}): {ex.Message}");
+            return Result<T>.Failure("NETWORK_ERROR", UserMessageMapper.FromException(ex, UserMessageMapper.Offline));
         }
     }
 
@@ -463,7 +463,7 @@ public sealed class VinaFlashApiClient : IApiClient
             var accessToken = await EnsureFreshAccessTokenAsync(ct).ConfigureAwait(false);
             if (string.IsNullOrWhiteSpace(accessToken))
             {
-                return Result<T>.Failure("NOT_AUTHENTICATED", "Vui lòng đăng nhập trước khi đồng bộ.");
+                return Result<T>.Failure("NOT_AUTHENTICATED", "Bạn đăng nhập để đồng bộ nhé.");
             }
 
             using var firstRequest = BuildRequest(method, relativePath, body, accessToken);
@@ -489,7 +489,7 @@ public sealed class VinaFlashApiClient : IApiClient
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            return Result<T>.Failure("NETWORK_ERROR", $"Không kết nối được tới máy chủ ({GetBaseUrl()}): {ex.Message}");
+            return Result<T>.Failure("NETWORK_ERROR", UserMessageMapper.FromException(ex, UserMessageMapper.Offline));
         }
     }
 
@@ -564,11 +564,12 @@ public sealed class VinaFlashApiClient : IApiClient
             var value = await response.Content.ReadFromJsonAsync<T>(JsonOptions, ct).ConfigureAwait(false);
             return value is not null
                 ? Result<T>.Success(value)
-                : Result<T>.Failure("EMPTY_RESPONSE", "Máy chủ trả về dữ liệu rỗng.");
+                : Result<T>.Failure("EMPTY_RESPONSE", UserMessageMapper.Trouble);
         }
 
         var errorMessage = await ExtractErrorMessageAsync(response, ct).ConfigureAwait(false);
-        return Result<T>.Failure($"HTTP_{(int)response.StatusCode}", errorMessage);
+        var code = $"HTTP_{(int)response.StatusCode}";
+        return Result<T>.Failure(code, UserMessageMapper.For(code, errorMessage));
     }
 
     private static async Task<string> ExtractErrorMessageAsync(HttpResponseMessage response, CancellationToken ct)
@@ -578,7 +579,7 @@ public sealed class VinaFlashApiClient : IApiClient
             var raw = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
             if (string.IsNullOrWhiteSpace(raw))
             {
-                return $"Lỗi HTTP {(int)response.StatusCode} ({response.ReasonPhrase}).";
+                return string.Empty;
             }
 
             using var doc = JsonDocument.Parse(raw);
@@ -622,6 +623,6 @@ public sealed class VinaFlashApiClient : IApiClient
             // Fallback khi phản hồi không phải JSON ProblemDetails
         }
 
-        return $"Yêu cầu thất bại (HTTP {(int)response.StatusCode}).";
+        return string.Empty;
     }
 }

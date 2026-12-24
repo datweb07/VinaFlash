@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using System.Text.Json;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
@@ -96,8 +97,8 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             if (string.IsNullOrWhiteSpace(await tokens.GetAccessTokenAsync()))
             {
                 _banner.Content = null;
-                ShowState("Bạn chưa đăng nhập", "Đăng nhập để dùng mục này và giữ tiến độ trên mọi máy.",
-                    "ĐĂNG NHẬP", () => Shell.Current.GoToAsync("auth"));
+                ShowState(AppStrings.BanChuaDangNhap, AppStrings.DangNhapDeDungMucNay,
+                    AppStrings.DangNhap, () => Shell.Current.GoToAsync("auth"));
                 return;
             }
 
@@ -117,33 +118,33 @@ public abstract class VfDataPage<T> : ContentPage where T : class
 
             bool offline = result.ErrorCode == "NETWORK_ERROR";
             string message = offline
-                ? "Đang mất mạng."
+                ? AppStrings.DangMatMang
                 : result.ErrorCode == "HTTP_404"
-                    ? "Máy chủ chưa hỗ trợ mục này. Bạn thử lại sau."
-                    : result.ErrorMessage ?? "Không tải được dữ liệu.";
+                    ? AppStrings.MucNayChuaMoBanThu
+                    : result.UserMessage(AppStrings.KhongTaiDuocDuLieu);
 
             if (cached is not null)
             {
                 _banner.Content = new OfflineBanner
                 {
-                    Message = $"{message} Đang hiện dữ liệu đã lưu.",
+                    Message = string.Format(AppStrings.DangHienDuLieuDaLuuFormat, message),
                     Command = new Command(async () => await ReloadAsync())
                 };
             }
             else if (result.ErrorCode == "HTTP_403")
             {
-                ShowState("Mục này đang tắt", message, null, null);
+                ShowState(AppStrings.MucNayDangTat, message, null, null);
             }
             else
             {
-                ShowState(offline ? "Mất mạng" : "Chưa tải được",
-                    offline ? "Kiểm tra kết nối rồi thử lại nhé." : message, "THỬ LẠI", ReloadAsync);
+                ShowState(offline ? AppStrings.MatMang : AppStrings.ChuaTaiDuoc,
+                    offline ? AppStrings.KiemTraKetNoiRoiThu : message, AppStrings.ThuLai2, ReloadAsync);
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex);
-            ShowState("Chưa tải được", "Đã có lỗi. Bạn thử lại nhé.", "THỬ LẠI", ReloadAsync);
+            ShowState(AppStrings.ChuaTaiDuoc, AppStrings.DaCoLoiBanThuLai, AppStrings.ThuLai2, ReloadAsync);
         }
         finally
         {
@@ -159,7 +160,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         var rows = Rows(data).ToList();
         if (rows.Count == 0)
         {
-            ShowState("Chưa có gì ở đây", "Học thêm một bài rồi quay lại nhé.", "ĐI HỌC", () => Shell.Current.GoToAsync("//learn"));
+            ShowState(AppStrings.ChuaCoGiODay, AppStrings.HocThemMotBaiRoiQuay, AppStrings.DiHoc, () => Shell.Current.GoToAsync("//learn"));
             return;
         }
 
@@ -215,7 +216,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             stack.Add(new SkeletonBox { HeightRequest = height });
         }
 
-        SemanticProperties.SetDescription(stack, "Đang tải");
+        SemanticProperties.SetDescription(stack, AppStrings.Loading);
         return stack;
     }
 
@@ -281,8 +282,8 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         }
 
         await Dialogs.AlertAsync(failureTitle, result.ErrorCode == "NETWORK_ERROR"
-            ? "Kiểm tra kết nối mạng rồi thử lại nhé."
-            : result.ErrorMessage ?? "Bạn thử lại sau.");
+            ? AppStrings.KiemTraKetNoiMangRoi
+            : result.UserMessage(AppStrings.BanThuLaiSau));
         return false;
     }
 

@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Speaking;
 
 namespace VinaFlash.Mobile.Services.Speaking;
@@ -57,7 +58,7 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
                 IsSuccess: false,
                 Transcript: string.Empty,
                 ErrorCode: "SPEECH_SERVICE_UNAVAILABLE",
-                ErrorMessage: "Thiết bị chưa bật dịch vụ nhận dạng giọng nói của Android. Bạn có thể nhập câu để tự chấm tạm.");
+                ErrorMessage: AppStrings.ThietBiChuaBatDichVu);
         }
 
         await CancelAsync();
@@ -76,7 +77,7 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
                 IsSuccess: false,
                 Transcript: string.Empty,
                 ErrorCode: "TIMEOUT",
-                ErrorMessage: "Hết thời gian nghe. Hãy thử nói lại rõ hơn nhé!"));
+                ErrorMessage: AppStrings.HetThoiGianNgheHayThu));
         });
 
         await MainThread.InvokeOnMainThreadAsync(() =>
@@ -110,7 +111,7 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
             IsSuccess: false,
             Transcript: string.Empty,
             ErrorCode: "FALLBACK_MANUAL_INPUT",
-            ErrorMessage: "Nhận dạng giọng nói trực tiếp dùng Android SpeechRecognizer. Trên Windows, hãy nhập câu nói vào ô bên dưới để chấm phát âm.");
+            ErrorMessage: AppStrings.NhanDangGiongNoiTrucTiep);
 #endif
     }
 
@@ -144,14 +145,14 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
 
         // Giải thích rõ mục đích sử dụng micro trước khi hiện hộp thoại quyền hệ thống (chuẩn Android UX)
         bool agreed = await _dialogService.ConfirmAsync(
-            title: "Cấp quyền Micro để luyện nói",
-            message: "VinaFlash cần quyền Micro để nghe và chấm phát âm trực tiếp trên thiết bị. Bản ghi âm KHÔNG được lưu trữ hay gửi lên máy chủ mặc định.",
-            confirmText: "Tiếp tục",
-            cancelText: "Để sau");
+            title: AppStrings.CapQuyenMicroDeLuyenNoi,
+            message: AppStrings.VinaflashCanQuyenMicroDeNghe,
+            confirmText: AppStrings.Continue,
+            cancelText: AppStrings.Later);
 
         if (!agreed)
         {
-            return (false, false, "Bạn đã hủy cấp quyền Micro. Bạn có thể bấm \"Không nói được lúc này\" để tiếp tục bài học.");
+            return (false, false, AppStrings.BanDaHuyCapQuyenMicro);
         }
 
         var requested = await MainThread.InvokeOnMainThreadAsync(Permissions.RequestAsync<Permissions.Microphone>);
@@ -163,8 +164,8 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
         bool shouldShowRationale = await MainThread.InvokeOnMainThreadAsync(Permissions.ShouldShowRationale<Permissions.Microphone>);
         bool deniedPermanently = !shouldShowRationale;
         string msg = deniedPermanently
-            ? "Quyền Micro đã bị tắt vĩnh viễn. Hãy mở Cài đặt ứng dụng để bật lại quyền Micro."
-            : "Chưa có quyền Micro. Bạn có thể thử lại hoặc bấm \"Không nói được lúc này\".";
+            ? AppStrings.QuyenMicroDaBiTatVinh
+            : AppStrings.ChuaCoQuyenMicroBanCo;
 
         return (false, deniedPermanently, msg);
     }
@@ -231,7 +232,7 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
                 IsSuccess: !string.IsNullOrWhiteSpace(transcript),
                 Transcript: transcript ?? string.Empty,
                 ErrorCode: string.IsNullOrWhiteSpace(transcript) ? "NO_MATCH" : null,
-                ErrorMessage: string.IsNullOrWhiteSpace(transcript) ? "Chưa nghe rõ câu của bạn. Hãy thử lại nhé!" : null));
+                ErrorMessage: string.IsNullOrWhiteSpace(transcript) ? AppStrings.ChuaNgheRoCauCuaBan : null));
         }
 
         public void OnError(Android.Speech.SpeechRecognizerError error)
@@ -244,12 +245,12 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
 
             string message = error switch
             {
-                Android.Speech.SpeechRecognizerError.NoMatch => "Chưa nhận diện được lời nói. Hãy nói chậm và rõ hơn!",
-                Android.Speech.SpeechRecognizerError.SpeechTimeout => "Không nghe thấy giọng nói. Hãy kiểm tra micro và thử lại.",
-                Android.Speech.SpeechRecognizerError.InsufficientPermissions => "Ứng dụng chưa được cấp quyền Micro.",
+                Android.Speech.SpeechRecognizerError.NoMatch => AppStrings.ChuaNhanDienDuocLoiNoi,
+                Android.Speech.SpeechRecognizerError.SpeechTimeout => AppStrings.KhongNgheThayGiongNoiHay,
+                Android.Speech.SpeechRecognizerError.InsufficientPermissions => AppStrings.UngDungChuaDuocCapQuyen,
                 Android.Speech.SpeechRecognizerError.Network or Android.Speech.SpeechRecognizerError.NetworkTimeout
-                    => "Nhận dạng giọng nói trên máy cần kết nối mạng hoặc gói ngôn ngữ offline.",
-                _ => "Không thể nhận dạng giọng nói lúc này. Bạn có thể thử lại."
+                    => AppStrings.NhanDangGiongNoiTrenMay,
+                _ => AppStrings.KhongTheNhanDangGiongNoi
             };
 
             _tcs.TrySetResult(new SpeechRecognitionResult(false, string.Empty, error.ToString(), message));

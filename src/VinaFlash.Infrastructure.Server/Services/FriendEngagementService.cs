@@ -472,7 +472,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
 
         return Result<NudgeFriendResponseDto>.Success(new NudgeFriendResponseDto(
             FriendUserId: friendUserId,
-            Message: "Đã gửi lời nhắc học nhẹ nhàng tới bạn của bạn! 👋",
+            Message: "Đã gửi lời nhắc học nhẹ nhàng tới bạn của bạn!",
             NextNudgeAvailableAtUtc: now.Add(FriendEngagementPolicy.NudgeCooldown)));
     }
 
@@ -683,7 +683,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
             var cRes = await _economyService.CreditAsync(
                 currentUserId, CurrencyType.Coin, quest.RewardCoins, WalletTransactionReason.FriendsQuestReward,
                 idempotencyKey: $"{keyBase}:coin", referenceId: quest.WeekKey,
-                note: $"Thưởng Friends Quest {quest.WeekKey}", enforceDailyCoinCap: false, ct: ct);
+                note: $"Thưởng nhiệm vụ bạn bè {quest.WeekKey}", enforceDailyCoinCap: false, ct: ct);
             if (cRes.IsSuccess && cRes.Value is not null) coinsAwarded = cRes.Value.Amount;
         }
 
@@ -693,7 +693,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
             var gRes = await _economyService.CreditAsync(
                 currentUserId, CurrencyType.Gem, quest.RewardGems, WalletTransactionReason.FriendsQuestReward,
                 idempotencyKey: $"{keyBase}:gem", referenceId: quest.WeekKey,
-                note: $"Thưởng Friends Quest {quest.WeekKey}", enforceDailyCoinCap: false, ct: ct);
+                note: $"Thưởng nhiệm vụ bạn bè {quest.WeekKey}", enforceDailyCoinCap: false, ct: ct);
             if (gRes.IsSuccess && gRes.Value is not null) gemsAwarded = gRes.Value.Amount;
         }
 

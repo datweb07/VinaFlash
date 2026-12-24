@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Events;
@@ -21,7 +22,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
     private bool _busy;
     private EventsData? _data;
 
-    public SeasonalEventsPage() : base("Sự kiện", back: true)
+    public SeasonalEventsPage() : base(AppStrings.EventBadgeName, back: true)
     {
     }
 
@@ -36,7 +37,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         var result = await Api.GetActiveSeasonalEventsAsync();
         return result.IsSuccess && result.Value is not null
             ? Result<EventsData>.Success(new EventsData([.. result.Value.Details ?? []]))
-            : Result<EventsData>.Failure(result.ErrorCode ?? "ERROR", result.ErrorMessage ?? "Không tải được sự kiện.");
+            : Result<EventsData>.Failure(result.ErrorCode ?? "ERROR", result.UserMessage(AppStrings.KhongTaiDuocSuKien));
     }
 
     protected override void OnDisappearing()
@@ -65,9 +66,9 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
     private static string Left(DateTime untilUtc)
     {
         var left = untilUtc - DateTime.UtcNow;
-        return left.TotalDays >= 1 ? $"Còn {(int)left.TotalDays} ngày"
-            : left.TotalHours >= 1 ? $"Còn {(int)left.TotalHours} giờ"
-            : $"Còn {Math.Max(1, (int)left.TotalMinutes)} phút";
+        return left.TotalDays >= 1 ? string.Format(AppStrings.ConNgayFormat, (int)left.TotalDays)
+            : left.TotalHours >= 1 ? string.Format(AppStrings.ConGioFormat, (int)left.TotalHours)
+            : string.Format(AppStrings.ConPhutFormat, Math.Max(1, (int)left.TotalMinutes));
     }
 
     protected override IReadOnlyList<Func<View>> Rows(EventsData data)
@@ -90,30 +91,30 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         rows.Add(() => Balance(current));
         if (!running)
         {
-            rows.Add(() => Note("Sự kiện đã khép lại",
-                $"{Left(current.ClaimEndsAtUtc ?? current.Summary.EndsAtUtc)} để nhận thưởng và đổi quà."));
+            rows.Add(() => Note(AppStrings.SuKienDaKhepLai,
+                string.Format(AppStrings.DeNhanThuongVaDoiQuaFormat, (Left(current.ClaimEndsAtUtc ?? current.Summary.EndsAtUtc)))));
         }
 
-        rows.Add(() => Section("ĐƯỜNG PHẦN THƯỞNG", "Mỗi mốc thắp sáng thêm một phần bức tranh"));
+        rows.Add(() => Section(AppStrings.DuongPhanThuong, AppStrings.MoiMocThapSangThemMot));
         rows.Add(() => Road(current));
 
         if (running && current.DailyGifts is { Count: > 0 } gifts)
         {
-            rows.Add(() => Section("QUÀ HÔM NAY", "Vào học bài để mở quà",
+            rows.Add(() => Section(AppStrings.QuaHomNay, AppStrings.VaoHocBaiDeMoQua,
                 current.DayEndsAtUtc is { } reset ? Left(reset) : null));
             rows.Add(() => DailyGifts(current, gifts));
         }
 
         if (current.Tasks.Count > 0)
         {
-            rows.Add(() => Section("THỬ THÁCH", $"Hoàn thành để nhận thêm {current.Summary.CurrencyName}"));
+            rows.Add(() => Section(AppStrings.ThuThach, string.Format(AppStrings.HoanThanhDeNhanThemFormat, current.Summary.CurrencyName)));
             foreach (var task in current.Tasks) rows.Add(() => TaskRow(current, task));
         }
 
         var outfit = current.RewardTiers.LastOrDefault(t => t.RewardKind == EventRewardKind.AvatarPart && t.RewardItemCode is not null);
         if (current.ShopItems.Count > 0 || outfit is not null)
         {
-            rows.Add(() => Section("ĐỔI QUÀ", $"Dùng {current.Summary.CurrencyName} để đổi"));
+            rows.Add(() => Section(AppStrings.DoiQua, string.Format(AppStrings.DungDeDoiFormat, current.Summary.CurrencyName)));
             if (outfit is not null) rows.Add(() => OutfitRow(current, outfit));
             foreach (var pair in current.ShopItems.Chunk(2)) rows.Add(() => ShopRow(current, pair));
         }
@@ -131,7 +132,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         {
             Padding = new Thickness(20, 12, 20, 24),
             VerticalOptions = LayoutOptions.End,
-            Content = Action($"HỌC ĐỂ NHẬN {Current(data).Summary.CurrencyName.ToUpperInvariant()}",
+            Content = Action(string.Format(AppStrings.HocDeNhanFormat, Current(data).Summary.CurrencyName.ToUpperInvariant()),
                 () => Shell.Current.GoToAsync("//learn?start=current"))
         };
         _cta.SetDynamicResource(BackgroundColorProperty, "PageBackgroundColor");
@@ -148,7 +149,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
 
         double height = Math.Max(260, Math.Min(360, Height * 0.38));
         _sceneView = new GraphicsView { Drawable = _scene, HeightRequest = height };
-        SemanticProperties.SetDescription(_sceneView, $"Bức tranh lễ hội, đã thắp sáng {_scene.Lit} trên {e.RewardTiers.Count} phần");
+        SemanticProperties.SetDescription(_sceneView, string.Format(AppStrings.BucTranhLeHoiDaThapFormat, _scene.Lit, e.RewardTiers.Count));
 
         const double mascot = 132;
         var flashy = new Grid
@@ -168,9 +169,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
 
         var close = new Button
         {
-            Text = "✕",
-            FontSize = 20,
-            TextColor = Colors.White,
+            ImageSource = "ic_close_light.png",
             BackgroundColor = Color.FromArgb("#66000000"),
             CornerRadius = 22,
             WidthRequest = 44,
@@ -181,9 +180,9 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             VerticalOptions = LayoutOptions.Start,
             Command = new Command(() => _ = Shell.Current.GoToAsync(".."))
         };
-        SemanticProperties.SetDescription(close, "Đóng");
+        SemanticProperties.SetDescription(close, AppStrings.Dong);
 
-        var countdown = Pill(Running(e) ? Left(e.Summary.EndsAtUtc) : "Đã kết thúc");
+        var countdown = Pill(Running(e) ? Left(e.Summary.EndsAtUtc) : AppStrings.DaKetThuc);
         countdown.Margin = new Thickness(16, 20);
         countdown.HorizontalOptions = LayoutOptions.End;
         countdown.VerticalOptions = LayoutOptions.Start;
@@ -223,7 +222,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
     private static View Balance(SeasonalEventDetailDto e) => Line(
         Picture(TokenIcon(e), 44),
         Column(Styled(e.Summary.Name, "VfHeading"),
-            Styled($"Đã gom {e.Summary.EarnedCurrencyTotal} · đang có {e.Summary.CurrentCurrencyBalance} {e.Summary.CurrencyName}", "VfCaption")));
+            Styled(string.Format(AppStrings.DaGomDangCoFormat, e.Summary.EarnedCurrencyTotal, e.Summary.CurrentCurrencyBalance, e.Summary.CurrencyName), "VfCaption")));
 
     private static View Section(string label, string title, string? trailing = null)
     {
@@ -279,7 +278,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         };
         var node = new VerticalStackLayout { WidthRequest = 76, Spacing = 4, Children = { art, count } };
         SemanticProperties.SetDescription(node,
-            $"{tier.Title}, {RewardText(tier.RewardKind, tier.RewardAmount)}, {(tier.IsClaimed ? "đã nhận" : claimable ? "chạm để mở" : $"cần {tier.RequiredCurrency}")}");
+            $"{tier.Title}, {RewardText(tier.RewardKind, tier.RewardAmount)}, {(tier.IsClaimed ? AppStrings.DaNhan : claimable ? AppStrings.ChamDeMo : string.Format(AppStrings.CanFormat, tier.RequiredCurrency))}");
 
         var tap = new TapGestureRecognizer();
         tap.Tapped += async (_, _) =>
@@ -288,7 +287,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             else
             {
                 await Dialogs.AlertAsync(tier.Title,
-                    $"{RewardText(tier.RewardKind, tier.RewardAmount)}. {(tier.IsClaimed ? "Bạn đã nhận." : $"Gom đủ {tier.RequiredCurrency} {e.Summary.CurrencyName} để mở.")}");
+                    $"{RewardText(tier.RewardKind, tier.RewardAmount)}. {(tier.IsClaimed ? AppStrings.BanDaNhan : string.Format(AppStrings.GomDuDeMoFormat, tier.RequiredCurrency, e.Summary.CurrencyName))}");
             }
         };
         node.GestureRecognizers.Add(tap);
@@ -313,11 +312,11 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
     private static string RewardText(EventRewardKind kind, int amount) => kind switch
     {
         EventRewardKind.Coins => $"{amount} xu",
-        EventRewardKind.Gems => $"{amount} kim cương",
-        EventRewardKind.ShopItem => $"{Math.Max(1, amount)} vật phẩm",
-        EventRewardKind.AvatarPart => "Trang phục giới hạn",
-        EventRewardKind.Title => "Danh hiệu giới hạn",
-        _ => "Phần thưởng"
+        EventRewardKind.Gems => string.Format(AppStrings.KimCuongFormat3, amount),
+        EventRewardKind.ShopItem => string.Format(AppStrings.VatPhamFormat, Math.Max(1, amount)),
+        EventRewardKind.AvatarPart => AppStrings.TrangPhucGioiHan,
+        EventRewardKind.Title => AppStrings.DanhHieuGioiHan,
+        _ => AppStrings.PhanThuong
     };
 
     // ----- Quà hôm nay -----
@@ -331,13 +330,13 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             var art = Picture(gift.IsClaimed ? "chest_open.png" : "ev_gift.png", 56);
             art.HorizontalOptions = LayoutOptions.Center;
             art.Opacity = gift.IsClaimed || gift.CanClaim ? 1 : 0.55;
-            var caption = Styled(gift.IsClaimed ? "Đã nhận" : gift.CanClaim ? $"Mở +{gift.CurrencyReward}" : $"{gift.RequiredLessons} bài học", "VfLabel");
+            var caption = Styled(gift.IsClaimed ? AppStrings.DaNhan2 : gift.CanClaim ? string.Format(AppStrings.MoFormat, gift.CurrencyReward) : string.Format(AppStrings.BaiHocFormat, gift.RequiredLessons), "VfLabel");
             caption.HorizontalOptions = LayoutOptions.Center;
 
             var card = Card(art,
                 new VfProgressBar { Progress = Math.Clamp((double)e.LessonsToday / gift.RequiredLessons, 0, 1), Tone = ComponentTone.Accent },
                 caption);
-            SemanticProperties.SetDescription(card, $"Quà {gift.RequiredLessons} bài học, thưởng {gift.CurrencyReward} {e.Summary.CurrencyName}");
+            SemanticProperties.SetDescription(card, string.Format(AppStrings.QuaBaiHocThuongFormat, gift.RequiredLessons, gift.CurrencyReward, e.Summary.CurrencyName));
             if (gift.CanClaim)
             {
                 var tap = new TapGestureRecognizer();
@@ -360,13 +359,13 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         {
             Line(Picture(TokenIcon(e), 32),
                 Column(Styled(task.Title, "VfBody"), Styled(task.Description, "VfCaption")),
-                Styled(task.IsClaimed ? "Đã nhận" : $"+{task.CurrencyReward}", "VfHeading")),
+                Styled(task.IsClaimed ? AppStrings.DaNhan2 : $"+{task.CurrencyReward}", "VfHeading")),
             new VfProgressBar { Progress = Math.Clamp((double)task.CurrentValue / task.TargetValue, 0, 1), Tone = ComponentTone.Success },
             Styled($"{task.CurrentValue} / {task.TargetValue}", "VfCaption")
         };
         if (task.IsCompleted && !task.IsClaimed)
         {
-            views.Add(Action("NHẬN THƯỞNG", () => ClaimAsync(e, () => Api.ClaimEventTaskAsync(e.Summary.EventId, task.TaskId))));
+            views.Add(Action(AppStrings.NhanThuong, () => ClaimAsync(e, () => Api.ClaimEventTaskAsync(e.Summary.EventId, task.TaskId))));
         }
 
         return Card([.. views]);
@@ -400,10 +399,10 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             var views = new List<View> { art, name, detail, price };
             if (item.RewardKind == EventRewardKind.AvatarPart && item.RewardItemCode is { } part)
             {
-                views.Add(Action("MẶC THỬ", () => TryOnAsync(item.Name, part), ComponentTone.Neutral));
+                views.Add(Action(AppStrings.MacThu, () => TryOnAsync(item.Name, part), ComponentTone.Neutral));
             }
 
-            views.Add(Action(soldOut ? "ĐÃ ĐỔI" : "ĐỔI", () => BuyAsync(e, item), ComponentTone.Accent, item.CanPurchase));
+            views.Add(Action(soldOut ? AppStrings.DaDoi : AppStrings.Doi, () => BuyAsync(e, item), ComponentTone.Accent, item.CanPurchase));
             grid.Add(Card([.. views]), i);
         }
 
@@ -415,11 +414,11 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
     /// <summary>Trang phục là phần thưởng mốc cuối chứ không bán, nhưng vẫn cho thử để có động lực.</summary>
     private View OutfitRow(SeasonalEventDetailDto e, EventRewardTierDto tier) => Card(
         Line(Picture(TokenIcon(e), 32),
-            Column(Styled("Trang phục của mùa này", "VfBody"),
+            Column(Styled(AppStrings.TrangPhucCuaMuaNay, "VfBody"),
                 Styled(tier.IsClaimed
-                    ? "Bạn đã sở hữu. Mặc trong Tùy chỉnh nhân vật."
-                    : $"Phần thưởng khi gom đủ {tier.RequiredCurrency} {e.Summary.CurrencyName}.", "VfCaption"))),
-        Action("MẶC THỬ", () => TryOnAsync(tier.Title, tier.RewardItemCode!), ComponentTone.Neutral));
+                    ? AppStrings.BanDaSoHuuMacTrong
+                    : string.Format(AppStrings.PhanThuongKhiGomDuFormat, tier.RequiredCurrency, e.Summary.CurrencyName), "VfCaption"))),
+        Action(AppStrings.MacThu, () => TryOnAsync(tier.Title, tier.RewardItemCode!), ComponentTone.Neutral));
 
     private async Task TryOnAsync(string name, string partCode)
     {
@@ -430,7 +429,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             var wardrobe = await Api.GetAvatarWardrobeAsync();
             if (!wardrobe.IsSuccess || wardrobe.Value is null)
             {
-                await Dialogs.AlertAsync("Chưa mặc thử được", Explain(wardrobe.ErrorCode, wardrobe.ErrorMessage));
+                await Dialogs.AlertAsync(AppStrings.ChuaMacThuDuoc, Explain(wardrobe.ErrorCode, wardrobe.ErrorMessage));
                 return;
             }
 
@@ -464,9 +463,9 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             WidthRequest = 240,
             HorizontalOptions = LayoutOptions.Center
         };
-        SemanticProperties.SetDescription(view, $"Nhân vật của bạn mặc thử {name}");
+        SemanticProperties.SetDescription(view, string.Format(AppStrings.NhanVatCuaBanMacThuFormat, name));
 
-        var sheet = new BottomSheet { Title = name, Subtitle = "Xem thử trên nhân vật của bạn" };
+        var sheet = new BottomSheet { Title = name, Subtitle = AppStrings.XemThuTrenNhanVatCua };
         sheet.DismissCommand = new Command(() =>
         {
             sheet.IsOpen = false;
@@ -475,7 +474,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         sheet.SheetContent = new VerticalStackLayout
         {
             Spacing = 12,
-            Children = { view, Action("ĐÓNG", () => { sheet.DismissCommand.Execute(null); return Task.CompletedTask; }) }
+            Children = { view, Action(AppStrings.Dong2, () => { sheet.DismissCommand.Execute(null); return Task.CompletedTask; }) }
         };
         root.Add(sheet);
         Grid.SetRowSpan(sheet, 4);
@@ -493,7 +492,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             var result = await claim();
             if (!result.IsSuccess || result.Value is null)
             {
-                await Dialogs.AlertAsync("Chưa nhận được", Explain(result.ErrorCode, result.ErrorMessage));
+                await Dialogs.AlertAsync(AppStrings.ChuaNhanDuoc, Explain(result.ErrorCode, result.ErrorMessage));
                 return;
             }
 
@@ -502,9 +501,9 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             if (!reward.IsAlreadyClaimed)
             {
                 string gained = reward.EventCurrencyAwarded > 0 ? $"+{reward.EventCurrencyAwarded} {e.Summary.CurrencyName}"
-                    : reward.GemsAwarded > 0 ? $"+{reward.GemsAwarded} kim cương"
+                    : reward.GemsAwarded > 0 ? string.Format(AppStrings.KimCuongFormat4, reward.GemsAwarded)
                     : reward.CoinsAwarded > 0 ? $"+{reward.CoinsAwarded} xu"
-                    : "Đã thêm vào túi đồ của bạn";
+                    : AppStrings.DaThemVaoTuiDoCua;
                 await Service<IRewardQueue>().EnqueueAsync(new RewardEvent
                 {
                     Type = RewardEventType.EventReward,
@@ -530,7 +529,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         _busy = true;
         try
         {
-            if (!await Dialogs.ConfirmAsync("Đổi quà", $"Dùng {item.CostEventCurrency} {e.Summary.CurrencyName} để đổi \"{item.Name}\"?", "Đổi", "Để sau"))
+            if (!await Dialogs.ConfirmAsync(AppStrings.DoiQua2, string.Format(AppStrings.DungDeDoiFormat2, item.CostEventCurrency, e.Summary.CurrencyName, item.Name), AppStrings.Doi2, AppStrings.Later))
             {
                 return;
             }
@@ -550,16 +549,16 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             if (result.IsSuccess || !unknown) Preferences.Default.Remove(keyName);
             if (!result.IsSuccess || result.Value is null)
             {
-                await Dialogs.AlertAsync("Chưa đổi được", unknown
-                    ? "Mạng chập chờn. Bấm đổi lại, bạn sẽ không bị trừ hai lần."
-                    : result.ErrorMessage ?? "Bạn thử lại sau.");
+                await Dialogs.AlertAsync(AppStrings.ChuaDoiDuoc, unknown
+                    ? AppStrings.MangChapChonBamDoiLai
+                    : result.UserMessage(AppStrings.BanThuLaiSau));
                 return;
             }
 
             await Service<ILocalWalletRepository>().SaveSnapshotAsync(result.Value.Wallet);
-            await Dialogs.AlertAsync("Đã đổi quà", item.RewardKind is EventRewardKind.AvatarPart or EventRewardKind.Title
-                ? $"{item.Name} đã có trong Tùy chỉnh nhân vật."
-                : $"Bạn đã nhận {item.Name}.");
+            await Dialogs.AlertAsync(AppStrings.DaDoiQua, item.RewardKind is EventRewardKind.AvatarPart or EventRewardKind.Title
+                ? string.Format(AppStrings.DaCoTrongTuyChinhNhanFormat, item.Name)
+                : string.Format(AppStrings.BanDaNhanFormat, item.Name));
             await ReloadAsync();
         }
         finally
@@ -568,7 +567,6 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         }
     }
 
-    private static string Explain(string? code, string? message) => code == "NETWORK_ERROR"
-        ? "Kiểm tra kết nối mạng rồi thử lại nhé."
-        : message ?? "Bạn thử lại sau.";
+    private static string Explain(string? code, string? message) =>
+        UserMessageMapper.For(code, message, AppStrings.BanThuLaiSau);
 }

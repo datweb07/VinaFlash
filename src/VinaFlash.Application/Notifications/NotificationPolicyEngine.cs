@@ -95,28 +95,28 @@ public static class NotificationPolicyEngine
         return category switch
         {
             NotificationCategory.DailyReminder => (
-                "Giờ học tiếng Anh nhẹ nhàng 🌱",
+                "Giờ học tiếng Anh nhẹ nhàng",
                 "Chỉ cần 3 phút luyện tập hôm nay là bạn đã tiến thêm một bước nhỏ rồi!"),
             NotificationCategory.StreakAtRisk => (
-                "Giữ ngọn lửa học tập hôm nay nhé 🔥",
+                "Giữ ngọn lửa học tập hôm nay nhé",
                 "Hoàn thành 1 bài học ngắn hoặc ôn vài thẻ flashcard để nối dài chuỗi ngày của bạn."),
             NotificationCategory.FriendRequest => (
-                "Có lời mời kết bạn mới 👋",
+                "Có lời mời kết bạn mới",
                 $"{who} muốn cùng bạn đồng hành học tiếng Anh trên VinaFlash."),
             NotificationCategory.GiftReceived => (
-                "Bạn vừa nhận được một hộp quà 🎁",
+                "Bạn vừa nhận được một hộp quà",
                 $"{who} gửi tặng bạn một món quà cổ vũ - mở hộp thư quà để nhận nhé!"),
             NotificationCategory.FeedReaction => (
-                "Bạn nhận được lời cổ vũ mới ❤️",
+                "Bạn nhận được lời cổ vũ mới",
                 $"{who} vừa thả cảm xúc chúc mừng thành tích của bạn."),
             NotificationCategory.FriendNudge => (
-                "Lời nhắc nhẹ từ bạn học 👋",
+                "Lời nhắc nhẹ từ bạn học",
                 $"{who} đang giữ chuỗi học chung cùng bạn - rảnh thì làm 1 bài ngắn nhé!"),
             NotificationCategory.SeasonalEvent => (
-                "Sự kiện theo mùa mới đã mở 🎉",
+                "Sự kiện theo mùa mới đã mở",
                 $"Sự kiện {who} vừa bắt đầu với nhiều phần quà giới hạn thú vị."),
             NotificationCategory.LeagueWeeklyResult => (
-                "Kết quả giải đấu tuần đã có 🏆",
+                "Kết quả giải đấu tuần đã có",
                 "Mở Bảng xếp hạng để xem thứ hạng và nhận phần thưởng cuối tuần của bạn!"),
             NotificationCategory.Announcement => ("VinaFlash", who),
             _ => (

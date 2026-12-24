@@ -1,5 +1,6 @@
 "use client";
 
+import { auditActionLabel, auditDetails, entityLabel } from "@/lib/labels";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
@@ -79,14 +80,18 @@ export default function AuditLogsPage() {
                       {log.actorEmail ?? log.actorUserId}
                     </td>
                     <td className="px-4 py-2.5">
-                      <Badge tone="accent">{log.action}</Badge>
+                      <Badge tone="accent">{auditActionLabel(log.action)}</Badge>
                     </td>
                     <td className="px-4 py-2.5 text-xs">
-                      {log.entityType}
-                      {log.entityId ? ` (${log.entityId.slice(0, 8)}...)` : ""}
-                    </td>
-                    <td className="max-w-xs truncate px-4 py-2.5 text-xs text-[var(--text-secondary)]">
-                      {log.metadataJson ?? "-"}
+                      {entityLabel(log.entityType)}
+                      </td>
+                    <td className="max-w-xs px-4 py-2.5 text-xs text-[var(--text-secondary)]">
+                      {auditDetails(log.metadataJson).map((d) => (
+                        <div key={d.label}>
+                          <span className="font-bold">{d.label}:</span> {d.value}
+                        </div>
+                      ))}
+                      {auditDetails(log.metadataJson).length === 0 && "-"}
                     </td>
                   </tr>
                 ))}

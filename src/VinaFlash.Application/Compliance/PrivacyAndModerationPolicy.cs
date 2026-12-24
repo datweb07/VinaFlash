@@ -14,7 +14,7 @@ public static partial class PrivacyAndModerationPolicy
     public const int DefaultDeletionGraceDays = 14;
     public const int MinimumSocialAge = 16;
     public const string RequiredDeletionConfirmPhrase = "XOA TAI KHOAN";
-    public const string MonetizationStatusNote = "Chưa làm (không bán gói trả phí, không bán lợi thế thi đấu League).";
+    public const string MonetizationStatusNote = "Chưa làm (không bán gói trả phí, không bán lợi thế ở giải đấu).";
 
     private static readonly string[] ProfanityTokens =
     [
@@ -64,7 +64,7 @@ public static partial class PrivacyAndModerationPolicy
                 false,
                 "INVALID_LENGTH",
                 isUsername
-                    ? $"Username phải dài từ {minLen} đến {maxLen} ký tự."
+                    ? $"Tên người dùng phải dài từ {minLen} đến {maxLen} ký tự."
                     : $"Tên hiển thị phải dài từ {minLen} đến {maxLen} ký tự.");
         }
 
@@ -73,7 +73,7 @@ public static partial class PrivacyAndModerationPolicy
             return new DisplayNameValidationResult(
                 false,
                 "INVALID_USERNAME_FORMAT",
-                "Username chỉ được chứa chữ thường, số và dấu gạch dưới (_), bắt đầu bằng chữ cái.");
+                "Tên người dùng chỉ được chứa chữ thường, số và dấu gạch dưới (_), bắt đầu bằng chữ cái.");
         }
 
         string normalized = NormalizeForModeration(trimmed);
@@ -159,13 +159,13 @@ public static partial class PrivacyAndModerationPolicy
                     "VinaFlash chỉ thu thập thông tin tối thiểu để phục vụ việc học: email đăng nhập, tên hiển thị, tiến độ học tập, điểm XP, lịch sử ôn thẻ và cài đặt ứng dụng. Mọi dữ liệu nhạy cảm như mật khẩu đều được băm an toàn và không bao giờ ghi nhật ký."),
                 new(
                     "2. Quyền đồng ý rõ ràng (Micro, AI Gia sư, Phân tích)",
-                    "Bạn có toàn quyền bật/tắt sự đồng ý đối với micro luyện nói, AI Gia sư (mặc định TẮT) và phân tích cải thiện trải nghiệm. Mặc định VinaFlash không lưu file ghi âm giọng nói lên máy chủ."),
+                    "Bạn có toàn quyền bật/tắt sự đồng ý đối với micro luyện nói, AI Gia sư (mặc định TẮT) và phân tích cải thiện trải nghiệm. Mặc định VinaFlash không lưu file ghi âm giọng nói ."),
                 new(
                     "3. Bảo vệ người học dưới 16 tuổi",
-                    "Tài khoản xác nhận dưới 16 tuổi vẫn học đầy đủ bài học và flashcard, nhưng hệ thống tự động đặt hồ sơ ở chế độ Riêng tư và tắt các tính năng xã hội (bạn bè, Feed, quà tặng) và AI Gia sư để đảm bảo an toàn."),
+                    "Tài khoản xác nhận dưới 16 tuổi vẫn học đầy đủ bài học và flashcard, nhưng hệ thống tự động đặt hồ sơ ở chế độ Riêng tư và tắt các tính năng xã hội (bạn bè, bảng tin, quà tặng) và AI Gia sư để đảm bảo an toàn."),
                 new(
                     "4. Quyền xuất dữ liệu và Xóa/Ẩn danh tài khoản",
-                    $"Bạn có thể xuất bản sao dữ liệu cá nhân (JSON) bất cứ lúc nào. Khi gửi yêu cầu xóa tài khoản, bạn có {DefaultDeletionGraceDays} ngày để hủy nếu đổi ý; sau thời hạn này toàn bộ dữ liệu định danh (email, tên, thiết bị, hoạt động xã hội) sẽ được xóa hoặc ẩn danh vĩnh viễn."),
+                    $"Bạn có thể xuất bản sao dữ liệu cá nhân bất cứ lúc nào. Khi gửi yêu cầu xóa tài khoản, bạn có {DefaultDeletionGraceDays} ngày để hủy nếu đổi ý; sau thời hạn này toàn bộ dữ liệu định danh (email, tên, thiết bị, hoạt động xã hội) sẽ được xóa hoặc ẩn danh vĩnh viễn."),
                 new(
                     "5. Kiếm tiền & Mua hàng trong ứng dụng",
                     MonetizationStatusNote)

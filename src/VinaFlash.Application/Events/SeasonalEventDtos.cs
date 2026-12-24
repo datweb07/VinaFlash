@@ -21,7 +21,7 @@ public sealed record SeasonalThemeConfigDto(
     public static SeasonalThemeConfigDto OfflineFallback => new(
         EventCode: "default",
         BannerTitle: "Học tiếng Anh mỗi ngày cùng VinaFlash",
-        BannerSubtitle: "Chế độ ngoại tuyến - tiến độ của bạn sẽ được đồng bộ khi có mạng.",
+        BannerSubtitle: "Bạn đang không có mạng. Tiến độ sẽ được đồng bộ sau.",
         AccentHexLight: "#0B7A4B",
         AccentHexDark: "#58CC02",
         SurfaceTintHexLight: "#EAF8F0",

@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using System.Globalization;
 using System.Windows.Input;
 using VinaFlash.Application.Services;
@@ -27,12 +28,12 @@ public sealed class StreakCalendar : VfComponent
         var today = DateOnly.FromDateTime(DateTime.Today);
         var cells = StreakCalendarGrid.Build(Month, StudiedDays ?? NoDays, FrozenDays ?? NoDays, today);
 
-        var title = Text($"Tháng {Month.Month}/{Month.Year}", "VfHeading");
+        var title = Text(string.Format(AppStrings.ThangFormat, Month.Month, Month.Year), "VfHeading");
         title.HorizontalOptions = LayoutOptions.Center;
         var header = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
-        header.Add(Arrow("ic_prev.png", "Tháng trước", -1));
+        header.Add(Arrow("ic_prev.png", AppStrings.ThangTruoc, -1));
         header.Add(title, 1);
-        var next = Arrow("ic_next.png", "Tháng sau", 1);
+        var next = Arrow("ic_next.png", AppStrings.ThangSau, 1);
         next.IsEnabled = Month.Year < today.Year || (Month.Year == today.Year && Month.Month < today.Month);
         header.Add(next, 2);
 
@@ -70,9 +71,9 @@ public sealed class StreakCalendar : VfComponent
     {
         var (background, textColor, status) = cell.Kind switch
         {
-            CalendarDayKind.Studied => (ThemeTokenHelper.Get("WarningLight"), ThemeTokenHelper.Get("OnGold"), "đã học"),
-            CalendarDayKind.Frozen => (ThemeTokenHelper.Get("StreakFrozen"), ThemeTokenHelper.Get("OnGold"), "dùng khiên"),
-            _ => (Colors.Transparent, ThemeTokenHelper.Themed(cell.IsFuture ? "Disabled" : "TextPrimary"), cell.IsFuture ? "chưa tới" : "không học")
+            CalendarDayKind.Studied => (ThemeTokenHelper.Get("WarningLight"), ThemeTokenHelper.Get("OnGold"), AppStrings.DaHoc),
+            CalendarDayKind.Frozen => (ThemeTokenHelper.Get("StreakFrozen"), ThemeTokenHelper.Get("OnGold"), AppStrings.DungKhien),
+            _ => (Colors.Transparent, ThemeTokenHelper.Themed(cell.IsFuture ? "Disabled" : "TextPrimary"), cell.IsFuture ? AppStrings.ChuaToi : AppStrings.KhongHoc)
         };
 
         var number = Text(date.Day.ToString(CultureInfo.InvariantCulture), "VfCaption", textColor);
@@ -94,7 +95,7 @@ public sealed class StreakCalendar : VfComponent
             holder.Add(shield);
         }
 
-        SemanticProperties.SetDescription(holder, $"Ngày {date.Day}, {status}{(cell.IsToday ? ", hôm nay" : string.Empty)}");
+        SemanticProperties.SetDescription(holder, string.Format(AppStrings.NgayFormat2, date.Day, status, ((cell.IsToday ? AppStrings.HomNay : string.Empty))));
         return holder;
     }
 
@@ -143,7 +144,7 @@ public sealed class AvatarBubble : VfComponent
             content.Add(flame);
         }
 
-        var description = empty ? "Mời thêm bạn" : Streak > 0 ? $"{DisplayName}, chuỗi chung {Streak} ngày" : DisplayName!;
+        var description = empty ? AppStrings.MoiThemBan : Streak > 0 ? string.Format(AppStrings.ChuoiChungNgayFormat, DisplayName, Streak) : DisplayName!;
         var bubble = Tappable(content, description, () => Execute(Command, CommandParameter));
         bubble.HorizontalOptions = LayoutOptions.Center;
         return bubble;
@@ -156,7 +157,7 @@ public sealed class AvatarBubble : VfComponent
 public sealed class OfflineBanner : VfComponent
 {
     public static readonly BindableProperty MessageProperty = Prop<OfflineBanner, string>(
-        nameof(Message), "Đang mất mạng. Bạn vẫn học được, tiến độ sẽ được lưu trên máy.");
+        nameof(Message), AppStrings.DangMatMangBanVanHoc);
     public static readonly BindableProperty CommandProperty = Prop<OfflineBanner, ICommand>(nameof(Command));
 
     public string Message { get => (string)GetValue(MessageProperty); set => SetValue(MessageProperty, value); }
@@ -172,10 +173,10 @@ public sealed class OfflineBanner : VfComponent
         grid.Add(message, 1);
         if (Command is not null)
         {
-            var retry = Text("Thử lại", "VfLabel", ThemeTokenHelper.Themed("SecondaryText"));
+            var retry = Text(AppStrings.ThuLai, "VfLabel", ThemeTokenHelper.Themed("SecondaryText"));
             retry.HorizontalOptions = LayoutOptions.Center;
             var holder = new Grid { MinimumWidthRequest = 64, HeightRequest = 48, Children = { retry } };
-            grid.Add(Tappable(holder, "Thử kết nối lại", () => Execute(Command)), 2);
+            grid.Add(Tappable(holder, AppStrings.ThuKetNoiLai, () => Execute(Command)), 2);
         }
 
         var banner = Box(grid, ThemeTokenHelper.Themed("SurfaceElevated"), ThemeTokenHelper.Themed("Border"), 16);

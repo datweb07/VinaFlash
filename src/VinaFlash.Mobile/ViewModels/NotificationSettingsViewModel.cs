@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -72,7 +74,7 @@ public partial class NotificationSettingsViewModel : BaseViewModel
         _apiClient = apiClient;
         _reminderService = reminderService;
         _appPreferences = appPreferences;
-        Title = "Thông báo & Tương tác";
+        Title = AppStrings.ThongBaoTuongTac;
     }
 
     partial void OnActiveTabChanged(string value)
@@ -142,7 +144,7 @@ public partial class NotificationSettingsViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = "Đang ngoại tuyến - thay đổi nhắc học cục bộ vẫn hoạt động trên máy.";
+                ErrorMessage = AppStrings.DangKhongCoMangNhacHoc;
             }
 
             History.Clear();
@@ -191,8 +193,8 @@ public partial class NotificationSettingsViewModel : BaseViewModel
                 "Asia/Ho_Chi_Minh"));
 
             StatusMessage = res.IsSuccess
-                ? $"Đã lưu cài đặt thông báo! ({localMsg})"
-                : $"Đã lưu nhắc học cục bộ ({localMsg}). Chưa đồng bộ máy chủ: {res.ErrorMessage}";
+                ? string.Format(AppStrings.DaLuuCaiDatThongBaoFormat, localMsg)
+                : string.Format(AppStrings.DaLuuNhacHocTrenMayFormat, localMsg, res.UserMessage(AppStrings.ChuaDongBoDuocBanThu));
         }
         finally
         {

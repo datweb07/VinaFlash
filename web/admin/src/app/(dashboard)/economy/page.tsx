@@ -64,7 +64,7 @@ export default function EconomyAndShopPage() {
         }),
       }),
     onSuccess: () => {
-      toast.success("Đã ghi bút toán điều chỉnh sổ cái & AuditLog.");
+      toast.success("Đã ghi điều chỉnh và lưu vào nhật ký.");
       setAdjustReason("");
       qc.invalidateQueries({ queryKey: ["admin-economy-dashboard"] });
     },
@@ -81,7 +81,7 @@ export default function EconomyAndShopPage() {
         }),
       }),
     onSuccess: () => {
-      toast.success("Đã cập nhật trạng thái vật phẩm Shop.");
+      toast.success("Đã cập nhật trạng thái vật phẩm.");
       qc.invalidateQueries({ queryKey: ["admin-shop-items"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -176,7 +176,7 @@ export default function EconomyAndShopPage() {
 
       {/* Danh sách vật phẩm Shop */}
       <SurfaceCard className="space-y-4">
-        <h2 className="text-base font-semibold">Danh mục vật phẩm Shop</h2>
+        <h2 className="text-base font-semibold">Danh mục vật phẩm</h2>
         {shopQuery.isError && <ErrorBanner message={(shopQuery.error as Error).message} />}
         {shopQuery.isLoading ? (
           <Skeleton className="h-32" />
@@ -191,7 +191,7 @@ export default function EconomyAndShopPage() {
               >
                 <div>
                   <p className="text-sm font-bold">
-                    {item.name} <span className="text-xs font-normal text-[var(--text-secondary)]">({item.code})</span>
+                    {item.name}
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">
                     Giá: {item.price} {item.currency === 1 ? "Kim cương" : "Xu"} • {item.description}

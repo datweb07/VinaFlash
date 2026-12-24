@@ -10,7 +10,7 @@
     x:DataType="vm:PublicProfileViewModel"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False"
-    Title="Hồ sơ người học">
+    Title="{x:Static strings:AppStrings.HoSoNguoiHoc}">
 
     <Grid RowDefinitions="Auto,*">
 
@@ -20,17 +20,17 @@
               Padding="16,14"
               BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
             <components:OutlinedButton Grid.Column="0"
-                                       Text="Quay lại"
+                                       Text="{x:Static strings:AppStrings.Back}"
                                        IsCompact="True"
                                        Tone="Neutral"
                                        Command="{Binding GoBackCommand}" />
             <Label Grid.Column="1"
-                   Text="Hồ sơ học viên"
+                   Text="{x:Static strings:AppStrings.HoSoHocVien}"
                    Style="{StaticResource SectionTitleStyle}"
                    HorizontalTextAlignment="Center"
                    VerticalTextAlignment="Center" />
             <components:OutlinedButton Grid.Column="2"
-                                       Text="Báo cáo"
+                                       Text="{x:Static strings:AppStrings.BaoCao}"
                                        IsCompact="True"
                                        Tone="Error"
                                        IsVisible="{Binding HasProfile}"
@@ -96,21 +96,21 @@
                             <Border Grid.Column="0" Style="{StaticResource CardContainerStyle}" Padding="10,14">
                                 <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
                                     <Label Text="{Binding TotalXpText}" FontFamily="NunitoExtraBold" FontSize="20" HorizontalTextAlignment="Center" />
-                                    <Label Text="Tổng XP" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                                    <Label Text="{x:Static strings:AppStrings.ProfileXp}" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
                                 </VerticalStackLayout>
                             </Border>
 
                             <Border Grid.Column="1" Style="{StaticResource CardContainerStyle}" Padding="10,14">
                                 <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
                                     <Label Text="{Binding StreakText}" FontFamily="NunitoExtraBold" FontSize="20" HorizontalTextAlignment="Center" />
-                                    <Label Text="Chuỗi ngày" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                                    <Label Text="{x:Static strings:AppStrings.ChuoiNgay}" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
                                 </VerticalStackLayout>
                             </Border>
 
                             <Border Grid.Column="2" Style="{StaticResource CardContainerStyle}" Padding="10,14">
                                 <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
                                     <Label Text="{Binding LessonsCountText}" FontFamily="NunitoExtraBold" FontSize="20" HorizontalTextAlignment="Center" />
-                                    <Label Text="Bài đã học" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                                    <Label Text="{x:Static strings:AppStrings.BaiDaHoc}" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
                                 </VerticalStackLayout>
                             </Border>
                         </Grid>
@@ -126,7 +126,7 @@
                                                        Tone="Accent"
                                                        Command="{Binding ToggleFollowCommand}" />
                             <components:OutlinedButton Grid.Column="1"
-                                                       Text="Chặn người dùng"
+                                                       Text="{x:Static strings:AppStrings.ChanNguoiDung}"
                                                        Tone="Error"
                                                        Command="{Binding BlockUserCommand}" />
                         </Grid>
@@ -134,13 +134,13 @@
                         <!-- Tủ huy hiệu trưng bày (tối đa 3) -->
                         <components:SurfaceCard IsVisible="{Binding HasShowcasedBadges}">
                             <VerticalStackLayout Spacing="10">
-                                <Label Text="Huy hiệu trưng bày" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.HuyHieuTrungBay}" Style="{StaticResource SectionTitleStyle}" />
                                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding ShowcasedBadges}" Spacing="8">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="av:ShowcasedBadgeDto">
                                             <Border Style="{StaticResource CardContainerStyle}" Padding="12,10">
                                                 <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
-                                                    <Label Text="🏅" FontSize="20" VerticalOptions="Center" />
+                                                    <Image Source="cup_gold.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
                                                     <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="14" VerticalOptions="Center" />
                                                 </HorizontalStackLayout>
                                             </Border>

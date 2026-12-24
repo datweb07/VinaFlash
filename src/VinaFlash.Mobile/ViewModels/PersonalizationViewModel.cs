@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -87,7 +89,7 @@ public partial class PersonalizationViewModel : BaseViewModel
     public ComponentTone GoalWorkTone => SelectedGoal == LearningGoalType.WorkCareer ? ComponentTone.Accent : ComponentTone.Neutral;
 
     public string OverallScoreBadge => $"{CurrentRadar.OverallScore}/100 • {CurrentRadar.CefrLabelVi}";
-    public string GoalSummaryText => $"Mục tiêu: {ProficiencyAndAdaptiveEngine.GetGoalLabelVi(SelectedGoal)} → {SelectedTargetCefr} ({SelectedDailyMinutes} phút/ngày)";
+    public string GoalSummaryText => string.Format(AppStrings.MucTieuPhutNgayFormat, ProficiencyAndAdaptiveEngine.GetGoalLabelVi(SelectedGoal), SelectedTargetCefr, SelectedDailyMinutes);
     public string DisclaimerText => CurrentRadar.DisclaimerVi;
     public bool HasWeakTopics => WeakTopics.Count > 0;
     public bool HasDecayReminders => DecayReminders.Count > 0;
@@ -97,7 +99,7 @@ public partial class PersonalizationViewModel : BaseViewModel
     public PersonalizationViewModel(IApiClient apiClient)
     {
         _apiClient = apiClient;
-        Title = "Trình độ & Cá nhân hóa";
+        Title = AppStrings.TrinhDoCaNhanHoa;
         RefreshGoalTopics();
     }
 
@@ -177,9 +179,9 @@ public partial class PersonalizationViewModel : BaseViewModel
             {
                 ErrorMessage = dashTask.Result.ErrorCode switch
                 {
-                    "NOT_AUTHENTICATED" => "Đăng nhập để đồng bộ lịch sử đo trình độ. Bạn vẫn có thể làm bài kiểm tra ước lượng ngoại tuyến!",
-                    "NETWORK_ERROR" => "Đang ngoại tuyến - bạn vẫn có thể làm Placement Test 2.0 ước lượng trên máy.",
-                    _ => dashTask.Result.ErrorMessage ?? "Không tải được bảng cá nhân hóa."
+                    "NOT_AUTHENTICATED" => AppStrings.DangNhapDeDongBoLich,
+                    "NETWORK_ERROR" => AppStrings.DangKhongCoMangBanVan,
+                    _ => dashTask.Result.UserMessage(AppStrings.KhongTaiDuocBangCaNhan)
                 };
                 RadarUpdated?.Invoke(this, CurrentRadar);
                 return;
@@ -225,11 +227,11 @@ public partial class PersonalizationViewModel : BaseViewModel
 
             if (!res.IsSuccess)
             {
-                ErrorMessage = res.ErrorMessage ?? "Không lưu được mục tiêu học.";
+                ErrorMessage = res.UserMessage(AppStrings.KhongLuuDuocMucTieuHoc);
                 return;
             }
 
-            StatusMessage = $"Đã cập nhật mục tiêu: {ProficiencyAndAdaptiveEngine.GetGoalLabelVi(SelectedGoal)}!";
+            StatusMessage = string.Format(AppStrings.DaCapNhatMucTieuFormat, ProficiencyAndAdaptiveEngine.GetGoalLabelVi(SelectedGoal));
         }
         finally
         {
@@ -269,13 +271,13 @@ public partial class PersonalizationViewModel : BaseViewModel
         {
             _consecutiveCorrect++;
             _consecutiveWrong = 0;
-            LastAnswerFeedback = $"✓ Chính xác! {CurrentQuestion.ExplanationVi}";
+            LastAnswerFeedback = string.Format(AppStrings.ChinhXacFormat, CurrentQuestion.ExplanationVi);
         }
         else
         {
             _consecutiveWrong++;
             _consecutiveCorrect = 0;
-            LastAnswerFeedback = $"✗ Đáp án đúng: {CurrentQuestion.CorrectAnswer}. {CurrentQuestion.ExplanationVi}";
+            LastAnswerFeedback = string.Format(AppStrings.DapAnDungFormat, CurrentQuestion.CorrectAnswer, CurrentQuestion.ExplanationVi);
         }
 
         _currentAdaptiveLevel = ProficiencyAndAdaptiveEngine.GetNextAdaptiveDifficulty(
@@ -301,8 +303,8 @@ public partial class PersonalizationViewModel : BaseViewModel
 
         _askedQuestionIds.Add(next.QuestionId);
         CurrentQuestion = next;
-        PlacementProgressText = $"Câu {_adaptiveAnswers.Count + 1}/{AdaptiveTotalQuestions}";
-        PlacementDifficultyBadge = $"Độ khó thích ứng: {next.DifficultyCefr} • {ProficiencyAndAdaptiveEngine.GetSkillLabelVi(next.Skill)}";
+        PlacementProgressText = string.Format(AppStrings.CauFormat, _adaptiveAnswers.Count + 1, AdaptiveTotalQuestions);
+        PlacementDifficultyBadge = string.Format(AppStrings.DoKhoThichUngFormat, next.DifficultyCefr, ProficiencyAndAdaptiveEngine.GetSkillLabelVi(next.Skill));
 
         CurrentOptions.Clear();
         foreach (var opt in next.Options)
@@ -325,7 +327,7 @@ public partial class PersonalizationViewModel : BaseViewModel
             if (res.IsSuccess && res.Value is not null)
             {
                 CurrentRadar = res.Value.Proficiency;
-                StatusMessage = $"Hoàn thành kiểm tra thích ứng! Ước lượng: {res.Value.Proficiency.CefrLabelVi} ({res.Value.Proficiency.OverallScore}/100).";
+                StatusMessage = string.Format(AppStrings.BanLamXongBaiKiemTraFormat, res.Value.Proficiency.CefrLabelVi, res.Value.Proficiency.OverallScore);
                 ActiveTab = "Overview";
                 await LoadAsync();
                 return;
@@ -333,7 +335,7 @@ public partial class PersonalizationViewModel : BaseViewModel
 
             // Fallback offline
             CurrentRadar = ProficiencyAndAdaptiveEngine.EvaluateAdaptivePlacement(_adaptiveAnswers);
-            StatusMessage = $"Hoàn thành (ngoại tuyến)! Ước lượng: {CurrentRadar.CefrLabelVi} ({CurrentRadar.OverallScore}/100).";
+            StatusMessage = string.Format(AppStrings.BanLamXongBaiKiemTraFormat, CurrentRadar.CefrLabelVi, CurrentRadar.OverallScore);
             ActiveTab = "Overview";
         }
         finally

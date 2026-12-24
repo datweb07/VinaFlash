@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.DTOs;
@@ -36,20 +38,20 @@ public partial class CardEditorViewModel : BaseViewModel, IQueryAttributable
     private string _notes = string.Empty;
 
     [ObservableProperty]
-    private string _saveButtonText = "Lưu thẻ mới";
+    private string _saveButtonText = AppStrings.LuuTheMoi;
 
     public CardEditorViewModel(ICardRepository cardRepository, IDateTimeProvider clock, IAutoSyncCoordinator autoSync)
     {
         _cardRepository = cardRepository;
         _clock = clock;
         _autoSync = autoSync;
-        Title = "Thêm thẻ mới";
+        Title = AppStrings.ThemTheMoi;
         FrontText = string.Empty;
         BackText = string.Empty;
         Phonetic = string.Empty;
         ExampleSentence = string.Empty;
         Notes = string.Empty;
-        SaveButtonText = "Lưu thẻ mới";
+        SaveButtonText = AppStrings.LuuTheMoi;
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -64,14 +66,14 @@ public partial class CardEditorViewModel : BaseViewModel, IQueryAttributable
             Guid.TryParse(rawCard?.ToString(), out var parsedCardId))
         {
             _cardId = parsedCardId;
-            Title = "Chỉnh sửa thẻ";
-            SaveButtonText = "Cập nhật thẻ";
+            Title = AppStrings.ChinhSuaThe;
+            SaveButtonText = AppStrings.CapNhatThe;
         }
         else
         {
             _cardId = null;
-            Title = "Thêm thẻ mới";
-            SaveButtonText = "Lưu thẻ mới";
+            Title = AppStrings.ThemTheMoi;
+            SaveButtonText = AppStrings.LuuTheMoi;
         }
     }
 
@@ -91,7 +93,7 @@ public partial class CardEditorViewModel : BaseViewModel, IQueryAttributable
             _existingCard = await _cardRepository.GetByIdAsync(_cardId.Value);
             if (_existingCard is null)
             {
-                ErrorMessage = "Không tìm thấy thẻ để chỉnh sửa.";
+                ErrorMessage = AppStrings.KhongTimThayTheDeChinh;
                 return;
             }
 
@@ -103,7 +105,7 @@ public partial class CardEditorViewModel : BaseViewModel, IQueryAttributable
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Lỗi tải thẻ: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.LoiTaiTheBanThuLai);
         }
         finally
         {
@@ -190,7 +192,7 @@ public partial class CardEditorViewModel : BaseViewModel, IQueryAttributable
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể lưu thẻ: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheLuuTheBanThu);
         }
         finally
         {

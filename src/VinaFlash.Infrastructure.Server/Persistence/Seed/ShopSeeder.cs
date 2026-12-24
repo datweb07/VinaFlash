@@ -142,7 +142,7 @@ public static class ShopSeeder
             {
                 Code = "gift_cheer_coffee",
                 Name = "Ly Cà Phê Cố Lên",
-                Description = "Cổ vũ bạn bè giữ streak: người nhận mở ra được 35 Xu học tập.",
+                Description = "Cổ vũ bạn bè giữ chuỗi: người nhận mở ra được 35 Xu học tập.",
                 Category = ShopItemCategory.Gift,
                 Currency = CurrencyType.Coin,
                 Price = 50,

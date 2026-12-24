@@ -1,3 +1,4 @@
+using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Mobile.Components;
@@ -36,7 +37,7 @@ public sealed class AuthPage : VfPage, IQueryAttributable
         Body.Add(_switch);
         _forgot = new OutlinedButton
         {
-            Text = "Quên mật khẩu?", IsTextOnly = true, Tone = ComponentTone.Neutral, IsVisible = false,
+            Text = AppStrings.QuenMatKhau, IsTextOnly = true, Tone = ComponentTone.Neutral, IsVisible = false,
             Command = new Command(() => Go("password"))
         };
         Body.Add(_forgot);
@@ -81,7 +82,7 @@ public sealed class AuthPage : VfPage, IQueryAttributable
             if (!result.IsSuccess || result.Value is null)
             {
                 Show(result.ErrorCode == "NETWORK_ERROR" ? AppStrings.NoNetwork
-                    : _register ? result.ErrorMessage ?? AppStrings.NoNetwork
+                    : _register ? result.UserMessage(AppStrings.NoNetwork)
                     : AppStrings.AuthFailed);
                 return;
             }

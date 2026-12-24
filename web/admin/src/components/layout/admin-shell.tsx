@@ -34,14 +34,14 @@ const NAV_ITEMS = [
   { href: "/content", label: "Nội dung học", icon: BookOpen },
   { href: "/workflow", label: "Duyệt nội dung", icon: FileCheck2 },
   { href: "/events", label: "Sự kiện theo mùa", icon: CalendarHeart },
-  { href: "/economy", label: "Kinh tế & Shop", icon: Coins },
+  { href: "/economy", label: "Xu và cửa hàng", icon: Coins },
   { href: "/moderation", label: "Kiểm duyệt & Gian lận", icon: ShieldAlert },
   { href: "/campaigns", label: "Chiến dịch & AI", icon: Megaphone },
   { href: "/support", label: "Hỗ trợ người dùng", icon: Headphones },
   { href: "/media", label: "Thư viện Media", icon: ImageIcon },
   { href: "/achievements", label: "Thành tích & Cấu hình", icon: Award },
   { href: "/audit-logs", label: "Nhật ký thao tác", icon: FileClock },
-  { href: "/health", label: "Sức khỏe hệ thống", icon: Activity },
+  { href: "/health", label: "Tình trạng hoạt động", icon: Activity },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

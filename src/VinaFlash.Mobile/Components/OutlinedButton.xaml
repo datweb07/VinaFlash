@@ -17,6 +17,7 @@
         <Button
             x:Name="InnerButton"
             Text="{Binding Text, Source={x:Reference Root}}"
+            ImageSource="{Binding IconSource, Source={x:Reference Root}}"
             Command="{Binding Command, Source={x:Reference Root}}"
             CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}"
             VerticalOptions="Start"

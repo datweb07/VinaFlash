@@ -40,7 +40,7 @@ export default function UserSupportPage() {
         }),
       }),
     onSuccess: () => {
-      toast.success("Đã khôi phục streak cho học viên & ghi AuditLog.");
+      toast.success("Đã khôi phục chuỗi cho học viên.");
       setReason("");
       qc.invalidateQueries({ queryKey: ["admin-support-users"] });
     },
@@ -52,7 +52,7 @@ export default function UserSupportPage() {
       <div>
         <h1 className="text-2xl font-semibold">Hỗ trợ người dùng (CSKH)</h1>
         <p className="text-sm text-[var(--text-secondary)]">
-          Tra cứu nhanh ví Xu/Kim cương, streak của học viên và hỗ trợ khôi phục streak có ghi AuditLog bắt buộc.
+          Tra cứu nhanh ví Xu/Kim cương, chuỗi ngày học và khôi phục chuỗi (có lưu nhật ký).
         </p>
       </div>
 
@@ -88,7 +88,7 @@ export default function UserSupportPage() {
                 <div className="flex items-center gap-2">
                   {u.isLocked && <Badge tone="error">Đang khóa</Badge>}
                   <Button size="sm" variant="secondary" onClick={() => setSelectedUser(u)}>
-                    Hỗ trợ Streak
+                    Hỗ trợ chuỗi ngày học
                   </Button>
                 </div>
               </div>
@@ -105,7 +105,7 @@ export default function UserSupportPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
               type="number"
-              placeholder="Số ngày Streak khôi phục"
+              placeholder="Số ngày chuỗi khôi phục"
               value={restoredStreak}
               onChange={(e) => setRestoredStreak(e.target.value)}
             />
@@ -120,7 +120,7 @@ export default function UserSupportPage() {
               disabled={restoreStreakMutation.isPending || reason.trim().length < 5}
               onClick={() => restoreStreakMutation.mutate()}
             >
-              Xác nhận khôi phục Streak
+              Xác nhận khôi phục chuỗi
             </Button>
             <Button variant="ghost" onClick={() => setSelectedUser(null)}>
               Đóng

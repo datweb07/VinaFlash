@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -17,7 +19,7 @@ public sealed class AchievementItemViewModel
     public string ProgressText { get; init; } = string.Empty;
     public bool IsUnlocked { get; init; }
     public ComponentTone Tone => IsUnlocked ? ComponentTone.Success : ComponentTone.Neutral;
-    public string StatusText => IsUnlocked ? "Đã đạt" : "Chưa đạt";
+    public string StatusText => IsUnlocked ? AppStrings.DaDat : AppStrings.ChuaDat;
 }
 
 public sealed class LeaderboardItemViewModel
@@ -28,7 +30,7 @@ public sealed class LeaderboardItemViewModel
     public int CurrentStreak { get; init; }
     public bool IsCurrentUser { get; init; }
     public string RankText => $"#{Rank}";
-    public string SubText => $"Streak {CurrentStreak} ngày";
+    public string SubText => string.Format(AppStrings.ChuoiNgayFormat, CurrentStreak);
     public ComponentTone XpTone => IsCurrentUser ? ComponentTone.Accent : ComponentTone.Neutral;
 }
 
@@ -65,10 +67,10 @@ public partial class StatsViewModel : BaseViewModel
     private int _heartsCount = 5;
 
     [ObservableProperty]
-    private string _featuredAchievementTitle = "Một tuần chăm chỉ";
+    private string _featuredAchievementTitle = AppStrings.MotTuanChamChi;
 
     [ObservableProperty]
-    private string _featuredAchievementDescription = "Duy trì thói quen học mỗi ngày để mở khóa huy hiệu đầu tiên!";
+    private string _featuredAchievementDescription = AppStrings.DuyTriThoiQuenHocMoi;
 
     [ObservableProperty]
     private double _retentionRatePercent;
@@ -77,7 +79,7 @@ public partial class StatsViewModel : BaseViewModel
     private int _totalReviews;
 
     [ObservableProperty]
-    private string _streakMessage = "Bắt đầu học hôm nay để tạo chuỗi streak!";
+    private string _streakMessage = AppStrings.BatDauHocHomNayDe;
 
     [ObservableProperty]
     private int _againCount;
@@ -116,7 +118,7 @@ public partial class StatsViewModel : BaseViewModel
     private int _totalCardsCount;
 
     [ObservableProperty]
-    private string _leaderboardNote = "Đăng nhập và kết nối mạng để xem bảng xếp hạng tuần (Top 20).";
+    private string _leaderboardNote = AppStrings.DangNhapVaKetNoiMang;
 
     [ObservableProperty]
     private bool _hasLeaderboard;
@@ -139,7 +141,7 @@ public partial class StatsViewModel : BaseViewModel
         _apiClient = apiClient;
         _appPreferences = appPreferences;
         _clock = clock;
-        Title = "Thành tích";
+        Title = AppStrings.ThanhTich;
     }
 
     [RelayCommand]
@@ -164,10 +166,10 @@ public partial class StatsViewModel : BaseViewModel
 
             StreakMessage = CurrentStreakDays switch
             {
-                0 => "Hãy hoàn thành 1 bài học hoặc ôn thẻ hôm nay để bắt đầu chuỗi streak!",
-                1 => "Khởi đầu thuận lợi! Duy trì đều đặn mỗi ngày nhé.",
-                < 7 => $"Đang giữ phong độ {CurrentStreakDays} ngày liên tiếp!",
-                _ => $"Xuất sắc! Chuỗi {CurrentStreakDays} ngày liên tiếp không gián đoạn."
+                0 => AppStrings.HayHoanThanh1BaiHoc,
+                1 => AppStrings.KhoiDauThuanLoiDuyTri,
+                < 7 => string.Format(AppStrings.DangGiuPhongDoNgayLienFormat, CurrentStreakDays),
+                _ => string.Format(AppStrings.XuatSacChuoiNgayLienTiepFormat, CurrentStreakDays)
             };
 
             // Biểu đồ 7 ngày gần nhất
@@ -221,15 +223,15 @@ public partial class StatsViewModel : BaseViewModel
             }
             else if (CurrentStreakDays > 0)
             {
-                FeaturedAchievementTitle = "Một tuần chăm chỉ";
-                FeaturedAchievementDescription = $"Bạn đã học {CurrentStreakDays} ngày liên tiếp. Giữ vững phong độ nhé!";
+                FeaturedAchievementTitle = AppStrings.MotTuanChamChi;
+                FeaturedAchievementDescription = string.Format(AppStrings.BanDaHocNgayLienTiepFormat, CurrentStreakDays);
             }
 
             ChartDataUpdated?.Invoke();
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể tải thống kê: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheTaiThongKeBan);
         }
         finally
         {
@@ -261,15 +263,15 @@ public partial class StatsViewModel : BaseViewModel
         Achievements.Clear();
         Achievements.Add(new AchievementItemViewModel
         {
-            Title = "Tích lũy 100 XP",
-            Description = "Đạt tổng cộng 100 XP từ các bài học.",
+            Title = AppStrings.TichLuy100Xp,
+            Description = AppStrings.DatTongCong100XpTu,
             ProgressText = $"{Math.Min(local.TotalXp, 100)} / 100",
             IsUnlocked = local.TotalXp >= 100
         });
         Achievements.Add(new AchievementItemViewModel
         {
-            Title = "Chuỗi 3 ngày",
-            Description = "Duy trì chuỗi học 3 ngày liên tiếp.",
+            Title = AppStrings.Chuoi3Ngay,
+            Description = AppStrings.DuyTriChuoiHoc3Ngay,
             ProgressText = $"{Math.Min(local.LongestStreak, 3)} / 3",
             IsUnlocked = local.LongestStreak >= 3
         });
@@ -312,7 +314,7 @@ public partial class StatsViewModel : BaseViewModel
                     LeaderboardEntries.Add(new LeaderboardItemViewModel
                     {
                         Rank = e.Rank,
-                        DisplayName = e.IsCurrentUser ? $"{e.DisplayName} (Bạn)" : e.DisplayName,
+                        DisplayName = e.IsCurrentUser ? string.Format(AppStrings.BanFormat, e.DisplayName) : e.DisplayName,
                         WeeklyXp = e.WeeklyXp,
                         CurrentStreak = e.CurrentStreak,
                         IsCurrentUser = e.IsCurrentUser
@@ -326,7 +328,7 @@ public partial class StatsViewModel : BaseViewModel
                     LeaderboardEntries.Add(new LeaderboardItemViewModel
                     {
                         Rank = me.Rank,
-                        DisplayName = $"{me.DisplayName} (Bạn)",
+                        DisplayName = string.Format(AppStrings.BanFormat, me.DisplayName),
                         WeeklyXp = me.WeeklyXp,
                         CurrentStreak = me.CurrentStreak,
                         IsCurrentUser = true
@@ -334,12 +336,12 @@ public partial class StatsViewModel : BaseViewModel
                 }
 
                 HasLeaderboard = LeaderboardEntries.Count > 0;
-                LeaderboardNote = $"Tuần {lbRes.Value.WeekStartLocal:dd/MM} - {lbRes.Value.WeekEndLocal:dd/MM}";
+                LeaderboardNote = string.Format(AppStrings.TuanFormat, lbRes.Value.WeekStartLocal, lbRes.Value.WeekEndLocal);
             }
             else
             {
                 HasLeaderboard = false;
-                LeaderboardNote = "Đăng nhập ở tab Hồ sơ để tham gia bảng xếp hạng tuần (Top 20).";
+                LeaderboardNote = AppStrings.DangNhapOTabHoSo2;
             }
         }
         catch

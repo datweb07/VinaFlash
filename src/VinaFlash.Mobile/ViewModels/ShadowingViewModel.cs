@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -59,14 +61,14 @@ public sealed partial class ShadowingViewModel : BaseViewModel
 {
     private static readonly IReadOnlyList<ShadowingPromptItem> BuiltInPrompts =
     [
-        new("Chào hỏi", "Good morning, how are you doing today?", "/ɡʊd ˈmɔːr.nɪŋ haʊ ɑːr juː ˈduː.ɪŋ təˈdeɪ/", "Chào buổi sáng, hôm nay bạn thế nào?"),
-        new("Làm quen", "Nice to meet you, my name is Minh.", "/naɪs tuː miːt juː maɪ neɪm ɪz mɪn/", "Rất vui được gặp bạn, tên tôi là Minh."),
-        new("Quán cà phê", "Could I have a cup of iced coffee, please?", "/kʊd aɪ hæv ə kʌp əv aɪst ˈkɒf.i pliːz/", "Cho tôi một ly cà phê đá được không?"),
-        new("Hỏi đường", "Excuse me, where is the nearest bus stop?", "/ɪkˈskjuːz miː weər ɪz ðə ˈnɪə.rɪst bʌs stɒp/", "Xin lỗi, trạm xe buýt gần nhất ở đâu vậy?"),
-        new("Mua sắm", "How much does this jacket cost?", "/haʊ mʌtʃ dʌz ðɪs ˈdʒæk.ɪt kɒst/", "Chiếc áo khoác này giá bao nhiêu tiền?"),
-        new("Công việc", "I will send you the report this afternoon.", "/aɪ wɪl send juː ðə rɪˈpɔːrt ðɪs ˌæf.tərˈnuːn/", "Tôi sẽ gửi báo cáo cho bạn vào chiều nay."),
-        new("Đặt lịch", "Are you free for a quick meeting tomorrow?", "/ɑːr juː friː fɔːr ə kwɪk ˈmiː.tɪŋ təˈmɒr.əʊ/", "Ngày mai bạn có rảnh họp nhanh một chút không?"),
-        new("Cảm ơn", "Thank you so much for your help today.", "/θæŋk juː səʊ mʌtʃ fɔːr jɔːr help təˈdeɪ/", "Cảm ơn bạn rất nhiều vì sự giúp đỡ hôm nay.")
+        new(AppStrings.ChaoHoi, "Good morning, how are you doing today?", AppStrings.DMRNHaR, AppStrings.ChaoBuoiSangHomNayBan),
+        new(AppStrings.LamQuen, "Nice to meet you, my name is Minh.", AppStrings.NaSTuMiTJu, AppStrings.RatVuiDuocGapBanTen),
+        new(AppStrings.QuanCaPhe, "Could I have a cup of iced coffee, please?", AppStrings.KDAHVK, AppStrings.ChoToiMotLyCaPhe),
+        new(AppStrings.HoiDuong, "Excuse me, where is the nearest bus stop?", AppStrings.KSkjuZMiWeR, AppStrings.XinLoiTramXeBuytGan),
+        new(AppStrings.MuaSam, "How much does this jacket cost?", AppStrings.HaMTDZS, AppStrings.ChiecAoKhoacNayGiaBao),
+        new(AppStrings.ReasonWork, "I will send you the report this afternoon.", AppStrings.AWLSendJuR, AppStrings.ToiSeGuiBaoCaoCho),
+        new(AppStrings.DatLich, "Are you free for a quick meeting tomorrow?", AppStrings.RJuFriFRKw, AppStrings.NgayMaiBanCoRanhHop),
+        new(AppStrings.CamOn, "Thank you so much for your help today.", AppStrings.KJuSMTF, AppStrings.CamOnBanRatNhieuVi)
     ];
 
     private readonly ITextToSpeechService _tts;
@@ -100,7 +102,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
     private bool _isListening;
 
     [ObservableProperty]
-    private string _countdownText = "Nhấn micro và lặp lại câu mẫu";
+    private string _countdownText = AppStrings.NhanMicroVaLapLaiCau;
 
     [ObservableProperty]
     private bool _showManualFallback;
@@ -129,8 +131,8 @@ public sealed partial class ShadowingViewModel : BaseViewModel
     [ObservableProperty]
     private bool _permissionDeniedPermanently;
 
-    public string MicButtonText => IsListening ? "DỪNG NGHE" : "NHẤN ĐỂ LẶP LẠI";
-    public string RecordSampleButtonText => IsRecordingSample ? "Dừng ghi âm nghe lại" : "Ghi âm để nghe lại giọng mình";
+    public string MicButtonText => IsListening ? AppStrings.DungNghe : AppStrings.NhanDeLapLai;
+    public string RecordSampleButtonText => IsRecordingSample ? AppStrings.DungGhiAmNgheLai : AppStrings.GhiAmDeNgheLaiGiong;
 
     public ObservableCollection<WordScoreChipItem> WordScores { get; } = new();
 
@@ -146,7 +148,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         _assessor = assessor;
         _tempAudio = tempAudio;
         _reduceMotion = reduceMotion;
-        Title = "Luyện nói Shadowing";
+        Title = AppStrings.PracticeSpeak;
         ShowManualFallback = !speechRecognizer.IsNativeSpeechSupported;
         LoadCurrentPrompt();
     }
@@ -173,8 +175,8 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         Phonetic = item.Phonetic;
         TranslationVi = item.TranslationVi;
         CountdownText = ShowManualFallback
-            ? "Nghe giọng mẫu rồi nhập câu bạn đọc (chế độ Windows)"
-            : "Bước 1: Nghe câu mẫu • Bước 2: Nhấn micro và lặp lại";
+            ? AppStrings.NgheGiongMauRoiNhapCau
+            : AppStrings.Buoc1NgheCauMauBuoc;
 
         Waveform.ReduceMotion = _reduceMotion.IsReduceMotionEnabled;
         Waveform.Reset();
@@ -235,7 +237,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
 
             if (!stt.IsSuccess)
             {
-                ErrorMessage = stt.ErrorMessage;
+                ErrorMessage = UserMessageMapper.For(null, stt.ErrorMessage, AppStrings.ChuaNgheRoBanThuLai);
                 PermissionDeniedPermanently = stt.PermissionDeniedPermanently;
                 if (stt.ErrorCode is "FALLBACK_MANUAL_INPUT" or "SPEECH_SERVICE_UNAVAILABLE")
                 {
@@ -260,7 +262,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
     {
         if (string.IsNullOrWhiteSpace(ManualTranscriptInput))
         {
-            ErrorMessage = "Hãy nhập câu tiếng Anh bạn vừa đọc để chấm phát âm.";
+            ErrorMessage = AppStrings.HayNhapCauTiengAnhBan;
             return;
         }
 
@@ -282,7 +284,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         IsRecordingSample = started;
         if (!started)
         {
-            ErrorMessage = "Không thể khởi động ghi âm tạm thời. Hãy kiểm tra quyền Micro.";
+            ErrorMessage = AppStrings.KhongTheKhoiDongGhiAm;
         }
     }
 
@@ -330,8 +332,8 @@ public sealed partial class ShadowingViewModel : BaseViewModel
     private async Task EvaluateTranscriptAsync(string transcript)
     {
         var result = await _assessor.AssessAsync(TargetSentence, transcript, passThreshold: 70.0);
-        RecognizedText = $"Bạn đã nói: \"{result.RecognizedText}\"";
-        ScoreHeadline = $"Độ khớp: {result.OverallScorePercent:0.#}% • {(result.IsPassed ? "Đạt!" : "Thử lại nhé")}";
+        RecognizedText = string.Format(AppStrings.BanDaNoiFormat, result.RecognizedText);
+        ScoreHeadline = string.Format(AppStrings.DoKhopFormat, result.OverallScorePercent, ((result.IsPassed ? AppStrings.Dat : AppStrings.ThuLaiNhe)));
         FeedbackMessage = result.FeedbackMessage;
         HasAssessment = true;
 
@@ -354,7 +356,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
             {
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    CountdownText = $"Đang nghe... còn {remaining} giây";
+                    CountdownText = string.Format(AppStrings.DangNgheConGiayFormat, remaining);
                     Waveform.Advance(0.28);
                     RequestWaveformInvalidate?.Invoke();
                 });

@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Social;
 using VinaFlash.Domain.Enums;
@@ -22,7 +23,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
     private bool _searchRequested;
     private FriendsData? _data;
 
-    public FriendsPage() : base("Thêm bạn", back: true)
+    public FriendsPage() : base(AppStrings.AddFriend, back: true)
     {
     }
 
@@ -59,12 +60,12 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         // Dưới 16 tuổi vẫn phải chỉnh được quyền riêng tư
         if (friends.ErrorCode == "HTTP_403")
         {
-            return Result<FriendsData>.Success(new FriendsData([], [], privacy.Value, friends.ErrorMessage));
+            return Result<FriendsData>.Success(new FriendsData([], [], privacy.Value, friends.UserMessage(AppStrings.KhongTaiDuocDanhSachBan)));
         }
 
         if (!friends.IsSuccess)
         {
-            return Result<FriendsData>.Failure(friends.ErrorCode ?? "ERROR", friends.ErrorMessage ?? "Không tải được danh sách bạn.");
+            return Result<FriendsData>.Failure(friends.ErrorCode ?? "ERROR", friends.UserMessage(AppStrings.KhongTaiDuocDanhSachBan));
         }
 
         var requests = await Api.GetPendingFriendRequestsAsync();
@@ -76,11 +77,11 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         _data = data;
         int incoming = data.Requests.Count(r => r.IsIncoming);
         Top = Segments(_tab, Select,
-            ("friends", "Bạn bè"), ("requests", incoming > 0 ? $"Lời mời ({incoming})" : "Lời mời"),
-            ("search", "Tìm bạn"), ("privacy", "Riêng tư"));
+            ("friends", AppStrings.TabSocial), ("requests", incoming > 0 ? string.Format(AppStrings.LoiMoiFormat, incoming) : AppStrings.LoiMoi),
+            ("search", AppStrings.TimBan), ("privacy", AppStrings.RiengTu));
 
         if (_tab == "privacy") return PrivacyRows(data);
-        if (data.Restriction is { } restriction) return [() => Note("Kết bạn đang tắt", restriction)];
+        if (data.Restriction is { } restriction) return [() => Note(AppStrings.KetBanDangTat, restriction)];
         return _tab switch
         {
             "requests" => RequestRows(data),
@@ -104,11 +105,11 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
     {
         var rows = new List<Func<View>>
         {
-            () => Action("MỜI BẠN (MÃ QR)", () => Shell.Current.GoToAsync("invite"), ComponentTone.Accent)
+            () => Action(AppStrings.MoiBanMaQr, () => Shell.Current.GoToAsync("invite"), ComponentTone.Accent)
         };
         if (data.Friends.Count == 0)
         {
-            rows.Add(() => Note("Chưa có bạn bè", "Tìm bạn bằng tên người dùng, hoặc đưa mã QR cho bạn quét."));
+            rows.Add(() => Note(AppStrings.ChuaCoBanBe, AppStrings.TimBanBangTenNguoiDung));
             return rows;
         }
 
@@ -116,10 +117,10 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         {
             rows.Add(() => Card(
                 Person(friend.DisplayName, friend.Username,
-                    friend.CurrentStreak is { } streak ? $"{friend.TotalXp} XP · chuỗi {streak} ngày" : $"{friend.TotalXp} XP"),
+                    friend.CurrentStreak is { } streak ? string.Format(AppStrings.XpChuoiNgayFormat, friend.TotalXp, streak) : $"{friend.TotalXp} XP"),
                 Pair(
-                    Action("HỒ SƠ", () => OpenProfileAsync(friend.Username), ComponentTone.Neutral),
-                    Action("HỦY KẾT BẠN", () => RemoveAsync(friend), ComponentTone.Error))));
+                    Action(AppStrings.HoSo, () => OpenProfileAsync(friend.Username), ComponentTone.Neutral),
+                    Action(AppStrings.HuyKetBan2, () => RemoveAsync(friend), ComponentTone.Error))));
         }
 
         return rows;
@@ -127,18 +128,18 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
 
     private IReadOnlyList<Func<View>> RequestRows(FriendsData data)
     {
-        if (data.Requests.Count == 0) return [() => Note("Không có lời mời nào", "Lời mời đến và đã gửi sẽ hiện ở đây.")];
+        if (data.Requests.Count == 0) return [() => Note(AppStrings.KhongCoLoiMoiNao, AppStrings.LoiMoiDenVaDaGui)];
 
         var rows = new List<Func<View>>();
         foreach (var request in data.Requests.OrderByDescending(r => r.IsIncoming))
         {
             rows.Add(() => Card(
-                Person(request.DisplayName, request.Username, request.IsIncoming ? "Muốn kết bạn với bạn" : "Đang chờ đồng ý"),
+                Person(request.DisplayName, request.Username, request.IsIncoming ? AppStrings.MuonKetBanVoiBan : AppStrings.DangChoDongY),
                 request.IsIncoming
                     ? Pair(
-                        Action("ĐỒNG Ý", () => RunAsync(() => Api.RespondFriendRequestAsync(request.FriendshipId, true), "Chưa đồng ý được")),
-                        Action("TỪ CHỐI", () => RunAsync(() => Api.RespondFriendRequestAsync(request.FriendshipId, false), "Chưa từ chối được"), ComponentTone.Neutral))
-                    : Action("THU HỒI", () => RunAsync(() => Api.RemoveOrCancelFriendAsync(request.OtherUserId), "Chưa thu hồi được"), ComponentTone.Neutral)));
+                        Action(AppStrings.DongY2, () => RunAsync(() => Api.RespondFriendRequestAsync(request.FriendshipId, true), AppStrings.ChuaDongYDuoc)),
+                        Action(AppStrings.TuChoi, () => RunAsync(() => Api.RespondFriendRequestAsync(request.FriendshipId, false), AppStrings.ChuaTuChoiDuoc), ComponentTone.Neutral))
+                    : Action(AppStrings.ThuHoi, () => RunAsync(() => Api.RemoveOrCancelFriendAsync(request.OtherUserId), AppStrings.ChuaThuHoiDuoc), ComponentTone.Neutral)));
         }
 
         return rows;
@@ -150,10 +151,10 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         {
             () =>
             {
-                var entry = new Entry { Placeholder = "Tên người dùng hoặc mã kết bạn", Text = _query, ReturnType = ReturnType.Search };
+                var entry = new Entry { Placeholder = AppStrings.TenNguoiDungHoacMaKet, Text = _query, ReturnType = ReturnType.Search };
                 entry.TextChanged += (_, e) => _query = e.NewTextValue ?? string.Empty;
                 entry.Completed += async (_, _) => await SearchAsync();
-                return Card(entry, Action("TÌM", SearchAsync));
+                return Card(entry, Action(AppStrings.Tim, SearchAsync));
             }
         };
 
@@ -163,18 +164,18 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         }
         else if (_searchError is not null)
         {
-            rows.Add(() => Note("Chưa tìm được", _searchError));
+            rows.Add(() => Note(AppStrings.ChuaTimDuoc, _searchError));
         }
         else if (_results is { Count: 0 })
         {
-            rows.Add(() => Note("Không tìm thấy ai", "Kiểm tra lại tên người dùng hoặc mã kết bạn."));
+            rows.Add(() => Note(AppStrings.KhongTimThayAi, AppStrings.KiemTraLaiTenNguoiDung));
         }
         else if (_results is not null)
         {
             foreach (var user in _results) rows.Add(() => ResultRow(user));
         }
 
-        rows.Add(() => Action("MÃ CỦA TÔI", () => Shell.Current.GoToAsync("invite"), ComponentTone.Accent));
+        rows.Add(() => Action(AppStrings.MaCuaToi, () => Shell.Current.GoToAsync("invite"), ComponentTone.Accent));
         return rows;
     }
 
@@ -182,17 +183,17 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
     {
         string status = user.RelationshipStatus switch
         {
-            FriendshipStatus.Accepted => "Đã là bạn bè",
-            FriendshipStatus.Pending => user.IsIncomingRequest ? "Đang gửi lời mời cho bạn" : "Đã gửi lời mời",
-            _ => user.TitleName ?? "Học viên VinaFlash"
+            FriendshipStatus.Accepted => AppStrings.DaLaBanBe,
+            FriendshipStatus.Pending => user.IsIncomingRequest ? AppStrings.DangGuiLoiMoiChoBan : AppStrings.DaGuiLoiMoi,
+            _ => user.TitleName ?? AppStrings.HocVienVinaflash
         };
-        var profile = Action("HỒ SƠ", () => OpenProfileAsync(user.Username), ComponentTone.Neutral);
+        var profile = Action(AppStrings.HoSo, () => OpenProfileAsync(user.Username), ComponentTone.Neutral);
         return Card(
             Person(user.DisplayName, user.Username, status),
             user.RelationshipStatus is null
-                ? Pair(profile, Action("KẾT BẠN", async () =>
+                ? Pair(profile, Action(AppStrings.KetBan2, async () =>
                 {
-                    if (await RunAsync(() => Api.SendFriendRequestAsync(user.UserId), "Chưa gửi được")) await SearchAsync();
+                    if (await RunAsync(() => Api.SendFriendRequestAsync(user.UserId), AppStrings.ChuaGuiDuoc)) await SearchAsync();
                 }))
                 : profile);
     }
@@ -201,20 +202,20 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
     {
         if (data.Privacy is not { } privacy)
         {
-            return [() => Note("Chưa tải được cài đặt", "Kiểm tra kết nối rồi mở lại trang này.")];
+            return [() => Note(AppStrings.ChuaTaiDuocCaiDat, AppStrings.KiemTraKetNoiRoiMo)];
         }
 
         return
         [
-            () => Styled("Ai xem được hồ sơ của bạn?", "VfHeading"),
+            () => Styled(AppStrings.AiXemDuocHoSoCua, "VfHeading"),
             () => Segments(privacy.Visibility.ToString(),
                 key => _ = SaveAsync(privacy with { Visibility = Enum.Parse<ProfileVisibility>(key) }),
-                (nameof(ProfileVisibility.Private), "Riêng tư"),
-                (nameof(ProfileVisibility.FriendsOnly), "Bạn bè"),
-                (nameof(ProfileVisibility.Public), "Công khai")),
-            () => Switch("Hiện chuỗi ngày trên hồ sơ", privacy.ShowStreakOnProfile,
+                (nameof(ProfileVisibility.Private), AppStrings.RiengTu),
+                (nameof(ProfileVisibility.FriendsOnly), AppStrings.TabSocial),
+                (nameof(ProfileVisibility.Public), AppStrings.CongKhai)),
+            () => Switch(AppStrings.HienChuoiNgayTrenHoSo, privacy.ShowStreakOnProfile,
                 on => _ = SaveAsync(privacy with { ShowStreakOnProfile = on })),
-            () => Switch("Chia sẻ thành tích lên bảng tin", privacy.ShowActivityOnFeed,
+            () => Switch(AppStrings.ChiaSeThanhTichLenBang, privacy.ShowActivityOnFeed,
                 on => _ = SaveAsync(privacy with { ShowActivityOnFeed = on }))
         ];
     }
@@ -239,7 +240,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         var result = await Api.UpdatePrivacySettingsAsync(settings);
         if (!result.IsSuccess)
         {
-            await Dialogs.AlertAsync("Chưa lưu được", result.ErrorMessage ?? "Kiểm tra kết nối rồi thử lại nhé.");
+            await Dialogs.AlertAsync(AppStrings.ChuaLuuDuoc, result.UserMessage(AppStrings.KiemTraKetNoiRoiThu));
             Redraw();
             return;
         }
@@ -251,8 +252,8 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
     {
         if (_searching) return;
         _searchError = SocialPrivacyPolicy.IsLikelyEmailQuery(_query)
-            ? "Không tìm theo email để giữ an toàn. Hãy nhập tên người dùng hoặc mã kết bạn."
-            : _query.Trim().Length < 2 ? "Nhập ít nhất 2 ký tự." : null;
+            ? AppStrings.KhongTimTheoEmailDeGiu
+            : _query.Trim().Length < 2 ? AppStrings.NhapItNhat2KyTu : null;
         if (_searchError is not null)
         {
             _results = null;
@@ -266,18 +267,18 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         _searching = false;
         _results = result.IsSuccess ? [.. result.Value ?? []] : null;
         _searchError = result.IsSuccess ? null
-            : result.ErrorCode == "NETWORK_ERROR" ? "Đang mất mạng." : result.ErrorMessage ?? "Bạn thử lại sau.";
+            : result.ErrorCode == "NETWORK_ERROR" ? AppStrings.DangMatMang : result.UserMessage(AppStrings.BanThuLaiSau);
         Redraw();
     }
 
     private async Task RemoveAsync(FriendSummaryDto friend)
     {
-        if (!await Dialogs.ConfirmAsync("Hủy kết bạn", $"Hủy kết bạn với {friend.DisplayName}?", "Hủy kết bạn", "Giữ lại", isDanger: true))
+        if (!await Dialogs.ConfirmAsync(AppStrings.HuyKetBan, string.Format(AppStrings.HuyKetBanVoiFormat, friend.DisplayName), AppStrings.HuyKetBan, AppStrings.GiuLai, isDanger: true))
         {
             return;
         }
 
-        await RunAsync(() => Api.RemoveOrCancelFriendAsync(friend.UserId), "Chưa hủy được");
+        await RunAsync(() => Api.RemoveOrCancelFriendAsync(friend.UserId), AppStrings.ChuaHuyDuoc);
     }
 
     private static Task OpenProfileAsync(string username) =>

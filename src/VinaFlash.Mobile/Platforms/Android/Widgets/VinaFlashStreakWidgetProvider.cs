@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using Android.App;
 using Android.Appwidget;
 using Android.Content;
@@ -11,7 +12,7 @@ namespace VinaFlash.Mobile.Platforms.Android.Widgets;
 /// Giới hạn trong MAUI: Android chỉ hỗ trợ RemoteViews XML gốc (không render được XAML MAUI),
 /// và tần suất tự cập nhật tối thiểu của OS là 30 phút (cập nhật tức thì qua WidgetStateBridge khi người học xong bài).
 /// </summary>
-[BroadcastReceiver(Label = "VinaFlash Streak", Exported = true)]
+[BroadcastReceiver(Label = "Chuỗi ngày học", Exported = true)]
 [IntentFilter([AppWidgetManager.ActionAppwidgetUpdate])]
 [MetaData("android.appwidget.provider", Resource = "@xml/vinaflash_streak_widget_info")]
 public sealed class VinaFlashStreakWidgetProvider : AppWidgetProvider
@@ -35,8 +36,8 @@ public sealed class VinaFlashStreakWidgetProvider : AppWidgetProvider
         foreach (int widgetId in appWidgetIds)
         {
             var views = new RemoteViews(context.PackageName, Resource.Layout.widget_streak_goal);
-            views.SetTextViewText(Resource.Id.widget_streak_text, $"🔥 {streak} ngày streak");
-            views.SetTextViewText(Resource.Id.widget_goal_text, $"Mục tiêu hôm nay: {todayXp}/{dailyGoal} XP");
+            views.SetTextViewText(Resource.Id.widget_streak_text, string.Format(AppStrings.NgayLienTiepFormat, streak));
+            views.SetTextViewText(Resource.Id.widget_goal_text, string.Format(AppStrings.MucTieuHomNayXpFormat, todayXp, dailyGoal));
 
             var launchIntent = context.PackageManager?.GetLaunchIntentForPackage(context.PackageName ?? string.Empty);
             if (launchIntent is not null)

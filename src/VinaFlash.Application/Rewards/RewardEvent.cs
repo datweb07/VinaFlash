@@ -93,7 +93,7 @@ public sealed record RewardEvent
         {
             Type = RewardEventType.XpGained,
             Title = $"+{Math.Max(0, xpAmount)} XP",
-            Subtitle = subtitle ?? (isProvisional ? "Tạm tính offline • Chờ xác nhận" : "Điểm kinh nghiệm mới"),
+            Subtitle = subtitle ?? (isProvisional ? "Tạm tính · Chờ xác nhận" : "Điểm kinh nghiệm mới"),
             Amount = Math.Max(0, xpAmount),
             IconKey = "xp_bolt",
             Priority = GetDefaultPriority(RewardEventType.XpGained),

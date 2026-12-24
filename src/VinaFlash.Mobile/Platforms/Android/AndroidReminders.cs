@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using Android.App;
 using Android.Content;
 using VinaFlash.Application.Notifications;
@@ -47,8 +48,8 @@ public static class AndroidReminders
         if (Context.GetSystemService(Context.NotificationService) is not NotificationManager manager) return;
         foreach (var (id, name) in new[]
         {
-            (ReminderSchedule.StudyChannel, "Nhắc học"), (ReminderSchedule.FriendsChannel, "Bạn bè"),
-            (ReminderSchedule.EventsChannel, "Sự kiện"), (ReminderSchedule.LeagueChannel, "Giải đấu")
+            (ReminderSchedule.StudyChannel, AppStrings.NhacHoc), (ReminderSchedule.FriendsChannel, AppStrings.TabSocial),
+            (ReminderSchedule.EventsChannel, AppStrings.EventBadgeName), (ReminderSchedule.LeagueChannel, AppStrings.TabLeague)
         })
         {
             manager.CreateNotificationChannel(new NotificationChannel(id, name, NotificationImportance.Default));

@@ -301,7 +301,7 @@ export default function ContentPage() {
       a.download = `${tree?.slug ?? "course"}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success("Đã xuất file JSON khóa học.");
+      toast.success("Đã xuất tệp khóa học.");
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -316,7 +316,7 @@ export default function ContentPage() {
         method: "POST",
         body: text,
       });
-      toast.success(`Đã nhập khóa học "${created.title}" (Draft).`);
+      toast.success(`Đã nhập khóa học "${created.title}" ở dạng bản nháp.`);
       setSelectedCourseId(created.id);
       invalidateTree();
     } catch (err) {
@@ -367,7 +367,7 @@ export default function ContentPage() {
               disabled={createCourseMutation.isPending || !newCourseTitle || !newCourseSlug}
               onClick={() => createCourseMutation.mutate()}
             >
-              Tạo khóa học (Draft)
+              Tạo khóa học (bản nháp)
             </Button>
           </div>
         </SurfaceCard>
@@ -391,7 +391,7 @@ export default function ContentPage() {
               >
                 {(coursesQuery.data ?? []).map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.title} ({c.status === 1 ? "Published" : "Draft"})
+                    {c.title} ({c.status === 1 ? "Đã xuất bản" : "Bản nháp"})
                   </option>
                 ))}
               </Select>
@@ -434,7 +434,7 @@ export default function ContentPage() {
                     <div>
                       <p className="text-sm font-semibold">{unit.title}</p>
                       <Badge tone={unit.status === 1 ? "success" : "neutral"} className="mt-1">
-                        {unit.status === 1 ? "Published" : "Draft"}
+                        {unit.status === 1 ? "Đã xuất bản" : "Bản nháp"}
                       </Badge>
                     </div>
                     <div className="flex gap-1">
@@ -449,7 +449,7 @@ export default function ContentPage() {
                           })
                         }
                       >
-                        {unit.status === 1 ? "Ẩn" : "Publish"}
+                        {unit.status === 1 ? "Ẩn" : "Xuất bản"}
                       </Button>
                       <Button size="sm" variant="outlined" onClick={() => addLessonMutation.mutate(unit.id)}>
                         + Bài
@@ -476,7 +476,7 @@ export default function ContentPage() {
                         >
                           <span className="truncate">{lesson.title}</span>
                           <span className="shrink-0 opacity-80">
-                            {lesson.exercises.length} câu • {lesson.status === 1 ? "Live" : "Draft"}
+                            {lesson.exercises.length} câu • {lesson.status === 1 ? "Đã xuất bản" : "Bản nháp"}
                           </span>
                         </button>
                       );
@@ -502,7 +502,7 @@ export default function ContentPage() {
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg font-semibold">{selectedLesson.title}</h2>
                     <Badge tone={selectedLesson.status === 1 ? "success" : "warning"}>
-                      {selectedLesson.status === 1 ? "Published" : "Draft"}
+                      {selectedLesson.status === 1 ? "Đã xuất bản" : "Bản nháp"}
                     </Badge>
                   </div>
                   <p className="text-xs text-[var(--text-secondary)]">

@@ -72,7 +72,7 @@ public sealed class NotificationService : INotificationService
         string token = request.Token?.Trim() ?? string.Empty;
         if (token.Length < 10)
         {
-            return Result<bool>.Failure("INVALID_TOKEN", "Token thiết bị không hợp lệ.");
+            return Result<bool>.Failure("INVALID_TOKEN", "Chưa bật được thông báo trên máy này.");
         }
 
         var now = _clock.UtcNow;

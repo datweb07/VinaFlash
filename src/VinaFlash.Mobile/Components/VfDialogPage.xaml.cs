@@ -74,15 +74,17 @@ public partial class VfDialogPage : ContentPage
         SemanticProperties.SetDescription(Input, TitleLabel.Text);
     }
 
-    public void UseOptions(IReadOnlyList<string> options)
+    public void UseOptions(IReadOnlyList<string> options, IReadOnlyList<string>? icons = null)
     {
         ConfirmButton.IsVisible = false;
         Options.IsVisible = true;
-        foreach (var option in options)
+        for (int i = 0; i < options.Count; i++)
         {
+            var option = options[i];
             Options.Add(new OutlinedButton
             {
                 Text = option,
+                IconSource = icons is null ? null : ImageSource.FromFile(icons[i]),
                 Tone = ComponentTone.Accent,
                 Command = new Command(async () =>
                 {

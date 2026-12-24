@@ -33,7 +33,7 @@ const ANOMALY_OPEN = 0;
 const ANOMALY_STATUS_LABELS: Record<number, string> = {
   0: "Chờ xem xét",
   1: "Hợp lệ",
-  2: "Đã loại khỏi League",
+  2: "Đã loại khỏi giải đấu",
 };
 
 const REPORT_STATUS_LABELS: Record<string, string> = {
@@ -68,7 +68,7 @@ export default function ModerationAndFraudPage() {
         }),
       }),
     onSuccess: () => {
-      toast.success("Đã xử lý báo cáo vi phạm & ghi AuditLog.");
+      toast.success("Đã xử lý báo cáo vi phạm.");
       qc.invalidateQueries({ queryKey: ["admin-moderation-reports"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -81,7 +81,7 @@ export default function ModerationAndFraudPage() {
         body: JSON.stringify({ confirmDisqualify: disqualify }),
       }),
     onSuccess: () => {
-      toast.success("Đã cập nhật kết quả rà soát gian lận League.");
+      toast.success("Đã cập nhật kết quả rà soát gian lận giải đấu.");
       qc.invalidateQueries({ queryKey: ["admin-league-anomalies"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -92,7 +92,7 @@ export default function ModerationAndFraudPage() {
       <div>
         <h1 className="text-2xl font-semibold">Kiểm duyệt &amp; Chống gian lận</h1>
         <p className="text-sm text-[var(--text-secondary)]">
-          Xử lý hàng đợi báo cáo vi phạm cộng đồng và danh sách cảnh báo bất thường XP/giờ trong League 2.0.
+          Xử lý hàng đợi báo cáo vi phạm cộng đồng và danh sách cảnh báo bất thường XP/giờ trong giải đấu.
         </p>
       </div>
 
@@ -148,9 +148,9 @@ export default function ModerationAndFraudPage() {
         )}
       </SurfaceCard>
 
-      {/* Danh sách bất thường XP / Gian lận League */}
+      {/* Danh sách bất thường XP / Gian lận giải đấu */}
       <SurfaceCard className="space-y-4">
-        <h2 className="text-base font-semibold">Cảnh báo bất thường XP / Gian lận League</h2>
+        <h2 className="text-base font-semibold">Cảnh báo bất thường XP / Gian lận giải đấu</h2>
         {anomaliesQuery.isError && <ErrorBanner message={(anomaliesQuery.error as Error).message} />}
         {anomaliesQuery.isLoading ? (
           <Skeleton className="h-28" />
@@ -191,7 +191,7 @@ export default function ModerationAndFraudPage() {
                         disabled={reviewAnomalyMutation.isPending}
                         onClick={() => reviewAnomalyMutation.mutate({ flagId: a.flagId, disqualify: true })}
                       >
-                        Loại khỏi League
+                        Loại khỏi giải đấu
                       </Button>
                     </>
                   )}

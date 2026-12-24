@@ -104,7 +104,7 @@ public static class SeasonalEventPolicy
         double lightAccentContrast = ComputeContrastRatio(al, (255, 255, 255));
         if (lightAccentContrast < WcagAaNormalTextMinContrast)
         {
-            return (false, $"Màu nhấn Light ({accentHexLight}) trên nền chữ trắng chỉ đạt độ tương phản {lightAccentContrast:F2}:1 (cần >= 4.5:1 theo WCAG AA).");
+            return (false, $"Màu nhấn Light ({accentHexLight}) trên nền chữ trắng chỉ đạt độ tương phản {lightAccentContrast:F2}:1 (cần từ 4.5:1).");
         }
 
         // Light mode: chữ tối (#1A1F25) trên SurfaceTintLight phải đạt >= 4.5:1
@@ -120,7 +120,7 @@ public static class SeasonalEventPolicy
             ComputeContrastRatio(ad, (255, 255, 255)));
         if (darkAccentBest < WcagAaNormalTextMinContrast)
         {
-            return (false, $"Màu nhấn Dark ({accentHexDark}) không đạt WCAG AA ({darkAccentBest:F2}:1 < 4.5:1).");
+            return (false, $"Màu nhấn Dark ({accentHexDark}) chưa đủ tương phản ({darkAccentBest:F2}:1 < 4.5:1).");
         }
 
         // Dark mode: chữ sáng (#F4F7FA) trên SurfaceTintDark phải đạt >= 4.5:1
@@ -163,27 +163,27 @@ public static class SeasonalEventPolicy
     /// </summary>
     public static IReadOnlyList<VietnameseHolidayTemplateDto> GetVietnameseHolidayTemplates() =>
     [
-        new("xmas", "Giáng sinh An lành", "15/12 - 26/12", "snowflake", "Bông Tuyết", "❄️",
+        new("xmas", "Giáng sinh An lành", "15/12 - 26/12", "snowflake", "Bông Tuyết", "",
             new("xmas", "Mùa Giáng sinh VinaFlash", "Thu thập Bông Tuyết đổi quà mùa đông!", "#B91C1C", "#4ADE80", "#FEF2F2", "#1F2937", "santa_hat", "bells")),
-        new("new_year", "Chào Tết Dương lịch", "29/12 - 03/01", "firework", "Pháo Hoa", "🎆",
+        new("new_year", "Chào Tết Dương lịch", "29/12 - 03/01", "firework", "Pháo Hoa", "",
             new("new_year", "Khởi đầu năm mới rực rỡ", "Săn Pháo Hoa mở quà đầu năm!", "#1D4ED8", "#60A5FA", "#EFF6FF", "#1E293B", "party_hat", "chime")),
-        new("tet_nguyen_dan", "Tết Nguyên đán Sum vầy", "25 Chạp - Mùng 7 Tết", "banh_chung", "Bánh Chưng", "🧧",
+        new("tet_nguyen_dan", "Tết Nguyên đán Sum vầy", "25 Chạp - Mùng 7 Tết", "banh_chung", "Bánh Chưng", "",
             new("tet_nguyen_dan", "Du Xuân cùng VinaFlash", "Học mỗi ngày gom Bánh Chưng nhận Lì Xì!", "#B91C1C", "#FACC15", "#FFFBEB", "#2B1818", "tet_non_la", "tet_drum")),
-        new("valentine", "Lễ Tình nhân 14/2", "11/02 - 16/02", "rose", "Hoa Hồng", "🌹",
+        new("valentine", "Lễ Tình nhân 14/2", "11/02 - 16/02", "rose", "Hoa Hồng", "",
             new("valentine", "Ngọt ngào tiếng Anh 14/2", "Gom Hoa Hồng đổi khung đại diện giới hạn!", "#BE185D", "#F472B6", "#FDF2F8", "#2E1A26", "heart_headband", "chime")),
-        new("womens_day_8_3", "Quốc tế Phụ nữ 8/3", "05/03 - 10/03", "tulip", "Hoa Tulip", "🌷",
+        new("womens_day_8_3", "Quốc tế Phụ nữ 8/3", "05/03 - 10/03", "tulip", "Hoa Tulip", "",
             new("womens_day_8_3", "Tôn vinh phái đẹp 8/3", "Thu thập Hoa Tulip nhận danh hiệu đặc biệt!", "#9D174D", "#F9A8D4", "#FDF2F8", "#2B1924", "flower_crown", "chime")),
-        new("reunification_30_4", "Đại lễ 30/4 - 1/5", "27/04 - 03/05", "gold_star", "Sao Vàng", "⭐",
+        new("reunification_30_4", "Đại lễ 30/4 - 1/5", "27/04 - 03/05", "gold_star", "Sao Vàng", "",
             new("reunification_30_4", "Tự hào 30/4 - 1/5", "Học vui kỳ nghỉ lễ, tích Sao Vàng đổi quà!", "#B91C1C", "#FDE047", "#FEF2F2", "#291A1A", "star_cap", "default")),
-        new("childrens_day_1_6", "Quốc tế Thiếu nhi 1/6", "29/05 - 03/06", "pinwheel", "Chong Chóng", "🎡",
+        new("childrens_day_1_6", "Quốc tế Thiếu nhi 1/6", "29/05 - 03/06", "pinwheel", "Chong Chóng", "",
             new("childrens_day_1_6", "Vui hè rực rỡ 1/6", "Quay Chong Chóng nhận quà dễ thương!", "#0369A1", "#38BDF8", "#F0F9FF", "#162636", "propeller_hat", "chime")),
-        new("mid_autumn", "Tết Trung thu Trăng rằm", "10/08 - 17/08 Âm lịch", "lantern", "Đèn Lồng", "🏮",
+        new("mid_autumn", "Tết Trung thu Trăng rằm", "10/08 - 17/08 Âm lịch", "lantern", "Đèn Lồng", "",
             new("mid_autumn", "Đêm hội Trăng rằm", "Thắp sáng Đèn Lồng, rước quà Trung thu!", "#B45309", "#FBBF24", "#FFFBEB", "#2B2114", "lantern_crown", "tet_drum")),
-        new("vn_womens_day_20_10", "Phụ nữ Việt Nam 20/10", "17/10 - 22/10", "lotus", "Hoa Sen", "🪷",
+        new("vn_womens_day_20_10", "Phụ nữ Việt Nam 20/10", "17/10 - 22/10", "lotus", "Hoa Sen", "",
             new("vn_womens_day_20_10", "Rạng rỡ 20/10", "Gom Hoa Sen nhận khung Sen Vàng sự kiện!", "#A21CAF", "#E879F9", "#FAF5FF", "#28182E", "lotus_pin", "chime")),
-        new("teachers_day_20_11", "Nhà giáo Việt Nam 20/11", "17/11 - 22/11", "chalk", "Bông Hoa Điểm 10", "📚",
+        new("teachers_day_20_11", "Nhà giáo Việt Nam 20/11", "17/11 - 22/11", "chalk", "Bông Hoa Điểm 10", "",
             new("teachers_day_20_11", "Tri ân Thầy Cô 20/11", "Chinh phục bài học hoàn hảo gom điểm 10!", "#0F766E", "#2DD4BF", "#F0FDFA", "#132A28", "grad_cap", "default")),
-        new("halloween", "Lễ hội Halloween", "26/10 - 02/11", "pumpkin", "Bí Ngô", "🎃",
+        new("halloween", "Lễ hội Halloween", "26/10 - 02/11", "pumpkin", "Bí Ngô", "",
             new("halloween", "Đêm hội Bí Ngô tiếng Anh", "Săn Bí Ngô đổi phụ kiện bí ẩn!", "#C2410C", "#FB923C", "#FFF7ED", "#291C14", "witch_hat", "bells"))
     ];
 

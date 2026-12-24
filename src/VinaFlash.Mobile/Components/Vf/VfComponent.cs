@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using System.Windows.Input;
 using Microsoft.Maui.Controls.Shapes;
 using VinaFlash.Mobile.Services.Rewards;
@@ -60,7 +61,7 @@ public abstract class VfComponent : ContentView
         _pendingRender = false;
         var view = IsLoading ? BuildSkeleton() : Build();
         view.Opacity = IsEnabled ? 1 : 0.45;
-        if (IsLoading) SemanticProperties.SetDescription(view, "Đang tải");
+        if (IsLoading) SemanticProperties.SetDescription(view, AppStrings.Loading);
         Content = view;
     }
 

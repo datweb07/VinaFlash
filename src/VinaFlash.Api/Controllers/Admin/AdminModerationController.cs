@@ -122,7 +122,7 @@ public sealed class AdminModerationController : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(request.Reason))
         {
-            return Problem(title: "REASON_REQUIRED", detail: "Bắt buộc nhập lý do ẩn sự kiện Feed.", statusCode: StatusCodes.Status400BadRequest);
+            return Problem(title: "REASON_REQUIRED", detail: "Bắt buộc nhập lý do ẩn mục trên bảng tin.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         var ev = await _db.ActivityEvents.FirstOrDefaultAsync(e => e.Id == eventId, ct);

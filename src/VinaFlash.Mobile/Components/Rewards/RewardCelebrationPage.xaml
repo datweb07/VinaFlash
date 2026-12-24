@@ -3,6 +3,7 @@
     x:Class="VinaFlash.Mobile.Components.Rewards.RewardCelebrationPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     BackgroundColor="{StaticResource DialogScrimColor}"
     Shell.NavBarIsVisible="False"
@@ -109,7 +110,7 @@
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 10"
                         Padding="10,4">
-                    <Label Text="Tạm tính offline • Chờ máy chủ xác nhận"
+                    <Label Text="{x:Static strings:AppStrings.TamTinhChoXacNhan}"
                            FontFamily="NunitoBold"
                            FontSize="12"
                            TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"

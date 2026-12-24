@@ -120,12 +120,12 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
     {
         if (request.RestoredStreak < 1 || request.RestoredStreak > 3650)
         {
-            return Problem(title: "INVALID_STREAK", detail: "Giá trị streak khôi phục không hợp lệ.", statusCode: StatusCodes.Status400BadRequest);
+            return Problem(title: "INVALID_STREAK", detail: "Số ngày chuỗi khôi phục không hợp lệ.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         if (string.IsNullOrWhiteSpace(request.Reason) || request.Reason.Trim().Length < 5)
         {
-            return Problem(title: "REASON_REQUIRED", detail: "Bắt buộc nhập lý do khôi phục streak.", statusCode: StatusCodes.Status400BadRequest);
+            return Problem(title: "REASON_REQUIRED", detail: "Bắt buộc nhập lý do khôi phục chuỗi ngày học.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         var stats = await _db.UserProfileStats.FirstOrDefaultAsync(s => s.UserId == userId, ct);

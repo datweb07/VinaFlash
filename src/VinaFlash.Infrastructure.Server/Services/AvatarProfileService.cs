@@ -221,7 +221,7 @@ public sealed class AvatarProfileService : IAvatarProfileService
         var usernameCheck = PrivacyAndModerationPolicy.ValidateDisplayNameOrUsername(normalizedUsername, isUsername: true);
         if (!usernameCheck.IsAllowed)
         {
-            return Result<CharacterProfileDto>.Failure(usernameCheck.ErrorCode ?? "INVALID_USERNAME", usernameCheck.ErrorMessageVi ?? "Username không hợp lệ.");
+            return Result<CharacterProfileDto>.Failure(usernameCheck.ErrorCode ?? "INVALID_USERNAME", usernameCheck.ErrorMessageVi ?? "Tên người dùng không hợp lệ.");
         }
 
         bool usernameTaken = await _db.UserProfileCustomizations
@@ -230,7 +230,7 @@ public sealed class AvatarProfileService : IAvatarProfileService
 
         if (usernameTaken)
         {
-            return Result<CharacterProfileDto>.Failure("USERNAME_TAKEN", "Username này đã có người sử dụng. Hãy chọn tên khác.");
+            return Result<CharacterProfileDto>.Failure("USERNAME_TAKEN", "Tên người dùng này đã có người dùng. Bạn chọn tên khác nhé.");
         }
 
         // Kiểm tra quyền sở hữu danh hiệu nếu có chọn

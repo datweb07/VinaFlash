@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -44,7 +46,7 @@ public partial class DecksViewModel : BaseViewModel
     private bool _hasFeaturedDeck;
 
     [ObservableProperty]
-    private string _featuredDeckSummary = "Sẵn sàng thử trí nhớ với thẻ từ vựng hôm nay chưa?";
+    private string _featuredDeckSummary = AppStrings.SanSangThuTriNhoVoi;
 
     [ObservableProperty]
     private string _themeToggleText = "Dark";
@@ -65,7 +67,7 @@ public partial class DecksViewModel : BaseViewModel
         _clock = clock;
         _autoSync = autoSync;
         _dialogService = dialogService;
-        Title = "Ôn tập";
+        Title = AppStrings.OnTap;
         SyncThemeLabel();
     }
 
@@ -125,13 +127,13 @@ public partial class DecksViewModel : BaseViewModel
             {
                 int count = FeaturedDeck.DueCards > 0 ? FeaturedDeck.DueCards : FeaturedDeck.TotalCards;
                 FeaturedDeckSummary = FeaturedDeck.DueCards > 0
-                    ? $"Bạn có {count} từ cần ôn hôm nay. Sẵn sàng thử trí nhớ chưa?"
-                    : $"Bộ thẻ gồm {count} từ vựng. Chạm để bắt đầu luyện tập ngay!";
+                    ? string.Format(AppStrings.BanCoTuCanOnHomFormat, count)
+                    : string.Format(AppStrings.BoTheGomTuVungChamFormat, count);
             }
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể tải danh sách bộ thẻ: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheTaiDanhSachBo);
         }
         finally
         {
@@ -156,10 +158,10 @@ public partial class DecksViewModel : BaseViewModel
         }
 
         var name = await _dialogService.PromptAsync(
-            "Tạo bộ thẻ mới",
-            "Nhập tên bộ thẻ từ vựng:",
-            "Tạo",
-            placeholder: "Ví dụ: TOEIC 700, Giao tiếp công sở...",
+            AppStrings.TaoBoTheMoi,
+            AppStrings.NhapTenBoTheTuVung,
+            AppStrings.Tao,
+            placeholder: AppStrings.ViDuToeic700GiaoTiep,
             maxLength: 100);
 
         if (string.IsNullOrWhiteSpace(name))
@@ -168,11 +170,11 @@ public partial class DecksViewModel : BaseViewModel
         }
 
         var description = await _dialogService.PromptAsync(
-            "Mô tả (tùy chọn)",
-            "Ghi chú ngắn cho bộ thẻ này:",
-            "Lưu",
-            "Bỏ qua",
-            placeholder: "Ví dụ: Ôn mỗi tối 15 phút",
+            AppStrings.MoTaTuyChon,
+            AppStrings.GhiChuNganChoBoThe,
+            AppStrings.Luu,
+            AppStrings.BoQua,
+            placeholder: AppStrings.ViDuOnMoiToi15,
             maxLength: 500);
 
         try
@@ -193,7 +195,7 @@ public partial class DecksViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể tạo bộ thẻ: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheTaoBoTheBan);
         }
     }
 
@@ -217,10 +219,10 @@ public partial class DecksViewModel : BaseViewModel
         }
 
         bool confirm = await _dialogService.ConfirmAsync(
-            title: "Xóa bộ thẻ?",
-            message: $"Bạn có chắc muốn xóa bộ thẻ \"{deck.Name}\" cùng {deck.TotalCards} thẻ bên trong?",
-            confirmText: "Xóa",
-            cancelText: "Hủy",
+            title: AppStrings.XoaBoThe,
+            message: string.Format(AppStrings.BanCoChacMuonXoaBoFormat, deck.Name, deck.TotalCards),
+            confirmText: AppStrings.Xoa,
+            cancelText: AppStrings.Cancel,
             isDanger: true);
 
         if (!confirm)
@@ -236,7 +238,7 @@ public partial class DecksViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể xóa bộ thẻ: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheXoaBoTheBan);
         }
     }
 

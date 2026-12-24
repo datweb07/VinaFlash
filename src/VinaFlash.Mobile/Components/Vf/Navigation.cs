@@ -127,7 +127,7 @@ public sealed class AppTabBar : VfComponent
     }
 
     private string Describe(AppTab tab, string name) =>
-        $"Tab {name}{(tab == ActiveTab ? ", đang chọn" : string.Empty)}{(BadgedTabs?.Contains(tab) == true ? ", có việc mới" : string.Empty)}";
+        $"Tab {name}{(tab == ActiveTab ? AppStrings.DangChon : string.Empty)}{(BadgedTabs?.Contains(tab) == true ? AppStrings.CoViecMoi : string.Empty)}";
 
     private void Open(AppTab tab)
     {
@@ -306,7 +306,7 @@ public sealed class ListRow : VfComponent
         if (BadgeCount > 0) grid.Add(Badge(BadgeCount), 2);
         grid.Add(Icon("ic_chevron.png", 16), 3);
 
-        var description = BadgeCount > 0 ? $"{Title}, {BadgeCount} mục cần làm" : Title;
+        var description = BadgeCount > 0 ? string.Format(AppStrings.MucCanLamFormat, Title, BadgeCount) : Title;
         return Tappable(grid, description, () => Execute(Command, CommandParameter));
     }
 
@@ -352,7 +352,7 @@ public sealed class VfIconButton : VfComponent
             content.Add(badge);
         }
 
-        var button = Tappable(content, BadgeCount > 0 ? $"{Description}, {BadgeCount} mục mới" : Description, () =>
+        var button = Tappable(content, BadgeCount > 0 ? string.Format(AppStrings.MucMoiFormat, Description, BadgeCount) : Description, () =>
         {
             Clicked?.Invoke(this, EventArgs.Empty);
             Execute(Command);

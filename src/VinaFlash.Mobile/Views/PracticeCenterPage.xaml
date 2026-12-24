@@ -3,13 +3,14 @@
     x:Class="VinaFlash.Mobile.Views.PracticeCenterPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:prac="clr-namespace:VinaFlash.Application.Practice;assembly=VinaFlash.Application"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:PracticeCenterViewModel"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False"
-    Title="Trung tâm tự luyện tập">
+    Title="{x:Static strings:AppStrings.TrungTamTuLuyenTap}">
 
     <Grid RowDefinitions="Auto,*">
 
@@ -19,12 +20,12 @@
               Padding="16,14"
               BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
             <components:OutlinedButton Grid.Column="0"
-                                       Text="Quay lại"
+                                       Text="{x:Static strings:AppStrings.Back}"
                                        IsCompact="True"
                                        Tone="Neutral"
                                        Command="{Binding GoBackCommand}" />
             <Label Grid.Column="1"
-                   Text="Trung tâm luyện tập"
+                   Text="{x:Static strings:AppStrings.TrungTamLuyenTap}"
                    Style="{StaticResource SectionTitleStyle}"
                    HorizontalTextAlignment="Center"
                    VerticalTextAlignment="Center" />
@@ -70,12 +71,12 @@
                     <!-- Hành động chính duy nhất: Phiên thông minh hôm nay -->
                     <components:SurfaceCard IsElevated="True">
                         <VerticalStackLayout Spacing="10">
-                            <components:Chip Text="GỢI Ý HÔM NAY" Tone="Success" HorizontalOptions="Start" />
-                            <Label Text="Phiên thông minh hôm nay" Style="{StaticResource HeadlineStyle}" FontSize="20" />
-                            <Label Text="Tự động trộn Sổ lỗi sai, kỹ năng đang yếu và thẻ từ vựng SM-2 đến hạn ôn."
+                            <components:Chip Text="{x:Static strings:AppStrings.GoiYHomNay}" Tone="Success" HorizontalOptions="Start" />
+                            <Label Text="{x:Static strings:AppStrings.PhienThongMinhHomNay}" Style="{StaticResource HeadlineStyle}" FontSize="20" />
+                            <Label Text="{x:Static strings:AppStrings.TuDongTronSoLoiSai}"
                                    Style="{StaticResource MutedLabelStyle}" />
                             <Label Text="{Binding DailyPracticeCapText}" Style="{StaticResource CaptionStyle}" />
-                            <components:PrimaryButton Text="BẮT ĐẦU PHIÊN THÔNG MINH"
+                            <components:PrimaryButton Text="{x:Static strings:AppStrings.BatDauPhienThongMinh}"
                                                       Tone="Success"
                                                       Command="{Binding StartSmartDailySessionCommand}" />
                         </VerticalStackLayout>
@@ -83,25 +84,25 @@
 
                     
 
-                    <components:OutlinedButton Text="Tùy chỉnh" Tone="Accent" Clicked="OnToggleFilters" />
+                    <components:OutlinedButton Text="{x:Static strings:AppStrings.TuyChinh}" Tone="Accent" Clicked="OnToggleFilters" />
 
                     <!-- Sổ lỗi sai -->
                     <components:SurfaceCard>
                         <VerticalStackLayout Spacing="10">
                             <Grid ColumnDefinitions="*,Auto">
-                                <Label Grid.Column="0" Text="Sổ lỗi sai" Style="{StaticResource SectionTitleStyle}" VerticalOptions="Center" />
+                                <Label Grid.Column="0" Text="{x:Static strings:AppStrings.SoLoiSai}" Style="{StaticResource SectionTitleStyle}" VerticalOptions="Center" />
                                 <Border Grid.Column="1"
                                         BackgroundColor="{AppThemeBinding Light={StaticResource ErrorSoftLight}, Dark={StaticResource ErrorSoftDark}}"
                                         StrokeThickness="0"
                                         StrokeShape="RoundRectangle 10"
                                         Padding="8,4">
-                                    <Label Text="{Binding UnresolvedMistakesCount, StringFormat='{0} câu cần ôn'}"
+                                    <Label Text="{Binding UnresolvedMistakesCount, StringFormat={x:Static strings:AppStrings.CauCanOnFormat}}"
                                            FontFamily="NunitoExtraBold"
                                            FontSize="12"
                                            TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
                                 </Border>
                             </Grid>
-                            <Label Text="Câu làm sai sẽ tự động lưu tại đây. Trả lời đúng liên tiếp 3 lần để khắc phục hoàn toàn."
+                            <Label Text="{x:Static strings:AppStrings.CauLamSaiSeTuDong}"
                                    Style="{StaticResource CaptionStyle}" />
 
                             <VerticalStackLayout IsVisible="{Binding HasMistakes}"
@@ -119,7 +120,7 @@
                                                     <Label Text="{Binding Topic}" Style="{StaticResource CaptionStyle}" FontSize="12" />
                                                 </VerticalStackLayout>
                                                 <Label Grid.Column="1"
-                                                       Text="{Binding ConsecutiveCorrectCount, StringFormat='{0}/3 đúng'}"
+                                                       Text="{Binding ConsecutiveCorrectCount, StringFormat={x:Static strings:AppStrings.T3DungFormat}}"
                                                        FontFamily="NunitoExtraBold"
                                                        FontSize="12"
                                                        TextColor="{StaticResource SecondaryLight}"
@@ -131,7 +132,7 @@
                             </VerticalStackLayout>
 
                             <components:OutlinedButton IsVisible="{Binding HasMistakes}"
-                                                       Text="Luyện lại Sổ lỗi sai"
+                                                       Text="{x:Static strings:AppStrings.LuyenLaiSoLoiSai}"
                                                        Tone="Accent"
                                                        Command="{Binding StartMistakeNotebookSessionCommand}" />
                         </VerticalStackLayout>
@@ -157,13 +158,13 @@
                         <!-- Chọn độ dài phiên (5 / 10 / 15 phút) -->
                     <components:SurfaceCard>
                         <VerticalStackLayout Spacing="10">
-                            <Label Text="Độ dài phiên luyện tập" Style="{StaticResource SectionTitleStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.DoDaiPhienLuyenTap}" Style="{StaticResource SectionTitleStyle}" />
                             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                                <components:OutlinedButton Grid.Column="0" Text="5 phút" IsCompact="True" Tone="{Binding Duration5Tone}"
+                                <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.T5Phut}" IsCompact="True" Tone="{Binding Duration5Tone}"
                                                            Command="{Binding SelectDurationCommand}" CommandParameter="5" />
-                                <components:OutlinedButton Grid.Column="1" Text="10 phút" IsCompact="True" Tone="{Binding Duration10Tone}"
+                                <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.T10Phut}" IsCompact="True" Tone="{Binding Duration10Tone}"
                                                            Command="{Binding SelectDurationCommand}" CommandParameter="10" />
-                                <components:OutlinedButton Grid.Column="2" Text="15 phút" IsCompact="True" Tone="{Binding Duration15Tone}"
+                                <components:OutlinedButton Grid.Column="2" Text="{x:Static strings:AppStrings.T15Phut}" IsCompact="True" Tone="{Binding Duration15Tone}"
                                                            Command="{Binding SelectDurationCommand}" CommandParameter="15" />
                             </Grid>
                         </VerticalStackLayout>
@@ -171,7 +172,7 @@
                         <!-- Luyện theo Kỹ năng & Chủ đề -->
                     <components:SurfaceCard>
                         <VerticalStackLayout Spacing="12">
-                            <Label Text="Chọn kỹ năng &amp; chủ đề" Style="{StaticResource SectionTitleStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.ChonKyNangChuDe}" Style="{StaticResource SectionTitleStyle}" />
 
                             <FlexLayout Wrap="Wrap"
                                         JustifyContent="Start"
@@ -190,19 +191,19 @@
                             </FlexLayout>
 
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="Chủ đề" Style="{StaticResource FieldLabelStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.ChuDe}" Style="{StaticResource FieldLabelStyle}" />
                                 <Border Style="{StaticResource InputWrapperStyle}">
                                     <Picker ItemsSource="{Binding TopicOptions}"
                                             SelectedItem="{Binding SelectedTopic}" />
                                 </Border>
                             </VerticalStackLayout>
 
-                            <components:OutlinedButton Text="Bắt đầu luyện theo bộ lọc"
+                            <components:OutlinedButton Text="{x:Static strings:AppStrings.BatDauLuyenTheoBoLoc}"
                                                        Tone="Accent"
                                                        Command="{Binding StartFilteredSessionCommand}" />
                         </VerticalStackLayout>
                     </components:SurfaceCard>
-                        <components:OutlinedButton Text="Đóng" Tone="Neutral" Clicked="OnToggleFilters" />
+                        <components:OutlinedButton Text="{x:Static strings:AppStrings.Dong}" Tone="Neutral" Clicked="OnToggleFilters" />
                     </VerticalStackLayout>
                 </ScrollView>
             </Border>
@@ -213,7 +214,7 @@
             <VerticalStackLayout Padding="16,20,16,32" Spacing="16">
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="12">
-                        <components:Chip Text="MẸO NGỮ PHÁP NGẮN" Tone="Accent" HorizontalOptions="Start" />
+                        <components:Chip Text="{x:Static strings:AppStrings.MeoNguPhapNgan}" Tone="Accent" HorizontalOptions="Start" />
                         <Label Text="{Binding GrammarTipTitle}" Style="{StaticResource HeadlineStyle}" FontSize="22" />
                         <Label Text="{Binding GrammarTipBody}" FontSize="15" LineHeight="1.35" />
 
@@ -222,7 +223,7 @@
                                 StrokeShape="RoundRectangle 14"
                                 Padding="14,12">
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="Ví dụ Anh - Việt" FontFamily="NunitoBlack" FontSize="12"
+                                <Label Text="{x:Static strings:AppStrings.ViDuAnhViet}" FontFamily="NunitoBlack" FontSize="12"
                                        TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
                                 <Label Text="{Binding GrammarTipExampleEn}" FontFamily="NunitoExtraBold" FontSize="16" />
                                 <Label Text="{Binding GrammarTipExampleVi}" Style="{StaticResource MutedLabelStyle}" FontSize="14" />
@@ -231,7 +232,7 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
-                <components:PrimaryButton Text="ĐÃ HIỂU - BẮT ĐẦU LÀM BÀI"
+                <components:PrimaryButton Text="{x:Static strings:AppStrings.DaHieuBatDauLamBai}"
                                           Tone="Success"
                                           Command="{Binding ContinueFromGrammarIntroCommand}" />
             </VerticalStackLayout>
@@ -247,7 +248,7 @@
                     <Label Text="{Binding CurrentPrompt}" Style="{StaticResource HeadlineStyle}" />
 
                     <components:OutlinedButton IsVisible="{Binding HasCurrentAudio}"
-                                               Text="Nghe phát âm"
+                                               Text="{x:Static strings:AppStrings.NghePhatAm}"
                                                IsCompact="True"
                                                Tone="Accent"
                                                HorizontalOptions="Start"
@@ -277,7 +278,7 @@
                     <!-- Tự luận / Điền từ / Nghe gõ -->
                     <Border IsVisible="{Binding IsTextQuestion}" Style="{StaticResource InputWrapperStyle}">
                         <Entry Style="{StaticResource FormEntryStyle}"
-                               Placeholder="Nhập câu trả lời của bạn..."
+                               Placeholder="{x:Static strings:AppStrings.NhapCauTraLoiCuaBan}"
                                IsEnabled="{Binding IsQuestionChecked, Converter={StaticResource InvertedBoolConverter}}"
                                Text="{Binding UserAnswerText}" />
                     </Border>
@@ -294,11 +295,11 @@
 
             <Grid Grid.Row="2">
                 <components:PrimaryButton IsVisible="{Binding IsQuestionChecked, Converter={StaticResource InvertedBoolConverter}}"
-                                          Text="KIỂM TRA"
+                                          Text="{x:Static strings:AppStrings.KiemTra}"
                                           Tone="Success"
                                           Command="{Binding CheckCurrentQuestionCommand}" />
                 <components:PrimaryButton IsVisible="{Binding IsQuestionChecked}"
-                                          Text="CÂU TIẾP THEO"
+                                          Text="{x:Static strings:AppStrings.CauTiepTheo2}"
                                           Tone="Accent"
                                           Command="{Binding NextQuestionCommand}" />
             </Grid>
@@ -307,7 +308,7 @@
         <!-- CHẾ ĐỘ 4: TỔNG KẾT PHIÊN -->
         <ScrollView Grid.Row="1" IsVisible="{Binding IsSummaryVisible}">
             <VerticalStackLayout Padding="16,24,16,32" Spacing="16">
-                <components:Chip Text="HOÀN THÀNH PHIÊN LUYỆN TẬP" Tone="Success" HorizontalOptions="Center" />
+                <components:Chip Text="{x:Static strings:AppStrings.HoanThanhPhienLuyenTap2}" Tone="Success" HorizontalOptions="Center" />
                 <Label Text="{Binding SessionTitle}" Style="{StaticResource HeadlineStyle}" HorizontalTextAlignment="Center" />
 
                 <components:SurfaceCard IsElevated="True">
@@ -327,7 +328,7 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
-                <components:PrimaryButton Text="QUAY VỀ TRUNG TÂM LUYỆN TẬP"
+                <components:PrimaryButton Text="{x:Static strings:AppStrings.QuayVeTrungTamLuyenTap}"
                                           Tone="Success"
                                           Command="{Binding ReturnToHubCommand}" />
             </VerticalStackLayout>

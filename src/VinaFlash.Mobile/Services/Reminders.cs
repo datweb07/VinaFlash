@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using System.Globalization;
 using System.Text.Json;
 using VinaFlash.Application.Events;
@@ -87,7 +88,7 @@ public static class Reminders
             NotificationPolicyEngine.TryParseTime(Preferences.Default.Get("rem_daily_time", "20:00"), out var time))
         {
             alarms.Add(new LocalAlarm(DailyId, ReminderSchedule.NextDaily(now, time, StudiedToday),
-                "Giờ học tiếng Anh nhẹ nhàng", "Vài phút hôm nay là bạn tiến thêm một bước nhỏ rồi.",
+                AppStrings.GioHocTiengAnhNheNhang, AppStrings.VaiPhutHomNayLaBan,
                 ReminderSchedule.StudyChannel, "//learn"));
         }
 
@@ -95,7 +96,7 @@ public static class Reminders
             ReminderSchedule.StreakReminder(now, LastStudy, Preferences.Default.Get("rem_streak", 0)) is { } streakAt)
         {
             alarms.Add(new LocalAlarm(StreakId, streakAt,
-                $"Chuỗi {Preferences.Default.Get("rem_streak", 0)} ngày của bạn", "Một bài ngắn tối nay là chuỗi được nối tiếp.",
+                string.Format(AppStrings.ChuoiNgayCuaBanFormat, Preferences.Default.Get("rem_streak", 0)), AppStrings.MotBaiNganToiNayLa,
                 ReminderSchedule.StudyChannel, "//learn"));
         }
 
@@ -109,8 +110,8 @@ public static class Reminders
                 if (at <= now) continue;
 
                 // "Hết ngày 03/01" là 00:00 ngày 04; hiển thị 23:59 ngày 03 cho khỏi nhầm
-                alarms.Add(new LocalAlarm(BitConverter.ToInt32(item.Id.ToByteArray(), 0), at, $"{item.Name} sắp kết thúc",
-                    $"Sự kiện kết thúc lúc {ends.AddMinutes(-1):HH:mm dd/MM}. Vào học để gom nốt {item.Currency} nhé!",
+                alarms.Add(new LocalAlarm(BitConverter.ToInt32(item.Id.ToByteArray(), 0), at, string.Format(AppStrings.SapKetThucFormat, item.Name),
+                    string.Format(AppStrings.SuKienKetThucLucVaoFormat, ends.AddMinutes(-1), item.Currency),
                     ReminderSchedule.EventsChannel, "seasonal-events"));
             }
         }

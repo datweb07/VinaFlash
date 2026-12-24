@@ -1,5 +1,6 @@
 "use client";
 
+import { campaignStatusLabel } from "@/lib/labels";
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -129,7 +130,7 @@ export default function CampaignsAndAiPage() {
                 </p>
               </div>
               <div className="rounded-xl border border-[var(--border-subtle)] p-3">
-                <p className="text-xs text-[var(--text-secondary)]">Đạt Streak ≥ 7 ngày</p>
+                <p className="text-xs text-[var(--text-secondary)]">Có chuỗi từ 7 ngày</p>
                 <p className="text-xl font-extrabold">
                   {funnelQuery.data.funnel.reachedStreak7Days} ({funnelQuery.data.funnel.streak7RatePercent}%)
                 </p>
@@ -193,7 +194,7 @@ export default function CampaignsAndAiPage() {
             onChange={(e) => setSegment(e.target.value)}
           >
             <option value="All">Tất cả người dùng</option>
-            <option value="StreakAtRisk">Đang có Streak cần giữ</option>
+            <option value="StreakAtRisk">Đang có chuỗi cần giữ</option>
             <option value="Active7Days">Hoạt động 7 ngày qua</option>
             <option value="Inactive3Days">Vắng 3 ngày trở lên</option>
           </select>
@@ -229,7 +230,7 @@ export default function CampaignsAndAiPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge tone={c.status === "Sent" ? "success" : "neutral"}>{c.status}</Badge>
+                  <Badge tone={c.status === "Sent" ? "success" : "neutral"}>{campaignStatusLabel(c.status)}</Badge>
                   {c.status !== "Sent" && (
                     <Button
                       size="sm"

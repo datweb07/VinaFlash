@@ -30,7 +30,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private readonly Label _chapterNumber = new();
     private readonly Border _bannerFace = new() { StrokeThickness = 0, Margin = new Thickness(0, 0, 0, 4), Padding = new Thickness(16, 12) };
     private readonly Border _bannerShadow = new() { StrokeThickness = 0, Margin = new Thickness(0, 4, 0, 0) };
-    private readonly Button _guide = new() { Text = "HƯỚNG DẪN", FontFamily = "NunitoExtraBold", FontSize = 12, BorderWidth = 2, CornerRadius = 14, Padding = new Thickness(14, 0), HeightRequest = 40, VerticalOptions = LayoutOptions.Center };
+    private readonly Button _guide = new() { Text = AppStrings.HuongDan, FontFamily = "NunitoExtraBold", FontSize = 12, BorderWidth = 2, CornerRadius = 14, Padding = new Thickness(14, 0), HeightRequest = 40, VerticalOptions = LayoutOptions.Center };
     private readonly BottomSheet _sheet = new();
     private readonly VfIconButton _jump;
     private readonly View _error;
@@ -83,7 +83,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         _jump = new VfIconButton
         {
             IconSource = "tab_learn.png",
-            Description = "Về bài đang học",
+            Description = AppStrings.VeBaiDangHoc,
             IsVisible = false,
             HorizontalOptions = LayoutOptions.End,
             VerticalOptions = LayoutOptions.End,
@@ -99,8 +99,8 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             VerticalOptions = LayoutOptions.Center,
             Children =
             {
-                new Label { Text = "Chưa mở được lộ trình", HorizontalTextAlignment = TextAlignment.Center },
-                new PrimaryButton { Text = "Thử lại", Command = viewModel.LoadCommand }
+                new Label { Text = AppStrings.ChuaMoDuocLoTrinh, HorizontalTextAlignment = TextAlignment.Center },
+                new PrimaryButton { Text = AppStrings.ThuLai, Command = viewModel.LoadCommand }
             }
         };
 
@@ -172,7 +172,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     {
         if (node is null || node.UnitNumber == _visibleUnit?.UnitNumber) return;
         _visibleUnit = node;
-        _chapterNumber.Text = $"CHƯƠNG {node.UnitNumber}";
+        _chapterNumber.Text = string.Format(AppStrings.ChuongFormat, node.UnitNumber);
         _chapter.Text = RoadmapBuilder.ShortTitle(node.UnitTitle);
 
         // Chương lẻ màu chính, chương chẵn màu phụ
@@ -195,7 +195,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     {
         if (_visibleUnit is not { } unit) return;
         var body = string.IsNullOrWhiteSpace(unit.UnitDescription)
-            ? "Học lần lượt từng bài để nắm từ vựng và mẫu câu của chương."
+            ? AppStrings.HocLanLuotTungBaiDe
             : unit.UnitDescription;
         await Service<IVfDialogService>().AlertAsync(unit.UnitTitle, body);
     }
@@ -206,7 +206,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         var node = item.Node;
         var content = new VerticalStackLayout { Spacing = 12 };
         _sheet.Title = node.Kind == RoadNodeKind.Lesson ? node.Title : $"{node.Title} {node.UnitNumber}";
-        _sheet.Subtitle = node.Kind == RoadNodeKind.Lesson ? $"Chương {node.UnitNumber} · Bài {node.Index}/{node.Count}" : RoadmapBuilder.ShortTitle(node.UnitTitle);
+        _sheet.Subtitle = node.Kind == RoadNodeKind.Lesson ? string.Format(AppStrings.ChuongBaiFormat, node.UnitNumber, node.Index, node.Count) : RoadmapBuilder.ShortTitle(node.UnitTitle);
 
         void Text(string text) => content.Add(new Label { Text = text, HorizontalTextAlignment = TextAlignment.Center });
         void Button(string text, Func<Task> action) => content.Add(new PrimaryButton
@@ -221,28 +221,28 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
 
         if (!node.IsUnlocked)
         {
-            Text(node.LockedHint ?? "Bài này chưa mở");
-            Button("ĐÃ HIỂU", () => Task.CompletedTask);
+            Text(node.LockedHint ?? AppStrings.BaiNayChuaMo);
+            Button(AppStrings.DaHieu2, () => Task.CompletedTask);
         }
         else if (node.Kind == RoadNodeKind.Lesson)
         {
-            Text($"Thưởng +{node.XpReward} XP");
-            Button($"BẮT ĐẦU +{node.XpReward} XP", () => Shell.Current.GoToAsync($"lessonplayer?lessonId={node.LessonId}"));
+            Text(string.Format(AppStrings.ThuongXpFormat, node.XpReward));
+            Button(string.Format(AppStrings.BatDauXpFormat, node.XpReward), () => Shell.Current.GoToAsync($"lessonplayer?lessonId={node.LessonId}"));
         }
         else if (node.Kind == RoadNodeKind.Review)
         {
-            Text("Ôn lại câu hỏi của riêng chương này.");
-            Button("ÔN NGAY", () => Shell.Current.GoToAsync($"practice-center?unit={node.UnitId}"));
+            Text(AppStrings.OnLaiCauHoiCuaRieng);
+            Button(AppStrings.OnNgay, () => Shell.Current.GoToAsync($"practice-center?unit={node.UnitId}"));
         }
         else if (item.ChestOpened)
         {
-            Text("Bạn đã nhận thưởng rương này rồi.");
-            Button("ĐÃ HIỂU", () => Task.CompletedTask);
+            Text(AppStrings.BanDaNhanThuongRuongNay);
+            Button(AppStrings.DaHieu2, () => Task.CompletedTask);
         }
         else
         {
-            Text("Bạn đã học xong chương. Mở rương để nhận thưởng!");
-            Button("MỞ RƯƠNG", () => OpenChestAsync(node.UnitId));
+            Text(AppStrings.BanDaHocXongChuongMo);
+            Button(AppStrings.MoRuong, () => OpenChestAsync(node.UnitId));
         }
 
         _sheet.SheetContent = content;
@@ -256,7 +256,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         {
             if (string.IsNullOrWhiteSpace(await Service<ITokenStorageService>().GetAccessTokenAsync()))
             {
-                if (await dialogs.ConfirmAsync("Đăng nhập để nhận thưởng", "Xu và kim cương được lưu vào tài khoản của bạn.", "Đăng nhập", "Để sau"))
+                if (await dialogs.ConfirmAsync(AppStrings.DangNhapDeNhanThuong, AppStrings.XuVaKimCuongDuocLuu, AppStrings.SignIn, AppStrings.Later))
                 {
                     await Shell.Current.GoToAsync("auth");
                 }
@@ -272,13 +272,13 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             {
                 System.Diagnostics.Debug.WriteLine($"Mở rương: {result.ErrorCode} {result.ErrorMessage}");
                 // Nói đúng lý do: không phải lỗi nào cũng do mạng
-                await dialogs.AlertAsync("Chưa mở được rương", result.ErrorCode switch
+                await dialogs.AlertAsync(AppStrings.ChuaMoDuocRuong, result.ErrorCode switch
                 {
-                    "NETWORK_ERROR" => "Kiểm tra kết nối mạng rồi thử lại nhé.",
-                    "SESSION_EXPIRED" => "Phiên đã hết hạn. Bạn đăng nhập lại nhé.",
-                    "HTTP_409" => "Có bài trong chương chưa được lưu. Bạn học lại bài đó nhé.",
-                    "HTTP_404" => "Tính năng rương chưa sẵn sàng. Phần thưởng vẫn còn, bạn thử lại sau.",
-                    _ => "Đã có lỗi phía hệ thống. Bạn thử lại sau ít phút."
+                    "NETWORK_ERROR" => AppStrings.KiemTraKetNoiMangRoi,
+                    "SESSION_EXPIRED" => AppStrings.PhienDaHetHanBanDang,
+                    "HTTP_409" => AppStrings.CoBaiTrongChuongChuaDuoc,
+                    "HTTP_404" => AppStrings.TinhNangRuongChuaSanSang,
+                    _ => AppStrings.DaCoLoiPhiaHeThong
                 });
                 return;
             }
@@ -288,13 +288,13 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             await Service<IHomeSnapshotService>().RefreshAsync(force: true);
             await _viewModel.LoadCommand.ExecuteAsync(null);
             await dialogs.AlertAsync(
-                result.Value.AlreadyOpened ? "Rương đã mở trước đó" : "Mở rương thành công",
-                result.Value.AlreadyOpened ? "Phần thưởng đã nằm trong ví của bạn." : $"+{result.Value.Coins} xu và +{result.Value.Gems} kim cương.");
+                result.Value.AlreadyOpened ? AppStrings.RuongDaMoTruocDo : AppStrings.MoRuongThanhCong,
+                result.Value.AlreadyOpened ? AppStrings.PhanThuongDaNamTrongVi : string.Format(AppStrings.XuVaKimCuongFormat, result.Value.Coins, result.Value.Gems));
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex.Message);
-            await dialogs.AlertAsync("Chưa mở được rương", "Kiểm tra kết nối mạng rồi thử lại nhé.");
+            await dialogs.AlertAsync(AppStrings.ChuaMoDuocRuong, AppStrings.KiemTraKetNoiMangRoi);
         }
     }
 
@@ -307,7 +307,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         var stat = new HorizontalStackLayout { Spacing = 4, HorizontalOptions = LayoutOptions.Center, MinimumHeightRequest = 48, Children = { icon, value } };
         icon.VerticalOptions = LayoutOptions.Center;
         stat.GestureRecognizers.Add(new TapGestureRecognizer { Command = Go(route) });
-        SemanticProperties.SetDescription(stat, route == "streak" ? "Chuỗi ngày học" : "Cửa hàng");
+        SemanticProperties.SetDescription(stat, route == "streak" ? AppStrings.ChuoiNgayHoc : AppStrings.CuaHang);
         return stat;
     }
 

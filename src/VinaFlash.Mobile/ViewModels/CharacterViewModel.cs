@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -29,7 +31,7 @@ public sealed partial class WardrobePartCardItem : ObservableObject
     public string Code => Part.Code;
     public string Name => Part.Name;
     public bool IsUnlocked => Part.IsUnlocked;
-    public string StatusBadge => Part.IsUnlocked ? "Đã mở" : "Cửa hàng";
+    public string StatusBadge => Part.IsUnlocked ? AppStrings.DaMo2 : AppStrings.CuaHang;
     public Color SwatchColor => Color.FromArgb(Part.PrimaryColorHex);
 
     [ObservableProperty]
@@ -94,10 +96,10 @@ public sealed partial class CharacterViewModel : BaseViewModel
     private string _joinedDateText = string.Empty;
 
     [ObservableProperty]
-    private string _cefrBandText = "A0 (Mới bắt đầu)";
+    private string _cefrBandText = AppStrings.A0MoiBatDau;
 
     [ObservableProperty]
-    private string _statsSummaryText = "0 XP • Chuỗi 0 ngày • 0 bài hoàn thành";
+    private string _statsSummaryText = AppStrings.T0XpChuoi0Ngay0;
 
     [ObservableProperty]
     private string _selectedTitleCode = "title_learner";
@@ -121,16 +123,16 @@ public sealed partial class CharacterViewModel : BaseViewModel
         _apiClient = apiClient;
         _tokenStorage = tokenStorage;
         _rewardQueue = rewardQueue;
-        Title = "Nhân vật & Hồ sơ";
+        Title = AppStrings.NhanVatHoSo;
 
         var layers = new (AvatarLayerType Layer, string Name)[]
         {
-            (AvatarLayerType.Background, "Nền"),
-            (AvatarLayerType.Body, "Áo"),
-            (AvatarLayerType.Face, "Mặt"),
-            (AvatarLayerType.Hair, "Tóc"),
-            (AvatarLayerType.Hat, "Mũ"),
-            (AvatarLayerType.Accessory, "Phụ kiện"),
+            (AvatarLayerType.Background, AppStrings.Nen),
+            (AvatarLayerType.Body, AppStrings.Ao),
+            (AvatarLayerType.Face, AppStrings.Mat),
+            (AvatarLayerType.Hair, AppStrings.Toc),
+            (AvatarLayerType.Hat, AppStrings.Mu),
+            (AvatarLayerType.Accessory, AppStrings.PhuKien),
             (AvatarLayerType.Frame, "Khung")
         };
 
@@ -159,7 +161,7 @@ public sealed partial class CharacterViewModel : BaseViewModel
             if (string.IsNullOrWhiteSpace(token))
             {
                 IsOfflineOrGuest = true;
-                StatusMessage = "Đăng nhập ở tab Hồ sơ để lưu nhân vật, chọn danh hiệu và nhận Mã kết bạn.";
+                StatusMessage = AppStrings.DangNhapOTabHoSo;
                 ApplyPreview(_savedAvatar);
                 return;
             }
@@ -172,7 +174,7 @@ public sealed partial class CharacterViewModel : BaseViewModel
                 !wardrobeTask.Result.IsSuccess || wardrobeTask.Result.Value is null)
             {
                 IsOfflineOrGuest = true;
-                ErrorMessage = profileTask.Result.ErrorMessage ?? wardrobeTask.Result.ErrorMessage ?? "Không thể tải dữ liệu nhân vật.";
+                ErrorMessage = (profileTask.Result.IsSuccess ? wardrobeTask.Result.UserMessage(AppStrings.KhongTheTaiDuLieuNhan) : profileTask.Result.UserMessage(AppStrings.KhongTheTaiDuLieuNhan));
                 return;
             }
 
@@ -182,9 +184,9 @@ public sealed partial class CharacterViewModel : BaseViewModel
             DisplayNameInput = p.DisplayName;
             UsernameInput = p.Username;
             FriendCodeText = p.FriendCode;
-            JoinedDateText = $"Tham gia từ {p.JoinedAtUtc.ToLocalTime():dd/MM/yyyy}";
+            JoinedDateText = string.Format(AppStrings.ThamGiaTuFormat, p.JoinedAtUtc.ToLocalTime());
             CefrBandText = p.EstimatedCefrBand;
-            StatsSummaryText = $"{p.TotalXp} XP • Chuỗi {p.CurrentStreak} ngày • {p.CompletedLessonsCount} bài hoàn thành";
+            StatsSummaryText = string.Format(AppStrings.XpChuoiNgayBaiHoanThanhFormat, p.TotalXp, p.CurrentStreak, p.CompletedLessonsCount);
             SelectedTitleCode = p.SelectedTitleCode ?? "title_learner";
 
             _savedAvatar = p.Avatar;
@@ -212,7 +214,7 @@ public sealed partial class CharacterViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Lỗi tải nhân vật: {ex.Message}";
+            ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.LoiTaiNhanVatBanThu);
         }
         finally
         {
@@ -254,7 +256,7 @@ public sealed partial class CharacterViewModel : BaseViewModel
 
         if (!card.IsUnlocked)
         {
-            StatusMessage = $"Đang xem trước \"{card.Name}\" (cần mở khóa tại Cửa hàng để lưu).";
+            StatusMessage = string.Format(AppStrings.DangXemTruocCanMoKhoaFormat, card.Name);
         }
         else
         {
@@ -267,7 +269,7 @@ public sealed partial class CharacterViewModel : BaseViewModel
     {
         ApplyPreview(_savedAvatar);
         RefreshVisiblePartsForLayer(ActiveLayer);
-        StatusMessage = "Đã hoàn tác về trang phục đã lưu.";
+        StatusMessage = AppStrings.DaHoanTacVeTrangPhuc;
     }
 
     [RelayCommand]
@@ -290,19 +292,19 @@ public sealed partial class CharacterViewModel : BaseViewModel
 
             if (!res.IsSuccess || res.Value is null)
             {
-                ErrorMessage = res.ErrorMessage ?? "Không thể lưu trang phục.";
+                ErrorMessage = res.UserMessage(AppStrings.KhongTheLuuTrangPhuc);
                 return;
             }
 
             _savedAvatar = res.Value;
             ApplyPreview(res.Value);
-            StatusMessage = "Đã lưu trang phục nhân vật thành công!";
+            StatusMessage = AppStrings.DaLuuTrangPhucNhanVat;
 
             await _rewardQueue.EnqueueAsync(new RewardEvent
             {
                 Type = RewardEventType.AvatarUnlocked,
-                Title = "Diện mạo mới cực chất!",
-                Subtitle = "Nhân vật VinaFlash của bạn đã được cập nhật.",
+                Title = AppStrings.DienMaoMoiCucChat,
+                Subtitle = AppStrings.NhanVatVinaflashCuaBanDa,
                 IconKey = "avatar_star"
             });
         }
@@ -318,7 +320,7 @@ public sealed partial class CharacterViewModel : BaseViewModel
         if (item is null) return;
         if (!item.IsSelected && UnlockedBadges.Count(b => b.IsSelected) >= UserProfileCustomization.MaxShowcasedBadges)
         {
-            ErrorMessage = $"Chỉ được chọn tối đa {UserProfileCustomization.MaxShowcasedBadges} huy hiệu trưng bày.";
+            ErrorMessage = string.Format(AppStrings.ChiDuocChonToiDaHuyFormat, UserProfileCustomization.MaxShowcasedBadges);
             return;
         }
 
@@ -362,13 +364,13 @@ public sealed partial class CharacterViewModel : BaseViewModel
 
             if (!res.IsSuccess || res.Value is null)
             {
-                ErrorMessage = res.ErrorMessage ?? "Không thể lưu hồ sơ.";
+                ErrorMessage = res.UserMessage(AppStrings.KhongTheLuuHoSo);
                 return;
             }
 
             DisplayNameInput = res.Value.DisplayName;
             UsernameInput = res.Value.Username;
-            StatusMessage = "Đã cập nhật hồ sơ, danh hiệu và tủ huy hiệu trưng bày!";
+            StatusMessage = AppStrings.DaCapNhatHoSoDanh;
         }
         finally
         {

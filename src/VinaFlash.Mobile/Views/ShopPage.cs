@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Economy;
@@ -15,10 +16,10 @@ public sealed class ShopPage : VfDataPage<ShopData>
 {
     private static readonly (string Title, ShopItemCategory[] Categories)[] Groups =
     [
-        ("Chuỗi ngày", [ShopItemCategory.StreakFreeze]),
-        ("Tăng tốc", [ShopItemCategory.XpBoost]),
-        ("Trang phục", [ShopItemCategory.AvatarPart, ShopItemCategory.Frame, ShopItemCategory.Title, ShopItemCategory.EventItem]),
-        ("Quà tặng", [ShopItemCategory.Gift])
+        (AppStrings.ChuoiNgay, [ShopItemCategory.StreakFreeze]),
+        (AppStrings.TangToc, [ShopItemCategory.XpBoost]),
+        (AppStrings.TrangPhuc, [ShopItemCategory.AvatarPart, ShopItemCategory.Frame, ShopItemCategory.Title, ShopItemCategory.EventItem]),
+        (AppStrings.QuaTang, [ShopItemCategory.Gift])
     ];
 
     // Mã vật phẩm trong cửa hàng -> mã mũ / khung mà hình nhân vật vẽ được
@@ -30,7 +31,7 @@ public sealed class ShopPage : VfDataPage<ShopData>
 
     private bool _buying;
 
-    public ShopPage() : base("Cửa hàng", back: true)
+    public ShopPage() : base(AppStrings.CuaHang, back: true)
     {
     }
 
@@ -41,13 +42,13 @@ public sealed class ShopPage : VfDataPage<ShopData>
         var catalog = await Api.GetShopCatalogAsync();
         if (!catalog.IsSuccess || catalog.Value is null)
         {
-            return Result<ShopData>.Failure(catalog.ErrorCode ?? "ERROR", catalog.ErrorMessage ?? "Không tải được cửa hàng.");
+            return Result<ShopData>.Failure(catalog.ErrorCode ?? "ERROR", catalog.UserMessage(AppStrings.KhongTaiDuocCuaHang));
         }
 
         var wallet = await Api.GetWalletAsync();
         if (!wallet.IsSuccess || wallet.Value is null)
         {
-            return Result<ShopData>.Failure(wallet.ErrorCode ?? "ERROR", wallet.ErrorMessage ?? "Không tải được số dư.");
+            return Result<ShopData>.Failure(wallet.ErrorCode ?? "ERROR", wallet.UserMessage(AppStrings.KhongTaiDuocSoDu));
         }
 
         await Service<ILocalWalletRepository>().SaveSnapshotAsync(wallet.Value);
@@ -62,7 +63,7 @@ public sealed class ShopPage : VfDataPage<ShopData>
 
         rows.Add(() => Line(
             Picture("coin.png", 28),
-            Styled($"{data.Wallet.Coins} xu · {data.Wallet.Gems} kim cương", "VfHeading"),
+            Styled(string.Format(AppStrings.XuKimCuongFormat2, data.Wallet.Coins, data.Wallet.Gems), "VfHeading"),
             Picture("gem.png", 28)));
 
         foreach (var (title, categories) in Groups)
@@ -85,17 +86,17 @@ public sealed class ShopPage : VfDataPage<ShopData>
             ShopItemCategory.Gift => "chest_ready.png",
             _ => "ic_profile.png"
         };
-        string unit = item.Currency == CurrencyType.Coin ? "xu" : "kim cương";
+        string unit = item.Currency == CurrencyType.Coin ? "xu" : AppStrings.KimCuong2;
         int balance = item.Currency == CurrencyType.Coin ? data.Wallet.Coins : data.Wallet.Gems;
 
         bool owned = item.MaxOwnedQuantity == 1 && item.OwnedQuantity >= 1;
         bool full = item.MaxOwnedQuantity is { } max && item.OwnedQuantity >= max;
         string status = owned
-            ? "Đã sở hữu"
+            ? AppStrings.DaSoHuu
             : item.MaxOwnedQuantity is { } limit
-                ? $"Đang có {item.OwnedQuantity}/{limit}"
-                : item.OwnedQuantity > 0 ? $"Đang có {item.OwnedQuantity}" : string.Empty;
-        if (!full && balance < item.Price) status = $"{status}{(status.Length > 0 ? " · " : "")}Cần thêm {item.Price - balance} {unit}";
+                ? string.Format(AppStrings.DangCoFormat, item.OwnedQuantity, limit)
+                : item.OwnedQuantity > 0 ? string.Format(AppStrings.DangCoFormat2, item.OwnedQuantity) : string.Empty;
+        if (!full && balance < item.Price) status = string.Format(AppStrings.CanThemFormat, status, ((status.Length > 0 ? " · " : "")), item.Price - balance, unit);
 
         var text = Column(Styled(item.Name, "VfHeading"), Styled(item.Description, "VfCaption"));
         var views = new List<View> { Line(Picture(icon, 48), text) };
@@ -109,7 +110,7 @@ public sealed class ShopPage : VfDataPage<ShopData>
 
         if (data.Avatar is { } avatar && Previews.TryGetValue(item.Code, out var preview))
         {
-            views.Add(Action("XEM THỬ", () => PreviewAsync(avatar, item.Name, preview), ComponentTone.Neutral));
+            views.Add(Action(AppStrings.XemThu, () => PreviewAsync(avatar, item.Name, preview), ComponentTone.Neutral));
         }
 
         return Card([.. views]);
@@ -125,7 +126,7 @@ public sealed class ShopPage : VfDataPage<ShopData>
             WidthRequest = 240,
             HorizontalOptions = LayoutOptions.Center
         };
-        var sheet = new BottomSheet { Title = name, Subtitle = "Xem thử trên nhân vật của bạn" };
+        var sheet = new BottomSheet { Title = name, Subtitle = AppStrings.XemThuTrenNhanVatCua };
         sheet.DismissCommand = new Command(() =>
         {
             sheet.IsOpen = false;
@@ -134,7 +135,7 @@ public sealed class ShopPage : VfDataPage<ShopData>
         sheet.SheetContent = new VerticalStackLayout
         {
             Spacing = 12,
-            Children = { view, Action("ĐÓNG", () => { sheet.DismissCommand.Execute(null); return Task.CompletedTask; }) }
+            Children = { view, Action(AppStrings.Dong2, () => { sheet.DismissCommand.Execute(null); return Task.CompletedTask; }) }
         };
         ((Grid)Content).Add(sheet);
         Grid.SetRowSpan(sheet, 4);
@@ -148,8 +149,8 @@ public sealed class ShopPage : VfDataPage<ShopData>
         _buying = true;
         try
         {
-            string unit = item.Currency == CurrencyType.Coin ? "xu" : "kim cương";
-            if (!await Dialogs.ConfirmAsync("Xác nhận mua", $"Mua \"{item.Name}\" với giá {item.Price} {unit}?", "Mua ngay", "Để sau"))
+            string unit = item.Currency == CurrencyType.Coin ? "xu" : AppStrings.KimCuong2;
+            if (!await Dialogs.ConfirmAsync(AppStrings.XacNhanMua, string.Format(AppStrings.MuaVoiGiaFormat, item.Name, item.Price, unit), "Mua ngay", AppStrings.Later))
             {
                 return;
             }
@@ -176,9 +177,9 @@ public sealed class ShopPage : VfDataPage<ShopData>
 
             bool unknown = result.ErrorCode == "NETWORK_ERROR" || result.ErrorCode?.StartsWith("HTTP_5", StringComparison.Ordinal) == true;
             if (!unknown) Preferences.Default.Remove(keyName);
-            await Dialogs.AlertAsync("Chưa mua được", unknown
-                ? "Mạng chập chờn. Bấm mua lại, bạn sẽ không bị trừ tiền hai lần."
-                : result.ErrorMessage ?? "Giao dịch không thực hiện được.");
+            await Dialogs.AlertAsync(AppStrings.ChuaMuaDuoc, unknown
+                ? AppStrings.MangChapChonBamMuaLai
+                : result.UserMessage(AppStrings.GiaoDichKhongThucHienDuoc));
         }
         finally
         {

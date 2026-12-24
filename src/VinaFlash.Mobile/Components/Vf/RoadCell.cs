@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using Microsoft.Maui.Controls.Shapes;
 using VinaFlash.Application.Services;
 using VinaFlash.Mobile.Services;
@@ -79,7 +80,7 @@ public sealed class RoadCell : ContentView
 
     private static View StartPill()
     {
-        var label = new Label { Text = "BẮT ĐẦU", FontFamily = "NunitoExtraBold", FontSize = 12, CharacterSpacing = 0.8, TextColor = ThemeTokenHelper.Get("PrimaryShadowLight") };
+        var label = new Label { Text = AppStrings.BatDau, FontFamily = "NunitoExtraBold", FontSize = 12, CharacterSpacing = 0.8, TextColor = ThemeTokenHelper.Get("PrimaryShadowLight") };
         var pill = new Border
         {
             Content = label,
@@ -143,7 +144,7 @@ public sealed class RoadCell : ContentView
         // Nhấn thì mặt nút lún xuống sát bóng đổ, thả ra thì nảy lên
         AddTap(holder, item,
             pressed => Press(top, pressed ? 6 : 0),
-            $"{node.Title}, {(node.IsCompleted ? "đã xong" : node.IsCurrent ? "bài đang học" : node.IsUnlocked ? "đã mở" : "đang khóa")}");
+            $"{node.Title}, {(node.IsCompleted ? AppStrings.DaXong : node.IsCurrent ? AppStrings.BaiDangHoc : node.IsUnlocked ? AppStrings.DaMo : AppStrings.DangKhoa)}");
         return holder;
 
         static Border Disc(Color color, LayoutOptions vertical) => new()
@@ -173,7 +174,7 @@ public sealed class RoadCell : ContentView
         var slot = new ContentView { Content = holder };
         AddTap(holder, item,
             pressed => Press(slot, pressed ? 6 : 0),
-            item.ChestOpened ? "Rương đã mở" : ready ? "Rương sẵn sàng" : "Rương đang khóa");
+            item.ChestOpened ? AppStrings.RuongDaMo : ready ? AppStrings.RuongSanSang : AppStrings.RuongDangKhoa);
         return slot;
     }
 

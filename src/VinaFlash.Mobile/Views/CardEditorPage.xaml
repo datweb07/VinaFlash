@@ -3,6 +3,7 @@
     x:Class="VinaFlash.Mobile.Views.CardEditorPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:CardEditorViewModel"
@@ -18,46 +19,46 @@
             </Border>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Từ vựng tiếng Anh *" Style="{StaticResource FieldLabelStyle}" />
+                <Label Text="{x:Static strings:AppStrings.TuVungTiengAnh}" Style="{StaticResource FieldLabelStyle}" />
                 <Border Style="{StaticResource InputWrapperStyle}">
                     <Entry Style="{StaticResource FormEntryStyle}"
-                           Placeholder="Ví dụ: resilient"
+                           Placeholder="{x:Static strings:AppStrings.ViDuResilient}"
                            Text="{Binding FrontText}" />
                 </Border>
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Nghĩa tiếng Việt *" Style="{StaticResource FieldLabelStyle}" />
+                <Label Text="{x:Static strings:AppStrings.NghiaTiengViet}" Style="{StaticResource FieldLabelStyle}" />
                 <Border Style="{StaticResource InputWrapperStyle}">
                     <Entry Style="{StaticResource FormEntryStyle}"
-                           Placeholder="Ví dụ: kiên cường, có khả năng phục hồi"
+                           Placeholder="{x:Static strings:AppStrings.ViDuKienCuongCoKha}"
                            Text="{Binding BackText}" />
                 </Border>
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Phiên âm IPA" Style="{StaticResource FieldLabelStyle}" />
+                <Label Text="{x:Static strings:AppStrings.PhienAm}" Style="{StaticResource FieldLabelStyle}" />
                 <Border Style="{StaticResource InputWrapperStyle}">
                     <Entry Style="{StaticResource FormEntryStyle}"
-                           Placeholder="Ví dụ: /rɪˈzɪl.jənt/"
+                           Placeholder="{x:Static strings:AppStrings.ViDuRZLJ}"
                            Text="{Binding Phonetic}" />
                 </Border>
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Câu ví dụ" Style="{StaticResource FieldLabelStyle}" />
+                <Label Text="{x:Static strings:AppStrings.CauViDu}" Style="{StaticResource FieldLabelStyle}" />
                 <Border Style="{StaticResource InputWrapperStyle}" Padding="12,8">
                     <Editor Style="{StaticResource FormEditorStyle}"
-                            Placeholder="Ví dụ: Small businesses proved resilient during the downturn."
+                            Placeholder="{x:Static strings:AppStrings.ViDuSmallBusinessesProvedResilient}"
                             Text="{Binding ExampleSentence}" />
                 </Border>
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Ghi chú" Style="{StaticResource FieldLabelStyle}" />
+                <Label Text="{x:Static strings:AppStrings.GhiChu}" Style="{StaticResource FieldLabelStyle}" />
                 <Border Style="{StaticResource InputWrapperStyle}" Padding="12,8">
                     <Editor Style="{StaticResource FormEditorStyle}"
-                            Placeholder="Từ loại, collocation hoặc mẹo nhớ..."
+                            Placeholder="{x:Static strings:AppStrings.TuLoaiCollocationHoacMeoNho}"
                             Text="{Binding Notes}" />
                 </Border>
             </VerticalStackLayout>
@@ -65,7 +66,7 @@
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,8,0,0">
                 <components:OutlinedButton
                     Grid.Column="0"
-                    Text="Hủy"
+                    Text="{x:Static strings:AppStrings.Cancel}"
                     Tone="Neutral"
                     Command="{Binding CancelCommand}" />
                 <components:PrimaryButton

@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Feed;
 using VinaFlash.Application.League;
@@ -22,7 +23,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
     private SocialData? _data;
     private bool _busy;
 
-    public SocialPage() : base("Bạn bè", AppTab.Social, trailing: HeaderButtons())
+    public SocialPage() : base(AppStrings.TabSocial, AppTab.Social, trailing: HeaderButtons())
     {
     }
 
@@ -32,8 +33,8 @@ public sealed class SocialPage : VfDataPage<SocialData>
     {
         Children =
         {
-            new VfIconButton { IconSource = "ic_bell.png", Description = "Thông báo", Command = new Command(async () => await Shell.Current.GoToAsync("notifications")) },
-            new VfIconButton { IconSource = "ic_add_friend.png", Description = "Thêm bạn", Command = new Command(async () => await Shell.Current.GoToAsync("friends")) }
+            new VfIconButton { IconSource = "ic_bell.png", Description = AppStrings.Notifications, Command = new Command(async () => await Shell.Current.GoToAsync("notifications")) },
+            new VfIconButton { IconSource = "ic_add_friend.png", Description = AppStrings.AddFriend, Command = new Command(async () => await Shell.Current.GoToAsync("friends")) }
         }
     };
 
@@ -42,7 +43,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
         var feed = await Api.GetFeedAsync();
         if (!feed.IsSuccess || feed.Value is null)
         {
-            return Result<SocialData>.Failure(feed.ErrorCode ?? "ERROR", feed.ErrorMessage ?? "Không tải được bảng tin.");
+            return Result<SocialData>.Failure(feed.ErrorCode ?? "ERROR", feed.UserMessage(AppStrings.KhongTaiDuocBangTin));
         }
 
         // Các phần còn lại lỗi thì chỉ ẩn phần đó
@@ -69,39 +70,39 @@ public sealed class SocialPage : VfDataPage<SocialData>
 
         if (data.Requests > 0)
         {
-            rows.Add(() => Link("ic_add_friend.png", "Lời mời kết bạn", "friends", data.Requests));
+            rows.Add(() => Link("ic_add_friend.png", AppStrings.LoiMoiKetBan, "friends", data.Requests));
         }
 
         if (data.Gifts.Count > 0)
         {
-            rows.Add(() => Link("chest_ready.png", "Có quà đang chờ mở", "friend-engagement", data.Gifts.Count));
+            rows.Add(() => Link("chest_ready.png", AppStrings.CoQuaDangChoMo, "friend-engagement", data.Gifts.Count));
         }
 
-        rows.Add(() => Styled("Bảng tin", "VfHeading"));
+        rows.Add(() => Styled(AppStrings.BangTin, "VfHeading"));
         if (data.Feed.Count == 0)
         {
             rows.Add(() => Card(
-                Styled("Chưa có tin nào", "VfBody"),
-                Action("THÊM BẠN", () => Shell.Current.GoToAsync("friends"))));
+                Styled(AppStrings.ChuaCoTinNao, "VfBody"),
+                Action(AppStrings.ThemBan, () => Shell.Current.GoToAsync("friends"))));
         }
 
         foreach (var item in data.Feed) rows.Add(() => FeedRow(item));
-        if (data.NextCursor is not null) rows.Add(() => Action("XEM THÊM", LoadMoreAsync, ComponentTone.Neutral));
+        if (data.NextCursor is not null) rows.Add(() => Action(AppStrings.XemThem, LoadMoreAsync, ComponentTone.Neutral));
 
         if (data.Suggestions.Count > 0)
         {
-            rows.Add(() => Styled("Gợi ý kết bạn", "VfHeading"));
+            rows.Add(() => Styled(AppStrings.GoiYKetBan, "VfHeading"));
             foreach (var person in data.Suggestions) rows.Add(() => SuggestionRow(person));
         }
 
         if (data.Board.Count > 1)
         {
-            rows.Add(() => Styled("Bảng bạn bè", "VfHeading"));
+            rows.Add(() => Styled(AppStrings.BangBanBe, "VfHeading"));
             foreach (var entry in data.Board)
             {
                 rows.Add(() => Line(
                     Styled($"{entry.Rank}", "VfHeading"),
-                    Styled(entry.IsCurrentUser ? "Bạn" : entry.DisplayName, "VfBody"),
+                    Styled(entry.IsCurrentUser ? AppStrings.Ban : entry.DisplayName, "VfBody"),
                     Styled($"{entry.Xp} XP", "VfLabel")));
             }
         }
@@ -149,10 +150,11 @@ public sealed class SocialPage : VfDataPage<SocialData>
             Padding = 4,
             MinimumWidthRequest = 56,
             FontFamily = "NunitoExtraBold",
-            Text = $"{Emoji(item.MyReaction)} {(item.TotalReactions > 0 ? item.TotalReactions : "")}"
+            ImageSource = ReactionIcon(item.MyReaction),
+            Text = item.TotalReactions > 0 ? item.TotalReactions.ToString() : ""
         };
         heart.TextColor = ThemeTokenHelper.Themed("TextPrimary");
-        SemanticProperties.SetDescription(heart, "Thả cảm xúc. Nhấn giữ để chọn cảm xúc khác.");
+        SemanticProperties.SetDescription(heart, AppStrings.ThaCamXucNhanGiuDe);
 
         // MAUI không có sự kiện nhấn giữ: tự đo thời gian giữa lúc nhấn và lúc thả
         var pressedAt = DateTime.MaxValue;
@@ -183,20 +185,28 @@ public sealed class SocialPage : VfDataPage<SocialData>
         return row;
     }
 
-    private static string Emoji(ReactionType? reaction) => reaction switch
+    private static string ReactionIcon(ReactionType? reaction) => reaction switch
     {
-        null => "\u2661",
-        ReactionType.Heart => "❤️",
-        ReactionType.Celebrate => "🎉",
-        ReactionType.Fire => "🔥",
-        _ => "👏"
+        null => "react_like.png",
+        ReactionType.Heart => "react_heart.png",
+        ReactionType.Celebrate => "react_celebrate.png",
+        ReactionType.Fire => "react_fire.png",
+        _ => "react_clap.png"
+    };
+
+    private static string ReactionName(ReactionType reaction) => reaction switch
+    {
+        ReactionType.Heart => "Tim",
+        ReactionType.Celebrate => AppStrings.ChucMung2,
+        ReactionType.Fire => AppStrings.Lua,
+        _ => AppStrings.VoTay
     };
 
     private static string Ago(DateTime utc)
     {
         var span = DateTime.UtcNow - utc;
-        if (span.TotalMinutes < 60) return $"{Math.Max(1, (int)span.TotalMinutes)} phút trước";
-        return span.TotalHours < 24 ? $"{(int)span.TotalHours} giờ trước" : $"{(int)span.TotalDays} ngày trước";
+        if (span.TotalMinutes < 60) return string.Format(AppStrings.PhutTruocFormat, Math.Max(1, (int)span.TotalMinutes));
+        return span.TotalHours < 24 ? string.Format(AppStrings.GioTruocFormat, (int)span.TotalHours) : string.Format(AppStrings.NgayTruocFormat, (int)span.TotalDays);
     }
 
     private async Task ReactAsync(FeedItemDto item, bool choose)
@@ -205,8 +215,9 @@ public sealed class SocialPage : VfDataPage<SocialData>
         if (choose)
         {
             var options = Enum.GetValues<ReactionType>();
-            var labels = options.Select(r => Emoji(r)).ToList();
-            string? picked = await Dialogs.ChooseAsync("Thả cảm xúc", labels);
+            var labels = options.Select(ReactionName).ToList();
+            string? picked = await Dialogs.ChooseAsync(AppStrings.ThaCamXuc, labels,
+                icons: options.Select(r => ReactionIcon(r)).ToList());
             int index = picked is null ? -1 : labels.IndexOf(picked);
             if (index < 0) return;
             reaction = options[index];
@@ -215,7 +226,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
         var result = await Api.ToggleFeedReactionAsync(item.EventId, reaction);
         if (!result.IsSuccess)
         {
-            await Dialogs.AlertAsync("Chưa gửi được", "Kiểm tra kết nối rồi thử lại nhé.");
+            await Dialogs.AlertAsync(AppStrings.ChuaGuiDuoc, AppStrings.KiemTraKetNoiRoiThu);
             return;
         }
 
@@ -231,7 +242,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
             var page = await Api.GetFeedAsync(cursor);
             if (!page.IsSuccess || page.Value is null)
             {
-                await Dialogs.AlertAsync("Chưa tải được", "Kiểm tra kết nối rồi thử lại nhé.");
+                await Dialogs.AlertAsync(AppStrings.ChuaTaiDuoc, AppStrings.KiemTraKetNoiRoiThu);
                 return;
             }
 
@@ -249,17 +260,17 @@ public sealed class SocialPage : VfDataPage<SocialData>
 
     private View SuggestionRow(FriendSuggestionDto person)
     {
-        var add = Action("KẾT BẠN", async () =>
+        var add = Action(AppStrings.KetBan2, async () =>
         {
             var result = await Api.SendFriendRequestAsync(person.UserId);
-            await Dialogs.AlertAsync(result.IsSuccess ? "Đã gửi lời mời" : "Chưa gửi được",
-                result.IsSuccess ? $"Chờ {person.DisplayName} đồng ý nhé." : result.ErrorMessage ?? "Bạn thử lại sau.");
+            await Dialogs.AlertAsync(result.IsSuccess ? AppStrings.DaGuiLoiMoi : AppStrings.ChuaGuiDuoc,
+                result.IsSuccess ? string.Format(AppStrings.ChoDongYNheFormat, person.DisplayName) : result.UserMessage(AppStrings.BanThuLaiSau));
             if (result.IsSuccess) await ReloadAsync();
         });
         add.WidthRequest = 112;
         return Line(
             new AvatarBubble { DisplayName = person.DisplayName, Size = 40 },
-            Column(Styled(person.DisplayName, "VfBody"), Styled($"{person.MutualFriends} bạn chung", "VfCaption")),
+            Column(Styled(person.DisplayName, "VfBody"), Styled(string.Format(AppStrings.BanChungFormat, person.MutualFriends), "VfCaption")),
             add);
     }
 }

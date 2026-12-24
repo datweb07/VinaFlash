@@ -43,11 +43,11 @@ public sealed class SeasonalEventPolicyTests
         var now = DateTime.UtcNow;
         var valentine = new SeasonalEventSummaryDto(
             Guid.NewGuid(), "valentine_2027", "Valentine", "", now.AddDays(-1), now.AddDays(3), "Asia/Ho_Chi_Minh",
-            Priority: 10, SeasonalEventStatus.Active, false, "rose", "Hoa Hồng", "🌹", 0, 0, SeasonalThemeConfigDto.OfflineFallback);
+            Priority: 10, SeasonalEventStatus.Active, false, "rose", "Hoa Hồng", "", 0, 0, SeasonalThemeConfigDto.OfflineFallback);
 
         var tet = new SeasonalEventSummaryDto(
             Guid.NewGuid(), "tet_2027", "Tết Nguyên đán", "", now.AddDays(-2), now.AddDays(5), "Asia/Ho_Chi_Minh",
-            Priority: 50, SeasonalEventStatus.Active, false, "banh_chung", "Bánh Chưng", "🧧", 0, 0, SeasonalThemeConfigDto.OfflineFallback);
+            Priority: 50, SeasonalEventStatus.Active, false, "banh_chung", "Bánh Chưng", "", 0, 0, SeasonalThemeConfigDto.OfflineFallback);
 
         var primary = SeasonalEventPolicy.SelectPrimaryThemeEvent([valentine, tet]);
         primary!.Code.Should().Be("tet_2027");

@@ -1,3 +1,5 @@
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -73,7 +75,7 @@ public partial class OfflinePackRowViewModel : ObservableObject
     public OfflineContentPackDto Model { get; }
     public string PackId => Model.PackId;
     public string Title => Model.Title;
-    public string MetaText => $"{Model.StoryCount} bài đọc • {Model.DictionaryCount} từ điển • {TapToTranslateTokenizer.FormatPackSize(Model.EstimatedBytes)}";
+    public string MetaText => string.Format(AppStrings.BaiDocTuDienFormat, Model.StoryCount, Model.DictionaryCount, TapToTranslateTokenizer.FormatPackSize(Model.EstimatedBytes));
 
     [ObservableProperty]
     private bool _isDownloaded;
@@ -85,7 +87,7 @@ public partial class OfflinePackRowViewModel : ObservableObject
     private double _downloadProgress;
 
     [ObservableProperty]
-    private string _statusLabel = "Chưa tải";
+    private string _statusLabel = AppStrings.ChuaTai;
 
     public bool CanDownload => !IsDownloaded && !IsDownloading;
 
@@ -97,8 +99,8 @@ public partial class OfflinePackRowViewModel : ObservableObject
         Model = model;
         _isDownloaded = downloadedBytes > 0;
         _statusLabel = downloadedBytes > 0
-            ? $"Đã tải trên máy ({TapToTranslateTokenizer.FormatPackSize(downloadedBytes)})"
-            : "Chưa tải về máy";
+            ? string.Format(AppStrings.DaTaiTrenMayFormat, TapToTranslateTokenizer.FormatPackSize(downloadedBytes))
+            : AppStrings.ChuaTaiVeMay;
     }
 }
 
@@ -172,7 +174,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
         _cardRepository = cardRepository;
         _packStore = packStore;
         _dialogService = dialogService;
-        Title = "Thư viện Đọc & Nghe";
+        Title = AppStrings.ThuVienDocNghe;
     }
 
     partial void OnActiveTabChanged(string value)
@@ -245,11 +247,11 @@ public partial class RichContentLibraryViewModel : BaseViewModel
             else if (_offlineStoryCache.Count > 0)
             {
                 foreach (var s in _offlineStoryCache.Values.Select(x => x.Summary)) Stories.Add(s);
-                ErrorMessage = "Đang ngoại tuyến - hiển thị các bài đọc đã tải sẵn trên máy.";
+                ErrorMessage = AppStrings.DangKhongCoMangDayLa2;
             }
             else
             {
-                ErrorMessage = storiesTask.Result.ErrorMessage ?? "Chưa kết nối được máy chủ. Hãy tải gói ngoại tuyến khi có mạng.";
+                ErrorMessage = storiesTask.Result.UserMessage(AppStrings.CanCoMangBanTaiGoi);
             }
 
             if (spotlightTask.Result.IsSuccess && spotlightTask.Result.Value is not null)
@@ -304,7 +306,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
 
             if (detail is null)
             {
-                ErrorMessage = online.ErrorMessage ?? "Không mở được bài đọc khi ngoại tuyến (hãy tải gói trước).";
+                ErrorMessage = online.UserMessage(AppStrings.CanCoMangHoacTaiGoi);
                 return;
             }
 
@@ -356,7 +358,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
         }
         else
         {
-            StatusMessage = $"Chưa có mục từ điển cho \"{word}\".";
+            StatusMessage = string.Format(AppStrings.ChuaCoMucTuDienChoFormat, word);
         }
     }
 
@@ -384,13 +386,13 @@ public partial class RichContentLibraryViewModel : BaseViewModel
     private async Task AddExpressionToSm2DeckAsync(string front, string back, string? ipa, string? example)
     {
         var decks = await _deckRepository.GetAllAsync();
-        var vocabDeck = decks.FirstOrDefault(d => string.Equals(d.Name, "Từ vựng đã học", StringComparison.OrdinalIgnoreCase));
+        var vocabDeck = decks.FirstOrDefault(d => string.Equals(d.Name, AppStrings.TuVungDaHoc, StringComparison.OrdinalIgnoreCase));
         if (vocabDeck is null)
         {
             vocabDeck = new Deck
             {
-                Name = "Từ vựng đã học",
-                Description = "Từ vựng lưu từ bài đọc, từ điển và sổ lỗi sai để ôn SM-2."
+                Name = AppStrings.TuVungDaHoc,
+                Description = AppStrings.TuVungLuuTuBaiDoc
             };
             await _deckRepository.AddAsync(vocabDeck);
         }
@@ -398,7 +400,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
         var existingCards = await _cardRepository.GetByDeckIdAsync(vocabDeck.Id);
         if (existingCards.Any(c => string.Equals(c.FrontText, front, StringComparison.OrdinalIgnoreCase)))
         {
-            StatusMessage = $"\"{front}\" đã có sẵn trong bộ thẻ \"Từ vựng đã học\".";
+            StatusMessage = string.Format(AppStrings.DaCoSanTrongBoTheFormat, front);
             return;
         }
 
@@ -411,7 +413,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
             ExampleSentence = example
         });
 
-        StatusMessage = $"Đã thêm \"{front}\" vào bộ thẻ \"Từ vựng đã học\" (SM-2)!";
+        StatusMessage = string.Format(AppStrings.DaThemVaoBoTheTuFormat, front);
     }
 
     [RelayCommand]
@@ -420,8 +422,8 @@ public partial class RichContentLibraryViewModel : BaseViewModel
         if (choice is null) return;
         bool correct = choice.OptionIndex == choice.Question.CorrectIndex;
         QuizFeedback = correct
-            ? $"✓ Chính xác! {choice.Question.ExplanationVi}"
-            : $"✗ Chưa đúng. {choice.Question.ExplanationVi}";
+            ? string.Format(AppStrings.ChinhXacFormat, choice.Question.ExplanationVi)
+            : string.Format(AppStrings.ChuaDungFormat, choice.Question.ExplanationVi);
     }
 
     [RelayCommand]
@@ -435,24 +437,24 @@ public partial class RichContentLibraryViewModel : BaseViewModel
         {
             row.IsDownloading = true;
             row.DownloadProgress = 0.25;
-            row.StatusLabel = "Đang tải gói từ máy chủ...";
+            row.StatusLabel = AppStrings.DangTaiGoi;
 
             var res = await _apiClient.DownloadOfflineContentPackAsync(row.PackId);
             if (!res.IsSuccess || res.Value is null)
             {
-                row.StatusLabel = "Tải thất bại";
-                ErrorMessage = res.ErrorMessage ?? "Không tải được gói ngoại tuyến.";
+                row.StatusLabel = AppStrings.TaiThatBai;
+                ErrorMessage = res.UserMessage(AppStrings.ChuaTaiDuocGoi);
                 return;
             }
 
             row.DownloadProgress = 0.75;
-            row.StatusLabel = "Đang lưu vào bộ nhớ máy...";
+            row.StatusLabel = AppStrings.DangLuuVaoBoNhoMay;
 
             long savedBytes = await _packStore.SavePackAsync(res.Value);
             row.DownloadProgress = 1.0;
             row.IsDownloaded = true;
-            row.StatusLabel = $"Đã tải trên máy ({TapToTranslateTokenizer.FormatPackSize(savedBytes)})";
-            StatusMessage = $"Đã tải xong \"{row.Title}\" - bạn có thể đọc không cần mạng!";
+            row.StatusLabel = string.Format(AppStrings.DaTaiTrenMayFormat, TapToTranslateTokenizer.FormatPackSize(savedBytes));
+            StatusMessage = string.Format(AppStrings.DaTaiXongBanCoTheFormat, row.Title);
         }
         finally
         {
@@ -466,18 +468,18 @@ public partial class RichContentLibraryViewModel : BaseViewModel
         if (row is null || !row.IsDownloaded) return;
 
         bool confirm = await _dialogService.ConfirmAsync(
-            "Xóa gói ngoại tuyến",
-            $"Xóa \"{row.Title}\" khỏi bộ nhớ máy để giải phóng dung lượng?",
-            confirmText: "Xóa gói",
-            cancelText: "Giữ lại",
+            AppStrings.XoaGoiDaTai,
+            string.Format(AppStrings.XoaKhoiBoNhoMayDeFormat, row.Title),
+            confirmText: AppStrings.XoaGoi,
+            cancelText: AppStrings.GiuLai,
             isDanger: true);
         if (!confirm) return;
 
         _packStore.DeletePack(row.PackId);
         row.IsDownloaded = false;
         row.DownloadProgress = 0;
-        row.StatusLabel = "Chưa tải về máy";
-        StatusMessage = $"Đã xóa gói \"{row.Title}\".";
+        row.StatusLabel = AppStrings.ChuaTaiVeMay;
+        StatusMessage = string.Format(AppStrings.DaXoaGoiFormat, row.Title);
     }
 
     [RelayCommand]

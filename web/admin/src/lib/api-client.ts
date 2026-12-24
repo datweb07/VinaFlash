@@ -9,6 +9,12 @@ export class ApiError extends Error {
   }
 }
 
+/** Chỉ giữ câu tiếng Việt viết cho người đọc; lỗi kỹ thuật thay bằng câu chung. */
+function readable(message?: string) {
+  if (!message || message.length > 240 || !/[^\x00-\x7F]/.test(message)) return undefined;
+  return /https?:|\b(HTTP|JSON|SQL|token|exception|null|payload)\b/i.test(message) ? undefined : message;
+}
+
 export async function apiFetch<T>(
   path: string,
   options?: RequestInit
@@ -27,11 +33,13 @@ export async function apiFetch<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(url, {
-    ...options,
-    headers,
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, { ...options, headers, cache: "no-store" });
+  } catch (error) {
+    console.error(error);
+    throw new ApiError("Không có kết nối mạng. Kiểm tra rồi thử lại.", 0);
+  }
 
   if (res.status === 401 && typeof window !== "undefined") {
     window.location.href = "/login";
@@ -47,13 +55,9 @@ export async function apiFetch<T>(
   const payload = isJson ? await res.json().catch(() => null) : await res.text().catch(() => "");
 
   if (!res.ok) {
-    const detail =
-      typeof payload === "object" && payload !== null
-        ? (payload as { detail?: string; message?: string; title?: string }).detail ??
-          (payload as { message?: string }).message ??
-          (payload as { title?: string }).title ??
-          `Yêu cầu thất bại (${res.status})`
-        : `Yêu cầu thất bại (${res.status})`;
+    const body = typeof payload === "object" && payload !== null ? (payload as { detail?: string; message?: string }) : null;
+    console.error(res.status, url, payload);
+    const detail = readable(body?.detail ?? body?.message) ?? "Có chút trục trặc. Bạn thử lại sau ít phút.";
 
     throw new ApiError(detail, res.status, payload);
   }

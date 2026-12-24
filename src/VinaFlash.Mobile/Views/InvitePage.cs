@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using QRCoder;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
@@ -10,7 +11,7 @@ public sealed record InviteData(string Username, string Code);
 /// <summary>Mã QR, mã kết bạn và liên kết mời.</summary>
 public sealed class InvitePage : VfDataPage<InviteData>
 {
-    public InvitePage() : base("Mời bạn", back: true)
+    public InvitePage() : base(AppStrings.MoiBan, back: true)
     {
     }
 
@@ -21,7 +22,7 @@ public sealed class InvitePage : VfDataPage<InviteData>
         var profile = await Api.GetMyCharacterProfileAsync();
         return profile.IsSuccess && profile.Value is not null
             ? Result<InviteData>.Success(new InviteData(profile.Value.Username, profile.Value.FriendCode))
-            : Result<InviteData>.Failure(profile.ErrorCode ?? "ERROR", profile.ErrorMessage ?? "Không lấy được mã kết bạn.");
+            : Result<InviteData>.Failure(profile.ErrorCode ?? "ERROR", profile.UserMessage(AppStrings.KhongLayDuocMaKetBan));
     }
 
     protected override IReadOnlyList<Func<View>> Rows(InviteData data)
@@ -31,16 +32,16 @@ public sealed class InvitePage : VfDataPage<InviteData>
         [
             () => Qr(link),
             () => Centered(data.Code, "VfTitle"),
-            () => Centered($"@{data.Username} · Quét bằng camera điện thoại để kết bạn", "VfCaption"),
-            () => Action("CHIA SẺ LIÊN KẾT", () => Share.Default.RequestAsync(new ShareTextRequest
+            () => Centered(string.Format(AppStrings.QuetBangCameraDienThoaiDeFormat, data.Username), "VfCaption"),
+            () => Action(AppStrings.ChiaSeLienKet, () => Share.Default.RequestAsync(new ShareTextRequest
             {
-                Title = "Mời bạn học VinaFlash",
-                Text = $"Học tiếng Anh cùng mình trên VinaFlash nhé! Mã kết bạn: {data.Code}\n{link}"
+                Title = AppStrings.MoiBanHocVinaflash,
+                Text = string.Format(AppStrings.HocTiengAnhCungMinhTrenFormat, data.Code, link)
             })),
-            () => Action("SAO CHÉP MÃ", async () =>
+            () => Action(AppStrings.SaoChepMa, async () =>
             {
                 await Clipboard.Default.SetTextAsync(data.Code);
-                await Dialogs.AlertAsync("Đã sao chép", "Gửi mã này cho bạn của bạn nhé.");
+                await Dialogs.AlertAsync(AppStrings.DaSaoChep, AppStrings.GuiMaNayChoBanCua);
             }, ComponentTone.Neutral)
         ];
     }
@@ -65,7 +66,7 @@ public sealed class InvitePage : VfDataPage<InviteData>
             HeightRequest = 240,
             HorizontalOptions = LayoutOptions.Center
         };
-        SemanticProperties.SetDescription(image, "Mã QR mời kết bạn");
+        SemanticProperties.SetDescription(image, AppStrings.MaQrMoiKetBan);
 
         // Máy quét cần nền trắng cả khi đang ở chế độ tối
         return new Border

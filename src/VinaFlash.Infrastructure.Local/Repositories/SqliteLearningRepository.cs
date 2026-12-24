@@ -484,7 +484,7 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
             {
                 Id = Guid.NewGuid(),
                 Name = LearnedVocabularyDeckName,
-                Description = "Từ vựng tự động lưu từ các bài học trên lộ trình VinaFlash để ôn bằng SM-2.",
+                Description = "Từ vựng tự động lưu từ các bài học trên lộ trình VinaFlash để ôn khi đến lúc.",
                 DailyNewCardLimit = 20,
                 CreatedAt = now,
                 UpdatedAt = now
