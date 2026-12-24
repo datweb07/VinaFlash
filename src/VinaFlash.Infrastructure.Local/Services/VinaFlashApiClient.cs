@@ -10,6 +10,7 @@ using VinaFlash.Application.Events;
 using VinaFlash.Application.Feed;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.League;
+using VinaFlash.Application.Notifications;
 using VinaFlash.Application.Personalization;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
@@ -332,6 +333,21 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<OfflineContentPackPayloadDto>> DownloadOfflineContentPackAsync(string packId, CancellationToken ct = default) =>
         SendAuthorizedAsync<OfflineContentPackPayloadDto>(HttpMethod.Get, $"/api/content/offline-packs/{Uri.EscapeDataString(packId ?? string.Empty)}/download", body: null, expectBody: true, ct);
+
+    public Task<Result<NotificationPreferenceDto>> GetNotificationPreferencesAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<NotificationPreferenceDto>(HttpMethod.Get, "/api/notifications/preferences", body: null, expectBody: true, ct);
+
+    public Task<Result<NotificationPreferenceDto>> UpdateNotificationPreferencesAsync(NotificationPreferenceDto request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<NotificationPreferenceDto>(HttpMethod.Put, "/api/notifications/preferences", request, expectBody: true, ct);
+
+    public async Task<Result<bool>> RegisterDeviceTokenAsync(RegisterDeviceTokenRequest request, CancellationToken ct = default)
+    {
+        var res = await SendAuthorizedAsync<object>(HttpMethod.Post, "/api/notifications/devices", request, expectBody: false, ct).ConfigureAwait(false);
+        return res.IsSuccess ? Result<bool>.Success(true) : Result<bool>.Failure(res.ErrorCode ?? "ERROR", res.ErrorMessage ?? "Không đăng ký được token.");
+    }
+
+    public Task<Result<IReadOnlyList<NotificationHistoryItemDto>>> GetNotificationHistoryAsync(int limit = 30, CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<NotificationHistoryItemDto>>(HttpMethod.Get, $"/api/notifications/history?limit={Math.Clamp(limit, 1, 100)}", body: null, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,

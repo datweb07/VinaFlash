@@ -83,6 +83,7 @@ public static class MauiProgram
         builder.Services.AddTransient<SeasonalEventsViewModel>();
         builder.Services.AddTransient<PersonalizationViewModel>();
         builder.Services.AddTransient<RichContentLibraryViewModel>();
+        builder.Services.AddTransient<NotificationSettingsViewModel>();
 
         // 4. Đăng ký Views
         builder.Services.AddSingleton<LearnPage>();
@@ -107,6 +108,7 @@ public static class MauiProgram
         builder.Services.AddTransient<SeasonalEventsPage>();
         builder.Services.AddTransient<PersonalizationPage>();
         builder.Services.AddTransient<RichContentLibraryPage>();
+        builder.Services.AddTransient<NotificationSettingsPage>();
 #if DEBUG
         builder.Services.AddTransient<Views.Debug.RewardPlaygroundPage>();
 #endif

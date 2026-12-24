@@ -198,6 +198,7 @@ public partial class AccountViewModel : BaseViewModel
         Coins = cachedWallet.Coins;
         Gems = cachedWallet.Gems;
         SelectedDailyGoalXp = localStats.DailyGoalXp;
+        WidgetStateBridge.UpdateWidgetSnapshot(CurrentStreak, localStats.TodayXp, SelectedDailyGoalXp);
         IsDarkMode = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
         HapticEnabled = _appPreferences.HapticEnabled;
         SoundEnabled = _appPreferences.SoundEnabled;
@@ -215,6 +216,8 @@ public partial class AccountViewModel : BaseViewModel
         SelectedDailyGoalXp = goal;
 
         await _learningRepository.UpdatePreferencesLocallyAsync(goal, "Asia/Ho_Chi_Minh");
+        var updatedStats = await _learningRepository.GetProfileStatsAsync();
+        WidgetStateBridge.UpdateWidgetSnapshot(updatedStats.CurrentStreak, updatedStats.TodayXp, goal);
         _autoSync.ScheduleSync();
 
         if (IsLoggedIn)
@@ -239,6 +242,12 @@ public partial class AccountViewModel : BaseViewModel
 
     [RelayCommand]
     private void ToggleAuthMode() => IsRegisterMode = !IsRegisterMode;
+
+    [RelayCommand]
+    private async Task OpenNotificationsAsync()
+    {
+        await Shell.Current.GoToAsync("notifications");
+    }
 
     [RelayCommand]
     private async Task OpenRichContentAsync()

@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Thông báo & Widget màn hình chính -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Thông báo &amp; Widget" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Tùy chỉnh từng loại thông báo, giờ yên tĩnh, giới hạn thông báo mỗi ngày và hộp thư." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Cài đặt thông báo &amp; Hộp thư"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenNotificationsCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Thư viện Đọc, Nghe & Từ điển -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">
