@@ -1,0 +1,49 @@
+namespace VinaFlash.Mobile.Components;
+
+/// <summary>Trang con trượt vào, đổi tab mờ chéo. Thay cho hiệu ứng có sẵn của hệ thống để mọi máy chuyển trang như nhau.</summary>
+public static class PageTransitions
+{
+    public static void Attach(Shell shell)
+    {
+        shell.DescendantAdded += (_, e) =>
+        {
+            // Trang con nằm thẳng trong mục của Shell; trang tab nằm trong ShellContent
+            if (e.Element is ContentPage { Content: { } body, Parent: ShellSection }) SlideWhenShown(body);
+        };
+        shell.Navigated += (_, e) =>
+        {
+            if (e.Source is ShellNavigationSource.ShellSectionChanged && shell.CurrentPage is ContentPage { Content: { } body }) FadeTab(body);
+        };
+    }
+
+    private static void SlideWhenShown(View body)
+    {
+        // Chỉ giấu trước khi trang lên màn hình; lên rồi thì chắc chắn được hiện lại
+        body.Opacity = 0;
+        body.Loaded += Enter;
+
+        void Enter(object? sender, EventArgs e)
+        {
+            body.Loaded -= Enter;
+            if (Motion.Reduced) _ = Motion.Fade(body, 1, MotionTokens.ReducedFade);
+            else _ = Motion.SlideIn(body, 64);
+        }
+    }
+
+    private static void FadeTab(View body)
+    {
+        // Thanh tab đứng yên, chỉ phần nội dung mờ vào
+        if (body is not Grid root) return;
+        foreach (var part in root.Children.OfType<View>())
+        {
+            if (part is AppTabBar bar)
+            {
+                bar.Bounce();
+                continue;
+            }
+
+            part.Opacity = 0;
+            _ = Motion.Fade(part, 1);
+        }
+    }
+}

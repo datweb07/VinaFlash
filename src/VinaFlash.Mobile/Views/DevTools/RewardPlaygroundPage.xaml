@@ -22,7 +22,7 @@
                                        Tone="Neutral" />
             <Label Grid.Column="1"
                    Text="Phòng thử hiệu ứng"
-                   Style="{StaticResource SectionTitleStyle}"
+                   Style="{StaticResource VfHeading}"
                    HorizontalTextAlignment="Center"
                    VerticalTextAlignment="Center" />
             <Border Grid.Column="2"
@@ -44,22 +44,17 @@
                 <!-- Thông số đo hiệu năng 60fps & hàng đợi -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="8">
-                        <Label Text="Trạng thái Reward Engine" Style="{StaticResource SectionTitleStyle}" />
-                        <Label x:Name="FpsLabel"
-                               Text="FPS gần nhất: Chưa đo (mục tiêu ~60fps)"
-                               FontFamily="NunitoExtraBold"
-                               FontSize="14"
-                               TextColor="{AppThemeBinding Light={StaticResource PrimaryShadowLight}, Dark={StaticResource PrimaryLight}}" />
+                        <Label Text="Trạng thái Reward Engine" Style="{StaticResource VfHeading}" />
                         <Label x:Name="StatusLabel"
                                Text="Hàng đợi đang rảnh • Sẵn sàng thử hiệu ứng"
-                               Style="{StaticResource CaptionStyle}" />
+                               Style="{StaticResource VfCaption}" />
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
                 <!-- Công tắc nhanh: Âm thanh / Rung / Reduce Motion -->
                 <components:SurfaceCard>
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="Tùy chọn trải nghiệm" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Tùy chọn trải nghiệm" Style="{StaticResource VfHeading}" />
 
                         <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                             <Label Grid.Column="0" Text="Âm thanh (SFX)" FontFamily="NunitoBold" FontSize="15" VerticalOptions="Center" />
@@ -84,7 +79,7 @@
                                           Tone="Success" />
 
                 <!-- Thử từng loại hiệu ứng đơn lẻ -->
-                <Label Text="Thử từng hiệu ứng riêng lẻ" Style="{StaticResource SectionTitleStyle}" Margin="0,4,0,-4" />
+                <Label Text="Thử từng hiệu ứng riêng lẻ" Style="{StaticResource VfHeading}" Margin="0,4,0,-4" />
 
                 <components:OutlinedButton x:Name="BtnLesson" Text="1. Hoàn thành bài học (Confetti + XP)" Tone="Accent" />
                 <components:OutlinedButton x:Name="BtnXp" Text="2. Nhận +25 XP (Đếm số XP)" Tone="Accent" />

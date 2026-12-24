@@ -55,8 +55,8 @@ public sealed class WaveformDrawable : IDrawable
         float centerY = dirtyRect.Height * 0.5f;
 
         Color activeColor = IsListening
-            ? Color.FromArgb("#1CB0F6")
-            : Color.FromArgb("#AFAFAF");
+            ? ThemeTokenHelper.Get("SecondaryLight")
+            : ThemeTokenHelper.Themed("TextMuted");
 
         canvas.FillColor = activeColor;
 

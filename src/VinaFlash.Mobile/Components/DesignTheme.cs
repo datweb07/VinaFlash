@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace VinaFlash.Mobile.Components;
 
 /// <summary>
@@ -14,14 +16,15 @@ public static class DesignTheme
 
     private static Microsoft.Maui.Controls.Application? _app;
 
-    public static event Action? Changed;
+    // Khóa yếu: trang đã đóng thì tự rơi khỏi danh sách, kể cả khi nền tảng quên báo Unloaded
+    private static readonly ConditionalWeakTable<VisualElement, List<Action>> Listeners = new();
 
     public static bool IsHighContrast { get; private set; }
 
     public static void Initialize(Microsoft.Maui.Controls.Application app, bool highContrast)
     {
         _app = app;
-        app.RequestedThemeChanged += (_, _) => Changed?.Invoke();
+        app.RequestedThemeChanged += (_, _) => Repaint();
         SetHighContrast(highContrast);
     }
 
@@ -38,20 +41,22 @@ public static class DesignTheme
             }
         }
 
-        Changed?.Invoke();
+        Repaint();
     }
 
-    /// <summary>
-    /// Vẽ lại khi giao diện đổi. Chỉ giữ đăng ký khi view đang hiển thị để trang đã đóng được thu hồi bộ nhớ.
-    /// </summary>
+    private static void Repaint()
+    {
+        // Chép ra trước: vẽ lại có thể dựng thêm component và ghi vào danh sách
+        foreach (var (view, repaints) in Listeners.ToArray())
+        {
+            if (view.IsLoaded) repaints.ForEach(repaint => repaint());
+        }
+    }
+
+    /// <summary>Vẽ lại khi giao diện đổi. View đang ẩn thì được vẽ lại lúc hiện ra.</summary>
     public static void OnDesignThemeChanged(this VisualElement view, Action repaint)
     {
-        view.Loaded += (_, _) =>
-        {
-            Changed -= repaint;
-            Changed += repaint;
-            repaint();
-        };
-        view.Unloaded += (_, _) => Changed -= repaint;
+        Listeners.GetOrCreateValue(view).Add(repaint);
+        view.Loaded += (_, _) => repaint();
     }
 }

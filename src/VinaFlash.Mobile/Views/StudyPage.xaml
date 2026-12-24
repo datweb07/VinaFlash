@@ -72,7 +72,7 @@
 
                         <Label Text="{Binding CurrentCard.Phonetic}"
                                FontSize="{StaticResource FontBody}"
-                               Style="{StaticResource MutedLabelStyle}"
+                               Style="{StaticResource VfCaption}"
                                HorizontalTextAlignment="Center"
                                IsVisible="{Binding CurrentCard.Phonetic, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
 
@@ -101,7 +101,7 @@
                             <Label Text="{Binding CurrentCard.FrontText}"
                                    FontFamily="NunitoBold"
                                    FontSize="{StaticResource FontHeading}"
-                                   Style="{StaticResource MutedLabelStyle}"
+                                   Style="{StaticResource VfCaption}"
                                    HorizontalTextAlignment="Center" />
 
                             <Label Text="{Binding CurrentCard.BackText}"
@@ -160,7 +160,7 @@
             <!-- Hàng đợi trống -->
             <components:EmptyState
                 IsVisible="{Binding IsEmptyQueue}"
-                Glyph="VF"
+                Mood="Celebrate"
                 Title="{x:Static strings:AppStrings.TuyetVoi2}"
                 Description="{x:Static strings:AppStrings.HomNayKhongConTheNao}"
                 ActionText="{x:Static strings:AppStrings.QuayLaiBoThe}"
@@ -176,7 +176,7 @@
                            Style="{StaticResource VfTitle}"
                            HorizontalTextAlignment="Center" />
                     <Label Text="{Binding ReviewedCount, StringFormat={x:Static strings:AppStrings.BanDaHoanThanhLuotOnFormat}}"
-                           Style="{StaticResource MutedLabelStyle}"
+                           Style="{StaticResource VfCaption}"
                            HorizontalTextAlignment="Center" />
 
                     <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">

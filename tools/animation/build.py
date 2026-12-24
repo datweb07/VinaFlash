@@ -98,13 +98,21 @@ def build(name):
     for part in reversed(parts):  # Lottie vẽ lớp đầu tiên ở trên cùng
         ks = {key: _track(part, prop, motion.SCENES) for prop, key in PROPS.items()}
         ks["a"] = {"a": 0, "k": [svgrig.r(v) for v in part["pivot"]]}
-        layer = {"ty": 4 if part["shapes"] else 3, "nm": part["id"], "ind": index[part["id"]], "ks": ks,
+        layer = {"ty": 4 if part["shapes"] else 3, "nm": part["id"], **({"hd": True} if part["optional"] else {}), "ind": index[part["id"]], "ks": ks,
                  "ip": 0, "op": total, "st": 0}
         if part["parent"]:
             layer["parent"] = index[part["parent"]]
             # Vị trí của lớp con tính theo gốc tọa độ của lớp cha
         if part["shapes"]:
             layer["shapes"] = part["shapes"]
+        if part["matte"]:
+            # Khuôn cắt: bản sao hình của bộ phận cha, đứng yên theo cha, đặt ngay trên lớp bị cắt
+            mask = next(p for p in parts if p["id"] == part["matte"])
+            still = {"s": {"a": 0, "k": [100, 100]}, "r": {"a": 0, "k": 0}, "o": {"a": 0, "k": 100},
+                     "p": {"a": 0, "k": [0, 0]}, "a": {"a": 0, "k": [0, 0]}}
+            layers.append({"ty": 4, "nm": f"{part['id']}_matte", "ind": 100 + index[part["id"]], "parent": index[part["matte"]], "td": 1,
+                           "ks": still, "ip": 0, "op": total, "st": 0, "shapes": mask["shapes"]})
+            layer["tt"] = 1
         layers.append(layer)
 
     markers, offset = [], 0
@@ -115,7 +123,8 @@ def build(name):
     palettes = {variant: {",".join(str(v) for v in svgrig.rgb(a)): ",".join(str(v) for v in svgrig.rgb(b)) for a, b in colors.items()}
                 for variant, colors in getattr(motion, "PALETTES", {}).items()}
     doc = {"v": "5.9.0", "fr": FPS, "ip": 0, "op": total, "w": int(size[0]), "h": int(size[1]), "nm": name, "ddd": 0,
-           "meta": {"g": "vinaflash tools/animation", "palettes": palettes}, "assets": [], "markers": markers, "layers": layers}
+           "meta": {"g": "vinaflash tools/animation", "palettes": palettes,
+                                                                      **({"parts": motion.PARTS} if hasattr(motion, "PARTS") else {})}, "assets": [], "markers": markers, "layers": layers}
     return json.dumps(doc, separators=(",", ":"), ensure_ascii=False)
 
 

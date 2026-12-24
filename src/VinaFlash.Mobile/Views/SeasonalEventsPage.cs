@@ -6,7 +6,9 @@ using VinaFlash.Application.Events;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Rewards;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Application.Effects;
 using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Views;
 
@@ -17,7 +19,8 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
 {
     private readonly FestivalScene _scene = new();
     private GraphicsView? _sceneView;
-    private IDispatcherTimer? _timer;
+    private View? _flashy;
+    private bool _lighting;
     private View? _cta;
     private Guid? _selected;
     private bool _busy;
@@ -39,12 +42,6 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         return result.IsSuccess && result.Value is not null
             ? Result<EventsData>.Success(new EventsData([.. result.Value.Details ?? []]))
             : Result<EventsData>.Failure(result.ErrorCode ?? "ERROR", result.UserMessage(AppStrings.KhongTaiDuocSuKien));
-    }
-
-    protected override void OnDisappearing()
-    {
-        base.OnDisappearing();
-        _timer?.Stop();
     }
 
     private SeasonalEventDetailDto Current(EventsData data) =>
@@ -146,35 +143,36 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
     private View Hero(SeasonalEventDetailDto e)
     {
         _scene.Theme = ThemeOf(e);
-        _scene.Lit = e.RewardTiers.Count(t => t.IsUnlocked);
+        int total = e.RewardTiers.Count;
+        string seenKey = $"festival_seen_{e.Summary.EventId:N}";
+        var lights = FestivalLights.Plan(Preferences.Default.Get(seenKey, 0), e.RewardTiers.Count(t => t.IsUnlocked), total);
+        if (!_lighting)
+        {
+            _scene.Lit = lights.To;
+            _scene.LitBefore = lights.From;
+            _scene.Reveal = lights.Plays ? 0 : 1;
+        }
 
         double height = Math.Max(260, Math.Min(360, Height * 0.38));
         _sceneView = new GraphicsView { Drawable = _scene, HeightRequest = height };
-        SemanticProperties.SetDescription(_sceneView, string.Format(AppStrings.BucTranhLeHoiDaThapFormat, _scene.Lit, e.RewardTiers.Count));
+        SemanticProperties.SetDescription(_sceneView, string.Format(AppStrings.BucTranhLeHoiDaThapFormat, lights.To, total));
 
         const double mascot = 132;
-        var flashy = new Grid
+        var flashy = new FlashyView(mascot, hat: e.Summary.Theme.MascotHatKey)
         {
-            WidthRequest = mascot,
-            HeightRequest = mascot,
             VerticalOptions = LayoutOptions.End,
             HorizontalOptions = LayoutOptions.Center,
-            Margin = new Thickness(0, 0, 100, 0), // lệch trái để không che cây thông và cửa nhà
-            InputTransparent = true,
-            Children =
-            {
-                new Image { Source = "flashy_happy.png" },
-                new GraphicsView { Drawable = new MascotHat { HatKey = e.Summary.Theme.MascotHatKey }, InputTransparent = true }
-            }
+            Margin = new Thickness(0, 0, 100, 0) // lệch trái để không che cây thông và cửa nhà
         };
+        _flashy = flashy;
 
         var close = new Button
         {
             ImageSource = "ic_close_light.png",
-            BackgroundColor = Color.FromArgb("#66000000"),
-            CornerRadius = 22,
-            WidthRequest = 44,
-            HeightRequest = 44,
+            BackgroundColor = ThemeTokenHelper.Get("Scrim"),
+            CornerRadius = 24,
+            WidthRequest = 48,
+            HeightRequest = 48,
             Padding = 0,
             Margin = new Thickness(16, 14),
             HorizontalOptions = LayoutOptions.Start,
@@ -189,36 +187,62 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         countdown.VerticalOptions = LayoutOptions.Start;
 
         // Đủ cả 5 lớp thì cảnh chuyển động
-        _timer?.Stop();
-        if (e.RewardTiers.Count > 0 && _scene.Lit >= e.RewardTiers.Count)
+        if (total > 0 && lights.To >= total)
         {
-            _timer ??= CreateTimer();
-            _timer.Start();
+            int frame = 0;
+            Motion.Loop(_sceneView, "festival", 5000, t =>
+            {
+                _scene.Phase = (float)t;
+                if (frame++ % 2 == 0) _sceneView?.Invalidate(); // cảnh nền chỉ cần khoảng 30 hình mỗi giây
+            });
+        }
+
+        if (lights.Plays && !_lighting)
+        {
+            Preferences.Default.Set(seenKey, lights.To);
+            _ = LightUpAsync(lights.Completes, flashy);
         }
 
         return new Grid { StyleId = Bleed, HeightRequest = height, Children = { _sceneView, flashy, close, countdown } };
     }
 
-    private IDispatcherTimer CreateTimer()
+    /// <summary>Tối nhẹ, lớp mới sáng lên từ tâm; đủ mọi mốc thì Flashy bước vào cảnh.</summary>
+    private async Task LightUpAsync(bool completes, FlashyView flashy)
     {
-        var timer = Dispatcher.CreateTimer();
-        timer.Interval = TimeSpan.FromMilliseconds(60);
-        timer.Tick += (_, _) =>
+        _lighting = true;
+        if (completes && !Motion.Reduced) flashy.Opacity = 0;
+        await Motion.Delay(450); // chờ trang trượt vào xong
+        Service<ISoundEffectService>().Play(SoundEffect.EventLight);
+        Service<IHapticFeedbackService>().Play(HapticEffect.Milestone);
+        await Motion.RunAsync(this, "reveal", 1300, t =>
         {
-            _scene.Phase = (_scene.Phase + 0.012f) % 1f;
+            _scene.Reveal = (float)t;
             _sceneView?.Invalidate();
-        };
-        return timer;
+        }, Easing.CubicInOut);
+        _lighting = false;
+        if (!completes || _flashy is not FlashyView now) return;
+
+        // Danh sách có thể vừa được vẽ lại bằng dữ liệu mới, nên lấy Flashy đang hiện
+        now.Opacity = 1;
+        await Motion.SlideXAsync(now, -260, 0, 900);
+        await now.PlayAsync(FlashyMood.Cheer);
     }
 
     private static Border Pill(string text) => new()
     {
-        BackgroundColor = Color.FromArgb("#73000000"),
+        BackgroundColor = ThemeTokenHelper.Get("Scrim"),
         StrokeThickness = 0,
         Padding = new Thickness(14, 6),
         StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 16 },
-        Content = new Label { Text = text, TextColor = Colors.White, FontFamily = "NunitoExtraBold", FontSize = 15 }
+        Content = OnScene(text)
     };
+
+    private static Label OnScene(string text)
+    {
+        var label = Styled(text, "VfHeading");
+        label.TextColor = ThemeTokenHelper.Get("OnEventHero");
+        return label;
+    }
 
     private static View Balance(SeasonalEventDetailDto e) => Line(
         Picture(TokenIcon(e), 44),
@@ -259,16 +283,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         // Mốc cuối cho thấy sẵn trang phục
         if (tier.RewardKind == EventRewardKind.AvatarPart)
         {
-            art = new Grid
-            {
-                WidthRequest = 60,
-                HeightRequest = 60,
-                Children =
-                {
-                    new Image { Source = "flashy_happy.png" },
-                    new GraphicsView { Drawable = new MascotHat { HatKey = tier.RewardItemCode ?? e.Summary.Theme.MascotHatKey }, InputTransparent = true }
-                }
-            };
+            art = new FlashyView(60, hat: tier.RewardItemCode ?? e.Summary.Theme.MascotHatKey);
         }
 
         var count = new HorizontalStackLayout
@@ -284,7 +299,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         var tap = new TapGestureRecognizer();
         tap.Tapped += async (_, _) =>
         {
-            if (claimable) await ClaimAsync(e, () => Api.ClaimEventTierAsync(e.Summary.EventId, tier.TierOrder));
+            if (claimable) await OpenAsync(e, isGift: false, tier.Title, () => Api.ClaimEventTierAsync(e.Summary.EventId, tier.TierOrder));
             else
             {
                 await Dialogs.AlertAsync(tier.Title,
@@ -293,7 +308,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         };
         node.GestureRecognizers.Add(tap);
 
-        if (claimable) Motion.WiggleLoop(chest);
+        if (claimable) Motion.WiggleLoop(art);
         return node;
     }
 
@@ -315,7 +330,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         foreach (var gift in gifts)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-            var art = Picture(gift.IsClaimed ? "chest_open.png" : "ev_gift.png", 56);
+            var art = Picture("ev_gift.png", 56);
             art.HorizontalOptions = LayoutOptions.Center;
             art.Opacity = gift.IsClaimed || gift.CanClaim ? 1 : 0.55;
             var caption = Styled(gift.IsClaimed ? AppStrings.DaNhan2 : gift.CanClaim ? string.Format(AppStrings.MoFormat, gift.CurrencyReward) : string.Format(AppStrings.BaiHocFormat, gift.RequiredLessons), "VfLabel");
@@ -328,7 +343,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             if (gift.CanClaim)
             {
                 var tap = new TapGestureRecognizer();
-                tap.Tapped += async (_, _) => await ClaimAsync(e, () => Api.ClaimEventDailyGiftAsync(e.Summary.EventId, gift.Step));
+                tap.Tapped += async (_, _) => await OpenAsync(e, isGift: true, AppStrings.QuaHomNay2, () => Api.ClaimEventDailyGiftAsync(e.Summary.EventId, gift.Step));
                 card.GestureRecognizers.Add(tap);
                 Motion.WiggleLoop(art);
             }
@@ -421,25 +436,13 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
                 return;
             }
 
-            await ShowTryOnAsync(name, Dress(wardrobe.Value.Equipped, partCode));
+            await ShowTryOnAsync(name, AvatarOutfit.Wear(wardrobe.Value.Equipped, partCode));
         }
         finally
         {
             _busy = false;
         }
     }
-
-    private static AvatarConfigDto Dress(AvatarConfigDto avatar, string code) => code.Split('_')[0] switch
-    {
-        "hat" => avatar with { HatCode = code },
-        "frame" => avatar with { FrameCode = code },
-        "acc" => avatar with { AccessoryCode = code },
-        "hair" => avatar with { HairCode = code },
-        "body" => avatar with { BodyCode = code },
-        "face" => avatar with { FaceCode = code },
-        "bg" => avatar with { BackgroundCode = code },
-        _ => avatar
-    };
 
     private async Task ShowTryOnAsync(string name, AvatarConfigDto dressed)
     {
@@ -461,6 +464,24 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
     }
 
     // ----- Thao tác -----
+
+    /// <summary>Mở rương mốc hoặc hộp quà hôm nay. Trang phục thì khoe luôn trên nhân vật.</summary>
+    private async Task OpenAsync(SeasonalEventDetailDto e, bool isGift, string title, Func<Task<Result<ClaimEventRewardResponseDto>>> claim)
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            var reward = await Service<IChestLauncher>().OpenEventAsync(isGift, title, e.Summary.CurrencyName, TokenIcon(e), claim);
+            if (reward is null) return;
+            if (reward is { IsAlreadyClaimed: false, ItemCodeAwarded: { } code }) await Service<ICeremonyLauncher>().ShowOutfitAsync(code, reward.Title);
+            await ReloadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
 
     private async Task ClaimAsync(SeasonalEventDetailDto e, Func<Task<Result<ClaimEventRewardResponseDto>>> claim)
     {
@@ -489,7 +510,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
                     Title = reward.Title,
                     Subtitle = gained,
                     Amount = Math.Max(reward.EventCurrencyAwarded, Math.Max(reward.CoinsAwarded, reward.GemsAwarded)),
-                    IconKey = "event_star",
+                    IconKey = TokenIcon(e),
                     Priority = RewardEvent.GetDefaultPriority(RewardEventType.EventReward)
                 });
             }
@@ -535,9 +556,14 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             }
 
             await Service<ILocalWalletRepository>().SaveSnapshotAsync(result.Value.Wallet);
-            Toast(item.RewardKind is EventRewardKind.AvatarPart or EventRewardKind.Title
-                ? string.Format(AppStrings.DaCoTrongTuyChinhNhanFormat, item.Name)
-                : string.Format(AppStrings.BanDaNhanFormat, item.Name));
+            bool shown = item is { RewardKind: EventRewardKind.AvatarPart, RewardItemCode: { } part } && await Service<ICeremonyLauncher>().ShowOutfitAsync(part, item.Name);
+            if (!shown)
+            {
+                Toast(item.RewardKind is EventRewardKind.AvatarPart or EventRewardKind.Title
+                    ? string.Format(AppStrings.DaCoTrongTuyChinhNhanFormat, item.Name)
+                    : string.Format(AppStrings.BanDaNhanFormat, item.Name));
+            }
+
             await ReloadAsync();
         }
         finally

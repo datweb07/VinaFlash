@@ -26,7 +26,7 @@
                                        Command="{Binding GoBackCommand}" />
             <Label Grid.Column="1"
                    Text="{x:Static strings:AppStrings.TrinhDoMucTieu}"
-                   Style="{StaticResource SectionTitleStyle}"
+                   Style="{StaticResource VfHeading}"
                    HorizontalTextAlignment="Center"
                    VerticalTextAlignment="Center" />
             <components:OutlinedButton Grid.Column="2"
@@ -53,7 +53,7 @@
         </Grid>
 
         <!-- 3. Nội dung chính -->
-        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+        <components:VfRefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16,6,16,32" Spacing="14">
 
@@ -78,7 +78,7 @@
                                 Padding="16">
                             <VerticalStackLayout Spacing="10">
                                 <Label Text="{x:Static strings:AppStrings.UocLuongTrinhDoTiengAnh}"
-                                       Style="{StaticResource SectionTitleStyle}"
+                                       Style="{StaticResource VfHeading}"
                                        HorizontalTextAlignment="Center" />
                                 <Label Text="{Binding OverallScoreBadge}"
                                        FontFamily="NunitoExtraBold"
@@ -86,7 +86,7 @@
                                        TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
                                        HorizontalTextAlignment="Center" />
                                 <Label Text="{Binding GoalSummaryText}"
-                                       Style="{StaticResource CaptionStyle}"
+                                       Style="{StaticResource VfCaption}"
                                        HorizontalTextAlignment="Center" />
 
                                 <GraphicsView x:Name="RadarChartCanvas"
@@ -95,8 +95,8 @@
                                               HorizontalOptions="Center" />
 
                                 <Label Text="{Binding DisclaimerText}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       FontSize="12"
+                                       Style="{StaticResource VfCaption}"
+                                       FontSize="{StaticResource FontCaption}"
                                        HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
                         </Border>
@@ -107,15 +107,15 @@
                         <!-- Nhắc ôn lại bài cũ theo đường cong quên -->
                         <components:SurfaceCard IsVisible="{Binding HasDecayReminders}" IsElevated="True">
                             <VerticalStackLayout Spacing="10">
-                                <Label Text="{x:Static strings:AppStrings.NhacOnLaiBaiCu}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.NhacOnLaiBaiCu}" Style="{StaticResource VfHeading}" />
                                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding DecayReminders}" Spacing="8">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="pers:LessonDecayReminderDto">
                                             <Border Style="{StaticResource CardContainerStyle}" Padding="12">
                                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalOptions="Center">
                                                     <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                                        <Label Text="{Binding LessonTitle}" FontFamily="NunitoExtraBold" FontSize="14" />
-                                                        <Label Text="{Binding ReasonVi}" Style="{StaticResource CaptionStyle}" FontSize="12" />
+                                                        <Label Text="{Binding LessonTitle}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                                                        <Label Text="{Binding ReasonVi}" Style="{StaticResource VfCaption}" />
                                                     </VerticalStackLayout>
                                                     <components:OutlinedButton Grid.Column="1"
                                                                                Text="{x:Static strings:AppStrings.OnNgay2}"
@@ -134,7 +134,7 @@
                         <!-- Lỗi hay mắc -->
                         <components:SurfaceCard IsVisible="{Binding HasWeakTopics}" IsElevated="True">
                             <VerticalStackLayout Spacing="10">
-                                <Label Text="{x:Static strings:AppStrings.ChuDeCanLuyenThem}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.ChuDeCanLuyenThem}" Style="{StaticResource VfHeading}" />
                                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding WeakTopics}" Spacing="8">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="pers:WeakTopicRecommendationDto">
@@ -155,12 +155,12 @@
                         <!-- Lịch sử tiến bộ -->
                         <components:SurfaceCard IsVisible="{Binding HasHistory}">
                             <VerticalStackLayout Spacing="8">
-                                <Label Text="{x:Static strings:AppStrings.LichSuTienBo}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.LichSuTienBo}" Style="{StaticResource VfHeading}" />
                                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="6">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="pers:ProficiencyHistoryPointDto">
                                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-                                                <Label Grid.Column="0" Text="{Binding RecordedAtUtc, StringFormat='{0:dd/MM/yyyy}'}" Style="{StaticResource CaptionStyle}" />
+                                                <Label Grid.Column="0" Text="{Binding RecordedAtUtc, StringFormat='{0:dd/MM/yyyy}'}" Style="{StaticResource VfCaption}" />
                                                 <Label Grid.Column="1" Text="{Binding EstimatedCefr}" FontFamily="NunitoExtraBold" />
                                                 <Label Grid.Column="2" Text="{Binding OverallScore, StringFormat='{0}/100'}" FontFamily="NunitoBold" />
                                             </Grid>
@@ -175,7 +175,7 @@
                     <VerticalStackLayout IsVisible="{Binding IsGoalTab}" Spacing="14">
                         <components:SurfaceCard IsElevated="True">
                             <VerticalStackLayout Spacing="12">
-                                <Label Text="{x:Static strings:AppStrings.BanHocTiengAnhViMuc}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.BanHocTiengAnhViMuc}" Style="{StaticResource VfHeading}" />
                                 <FlexLayout Wrap="Wrap" JustifyContent="Start">
                                     <components:OutlinedButton Text="{x:Static strings:AppStrings.GiaoTiep}" IsCompact="True" Margin="0,0,6,6"
                                                                Tone="{Binding GoalCommTone}"
@@ -194,16 +194,16 @@
                                                                Command="{Binding SelectGoalTypeCommand}" CommandParameter="WorkCareer" />
                                 </FlexLayout>
 
-                                <Label Text="{x:Static strings:AppStrings.ChuDeUuTienGoiY}" Style="{StaticResource FieldLabelStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.ChuDeUuTienGoiY}" Style="{StaticResource VfLabel}" />
                                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding GoalFocusTopics}" Spacing="4">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="x:String">
-                                            <Label Text="{Binding ., StringFormat='• {0}'}" Style="{StaticResource CaptionStyle}" />
+                                            <Label Text="{Binding ., StringFormat='• {0}'}" Style="{StaticResource VfCaption}" />
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>
                                 </VerticalStackLayout>
 
-                                <Label Text="{x:Static strings:AppStrings.TrinhDoMucTieu2}" Style="{StaticResource FieldLabelStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.TrinhDoMucTieu2}" Style="{StaticResource VfLabel}" />
                                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                                     <components:OutlinedButton Grid.Column="0" Text="A2" IsCompact="True" Tone="Neutral"
                                                                Command="{Binding SelectTargetCefrCommand}" CommandParameter="A2" />
@@ -226,12 +226,12 @@
                     <VerticalStackLayout IsVisible="{Binding IsPlacementTab}" Spacing="14">
                         <components:SurfaceCard IsVisible="{Binding IsPlacementIdle}" IsElevated="True">
                             <VerticalStackLayout Spacing="12">
-                                <Label Text="{x:Static strings:AppStrings.KiemTraTrinhDoThichUng}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.KiemTraTrinhDoThichUng}" Style="{StaticResource VfHeading}" />
                                 <Label Text="{x:Static strings:AppStrings.T8CauHoiTuDongTang}"
-                                       Style="{StaticResource CaptionStyle}" />
+                                       Style="{StaticResource VfCaption}" />
                                 <Label Text="{Binding DisclaimerText}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       FontSize="12" />
+                                       Style="{StaticResource VfCaption}"
+                                       FontSize="{StaticResource FontCaption}" />
                                 <components:PrimaryButton Text="{x:Static strings:AppStrings.BatDauKiemTra20}"
                                                           Command="{Binding StartAdaptivePlacementCommand}" />
                             </VerticalStackLayout>
@@ -240,9 +240,9 @@
                         <components:SurfaceCard IsVisible="{Binding IsPlacementRunning}" IsElevated="True">
                             <VerticalStackLayout Spacing="12">
                                 <Grid ColumnDefinitions="*,Auto">
-                                    <Label Grid.Column="0" Text="{Binding PlacementProgressText}" FontFamily="NunitoExtraBold" FontSize="14" />
+                                    <Label Grid.Column="0" Text="{Binding PlacementProgressText}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                                     <Label Grid.Column="1" Text="{Binding PlacementDifficultyBadge}"
-                                           FontFamily="NunitoBold" FontSize="12"
+                                           FontFamily="NunitoBold" FontSize="{StaticResource FontCaption}"
                                            TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
                                 </Grid>
 
@@ -264,13 +264,13 @@
 
                                 <Label IsVisible="{Binding LastAnswerFeedback, Converter={StaticResource StringNotNullOrEmptyConverter}}"
                                        Text="{Binding LastAnswerFeedback}"
-                                       Style="{StaticResource CaptionStyle}" />
+                                       Style="{StaticResource VfCaption}" />
                             </VerticalStackLayout>
                         </components:SurfaceCard>
                     </VerticalStackLayout>
 
                 </VerticalStackLayout>
             </ScrollView>
-        </RefreshView>
+        </components:VfRefreshView>
     </Grid>
 </ContentPage>

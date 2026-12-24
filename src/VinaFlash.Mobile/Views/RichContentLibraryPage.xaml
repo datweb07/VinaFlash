@@ -26,7 +26,7 @@
                                        Command="{Binding GoBackCommand}" />
             <Label Grid.Column="1"
                    Text="{x:Static strings:AppStrings.ThuVienDocNghe}"
-                   Style="{StaticResource SectionTitleStyle}"
+                   Style="{StaticResource VfHeading}"
                    HorizontalTextAlignment="Center"
                    VerticalTextAlignment="Center" />
             <BoxView Grid.Column="2" WidthRequest="64" Color="Transparent" />
@@ -49,7 +49,7 @@
         </Grid>
 
         <!-- 3. Nội dung chính -->
-        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+        <components:VfRefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16,6,16,32" Spacing="14">
 
@@ -71,16 +71,16 @@
                             <Grid ColumnDefinitions="*,Auto">
                                 <Label Grid.Column="0"
                                        Text="{Binding SelectedWordPopup.Word}"
-                                       Style="{StaticResource HeadlineStyle}" />
+                                       Style="{StaticResource VfTitle}" />
                                 <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.Dong}" IsCompact="True" Tone="Neutral"
                                                            Command="{Binding CloseWordPopupCommand}" />
                             </Grid>
                             <Label Text="{Binding SelectedWordPopup.Ipa}"
                                    FontFamily="NunitoBold"
                                    TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
-                            <Label Text="{Binding SelectedWordPopup.MeaningVi}" FontFamily="NunitoExtraBold" FontSize="15" />
-                            <Label Text="{Binding SelectedWordPopup.ExampleEn}" Style="{StaticResource CaptionStyle}" />
-                            <Label Text="{Binding SelectedWordPopup.ExampleVi}" Style="{StaticResource CaptionStyle}" FontSize="12" />
+                            <Label Text="{Binding SelectedWordPopup.MeaningVi}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                            <Label Text="{Binding SelectedWordPopup.ExampleEn}" Style="{StaticResource VfCaption}" />
+                            <Label Text="{Binding SelectedWordPopup.ExampleVi}" Style="{StaticResource VfCaption}" />
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
                                 <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.NghePhatAm}" IsCompact="True" Tone="Accent"
                                                            Command="{Binding SpeakLineCommand}"
@@ -98,11 +98,11 @@
                         <!-- Từ của ngày & Thành ngữ -->
                         <components:SurfaceCard IsVisible="{Binding HasDailySpotlight}" IsElevated="True">
                             <VerticalStackLayout Spacing="10">
-                                <Label Text="{x:Static strings:AppStrings.TuCuaNgay}" Style="{StaticResource SectionTitleStyle}" />
-                                <Label Text="{Binding DailySpotlight.WordOfTheDay.Expression}" FontFamily="NunitoExtraBold" FontSize="18" />
-                                <Label Text="{Binding DailySpotlight.WordOfTheDay.Ipa}" Style="{StaticResource CaptionStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.TuCuaNgay}" Style="{StaticResource VfHeading}" />
+                                <Label Text="{Binding DailySpotlight.WordOfTheDay.Expression}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontHeading}" />
+                                <Label Text="{Binding DailySpotlight.WordOfTheDay.Ipa}" Style="{StaticResource VfCaption}" />
                                 <Label Text="{Binding DailySpotlight.WordOfTheDay.MeaningVi}" FontFamily="NunitoBold" />
-                                <Label Text="{Binding DailySpotlight.WordOfTheDay.ExampleEn}" Style="{StaticResource CaptionStyle}" />
+                                <Label Text="{Binding DailySpotlight.WordOfTheDay.ExampleEn}" Style="{StaticResource VfCaption}" />
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                     <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.Nghe}" IsCompact="True" Tone="Accent"
                                                                Command="{Binding SpeakLineCommand}"
@@ -114,17 +114,17 @@
 
                                 <BoxView HeightRequest="1.5" BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
 
-                                <Label Text="{x:Static strings:AppStrings.ThanhNguHomNay}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.ThanhNguHomNay}" Style="{StaticResource VfHeading}" />
                                 <Label Text="{Binding DailySpotlight.IdiomOfTheDay.Expression}" FontFamily="NunitoExtraBold" FontSize="16" />
                                 <Label Text="{Binding DailySpotlight.IdiomOfTheDay.MeaningVi}" FontFamily="NunitoBold" />
-                                <Label Text="{Binding DailySpotlight.IdiomOfTheDay.ExampleEn}" Style="{StaticResource CaptionStyle}" />
+                                <Label Text="{Binding DailySpotlight.IdiomOfTheDay.ExampleEn}" Style="{StaticResource VfCaption}" />
                                 <components:OutlinedButton Text="{x:Static strings:AppStrings.LuuThanhNguVaoThe}" IsCompact="True" Tone="Accent"
                                                            Command="{Binding AddSpotlightToFlashcardsCommand}"
                                                            CommandParameter="{Binding DailySpotlight.IdiomOfTheDay}" />
                             </VerticalStackLayout>
                         </components:SurfaceCard>
 
-                        <Label Text="{x:Static strings:AppStrings.BaiHoiThoaiCauChuyenNgan}" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="{x:Static strings:AppStrings.BaiHoiThoaiCauChuyenNgan}" Style="{StaticResource VfHeading}" />
 
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Stories}" Spacing="10">
                             <BindableLayout.ItemTemplate>
@@ -132,13 +132,13 @@
                                     <components:SurfaceCard IsElevated="True" CardPadding="14">
                                         <VerticalStackLayout Spacing="6">
                                             <Grid ColumnDefinitions="*,Auto">
-                                                <Label Grid.Column="0" Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
+                                                <Label Grid.Column="0" Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                                                 <Label Grid.Column="1" Text="{Binding CefrLevel}" FontFamily="NunitoExtraBold"
                                                        TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
                                             </Grid>
-                                            <Label Text="{Binding Subtitle}" Style="{StaticResource CaptionStyle}" />
+                                            <Label Text="{Binding Subtitle}" Style="{StaticResource VfCaption}" />
                                             <Label Text="{Binding EstimatedMinutes, StringFormat={x:Static strings:AppStrings.ChuDePhutDocNgheFormat}}"
-                                                   Style="{StaticResource CaptionStyle}" FontSize="12" />
+                                                   Style="{StaticResource VfCaption}" />
                                             <components:OutlinedButton Text="{x:Static strings:AppStrings.DocNgheBaiNay}" Tone="Accent"
                                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=OpenStoryCommand}"
                                                                        CommandParameter="{Binding .}" />
@@ -153,8 +153,8 @@
                     <VerticalStackLayout IsVisible="{Binding IsReadingStory}" Spacing="14">
                         <components:SurfaceCard IsElevated="True">
                             <VerticalStackLayout Spacing="8">
-                                <Label Text="{Binding CurrentStorySummary.Title}" Style="{StaticResource HeadlineStyle}" />
-                                <Label Text="{x:Static strings:AppStrings.ChamVaoTungTuMauXanh}" Style="{StaticResource CaptionStyle}" />
+                                <Label Text="{Binding CurrentStorySummary.Title}" Style="{StaticResource VfTitle}" />
+                                <Label Text="{x:Static strings:AppStrings.ChamVaoTungTuMauXanh}" Style="{StaticResource VfCaption}" />
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                     <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.TocDoThuong}" IsCompact="True"
                                                                Tone="{Binding NormalSpeedTone}"
@@ -185,19 +185,19 @@
                                                     <DataTemplate x:DataType="vm:StoryTokenChipViewModel">
                                                         <Border Padding="8,4" Margin="0,0,5,5" StrokeThickness="1"
                                                                 Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
-                                                                StrokeShape="RoundRectangle 10">
+                                                                StrokeShape="RoundRectangle 12">
                                                             <Border.GestureRecognizers>
                                                                 <TapGestureRecognizer
                                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=TapWordCommand}"
                                                                     CommandParameter="{Binding LookupKey}" />
                                                             </Border.GestureRecognizers>
-                                                            <Label Text="{Binding DisplayText}" FontFamily="NunitoBold" FontSize="14" />
+                                                            <Label Text="{Binding DisplayText}" FontFamily="NunitoBold" FontSize="{StaticResource FontBody}" />
                                                         </Border>
                                                     </DataTemplate>
                                                 </BindableLayout.ItemTemplate>
                                             </FlexLayout>
 
-                                            <Label Text="{Binding TranslationVi}" Style="{StaticResource CaptionStyle}" FontSize="13" />
+                                            <Label Text="{Binding TranslationVi}" Style="{StaticResource VfCaption}" FontSize="13" />
                                         </VerticalStackLayout>
                                     </components:SurfaceCard>
                                 </DataTemplate>
@@ -205,7 +205,7 @@
                         </VerticalStackLayout>
 
                         <!-- Câu hỏi đọc hiểu -->
-                        <Label Text="{x:Static strings:AppStrings.CauHoiDocHieu}" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="{x:Static strings:AppStrings.CauHoiDocHieu}" Style="{StaticResource VfHeading}" />
 
                         <Label IsVisible="{Binding QuizFeedback, Converter={StaticResource StringNotNullOrEmptyConverter}}"
                                Text="{Binding QuizFeedback}"
@@ -216,7 +216,7 @@
                                 <DataTemplate x:DataType="vm:StoryQuestionRowViewModel">
                                     <components:SurfaceCard IsElevated="True" CardPadding="14">
                                         <VerticalStackLayout Spacing="8">
-                                            <Label Text="{Binding Prompt}" FontFamily="NunitoExtraBold" FontSize="15" />
+                                            <Label Text="{Binding Prompt}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Options}" Spacing="6">
                                                 <BindableLayout.ItemTemplate>
                                                     <DataTemplate x:DataType="vm:StoryQuestionOptionRow">
@@ -237,7 +237,7 @@
                     <VerticalStackLayout IsVisible="{Binding IsDictionaryTab}" Spacing="12">
                         <components:SurfaceCard IsElevated="True">
                             <VerticalStackLayout Spacing="10">
-                                <Label Text="{x:Static strings:AppStrings.TraTuDienAnhVietPhien}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.TraTuDienAnhVietPhien}" Style="{StaticResource VfHeading}" />
                                 <Border Style="{StaticResource InputWrapperStyle}">
                                     <Entry Style="{StaticResource FormEntryStyle}"
                                            Placeholder="{x:Static strings:AppStrings.NhapTuTiengAnhVdCoffee}"
@@ -252,15 +252,15 @@
 
                     <!-- ==================== TAB 3: GÓI TẢI NGOẠI TUYẾN ==================== -->
                     <VerticalStackLayout IsVisible="{Binding IsPacksTab}" Spacing="12">
-                        <Label Text="{x:Static strings:AppStrings.TaiTruocBaiDocTuDien}" Style="{StaticResource CaptionStyle}" />
+                        <Label Text="{x:Static strings:AppStrings.TaiTruocBaiDocTuDien}" Style="{StaticResource VfCaption}" />
 
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding OfflinePacks}" Spacing="10">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:OfflinePackRowViewModel">
                                     <components:SurfaceCard IsElevated="True" CardPadding="14">
                                         <VerticalStackLayout Spacing="8">
-                                            <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
-                                            <Label Text="{Binding MetaText}" Style="{StaticResource CaptionStyle}" />
+                                            <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                                            <Label Text="{Binding MetaText}" Style="{StaticResource VfCaption}" />
                                             <Label Text="{Binding StatusLabel}" FontFamily="NunitoBold" FontSize="13" />
                                             <ProgressBar IsVisible="{Binding IsDownloading}"
                                                          Progress="{Binding DownloadProgress}"
@@ -283,6 +283,6 @@
 
                 </VerticalStackLayout>
             </ScrollView>
-        </RefreshView>
+        </components:VfRefreshView>
     </Grid>
 </ContentPage>

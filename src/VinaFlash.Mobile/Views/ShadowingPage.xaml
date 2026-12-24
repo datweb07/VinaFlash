@@ -25,12 +25,12 @@
                                        Command="{Binding GoBackCommand}" />
             <Label Grid.Column="1"
                    Text="{x:Static strings:AppStrings.PracticeSpeak}"
-                   Style="{StaticResource SectionTitleStyle}"
+                   Style="{StaticResource VfHeading}"
                    HorizontalTextAlignment="Center"
                    VerticalTextAlignment="Center" />
             <Label Grid.Column="2"
                    Text="{Binding ProgressText}"
-                   Style="{StaticResource CaptionStyle}"
+                   Style="{StaticResource VfCaption}"
                    VerticalTextAlignment="Center" />
         </Grid>
 
@@ -47,12 +47,12 @@
                                FontSize="22" />
 
                         <Label Text="{Binding Phonetic}"
-                               Style="{StaticResource CaptionStyle}"
-                               FontSize="14" />
+                               Style="{StaticResource VfCaption}"
+                               FontSize="{StaticResource FontBody}" />
 
                         <Label Text="{Binding TranslationVi}"
-                               Style="{StaticResource MutedLabelStyle}"
-                               FontSize="15" />
+                               Style="{StaticResource VfCaption}"
+                               FontSize="{StaticResource FontBody}" />
 
                         <components:OutlinedButton Text="{x:Static strings:AppStrings.NgheGiongMauTts}"
                                                    Tone="Accent"
@@ -70,7 +70,7 @@
                                       HorizontalOptions="Fill" />
 
                         <Label Text="{Binding CountdownText}"
-                               Style="{StaticResource CaptionStyle}"
+                               Style="{StaticResource VfCaption}"
                                HorizontalTextAlignment="Center" />
 
                         <components:PrimaryButton Text="{Binding MicButtonText}"
@@ -87,7 +87,7 @@
                         <!-- Fallback nhập tay trên Windows / thiết bị không có Google STT -->
                         <VerticalStackLayout IsVisible="{Binding ShowManualFallback}" Spacing="8">
                             <Label Text="{x:Static strings:AppStrings.MayNayChuaHoTroGhi}"
-                                   Style="{StaticResource CaptionStyle}" />
+                                   Style="{StaticResource VfCaption}" />
                             <Border Style="{StaticResource InputWrapperStyle}">
                                 <Entry Style="{StaticResource FormEntryStyle}"
                                        Placeholder="{x:Static strings:AppStrings.NhapCauBanVuaDocDe}"
@@ -112,11 +112,11 @@
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{Binding ScoreHeadline}"
                                FontFamily="NunitoBlack"
-                               FontSize="18" />
+                               FontSize="{StaticResource FontHeading}" />
                         <Label Text="{Binding FeedbackMessage}"
-                               Style="{StaticResource MutedLabelStyle}" />
+                               Style="{StaticResource VfCaption}" />
                         <Label Text="{Binding RecognizedText}"
-                               Style="{StaticResource CaptionStyle}" />
+                               Style="{StaticResource VfCaption}" />
 
                         <FlexLayout Wrap="Wrap"
                                     JustifyContent="Start"
@@ -128,10 +128,10 @@
                                             BackgroundColor="{Binding ChipBackground}"
                                             Stroke="{Binding ChipBorder}"
                                             StrokeThickness="1.5"
-                                            StrokeShape="RoundRectangle 10">
+                                            StrokeShape="RoundRectangle 12">
                                         <Label Text="{Binding Word}"
                                                FontFamily="NunitoExtraBold"
-                                               FontSize="14"
+                                               FontSize="{StaticResource FontBody}"
                                                TextColor="{Binding ChipTextColor}" />
                                     </Border>
                                 </DataTemplate>
@@ -143,9 +143,9 @@
                 <!-- Nghe lại giọng mình để so sánh với TTS (ghi âm tạm, tự xóa khi rời màn) -->
                 <components:SurfaceCard>
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="{x:Static strings:AppStrings.SoSanhVoiGiongMau}" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="{x:Static strings:AppStrings.SoSanhVoiGiongMau}" Style="{StaticResource VfHeading}" />
                         <Label Text="{x:Static strings:AppStrings.BanGhiAmChiLuuTam}"
-                               Style="{StaticResource CaptionStyle}" />
+                               Style="{StaticResource VfCaption}" />
                         <HorizontalStackLayout Spacing="10">
                             <components:OutlinedButton Text="{Binding RecordSampleButtonText}"
                                                        Tone="Neutral"

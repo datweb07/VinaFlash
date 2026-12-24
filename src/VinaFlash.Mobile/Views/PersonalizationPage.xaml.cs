@@ -16,7 +16,6 @@ public partial class PersonalizationPage : ContentPage
         _viewModel = viewModel;
         BindingContext = _viewModel;
 
-        _radarDrawable.IsDarkTheme = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
         RadarChartCanvas.Drawable = _radarDrawable;
 
         _viewModel.RadarUpdated += OnRadarUpdated;
@@ -33,7 +32,6 @@ public partial class PersonalizationPage : ContentPage
     {
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            _radarDrawable.IsDarkTheme = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
             _radarDrawable.Scores = scores;
             RadarChartCanvas.Invalidate();
         });

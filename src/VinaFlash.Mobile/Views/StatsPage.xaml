@@ -17,7 +17,7 @@
         <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.PracticeStats}" ShowBack="True" />
 
         <!-- 2. Nội dung Thành tích -->
-        <RefreshView Grid.Row="1"
+        <components:VfRefreshView Grid.Row="1"
                      IsRefreshing="{Binding IsRefreshing}"
                      Command="{Binding LoadStatsCommand}">
             <ScrollView>
@@ -26,10 +26,10 @@
                     <!-- Tiêu đề căn giữa -->
                     <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
                         <Label Text="{x:Static strings:AppStrings.ThanhTich}"
-                               Style="{StaticResource DisplayTitleStyle}"
+                               Style="{StaticResource VfDisplay}"
                                HorizontalTextAlignment="Center" />
                         <Label Text="{x:Static strings:AppStrings.MoiNgayMotBuocTien}"
-                               Style="{StaticResource MutedLabelStyle}"
+                               Style="{StaticResource VfCaption}"
                                HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
 
@@ -49,22 +49,22 @@
 
                         <Border BackgroundColor="{AppThemeBinding Light={StaticResource AchievementSoftLight}, Dark={StaticResource AchievementSoftDark}}"
                                 StrokeThickness="0"
-                                StrokeShape="RoundRectangle 14"
+                                StrokeShape="RoundRectangle 12"
                                 Padding="14,5"
                                 HorizontalOptions="Center">
                             <Label Text="{x:Static strings:AppStrings.HuyHieuDau}"
                                    FontFamily="NunitoExtraBold"
-                                   FontSize="12"
+                                   FontSize="{StaticResource FontCaption}"
                                    CharacterSpacing="0.8"
                                    TextColor="{StaticResource AchievementLight}" />
                         </Border>
 
                         <Label Text="{Binding FeaturedAchievementTitle}"
-                               Style="{StaticResource HeadlineStyle}"
+                               Style="{StaticResource VfTitle}"
                                HorizontalTextAlignment="Center" />
 
                         <Label Text="{Binding FeaturedAchievementDescription}"
-                               Style="{StaticResource MutedLabelStyle}"
+                               Style="{StaticResource VfCaption}"
                                HorizontalTextAlignment="Center"
                                MaximumWidthRequest="300"
                                HorizontalOptions="Center" />
@@ -84,15 +84,15 @@
                     <!-- Danh sách Huy hiệu -->
                     <components:SurfaceCard>
                         <VerticalStackLayout Spacing="12">
-                            <Label Text="{x:Static strings:AppStrings.HuyHieuThanhTich}" Style="{StaticResource SectionTitleStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.HuyHieuThanhTich}" Style="{StaticResource VfHeading}" />
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Achievements}" Spacing="10">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="vm:AchievementItemViewModel">
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                                             <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                                <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
-                                                <Label Text="{Binding Description}" Style="{StaticResource MutedLabelStyle}" FontSize="13" />
-                                                <Label Text="{Binding ProgressText, StringFormat={x:Static strings:AppStrings.TienDoFormat}}" Style="{StaticResource CaptionStyle}" />
+                                                <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                                                <Label Text="{Binding Description}" Style="{StaticResource VfCaption}" FontSize="13" />
+                                                <Label Text="{Binding ProgressText, StringFormat={x:Static strings:AppStrings.TienDoFormat}}" Style="{StaticResource VfCaption}" />
                                             </VerticalStackLayout>
                                             <components:Chip Grid.Column="1" Text="{Binding StatusText}" Tone="{Binding Tone}" VerticalOptions="Center" />
                                         </Grid>
@@ -107,8 +107,8 @@
                         <VerticalStackLayout Spacing="12">
                             <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                 <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                    <Label Text="{x:Static strings:AppStrings.BangXepHangTuan}" Style="{StaticResource SectionTitleStyle}" />
-                                    <Label Text="{Binding LeaderboardNote}" Style="{StaticResource CaptionStyle}" />
+                                    <Label Text="{x:Static strings:AppStrings.BangXepHangTuan}" Style="{StaticResource VfHeading}" />
+                                    <Label Text="{Binding LeaderboardNote}" Style="{StaticResource VfCaption}" />
                                 </VerticalStackLayout>
                                 <Border Grid.Column="1"
                                         WidthRequest="34" HeightRequest="34"
@@ -125,7 +125,7 @@
 
                             <Label IsVisible="{Binding HasLeaderboard, Converter={StaticResource InvertedBoolConverter}}"
                                    Text="{x:Static strings:AppStrings.ChuaCoDuLieuBangXep}"
-                                   Style="{StaticResource MutedLabelStyle}" />
+                                   Style="{StaticResource VfCaption}" />
 
                             <VerticalStackLayout IsVisible="{Binding HasLeaderboard}"
                                                  BindableLayout.ItemsSource="{Binding LeaderboardEntries}"
@@ -133,10 +133,10 @@
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="vm:LeaderboardItemViewModel">
                                         <Grid ColumnDefinitions="36,*,Auto" ColumnSpacing="8" Padding="0,4">
-                                            <Label Grid.Column="0" Text="{Binding RankText}" FontFamily="NunitoExtraBold" FontSize="15" VerticalOptions="Center" />
+                                            <Label Grid.Column="0" Text="{Binding RankText}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" VerticalOptions="Center" />
                                             <VerticalStackLayout Grid.Column="1" Spacing="1">
-                                                <Label Text="{Binding DisplayName}" FontFamily="NunitoBold" FontSize="14" />
-                                                <Label Text="{Binding SubText}" Style="{StaticResource CaptionStyle}" />
+                                                <Label Text="{Binding DisplayName}" FontFamily="NunitoBold" FontSize="{StaticResource FontBody}" />
+                                                <Label Text="{Binding SubText}" Style="{StaticResource VfCaption}" />
                                             </VerticalStackLayout>
                                             <components:Chip Grid.Column="2" Text="{Binding WeeklyXp, StringFormat='{0} XP'}" Tone="{Binding XpTone}" VerticalOptions="Center" />
                                         </Grid>
@@ -150,8 +150,8 @@
                     <components:SurfaceCard>
                         <VerticalStackLayout Spacing="12">
                             <Grid ColumnDefinitions="*,Auto">
-                                <Label Grid.Column="0" Text="{x:Static strings:AppStrings.HoatDong7NgayGanNhat}" Style="{StaticResource SectionTitleStyle}" />
-                                <Label Grid.Column="1" Text="{x:Static strings:AppStrings.LuotOnNgay}" Style="{StaticResource CaptionStyle}" VerticalOptions="Center" />
+                                <Label Grid.Column="0" Text="{x:Static strings:AppStrings.HoatDong7NgayGanNhat}" Style="{StaticResource VfHeading}" />
+                                <Label Grid.Column="1" Text="{x:Static strings:AppStrings.LuotOnNgay}" Style="{StaticResource VfCaption}" VerticalOptions="Center" />
                             </Grid>
 
                             <GraphicsView x:Name="WeeklyChartView"
@@ -162,6 +162,6 @@
 
                 </VerticalStackLayout>
             </ScrollView>
-        </RefreshView>
+        </components:VfRefreshView>
     </Grid>
 </ContentPage>

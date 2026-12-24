@@ -9,15 +9,15 @@
         <VerticalStackLayout Spacing="4">
             <Label
                 Text="{Binding Label, Source={x:Reference Root}}"
-                Style="{StaticResource CaptionStyle}" />
+                Style="{StaticResource VfCaption}" />
             <Label
                 x:Name="ValueLabel"
                 Text="{Binding Value, Source={x:Reference Root}}"
                 FontFamily="NunitoExtraBold"
-                FontSize="24" />
+                FontSize="{StaticResource FontTitle}" />
             <Label
                 Text="{Binding Subtitle, Source={x:Reference Root}}"
-                Style="{StaticResource MutedLabelStyle}"
+                Style="{StaticResource VfCaption}"
                 FontSize="13"
                 IsVisible="{Binding Subtitle, Source={x:Reference Root}, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
         </VerticalStackLayout>

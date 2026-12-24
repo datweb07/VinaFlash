@@ -8,6 +8,7 @@ public partial class AppShell : Shell
     public AppShell()
     {
         InitializeComponent();
+        Components.PageTransitions.Attach(this);
 
         // Đăng ký route điều hướng chi tiết
         Routing.RegisterRoute(nameof(DeckDetailPage), typeof(DeckDetailPage));
@@ -29,7 +30,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("notifications", typeof(NotificationSettingsPage));
         Routing.RegisterRoute("ai-tutor", typeof(AiTutorPage));
         Routing.RegisterRoute("privacy-compliance", typeof(PrivacyCompliancePage));
-Routing.RegisterRoute("decks", typeof(DecksPage));
+        Routing.RegisterRoute("decks", typeof(DecksPage));
         Routing.RegisterRoute("stats", typeof(StatsPage));
         Routing.RegisterRoute("profile", typeof(ProfilePage));
         Routing.RegisterRoute("settings", typeof(SettingsPage));

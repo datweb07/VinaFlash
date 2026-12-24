@@ -46,6 +46,28 @@
     <path d="M150 50 C128 42 122 26 130 14 C136 28 146 30 154 34 C152 18 162 4 184 4 C176 10 174 18 176 26 C184 22 194 24 200 30 C188 32 184 44 172 52 Z" fill="#1CB0F6"/>
     <path d="M160 48 C158 26 166 12 184 4 C176 10 174 18 176 26 C170 34 168 42 172 52 Z" fill="#1490CF" fill-opacity="0.6"/>
   </g>
+  <!-- Mũ gắn theo xương đầu nên không trôi khi cử động; mặc định ẩn, app bật bằng tên bộ phận. -->
+  <g id="hat_santa" data-pivot="160,66" data-parent="head" data-optional="true">
+    <path d="M92 66 C96 12 144 -26 194 -16 C236 -8 258 24 264 60 C250 42 238 40 230 66 Z" fill="#E5393F"/>
+    <path d="M206 -13 C240 -4 258 26 264 60 C250 42 238 40 230 66 H196 C216 40 218 12 206 -13 Z" fill="#B9252B" fill-opacity="0.75"/>
+    <path d="M110 48 C116 18 138 0 164 -6 C172 -8 172 2 166 4 C144 10 128 26 121 50 C119 57 108 55 110 48 Z" fill="#FF8080" fill-opacity="0.8"/>
+    <circle cx="264" cy="66" r="17" fill="#D3E3EE"/><circle cx="262" cy="63" r="16" fill="#FFFFFF"/>
+    <rect x="78" y="50" width="164" height="32" rx="16" fill="#D3E3EE"/><rect x="78" y="48" width="164" height="27" rx="13.5" fill="#FFFFFF"/>
+  </g>
+  <g id="hat_khan" data-pivot="160,66" data-parent="head" data-optional="true">
+    <path d="M82 52 C82 30 116 20 160 20 C204 20 238 30 238 52 V62 C238 82 204 84 160 84 C116 84 82 82 82 62 Z" fill="#B91C1C"/>
+    <path d="M214 28 C230 34 238 42 238 52 V62 C238 82 204 84 160 84 C200 78 220 62 214 28 Z" fill="#8C1212" fill-opacity="0.8"/>
+    <path d="M86 46 C104 56 134 66 160 74 C186 66 216 56 234 46" fill="none" stroke="#FFC800" stroke-width="6" stroke-linecap="round"/>
+    <path d="M98 34 C116 44 140 52 160 58 C180 52 204 44 222 34" fill="none" stroke="#E5494A" stroke-width="5" stroke-linecap="round"/>
+    <path d="M88 60 C104 70 130 76 150 79" fill="none" stroke="#E5494A" stroke-width="5" stroke-linecap="round"/><path d="M232 60 C216 70 190 76 170 79" fill="none" stroke="#8C1212" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g id="hat_conical" data-pivot="160,66" data-parent="head" data-optional="true">
+    <path d="M86 70 C88 110 96 150 118 184" fill="none" stroke="#E5494A" stroke-width="6" stroke-linecap="round"/><path d="M234 70 C232 110 224 150 202 184" fill="none" stroke="#B91C1C" stroke-width="6" stroke-linecap="round"/>
+    <path d="M160 -46 C166 -46 169 -43 172 -39 L276 62 C284 70 278 78 266 80 C200 90 120 90 54 80 C42 78 36 70 44 62 L148 -39 C151 -43 154 -46 160 -46 Z" fill="#EFC976"/>
+    <path d="M160 -46 C166 -46 169 -43 172 -39 L276 62 C284 70 278 78 266 80 C244 83 220 85 196 86 C214 44 196 -6 160 -46 Z" fill="#D1A045" fill-opacity="0.8"/>
+    <path d="M148 -39 C151 -43 154 -46 160 -46 C140 -14 104 40 84 82 C74 81 64 81 54 80 C42 78 36 70 44 62 Z" fill="#FBE4AE" fill-opacity="0.85"/>
+    <path d="M124 -12 C146 -4 174 -4 196 -12" fill="none" stroke="#B98630" stroke-width="3" stroke-linecap="round"/><path d="M96 16 C134 28 186 28 224 16" fill="none" stroke="#B98630" stroke-width="3" stroke-linecap="round"/><path d="M68 44 C122 60 198 60 252 44" fill="none" stroke="#B98630" stroke-width="3" stroke-linecap="round"/>
+  </g>
   <g id="eye_left" data-pivot="122,122" data-parent="head">
     <ellipse cx="122" cy="124" rx="32" ry="36" fill="#BFE6FB"/>
     <ellipse cx="122" cy="122" rx="32" ry="36" fill="#FFFFFF"/>

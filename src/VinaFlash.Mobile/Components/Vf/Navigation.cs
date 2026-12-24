@@ -31,9 +31,17 @@ public sealed class AppTabBar : VfComponent
     /// <summary>Các tab đang có việc mới (hiện chấm đỏ).</summary>
     public IReadOnlyCollection<AppTab>? BadgedTabs { get => (IReadOnlyCollection<AppTab>?)GetValue(BadgedTabsProperty); set => SetValue(BadgedTabsProperty, value); }
 
+    private View? _active;
+
+    /// <summary>Biểu tượng của tab vừa mở nhún một cái.</summary>
+    public void Bounce()
+    {
+        if (_active is not null) _ = Motion.Pulse(_active, 1.25, MotionTokens.Standard);
+    }
+
     protected override View Build()
     {
-        var root = new Grid { HeightRequest = 94, Margin = new Thickness(14, 0, 14, 12) };
+        var root = new Grid { HeightRequest = 94, Margin = new Thickness(DesignTokens.Space8, 0, DesignTokens.Space8, DesignTokens.Space12) };
         root.Add(new GraphicsView
         {
             HeightRequest = 64,
@@ -65,7 +73,9 @@ public sealed class AppTabBar : VfComponent
         var (icon, name, _) = Tabs[(int)tab];
         bool selected = tab == ActiveTab;
 
-        var stack = new VerticalStackLayout { VerticalOptions = LayoutOptions.Center, Children = { Icon(icon, 28), TabLabel(name(), selected) } };
+        var image = Icon(icon, 28);
+        if (selected) _active = image;
+        var stack = new VerticalStackLayout { VerticalOptions = LayoutOptions.Center, Children = { image, TabLabel(name(), selected) } };
         var content = new Grid { Children = { stack } };
         if (BadgedTabs?.Contains(tab) == true) content.Add(Dot(new Thickness(26, 4, 0, 0)));
 
@@ -81,7 +91,9 @@ public sealed class AppTabBar : VfComponent
         var (icon, name, _) = Tabs[(int)AppTab.Learn];
         bool selected = ActiveTab == AppTab.Learn;
 
-        var content = new Grid { Children = { Icon(icon, 32) } };
+        var image = Icon(icon, 32);
+        if (selected) _active = image;
+        var content = new Grid { Children = { image } };
         if (BadgedTabs?.Contains(AppTab.Learn) == true) content.Add(Dot(new Thickness(30, 6, 0, 0)));
 
         var circle = Box(content,
@@ -109,8 +121,7 @@ public sealed class AppTabBar : VfComponent
     private static Label TabLabel(string name, bool selected)
     {
         var label = Text(name, "VfCaption", ThemeTokenHelper.Themed(selected ? "SecondaryText" : "TextSecondary"));
-        label.FontSize = 11;
-        label.FontFamily = "NunitoExtraBold";
+        label.FontFamily = "NunitoBold";
         label.HorizontalOptions = LayoutOptions.Center;
         label.MaxLines = 1;
         // Ô trên thanh dưới hẹp: phóng chữ hệ thống làm mất chữ, nên nhãn giữ nguyên cỡ (trình đọc màn hình vẫn đọc đủ)

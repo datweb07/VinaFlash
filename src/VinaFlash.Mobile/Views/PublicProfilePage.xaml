@@ -26,7 +26,7 @@
                                        Command="{Binding GoBackCommand}" />
             <Label Grid.Column="1"
                    Text="{x:Static strings:AppStrings.HoSoHocVien}"
-                   Style="{StaticResource SectionTitleStyle}"
+                   Style="{StaticResource VfHeading}"
                    HorizontalTextAlignment="Center"
                    VerticalTextAlignment="Center" />
             <components:OutlinedButton Grid.Column="2"
@@ -37,7 +37,7 @@
                                        Command="{Binding ReportUserCommand}" />
         </Grid>
 
-        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+        <components:VfRefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16,10,16,32" Spacing="16">
 
@@ -67,26 +67,26 @@
                                               HorizontalOptions="Center" />
 
                                 <Label Text="{Binding DisplayName}"
-                                       Style="{StaticResource HeadlineStyle}"
+                                       Style="{StaticResource VfTitle}"
                                        HorizontalTextAlignment="Center" />
                                 <Label Text="{Binding UsernameTag}"
-                                       Style="{StaticResource CaptionStyle}"
+                                       Style="{StaticResource VfCaption}"
                                        HorizontalTextAlignment="Center" />
                                 <Label Text="{Binding TitleName}"
                                        FontFamily="NunitoExtraBold"
-                                       FontSize="14"
+                                       FontSize="{StaticResource FontBody}"
                                        TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
                                        HorizontalTextAlignment="Center" />
                                 <Label Text="{Binding CefrBandText}"
-                                       Style="{StaticResource CaptionStyle}"
+                                       Style="{StaticResource VfCaption}"
                                        HorizontalTextAlignment="Center" />
                                 <Label Text="{Binding FollowCountsText}"
                                        FontFamily="NunitoBold"
                                        FontSize="13"
                                        HorizontalTextAlignment="Center" />
                                 <Label Text="{Binding JoinedDateText}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       FontSize="12"
+                                       Style="{StaticResource VfCaption}"
+                                       FontSize="{StaticResource FontCaption}"
                                        HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
                         </components:SurfaceCard>
@@ -95,22 +95,22 @@
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                             <Border Grid.Column="0" Style="{StaticResource CardContainerStyle}" Padding="10,14">
                                 <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                                    <Label Text="{Binding TotalXpText}" FontFamily="NunitoExtraBold" FontSize="20" HorizontalTextAlignment="Center" />
-                                    <Label Text="{x:Static strings:AppStrings.ProfileXp}" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                                    <Label Text="{Binding TotalXpText}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontTitle}" HorizontalTextAlignment="Center" />
+                                    <Label Text="{x:Static strings:AppStrings.ProfileXp}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                                 </VerticalStackLayout>
                             </Border>
 
                             <Border Grid.Column="1" Style="{StaticResource CardContainerStyle}" Padding="10,14">
                                 <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                                    <Label Text="{Binding StreakText}" FontFamily="NunitoExtraBold" FontSize="20" HorizontalTextAlignment="Center" />
-                                    <Label Text="{x:Static strings:AppStrings.ChuoiNgay}" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                                    <Label Text="{Binding StreakText}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontTitle}" HorizontalTextAlignment="Center" />
+                                    <Label Text="{x:Static strings:AppStrings.ChuoiNgay}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                                 </VerticalStackLayout>
                             </Border>
 
                             <Border Grid.Column="2" Style="{StaticResource CardContainerStyle}" Padding="10,14">
                                 <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                                    <Label Text="{Binding LessonsCountText}" FontFamily="NunitoExtraBold" FontSize="20" HorizontalTextAlignment="Center" />
-                                    <Label Text="{x:Static strings:AppStrings.BaiDaHoc}" Style="{StaticResource CaptionStyle}" FontSize="12" HorizontalTextAlignment="Center" />
+                                    <Label Text="{Binding LessonsCountText}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontTitle}" HorizontalTextAlignment="Center" />
+                                    <Label Text="{x:Static strings:AppStrings.BaiDaHoc}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                                 </VerticalStackLayout>
                             </Border>
                         </Grid>
@@ -134,14 +134,14 @@
                         <!-- Tủ huy hiệu trưng bày (tối đa 3) -->
                         <components:SurfaceCard IsVisible="{Binding HasShowcasedBadges}">
                             <VerticalStackLayout Spacing="10">
-                                <Label Text="{x:Static strings:AppStrings.HuyHieuTrungBay}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.HuyHieuTrungBay}" Style="{StaticResource VfHeading}" />
                                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding ShowcasedBadges}" Spacing="8">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="av:ShowcasedBadgeDto">
                                             <Border Style="{StaticResource CardContainerStyle}" Padding="12,10">
                                                 <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
                                                     <Image Source="cup_gold.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
-                                                    <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="14" VerticalOptions="Center" />
+                                                    <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" VerticalOptions="Center" />
                                                 </HorizontalStackLayout>
                                             </Border>
                                         </DataTemplate>
@@ -153,6 +153,6 @@
 
                 </VerticalStackLayout>
             </ScrollView>
-        </RefreshView>
+        </components:VfRefreshView>
     </Grid>
 </ContentPage>

@@ -15,8 +15,6 @@ public sealed class RadarChartDrawable : IDrawable
         AppStrings.A1SoCap,
         ProficiencyAndAdaptiveEngine.ProficiencyDisclaimerVi);
 
-    public bool IsDarkTheme { get; set; }
-
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
         float size = MathF.Min(dirtyRect.Width, dirtyRect.Height);
@@ -24,7 +22,7 @@ public sealed class RadarChartDrawable : IDrawable
 
         float cx = dirtyRect.Center.X;
         float cy = dirtyRect.Center.Y;
-        float maxRadius = size * 0.34f;
+        float maxRadius = size * 0.3f;
 
         var labels = new[]
         {
@@ -46,11 +44,11 @@ public sealed class RadarChartDrawable : IDrawable
 
         canvas.SaveState();
 
-        var gridColor = IsDarkTheme ? Color.FromArgb("#37464F") : Color.FromArgb("#D9E2EC");
-        var labelColor = IsDarkTheme ? Color.FromArgb("#F1F5F9") : Color.FromArgb("#1E293B");
-        var fillColor = Color.FromArgb("#4D1CB0F6");
-        var strokeColor = Color.FromArgb("#1CB0F6");
-        var dotColor = Color.FromArgb("#58CC02");
+        var gridColor = ThemeTokenHelper.Themed("Border");
+        var labelColor = ThemeTokenHelper.Themed("TextPrimary");
+        var fillColor = ThemeTokenHelper.Get("SecondaryLight").WithAlpha(0.3f);
+        var strokeColor = ThemeTokenHelper.Get("SecondaryLight");
+        var dotColor = ThemeTokenHelper.Get("PrimaryLight");
 
         // 1. Vẽ 4 lưới ngũ giác đồng tâm (25%, 50%, 75%, 100%)
         canvas.StrokeColor = gridColor;
@@ -82,7 +80,7 @@ public sealed class RadarChartDrawable : IDrawable
 
         // 4. Vẽ điểm đỉnh và nhãn tiếng Việt
         canvas.FontColor = labelColor;
-        canvas.FontSize = 12f;
+        canvas.FontSize = (float)DesignTokens.FontCaption;
 
         for (int i = 0; i < 5; i++)
         {
@@ -91,7 +89,7 @@ public sealed class RadarChartDrawable : IDrawable
             canvas.FillCircle(dataPt.X, dataPt.Y, 4.5f);
 
             var labelPt = GetVertex(cx, cy, maxRadius + 28f, i);
-            var box = new RectF(labelPt.X - 36, labelPt.Y - 16, 72, 32);
+            var box = new RectF(labelPt.X - 36, labelPt.Y - 20, 72, 40);
             canvas.DrawString(labels[i], box, HorizontalAlignment.Center, VerticalAlignment.Center);
         }
 

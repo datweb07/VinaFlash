@@ -34,6 +34,10 @@ public partial class OutlinedButton : ContentView
         nameof(IsCompact), typeof(bool), typeof(OutlinedButton), false,
         propertyChanged: (b, _, _) => ((OutlinedButton)b).ApplyAppearance());
 
+    public static readonly BindableProperty IsOnScrimProperty = BindableProperty.Create(
+        nameof(IsOnScrim), typeof(bool), typeof(OutlinedButton), false,
+        propertyChanged: (b, _, _) => ((OutlinedButton)b).ApplyAppearance());
+
     public event EventHandler? Clicked;
 
     public string Text
@@ -72,6 +76,13 @@ public partial class OutlinedButton : ContentView
         set => SetValue(IsCompactProperty, value);
     }
 
+    /// <summary>Nằm trên màn ăn mừng nền tối: chữ luôn sáng, kể cả khi app đang ở nền sáng.</summary>
+    public bool IsOnScrim
+    {
+        get => (bool)GetValue(IsOnScrimProperty);
+        set => SetValue(IsOnScrimProperty, value);
+    }
+
     public OutlinedButton()
     {
         InitializeComponent();
@@ -98,18 +109,18 @@ public partial class OutlinedButton : ContentView
 
         if (Tone == ComponentTone.Neutral)
         {
-            fg = secondaryText;
+            fg = IsOnScrim ? ThemeTokenHelper.Get("SecondaryTextDark") : secondaryText;
             toneBorder = defaultBorder;
         }
 
         int depth = IsTextOnly ? 0 : (IsCompact ? 2 : 4);
         double faceHeight = IsCompact ? 38 : 50;
-        int radius = IsCompact ? 14 : 16;
+        int radius = IsCompact ? 12 : 16;
 
         OuterGrid.HeightRequest = faceHeight + depth;
         InnerButton.HeightRequest = faceHeight;
         InnerButton.CornerRadius = radius;
-        InnerButton.FontSize = IsCompact ? 13 : 15;
+        InnerButton.FontSize = IsCompact ? 13 : 16;
         InnerButton.CharacterSpacing = IsCompact ? 0.2 : 0.8;
         InnerButton.Padding = IsCompact ? new Thickness(12, 0) : new Thickness(18, 0);
 

@@ -18,6 +18,7 @@ public sealed class FlashyView : ContentView
 
     private readonly Grid _host = new();
     private readonly string _palette;
+    private readonly string _hat;
     private readonly double _size;
     private VfLottieView? _main;
     private VfLottieView? _rare;
@@ -25,8 +26,9 @@ public sealed class FlashyView : ContentView
     private int _taps;
     private int _run;
 
-    public FlashyView(double size, FlashyMood rest = FlashyMood.Idle, string palette = "", bool canTap = false)
+    public FlashyView(double size, FlashyMood rest = FlashyMood.Idle, string palette = "", bool canTap = false, string? hat = null)
     {
+        _hat = HatPart(hat) ?? string.Empty;
         _size = size;
         _palette = palette;
         WidthRequest = HeightRequest = size;
@@ -45,6 +47,16 @@ public sealed class FlashyView : ContentView
         SemanticProperties.SetDescription(this, AppStrings.FlashyChaoBan);
     }
 
+    /// <summary>Bộ phận mũ trong hình Flashy ứng với mã mũ của sự kiện hoặc tủ đồ; null nếu Flashy không có mũ đó.</summary>
+    public static string? HatPart(string? code) => code switch
+    {
+        null => null,
+        _ when code.Contains("santa", StringComparison.OrdinalIgnoreCase) => "hat_santa",
+        _ when code.Contains("khan", StringComparison.OrdinalIgnoreCase) || code.Contains("tet", StringComparison.OrdinalIgnoreCase) => "hat_khan",
+        _ when code.Contains("conical", StringComparison.OrdinalIgnoreCase) => "hat_conical",
+        _ => null
+    };
+
     /// <summary>Dáng nghỉ, lặp cho tới khi đổi.</summary>
     public void Rest(FlashyMood mood)
     {
@@ -60,7 +72,15 @@ public sealed class FlashyView : ContentView
     public async Task PlayAsync(FlashyMood mood, CancellationToken skip = default)
     {
         int run = ++_run;
-        await Layer(mood).PlayAsync(Segment(mood), skip);
+        var layer = Layer(mood);
+        // Ăn mừng là rơi từ ngoài màn hình xuống: kéo cả hình đi, vì khung vẽ không đủ cao để chứa đường rơi
+        if (mood == FlashyMood.Celebrate)
+        {
+            await layer.ReadyAsync();
+            _ = Motion.DropIn(layer, 560, 300, skip);
+        }
+
+        await layer.PlayAsync(Segment(mood), skip);
         if (run == _run) Rest(_rest);
     }
 
@@ -97,7 +117,7 @@ public sealed class FlashyView : ContentView
         VfLottieView Create(string file)
         {
             double k = _size / Art;
-            var view = new VfLottieView(file, _palette)
+            var view = new VfLottieView(file, _palette, _hat)
             {
                 WidthRequest = (Art + 2 * Side) * k,
                 HeightRequest = (Art + Top + Bottom) * k,

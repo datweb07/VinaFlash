@@ -1,5 +1,6 @@
 using VinaFlash.Mobile.Resources.Strings;
 using System.Text.Json;
+using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Mobile.Components;
@@ -16,7 +17,8 @@ public abstract class VfDataPage<T> : ContentPage where T : class
 {
     private readonly Grid _root;
     private readonly ContentView _banner = new() { Padding = new Thickness(20, 0) };
-    private readonly ContentView _host = new();
+    private readonly Grid _host = new();
+    private CollectionView? _list;
     private readonly ContentView _top = new() { Padding = new Thickness(20, 4) };
     private readonly double _bottom;
     private readonly TabHeader _header;
@@ -69,6 +71,8 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     /// <summary>Gán vào StyleId của một hàng để hàng đó không bị chừa lề.</summary>
     protected const string Bleed = "bleed";
 
+    private const string Bones = "skeleton";
+
     /// <summary>Màn tự vẽ phần đầu (khi có dữ liệu).</summary>
     protected virtual bool HidesHeader => false;
 
@@ -100,7 +104,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             if (string.IsNullOrWhiteSpace(await tokens.GetAccessTokenAsync()))
             {
                 _banner.Content = null;
-                ShowState(AppStrings.BanChuaDangNhap, AppStrings.DangNhapDeDungMucNay,
+                ShowState(FlashyMood.Wave, AppStrings.BanChuaDangNhap, AppStrings.DangNhapDeDungMucNay,
                     AppStrings.DangNhap, () => Shell.Current.GoToAsync("auth"));
                 return;
             }
@@ -108,7 +112,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             string path = await CachePathAsync(tokens);
             var cached = ReadCache(path);
             if (cached is not null) Show(cached);
-            else _host.Content = Skeleton();
+            else SetBody(Skeleton());
 
             var result = await FetchAsync();
             if (result.IsSuccess && result.Value is not null)
@@ -136,18 +140,18 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             }
             else if (result.ErrorCode == "HTTP_403")
             {
-                ShowState(AppStrings.MucNayDangTat, message, null, null);
+                ShowState(FlashyMood.Sleep, AppStrings.MucNayDangTat, message, null, null);
             }
             else
             {
-                ShowState(offline ? AppStrings.MatMang : AppStrings.ChuaTaiDuoc,
+                ShowState(offline ? FlashyMood.Sleep : FlashyMood.Encourage, offline ? AppStrings.MatMang : AppStrings.ChuaTaiDuoc,
                     offline ? AppStrings.KiemTraKetNoiRoiThu : message, AppStrings.ThuLai2, ReloadAsync);
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex);
-            ShowState(AppStrings.ChuaTaiDuoc, AppStrings.DaCoLoiBanThuLai, AppStrings.ThuLai2, ReloadAsync);
+            ShowState(FlashyMood.Encourage, AppStrings.ChuaTaiDuoc, AppStrings.DaCoLoiBanThuLai, AppStrings.ThuLai2, ReloadAsync);
         }
         finally
         {
@@ -163,14 +167,14 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         var rows = Rows(data).ToList();
         if (rows.Count == 0)
         {
-            ShowState(AppStrings.ChuaCoGiODay, AppStrings.HocThemMotBaiRoiQuay, AppStrings.DiHoc, () => Shell.Current.GoToAsync("//learn"));
+            ShowState(FlashyMood.Think, AppStrings.ChuaCoGiODay, AppStrings.HocThemMotBaiRoiQuay, AppStrings.DiHoc, () => Shell.Current.GoToAsync("//learn"));
             return;
         }
 
         // Giữ nguyên danh sách khi làm mới để không nhảy về đầu trang
-        if (_host.Content is not CollectionView list)
+        if (_list is not { } list)
         {
-            list = new CollectionView
+            _list = list = new CollectionView
             {
                 SelectionMode = SelectionMode.None,
                 ItemTemplate = new DataTemplate(() =>
@@ -187,7 +191,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
                 }),
                 Footer = new BoxView { HeightRequest = Math.Max(_bottom, FooterHeight), Opacity = 0 }
             };
-            _host.Content = list;
+            SetBody(new VfRefreshView { Body = list, Command = new AsyncRelayCommand(ReloadAsync) });
         }
 
         list.ItemsSource = rows;
@@ -196,24 +200,43 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         Decorate(data, _root, list);
     }
 
-    private void ShowState(string title, string description, string? action, Func<Task>? onAction)
+    /// <summary>Đổi phần thân trang; khung xương tan dần để lộ nội dung chứ không biến mất đột ngột.</summary>
+    private void SetBody(View view)
+    {
+        var skeleton = _host.Children.OfType<View>().FirstOrDefault(v => v.StyleId == Bones);
+        _host.Clear();
+        _host.Add(view);
+        if (skeleton is null) return;
+        skeleton.InputTransparent = true;
+        _host.Add(skeleton);
+        _ = LeaveAsync();
+
+        async Task LeaveAsync()
+        {
+            await Motion.Fade(skeleton, 0, MotionTokens.Exit);
+            _host.Remove(skeleton);
+        }
+    }
+
+    private void ShowState(FlashyMood mood, string title, string description, string? action, Func<Task>? onAction)
     {
         _top.IsVisible = false;
         _header.IsVisible = true; // trạng thái trống và lỗi luôn có nút quay lại
-        _host.Content = new EmptyState
+        _list = null;
+        SetBody(new EmptyState
         {
-            ImageSource = "empty_state.png",
+            Mood = mood,
             Title = title,
             Description = description,
             ActionText = action ?? string.Empty,
             ActionCommand = onAction is null ? null : new Command(async () => await onAction()),
             VerticalOptions = LayoutOptions.Center
-        };
+        });
     }
 
     private static View Skeleton()
     {
-        var stack = new VerticalStackLayout { Spacing = 12, Padding = new Thickness(20, 8) };
+        var stack = new VerticalStackLayout { StyleId = Bones, Spacing = 12, Padding = new Thickness(20, 8) };
         foreach (double height in new double[] { 120, 72, 72, 72, 72 })
         {
             stack.Add(new SkeletonBox { BoxHeight = height });
@@ -272,7 +295,10 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         return grid;
     }
 
-    protected static View Note(string title, string description) => Card(Styled(title, "VfHeading"), Styled(description, "VfCaption"));
+    protected static View Note(string title, string description) => new SurfaceCard
+    {
+        Content = Line(new FlashyView(64, FlashyMood.Think), Column(Styled(title, "VfHeading"), Styled(description, "VfCaption")))
+    };
 
     /// <summary>Gọi một thao tác; lỗi thì báo, thành công thì tải lại.</summary>
     protected async Task<bool> RunAsync<TValue>(Func<Task<Result<TValue>>> action, string failureTitle)

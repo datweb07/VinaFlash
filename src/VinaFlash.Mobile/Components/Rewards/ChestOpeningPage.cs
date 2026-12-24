@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Microsoft.Maui.Controls.Shapes;
 using VinaFlash.Application.Effects;
 using VinaFlash.Mobile.Resources.Strings;
@@ -12,6 +11,16 @@ public interface ICelebration<TResult>
     Task<TResult> ResultTask { get; }
 }
 
+/// <summary>Vỏ của màn mở: rương nhiều màu, hoặc hộp quà bạn tặng.</summary>
+/// <param name="AutoOpen">Người học đã bấm "Mở quà" ở trang trước nên hộp rơi xuống rồi tự tháo, không bắt chạm thêm lần nữa.</param>
+public sealed record ChestSkin(string Palette = "", string? Title = null, string? Sender = null, bool IsGift = false, bool AutoOpen = false)
+{
+    public string File => IsGift ? "gift" : "chest";
+
+    /// <summary>Lúc nắp bật ra trong đoạn "open" (tools/animation/motions/chest.py và gift.py).</summary>
+    public double LidPops => IsGift ? 450 : 140;
+}
+
 /// <summary>
 /// Mở rương toàn màn hình: chờ chạm, lấy đà, lắc trong lúc chờ máy chủ, bật nắp, khoe quà rồi bay về ví.
 /// Trả về phần thưởng, hoặc null nếu người dùng đóng khi rương chưa mở được.
@@ -20,7 +29,6 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
 {
     private const double ChestSize = 280;
     private const double ItemRise = 172;
-    private const double LidPops = 140; // nắp bật ở khung 8–9 của đoạn "open"
 
     private readonly TaskCompletionSource<ChestLoot?> _result = new();
     private readonly ChestOpeningSequence<ChestLoot> _sequence;
@@ -32,8 +40,9 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     private readonly Grid _root = new();
     private readonly VfLottieView _chest;
     private readonly GraphicsView _rays;
-    private readonly GraphicsView _sparks;
-    private readonly SparkBurst _burst = new();
+    private readonly ParticleView _sparks;
+    private readonly ChestSkin _skin;
+    private readonly View? _sender;
     private readonly Label _title;
     private readonly Label _hint;
     private readonly Button _touch;
@@ -46,8 +55,9 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     private bool _waiting;
     private bool _canRetry = true;
 
-    public ChestOpeningPage(string palette, Func<Task<ChestClaim<ChestLoot>>> claim, ISoundEffectService sound, IHapticFeedbackService haptic, ChestWallet? wallet = null)
+    public ChestOpeningPage(ChestSkin skin, Func<Task<ChestClaim<ChestLoot>>> claim, ISoundEffectService sound, IHapticFeedbackService haptic, ChestWallet? wallet = null)
     {
+        _skin = skin;
         _sound = sound;
         _haptic = haptic;
         _wallet = wallet;
@@ -66,13 +76,14 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         Shell.SetNavBarIsVisible(this, false);
         Shell.SetTabBarIsVisible(this, false);
 
-        _title = Line("VfDisplay", AppStrings.RuongThuong);
-        _hint = Line("VfBody", AppStrings.ChamRuongDeMo);
+        _title = Line("VfDisplay", skin.Title ?? AppStrings.RuongThuong);
+        _hint = Line("VfBody", skin.AutoOpen ? string.Empty : AppStrings.ChamRuongDeMo);
         SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.Level1);
 
         _rays = new GraphicsView { Drawable = new LightRays(), WidthRequest = 460, HeightRequest = 460, Opacity = 0 };
-        _sparks = new GraphicsView { Drawable = _burst, WidthRequest = 640, HeightRequest = 640 };
-        _chest = new VfLottieView("chest", palette) { WidthRequest = ChestSize, HeightRequest = ChestSize };
+        _sparks = new ParticleView(new SparkBurst()) { WidthRequest = 640, HeightRequest = 640 };
+        _sparks.Slowed += () => Motion.Stop(_rays, "spin");
+        _chest = new VfLottieView(skin.File, skin.Palette) { WidthRequest = ChestSize, HeightRequest = ChestSize };
         foreach (View layer in new View[] { _rays, _sparks, _chest })
         {
             layer.HorizontalOptions = LayoutOptions.Center;
@@ -83,7 +94,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
 
         // Cả màn hình là một nút: chạm đâu cũng mở, chạm lần nữa thì nhảy tới khung cuối
         _touch = new Button { BackgroundColor = Colors.Transparent, BorderWidth = 0 };
-        SemanticProperties.SetDescription(_touch, $"{AppStrings.RuongThuong}. {AppStrings.ChamRuongDeMo}");
+        SemanticProperties.SetDescription(_touch, $"{_title.Text}. {AppStrings.ChamRuongDeMo}");
         PressBehavior.Attach(_touch, _chest);
         _touch.Clicked += async (_, _) => await _sequence.TapAsync();
 
@@ -116,7 +127,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
             IsVisible = false,
             Command = new Command(async () => await CloseAsync())
         };
-        _later = new OutlinedButton { Text = AppStrings.Later, IsTextOnly = true, IsVisible = false, Command = new Command(async () => await CloseAsync()) };
+        _later = new OutlinedButton { Text = AppStrings.Later, IsTextOnly = true, IsOnScrim = true, IsVisible = false, Command = new Command(async () => await CloseAsync()) };
         var actions = new VerticalStackLayout
         {
             VerticalOptions = LayoutOptions.End,
@@ -125,6 +136,22 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         };
 
         foreach (View layer in new View[] { _rays, _chest, _sparks, heading, bar, _touch, actions }) _root.Add(layer);
+        if (skin.Sender is { } sender)
+        {
+            var from = Line("VfHeading", string.Format(AppStrings.QuaTuFormat, sender));
+            _sender = new VerticalStackLayout
+            {
+                Spacing = DesignTokens.Space8,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+                TranslationY = ChestSize / 2 + 56,
+                Opacity = 0,
+                InputTransparent = true,
+                Children = { new AvatarBubble { DisplayName = sender, Size = 64 }, from }
+            };
+            _root.Insert(_root.IndexOf(_touch), _sender);
+        }
+
         Content = _root;
     }
 
@@ -134,10 +161,28 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     {
         base.OnAppearing();
         _sound.Preload();
-        for (int i = 0; i < 20 && !_root.IsLoaded; i++) await Task.Delay(10);
+        await Motion.ShownAsync(_root);
         _ = Motion.Fade(_root, 1, MotionTokens.Standard);
         await _chest.ReadyAsync();
-        if (_sequence.Phase == ChestPhase.Ready) _chest.Loop("idle_ready");
+        if (_skin.IsGift && _sequence.Phase == ChestPhase.Ready)
+        {
+            _ = ThudAsync();
+            _ = Motion.DropIn(_chest, 640, 283, _closed.Token);
+            await _chest.PlayAsync("drop", _closed.Token);
+        }
+
+        if (_sequence.Phase != ChestPhase.Ready) return;
+        _chest.Loop("idle_ready");
+        if (_skin.AutoOpen) await _sequence.TapAsync();
+    }
+
+    /// <summary>Hộp chạm đất: một tiếng "bộp" và một nhịp rung nhẹ.</summary>
+    private async Task ThudAsync()
+    {
+        await Motion.Delay(283, _closed.Token);
+        if (_closed.IsCancellationRequested) return;
+        _sound.Play(SoundEffect.WordSnap);
+        _haptic.Play(HapticEffect.Tap);
     }
 
     // ---------------------------------------------------------------- Kịch bản
@@ -146,7 +191,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     {
         _waiting = true;
         _later.IsVisible = false;
-        Say(AppStrings.DangMoRuong);
+        Say(_skin.IsGift ? AppStrings.DangMoQua : AppStrings.DangMoRuong);
         _ = RattleAsync();
         await _chest.PlayAsync("anticipate", skip);
     }
@@ -158,7 +203,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         _waiting = false;
         _hint.Opacity = 0;
         _ = OpenLidAsync(skip);
-        await Motion.Delay(LidPops, skip);
+        await Motion.Delay(_skin.LidPops, skip);
 
         // Đúng lúc nắp bật ra: tiếng, rung, tia sáng và tia lửa cùng một nhịp
         _sound.Play(SoundEffect.ChestOpen);
@@ -173,7 +218,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         }
         else
         {
-            _ = BurstAsync(skip);
+            _ = _sparks.PlayAsync(MotionTokens.CelebrateShort, skip);
         }
 
         await Motion.Delay(240, skip);
@@ -182,6 +227,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     async Task IChestStage<ChestLoot>.RevealAsync(ChestLoot reward, CancellationToken skip)
     {
         _loot = reward;
+        if (_sender is not null) _ = Motion.PopIn(_sender, 0.4, skip);
         AddItems(reward);
         var rising = new List<Task>();
         foreach (var item in _items)
@@ -219,7 +265,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         _touch.IsVisible = false;
         _continue.IsVisible = true;
         _ = Motion.PopIn(_continue, 0.9);
-        _continue.SetSemanticFocus();
+        if (_continue.Handler is not null) _continue.SetSemanticFocus();
     }
 
     async Task IChestStage<ChestLoot>.RefuseAsync(string? error)
@@ -253,26 +299,6 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
             _sound.Play(SoundEffect.ChestShake);
             await Task.Delay(1400);
         }
-    }
-
-    private async Task BurstAsync(CancellationToken skip)
-    {
-        long last = Stopwatch.GetTimestamp();
-        int slow = 0;
-        await Motion.RunAsync(_sparks, "burst", MotionTokens.CelebrateShort, t =>
-        {
-            // Hai khung hình liên tiếp quá chậm: bớt nửa số hạt và bỏ tia xoay
-            slow = Motion.Speed >= 1 && Stopwatch.GetElapsedTime(last).TotalMilliseconds > 34 ? slow + 1 : 0;
-            last = Stopwatch.GetTimestamp();
-            if (slow == 2)
-            {
-                _burst.Halve();
-                Motion.Stop(_rays, "spin");
-            }
-
-            _burst.Progress = t;
-            _sparks.Invalidate();
-        }, Easing.Linear, skip);
     }
 
     private void AddItems(ChestLoot loot)
@@ -418,7 +444,8 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     public async Task PlayOnceAsync()
     {
         await _chest.ReadyAsync();
-        await _sequence.TapAsync();
+        while (_skin.AutoOpen && _sequence.Phase != ChestPhase.Done) await Task.Delay(50);
+        if (!_skin.AutoOpen) await _sequence.TapAsync();
         await CloseAsync();
     }
 #endif

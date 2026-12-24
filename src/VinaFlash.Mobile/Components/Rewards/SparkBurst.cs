@@ -4,7 +4,7 @@ namespace VinaFlash.Mobile.Components.Rewards;
 /// Tia lửa vàng bắn ra khi nắp rương bật. Mảng cố định, không cấp phát bộ nhớ lúc vẽ.
 /// Máy yếu gọi <see cref="Halve"/> để vẽ nửa số hạt.
 /// </summary>
-public sealed class SparkBurst : IDrawable
+public sealed class SparkBurst : IParticles
 {
     private const int Count = 64;
 

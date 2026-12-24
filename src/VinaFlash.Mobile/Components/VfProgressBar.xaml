@@ -27,7 +27,7 @@
                 x:Name="HighlightStrip"
                 BackgroundColor="{StaticResource ProgressHighlight}"
                 StrokeThickness="0"
-                StrokeShape="RoundRectangle 4"
+                StrokeShape="RoundRectangle 999"
                 HeightRequest="4"
                 Margin="6,3,6,0"
                 VerticalOptions="Start"

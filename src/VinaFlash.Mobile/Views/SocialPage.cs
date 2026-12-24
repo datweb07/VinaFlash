@@ -22,6 +22,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
 {
     private SocialData? _data;
     private bool _busy;
+    private ReactionBar? _bar;
 
     public SocialPage() : base(AppStrings.TabSocial, AppTab.Social, trailing: HeaderButtons())
     {
@@ -150,20 +151,48 @@ public sealed class SocialPage : VfDataPage<SocialData>
             Padding = 4,
             MinimumWidthRequest = 56,
             FontFamily = "NunitoExtraBold",
-            ImageSource = ReactionIcon(item.MyReaction),
+            ImageSource = ReactionBar.Icon(item.MyReaction),
             Text = item.TotalReactions > 0 ? item.TotalReactions.ToString() : ""
         };
         heart.TextColor = ThemeTokenHelper.Themed("TextPrimary");
         SemanticProperties.SetDescription(heart, AppStrings.ThaCamXucNhanGiuDe);
 
-        // MAUI không có sự kiện nhấn giữ: tự đo thời gian giữa lúc nhấn và lúc thả
-        var pressedAt = DateTime.MaxValue;
-        heart.Pressed += (_, _) => pressedAt = DateTime.UtcNow;
-        heart.Clicked += async (_, _) =>
+        var bar = new ReactionBar(reaction => React(reaction));
+        // MAUI không có sự kiện nhấn giữ: còn giữ sau 450 ms thì bung dải cảm xúc ngay dưới ngón tay, không đợi thả
+        int press = 0;
+        bool held = false;
+        heart.Pressed += (_, _) =>
         {
-            bool held = DateTime.UtcNow - pressedAt > TimeSpan.FromMilliseconds(450);
-            await ReactAsync(item, held);
+            int mine = ++press;
+            held = false;
+            Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(450), () =>
+            {
+                if (mine != press) return;
+                held = true;
+                OpenBar(bar);
+            });
         };
+        heart.Released += (_, _) => press++;
+        heart.Clicked += (_, _) =>
+        {
+            if (!held) React(item.MyReaction ?? ReactionType.Heart);
+        };
+
+        // Cùng việc đó cho người không nhấn giữ được
+        var more = new VfIconButton
+        {
+            IconSource = "ic_chevron.png",
+            Description = AppStrings.ChonCamXuc,
+            Command = new Command(() => OpenBar(bar))
+        };
+
+        void React(ReactionType reaction)
+        {
+            // Phản hồi ngay, máy chủ trả lời sau
+            heart.ImageSource = ReactionBar.Icon(item.MyReaction == reaction ? null : reaction);
+            _ = Motion.Pulse(heart, 1.3, MotionTokens.Standard);
+            _ = ReactAsync(item, reaction, () => heart.ImageSource = ReactionBar.Icon(item.MyReaction));
+        }
 
         var picture = Picture(item.EventType switch
         {
@@ -175,32 +204,26 @@ public sealed class SocialPage : VfDataPage<SocialData>
 
         var row = new Grid
         {
-            ColumnSpacing = 10,
-            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto)]
+            ColumnSpacing = 8,
+            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto)]
         };
         row.Add(new AvatarBubble { DisplayName = item.ActorDisplayName, Size = 40 });
         row.Add(text, 1);
         row.Add(picture, 2);
         row.Add(heart, 3);
+        row.Add(more, 4);
+        row.Add(bar);
+        Grid.SetColumnSpan(bar, 4);
         return row;
     }
 
-    private static string ReactionIcon(ReactionType? reaction) => reaction switch
+    private void OpenBar(ReactionBar bar)
     {
-        null => "react_like.png",
-        ReactionType.Heart => "react_heart.png",
-        ReactionType.Celebrate => "react_celebrate.png",
-        ReactionType.Fire => "react_fire.png",
-        _ => "react_clap.png"
-    };
-
-    private static string ReactionName(ReactionType reaction) => reaction switch
-    {
-        ReactionType.Heart => "Tim",
-        ReactionType.Celebrate => AppStrings.ChucMung2,
-        ReactionType.Fire => AppStrings.Lua,
-        _ => AppStrings.VoTay
-    };
+        if (_bar != bar) _ = _bar?.CloseAsync();
+        _bar = bar;
+        if (bar.IsVisible) _ = bar.CloseAsync();
+        else _ = bar.OpenAsync();
+    }
 
     private static string Ago(DateTime utc)
     {
@@ -209,23 +232,12 @@ public sealed class SocialPage : VfDataPage<SocialData>
         return span.TotalHours < 24 ? string.Format(AppStrings.GioTruocFormat, (int)span.TotalHours) : string.Format(AppStrings.NgayTruocFormat, (int)span.TotalDays);
     }
 
-    private async Task ReactAsync(FeedItemDto item, bool choose)
+    private async Task ReactAsync(FeedItemDto item, ReactionType reaction, Action undo)
     {
-        var reaction = item.MyReaction ?? ReactionType.Heart;
-        if (choose)
-        {
-            var options = Enum.GetValues<ReactionType>();
-            var labels = options.Select(ReactionName).ToList();
-            string? picked = await Dialogs.ChooseAsync(AppStrings.ThaCamXuc, labels,
-                icons: options.Select(r => ReactionIcon(r)).ToList());
-            int index = picked is null ? -1 : labels.IndexOf(picked);
-            if (index < 0) return;
-            reaction = options[index];
-        }
-
         var result = await Api.ToggleFeedReactionAsync(item.EventId, reaction);
         if (!result.IsSuccess)
         {
+            undo();
             await Dialogs.AlertAsync(AppStrings.ChuaGuiDuoc, AppStrings.KiemTraKetNoiRoiThu);
             return;
         }

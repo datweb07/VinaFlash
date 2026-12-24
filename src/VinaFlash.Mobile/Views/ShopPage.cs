@@ -7,6 +7,7 @@ using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Rewards;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Views;
 
@@ -83,8 +84,8 @@ public sealed class ShopPage : VfDataPage<ShopData>
         string icon = item.Category switch
         {
             ShopItemCategory.StreakFreeze => "shield.png",
-            ShopItemCategory.XpBoost => "flame.png",
-            ShopItemCategory.Gift => "chest_ready.png",
+            ShopItemCategory.XpBoost => "xp.png",
+            ShopItemCategory.Gift => "ev_gift.png",
             _ => "ic_profile.png"
         };
         string unit = item.Currency == CurrencyType.Coin ? "xu" : AppStrings.KimCuong2;
@@ -161,8 +162,13 @@ public sealed class ShopPage : VfDataPage<ShopData>
             {
                 Preferences.Default.Remove(keyName);
                 await Service<ILocalWalletRepository>().SaveSnapshotAsync(result.Value.Wallet);
-                await Service<IRewardQueue>().EnqueueAsync(RewardEvent.ItemReceived(
-                    itemCode: item.Code, itemName: item.Name, quantity: result.Value.QuantityPurchased, iconKey: item.IconKey));
+                bool isOutfit = item.Category is ShopItemCategory.AvatarPart or ShopItemCategory.Frame;
+                if (!isOutfit || !await Service<ICeremonyLauncher>().ShowOutfitAsync(item.Code, item.Name))
+                {
+                    await Service<IRewardQueue>().EnqueueAsync(RewardEvent.ItemReceived(
+                        itemCode: item.Code, itemName: item.Name, quantity: result.Value.QuantityPurchased, iconKey: item.IconKey));
+                }
+
                 await ReloadAsync();
                 return;
             }

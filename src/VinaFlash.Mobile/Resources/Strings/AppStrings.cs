@@ -1097,4 +1097,18 @@ public static class AppStrings
     public static string FlashyChaoBan => Get(nameof(FlashyChaoBan));
     public static string ThuTuChuHai => Get(nameof(ThuTuChuHai));
     public static string MotVatPham => Get(nameof(MotVatPham));
+    public static string GiuHangKhichLe => Get(nameof(GiuHangKhichLe));
+    public static string XuongHangKhichLe => Get(nameof(XuongHangKhichLe));
+    public static string MacNgay => Get(nameof(MacNgay));
+    public static string TrangPhucMoi => Get(nameof(TrangPhucMoi));
+    public static string ChuaMacDuocThuLai => Get(nameof(ChuaMacDuocThuLai));
+    public static string DaMacDoMoi => Get(nameof(DaMacDoMoi));
+    public static string KetQuaTuanTruoc => Get(nameof(KetQuaTuanTruoc));
+    public static string XemKetQua => Get(nameof(XemKetQua));
+    public static string DaNhanXuKimCuongFormat => Get(nameof(DaNhanXuKimCuongFormat));
+    public static string QuaDaMoTruocDo => Get(nameof(QuaDaMoTruocDo));
+    public static string QuaHomNay2 => Get(nameof(QuaHomNay2));
+    public static string DangMoQua => Get(nameof(DangMoQua));
+    public static string CamXucTim => Get(nameof(CamXucTim));
+    public static string ChonCamXuc => Get(nameof(ChonCamXuc));
 }

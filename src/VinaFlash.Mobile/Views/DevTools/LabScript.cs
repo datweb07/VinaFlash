@@ -7,6 +7,7 @@ using VinaFlash.Application.Quests;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Components.Rewards;
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Views.DevTools;
@@ -15,12 +16,36 @@ namespace VinaFlash.Mobile.Views.DevTools;
 /// Kịch bản tự chạy để chụp ảnh khung hình mà không chạm chuột: đặt biến môi trường VF_SCRIPT, các lệnh cách nhau dấu ";".
 /// Ví dụ: dark:1;speed:0.25;open:effects-lab;result:milestone. Chỉ có trong bản phòng thử.
 /// </summary>
+internal static class LabMemory
+{
+    public static string Snapshot()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+        using var process = System.Diagnostics.Process.GetCurrentProcess();
+        return $"{GC.GetTotalMemory(true) / 1024} KB quản lý, {process.PrivateMemorySize64 / 1048576} MB tổng";
+    }
+}
+
 internal static class LabScript
 {
+    /// <summary>Diễn cảnh mở khóa bài kế tiếp trên lộ trình bằng tiến độ giả, không ghi gì xuống máy.</summary>
+    public static void UnlockNext(LearnViewModel road)
+    {
+        int now = road.CurrentIndex;
+        var fake = road.Items.ToList();
+        fake[now] = fake[now] with { Node = fake[now].Node with { IsCompleted = true, IsCurrent = false }, ShowMascot = false };
+        fake[now + 1] = fake[now + 1] with { Node = fake[now + 1].Node with { IsUnlocked = true, IsCurrent = true }, ShowMascot = true };
+        road.Show(fake);
+    }
+
     public static async void Start()
     {
         if (Environment.GetEnvironmentVariable("VF_SCRIPT") is not { Length: > 0 } script) return;
         string? log = Environment.GetEnvironmentVariable("VF_LOG");
+        // Làm chậm ngay từ lúc mở app để chụp được cảnh logo tan ra
+        if (Environment.GetEnvironmentVariable("VF_SPEED") is { } slow) Motion.Speed = double.Parse(slow, System.Globalization.CultureInfo.InvariantCulture);
         for (int i = 0; i < 60 && Shell.Current?.CurrentPage is null; i++) await Task.Delay(250);
         await Task.Delay(1500);
         foreach (string line in script.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
@@ -107,17 +132,130 @@ internal static class LabScript
                     var decks = await IPlatformApplication.Current!.Services.GetRequiredService<IDeckRepository>().GetAllAsync();
                     await Shell.Current.GoToAsync($"{nameof(StudyPage)}?deckId={decks[0].Id}");
                     break;
+                case "ceremony":
+                    // Ví dụ ceremony:cup:up, ceremony:medal:Gold, ceremony:gift; thêm ",slow" hoặc ",fail" để giả lập máy chủ
+                    string[] what = arg.Split(',');
+                    int delay = what.Contains("slow") ? 5000 : 300, calls = 0;
+                    if (what[0] == "gift") await LabCeremonies.GiftAsync(delay);
+                    else await LabCeremonies.ShowAsync(what[0], async () =>
+                    {
+                        await Task.Delay(delay);
+                        return what.Contains("fail") && calls++ == 0 ? "Mạng đang chập chờn" : null;
+                    });
+                    break;
+                case "press":
+                    // Bấm nút chính của màn ăn mừng đang mở
+                    Field<PrimaryButton>(Shell.Current.Navigation.ModalStack[^1], "_action")!.Command!.Execute(null);
+                    break;
+                case "back":
+                    Shell.Current.Navigation.ModalStack.LastOrDefault()?.SendBackButtonPressed();
+                    break;
+                case "data":
+                    // Vẽ trang cần máy chủ bằng dữ liệu giả: data:league, data:event3, data:tet5
+                    object sample = arg == "league" ? LabCeremonies.League() : LabCeremonies.Festival(arg[^1] - '0', arg.StartsWith("tet"));
+                    if (sample is EventsData events) Preferences.Default.Set($"festival_seen_{events.Events[0].Summary.EventId:N}", Math.Max(0, arg[^1] - '1'));
+                    var shell = Shell.Current.CurrentPage;
+                    shell.GetType().BaseType!.GetMethod("Show", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(shell, [sample]);
+                    break;
+                case "memory":
+                    // Mở rồi đóng nhiều màn ăn mừng, ghi lại bộ nhớ
+                    var kinds = LabCeremonies.All.Select(c => c.Kind).ToArray();
+                    var seen = new List<WeakReference>();
+                    Mark($"bắt đầu {LabMemory.Snapshot()}");
+                    for (int n = 1; n <= int.Parse(arg); n++)
+                    {
+                        var opened = await LabCeremonies.ShowAsync(kinds[n % kinds.Length]);
+                        seen.Add(new WeakReference(opened));
+                        await opened.PlayOnceAsync();
+                        opened = null;
+                        if (n % 10 != 0) continue;
+                        await Task.Delay(500);
+                        Mark($"lần {n}: {LabMemory.Snapshot()}, còn giữ {seen.Count(w => w.IsAlive)} màn");
+                    }
+
+                    break;
+                case "leak":
+                    // Món nào giữ trang lại sau khi đóng: mỗi món mở 6 lần, đếm số trang còn sống
+                    foreach (var (label, make) in new (string, Func<View>)[]
+                    {
+                        ("chữ", () => new Label { Text = "x" }), ("nút chính", () => new PrimaryButton { Text = "x" }), ("nút viền", () => new OutlinedButton { Text = "x" }),
+                        ("tia", () => new GraphicsView { Drawable = new LightRays() }), ("hạt", () => new ParticleView(new SparkBurst())),
+                        ("lottie", () => new VfLottieView("medal")), ("lottie lặp", () => { var v = new VfLottieView("medal"); v.Loop("idle"); return v; }),
+                        ("flashy", () => new FlashyView(100)), ("cử chỉ", () => new Grid { GestureRecognizers = { new TapGestureRecognizer() } }),
+                        ("viền", () => new Border { Content = new Label { Text = "x" } }), ("lặp", () => { var v = new Label { Text = "x" }; Motion.Loop(v, "l", 500, _ => { }); return v; }),
+                        ("tiêu điểm", () => { var v = new PrimaryButton { Text = "x" }; v.Loaded += (_, _) => v.SetSemanticFocus(); return v; }),
+                        ("đọc", () => { var v = new Label { Text = "x" }; v.Loaded += (_, _) => SemanticScreenReader.Default.Announce("x"); return v; }),
+                        ("mờ", () => { var v = new Label { Text = "x" }; v.Loaded += (_, _) => _ = Motion.Fade(v, 0.5); return v; })
+                    })
+                    {
+                        var kept = new List<WeakReference>();
+                        for (int n = 0; n < 6; n++)
+                        {
+                            await OpenCloseAsync(make, kept);
+                        }
+
+                        await Task.Delay(300);
+                        LabMemory.Snapshot();
+                        Mark($"giữ {label}: {kept.Count(w => w.IsAlive)}/6");
+                    }
+
+                    foreach (string kind in new[] { "flame:", "medal:Gold", "cup:stay", "outfit:hat_santa", "outfit:frame_golden_lotus", "loot:coin.png" })
+                    {
+                        var kept = new List<WeakReference>();
+                        for (int n = 0; n < 4; n++) await CeremonyAsync(kind, kept, full: false);
+                        LabMemory.Snapshot();
+                        int quick = kept.Count(w => w.IsAlive);
+                        kept.Clear();
+                        for (int n = 0; n < 4; n++) await CeremonyAsync(kind, kept, full: true);
+                        await Task.Delay(300);
+                        LabMemory.Snapshot();
+                        Mark($"giữ {kind}: đóng ngay {quick}/4, diễn hết {kept.Count(w => w.IsAlive)}/4");
+                    }
+
+                    break;
+
+                    static async Task CeremonyAsync(string kind, List<WeakReference> kept, bool full)
+                    {
+                        var page = await LabCeremonies.ShowAsync(kind);
+                        kept.Add(new WeakReference(page));
+                        if (full) await page.PlayOnceAsync();
+                        else await Shell.Current.Navigation.PopModalAsync(animated: false);
+                    }
+
+                    static async Task OpenCloseAsync(Func<View> make, List<WeakReference> kept)
+                    {
+                        var page = new ContentPage { Content = new Grid { Children = { make() } } };
+                        // Theo dõi món nằm trong trang: nó bị giữ thì lệnh và sự kiện của nó giữ luôn cả trang
+                        kept.Add(new WeakReference(((Grid)page.Content).Children[0]));
+                        await Shell.Current.Navigation.PushModalAsync(page, animated: false);
+                        await Task.Delay(180);
+                        await Shell.Current.Navigation.PopModalAsync(animated: false);
+                    }
+                case "memory0":
+                    // Mốc so sánh: trang trắng, chỉ có phần của MAUI
+                    var blank = new List<WeakReference>();
+                    Mark($"trắng bắt đầu {LabMemory.Snapshot()}");
+                    for (int n = 1; n <= int.Parse(arg); n++)
+                    {
+                        var page = new ContentPage { Content = new Label { Text = "x" } };
+                        blank.Add(new WeakReference(page));
+                        await Shell.Current.Navigation.PushModalAsync(page, animated: false);
+                        await Task.Delay(60);
+                        await Shell.Current.Navigation.PopModalAsync(animated: false);
+                        page = null;
+                        if (n % 10 != 0) continue;
+                        await Task.Delay(500);
+                        Mark($"trắng lần {n}: {LabMemory.Snapshot()}, còn giữ {blank.Count(w => w.IsAlive)} màn");
+                    }
+
+                    break;
                 case "gallery":
                     // Những thứ chỉ hiện khi máy chủ có dữ liệu: mũ sự kiện và ba trạng thái rương
                     var stack = new VerticalStackLayout { Padding = 16, Spacing = 24 };
                     var hats = new HorizontalStackLayout { Spacing = 12 };
-                    foreach (string key in new[] { "santa", "tet", "none" })
+                    foreach (string key in new[] { "santa", "tet", "conical" })
                     {
-                        hats.Add(new Grid
-                        {
-                            WidthRequest = 110, HeightRequest = 110,
-                            Children = { new Image { Source = "flashy_happy.png" }, new GraphicsView { Drawable = new MascotHat { HatKey = key } } }
-                        });
+                        hats.Add(new FlashyView(110, hat: key));
                     }
 
                     var chests = new HorizontalStackLayout { Spacing = 24 };
@@ -152,8 +290,43 @@ internal static class LabScript
                     var target = log + ".share.png";
                     File.Copy(await StreakShareCard.RenderAsync(int.Parse(arg)), target, overwrite: true);
                     break;
+                case "unlock":
+                    // Diễn cảnh mở khóa bài kế tiếp trên lộ trình với tiến độ giả (không ghi gì xuống máy)
+                    UnlockNext((LearnViewModel)Shell.Current.CurrentPage.BindingContext);
+                    break;
+                case "state":
+                    // state:Sleep, state:Wave...: màn trống với từng dáng của Flashy
+                    await Shell.Current.Navigation.PushModalAsync(new ContentPage
+                    {
+                        Content = new EmptyState { Mood = Enum.Parse<FlashyMood>(arg), Title = AppStrings.MatMang, Description = AppStrings.KiemTraKetNoiRoiThu, ActionText = AppStrings.ThuLai2 }
+                    }, animated: false);
+                    break;
+                case "bones":
+                    // Khung xương lúc máy chủ chậm, và Flashy lúc kéo để làm mới
+                    var bones = new VerticalStackLayout { Padding = 20, Spacing = 12 };
+                    foreach (double height in new double[] { 120, 72, 72 }) bones.Add(new SkeletonBox { BoxHeight = height });
+                    var pull = new VfRefreshView { Body = bones };
+                    await Shell.Current.Navigation.PushModalAsync(new ContentPage { Content = pull }, animated: false);
+                    await Task.Delay(1500);
+                    pull.IsRefreshing = true;
+                    await Task.Delay(2500);
+                    pull.IsRefreshing = false;
+                    break;
+                case "onboard":
+                    // onboard:1 … onboard:5: nhảy tới một bước của phần chào mừng
+                    var welcome = Shell.Current.CurrentPage;
+                    var show = welcome.GetType().GetMethod("Show", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                    show.Invoke(welcome, [Enum.ToObject(show.GetParameters()[0].ParameterType, int.Parse(arg))]);
+                    break;
+                case "react":
+                    // Bảng tin giả: bung dải cảm xúc của dòng đầu
+                    var bar = new ReactionBar(_ => { }) { HorizontalOptions = LayoutOptions.Center };
+                    await Shell.Current.Navigation.PushModalAsync(new ContentPage { Content = bar }, animated: false);
+                    await Task.Delay(600);
+                    await bar.OpenAsync();
+                    break;
                 case "scroll":
-                    if (Shell.Current.CurrentPage.GetVisualTreeDescendants().OfType<CollectionView>().FirstOrDefault() is { } road) road.ScrollTo(int.Parse(arg), position: ScrollToPosition.Start, animate: false);
+                    if (Shell.Current.CurrentPage.GetVisualTreeDescendants().OfType<CollectionView>().FirstOrDefault() is { } view) view.ScrollTo(int.Parse(arg), position: ScrollToPosition.Start, animate: false);
                     break;
                 case "skip":
                     // Trên trang bài học thật: phím quay lại đóng vai chạm và nút Tiếp tục

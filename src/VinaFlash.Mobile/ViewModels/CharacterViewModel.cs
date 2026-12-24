@@ -305,7 +305,8 @@ public sealed partial class CharacterViewModel : BaseViewModel
                 Type = RewardEventType.AvatarUnlocked,
                 Title = AppStrings.DienMaoMoiCucChat,
                 Subtitle = AppStrings.NhanVatVinaflashCuaBanDa,
-                IconKey = "avatar_star"
+                IconKey = "avatar_star",
+                MetadataJson = System.Text.Json.JsonSerializer.Serialize(res.Value)
             });
         }
         finally

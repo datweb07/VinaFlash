@@ -1,7 +1,7 @@
 namespace VinaFlash.Mobile.Components.Rewards;
 
 /// <summary>Pháo giấy bắn chéo lên từ hai góc dưới rồi rơi lả tả. Mảng cố định, không cấp phát bộ nhớ lúc vẽ.</summary>
-public sealed class ConfettiCannon : IDrawable
+public sealed class ConfettiCannon : IParticles
 {
     private const int Count = 72;
 
@@ -12,6 +12,7 @@ public sealed class ConfettiCannon : IDrawable
     }
 
     private readonly Piece[] _pieces = new Piece[Count];
+    private int _count = Count;
 
     public ConfettiCannon()
     {
@@ -34,10 +35,12 @@ public sealed class ConfettiCannon : IDrawable
     /// <summary>0 tới 1. Từ 1 trở đi không vẽ gì.</summary>
     public double Progress { get; set; } = 1;
 
+    public void Halve() => _count = Count / 2;
+
     public void Draw(ICanvas canvas, RectF area)
     {
         if (Progress is <= 0 or >= 1) return;
-        for (int i = 0; i < Count; i++)
+        for (int i = 0; i < _count; i++)
         {
             ref readonly var p = ref _pieces[i];
             float t = ((float)Progress - p.Delay) / (1 - p.Delay);

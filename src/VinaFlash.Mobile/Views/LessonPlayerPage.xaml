@@ -93,8 +93,9 @@
                       ColumnSpacing="12"
                       Padding="0,4"
                       IsVisible="{Binding SourceText, Converter={StaticResource StringNotNullOrEmptyConverter}}">
-                    <BoxView Grid.Column="0"
-                             CornerRadius="2"
+                    <Border Grid.Column="0"
+                             StrokeThickness="0"
+                             StrokeShape="RoundRectangle 999"
                              BackgroundColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}" />
                     <VerticalStackLayout Grid.Column="1" Spacing="4">
                         <Label Text="{Binding SourceText}"
@@ -164,7 +165,7 @@
                             </Grid.GestureRecognizers>
 
                             <Label Text="{x:Static strings:AppStrings.ChamVaoCacTuBenDuoi}"
-                                   Style="{StaticResource MutedLabelStyle}"
+                                   Style="{StaticResource VfCaption}"
                                    FontSize="{StaticResource FontCaption}"
                                    VerticalOptions="Center"
                                    IsVisible="{Binding HasNoSelectedWords}"
@@ -318,7 +319,7 @@
                                    FontSize="{StaticResource FontCaption}"
                                    IsVisible="{Binding SpeakingPhonetic, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                             <Label Text="{Binding SpeakingTranslationVi}"
-                                   Style="{StaticResource MutedLabelStyle}"
+                                   Style="{StaticResource VfCaption}"
                                    FontSize="{StaticResource FontBody}"
                                    IsVisible="{Binding SpeakingTranslationVi, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                         </VerticalStackLayout>

@@ -19,7 +19,7 @@
             </Border>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="{x:Static strings:AppStrings.TuVungTiengAnh}" Style="{StaticResource FieldLabelStyle}" />
+                <Label Text="{x:Static strings:AppStrings.TuVungTiengAnh}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}">
                     <Entry Style="{StaticResource FormEntryStyle}"
                            Placeholder="{x:Static strings:AppStrings.ViDuResilient}"
@@ -28,7 +28,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="{x:Static strings:AppStrings.NghiaTiengViet}" Style="{StaticResource FieldLabelStyle}" />
+                <Label Text="{x:Static strings:AppStrings.NghiaTiengViet}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}">
                     <Entry Style="{StaticResource FormEntryStyle}"
                            Placeholder="{x:Static strings:AppStrings.ViDuKienCuongCoKha}"
@@ -37,7 +37,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="{x:Static strings:AppStrings.PhienAm}" Style="{StaticResource FieldLabelStyle}" />
+                <Label Text="{x:Static strings:AppStrings.PhienAm}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}">
                     <Entry Style="{StaticResource FormEntryStyle}"
                            Placeholder="{x:Static strings:AppStrings.ViDuRZLJ}"
@@ -46,7 +46,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="{x:Static strings:AppStrings.CauViDu}" Style="{StaticResource FieldLabelStyle}" />
+                <Label Text="{x:Static strings:AppStrings.CauViDu}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}" Padding="12,8">
                     <Editor Style="{StaticResource FormEditorStyle}"
                             Placeholder="{x:Static strings:AppStrings.ViDuSmallBusinessesProvedResilient}"
@@ -55,7 +55,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="{x:Static strings:AppStrings.GhiChu}" Style="{StaticResource FieldLabelStyle}" />
+                <Label Text="{x:Static strings:AppStrings.GhiChu}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}" Padding="12,8">
                     <Editor Style="{StaticResource FormEditorStyle}"
                             Placeholder="{x:Static strings:AppStrings.TuLoaiCollocationHoacMeoNho}"

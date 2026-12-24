@@ -105,7 +105,13 @@ public static class Motion
             new Animation(t =>
             {
                 // Cuộn khỏi màn hình thì thôi vẽ, cuộn lại thì chạy tiếp
-                if (frame++ % 20 == 0) visible = IsOnScreen(view);
+                if (frame++ % 20 == 0)
+                {
+                    // Trang đã đóng mà nền tảng không báo Unloaded (Windows): tự dừng, nếu không vòng lặp chạy mãi và giữ cả trang lại
+                    if (!view.IsLoaded) view.Dispatcher.Dispatch(() => Abort(view, name, settle: true));
+                    visible = IsOnScreen(view);
+                }
+
                 if (visible) step(t);
             }).Commit(view, name, 16, Length(milliseconds), Easing.Linear,
                 (_, cancelled) => { if (cancelled) Finish(view, name, run, true); }, () => !run.Replaced);
@@ -193,6 +199,12 @@ public static class Motion
 
     private static double Lerp(double from, double to, double t) => from + (to - from) * t;
 
+    /// <summary>Chờ view thật sự lên màn hình rồi mới diễn; máy chậm dựng trang lâu thì không bị mất cảnh. Tối đa một giây.</summary>
+    public static async Task ShownAsync(VisualElement view)
+    {
+        for (int i = 0; i < 100 && !view.IsLoaded; i++) await Task.Delay(10);
+    }
+
     // ---------------------------------------------------------------- Nút và thẻ
 
     /// <summary>Lún xuống tức thì: không có độ trễ nào giữa ngón tay và màn hình.</summary>
@@ -267,6 +279,18 @@ public static class Motion
 
     public static Task SlideTo(VisualElement view, double from, double to, double milliseconds, Easing? easing = null) =>
         RunAsync(view, "slide", milliseconds, t => view.TranslationY = Lerp(from, to, t), easing);
+
+    /// <summary>Rơi từ ngoài mép trên xuống đúng chỗ, càng gần đất càng nhanh. Phần nảy do hoạt họa của vật thể lo.</summary>
+    public static Task DropIn(VisualElement view, double distance, double milliseconds, CancellationToken skip = default) =>
+        RunAsync(view, "drop", milliseconds, t => view.TranslationY = -distance * (1 - t), Easing.CubicIn, skip);
+
+    /// <summary>Đi ngang từ một độ lệch tới độ lệch khác, nhún nhẹ như đang bước.</summary>
+    public static Task SlideXAsync(VisualElement view, double from, double to, double milliseconds) =>
+        RunAsync(view, "walk", milliseconds, t =>
+        {
+            view.TranslationX = Lerp(from, to, Easing.CubicOut.Ease(t));
+            view.TranslationY = -8 * Math.Abs(Math.Sin(t * Math.PI * 4)) * (1 - t);
+        }, Easing.Linear);
 
     /// <summary>Lần lượt từng phần tử, cách nhau <see cref="MotionTokens.Stagger"/>.</summary>
     public static async Task StaggerIn(IEnumerable<VisualElement> views, double rise = 12, CancellationToken skip = default)

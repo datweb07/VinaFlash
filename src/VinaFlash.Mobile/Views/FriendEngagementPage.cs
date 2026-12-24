@@ -1,10 +1,10 @@
 using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
-using VinaFlash.Application.Rewards;
 using VinaFlash.Application.Social;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Views;
 
@@ -89,7 +89,7 @@ public sealed class FriendEngagementPage : VfDataPage<GiftsData>, IQueryAttribut
         {
             var views = new List<View>
             {
-                Line(Picture(gift.Status == GiftStatus.Pending ? "chest_ready.png" : "chest_open.png", 48),
+                Line(Picture("ev_gift.png", 48),
                     Column(Styled(string.Format(AppStrings.TuFormat, gift.GiftName, gift.SenderDisplayName), "VfHeading"), Styled(gift.MessageText, "VfCaption")))
             };
             if (gift.Status == GiftStatus.Pending) views.Add(Action(AppStrings.MoQua, () => OpenAsync(gift)));
@@ -191,23 +191,7 @@ public sealed class FriendEngagementPage : VfDataPage<GiftsData>, IQueryAttribut
         _busy = true;
         try
         {
-            var result = await Api.OpenGiftAsync(gift.GiftId);
-            if (!result.IsSuccess || result.Value is null)
-            {
-                await Dialogs.AlertAsync(AppStrings.ChuaMoDuocQua, result.UserMessage(AppStrings.KiemTraKetNoiRoiThu));
-                return;
-            }
-
-            await Service<ILocalWalletRepository>().SaveSnapshotAsync(result.Value.Wallet);
-            if (!result.Value.IsAlreadyOpened)
-            {
-                await Service<IRewardQueue>().EnqueueAsync(RewardEvent.GiftReceived(
-                    title: result.Value.GiftName,
-                    subtitle: string.Format(AppStrings.QuaTuFormat, gift.SenderDisplayName),
-                    itemCode: gift.GiftCode,
-                    quantity: result.Value.RewardAmount));
-            }
-
+            if (!await Service<IChestLauncher>().OpenGiftAsync(gift)) return;
             await ReloadAsync();
         }
         finally
@@ -272,23 +256,7 @@ public sealed class FriendEngagementPage : VfDataPage<GiftsData>, IQueryAttribut
         _busy = true;
         try
         {
-            var result = await Api.ClaimFriendsQuestAsync(quest.QuestId);
-            if (!result.IsSuccess || result.Value is null)
-            {
-                await Dialogs.AlertAsync(AppStrings.ChuaNhanDuocThuong, result.UserMessage(AppStrings.BanThuLaiSauNhe));
-                return;
-            }
-
-            await Service<ILocalWalletRepository>().SaveSnapshotAsync(result.Value.Wallet);
-            if (!result.Value.IsAlreadyClaimed)
-            {
-                await Service<IRewardQueue>().EnqueueAsync(RewardEvent.GiftReceived(
-                    title: AppStrings.HoanThanhNhiemVuCungBan,
-                    subtitle: string.Format(AppStrings.XuKimCuongFormat, result.Value.CoinsAwarded, result.Value.GemsAwarded),
-                    itemCode: "friends_quest",
-                    quantity: result.Value.CoinsAwarded));
-            }
-
+            if (!await Service<IChestLauncher>().OpenFriendQuestAsync(quest.QuestId)) return;
             await ReloadAsync();
         }
         finally

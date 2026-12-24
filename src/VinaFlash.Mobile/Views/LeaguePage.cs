@@ -2,9 +2,9 @@ using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.League;
-using VinaFlash.Application.Rewards;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Views;
 
@@ -12,10 +12,11 @@ namespace VinaFlash.Mobile.Views;
 public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
 {
     private View? _pinned;
-    private View? _result;
     private CollectionView? _list;
     private int _myRow = -1;
-    private bool _claiming;
+    private bool _fresh;
+    private Guid? _shown;
+    private bool _showing;
 
     public LeaguePage() : base(AppStrings.TabLeague, AppTab.League)
     {
@@ -23,12 +24,21 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
 
     protected override string CacheName => "league";
 
-    protected override Task<Result<LeagueOverviewDto>> FetchAsync() => Api.GetMyLeagueOverviewAsync();
+    protected override async Task<Result<LeagueOverviewDto>> FetchAsync()
+    {
+        var result = await Api.GetMyLeagueOverviewAsync();
+        _fresh = result.IsSuccess; // bản lưu cũ có thể còn phần thưởng đã nhận rồi
+        return result;
+    }
 
     protected override IReadOnlyList<Func<View>> Rows(LeagueOverviewDto data)
     {
         _myRow = -1;
         var rows = new List<Func<View>> { () => Header(data) };
+        if (data.PendingReward is { } reward)
+        {
+            rows.Add(() => Card(Styled(AppStrings.KetQuaTuanTruoc, "VfHeading"), Action(AppStrings.XemKetQua, () => ShowResultAsync(reward), ComponentTone.Accent)));
+        }
 
         // Chưa có XP tuần này thì chưa tính là tham gia. Không chèn người chơi giả vào bảng.
         if (data.MyWeeklyXp <= 0)
@@ -59,8 +69,7 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
     protected override void Decorate(LeagueOverviewDto data, Grid root, CollectionView list)
     {
         if (_pinned is not null) root.Remove(_pinned);
-        if (_result is not null) root.Remove(_result);
-        _pinned = _result = null;
+        _pinned = null;
 
         if (_list != list)
         {
@@ -84,11 +93,11 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
             root.Add(_pinned, 0, 3);
         }
 
-        if (data.PendingReward is { } reward)
+        // Máy chủ vừa xác nhận có kết quả tuần: tự mở một lần, sau đó mở lại bằng nút trên bảng
+        if (_fresh && data.PendingReward is { } reward && _shown != reward.LeagueMemberId)
         {
-            _result = WeekResult(reward);
-            root.Add(_result);
-            Grid.SetRowSpan(_result, 4);
+            _shown = reward.LeagueMemberId;
+            Dispatcher.Dispatch(async () => await ShowResultAsync(reward));
         }
     }
 
@@ -132,7 +141,7 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
         {
             Padding = new Thickness(12, 4),
             StrokeThickness = 0,
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 14 },
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DesignTokens.RadiusSmall },
             Content = Line(left, Styled(entry.DisplayName, "VfBody"), Styled($"{entry.WeeklyXp} XP", "VfLabel"))
         };
         row.BackgroundColor = entry.IsCurrentUser ? ThemeTokenHelper.Themed("SurfaceElevated") : ThemeTokenHelper.Themed("Canvas");
@@ -140,57 +149,26 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
         return row;
     }
 
-    private View WeekResult(PendingLeagueRewardDto reward)
+    private async Task ShowResultAsync(PendingLeagueRewardDto reward)
     {
-        string headline = reward.Outcome switch
-        {
-            LeagueOutcome.Promoted => AppStrings.BanDaThangHang,
-            LeagueOutcome.Demoted => AppStrings.TuanNayBanXuongHang,
-            _ => AppStrings.BanDaGiuHang
-        };
-        var cup = Picture(CupOf(reward.NextTier), 160);
-        var title = Styled(headline, "VfTitle");
-        var detail = Styled(string.Format(AppStrings.VeDichHangXuKimCuongFormat, reward.FinalRank, reward.RewardCoins, reward.RewardGems), "VfBody");
-        foreach (var view in new View[] { cup, title, detail }) view.HorizontalOptions = LayoutOptions.Center;
-
-        var page = new Grid
-        {
-            Padding = 32,
-            ZIndex = 50,
-            Children =
-            {
-                new VerticalStackLayout
-                {
-                    Spacing = 16,
-                    VerticalOptions = LayoutOptions.Center,
-                    Children = { cup, title, detail, Action(AppStrings.NhanThuong, () => ClaimAsync(reward)) }
-                }
-            }
-        };
-        page.BackgroundColor = ThemeTokenHelper.Themed("Canvas");
-        return page;
-    }
-
-    private async Task ClaimAsync(PendingLeagueRewardDto reward)
-    {
-        if (_claiming) return;
-        _claiming = true;
+        if (_showing) return;
+        _showing = true;
         try
         {
-            var result = await Api.ClaimLeagueRewardAsync(reward.LeagueMemberId);
-            if (!result.IsSuccess || result.Value is null)
+            bool claimed = await Service<ICeremonyLauncher>().ShowLeagueAsync(reward, async () =>
             {
-                await Dialogs.AlertAsync(AppStrings.ChuaNhanDuocThuong, result.UserMessage(AppStrings.KiemTraKetNoiRoiThu));
-                return;
-            }
-
-            await Service<ILocalWalletRepository>().SaveSnapshotAsync(result.Value.Wallet);
-            if (_result is not null) _result.IsVisible = false;
+                var result = await Api.ClaimLeagueRewardAsync(reward.LeagueMemberId);
+                if (!result.IsSuccess || result.Value is null) return result.UserMessage(AppStrings.KiemTraKetNoiRoiThu);
+                await Service<ILocalWalletRepository>().SaveSnapshotAsync(result.Value.Wallet);
+                return null;
+            });
+            if (!claimed) return;
+            if (reward.RewardCoins + reward.RewardGems > 0) Toast(string.Format(AppStrings.DaNhanXuKimCuongFormat, reward.RewardCoins, reward.RewardGems));
             await ReloadAsync();
         }
         finally
         {
-            _claiming = false;
+            _showing = false;
         }
     }
 }

@@ -8,12 +8,19 @@
     xmlns:comp="clr-namespace:VinaFlash.Application.Compliance;assembly=VinaFlash.Application"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:PrivacyComplianceViewModel"
+    Shell.NavBarIsVisible="False"
     Title="{x:Static strings:AppStrings.QuyenRiengTuDuLieu}">
 
-    <ScrollView>
+    <Grid RowDefinitions="Auto,*">
+    <components:TabHeader Title="{x:Static strings:AppStrings.QuyenRiengTuDuLieu}" ShowBack="True" />
+
+    <ScrollView Grid.Row="1">
         <VerticalStackLayout Padding="16,14,16,32" Spacing="16">
 
-            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" HorizontalOptions="Center" />
+            <VerticalStackLayout IsVisible="{Binding IsLoading}" Spacing="12">
+                <components:SkeletonBox BoxHeight="72" />
+                <components:SkeletonBox BoxHeight="120" />
+            </VerticalStackLayout>
 
             <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
                 <Label Text="{Binding ErrorMessage}"
@@ -28,11 +35,11 @@
             <!-- 1. Cổng tuổi & Quyền đồng ý rõ ràng -->
             <components:SurfaceCard IsElevated="True">
                 <VerticalStackLayout Spacing="12">
-                    <Label Text="{x:Static strings:AppStrings.NamSinhVaDongYXu}" Style="{StaticResource SectionTitleStyle}" />
-                    <Label Text="{Binding PolicyVersionText}" Style="{StaticResource CaptionStyle}" />
+                    <Label Text="{x:Static strings:AppStrings.NamSinhVaDongYXu}" Style="{StaticResource VfHeading}" />
+                    <Label Text="{Binding PolicyVersionText}" Style="{StaticResource VfCaption}" />
 
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="{x:Static strings:AppStrings.NamSinhBaoVeNguoiHoc}" Style="{StaticResource FieldLabelStyle}" />
+                        <Label Text="{x:Static strings:AppStrings.NamSinhBaoVeNguoiHoc}" Style="{StaticResource VfLabel}" />
                         <Border Style="{StaticResource InputWrapperStyle}">
                             <Entry Style="{StaticResource FormEntryStyle}"
                                    Keyboard="Numeric"
@@ -43,29 +50,29 @@
 
                     <Border IsVisible="{Binding IsUnder16}" Style="{StaticResource SuccessBannerStyle}" Padding="10">
                         <Label Text="{x:Static strings:AppStrings.CheDoBaoVeDuoi16}"
-                               FontFamily="NunitoBold" FontSize="12" />
+                               FontFamily="NunitoBold" FontSize="{StaticResource FontCaption}" />
                     </Border>
 
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                         <VerticalStackLayout Grid.Column="0">
-                            <Label Text="{x:Static strings:AppStrings.DongYSuDungMicroLuyen}" FontFamily="NunitoExtraBold" FontSize="14" />
-                            <Label Text="{x:Static strings:AppStrings.MacDinhKhongLuuFileGhi}" Style="{StaticResource CaptionStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.DongYSuDungMicroLuyen}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                            <Label Text="{x:Static strings:AppStrings.MacDinhKhongLuuFileGhi}" Style="{StaticResource VfCaption}" />
                         </VerticalStackLayout>
                         <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding MicrophoneConsentGranted}" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                         <VerticalStackLayout Grid.Column="0">
-                            <Label Text="{x:Static strings:AppStrings.DongYDungAiGiaSu}" FontFamily="NunitoExtraBold" FontSize="14" />
-                            <Label Text="{x:Static strings:AppStrings.TuDongKhoaVoiTaiKhoan}" Style="{StaticResource CaptionStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.DongYDungAiGiaSu}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                            <Label Text="{x:Static strings:AppStrings.TuDongKhoaVoiTaiKhoan}" Style="{StaticResource VfCaption}" />
                         </VerticalStackLayout>
                         <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding AiTutorConsentGranted}" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                         <VerticalStackLayout Grid.Column="0">
-                            <Label Text="{x:Static strings:AppStrings.DongYPhanTichCaiThien}" FontFamily="NunitoExtraBold" FontSize="14" />
-                            <Label Text="{x:Static strings:AppStrings.ChiThuThapSoLieuTong}" Style="{StaticResource CaptionStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.DongYPhanTichCaiThien}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                            <Label Text="{x:Static strings:AppStrings.ChiThuThapSoLieuTong}" Style="{StaticResource VfCaption}" />
                         </VerticalStackLayout>
                         <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding AnalyticsConsentGranted}" />
                     </Grid>
@@ -80,9 +87,9 @@
             <!-- 2. Xuất dữ liệu cá nhân -->
             <components:SurfaceCard IsElevated="True">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="{x:Static strings:AppStrings.TaiDuLieuCuaToi}" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="{x:Static strings:AppStrings.TaiDuLieuCuaToi}" Style="{StaticResource VfHeading}" />
                     <Label Text="{x:Static strings:AppStrings.TaiVeVaChiaSeBan}"
-                           Style="{StaticResource CaptionStyle}" />
+                           Style="{StaticResource VfCaption}" />
                     <components:OutlinedButton
                         Text="{x:Static strings:AppStrings.XuatChiaSeDuLieuCua}"
                         Tone="Accent"
@@ -93,9 +100,9 @@
             <!-- 3. Xóa / Ẩn danh tài khoản (14 ngày) -->
             <components:SurfaceCard IsElevated="True">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="{x:Static strings:AppStrings.XoaAnDanhTaiKhoan14}" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="{x:Static strings:AppStrings.XoaAnDanhTaiKhoan14}" Style="{StaticResource VfHeading}" />
                     <Label Text="{x:Static strings:AppStrings.Sau14NgayChoXacNhan}"
-                           Style="{StaticResource CaptionStyle}" />
+                           Style="{StaticResource VfCaption}" />
 
                     <Border IsVisible="{Binding HasPendingDeletion}" Style="{StaticResource ErrorBannerStyle}" Padding="10">
                         <VerticalStackLayout Spacing="8">
@@ -129,16 +136,16 @@
             <!-- 4. Chính sách quyền riêng tư & Kiếm tiền -->
             <components:SurfaceCard IsElevated="True">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="{x:Static strings:AppStrings.ChinhSachBaoVeDuLieu}" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="{x:Static strings:AppStrings.ChinhSachBaoVeDuLieu}" Style="{StaticResource VfHeading}" />
                     <Label Text="{Binding MonetizationStatusText, StringFormat={x:Static strings:AppStrings.KiemTienMuaHangFormat}}"
-                           FontFamily="NunitoBold" FontSize="12" />
+                           FontFamily="NunitoBold" FontSize="{StaticResource FontCaption}" />
 
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding PolicySections}" Spacing="8">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="comp:PrivacyPolicySectionDto">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{Binding Heading}" FontFamily="NunitoExtraBold" FontSize="14" />
-                                    <Label Text="{Binding ContentVi}" Style="{StaticResource CaptionStyle}" />
+                                    <Label Text="{Binding Heading}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                                    <Label Text="{Binding ContentVi}" Style="{StaticResource VfCaption}" />
                                 </VerticalStackLayout>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
@@ -148,4 +155,5 @@
 
         </VerticalStackLayout>
     </ScrollView>
+    </Grid>
 </ContentPage>

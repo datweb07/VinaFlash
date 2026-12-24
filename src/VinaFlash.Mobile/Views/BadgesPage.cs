@@ -41,13 +41,19 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
         _ => AppStrings.ChuaMoKhoa
     };
 
+    /// <summary>Viền theo hạng: đồng, bạc, vàng, kim cương. Chưa mở thì là huy hiệu bạc mờ.</summary>
+    public static string MedalImage(MedalTier tier) => tier == MedalTier.None ? "medal_silver.png" : $"medal_{tier.ToString().ToLowerInvariant()}.png";
+
     private View AchievementCard(Achievement2Dto a)
     {
+        var art = Picture(MedalImage(a.AchievedTier), 64);
+        art.Opacity = a.IsUnlocked ? 1 : 0.35;
         var views = new List<View>
         {
-            Styled($"{(a.Kind == AchievementKind.Medal ? AppStrings.HuanChuong : AppStrings.HuyHieu)} · {TierName(a)}", "VfLabel"),
-            Styled(a.Title, "VfHeading"),
-            Styled(a.Description, "VfCaption"),
+            Line(art, Column(
+                Styled($"{(a.Kind == AchievementKind.Medal ? AppStrings.HuanChuong : AppStrings.HuyHieu)} · {TierName(a)}", "VfLabel"),
+                Styled(a.Title, "VfHeading"),
+                Styled(a.Description, "VfCaption"))),
             new VfProgressBar
             {
                 Progress = a.NextThreshold > 0 ? Math.Clamp((double)a.CurrentValue / a.NextThreshold, 0, 1) : 0,
@@ -70,7 +76,7 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
                 Children =
                 {
                     Centered(AppStrings.VinaflashThanhTichHocTap, "VfLabel"),
-                    new Image { Source = "flashy_celebrate.png", HeightRequest = 96 },
+                    new Image { Source = MedalImage(a.AchievedTier), HeightRequest = 120 },
                     Centered(TierName(a), "VfLabel"),
                     Centered(a.Title, "VfTitle"),
                     Centered(a.Description, "VfCaption"),
@@ -150,15 +156,18 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
             var rewards = new List<RewardEvent>();
             if (!claim.IsAlreadyClaimed && a.Kind == AchievementKind.Medal)
             {
-                rewards.Add(new RewardEvent { Type = RewardEventType.MedalUnlocked, Title = claim.Title, Subtitle = AppStrings.DaNhanThuongHuanChuong, IconKey = "medal_star" });
+                // Xu và kim cương ghi ngay dưới huy hiệu, không bắt bấm qua thêm hai màn nữa
+                string loot = claim.CoinsAwarded + claim.GemsAwarded > 0
+                    ? string.Format(AppStrings.DaNhanXuKimCuongFormat, claim.CoinsAwarded, claim.GemsAwarded)
+                    : AppStrings.DaNhanThuongHuanChuong;
+                rewards.Add(RewardEvent.MedalUnlocked(claim.Title, loot, a.AchievedTier));
             }
-
-            if (claim.CoinsAwarded > 0)
+            else if (claim.CoinsAwarded > 0)
             {
                 rewards.Add(new RewardEvent { Type = RewardEventType.CoinsReceived, Title = string.Format(AppStrings.XuFormat, claim.CoinsAwarded), Subtitle = claim.Title, Amount = claim.CoinsAwarded, IconKey = "coin", MergeKey = "claim_coins" });
             }
 
-            if (claim.GemsAwarded > 0)
+            if (a.Kind != AchievementKind.Medal && claim.GemsAwarded > 0)
             {
                 rewards.Add(new RewardEvent { Type = RewardEventType.GemsReceived, Title = string.Format(AppStrings.KimCuongFormat2, claim.GemsAwarded), Subtitle = claim.Title, Amount = claim.GemsAwarded, IconKey = "gem", MergeKey = "claim_gems" });
             }

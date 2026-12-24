@@ -177,5 +177,6 @@ def load(path):
         pivot = [float(v) for v in g.get("data-pivot").split(",")]
         shapes = [_shape(el, gradients) for el in g if isinstance(el.tag, str)]
         parts.append({"id": g.get("id"), "pivot": pivot, "parent": g.get("data-parent"),
-                      "hidden": g.get("data-hidden") == "true", "shapes": shapes[::-1]})
+                      "hidden": g.get("data-hidden") == "true", "optional": g.get("data-optional") == "true",
+                      "matte": g.get("data-matte"), "shapes": shapes[::-1]})
     return size, parts

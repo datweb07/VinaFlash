@@ -8,7 +8,7 @@
     <Border
         x:Name="ChipBorder"
         StrokeThickness="2"
-        StrokeShape="RoundRectangle 20"
+        StrokeShape="RoundRectangle 999"
         Padding="14,6"
         MinimumHeightRequest="34"
         HorizontalOptions="Start"

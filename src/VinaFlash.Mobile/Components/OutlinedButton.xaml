@@ -24,7 +24,7 @@
             LineBreakMode="NoWrap"
             CornerRadius="16"
             FontFamily="NunitoExtraBold"
-            FontSize="15"
+            FontSize="{StaticResource FontBody}"
             CharacterSpacing="0.8"
             Padding="16,0" />
     </Grid>

@@ -51,8 +51,7 @@ internal sealed class SummarySlide : ResultSlide
 
     private readonly FlashyView _flashy = new(168);
     private readonly GraphicsView _rays = new() { Drawable = new LightRays(), WidthRequest = 320, HeightRequest = 320, Margin = new Thickness(-76), Opacity = 0, InputTransparent = true };
-    private readonly ConfettiCannon _cannon = new();
-    private readonly GraphicsView _confetti;
+    private readonly ParticleView _confetti = new(new ConfettiCannon());
     private readonly Label _title;
     private readonly Label _status = Text(string.Empty, "VfCaption", "TextSecondary");
     private readonly (Border Card, Label Value) _xp = Tile(AppStrings.XpNhanDuoc, ComponentTone.Warning);
@@ -64,7 +63,6 @@ internal sealed class SummarySlide : ResultSlide
     public SummarySlide(SummaryScreen screen, string lessonTitle, View? extra)
     {
         _screen = screen;
-        _confetti = new GraphicsView { Drawable = _cannon, InputTransparent = true };
         _title = Text(screen.IsPerfect ? AppStrings.HoanHao : AppStrings.XongBai, "VfDisplay");
         SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.Level1);
 
@@ -104,11 +102,7 @@ internal sealed class SummarySlide : ResultSlide
         Haptic.Play(HapticEffect.Milestone);
         if (!Motion.Reduced)
         {
-            _ = Motion.RunAsync(_confetti, "confetti", 1600, t =>
-            {
-                _cannon.Progress = t;
-                _confetti.Invalidate();
-            }, Easing.Linear, skip);
+            _ = _confetti.PlayAsync(1600, skip);
         }
 
         _ = Motion.PopIn(_title, skip: skip);
@@ -457,6 +451,7 @@ internal sealed class HonorSlide : ResultSlide
     private readonly HonorScreen _screen;
     private readonly FlashyView _flashy = new(130) { HorizontalOptions = LayoutOptions.Center };
     private readonly List<View> _items = [];
+    private readonly List<VfLottieView> _medals = [];
     private readonly string _title;
 
     public HonorSlide(HonorScreen screen)
@@ -466,16 +461,23 @@ internal sealed class HonorSlide : ResultSlide
         var title = Text(_title, "VfDisplay");
         SemanticProperties.SetHeadingLevel(title, SemanticHeadingLevel.Level1);
         var column = Column(_flashy, title);
-        foreach (var badge in screen.Badges.Take(3)) Add("cup_gold.png", badge.Title, badge.Description);
-        if (screen.Event is { } ev) Add("ev_token.png", $"+{ev.Earned} {ev.Currency}", screen.Badges.Count > 0 ? ev.Name : string.Empty);
+        foreach (var badge in screen.Badges.Take(3))
+        {
+            var medal = new VfLottieView("medal", "gold") { WidthRequest = 104, HeightRequest = 104, HorizontalOptions = LayoutOptions.Center };
+            _medals.Add(medal);
+            Add(medal, badge.Title, badge.Description);
+        }
+
+
+        if (screen.Event is { } ev) Add(new Image { Source = "ev_token.png", WidthRequest = 72, HeightRequest = 72, HorizontalOptions = LayoutOptions.Center }, $"+{ev.Earned} {ev.Currency}", screen.Badges.Count > 0 ? ev.Name : string.Empty);
         Content = column;
 
-        void Add(string icon, string heading, string body)
+        void Add(View art, string heading, string body)
         {
             var item = new VerticalStackLayout
             {
                 Spacing = DesignTokens.Space4, Opacity = 0,
-                Children = { new Image { Source = icon, WidthRequest = 72, HeightRequest = 72, HorizontalOptions = LayoutOptions.Center }, Text(heading, "VfHeading") }
+                Children = { art, Text(heading, "VfHeading") }
             };
             if (body.Length > 0) item.Add(Text(body, "VfBody", "TextSecondary"));
             _items.Add(item);
@@ -492,12 +494,19 @@ internal sealed class HonorSlide : ResultSlide
         await Motion.Delay(MotionTokens.Standard, skip);
         Sound.Play(_screen.Badges.Count > 0 ? SoundEffect.Badge : SoundEffect.EventLight);
         Haptic.Play(HapticEffect.Milestone);
-        foreach (var item in _items)
+        for (int i = 0; i < _items.Count; i++)
         {
-            _ = Motion.PopIn(item, 0.4, skip);
+            if (i < _medals.Count) _ = DropAsync(_medals[i], skip);
+            _ = Motion.PopIn(_items[i], 0.4, skip);
             await Motion.Delay(160, skip);
         }
 
         await Motion.Delay(MotionTokens.Emphasis, skip);
+    }
+
+    private static async Task DropAsync(VfLottieView medal, CancellationToken skip)
+    {
+        await medal.PlayAsync("drop", skip);
+        medal.Loop("idle");
     }
 }

@@ -17,7 +17,7 @@
         <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.PracticeDecks}" ShowBack="True" />
 
         <!-- 2. Nội dung Ôn tập -->
-        <RefreshView Grid.Row="1"
+        <components:VfRefreshView Grid.Row="1"
                      IsRefreshing="{Binding IsRefreshing}"
                      Command="{Binding LoadDecksCommand}">
             <ScrollView>
@@ -26,10 +26,10 @@
                     <!-- Tiêu đề căn giữa chuẩn VinaFlash -->
                     <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
                         <Label Text="{x:Static strings:AppStrings.OnTap}"
-                               Style="{StaticResource DisplayTitleStyle}"
+                               Style="{StaticResource VfDisplay}"
                                HorizontalTextAlignment="Center" />
                         <Label Text="{x:Static strings:AppStrings.GhiNhoLauHonVoiThe}"
-                               Style="{StaticResource MutedLabelStyle}"
+                               Style="{StaticResource VfCaption}"
                                HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
 
@@ -52,22 +52,22 @@
 
                         <Border BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
                                 StrokeThickness="0"
-                                StrokeShape="RoundRectangle 14"
+                                StrokeShape="RoundRectangle 12"
                                 Padding="14,5"
                                 HorizontalOptions="Center">
                             <Label Text="{x:Static strings:AppStrings.BoThe01}"
                                    FontFamily="NunitoExtraBold"
-                                   FontSize="12"
+                                   FontSize="{StaticResource FontCaption}"
                                    CharacterSpacing="0.8"
                                    TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
                         </Border>
 
                         <Label Text="{Binding FeaturedDeck.Name}"
-                               Style="{StaticResource HeadlineStyle}"
+                               Style="{StaticResource VfTitle}"
                                HorizontalTextAlignment="Center" />
 
                         <Label Text="{Binding FeaturedDeckSummary}"
-                               Style="{StaticResource MutedLabelStyle}"
+                               Style="{StaticResource VfCaption}"
                                HorizontalTextAlignment="Center"
                                MaximumWidthRequest="290"
                                HorizontalOptions="Center" />
@@ -81,7 +81,7 @@
 
                     <!-- Danh sách toàn bộ bộ thẻ SM-2 + nút tạo mới -->
                     <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0" VerticalOptions="Center">
-                        <Label Grid.Column="0" Text="{x:Static strings:AppStrings.TatCaBoThe}" Style="{StaticResource SectionTitleStyle}" VerticalOptions="Center" />
+                        <Label Grid.Column="0" Text="{x:Static strings:AppStrings.TatCaBoThe}" Style="{StaticResource VfHeading}" VerticalOptions="Center" />
                         <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.BoThe}" Tone="Accent" IsCompact="True"
                                                    Command="{Binding CreateDeckCommand}" />
                     </Grid>
@@ -100,9 +100,9 @@
                                     <VerticalStackLayout Spacing="10">
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                                             <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                                <Label Text="{Binding Name}" Style="{StaticResource CardTitleStyle}" />
+                                                <Label Text="{Binding Name}" Style="{StaticResource VfHeading}" />
                                                 <Label Text="{Binding Description}"
-                                                       Style="{StaticResource MutedLabelStyle}"
+                                                       Style="{StaticResource VfCaption}"
                                                        IsVisible="{Binding Description, Converter={StaticResource StringNotNullOrEmptyConverter}}"
                                                        LineBreakMode="TailTruncation"
                                                        MaxLines="2" />
@@ -131,7 +131,6 @@
 
                     <components:EmptyState
                         IsVisible="{Binding IsEmpty}"
-                        Glyph="VF"
                         Title="{x:Static strings:AppStrings.ChuaCoTuDeOn}"
                         Description="{x:Static strings:AppStrings.HocMotBaiHoacTaoBo}"
                         ActionText="{x:Static strings:AppStrings.TaoBoThe}"
@@ -139,6 +138,6 @@
 
                 </VerticalStackLayout>
             </ScrollView>
-        </RefreshView>
+        </components:VfRefreshView>
     </Grid>
 </ContentPage>

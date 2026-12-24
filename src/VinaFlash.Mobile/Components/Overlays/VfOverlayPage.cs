@@ -54,10 +54,10 @@ public abstract class VfOverlayPage : ContentPage
     private async Task OpenAsync()
     {
         // Modal của Android gắn view trễ hơn OnAppearing một nhịp
-        for (int i = 0; i < 20 && !_scrim.IsLoaded; i++) await Task.Delay(10);
+        await Motion.ShownAsync(_scrim);
         _ = Motion.Fade(_scrim, 1, MotionTokens.Standard);
         await ShowCardAsync();
-        Heading.SetSemanticFocus();
+        if (Heading.Handler is not null) Heading.SetSemanticFocus();
     }
 
     protected override bool OnBackButtonPressed()

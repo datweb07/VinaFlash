@@ -10,6 +10,8 @@ public static class MotionTokens
     public const double Standard = 220;
     /// <summary>Đóng lớp phủ (ms).</summary>
     public const double Exit = 160;
+    /// <summary>Logo lúc mở app tan ra trang đầu (ms).</summary>
+    public const double Launch = 400;
     /// <summary>Biểu tượng, số, huy hiệu xuất hiện (ms).</summary>
     public const double Emphasis = 420;
     /// <summary>Thanh tiến độ (ms).</summary>

@@ -76,7 +76,7 @@ public sealed class InvitePage : VfDataPage<InviteData>
             StrokeThickness = 0,
             Padding = 8,
             HorizontalOptions = LayoutOptions.Center,
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 20 }
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DesignTokens.RadiusCard }
         };
     }
 }

@@ -25,22 +25,23 @@ public interface IVfAnimationView
 /// </summary>
 public sealed class VfLottieView : SKLottieView, IVfAnimationView
 {
-    private sealed record Clip(byte[] Json, double Fps, IReadOnlyDictionary<string, (double Start, double Frames)> Segments);
+    private sealed record ClipData(byte[] Json, double Fps, IReadOnlyDictionary<string, (double Start, double Frames)> Segments);
 
-    private static readonly ConcurrentDictionary<string, Task<Clip>> Cache = new();
+    private static readonly ConcurrentDictionary<string, Task<ClipData>> Cache = new();
 
-    private readonly Task<Clip> _clip;
+    private readonly Task<ClipData> _clip;
     private readonly TaskCompletionSource _ready = new();
     private double _fps = 60;
     private int _request; // lệnh mới nhất thắng, kể cả khi trùng tên đoạn với lệnh trước
 
-    public VfLottieView(string file, string palette = "")
+    /// <param name="part">Bộ phận tùy chọn cần hiện, ví dụ "hat_santa".</param>
+    public VfLottieView(string file, string palette = "", string part = "")
     {
         IsAnimationEnabled = false; // Motion điều khiển khung hình
         RepeatCount = 0;
         InputTransparent = true;
         AutomationProperties.SetIsInAccessibleTree(this, false);
-        _clip = LoadAsync(file, palette);
+        _clip = LoadAsync(file, palette, part);
         AnimationLoaded += (_, _) => _ready.TrySetResult();
         AnimationFailed += (_, e) =>
         {
@@ -122,15 +123,15 @@ public sealed class VfLottieView : SKLottieView, IVfAnimationView
         }
     }
 
-    private static Task<Clip> LoadAsync(string file, string palette) => Cache.GetOrAdd($"{file}|{palette}", async _ =>
+    private static Task<ClipData> LoadAsync(string file, string palette, string part = "") => Cache.GetOrAdd($"{file}|{palette}|{part}", async _ =>
     {
         await using var stream = await FileSystem.OpenAppPackageFileAsync($"anim/{file}.json");
         using var reader = new StreamReader(stream, Encoding.UTF8);
         string text = await reader.ReadToEndAsync();
-        return await Task.Run(() => Parse(text, palette));
+        return await Task.Run(() => Parse(text, palette, part));
     });
 
-    private static Clip Parse(string text, string palette)
+    private static ClipData Parse(string text, string palette, string part)
     {
         using var doc = JsonDocument.Parse(text);
         var root = doc.RootElement;
@@ -142,9 +143,17 @@ public sealed class VfLottieView : SKLottieView, IVfAnimationView
         if (palette.Length > 0 && root.GetProperty("meta").GetProperty("palettes").TryGetProperty(palette, out var colors))
         {
             var map = colors.EnumerateObject().ToDictionary(c => c.Name, c => c.Value.GetString()!);
-            text = Regex.Replace(text, string.Join('|', map.Keys.Select(Regex.Escape)), m => map[m.Value]);
+            // Bảng màu gốc không có gì để thay
+            if (map.Count > 0) text = Regex.Replace(text, string.Join('|', map.Keys.Select(Regex.Escape)), m => map[m.Value]);
         }
 
-        return new Clip(Encoding.UTF8.GetBytes(text), root.GetProperty("fr").GetDouble(), segments);
+        // Bộ phận tùy chọn (số sao trên cúp, mũ của Flashy) nằm sẵn trong file ở trạng thái ẩn
+        var shown = root.GetProperty("meta").TryGetProperty("parts", out var parts) && parts.TryGetProperty(palette, out var own)
+            ? own.EnumerateArray().Select(p => p.GetString()!).ToList()
+            : [];
+        if (part.Length > 0) shown.Add(part);
+        foreach (string name in shown) text = text.Replace($"\"nm\":\"{name}\",\"hd\":true", $"\"nm\":\"{name}\",\"hd\":false");
+
+        return new ClipData(Encoding.UTF8.GetBytes(text), root.GetProperty("fr").GetDouble(), segments);
     }
 }

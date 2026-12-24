@@ -8,15 +8,19 @@
     xmlns:ai="clr-namespace:VinaFlash.Application.AiTutor;assembly=VinaFlash.Application"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:AiTutorViewModel"
+    Shell.NavBarIsVisible="False"
     Title="{x:Static strings:AppStrings.AiGiaSuNhapVai}">
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid RowDefinitions="Auto,*">
+    <components:TabHeader Title="{x:Static strings:AppStrings.AiGiaSuNhapVai}" ShowBack="True" />
+
+    <Grid RowDefinitions="Auto,*,Auto" Grid.Row="1">
         <!-- Thanh trạng thái hạn mức / feature flag -->
         <Border Grid.Row="0" Margin="16,12,16,4" Style="{StaticResource CardContainerStyle}" Padding="12">
             <VerticalStackLayout Spacing="4">
-                <Label Text="{Binding QuotaBannerText}" FontFamily="NunitoExtraBold" FontSize="14" />
+                <Label Text="{Binding QuotaBannerText}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                 <Label Text="{x:Static strings:AppStrings.AnToanDuLieuKhongNhap}"
-                       Style="{StaticResource CaptionStyle}" />
+                       Style="{StaticResource VfCaption}" />
             </VerticalStackLayout>
         </Border>
 
@@ -25,7 +29,10 @@
             <VerticalStackLayout Padding="16,8,16,24" Spacing="14">
 
                 <!-- Loading -->
-                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" HorizontalOptions="Center" />
+                <VerticalStackLayout IsVisible="{Binding IsLoading}" Spacing="12">
+                    <components:SkeletonBox BoxHeight="72" />
+                    <components:SkeletonBox BoxHeight="120" />
+                </VerticalStackLayout>
 
                 <!-- Lỗi & Thông báo -->
                 <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
@@ -40,9 +47,9 @@
 
                 <!-- 1. CHỌN TÌNH HUỐNG NHẬP VAI (khi chưa vào phiên) -->
                 <VerticalStackLayout Spacing="12" IsVisible="{Binding HasActiveSession, Converter={StaticResource InvertedBoolConverter}}">
-                    <Label Text="{x:Static strings:AppStrings.ChonTinhHuongNhapVai}" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="{x:Static strings:AppStrings.ChonTinhHuongNhapVai}" Style="{StaticResource VfHeading}" />
                     <Label Text="{x:Static strings:AppStrings.LuyenHoiThoaiTheoTinhHuong}"
-                           Style="{StaticResource CaptionStyle}" />
+                           Style="{StaticResource VfCaption}" />
 
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Scenarios}" Spacing="10">
                         <BindableLayout.ItemTemplate>
@@ -55,7 +62,7 @@
                                                    TextColor="{StaticResource PrimaryLight}" />
                                         </Grid>
                                         <Label Text="{Binding PersonaName, StringFormat={x:Static strings:AppStrings.NhanVatFormat}}" FontFamily="NunitoBold" FontSize="13" />
-                                        <Label Text="{Binding DescriptionVi}" Style="{StaticResource CaptionStyle}" />
+                                        <Label Text="{Binding DescriptionVi}" Style="{StaticResource VfCaption}" />
                                         <components:PrimaryButton
                                             Text="{x:Static strings:AppStrings.BatDauNhapVai}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AiTutorViewModel}}, Path=StartScenarioCommand}"
@@ -70,7 +77,7 @@
                 <!-- 2. KHUNG HỘI THOẠI ĐANG DIỄN RA -->
                 <VerticalStackLayout Spacing="12" IsVisible="{Binding HasActiveSession}">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Label Grid.Column="0" Text="{Binding ActivePersonaHeader}" Style="{StaticResource SectionTitleStyle}" VerticalOptions="Center" />
+                        <Label Grid.Column="0" Text="{Binding ActivePersonaHeader}" Style="{StaticResource VfHeading}" VerticalOptions="Center" />
                         <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.DoiTinhHuong}" IsCompact="True"
                                                    Command="{Binding LeaveSessionCommand}" />
                     </Grid>
@@ -82,10 +89,10 @@
                                     <VerticalStackLayout Spacing="6">
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                             <Label Grid.Column="0" Text="{Binding SenderLabel}" FontFamily="NunitoExtraBold" FontSize="13" />
-                                            <Label Grid.Column="1" Text="{Binding TimeText}" Style="{StaticResource CaptionStyle}" />
+                                            <Label Grid.Column="1" Text="{Binding TimeText}" Style="{StaticResource VfCaption}" />
                                         </Grid>
 
-                                        <Label Text="{Binding Content}" FontSize="15" />
+                                        <Label Text="{Binding Content}" FontSize="{StaticResource FontBody}" />
 
                                         <!-- Nút nghe giọng mẫu TTS cho câu của AI Gia sư -->
                                         <components:OutlinedButton
@@ -103,10 +110,10 @@
                                             <VerticalStackLayout Spacing="4">
                                                 <Label Text="{x:Static strings:AppStrings.GoiYSuaNheNhang}" FontFamily="NunitoExtraBold" FontSize="13" />
                                                 <Label Text="{Binding Correction.SuggestedPhrase, StringFormat={x:Static strings:AppStrings.NenNoiFormat}}"
-                                                       FontFamily="NunitoBold" FontSize="14" />
-                                                <Label Text="{Binding Correction.ExplanationVi}" Style="{StaticResource CaptionStyle}" />
+                                                       FontFamily="NunitoBold" FontSize="{StaticResource FontBody}" />
+                                                <Label Text="{Binding Correction.ExplanationVi}" Style="{StaticResource VfCaption}" />
                                                 <Label Text="{Binding Correction.GrammarTipVi, StringFormat={x:Static strings:AppStrings.MeoFormat}}"
-                                                       FontFamily="NunitoBold" FontSize="12" />
+                                                       FontFamily="NunitoBold" FontSize="{StaticResource FontCaption}" />
                                             </VerticalStackLayout>
                                         </Border>
                                     </VerticalStackLayout>
@@ -118,8 +125,8 @@
                     <!-- Bài luyện tự sinh từ lỗi sai của chính người học -->
                     <components:SurfaceCard IsVisible="{Binding HasActiveDrill}" IsElevated="True">
                         <VerticalStackLayout Spacing="8">
-                            <Label Text="{x:Static strings:AppStrings.BaiLuyenNhanhTuLoiVua}" Style="{StaticResource SectionTitleStyle}" />
-                            <Label Text="{Binding ActiveDrill.PromptEn}" FontFamily="NunitoBold" FontSize="14" />
+                            <Label Text="{x:Static strings:AppStrings.BaiLuyenNhanhTuLoiVua}" Style="{StaticResource VfHeading}" />
+                            <Label Text="{Binding ActiveDrill.PromptEn}" FontFamily="NunitoBold" FontSize="{StaticResource FontBody}" />
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding DrillOptions}" Spacing="6">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
@@ -169,5 +176,6 @@
                     Command="{Binding SendMessageCommand}" />
             </Grid>
         </Border>
+    </Grid>
     </Grid>
 </ContentPage>

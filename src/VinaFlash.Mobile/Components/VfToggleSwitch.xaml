@@ -21,8 +21,8 @@
             <BoxView x:Name="ThumbView"
                      WidthRequest="22"
                      HeightRequest="22"
-                     CornerRadius="11"
-                     Color="#FFFFFF"
+                     CornerRadius="12"
+                     Color="{StaticResource OnColor}"
                      HorizontalOptions="Start"
                      VerticalOptions="Center"
                      InputTransparent="True" />

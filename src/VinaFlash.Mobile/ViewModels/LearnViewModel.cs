@@ -1,13 +1,14 @@
 using VinaFlash.Mobile.Resources.Strings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using VinaFlash.Application.Effects;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
 
 namespace VinaFlash.Mobile.ViewModels;
 
-/// <summary>Một hàng trên lộ trình.</summary>
-public sealed record RoadItem(RoadNode Node, bool ChestOpened, bool ShowMascot);
+/// <summary>Một hàng trên lộ trình. <paramref name="From"/> là độ lệch của nút phía trên, null nếu không nối với nút nào.</summary>
+public sealed record RoadItem(RoadNode Node, bool ChestOpened, bool ShowMascot, double? From = null);
 
 public sealed partial class LearnViewModel : BaseViewModel
 {
@@ -44,6 +45,18 @@ public sealed partial class LearnViewModel : BaseViewModel
 
     public int CurrentIndex => Items.ToList().FindIndex(i => i.Node.IsCurrent);
 
+    /// <summary>Bài vừa mở khóa mà người học chưa được xem cảnh mở. Ô của bài này vẽ như đang khóa cho tới khi diễn xong.</summary>
+    public Guid? PendingUnlock { get; set; }
+
+    /// <summary>Đổi lộ trình đang hiện, ghi nhớ bài vừa mở khóa để diễn.</summary>
+    public void Show(IReadOnlyList<RoadItem> items)
+    {
+        // Không dựng lại danh sách khi chẳng có gì đổi, để giữ vị trí cuộn
+        if (items.SequenceEqual(Items)) return;
+        if (RoadUnlock.Find([.. Items.Select(i => i.Node)], [.. items.Select(i => i.Node)]) is { } index) PendingUnlock = items[index].Node.LessonId;
+        Items = items;
+    }
+
     /// <summary>Người dùng chạm một nút trên lộ trình.</summary>
     public event Action<RoadItem>? NodeTapped;
 
@@ -74,14 +87,13 @@ public sealed partial class LearnViewModel : BaseViewModel
 
             var home = await _home.GetCachedAsync();
             var opened = (home?.OpenedChestUnitIds ?? []).ToHashSet();
-            var items = RoadmapBuilder.Build(detail)
-                .Select(n => new RoadItem(n,
+            var nodes = RoadmapBuilder.Build(detail);
+            Show(nodes
+                .Select((n, i) => new RoadItem(n,
                     n.Kind == RoadNodeKind.Chest && opened.Contains(n.UnitId),
-                    n.Kind == RoadNodeKind.Lesson && (n.IsCurrent || (n.Index == 1 && n.UnitNumber % 2 == 1))))
-                .ToList();
-
-            // Không dựng lại danh sách khi chẳng có gì đổi, để giữ vị trí cuộn
-            if (!items.SequenceEqual(Items)) Items = items;
+                    n.Kind == RoadNodeKind.Lesson && (n.IsCurrent || (n.Index == 1 && n.UnitNumber % 2 == 1)),
+                    i > 0 && n.Kind != RoadNodeKind.Unit && nodes[i - 1].Kind != RoadNodeKind.Unit ? nodes[i - 1].Offset : null))
+                .ToList());
 
             // Máy chủ biết chuỗi mới hơn khi người dùng học trên thiết bị khác
             if (home is not null && DateTime.UtcNow - home.GeneratedAtUtc < TimeSpan.FromHours(1))

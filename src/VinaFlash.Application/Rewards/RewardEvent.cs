@@ -1,3 +1,5 @@
+using VinaFlash.Domain.Enums;
+
 namespace VinaFlash.Application.Rewards;
 
 /// <summary>
@@ -149,6 +151,17 @@ public sealed record RewardEvent
             IsProvisional = false,
             CreatedAtUtc = utcNow ?? DateTime.UtcNow
         };
+
+    /// <summary>Huân chương có hạng; hạng quyết định màu viền và mức ăn mừng.</summary>
+    public static RewardEvent MedalUnlocked(string title, string? subtitle, MedalTier tier) => new()
+    {
+        Type = RewardEventType.MedalUnlocked,
+        Title = title,
+        Subtitle = subtitle,
+        IconKey = "medal_star",
+        Priority = GetDefaultPriority(RewardEventType.MedalUnlocked),
+        MetadataJson = tier.ToString()
+    };
 
     public static RewardEvent GiftReceived(
         string title,

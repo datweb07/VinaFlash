@@ -1,7 +1,10 @@
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Effects;
+using VinaFlash.Application.Events;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Social;
+using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components.Rewards;
 using VinaFlash.Mobile.Resources.Strings;
 
@@ -13,6 +16,12 @@ public interface IChestLauncher
     Task<bool> OpenQuestAsync(Guid questId);
     Task<bool> OpenFriendQuestAsync(Guid questId);
     Task<bool> OpenUnitAsync(Guid unitId);
+
+    /// <summary>Quà bạn tặng: hộp rơi xuống, tự tháo nơ rồi hiện người gửi.</summary>
+    Task<bool> OpenGiftAsync(GiftInboxItemDto gift);
+
+    /// <summary>Mốc sự kiện (rương) hoặc quà hôm nay (hộp quà). Trả về điều máy chủ đã xác nhận, hoặc null.</summary>
+    Task<ClaimEventRewardResponseDto?> OpenEventAsync(bool isGift, string title, string currencyName, string currencyIcon, Func<Task<Result<ClaimEventRewardResponseDto>>> claim);
 }
 
 public sealed class ChestLauncher(
@@ -66,7 +75,48 @@ public sealed class ChestLauncher(
         return chest.AlreadyOpened ? Opened() : Got(chest.Coins, chest.Gems);
     });
 
-    private async Task<bool> OpenAsync(string palette, Func<Task<ChestClaim<ChestLoot>>> claim)
+    public Task<bool> OpenGiftAsync(GiftInboxItemDto gift) =>
+        OpenAsync(new ChestSkin(Title: gift.GiftName, Sender: gift.SenderDisplayName, IsGift: true, AutoOpen: true), async () =>
+        {
+            var result = await api.OpenGiftAsync(gift.GiftId);
+            if (result.Value is not { } opened) return Failed(result.UserMessage(AppStrings.KiemTraKetNoiRoiThu));
+            await wallets.SaveSnapshotAsync(opened.Wallet);
+            if (opened.IsAlreadyOpened) return new(null, AppStrings.QuaDaMoTruocDo, CanRetry: false);
+            return opened.RewardKind == GiftRewardKind.Coins
+                ? Got(opened.RewardAmount, 0)
+                : new(new ChestLoot(0, 0, opened.GiftName, opened.RewardKind == GiftRewardKind.StreakFreeze ? "shield.png" : "xp.png"));
+        });
+
+    public async Task<ClaimEventRewardResponseDto?> OpenEventAsync(bool isGift, string title, string currencyName, string currencyIcon, Func<Task<Result<ClaimEventRewardResponseDto>>> claim)
+    {
+        ClaimEventRewardResponseDto? confirmed = null;
+        await OpenAsync(new ChestSkin(isGift ? "" : "event", title, IsGift: isGift, AutoOpen: isGift), async () =>
+        {
+            var result = await claim();
+            if (result.Value is not { } reward) return Failed(result.UserMessage(AppStrings.BanThuLaiSau));
+            await wallets.SaveSnapshotAsync(reward.Wallet);
+            confirmed = reward;
+            if (reward.IsAlreadyClaimed) return isGift ? new(null, AppStrings.QuaDaMoTruocDo, CanRetry: false) : Opened();
+            string? item = reward.EventCurrencyAwarded > 0 ? $"+{reward.EventCurrencyAwarded} {currencyName}"
+                : reward.ItemCodeAwarded is not null ? reward.Title : null;
+            return new(new ChestLoot(reward.CoinsAwarded, reward.GemsAwarded, item,
+                reward.EventCurrencyAwarded > 0 ? currencyIcon : ItemImage(reward.ItemCodeAwarded)));
+        });
+        return confirmed;
+    }
+
+    private static string? ItemImage(string? code) => code switch
+    {
+        null => null,
+        _ when code.Contains("freeze", StringComparison.OrdinalIgnoreCase) => "shield.png",
+        _ when code.StartsWith("title", StringComparison.OrdinalIgnoreCase) => "cup_gold.png",
+        _ when code.StartsWith("hat_", StringComparison.Ordinal) || code.StartsWith("frame_", StringComparison.Ordinal) => "ic_profile.png",
+        _ => "chest_ready.png"
+    };
+
+    private Task<bool> OpenAsync(string palette, Func<Task<ChestClaim<ChestLoot>>> claim) => OpenAsync(new ChestSkin(palette), claim);
+
+    private async Task<bool> OpenAsync(ChestSkin skin, Func<Task<ChestClaim<ChestLoot>>> claim)
     {
         // Chạm dồn dập: chỉ mở một rương mỗi lúc
         if (!await _one.WaitAsync(0)) return false;
@@ -83,7 +133,7 @@ public sealed class ChestLauncher(
             }
 
             bool alreadyOpened = false;
-            var loot = await overlays.CelebrateAsync(() => new ChestOpeningPage(palette, async () =>
+            var loot = await overlays.CelebrateAsync(() => new ChestOpeningPage(skin, async () =>
             {
                 var result = await claim();
                 alreadyOpened |= !result.CanRetry;

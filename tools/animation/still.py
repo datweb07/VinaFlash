@@ -12,7 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 OUT = HERE.parents[1] / "src" / "VinaFlash.Mobile" / "Resources" / "Images"
 NS = "{http://www.w3.org/2000/svg}"
-FLASHY, CHEST = "8 0 304 304", "20 0 280 280"
+FLASHY, CHEST, CUP, MEDAL = "8 0 304 304", "20 0 280 280", "40 44 240 240", "16 6 292 292"
 
 # tên ảnh: (hình gốc, file hoạt họa, đoạn, khung hình, bảng màu, khung nhìn)
 STILLS = {
@@ -27,6 +27,9 @@ STILLS = {
     "chest_open": ("chest", "chest", "idle_open", 0, "", CHEST),
     "flame": ("flame", "flame", "idle_on", 0, "", "14 22 212 212"),
     "flame_off": ("flame", "flame", "idle_off", 0, "", "14 22 212 212"),
+    **{f"cup_{tier}": ("cup", "cup", "idle", 0, tier, CUP) for tier in ("bronze", "silver", "gold", "platinum", "diamond")},
+    **{f"medal_{tier}": ("medal", "medal", "idle", 0, tier, MEDAL) for tier in ("bronze", "silver", "gold", "diamond")},
+    "ev_gift": ("gift", "gift", "idle_locked", 0, "", "48 60 224 224"),
 }
 SKIP = {"shadow", "halo", "beam"}
 REST = {"scale": [100, 100], "rotate": 0, "opacity": 100, "move": [0, 0]}
@@ -76,8 +79,11 @@ def build(name):
         return f"translate({n(px + dx)} {n(py + dy)}) rotate({n(angle)}) scale({n(sx / 100)} {n(sy / 100)}) translate({n(-px)} {n(-py)})"
 
     used, body = "", ""
+    shown = getattr(motion, "PARTS", {}).get(palette, [])
     for part, group in groups.items():
         opacity = pose(part, "opacity")
+        if group.get("data-matte") or (group.get("data-optional") == "true" and part not in shown):
+            continue
         if part in SKIP or opacity <= 0 or not len(group):
             continue
         chain, link = [], part

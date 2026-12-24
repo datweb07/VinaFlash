@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <!-- Hộp quà bạn bè tặng. Cùng tên đoạn với rương nên dùng chung màn mở rương.
+       data-pivot = điểm xoay, data-parent = bộ phận cha, data-optional = chỉ hiện theo loại,
+       data-matte = chỉ vẽ trong đường viền của bộ phận kia. Ánh sáng từ trên bên trái. -->
+  <defs>
+    <linearGradient id="gBeam" gradientUnits="userSpaceOnUse" x1="160" y1="176" x2="160" y2="0"><stop offset="0" stop-color="#FFE27A" stop-opacity="0.95"/><stop offset="0.45" stop-color="#FFE9A3" stop-opacity="0.45"/><stop offset="1" stop-color="#FFF6D6" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gBox" gradientUnits="userSpaceOnUse" x1="84" y1="170" x2="230" y2="274"><stop offset="0" stop-color="#4FC3F7"/><stop offset="0.45" stop-color="#1CB0F6"/><stop offset="1" stop-color="#1286C4"/></linearGradient>
+    <linearGradient id="gTop" gradientUnits="userSpaceOnUse" x1="72" y1="132" x2="240" y2="184"><stop offset="0" stop-color="#8FDCFF"/><stop offset="0.5" stop-color="#4FC3F7"/><stop offset="1" stop-color="#1899D6"/></linearGradient>
+  </defs>
+  <g id="shadow" data-pivot="160,278"><ellipse cx="160" cy="278" rx="94" ry="10" fill="#101B20" fill-opacity="0.16"/></g>
+  <g id="root" data-pivot="160,274"/>
+  <g id="beam" data-pivot="160,176" data-parent="root" data-hidden="true"><path d="M96 176 L40 0 H280 L224 176 Z" fill="url(#gBeam)"/></g>
+  <g id="inside" data-pivot="160,176" data-parent="root" data-hidden="true"><path d="M82 184 L94 162 H226 L238 184 Z" fill="#0B5E8C"/><ellipse cx="160" cy="177" rx="62" ry="10" fill="#FFE27A"/></g>
+  <g id="body" data-pivot="160,274" data-parent="root">
+    <path d="M82 172 H238 V262 C238 269 233 274 226 274 H94 C87 274 82 269 82 262 Z" fill="url(#gBox)"/>
+    <path d="M212 172 H238 V262 C238 269 233 274 226 274 H206 C212 250 214 210 212 172 Z" fill="#0F76AE" fill-opacity="0.5"/>
+    <path d="M90 188 C90 214 91 236 94 256 C95 262 101 261 100 255 C98 236 97 212 98 188 C98 182 90 182 90 188 Z" fill="#C9EEFF" fill-opacity="0.8"/>
+  </g>
+  <g id="band" data-pivot="160,274" data-parent="root"><path d="M142 172 H178 V274 H142 Z" fill="#FFC800"/><path d="M142 172 H152 V274 H142 Z" fill="#FFE27A"/><path d="M170 172 H178 V274 H170 Z" fill="#E5A800"/></g>
+  <g id="glow" data-pivot="160,176" data-parent="root" data-hidden="true"><ellipse cx="160" cy="176" rx="92" ry="12" fill="#FFD84D" fill-opacity="0.45"/><ellipse cx="160" cy="176" rx="82" ry="6" fill="#FFFBEA"/></g>
+  <g id="lid" data-pivot="160,174" data-parent="root">
+    <path d="M80 130 H240 C246 130 250 134 250 140 V174 C250 179 246 182 241 182 H79 C74 182 70 179 70 174 V140 C70 134 74 130 80 130 Z" fill="url(#gTop)"/>
+    <path d="M70 168 H250 V174 C250 179 246 182 241 182 H79 C74 182 70 179 70 174 Z" fill="#0F76AE" fill-opacity="0.4"/>
+    <path d="M82 137 H138 C143 137 143 144 138 144 H84 C80 144 78 137 82 137 Z" fill="#FFFFFF" fill-opacity="0.75"/>
+  </g>
+  <g id="lid_band" data-pivot="160,174" data-parent="lid"><path d="M142 130 H178 V182 H142 Z" fill="#FFC800"/><path d="M142 130 H152 V182 H142 Z" fill="#FFE27A"/><path d="M170 130 H178 V182 H170 Z" fill="#E5A800"/></g>
+  <g id="tail_left" data-pivot="152,128" data-parent="lid"><path d="M154 122 C142 136 128 146 108 152 L112 166 L98 168 C126 164 148 150 164 132 Z" fill="#E5A800"/></g>
+  <g id="tail_right" data-pivot="168,128" data-parent="lid"><path d="M166 122 C178 136 192 146 212 152 L208 166 L222 168 C194 164 172 150 156 132 Z" fill="#D98A00"/></g>
+  <g id="loop_left" data-pivot="154,124" data-parent="lid">
+    <path d="M156 126 C128 132 92 124 88 98 C85 74 112 66 132 82 C146 93 154 110 156 126 Z" fill="#FFC800"/><path d="M150 120 C130 122 106 116 104 102 C103 88 118 86 130 96 C140 104 147 112 150 120 Z" fill="#D98A00"/><path d="M94 92 C98 76 114 72 128 80 C116 80 104 86 100 98 C98 104 92 100 94 92 Z" fill="#FFEFA8"/>
+  </g>
+  <g id="loop_right" data-pivot="166,124" data-parent="lid">
+    <path d="M164 126 C192 132 228 124 232 98 C235 74 208 66 188 82 C174 93 166 110 164 126 Z" fill="#F5B800"/><path d="M170 120 C190 122 214 116 216 102 C217 88 202 86 190 96 C180 104 173 112 170 120 Z" fill="#C97C00"/><path d="M190 86 C200 76 214 74 222 82 C210 82 200 86 192 94 C188 96 186 90 190 86 Z" fill="#FFEFA8"/>
+  </g>
+  <g id="knot" data-pivot="160,124" data-parent="lid"><path d="M148 110 H172 C178 110 181 114 180 120 L178 132 C177 137 174 140 168 140 H152 C146 140 143 137 142 132 L140 120 C139 114 142 110 148 110 Z" fill="#FFD84D"/><path d="M148 110 H162 C152 116 150 128 153 140 H152 C146 140 143 137 142 132 L140 120 C139 114 142 110 148 110 Z" fill="#FFEFA8"/></g>
+  <g id="spark_a" data-pivot="66,96" data-hidden="true"><path d="M66 77 C68.3 92.2 69.8 93.7 85 96 C69.8 98.3 68.3 99.8 66 115 C63.7 99.8 62.2 98.3 47 96 C62.2 93.7 63.7 92.2 66 77 Z" fill="#FFE27A"/></g>
+  <g id="spark_b" data-pivot="256,84" data-hidden="true"><path d="M256 69 C257.8 81.0 259.0 82.2 271 84 C259.0 85.8 257.8 87.0 256 99 C254.2 87.0 253.0 85.8 241 84 C253.0 82.2 254.2 81.0 256 69 Z" fill="#FFD84D"/></g>
+  <g id="spark_c" data-pivot="270,150" data-hidden="true"><path d="M270 139 C271.3 147.8 272.2 148.7 281 150 C272.2 151.3 271.3 152.2 270 161 C268.7 152.2 267.8 151.3 259 150 C267.8 148.7 268.7 147.8 270 139 Z" fill="#FFE27A"/></g>
+</svg>

@@ -1,15 +1,13 @@
 using VinaFlash.Application.Rewards;
-using VinaFlash.Mobile.Components.Rewards;
 
 namespace VinaFlash.Mobile.Services.Rewards;
 
 /// <summary>
 /// Lớp điều phối overlay ăn mừng toàn ứng dụng (gắn vào vòng đời AppShell).
-/// Lắng nghe <see cref="IRewardQueue"/> và hiển thị tuần tự từng <see cref="RewardCelebrationPage"/>.
+/// Lắng nghe <see cref="IRewardQueue"/> và hiển thị tuần tự từng màn ăn mừng.
 /// </summary>
 public interface IRewardCelebrationHost
 {
-    double LastMeasuredFps { get; }
     void Start();
     void Stop();
 }
@@ -17,28 +15,15 @@ public interface IRewardCelebrationHost
 public sealed class RewardCelebrationHost : IRewardCelebrationHost
 {
     private readonly IRewardQueue _rewardQueue;
-    private readonly ISoundEffectService _sound;
-    private readonly IHapticFeedbackService _haptic;
-    private readonly IReduceMotionService _reduceMotion;
-    private readonly IVfOverlayService _overlays;
+    private readonly ICeremonyLauncher _ceremonies;
     private readonly SemaphoreSlim _presentLock = new(1, 1);
 
     private bool _started;
 
-    public double LastMeasuredFps { get; private set; }
-
-    public RewardCelebrationHost(
-        IRewardQueue rewardQueue,
-        ISoundEffectService sound,
-        IHapticFeedbackService haptic,
-        IReduceMotionService reduceMotion,
-        IVfOverlayService overlays)
+    public RewardCelebrationHost(IRewardQueue rewardQueue, ICeremonyLauncher ceremonies)
     {
         _rewardQueue = rewardQueue;
-        _sound = sound;
-        _haptic = haptic;
-        _reduceMotion = reduceMotion;
-        _overlays = overlays;
+        _ceremonies = ceremonies;
     }
 
     public void Start()
@@ -92,9 +77,7 @@ public sealed class RewardCelebrationHost : IRewardCelebrationHost
                 return;
             }
 
-            double fps = await _overlays.CelebrateAsync(() =>
-                new RewardCelebrationPage(reward, _sound, _haptic, _reduceMotion.IsReduceMotionEnabled));
-            if (fps > 0) LastMeasuredFps = fps;
+            await _ceremonies.ShowAsync(reward);
         }
         catch
         {

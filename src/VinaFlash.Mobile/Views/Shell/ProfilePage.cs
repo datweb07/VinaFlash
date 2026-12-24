@@ -46,7 +46,7 @@ public sealed class ProfilePage : VfPage
             Body.Clear();
             Body.Add(new EmptyState
             {
-                ImageSource = "empty_state.png",
+                Mood = FlashyMood.Encourage,
                 Title = AppStrings.ChuaTaiDuoc,
                 Description = AppStrings.DaCoLoiBanThuLai,
                 ActionText = AppStrings.ThuLai2,
@@ -115,10 +115,17 @@ public sealed class ProfilePage : VfPage
         if (signedIn)
         {
             Body.Add(new SectionHeader { Title = AppStrings.ProfileBadges });
-            var row = new HorizontalStackLayout { Spacing = 8 };
-            foreach (var badge in (badges ?? []).Where(b => b.IsUnlocked).Take(4))
+            var row = new HorizontalStackLayout { Spacing = 12 };
+            foreach (var badge in (badges ?? []).Where(b => b.IsUnlocked).OrderByDescending(b => b.AchievedTier).Take(4))
             {
-                row.Add(new Components.Chip { Text = badge.Title });
+                var name = Centered(badge.Title, "VfCaption");
+                name.MaxLines = 2;
+                row.Add(new VerticalStackLayout
+                {
+                    WidthRequest = 88,
+                    Spacing = 4,
+                    Children = { new Image { Source = BadgesPage.MedalImage(badge.AchievedTier), WidthRequest = 64, HeightRequest = 64 }, name }
+                });
             }
 
             Body.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = row });

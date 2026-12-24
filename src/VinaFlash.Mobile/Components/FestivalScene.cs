@@ -7,6 +7,7 @@ public enum FestivalTheme { Winter, Tet, Generic }
 /// <summary>
 /// "Bức tranh lễ hội": khung cảnh 5 lớp vẽ trong hệ tọa độ 400 x 300 rồi co giãn phủ kín.
 /// Lớp chưa đạt chỉ là bóng mờ; đủ 5 lớp thì cảnh chuyển động theo Phase.
+/// Lớp vừa đạt sáng dần từ tâm theo Reveal. Màu và hình được giữ lại nên lúc vẽ không cấp phát bộ nhớ.
 /// </summary>
 public sealed class FestivalScene : IDrawable
 {
@@ -14,7 +15,14 @@ public sealed class FestivalScene : IDrawable
 
     public FestivalTheme Theme { get; set; }
 
+    /// <summary>Số lớp đã sáng.</summary>
     public int Lit { get; set; }
+
+    /// <summary>Số lớp sáng trước khi diễn; phần ngoài vòng sáng vẫn vẽ theo số này.</summary>
+    public int LitBefore { get; set; }
+
+    /// <summary>Vòng sáng lan từ tâm: 0 là chưa bắt đầu, 1 là đã phủ kín.</summary>
+    public float Reveal { get; set; } = 1;
 
     public float Phase { get; set; }
 
@@ -25,19 +33,69 @@ public sealed class FestivalScene : IDrawable
         // Neo đáy cảnh, cắt bớt phần trời nếu khung thấp hơn
         canvas.Translate((rect.Width - W * scale) / 2, rect.Height - H * scale);
         canvas.Scale(scale, scale);
-        if (Theme == FestivalTheme.Tet) DrawTet(canvas);
-        else DrawWinter(canvas);
+        if (Reveal < 1)
+        {
+            Scene(canvas, LitBefore);
+            // Phần còn lại tối nhẹ để vòng sáng nổi lên
+            canvas.FillColor = Dim;
+            canvas.Alpha = Math.Min(1, Reveal * 5);
+            canvas.FillRectangle(0, -200, W, 500);
+            canvas.Alpha = 1;
+            float radius = 260 * Reveal;
+            _ring.Dispose();
+            _ring = new PathF();
+            _ring.AppendCircle(W / 2, 165, radius);
+            canvas.SaveState();
+            canvas.ClipPath(_ring);
+            Scene(canvas, Lit);
+            canvas.RestoreState();
+            canvas.StrokeColor = C("#FFF4C2");
+            canvas.StrokeSize = 5 * (1 - Reveal);
+            canvas.Alpha = 1 - Reveal;
+            canvas.DrawCircle(W / 2, 165, radius);
+            canvas.Alpha = 1;
+        }
+        else
+        {
+            Scene(canvas, Lit);
+        }
+
         canvas.RestoreState();
     }
 
-    private static Color C(string hex) => Color.FromArgb(hex);
+    private void Scene(ICanvas canvas, int lit)
+    {
+        _shown = lit;
+        if (Theme == FestivalTheme.Tet) DrawTet(canvas);
+        else DrawWinter(canvas);
+    }
 
-    private bool On(int layer) => Lit >= layer;
+    private static readonly Color Dim = Color.FromArgb("#66101B20");
+    private static readonly Dictionary<string, Color> Colours = [];
+    private static readonly PathF UnitTriangle = Polygon((0, 1), (0.5f, 0), (1, 1));
+    private static readonly PathF UnitStar = Polygon([.. Enumerable.Range(0, 10).Select(i =>
+    {
+        float a = -MathF.PI / 2 + i * MathF.PI / 5, r = i % 2 == 0 ? 1 : 0.45f;
+        return (MathF.Cos(a) * r, MathF.Sin(a) * r);
+    })]);
+    private static readonly (float X, float Y)[] NightStars = [(30, 40), (90, 20), (150, 55), (260, 30), (330, 60), (370, 25)];
+    private static readonly (float X, float Y, float W)[] Houses = [(14, 150, 70), (92, 172, 56), (318, 158, 68)];
+    private static readonly (float X, float Y)[] Lamps = [(232, 148), (265, 140), (224, 180), (258, 175), (282, 207), (218, 212), (250, 205)];
+    private static readonly float[] Stalls = [30, 320];
+    private static readonly (float X, float Y)[] Blossoms = [(22, 148), (36, 164), (56, 178), (88, 130), (76, 148), (104, 155), (60, 200), (92, 160), (30, 138)];
+    private static readonly (float X, float Y, string Color)[] Fireworks = [(70, 60, "#FF4FA3"), (200, 30, "#FFD21F"), (290, 90, "#B76BFF")];
+
+    private PathF _ring = new();
+    private int _shown;
+
+    private static Color C(string hex) => Colours.TryGetValue(hex, out var color) ? color : Colours[hex] = Color.FromArgb(hex);
+
+    private bool On(int layer) => _shown >= layer;
 
     private void DrawWinter(ICanvas g)
     {
         Fill(g, "#14285A", 0, -200, W, 500);
-        foreach (var (x, y) in new[] { (30, 40), (90, 20), (150, 55), (260, 30), (330, 60), (370, 25) })
+        foreach (var (x, y) in NightStars)
         {
             Dot(g, "#8FA8E0", x, y, 1.8f);
         }
@@ -48,7 +106,7 @@ public sealed class FestivalScene : IDrawable
         Dot(g, "#27407C", 330, 340, 160);
 
         // Nhà và cửa sổ (lớp 1)
-        foreach (var (x, y, w) in new[] { (14f, 150f, 70f), (92f, 172f, 56f), (318f, 158f, 68f) })
+        foreach (var (x, y, w) in Houses)
         {
             Fill(g, "#3B2F5C", x, y, w, 230 - y);
             Triangle(g, "#E8F1FF", x - 8, y + 2, x + w / 2, y - 34, x + w + 8, y + 2);
@@ -69,16 +127,15 @@ public sealed class FestivalScene : IDrawable
         Triangle(g, leaf, 214, 152, 250, 96, 286, 152);
         if (On(3))
         {
-            var lamps = new[] { (232f, 148f), (265f, 140f), (224f, 180f), (258f, 175f), (282f, 207f), (218f, 212f), (250f, 205f) };
-            for (int i = 0; i < lamps.Length; i++)
+            for (int i = 0; i < Lamps.Length; i++)
             {
                 string color = (i + (int)(Phase * 4)) % 3 == 0 ? "#FF5A5F" : (i + (int)(Phase * 4)) % 3 == 1 ? "#FFD25A" : "#6FD0FF";
-                Dot(g, color, lamps[i].Item1, lamps[i].Item2, 5);
+                Dot(g, color, Lamps[i].X, Lamps[i].Y, 5);
             }
         }
 
         // Chợ đêm (lớp 4)
-        foreach (var x in new[] { 30f, 320f })
+        foreach (float x in Stalls)
         {
             Fill(g, On(4) ? "#8A5A33" : "#C9D8F0", x, 222, 56, 30);
             for (int i = 0; i < 4; i++)
@@ -148,7 +205,7 @@ public sealed class FestivalScene : IDrawable
         g.DrawLine(55, 184, 88, 132);
         g.DrawLine(70, 160, 104, 156);
         Fill(g, "#2F6DA8", 30, 234, 38, 26);
-        foreach (var (x, y) in new[] { (22, 148), (36, 164), (56, 178), (88, 130), (76, 148), (104, 155), (60, 200), (92, 160), (30, 138) })
+        foreach (var (x, y) in Blossoms)
         {
             if (!On(2))
             {
@@ -178,7 +235,7 @@ public sealed class FestivalScene : IDrawable
         }
 
         // Pháo hoa (lớp 5)
-        foreach (var (x, y, color) in new[] { (70f, 60f, "#FF4FA3"), (200f, 30f, "#FFD21F"), (290f, 90f, "#B76BFF") })
+        foreach (var (x, y, color) in Fireworks)
         {
             if (!On(5)) break;
             float r = 14 + (Phase + x / 400) % 1 * 22;
@@ -202,68 +259,28 @@ public sealed class FestivalScene : IDrawable
         g.FillCircle(x, y, r);
     }
 
-    private static void Triangle(ICanvas g, string color, float x1, float y1, float x2, float y2, float x3, float y3)
+    /// <summary>Tam giác cân có đáy nằm ngang.</summary>
+    private static void Triangle(ICanvas g, string color, float left, float bottom, float top, float topY, float right, float _) =>
+        Shape(g, UnitTriangle, color, left, topY, right - left, bottom - topY);
+
+    private static void Star(ICanvas g, string color, float cx, float cy, float r) => Shape(g, UnitStar, color, cx, cy, r, r);
+
+    private static void Shape(ICanvas g, PathF unit, string color, float x, float y, float width, float height)
     {
-        var path = new PathF();
-        path.MoveTo(x1, y1);
-        path.LineTo(x2, y2);
-        path.LineTo(x3, y3);
-        path.Close();
-        g.FillColor = C(color);
-        g.FillPath(path);
-    }
-
-    private static void Star(ICanvas g, string color, float cx, float cy, float r)
-    {
-        var path = new PathF();
-        for (int i = 0; i < 10; i++)
-        {
-            float a = -MathF.PI / 2 + i * MathF.PI / 5;
-            float radius = i % 2 == 0 ? r : r * 0.45f;
-            var point = new PointF(cx + MathF.Cos(a) * radius, cy + MathF.Sin(a) * radius);
-            if (i == 0) path.MoveTo(point);
-            else path.LineTo(point);
-        }
-
-        path.Close();
-        g.FillColor = C(color);
-        g.FillPath(path);
-    }
-}
-
-/// <summary>Mũ sự kiện vẽ đè lên ảnh Flashy (hệ tọa độ 120 x 120 của flashy_happy.svg).</summary>
-public sealed class MascotHat : IDrawable
-{
-    public string HatKey { get; set; } = "none";
-
-    public void Draw(ICanvas g, RectF rect)
-    {
-        float s = rect.Width / 120f;
         g.SaveState();
-        g.Scale(s, s);
-        if (HatKey.Contains("santa", StringComparison.OrdinalIgnoreCase))
-        {
-            var cap = new PathF();
-            cap.MoveTo(30, 30);
-            cap.QuadTo(48, -14, 98, 16);
-            cap.LineTo(90, 32);
-            cap.Close();
-            g.FillColor = Color.FromArgb("#E5393F");
-            g.FillPath(cap);
-            g.FillColor = Colors.White;
-            g.FillRoundedRectangle(26, 24, 68, 13, 6.5f);
-            g.FillCircle(98, 18, 8);
-        }
-        else if (HatKey.Contains("tet", StringComparison.OrdinalIgnoreCase) || HatKey.Contains("khan", StringComparison.OrdinalIgnoreCase))
-        {
-            g.FillColor = Color.FromArgb("#B91C1C");
-            g.FillRoundedRectangle(27, 12, 66, 25, 12);
-            g.StrokeColor = Color.FromArgb("#FFC800");
-            g.StrokeSize = 3;
-            g.DrawLine(31, 19, 60, 27);
-            g.DrawLine(60, 27, 89, 19);
-        }
-
+        g.Translate(x, y);
+        g.Scale(width, height);
+        g.FillColor = C(color);
+        g.FillPath(unit);
         g.RestoreState();
+    }
+
+    private static PathF Polygon(params (float X, float Y)[] points)
+    {
+        var path = new PathF();
+        path.MoveTo(points[0].X, points[0].Y);
+        for (int i = 1; i < points.Length; i++) path.LineTo(points[i].X, points[i].Y);
+        path.Close();
+        return path;
     }
 }

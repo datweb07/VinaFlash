@@ -938,7 +938,7 @@ Từ gợi ý: {1}</value></data>
   <data name="TrinhDoMucTieu" xml:space="preserve"><value>Trình độ &amp; Mục tiêu</value></data>
   <data name="ChiaSe2" xml:space="preserve"><value>Chia sẻ</value></data>
   <data name="MucTieu" xml:space="preserve"><value>Mục tiêu</value></data>
-  <data name="KiemTra20" xml:space="preserve"><value>Kiểm tra 2.0</value></data>
+  <data name="KiemTra20" xml:space="preserve"><value>Kiểm tra</value></data>
   <data name="UocLuongTrinhDoTiengAnh" xml:space="preserve"><value>Trình độ tiếng Anh</value></data>
   <data name="ChiaSeTheTrinhDoPng" xml:space="preserve"><value>Chia sẻ thẻ</value></data>
   <data name="NhacOnLaiBaiCu" xml:space="preserve"><value>Nhắc ôn lại bài cũ</value></data>
@@ -954,7 +954,7 @@ Từ gợi ý: {1}</value></data>
   <data name="T8CauHoiTuDongTang" xml:space="preserve"><value>8 câu hỏi tự động tăng/giảm độ khó từ A1 đến B2 theo từng câu trả lời của bạn để ước lượng nhanh 5 kỹ năng của bạn.</value></data>
   <data name="BatDauKiemTra20" xml:space="preserve"><value>Bắt đầu làm</value></data>
   <data name="KiemTraXepLopNhanh" xml:space="preserve"><value>Kiểm tra xếp lớp nhanh</value></data>
-  <data name="CauTiepTheo" xml:space="preserve"><value>Câu tiếp theo</value></data>
+  <data name="CauTiepTheo" xml:space="preserve"><value>Câu tiếp</value></data>
   <data name="KetQuaXepLop" xml:space="preserve"><value>KẾT QUẢ XẾP LỚP</value></data>
   <data name="BatDauTheoLoTrinh" xml:space="preserve"><value>Bắt đầu học</value></data>
   <data name="TrungTamLuyenTap" xml:space="preserve"><value>Trung tâm luyện tập</value></data>
@@ -979,7 +979,7 @@ Từ gợi ý: {1}</value></data>
   <data name="ViDuAnhViet" xml:space="preserve"><value>Ví dụ Anh - Việt</value></data>
   <data name="DaHieuBatDauLamBai" xml:space="preserve"><value>BẮT ĐẦU LÀM</value></data>
   <data name="KiemTra" xml:space="preserve"><value>KIỂM TRA</value></data>
-  <data name="CauTiepTheo2" xml:space="preserve"><value>CÂU TIẾP THEO</value></data>
+  <data name="CauTiepTheo2" xml:space="preserve"><value>CÂU TIẾP</value></data>
   <data name="HoanThanhPhienLuyenTap2" xml:space="preserve"><value>HOÀN THÀNH PHIÊN LUYỆN TẬP</value></data>
   <data name="QuayVeTrungTamLuyenTap" xml:space="preserve"><value>VỀ LUYỆN TẬP</value></data>
   <data name="NamSinhVaDongYXu" xml:space="preserve"><value>Năm sinh và đồng ý</value></data>
@@ -1098,4 +1098,18 @@ Từ gợi ý: {1}</value></data>
   <data name="FlashyChaoBan" xml:space="preserve"><value>Flashy, linh vật đồng hành</value></data>
   <data name="ThuTuChuHai" xml:space="preserve"><value>T2,T3,T4,T5,T6,T7,CN</value></data>
   <data name="MotVatPham" xml:space="preserve"><value>Vật phẩm mới</value></data>
+  <data name="GiuHangKhichLe" xml:space="preserve"><value>Tuần mới rồi, mình cùng vươn lên nhé</value></data>
+  <data name="XuongHangKhichLe" xml:space="preserve"><value>Không sao cả, tuần này mình lấy lại nhé</value></data>
+  <data name="MacNgay" xml:space="preserve"><value>MẶC NGAY</value></data>
+  <data name="TrangPhucMoi" xml:space="preserve"><value>Trang phục mới</value></data>
+  <data name="ChuaMacDuocThuLai" xml:space="preserve"><value>Chưa mặc được. Bạn thử lại nhé</value></data>
+  <data name="DaMacDoMoi" xml:space="preserve"><value>Đã mặc đồ mới</value></data>
+  <data name="KetQuaTuanTruoc" xml:space="preserve"><value>Kết quả tuần trước</value></data>
+  <data name="XemKetQua" xml:space="preserve"><value>XEM KẾT QUẢ</value></data>
+  <data name="DaNhanXuKimCuongFormat" xml:space="preserve"><value>Đã nhận {0} xu và {1} kim cương</value></data>
+  <data name="QuaDaMoTruocDo" xml:space="preserve"><value>Quà đã mở trước đó</value></data>
+  <data name="QuaHomNay2" xml:space="preserve"><value>Quà hôm nay</value></data>
+  <data name="DangMoQua" xml:space="preserve"><value>Đang mở quà…</value></data>
+  <data name="CamXucTim" xml:space="preserve"><value>Tim</value></data>
+  <data name="ChonCamXuc" xml:space="preserve"><value>Chọn cảm xúc</value></data>
 </root>

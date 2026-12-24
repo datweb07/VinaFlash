@@ -21,30 +21,30 @@
         <components:SurfaceCard Grid.Row="0">
             <VerticalStackLayout Spacing="12">
                 <Label Text="{Binding DeckDescription}"
-                       Style="{StaticResource MutedLabelStyle}"
+                       Style="{StaticResource VfCaption}"
                        IsVisible="{Binding DeckDescription, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
 
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                     <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
                         <Label Text="{Binding TotalCards}" FontFamily="NunitoExtraBold" FontSize="22" HorizontalTextAlignment="Center" />
-                        <Label Text="{x:Static strings:AppStrings.TongThe}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                        <Label Text="{x:Static strings:AppStrings.TongThe}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
                         <Label Text="{Binding DueCards}" FontFamily="NunitoExtraBold" FontSize="22"
                                TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"
                                HorizontalTextAlignment="Center" />
-                        <Label Text="{x:Static strings:AppStrings.CanOn}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                        <Label Text="{x:Static strings:AppStrings.CanOn}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
                         <Label Text="{Binding NewCards}" FontFamily="NunitoExtraBold" FontSize="22"
                                TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
                                HorizontalTextAlignment="Center" />
-                        <Label Text="{x:Static strings:AppStrings.TheMoi}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                        <Label Text="{x:Static strings:AppStrings.TheMoi}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                 </Grid>
 
                 <Label Text="{Binding DailyNewCardLimit, StringFormat={x:Static strings:AppStrings.GioiHanTheMoiMoiNgayFormat}}"
-                       Style="{StaticResource CaptionStyle}"
+                       Style="{StaticResource VfCaption}"
                        HorizontalTextAlignment="Center" />
 
                 <components:PrimaryButton
@@ -82,17 +82,17 @@
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                 <VerticalStackLayout Grid.Column="0" Spacing="4">
                                     <HorizontalStackLayout Spacing="8">
-                                        <Label Text="{Binding FrontText}" Style="{StaticResource CardTitleStyle}" />
+                                        <Label Text="{Binding FrontText}" Style="{StaticResource VfHeading}" />
                                         <Label Text="{Binding Phonetic}"
-                                               Style="{StaticResource MutedLabelStyle}"
+                                               Style="{StaticResource VfCaption}"
                                                VerticalOptions="Center"
                                                IsVisible="{Binding Phonetic, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                                     </HorizontalStackLayout>
 
-                                    <Label Text="{Binding BackText}" FontSize="14" />
+                                    <Label Text="{Binding BackText}" FontSize="{StaticResource FontBody}" />
 
                                     <Label Text="{Binding ExampleSentence}"
-                                           Style="{StaticResource MutedLabelStyle}"
+                                           Style="{StaticResource VfCaption}"
                                            FontAttributes="Italic"
                                            LineBreakMode="TailTruncation"
                                            MaxLines="2"
@@ -122,7 +122,6 @@
             <!-- Empty -->
             <components:EmptyState
                 IsVisible="{Binding IsEmpty}"
-                Glyph="+"
                 Title="{x:Static strings:AppStrings.ChuaCoTheTuVung}"
                 Description="{x:Static strings:AppStrings.ThemTheMoiHoacThayDoi}"
                 ActionText="{x:Static strings:AppStrings.ThemTheMoi2}"

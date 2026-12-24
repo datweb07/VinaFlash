@@ -34,6 +34,9 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private readonly Button _guide = new() { Text = AppStrings.HuongDan, FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontCaption, BorderWidth = 2, CornerRadius = (int)DesignTokens.RadiusSmall, Padding = new Thickness(14, 0), HeightRequest = 40, VerticalOptions = LayoutOptions.Center };
     private readonly VfIconButton _jump;
     private readonly View _error;
+    private readonly List<RoadCell> _cells = [];
+    private readonly Grid? _launch;
+    private static bool _launched;
     private RoadNode? _visibleUnit;
     private int _first, _last;
 
@@ -73,9 +76,14 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         _road = new CollectionView
         {
             SelectionMode = SelectionMode.None,
-            ItemTemplate = new DataTemplate(() => new RoadCell(viewModel)),
+            ItemTemplate = new DataTemplate(() =>
+            {
+                var cell = new RoadCell(viewModel);
+                _cells.Add(cell);
+                return cell;
+            }),
             Footer = new BoxView { HeightRequest = 120, Color = Colors.Transparent },
-            EmptyView = new ActivityIndicator { IsRunning = true, VerticalOptions = LayoutOptions.Center }
+            EmptyView = new FlashyView(120, FlashyMood.Fly) { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center }
         };
         _road.SetBinding(ItemsView.ItemsSourceProperty, nameof(LearnViewModel.Items));
         _road.Scrolled += OnScrolled;
@@ -116,6 +124,20 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         root.Add(content, 0, 2);
         var bar = new AppTabBar { ActiveTab = AppTab.Learn };
         root.Add(bar, 0, 2);
+        if (!_launched)
+        {
+            // Nối tiếp màn khởi động của hệ thống: cùng logo, cùng chỗ, rồi tan ra để lộ trang đầu
+            _launch = new Grid
+            {
+                BackgroundColor = ThemeTokenHelper.Get("CanvasLight"),
+                InputTransparent = true,
+                Children = { new Image { Source = "vinaflash_logo.png", WidthRequest = 128, HeightRequest = 128, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center } }
+            };
+            root.Add(_launch);
+            Grid.SetRowSpan(_launch, 3);
+            _launch.Loaded += async (_, _) => await LeaveSplashAsync(root);
+        }
+
         Content = root;
         viewModel.NodeTapped += OpenSheet;
 
@@ -128,10 +150,20 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         await ShowFirstRunAsync();
         await _viewModel.LoadCommand.ExecuteAsync(null);
         Render();
+        _ = PlayUnlockAsync();
         if (!_startCurrent) return;
         _startCurrent = false;
         var node = _viewModel.Items.FirstOrDefault(i => i.Node.IsCurrent && i.Node.Kind == RoadNodeKind.Lesson)?.Node;
         if (node is not null) await Shell.Current.GoToAsync($"lessonplayer?lessonId={node.LessonId}");
+    }
+
+    private async Task LeaveSplashAsync(Grid root)
+    {
+        if (_launched || _launch is null) return;
+        _launched = true;
+        _ = Motion.Value(_launch, "zoom", 1, 1.35, MotionTokens.Launch, s => ((View)_launch.Children[0]).Scale = s, Easing.CubicIn);
+        await Motion.Fade(_launch, 0, MotionTokens.Launch);
+        root.Remove(_launch);
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
@@ -142,8 +174,21 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             _visibleUnit = null;
             ShowChapter(_viewModel.Items.FirstOrDefault(i => i.Node.IsCurrent)?.Node ?? _viewModel.Items.FirstOrDefault()?.Node);
             // Đợi CollectionView dựng xong rồi mới cuộn tới bài hiện tại
-            Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), () => ScrollToCurrent(animate: false));
+            Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), () =>
+            {
+                ScrollToCurrent(animate: false);
+                Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(150), () => _ = PlayUnlockAsync());
+            });
         }
+    }
+
+    /// <summary>Diễn cảnh mở khóa khi trang thật sự đang ở trước mặt người học; chưa thì để dành lần quay lại.</summary>
+    private async Task PlayUnlockAsync()
+    {
+        if (_viewModel.PendingUnlock is null || Shell.Current?.CurrentPage != this || Navigation.ModalStack.Count > 0) return;
+        if (_cells.FirstOrDefault(c => c.CanUnlock && c.IsLoaded) is not { } cell) return;
+        _viewModel.PendingUnlock = null;
+        await cell.UnlockAsync();
     }
 
     private void Render()

@@ -143,7 +143,7 @@ public sealed class ComponentGalleryPage : ContentPage
         Section("Trạng thái trống");
         _body.Add(new EmptyState
         {
-            ImageSource = "empty_state.png",
+            Mood = FlashyMood.Think,
             Title = "Chưa có bộ thẻ nào",
             Description = "Tạo bộ thẻ đầu tiên để bắt đầu ôn tập."
         });

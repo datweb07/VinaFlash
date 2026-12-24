@@ -26,7 +26,7 @@
                                        Command="{Binding GoBackCommand}" />
             <Label Grid.Column="1"
                    Text="{x:Static strings:AppStrings.NhanVatCuaToi}"
-                   Style="{StaticResource SectionTitleStyle}"
+                   Style="{StaticResource VfHeading}"
                    HorizontalTextAlignment="Center"
                    VerticalTextAlignment="Center" />
             <components:OutlinedButton Grid.Column="2"
@@ -36,7 +36,7 @@
                                        Command="{Binding OpenShopCommand}" />
         </Grid>
 
-        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+        <components:VfRefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16,12,16,32" Spacing="16">
 
@@ -63,23 +63,23 @@
 
                             <Label Text="{Binding CefrBandText}"
                                    FontFamily="NunitoExtraBold"
-                                   FontSize="14"
+                                   FontSize="{StaticResource FontBody}"
                                    TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
                                    HorizontalTextAlignment="Center" />
 
                             <Label Text="{Binding StatsSummaryText}"
-                                   Style="{StaticResource CaptionStyle}"
+                                   Style="{StaticResource VfCaption}"
                                    HorizontalTextAlignment="Center" />
 
                             <Label Text="{Binding JoinedDateText}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   FontSize="12"
+                                   Style="{StaticResource VfCaption}"
+                                   FontSize="{StaticResource FontCaption}"
                                    HorizontalTextAlignment="Center" />
 
                             <!-- Mã kết bạn -->
                             <Border BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
                                     StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 10"
+                                    StrokeShape="RoundRectangle 12"
                                     Padding="12,5"
                                     HorizontalOptions="Center">
                                 <Label Text="{Binding FriendCodeText, StringFormat={x:Static strings:AppStrings.MaKetBanFormat}}"
@@ -106,7 +106,7 @@
                     <!-- TỦ ĐỒ 7 LỚP (Nền / Áo / Mặt / Tóc / Mũ / Phụ kiện / Khung) -->
                     <components:SurfaceCard>
                         <VerticalStackLayout Spacing="12">
-                            <Label Text="{x:Static strings:AppStrings.TuDo7LopChamDe}" Style="{StaticResource SectionTitleStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.TuDo7LopChamDe}" Style="{StaticResource VfHeading}" />
 
                             <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
                                 <HorizontalStackLayout BindableLayout.ItemsSource="{Binding LayerTabs}" Spacing="8">
@@ -128,7 +128,7 @@
                                         <Border BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
                                                 Stroke="{Binding BorderColor}"
                                                 StrokeThickness="2"
-                                                StrokeShape="RoundRectangle 14"
+                                                StrokeShape="RoundRectangle 12"
                                                 Padding="12,10">
                                             <Border.GestureRecognizers>
                                                 <TapGestureRecognizer
@@ -139,16 +139,16 @@
                                                 <BoxView Grid.Column="0"
                                                          WidthRequest="28"
                                                          HeightRequest="28"
-                                                         CornerRadius="14"
+                                                         CornerRadius="12"
                                                          Color="{Binding SwatchColor}" />
                                                 <Label Grid.Column="1"
                                                        Text="{Binding Name}"
                                                        FontFamily="NunitoExtraBold"
-                                                       FontSize="15"
+                                                       FontSize="{StaticResource FontBody}"
                                                        VerticalTextAlignment="Center" />
                                                 <Label Grid.Column="2"
                                                        Text="{Binding StatusBadge}"
-                                                       Style="{StaticResource CaptionStyle}"
+                                                       Style="{StaticResource VfCaption}"
                                                        VerticalTextAlignment="Center" />
                                             </Grid>
                                         </Border>
@@ -161,10 +161,10 @@
                     <!-- HỒ SƠ, TÊN HIỂN THỊ (LỌC TỪ CẤM), USERNAME, DANH HIỆU & 3 HUY HIỆU TRƯNG BÀY -->
                     <components:SurfaceCard IsVisible="{Binding IsOfflineOrGuest, Converter={StaticResource InvertedBoolConverter}}">
                         <VerticalStackLayout Spacing="12">
-                            <Label Text="{x:Static strings:AppStrings.TuyChinhHoSo}" Style="{StaticResource SectionTitleStyle}" />
+                            <Label Text="{x:Static strings:AppStrings.TuyChinhHoSo}" Style="{StaticResource VfHeading}" />
 
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="{x:Static strings:AppStrings.DisplayName}" Style="{StaticResource FieldLabelStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.DisplayName}" Style="{StaticResource VfLabel}" />
                                 <Border Style="{StaticResource InputWrapperStyle}">
                                     <Entry Style="{StaticResource FormEntryStyle}"
                                            Placeholder="{x:Static strings:AppStrings.ViDuMinhAnh}"
@@ -173,7 +173,7 @@
                             </VerticalStackLayout>
 
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="{x:Static strings:AppStrings.TenNguoiDungChuThuongSo}" Style="{StaticResource FieldLabelStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.TenNguoiDungChuThuongSo}" Style="{StaticResource VfLabel}" />
                                 <Border Style="{StaticResource InputWrapperStyle}">
                                     <Entry Style="{StaticResource FormEntryStyle}"
                                            Placeholder="minh_anh_2026"
@@ -182,7 +182,7 @@
                             </VerticalStackLayout>
 
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="{x:Static strings:AppStrings.DanhHieuDangDung}" Style="{StaticResource FieldLabelStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.DanhHieuDangDung}" Style="{StaticResource VfLabel}" />
                                 <FlexLayout Wrap="Wrap"
                                             JustifyContent="Start"
                                             BindableLayout.ItemsSource="{Binding AvailableTitles}">
@@ -192,10 +192,10 @@
                                                     Padding="10,6"
                                                     BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
                                                     StrokeThickness="0"
-                                                    StrokeShape="RoundRectangle 10">
+                                                    StrokeShape="RoundRectangle 12">
                                                 <Label Text="{Binding Name}"
                                                        FontFamily="NunitoExtraBold"
-                                                       FontSize="12"
+                                                       FontSize="{StaticResource FontCaption}"
                                                        TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
                                             </Border>
                                         </DataTemplate>
@@ -205,7 +205,7 @@
 
                             <!-- Chọn tối đa 3 huy hiệu trưng bày -->
                             <VerticalStackLayout Spacing="6" IsVisible="{Binding HasUnlockedBadges}">
-                                <Label Text="{x:Static strings:AppStrings.HuyHieuTrungBayChonToi}" Style="{StaticResource FieldLabelStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.HuyHieuTrungBayChonToi}" Style="{StaticResource VfLabel}" />
                                 <FlexLayout Wrap="Wrap"
                                             JustifyContent="Start"
                                             BindableLayout.ItemsSource="{Binding UnlockedBadges}">
@@ -232,7 +232,7 @@
 
                 </VerticalStackLayout>
             </ScrollView>
-        </RefreshView>
+        </components:VfRefreshView>
 
     </Grid>
 </ContentPage>

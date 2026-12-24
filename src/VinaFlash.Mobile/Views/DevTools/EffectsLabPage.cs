@@ -27,6 +27,8 @@ public sealed class EffectsLabPage : VfPage
     {
         _sound.Preload();
         Chest();
+        Ceremonies();
+        Pages();
         LessonResult();
         Feedback();
         Mascot();
@@ -38,7 +40,7 @@ public sealed class EffectsLabPage : VfPage
         Sounds();
         Haptics();
         Header("Trang thử cũ");
-        Buttons(("Màn thưởng cũ", () => Go("reward-playground")), ("Bộ component", () => Go("component-gallery")));
+        Buttons(("Hàng đợi thưởng", () => Go("reward-playground")), ("Bộ component", () => Go("component-gallery")));
     }
 
     protected override void OnDisappearing()
@@ -57,7 +59,7 @@ public sealed class EffectsLabPage : VfPage
         Buttons(
             ("Nhiệm vụ", () => _ = OpenChestAsync("quest", new ChestLoot(15, 0))),
             ("Sự kiện", () => _ = OpenChestAsync("event", new ChestLoot(50, 5, "Mũ tốt nghiệp"))),
-            ("Quà bạn bè", () => _ = OpenChestAsync("gift", new ChestLoot(0, 3))),
+            ("Quà bạn bè", () => _ = LabCeremonies.GiftAsync(_server == Server.Slow ? 5000 : 300, _showWallet)),
             ("Mở 30 lần", () => _ = StressAsync()));
         Body.Add(_status);
         Pick("Máy chủ", ["Nhanh", "Chậm 5 giây", "Lỗi lần đầu"], 0, i => _server = (Server)i);
@@ -68,7 +70,7 @@ public sealed class EffectsLabPage : VfPage
     {
         int attempts = 0;
         var server = _server;
-        var got = await _overlays.CelebrateAsync(() => new ChestOpeningPage(palette, async () =>
+        var got = await _overlays.CelebrateAsync(() => new ChestOpeningPage(new ChestSkin(palette), async () =>
         {
             attempts++;
             await Task.Delay(server == Server.Slow ? 5000 : 250);
@@ -85,7 +87,7 @@ public sealed class EffectsLabPage : VfPage
         var samples = new List<long>();
         for (int i = 1; i <= 30; i++)
         {
-            var page = new ChestOpeningPage("", () => Task.FromResult(new ChestClaim<ChestLoot>(new ChestLoot(5, 1))), _sound, _haptic, new ChestWallet(1, 1));
+            var page = new ChestOpeningPage(new ChestSkin(), () => Task.FromResult(new ChestClaim<ChestLoot>(new ChestLoot(5, 1))), _sound, _haptic, new ChestWallet(1, 1));
             await Shell.Current.Navigation.PushModalAsync(page, animated: false);
             await page.PlayOnceAsync();
             if (i % 10 != 0) continue;
@@ -95,6 +97,79 @@ public sealed class EffectsLabPage : VfPage
             GC.Collect();
             samples.Add(GC.GetTotalMemory(true) / 1024);
             _status.Text = $"Lần {i}: {string.Join(" → ", samples)} KB";
+        }
+    }
+
+    // ---------------------------------------------------------------- Các màn ăn mừng khác
+
+    private void Ceremonies()
+    {
+        Header("Màn ăn mừng");
+        Buttons([.. LabCeremonies.All.Select(c => (c.Text, (Action)(() =>
+        {
+            int calls = 0;
+            _ = LabCeremonies.ShowAsync(c.Kind, async () =>
+            {
+                await Task.Delay(_server == Server.Slow ? 5000 : 250);
+                return _server == Server.Broken && calls++ == 0 ? "Mạng đang chập chờn" : null;
+            });
+        })))]);
+
+        Header("Bức tranh lễ hội");
+        var scene = new FestivalScene { Theme = FestivalTheme.Winter, Lit = 0 };
+        var view = new GraphicsView { Drawable = scene, HeightRequest = 240 };
+        Body.Add(view);
+        Pick("Chủ đề", ["Giáng sinh", "Tết"], 0, i =>
+        {
+            scene.Theme = i == 0 ? FestivalTheme.Winter : FestivalTheme.Tet;
+            view.Invalidate();
+        });
+        Buttons(("Thắp thêm một lớp", () =>
+        {
+            scene.LitBefore = scene.Lit % 5;
+            scene.Lit = scene.LitBefore + 1;
+            _sound.Play(SoundEffect.EventLight);
+            _ = Motion.RunAsync(view, "reveal", 1300, t =>
+            {
+                scene.Reveal = (float)t;
+                view.Invalidate();
+            }, Easing.CubicInOut);
+        }));
+    }
+
+    // ---------------------------------------------------------------- Lộ trình, bảng tin, tải dữ liệu, trạng thái trống
+
+    private void Pages()
+    {
+        Header("Lộ trình, bảng tin, trạng thái");
+        var bar = new ReactionBar(reaction => _status.Text = $"Đã chọn {ReactionBar.Name(reaction)}") { HorizontalOptions = LayoutOptions.Start };
+        var bones = new VerticalStackLayout { Spacing = 12, Children = { new SkeletonBox { BoxHeight = 96 }, new SkeletonBox { BoxHeight = 56 } } };
+        var refresh = new VfRefreshView { Body = bones, HeightRequest = 180 };
+        var empty = new Grid { HeightRequest = 380 };
+        Buttons(
+            ("Mở khóa bài", async () =>
+            {
+                await Shell.Current.GoToAsync("//learn");
+                await Task.Delay(900);
+                LabScript.UnlockNext((ViewModels.LearnViewModel)Shell.Current.CurrentPage.BindingContext);
+            }),
+            ("Thả cảm xúc", () => _ = bar.OpenAsync()),
+            ("Flashy vỗ cánh", () => refresh.IsRefreshing = !refresh.IsRefreshing),
+            ("Phần chào mừng", () => Go("onboarding")));
+        Body.Add(new Grid { HeightRequest = 56, Children = { bar } });
+        Body.Add(refresh);
+        Pick("Màn trống", ["Trống", "Mất mạng", "Lỗi", "Chưa đăng nhập"], 0, Show);
+        Body.Add(empty);
+        Show(0);
+
+        void Show(int i)
+        {
+            empty.Clear();
+            empty.Add(new EmptyState
+            {
+                Mood = new[] { FlashyMood.Think, FlashyMood.Sleep, FlashyMood.Encourage, FlashyMood.Wave }[i],
+                Title = "Tiêu đề ngắn", Description = "Một câu nói nên làm gì tiếp.", ActionText = "Thử lại"
+            });
         }
     }
 

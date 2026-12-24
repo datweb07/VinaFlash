@@ -111,7 +111,7 @@ public abstract class VfComponent : ContentView
     protected static Border Badge(int count)
     {
         var label = Text(count > 99 ? "99+" : count.ToString(), "VfCaption", ThemeTokenHelper.Get("OnColor"));
-        label.FontSize = 12;
+        label.FontSize = DesignTokens.FontCaption;
         label.FontFamily = "NunitoExtraBold";
         label.HorizontalOptions = LayoutOptions.Center;
         var badge = Box(label, ThemeTokenHelper.Get("ButtonDangerFace"), Colors.Transparent, 999, 0);

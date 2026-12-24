@@ -11,18 +11,15 @@ namespace VinaFlash.Mobile.Views.DevTools;
 public partial class RewardPlaygroundPage : ContentPage
 {
     private readonly IRewardQueue _rewardQueue;
-    private readonly IRewardCelebrationHost _rewardHost;
     private readonly IAppPreferencesService _preferences;
 
     public RewardPlaygroundPage(
         IRewardQueue rewardQueue,
-        IRewardCelebrationHost rewardHost,
         IAppPreferencesService preferences)
     {
         InitializeComponent();
 
         _rewardQueue = rewardQueue;
-        _rewardHost = rewardHost;
         _preferences = preferences;
 
         SoundToggle.IsToggled = _preferences.SoundEnabled;
@@ -77,10 +74,6 @@ public partial class RewardPlaygroundPage : ContentPage
 
     private void RefreshTelemetry()
     {
-        double fps = _rewardHost.LastMeasuredFps;
-        FpsLabel.Text = fps > 0
-            ? $"FPS gần nhất: {fps:0.0} fps (mục tiêu ~60fps)"
-            : "FPS gần nhất: Chưa đo (hãy chạy 1 hiệu ứng khi tắt Reduce Motion)";
         StatusLabel.Text = $"Đang chờ trong hàng đợi: {_rewardQueue.PendingCount} sự kiện";
     }
 

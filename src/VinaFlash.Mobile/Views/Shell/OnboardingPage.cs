@@ -17,7 +17,10 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
     private readonly ILocalLearningRepository _learning;
     private readonly ITokenStorageService _tokens;
     private readonly IDailyReminderService _reminder;
-    private readonly VerticalStackLayout _body = new() { Spacing = 16, Padding = 24, VerticalOptions = LayoutOptions.Center };
+    private readonly VerticalStackLayout _body = new() { Spacing = DesignTokens.Space16 };
+    private readonly FlashyView _flashy = new(170, canTap: true) { HorizontalOptions = LayoutOptions.Center };
+    private readonly VfProgressBar _progress = new() { Margin = new Thickness(DesignTokens.Space24, DesignTokens.Space16) };
+    private readonly List<View> _choices = [];
     private Step _step = Step.Welcome;
 
     public OnboardingPage(
@@ -32,7 +35,17 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
         _reminder = reminder;
         Shell.SetNavBarIsVisible(this, false);
         Shell.SetTabBarIsVisible(this, false);
-        Content = new ScrollView { Content = _body };
+        var column = new VerticalStackLayout
+        {
+            Spacing = DesignTokens.Space16,
+            Padding = DesignTokens.Space24,
+            VerticalOptions = LayoutOptions.Center,
+            Children = { _flashy, _body }
+        };
+        var root = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
+        root.Add(_progress);
+        root.Add(new ScrollView { Content = column }, 0, 1);
+        Content = root;
         Show(Step.Welcome);
     }
 
@@ -56,18 +69,23 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
 
     private void Show(Step step)
     {
+        bool forward = step >= _step;
         _step = step;
         _body.Clear();
+        _choices.Clear();
+        // Bốn bước đầu mới cần biết còn bao xa; hai bước sau bài đầu tiên đứng riêng
+        _progress.IsVisible = step <= Step.Level;
+        _progress.Progress = ((int)step + 1) / 4.0;
 
         switch (step)
         {
             case Step.Welcome:
-                Heading("flashy_hello.png", AppStrings.WelcomeTitle, AppStrings.WelcomeBody);
+                Heading(FlashyMood.Wave, AppStrings.WelcomeTitle, AppStrings.WelcomeBody);
                 Primary(AppStrings.Start, () => Show(Step.Reason));
                 break;
 
             case Step.Reason:
-                Heading("flashy_thinking.png", AppStrings.ReasonTitle);
+                Heading(FlashyMood.Think, AppStrings.ReasonTitle);
                 foreach (var reason in new[] { AppStrings.ReasonWork, AppStrings.ReasonStudy, AppStrings.ReasonTravel, AppStrings.ReasonFun })
                 {
                     Choice(reason, () => { _preferences.LearnReason = reason; Show(Step.Goal); });
@@ -76,7 +94,7 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
                 break;
 
             case Step.Goal:
-                Heading("flashy_cheer.png", AppStrings.GoalTitle);
+                Heading(FlashyMood.Cheer, AppStrings.GoalTitle);
                 foreach (var goal in new[] { 10, 20, 30, 50 })
                 {
                     Choice(string.Format(AppStrings.GoalXp, goal), async () =>
@@ -89,19 +107,19 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
                 break;
 
             case Step.Level:
-                Heading("flashy_happy.png", AppStrings.LevelTitle);
+                Heading(FlashyMood.Encourage, AppStrings.LevelTitle);
                 Primary(AppStrings.LevelNew, async () => await StartLearningAsync(placement: false));
                 Choice(AppStrings.LevelSome, async () => await StartLearningAsync(placement: true));
                 break;
 
             case Step.Save:
-                Heading("flashy_celebrate.png", AppStrings.SaveTitle, AppStrings.SaveBody);
+                Heading(FlashyMood.Celebrate, AppStrings.SaveTitle, AppStrings.SaveBody);
                 Primary(AppStrings.SignUp, () => _ = Shell.Current.GoToAsync("auth?mode=register"));
                 Choice(AppStrings.Later, () => Show(Step.Reminder));
                 break;
 
             case Step.Reminder:
-                Heading("ic_bell.png", AppStrings.ReminderTitle, AppStrings.ReminderBody);
+                Heading(FlashyMood.Wave, AppStrings.ReminderTitle, AppStrings.ReminderBody);
                 Primary(AppStrings.ReminderAllow, async () =>
                 {
                     var (granted, _) = await _reminder.ConfigureDailyReminderAsync(true, _preferences.DailyReminderTime);
@@ -111,6 +129,9 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
                 Choice(AppStrings.Later, async () => await FinishAsync());
                 break;
         }
+
+        _ = Motion.SlideIn(_body, forward ? 48 : -48);
+        _ = Motion.StaggerIn(_choices);
     }
 
     private async Task StartLearningAsync(bool placement)
@@ -137,9 +158,19 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
         await Shell.Current.GoToAsync("..");
     }
 
-    private void Heading(string art, string title, string? body = null)
+    /// <summary>Flashy đứng yên một chỗ suốt các bước, chỉ đổi phản ứng theo câu hỏi.</summary>
+    private void Heading(FlashyMood mood, string title, string? body = null)
     {
-        _body.Add(new Image { Source = art, WidthRequest = 140, HeightRequest = 140, HorizontalOptions = LayoutOptions.Center });
+        if (mood == FlashyMood.Think)
+        {
+            _flashy.Rest(mood);
+        }
+        else
+        {
+            _flashy.Rest(FlashyMood.Idle);
+            _ = _flashy.PlayAsync(mood);
+        }
+
         _body.Add(Styled(title, "VfTitle"));
         if (body is not null) _body.Add(Styled(body, "VfBody"));
     }
@@ -152,8 +183,14 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
     }
 
     private void Primary(string text, Action action) =>
-        _body.Add(new PrimaryButton { Text = text, Command = new Command(action) });
+        Add(new PrimaryButton { Text = text, Command = new Command(action) });
 
     private void Choice(string text, Action action) =>
-        _body.Add(new OutlinedButton { Text = text, Tone = ComponentTone.Accent, Command = new Command(action) });
+        Add(new OutlinedButton { Text = text, Tone = ComponentTone.Accent, Command = new Command(action) });
+
+    private void Add(View button)
+    {
+        _choices.Add(button);
+        _body.Add(button);
+    }
 }

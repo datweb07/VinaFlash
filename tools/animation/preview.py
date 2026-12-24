@@ -48,11 +48,20 @@ const c=cells[i];const a=lottie.loadAnimation({{container:el,renderer:'svg',loop
 a.addEventListener('DOMLoaded',()=>a.goToAndStop(c.frame,true));}});</script>"""
 
 
+def show(text, parts):
+    """Bật các bộ phận tùy chọn (số sao trên cúp, mũ của Flashy), giống VfLottieView."""
+    for part in parts:
+        text = text.replace(f'"nm":"{part}","hd":true', f'"nm":"{part}","hd":false')
+    return text
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")  # bảng mã mặc định của Windows không in được tiếng Việt
     name = sys.argv[1]
     text = (ANIM / f"{name}.json").read_text(encoding="utf-8")
-    doc = json.loads(text)
+    parts = json.loads(text)["meta"].get("parts", {})
+    extra = [a[7:] for a in sys.argv if a.startswith("--part=")]
+    doc = json.loads(show(text, parts.get("", []) + extra))
     OUT.mkdir(parents=True, exist_ok=True)
     scenes = {m["cm"]: (m["tm"], m["dr"]) for m in doc["markers"]}
 
@@ -61,10 +70,11 @@ def main():
         names = ["gốc"]
         for variant, colors in doc["meta"]["palettes"].items():
             # Thay một lượt: màu vừa thay không bị thay tiếp
-            docs.append(json.loads(re.sub("|".join(map(re.escape, colors)), lambda m: colors[m[0]], text)))
+            colored = re.sub("|".join(map(re.escape, colors)), lambda m: colors[m[0]], text) if colors else text
+            docs.append(json.loads(show(colored, parts.get(variant, []))))
             names.append(variant)
-        pose = "open" if "open" in scenes else "cheer"
-        opened = scenes[pose][0] + (scenes[pose][1] - 1 if pose == "open" else 26)
+        pose = next(p for p in ("open", "cheer", "assemble", "drop") if p in scenes)
+        opened = scenes[pose][0] + (26 if pose == "cheer" else scenes[pose][1] - 1)
         for bg in (LIGHT, DARK):
             for frame, px in ((0, 160), (opened, 160), (0, 64)):
                 cells += [{"doc": i, "bg": bg, "frame": frame, "px": px, "label": f"{n} {px}px"} for i, n in enumerate(names)]
@@ -80,7 +90,7 @@ def main():
             for i in range(10):
                 f = start + min(frames - 0.01, frames * i / 9)
                 cells.append({"doc": 0, "bg": bg, "frame": f, "label": f"{scene} {round((f - start) * 1000 / 60)}ms"})
-        shoot(page(cells, [doc], columns, size), OUT / f"{name}{'_' + picked[0] if len(picked) == 1 else ''}_{suffix}.png", columns * size, (size + 18) * len(cells) // columns)
+        shoot(page(cells, [doc], columns, size), OUT / f"{name}{'_' + picked[0] if len(picked) == 1 else ''}{'_' + extra[0] if extra else ''}_{suffix}.png", columns * size, (size + 18) * len(cells) // columns)
 
 
 if __name__ == "__main__":

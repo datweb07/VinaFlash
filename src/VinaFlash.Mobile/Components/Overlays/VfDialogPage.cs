@@ -20,11 +20,11 @@ public sealed class VfDialogPage : VfOverlayPage
     {
         Key = $"{title}|{message}";
         Heading = new Label { Text = title };
-        Heading.SetDynamicResource(StyleProperty, "DialogTitleStyle");
+        Heading.SetDynamicResource(StyleProperty, "VfTitle");
         SemanticProperties.SetHeadingLevel(Heading, SemanticHeadingLevel.Level1);
 
         var text = new Label { Text = message, IsVisible = !string.IsNullOrWhiteSpace(message) };
-        text.SetDynamicResource(StyleProperty, "DialogMessageStyle");
+        text.SetDynamicResource(StyleProperty, "VfBody");
 
         _buttons = Buttons(confirmText, cancelText, isDanger);
         _body = new VerticalStackLayout

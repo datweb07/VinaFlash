@@ -21,7 +21,7 @@
               BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
             <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.Back}" IsCompact="True" Tone="Neutral"
                                        Command="{Binding GoBackCommand}" />
-            <Label Grid.Column="1" Text="{x:Static strings:AppStrings.ThongBaoVaTienIch}" Style="{StaticResource SectionTitleStyle}"
+            <Label Grid.Column="1" Text="{x:Static strings:AppStrings.ThongBaoVaTienIch}" Style="{StaticResource VfHeading}"
                    HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
             <BoxView Grid.Column="2" WidthRequest="64" Color="Transparent" />
         </Grid>
@@ -37,7 +37,7 @@
         </Grid>
 
         <!-- 3. Nội dung chính -->
-        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+        <components:VfRefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16,6,16,32" Spacing="14">
 
@@ -57,12 +57,12 @@
 
                         <components:SurfaceCard IsElevated="True">
                             <VerticalStackLayout Spacing="12">
-                                <Label Text="{x:Static strings:AppStrings.ThongBaoCucBoNhacHoc}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.ThongBaoCucBoNhacHoc}" Style="{StaticResource VfHeading}" />
 
                                 <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                     <VerticalStackLayout Grid.Column="0">
-                                        <Label Text="{x:Static strings:AppStrings.NhacHocHangNgay}" FontFamily="NunitoExtraBold" FontSize="15" />
-                                        <Label Text="{x:Static strings:AppStrings.MayNayTuNhacDungGio}" Style="{StaticResource CaptionStyle}" />
+                                        <Label Text="{x:Static strings:AppStrings.NhacHocHangNgay}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                                        <Label Text="{x:Static strings:AppStrings.MayNayTuNhacDungGio}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
                                     <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding DailyReminderEnabled}" />
                                 </Grid>
@@ -76,8 +76,8 @@
 
                                 <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                     <VerticalStackLayout Grid.Column="0">
-                                        <Label Text="{x:Static strings:AppStrings.NhacGiuChuoi}" FontFamily="NunitoExtraBold" FontSize="15" />
-                                        <Label Text="{x:Static strings:AppStrings.ChiNhacKhiHomNayBan}" Style="{StaticResource CaptionStyle}" />
+                                        <Label Text="{x:Static strings:AppStrings.NhacGiuChuoi}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                                        <Label Text="{x:Static strings:AppStrings.ChiNhacKhiHomNayBan}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
                                     <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding StreakAtRiskEnabled}" />
                                 </Grid>
@@ -86,12 +86,12 @@
 
                         <components:SurfaceCard IsElevated="True">
                             <VerticalStackLayout Spacing="12">
-                                <Label Text="{x:Static strings:AppStrings.TuyChinhTungNhomThongBao}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.TuyChinhTungNhomThongBao}" Style="{StaticResource VfHeading}" />
 
                                 <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                     <VerticalStackLayout Grid.Column="0">
-                                        <Label Text="{x:Static strings:AppStrings.BanBeQuaTangCamXuc}" FontFamily="NunitoExtraBold" FontSize="15" />
-                                        <Label Text="{x:Static strings:AppStrings.LoiMoiKetBanHopQua}" Style="{StaticResource CaptionStyle}" />
+                                        <Label Text="{x:Static strings:AppStrings.BanBeQuaTangCamXuc}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                                        <Label Text="{x:Static strings:AppStrings.LoiMoiKetBanHopQua}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
                                     <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding FriendSocialEnabled}" />
                                 </Grid>
@@ -100,8 +100,8 @@
 
                                 <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                     <VerticalStackLayout Grid.Column="0">
-                                        <Label Text="{x:Static strings:AppStrings.SuKienTheoMua}" FontFamily="NunitoExtraBold" FontSize="15" />
-                                        <Label Text="{x:Static strings:AppStrings.SuKienMoiVaNhacKhi}" Style="{StaticResource CaptionStyle}" />
+                                        <Label Text="{x:Static strings:AppStrings.SuKienTheoMua}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                                        <Label Text="{x:Static strings:AppStrings.SuKienMoiVaNhacKhi}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
                                     <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding SeasonalEventsEnabled}" />
                                 </Grid>
@@ -110,8 +110,8 @@
 
                                 <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                     <VerticalStackLayout Grid.Column="0">
-                                        <Label Text="{x:Static strings:AppStrings.KetQuaGiaiDau}" FontFamily="NunitoExtraBold" FontSize="15" />
-                                        <Label Text="{x:Static strings:AppStrings.ThangHangVaNhanThuongCuoi}" Style="{StaticResource CaptionStyle}" />
+                                        <Label Text="{x:Static strings:AppStrings.KetQuaGiaiDau}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                                        <Label Text="{x:Static strings:AppStrings.ThangHangVaNhanThuongCuoi}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
                                     <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding LeagueResultsEnabled}" />
                                 </Grid>
@@ -120,12 +120,12 @@
 
                         <components:SurfaceCard IsElevated="True">
                             <VerticalStackLayout Spacing="12">
-                                <Label Text="{x:Static strings:AppStrings.GioYenTinhTranThongBao}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.GioYenTinhTranThongBao}" Style="{StaticResource VfHeading}" />
 
                                 <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                     <VerticalStackLayout Grid.Column="0">
-                                        <Label Text="{x:Static strings:AppStrings.BatGioYenTinh}" FontFamily="NunitoExtraBold" FontSize="15" />
-                                        <Label Text="{x:Static strings:AppStrings.KhongGuiThongBaoLamPhien}" Style="{StaticResource CaptionStyle}" />
+                                        <Label Text="{x:Static strings:AppStrings.BatGioYenTinh}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                                        <Label Text="{x:Static strings:AppStrings.KhongGuiThongBaoLamPhien}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
                                     <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding QuietHoursEnabled}" />
                                 </Grid>
@@ -139,7 +139,7 @@
                                     </Border>
                                 </Grid>
 
-                                <Label Text="{x:Static strings:AppStrings.SoThongBaoToiDaMoi}" Style="{StaticResource FieldLabelStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.SoThongBaoToiDaMoi}" Style="{StaticResource VfLabel}" />
                                 <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
                                     <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.T1Ngay2}" IsCompact="True" Tone="{Binding Cap1Tone}"
                                                                Command="{Binding SelectDailyCapCommand}" CommandParameter="1" />
@@ -159,9 +159,9 @@
                         <!-- Hướng dẫn Android Home Screen Widget -->
                         <components:SurfaceCard>
                             <VerticalStackLayout Spacing="6">
-                                <Label Text="{x:Static strings:AppStrings.TienIchManHinhChinh}" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{x:Static strings:AppStrings.TienIchManHinhChinh}" Style="{StaticResource VfHeading}" />
                                 <Label Text="{x:Static strings:AppStrings.NhanGiuManHinhChinhAndroid}"
-                                       Style="{StaticResource CaptionStyle}" />
+                                       Style="{StaticResource VfCaption}" />
                             </VerticalStackLayout>
                         </components:SurfaceCard>
                     </VerticalStackLayout>
@@ -169,7 +169,7 @@
                     <!-- ==================== TAB 2: HỘP THÔNG BÁO ==================== -->
                     <VerticalStackLayout IsVisible="{Binding IsHistoryTab}" Spacing="10">
                         <components:SurfaceCard IsVisible="{Binding HasNoHistory}">
-                            <Label Text="{x:Static strings:AppStrings.ChuaCoThongBaoNaoGan}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppStrings.ChuaCoThongBaoNaoGan}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                         </components:SurfaceCard>
 
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="10">
@@ -182,7 +182,7 @@
                                                 CommandParameter="{Binding .}" />
                                         </components:SurfaceCard.GestureRecognizers>
                                         <VerticalStackLayout Spacing="4">
-                                            <Label Text="{x:Static strings:AppStrings.Moi}" FontFamily="NunitoExtraBold" FontSize="12"
+                                            <Label Text="{x:Static strings:AppStrings.Moi}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontCaption}"
                                                    TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}">
                                                 <Label.Triggers>
                                                     <DataTrigger TargetType="Label" Binding="{Binding IsRead}" Value="True">
@@ -190,9 +190,9 @@
                                                     </DataTrigger>
                                                 </Label.Triggers>
                                             </Label>
-                                            <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
-                                            <Label Text="{Binding Body}" Style="{StaticResource CaptionStyle}" />
-                                            <Label Text="{Binding SentAtUtc, StringFormat='{0:HH:mm dd/MM/yyyy}'}" Style="{StaticResource CaptionStyle}" FontSize="12" />
+                                            <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                                            <Label Text="{Binding Body}" Style="{StaticResource VfCaption}" />
+                                            <Label Text="{Binding SentAtUtc, StringFormat='{0:HH:mm dd/MM/yyyy}'}" Style="{StaticResource VfCaption}" />
                                         </VerticalStackLayout>
                                     </components:SurfaceCard>
                                 </DataTemplate>
@@ -202,6 +202,6 @@
 
                 </VerticalStackLayout>
             </ScrollView>
-        </RefreshView>
+        </components:VfRefreshView>
     </Grid>
 </ContentPage>

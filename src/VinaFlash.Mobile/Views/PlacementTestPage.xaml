@@ -14,8 +14,8 @@
         <VerticalStackLayout Grid.Row="0" Spacing="8"
                              IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
             <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{x:Static strings:AppStrings.KiemTraXepLopNhanh}" Style="{StaticResource SectionTitleStyle}" />
-                <Label Grid.Column="1" Text="{Binding ProgressText}" Style="{StaticResource CaptionStyle}" VerticalOptions="Center" />
+                <Label Grid.Column="0" Text="{x:Static strings:AppStrings.KiemTraXepLopNhanh}" Style="{StaticResource VfHeading}" />
+                <Label Grid.Column="1" Text="{Binding ProgressText}" Style="{StaticResource VfCaption}" VerticalOptions="Center" />
             </Grid>
             <components:VfProgressBar Progress="{Binding ProgressRatio}" Tone="Accent" />
         </VerticalStackLayout>
@@ -28,7 +28,7 @@
                            TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
                 </Border>
 
-                <Label Text="{Binding Prompt}" Style="{StaticResource HeadlineStyle}" />
+                <Label Text="{Binding Prompt}" Style="{StaticResource VfTitle}" />
 
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Options}" Spacing="10">
                     <BindableLayout.ItemTemplate>
@@ -57,8 +57,8 @@
                                 IsVisible="{Binding IsCompleted}">
             <VerticalStackLayout Spacing="14">
                 <components:Chip Text="{x:Static strings:AppStrings.KetQuaXepLop}" Tone="Success" HorizontalOptions="Center" />
-                <Label Text="{Binding ResultLevel}" Style="{StaticResource HeadlineStyle}" HorizontalTextAlignment="Center" />
-                <Label Text="{Binding ResultMessage}" Style="{StaticResource MutedLabelStyle}" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding ResultLevel}" Style="{StaticResource VfTitle}" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding ResultMessage}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                 <components:PrimaryButton Text="{x:Static strings:AppStrings.BatDauTheoLoTrinh}" Command="{Binding CloseCommand}" />
             </VerticalStackLayout>
         </components:SurfaceCard>
