@@ -30,6 +30,7 @@ public sealed class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsync
         await VinaFlash.Infrastructure.Server.Persistence.Seed.AvatarSeeder.SeedAsync(Services);
         await VinaFlash.Infrastructure.Server.Persistence.Seed.QuestAndMedalSeeder.SeedAsync(Services);
         await VinaFlash.Infrastructure.Server.Persistence.Seed.SeasonalEventSeeder.SeedAsync(Services);
+        await VinaFlash.Infrastructure.Server.Persistence.Seed.RichContentSeeder.SeedAsync(Services);
     }
 
     public new async Task DisposeAsync()
