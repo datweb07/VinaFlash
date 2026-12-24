@@ -13,6 +13,7 @@ using VinaFlash.Application.League;
 using VinaFlash.Application.Personalization;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
+using VinaFlash.Application.RichContent;
 using VinaFlash.Application.Social;
 
 namespace VinaFlash.Infrastructure.Local.Services;
@@ -310,6 +311,27 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<AdaptivePlacementResultDto>> SubmitAdaptivePlacementAsync(SubmitAdaptivePlacementRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<AdaptivePlacementResultDto>(HttpMethod.Post, "/api/personalization/placement-submit", request, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<StoryReadingSummaryDto>>> GetStoriesAsync(VinaFlash.Domain.Enums.CefrLevel? level = null, CancellationToken ct = default)
+    {
+        string path = level.HasValue ? $"/api/content/stories?level={level.Value}" : "/api/content/stories";
+        return SendAuthorizedAsync<IReadOnlyList<StoryReadingSummaryDto>>(HttpMethod.Get, path, body: null, expectBody: true, ct);
+    }
+
+    public Task<Result<StoryReadingDetailDto>> GetStoryDetailAsync(Guid storyId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<StoryReadingDetailDto>(HttpMethod.Get, $"/api/content/stories/{storyId}", body: null, expectBody: true, ct);
+
+    public Task<Result<DictionaryLookupDto>> LookupDictionaryWordAsync(string word, CancellationToken ct = default) =>
+        SendAuthorizedAsync<DictionaryLookupDto>(HttpMethod.Get, $"/api/content/dictionary?word={Uri.EscapeDataString(word ?? string.Empty)}", body: null, expectBody: true, ct);
+
+    public Task<Result<DailySpotlightDto>> GetDailySpotlightAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<DailySpotlightDto>(HttpMethod.Get, "/api/content/daily-spotlight", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<OfflineContentPackDto>>> GetOfflineContentPacksAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<OfflineContentPackDto>>(HttpMethod.Get, "/api/content/offline-packs", body: null, expectBody: true, ct);
+
+    public Task<Result<OfflineContentPackPayloadDto>> DownloadOfflineContentPackAsync(string packId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<OfflineContentPackPayloadDto>(HttpMethod.Get, $"/api/content/offline-packs/{Uri.EscapeDataString(packId ?? string.Empty)}/download", body: null, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,

@@ -54,6 +54,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IRewardCelebrationHost, RewardCelebrationHost>();
         builder.Services.AddSingleton<ISpeechRecognizer, MauiSpeechRecognizer>();
         builder.Services.AddSingleton<ITempAudioPlaybackService, MauiTempAudioPlaybackService>();
+        builder.Services.AddSingleton<OfflineContentPackStore>();
 
         // 2. Đăng ký Shell & App
         builder.Services.AddSingleton<AppShell>();
@@ -81,6 +82,7 @@ public static class MauiProgram
         builder.Services.AddTransient<FriendEngagementViewModel>();
         builder.Services.AddTransient<SeasonalEventsViewModel>();
         builder.Services.AddTransient<PersonalizationViewModel>();
+        builder.Services.AddTransient<RichContentLibraryViewModel>();
 
         // 4. Đăng ký Views
         builder.Services.AddSingleton<LearnPage>();
@@ -104,6 +106,7 @@ public static class MauiProgram
         builder.Services.AddTransient<FriendEngagementPage>();
         builder.Services.AddTransient<SeasonalEventsPage>();
         builder.Services.AddTransient<PersonalizationPage>();
+        builder.Services.AddTransient<RichContentLibraryPage>();
 #if DEBUG
         builder.Services.AddTransient<Views.Debug.RewardPlaygroundPage>();
 #endif

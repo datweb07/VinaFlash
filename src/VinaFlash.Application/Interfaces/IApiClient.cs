@@ -8,6 +8,7 @@ using VinaFlash.Application.League;
 using VinaFlash.Application.Personalization;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
+using VinaFlash.Application.RichContent;
 using VinaFlash.Application.Social;
 
 namespace VinaFlash.Application.Interfaces;
@@ -102,4 +103,12 @@ public interface IApiClient
     Task<Result<UserLearningGoalDto>> UpdateLearningGoalAsync(UpdateLearningGoalRequest request, CancellationToken ct = default);
     Task<Result<IReadOnlyList<AdaptivePlacementQuestionDto>>> GetAdaptivePlacementBankAsync(CancellationToken ct = default);
     Task<Result<AdaptivePlacementResultDto>> SubmitAdaptivePlacementAsync(SubmitAdaptivePlacementRequest request, CancellationToken ct = default);
+
+    // Rich Content Library (Giai đoạn 13)
+    Task<Result<IReadOnlyList<StoryReadingSummaryDto>>> GetStoriesAsync(VinaFlash.Domain.Enums.CefrLevel? level = null, CancellationToken ct = default);
+    Task<Result<StoryReadingDetailDto>> GetStoryDetailAsync(Guid storyId, CancellationToken ct = default);
+    Task<Result<DictionaryLookupDto>> LookupDictionaryWordAsync(string word, CancellationToken ct = default);
+    Task<Result<DailySpotlightDto>> GetDailySpotlightAsync(CancellationToken ct = default);
+    Task<Result<IReadOnlyList<OfflineContentPackDto>>> GetOfflineContentPacksAsync(CancellationToken ct = default);
+    Task<Result<OfflineContentPackPayloadDto>> DownloadOfflineContentPackAsync(string packId, CancellationToken ct = default);
 }

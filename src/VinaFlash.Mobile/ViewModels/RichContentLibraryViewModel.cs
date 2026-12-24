@@ -1,0 +1,493 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.RichContent;
+using VinaFlash.Domain.Entities;
+using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Services;
+
+namespace VinaFlash.Mobile.ViewModels;
+
+public sealed class StoryTokenChipViewModel
+{
+    public string DisplayText { get; }
+    public string LookupKey { get; }
+    public bool IsWord { get; }
+
+    public StoryTokenChipViewModel(TapToTranslateTokenizer.SentenceToken token)
+    {
+        DisplayText = token.DisplayText;
+        LookupKey = token.LookupKey;
+        IsWord = token.IsWord;
+    }
+}
+
+public sealed class StoryLineRowViewModel
+{
+    public StoryLineDto Model { get; }
+    public string Speaker => Model.Speaker;
+    public string TextEn => Model.TextEn;
+    public string TranslationVi => Model.TranslationVi;
+    public IReadOnlyList<StoryTokenChipViewModel> WordChips { get; }
+
+    public StoryLineRowViewModel(StoryLineDto model)
+    {
+        Model = model;
+        WordChips = TapToTranslateTokenizer.TokenizeSentence(model.TextEn)
+            .Where(t => t.IsWord)
+            .Select(t => new StoryTokenChipViewModel(t))
+            .ToList();
+    }
+}
+
+public sealed class StoryQuestionOptionRow
+{
+    public StoryQuestionDto Question { get; }
+    public int OptionIndex { get; }
+    public string OptionText { get; }
+
+    public StoryQuestionOptionRow(StoryQuestionDto question, int optionIndex, string optionText)
+    {
+        Question = question;
+        OptionIndex = optionIndex;
+        OptionText = optionText;
+    }
+}
+
+public sealed class StoryQuestionRowViewModel
+{
+    public StoryQuestionDto Model { get; }
+    public string Prompt => Model.Prompt;
+    public IReadOnlyList<StoryQuestionOptionRow> Options { get; }
+
+    public StoryQuestionRowViewModel(StoryQuestionDto model)
+    {
+        Model = model;
+        Options = model.Options.Select((opt, idx) => new StoryQuestionOptionRow(model, idx, opt)).ToList();
+    }
+}
+
+public partial class OfflinePackRowViewModel : ObservableObject
+{
+    public OfflineContentPackDto Model { get; }
+    public string PackId => Model.PackId;
+    public string Title => Model.Title;
+    public string MetaText => $"{Model.StoryCount} bài đọc • {Model.DictionaryCount} từ điển • {TapToTranslateTokenizer.FormatPackSize(Model.EstimatedBytes)}";
+
+    [ObservableProperty]
+    private bool _isDownloaded;
+
+    [ObservableProperty]
+    private bool _isDownloading;
+
+    [ObservableProperty]
+    private double _downloadProgress;
+
+    [ObservableProperty]
+    private string _statusLabel = "Chưa tải";
+
+    public bool CanDownload => !IsDownloaded && !IsDownloading;
+
+    partial void OnIsDownloadedChanged(bool value) => OnPropertyChanged(nameof(CanDownload));
+    partial void OnIsDownloadingChanged(bool value) => OnPropertyChanged(nameof(CanDownload));
+
+    public OfflinePackRowViewModel(OfflineContentPackDto model, long downloadedBytes)
+    {
+        Model = model;
+        _isDownloaded = downloadedBytes > 0;
+        _statusLabel = downloadedBytes > 0
+            ? $"Đã tải trên máy ({TapToTranslateTokenizer.FormatPackSize(downloadedBytes)})"
+            : "Chưa tải về máy";
+    }
+}
+
+public partial class RichContentLibraryViewModel : BaseViewModel
+{
+    private readonly IApiClient _apiClient;
+    private readonly ITextToSpeechService _tts;
+    private readonly IDeckRepository _deckRepository;
+    private readonly ICardRepository _cardRepository;
+    private readonly OfflineContentPackStore _packStore;
+    private readonly IVfDialogService _dialogService;
+
+    private Dictionary<string, DictionaryLookupDto> _activeInlineDict = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<Guid, StoryReadingDetailDto> _offlineStoryCache = new();
+
+    [ObservableProperty]
+    private string _activeTab = "Stories";
+
+    [ObservableProperty]
+    private bool _isReadingStory;
+
+    [ObservableProperty]
+    private bool _isSlowSpeed;
+
+    [ObservableProperty]
+    private string _statusMessage = string.Empty;
+
+    [ObservableProperty]
+    private DailySpotlightDto? _dailySpotlight;
+
+    [ObservableProperty]
+    private StoryReadingSummaryDto? _currentStorySummary;
+
+    [ObservableProperty]
+    private DictionaryLookupDto? _selectedWordPopup;
+
+    [ObservableProperty]
+    private string _quizFeedback = string.Empty;
+
+    [ObservableProperty]
+    private string _dictionaryQuery = string.Empty;
+
+    public ObservableCollection<StoryReadingSummaryDto> Stories { get; } = new();
+    public ObservableCollection<StoryLineRowViewModel> CurrentLines { get; } = new();
+    public ObservableCollection<StoryQuestionRowViewModel> CurrentQuestions { get; } = new();
+    public ObservableCollection<OfflinePackRowViewModel> OfflinePacks { get; } = new();
+
+    public bool IsStoriesListVisible => ActiveTab == "Stories" && !IsReadingStory;
+    public bool IsDictionaryTab => ActiveTab == "Dictionary";
+    public bool IsPacksTab => ActiveTab == "Packs";
+    public bool HasDailySpotlight => DailySpotlight is not null;
+    public bool HasSelectedWordPopup => SelectedWordPopup is not null;
+
+    public ComponentTone StoriesTabTone => ActiveTab == "Stories" ? ComponentTone.Accent : ComponentTone.Neutral;
+    public ComponentTone DictTabTone => ActiveTab == "Dictionary" ? ComponentTone.Accent : ComponentTone.Neutral;
+    public ComponentTone PacksTabTone => ActiveTab == "Packs" ? ComponentTone.Accent : ComponentTone.Neutral;
+    public ComponentTone NormalSpeedTone => !IsSlowSpeed ? ComponentTone.Accent : ComponentTone.Neutral;
+    public ComponentTone SlowSpeedTone => IsSlowSpeed ? ComponentTone.Accent : ComponentTone.Neutral;
+
+    public RichContentLibraryViewModel(
+        IApiClient apiClient,
+        ITextToSpeechService tts,
+        IDeckRepository deckRepository,
+        ICardRepository cardRepository,
+        OfflineContentPackStore packStore,
+        IVfDialogService dialogService)
+    {
+        _apiClient = apiClient;
+        _tts = tts;
+        _deckRepository = deckRepository;
+        _cardRepository = cardRepository;
+        _packStore = packStore;
+        _dialogService = dialogService;
+        Title = "Thư viện Đọc & Nghe";
+    }
+
+    partial void OnActiveTabChanged(string value)
+    {
+        if (value != "Stories") IsReadingStory = false;
+        OnPropertyChanged(nameof(IsStoriesListVisible));
+        OnPropertyChanged(nameof(IsDictionaryTab));
+        OnPropertyChanged(nameof(IsPacksTab));
+        OnPropertyChanged(nameof(StoriesTabTone));
+        OnPropertyChanged(nameof(DictTabTone));
+        OnPropertyChanged(nameof(PacksTabTone));
+    }
+
+    partial void OnIsReadingStoryChanged(bool value) => OnPropertyChanged(nameof(IsStoriesListVisible));
+    partial void OnDailySpotlightChanged(DailySpotlightDto? value) => OnPropertyChanged(nameof(HasDailySpotlight));
+    partial void OnSelectedWordPopupChanged(DictionaryLookupDto? value) => OnPropertyChanged(nameof(HasSelectedWordPopup));
+
+    partial void OnIsSlowSpeedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(NormalSpeedTone));
+        OnPropertyChanged(nameof(SlowSpeedTone));
+    }
+
+    [RelayCommand]
+    private void SelectTab(string tab) => ActiveTab = tab;
+
+    [RelayCommand]
+    private void SetSpeed(string mode) => IsSlowSpeed = string.Equals(mode, "slow", StringComparison.OrdinalIgnoreCase);
+
+    [RelayCommand]
+    private void CloseWordPopup() => SelectedWordPopup = null;
+
+    [RelayCommand]
+    private void CloseStoryReader()
+    {
+        IsReadingStory = false;
+        SelectedWordPopup = null;
+        QuizFeedback = string.Empty;
+    }
+
+    [RelayCommand]
+    public async Task LoadAsync()
+    {
+        if (IsBusy) return;
+
+        try
+        {
+            IsBusy = true;
+            ErrorMessage = null;
+
+            // Luôn nạp gói offline đã tải sẵn trên máy trước
+            _offlineStoryCache.Clear();
+            var localPacks = await _packStore.LoadAllPacksAsync();
+            foreach (var lp in localPacks)
+            {
+                foreach (var st in lp.Stories) _offlineStoryCache[st.Summary.Id] = st;
+                foreach (var d in lp.DictionaryEntries) _activeInlineDict[d.Word] = d;
+            }
+
+            var storiesTask = _apiClient.GetStoriesAsync();
+            var spotlightTask = _apiClient.GetDailySpotlightAsync();
+            var packsTask = _apiClient.GetOfflineContentPacksAsync();
+            await Task.WhenAll(storiesTask, spotlightTask, packsTask);
+
+            Stories.Clear();
+            if (storiesTask.Result.IsSuccess && storiesTask.Result.Value is not null)
+            {
+                foreach (var s in storiesTask.Result.Value) Stories.Add(s);
+            }
+            else if (_offlineStoryCache.Count > 0)
+            {
+                foreach (var s in _offlineStoryCache.Values.Select(x => x.Summary)) Stories.Add(s);
+                ErrorMessage = "Đang ngoại tuyến — hiển thị các bài đọc đã tải sẵn trên máy.";
+            }
+            else
+            {
+                ErrorMessage = storiesTask.Result.ErrorMessage ?? "Chưa kết nối được máy chủ. Hãy tải gói ngoại tuyến khi có mạng.";
+            }
+
+            if (spotlightTask.Result.IsSuccess && spotlightTask.Result.Value is not null)
+            {
+                DailySpotlight = spotlightTask.Result.Value;
+            }
+
+            OfflinePacks.Clear();
+            if (packsTask.Result.IsSuccess && packsTask.Result.Value is not null)
+            {
+                foreach (var p in packsTask.Result.Value)
+                {
+                    OfflinePacks.Add(new OfflinePackRowViewModel(p, _packStore.GetDownloadedSizeBytes(p.PackId)));
+                }
+            }
+            else
+            {
+                foreach (var lp in localPacks)
+                {
+                    OfflinePacks.Add(new OfflinePackRowViewModel(lp.Metadata, _packStore.GetDownloadedSizeBytes(lp.Metadata.PackId)));
+                }
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenStoryAsync(StoryReadingSummaryDto? summary)
+    {
+        if (summary is null || IsBusy) return;
+        ErrorMessage = null;
+        SelectedWordPopup = null;
+        QuizFeedback = string.Empty;
+
+        try
+        {
+            IsBusy = true;
+            StoryReadingDetailDto? detail = null;
+
+            var online = await _apiClient.GetStoryDetailAsync(summary.Id);
+            if (online.IsSuccess && online.Value is not null)
+            {
+                detail = online.Value;
+            }
+            else if (_offlineStoryCache.TryGetValue(summary.Id, out var cached))
+            {
+                detail = cached;
+            }
+
+            if (detail is null)
+            {
+                ErrorMessage = online.ErrorMessage ?? "Không mở được bài đọc khi ngoại tuyến (hãy tải gói trước).";
+                return;
+            }
+
+            CurrentStorySummary = detail.Summary;
+            foreach (var d in detail.InlineDictionary) _activeInlineDict[d.Word] = d;
+
+            CurrentLines.Clear();
+            foreach (var l in detail.Lines) CurrentLines.Add(new StoryLineRowViewModel(l));
+
+            CurrentQuestions.Clear();
+            foreach (var q in detail.Questions) CurrentQuestions.Add(new StoryQuestionRowViewModel(q));
+
+            IsReadingStory = true;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task SpeakLineAsync(string? textEn)
+    {
+        if (string.IsNullOrWhiteSpace(textEn)) return;
+        string spoken = IsSlowSpeed
+            ? string.Join(", ", textEn.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            : textEn;
+        await _tts.SpeakAsync(spoken, "en-US");
+    }
+
+    [RelayCommand]
+    private async Task TapWordAsync(string? word)
+    {
+        if (string.IsNullOrWhiteSpace(word)) return;
+
+        // Ưu tiên 0ms từ InlineDictionary (hoạt động cả offline)
+        var localHit = TapToTranslateTokenizer.LookupWord(word, _activeInlineDict);
+        if (localHit is not null)
+        {
+            SelectedWordPopup = localHit;
+            return;
+        }
+
+        var remote = await _apiClient.LookupDictionaryWordAsync(word);
+        if (remote.IsSuccess && remote.Value is not null)
+        {
+            _activeInlineDict[remote.Value.Word] = remote.Value;
+            SelectedWordPopup = remote.Value;
+        }
+        else
+        {
+            StatusMessage = $"Chưa có mục từ điển cho \"{word}\".";
+        }
+    }
+
+    [RelayCommand]
+    private async Task SearchDictionaryAsync()
+    {
+        if (string.IsNullOrWhiteSpace(DictionaryQuery)) return;
+        await TapWordAsync(DictionaryQuery.Trim());
+    }
+
+    [RelayCommand]
+    private async Task AddWordToFlashcardsAsync(DictionaryLookupDto? entry)
+    {
+        if (entry is null) return;
+        await AddExpressionToSm2DeckAsync(entry.Word, entry.MeaningVi, entry.Ipa, entry.ExampleEn);
+    }
+
+    [RelayCommand]
+    private async Task AddSpotlightToFlashcardsAsync(DailyWordIdiomDto? item)
+    {
+        if (item is null) return;
+        await AddExpressionToSm2DeckAsync(item.Expression, item.MeaningVi, item.Ipa, item.ExampleEn);
+    }
+
+    private async Task AddExpressionToSm2DeckAsync(string front, string back, string? ipa, string? example)
+    {
+        var decks = await _deckRepository.GetAllAsync();
+        var vocabDeck = decks.FirstOrDefault(d => string.Equals(d.Name, "Từ vựng đã học", StringComparison.OrdinalIgnoreCase));
+        if (vocabDeck is null)
+        {
+            vocabDeck = new Deck
+            {
+                Name = "Từ vựng đã học",
+                Description = "Từ vựng lưu từ bài đọc, từ điển và sổ lỗi sai để ôn SM-2."
+            };
+            await _deckRepository.AddAsync(vocabDeck);
+        }
+
+        var existingCards = await _cardRepository.GetByDeckIdAsync(vocabDeck.Id);
+        if (existingCards.Any(c => string.Equals(c.FrontText, front, StringComparison.OrdinalIgnoreCase)))
+        {
+            StatusMessage = $"\"{front}\" đã có sẵn trong bộ thẻ \"Từ vựng đã học\".";
+            return;
+        }
+
+        await _cardRepository.AddAsync(new Card
+        {
+            DeckId = vocabDeck.Id,
+            FrontText = front,
+            BackText = back,
+            Phonetic = ipa,
+            ExampleSentence = example
+        });
+
+        StatusMessage = $"Đã thêm \"{front}\" vào bộ thẻ \"Từ vựng đã học\" (SM-2)!";
+    }
+
+    [RelayCommand]
+    private void AnswerStoryQuestion(StoryQuestionOptionRow? choice)
+    {
+        if (choice is null) return;
+        bool correct = choice.OptionIndex == choice.Question.CorrectIndex;
+        QuizFeedback = correct
+            ? $"✓ Chính xác! {choice.Question.ExplanationVi}"
+            : $"✗ Chưa đúng. {choice.Question.ExplanationVi}";
+    }
+
+    [RelayCommand]
+    private async Task DownloadPackAsync(OfflinePackRowViewModel? row)
+    {
+        if (row is null || row.IsDownloading) return;
+        ErrorMessage = null;
+        StatusMessage = string.Empty;
+
+        try
+        {
+            row.IsDownloading = true;
+            row.DownloadProgress = 0.25;
+            row.StatusLabel = "Đang tải gói từ máy chủ...";
+
+            var res = await _apiClient.DownloadOfflineContentPackAsync(row.PackId);
+            if (!res.IsSuccess || res.Value is null)
+            {
+                row.StatusLabel = "Tải thất bại";
+                ErrorMessage = res.ErrorMessage ?? "Không tải được gói ngoại tuyến.";
+                return;
+            }
+
+            row.DownloadProgress = 0.75;
+            row.StatusLabel = "Đang lưu vào bộ nhớ máy...";
+
+            long savedBytes = await _packStore.SavePackAsync(res.Value);
+            row.DownloadProgress = 1.0;
+            row.IsDownloaded = true;
+            row.StatusLabel = $"Đã tải trên máy ({TapToTranslateTokenizer.FormatPackSize(savedBytes)})";
+            StatusMessage = $"Đã tải xong \"{row.Title}\" — bạn có thể đọc không cần mạng!";
+        }
+        finally
+        {
+            row.IsDownloading = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task DeletePackAsync(OfflinePackRowViewModel? row)
+    {
+        if (row is null || !row.IsDownloaded) return;
+
+        bool confirm = await _dialogService.ConfirmAsync(
+            "Xóa gói ngoại tuyến",
+            $"Xóa \"{row.Title}\" khỏi bộ nhớ máy để giải phóng dung lượng?",
+            confirmText: "Xóa gói",
+            cancelText: "Giữ lại",
+            isDanger: true);
+        if (!confirm) return;
+
+        _packStore.DeletePack(row.PackId);
+        row.IsDownloaded = false;
+        row.DownloadProgress = 0;
+        row.StatusLabel = "Chưa tải về máy";
+        StatusMessage = $"Đã xóa gói \"{row.Title}\".";
+    }
+
+    [RelayCommand]
+    private async Task GoBackAsync()
+    {
+        if (IsReadingStory)
+        {
+            CloseStoryReader();
+            return;
+        }
+        await Shell.Current.GoToAsync("..");
+    }
+}

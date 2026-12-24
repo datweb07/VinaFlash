@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.RichContentLibraryPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:rc="clr-namespace:VinaFlash.Application.RichContent;assembly=VinaFlash.Application"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:RichContentLibraryViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    Title="Thư viện Đọc &amp; Nghe">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- 1. Thanh tiêu đề -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Padding="16,14"
+              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+            <components:OutlinedButton Grid.Column="0"
+                                       Text="Quay lại"
+                                       IsCompact="True"
+                                       Tone="Neutral"
+                                       Command="{Binding GoBackCommand}" />
+            <Label Grid.Column="1"
+                   Text="Thư viện Đọc &amp; Nghe"
+                   Style="{StaticResource SectionTitleStyle}"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center" />
+            <BoxView Grid.Column="2" WidthRequest="64" Color="Transparent" />
+        </Grid>
+
+        <!-- 2. 3 Tab con -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,*,*"
+              ColumnSpacing="8"
+              Padding="16,0,16,10">
+            <components:OutlinedButton Grid.Column="0" Text="Hội thoại" IsCompact="True"
+                                       Tone="{Binding StoriesTabTone}"
+                                       Command="{Binding SelectTabCommand}" CommandParameter="Stories" />
+            <components:OutlinedButton Grid.Column="1" Text="Từ điển" IsCompact="True"
+                                       Tone="{Binding DictTabTone}"
+                                       Command="{Binding SelectTabCommand}" CommandParameter="Dictionary" />
+            <components:OutlinedButton Grid.Column="2" Text="Gói offline" IsCompact="True"
+                                       Tone="{Binding PacksTabTone}"
+                                       Command="{Binding SelectTabCommand}" CommandParameter="Packs" />
+        </Grid>
+
+        <!-- 3. Nội dung chính -->
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,6,16,32" Spacing="14">
+
+                    <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                    </Border>
+
+                    <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                            Style="{StaticResource SuccessBannerStyle}">
+                        <Label Text="{Binding StatusMessage}"
+                               FontFamily="NunitoBold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    </Border>
+
+                    <!-- POPUP TỪ ĐIỂN CHẠM-ĐỂ-DỊCH (IPA + TTS + THÊM VÀO THẺ SM-2) -->
+                    <components:SurfaceCard IsVisible="{Binding HasSelectedWordPopup}" IsElevated="True">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0"
+                                       Text="{Binding SelectedWordPopup.Word}"
+                                       Style="{StaticResource HeadlineStyle}" />
+                                <components:OutlinedButton Grid.Column="1" Text="Đóng" IsCompact="True" Tone="Neutral"
+                                                           Command="{Binding CloseWordPopupCommand}" />
+                            </Grid>
+                            <Label Text="{Binding SelectedWordPopup.Ipa}"
+                                   FontFamily="NunitoBold"
+                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+                            <Label Text="{Binding SelectedWordPopup.MeaningVi}" FontFamily="NunitoExtraBold" FontSize="15" />
+                            <Label Text="{Binding SelectedWordPopup.ExampleEn}" Style="{StaticResource CaptionStyle}" />
+                            <Label Text="{Binding SelectedWordPopup.ExampleVi}" Style="{StaticResource CaptionStyle}" FontSize="12" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
+                                <components:OutlinedButton Grid.Column="0" Text="🔊 Nghe phát âm" IsCompact="True" Tone="Accent"
+                                                           Command="{Binding SpeakLineCommand}"
+                                                           CommandParameter="{Binding SelectedWordPopup.Word}" />
+                                <components:PrimaryButton Grid.Column="1" Text="➕ Thêm vào thẻ"
+                                                          Command="{Binding AddWordToFlashcardsCommand}"
+                                                          CommandParameter="{Binding SelectedWordPopup}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
+
+                    <!-- ==================== TAB 1A: DANH SÁCH HỘI THOẠI & TỪ CỦA NGÀY ==================== -->
+                    <VerticalStackLayout IsVisible="{Binding IsStoriesListVisible}" Spacing="14">
+
+                        <!-- Từ của ngày & Thành ngữ -->
+                        <components:SurfaceCard IsVisible="{Binding HasDailySpotlight}" IsElevated="True">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="✨ Từ của ngày" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{Binding DailySpotlight.WordOfTheDay.Expression}" FontFamily="NunitoExtraBold" FontSize="18" />
+                                <Label Text="{Binding DailySpotlight.WordOfTheDay.Ipa}" Style="{StaticResource CaptionStyle}" />
+                                <Label Text="{Binding DailySpotlight.WordOfTheDay.MeaningVi}" FontFamily="NunitoBold" />
+                                <Label Text="{Binding DailySpotlight.WordOfTheDay.ExampleEn}" Style="{StaticResource CaptionStyle}" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <components:OutlinedButton Grid.Column="0" Text="🔊 Nghe" IsCompact="True" Tone="Accent"
+                                                               Command="{Binding SpeakLineCommand}"
+                                                               CommandParameter="{Binding DailySpotlight.WordOfTheDay.Expression}" />
+                                    <components:OutlinedButton Grid.Column="1" Text="➕ Lưu thẻ" IsCompact="True" Tone="Accent"
+                                                               Command="{Binding AddSpotlightToFlashcardsCommand}"
+                                                               CommandParameter="{Binding DailySpotlight.WordOfTheDay}" />
+                                </Grid>
+
+                                <BoxView HeightRequest="1.5" BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+
+                                <Label Text="💡 Thành ngữ hôm nay" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="{Binding DailySpotlight.IdiomOfTheDay.Expression}" FontFamily="NunitoExtraBold" FontSize="16" />
+                                <Label Text="{Binding DailySpotlight.IdiomOfTheDay.MeaningVi}" FontFamily="NunitoBold" />
+                                <Label Text="{Binding DailySpotlight.IdiomOfTheDay.ExampleEn}" Style="{StaticResource CaptionStyle}" />
+                                <components:OutlinedButton Text="➕ Lưu thành ngữ vào thẻ" IsCompact="True" Tone="Accent"
+                                                           Command="{Binding AddSpotlightToFlashcardsCommand}"
+                                                           CommandParameter="{Binding DailySpotlight.IdiomOfTheDay}" />
+                            </VerticalStackLayout>
+                        </components:SurfaceCard>
+
+                        <Label Text="Bài hội thoại &amp; Câu chuyện ngắn" Style="{StaticResource SectionTitleStyle}" />
+
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Stories}" Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="rc:StoryReadingSummaryDto">
+                                    <components:SurfaceCard IsElevated="True" CardPadding="14">
+                                        <VerticalStackLayout Spacing="6">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <Label Grid.Column="0" Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
+                                                <Label Grid.Column="1" Text="{Binding CefrLevel}" FontFamily="NunitoExtraBold"
+                                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+                                            </Grid>
+                                            <Label Text="{Binding Subtitle}" Style="{StaticResource CaptionStyle}" />
+                                            <Label Text="{Binding EstimatedMinutes, StringFormat='Chủ đề • ~{0} phút đọc &amp; nghe'}"
+                                                   Style="{StaticResource CaptionStyle}" FontSize="12" />
+                                            <components:OutlinedButton Text="Đọc &amp; Nghe bài này" Tone="Accent"
+                                                                       Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=OpenStoryCommand}"
+                                                                       CommandParameter="{Binding .}" />
+                                        </VerticalStackLayout>
+                                    </components:SurfaceCard>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- ==================== TAB 1B: TRÌNH ĐỌC CHẠM-ĐỂ-DỊCH + NGHE CHẬM/THƯỜNG ==================== -->
+                    <VerticalStackLayout IsVisible="{Binding IsReadingStory}" Spacing="14">
+                        <components:SurfaceCard IsElevated="True">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding CurrentStorySummary.Title}" Style="{StaticResource HeadlineStyle}" />
+                                <Label Text="Chạm vào từng từ màu xanh để xem IPA, nghĩa tiếng Việt và thêm vào thẻ SM-2." Style="{StaticResource CaptionStyle}" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <components:OutlinedButton Grid.Column="0" Text="🔊 Tốc độ Thường" IsCompact="True"
+                                                               Tone="{Binding NormalSpeedTone}"
+                                                               Command="{Binding SetSpeedCommand}" CommandParameter="normal" />
+                                    <components:OutlinedButton Grid.Column="1" Text="🐢 Tốc độ Chậm" IsCompact="True"
+                                                               Tone="{Binding SlowSpeedTone}"
+                                                               Command="{Binding SetSpeedCommand}" CommandParameter="slow" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </components:SurfaceCard>
+
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding CurrentLines}" Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:StoryLineRowViewModel">
+                                    <components:SurfaceCard IsElevated="True" CardPadding="14">
+                                        <VerticalStackLayout Spacing="8">
+                                            <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                                                <Label Grid.Column="0" Text="{Binding Speaker}" FontFamily="NunitoExtraBold" FontSize="13"
+                                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+                                                <components:OutlinedButton Grid.Column="1" Text="🔊 Nghe câu" IsCompact="True" Tone="Accent"
+                                                                           Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=SpeakLineCommand}"
+                                                                           CommandParameter="{Binding TextEn}" />
+                                            </Grid>
+
+                                            <!-- Từng từ bấm được (Tap-to-Translate) -->
+                                            <FlexLayout Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding WordChips}">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:StoryTokenChipViewModel">
+                                                        <Border Padding="8,4" Margin="0,0,5,5" StrokeThickness="1"
+                                                                Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                                                StrokeShape="RoundRectangle 10">
+                                                            <Border.GestureRecognizers>
+                                                                <TapGestureRecognizer
+                                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=TapWordCommand}"
+                                                                    CommandParameter="{Binding LookupKey}" />
+                                                            </Border.GestureRecognizers>
+                                                            <Label Text="{Binding DisplayText}" FontFamily="NunitoBold" FontSize="14" />
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </FlexLayout>
+
+                                            <Label Text="{Binding TranslationVi}" Style="{StaticResource CaptionStyle}" FontSize="13" />
+                                        </VerticalStackLayout>
+                                    </components:SurfaceCard>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <!-- Câu hỏi đọc hiểu -->
+                        <Label Text="Câu hỏi đọc hiểu" Style="{StaticResource SectionTitleStyle}" />
+
+                        <Label IsVisible="{Binding QuizFeedback, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                               Text="{Binding QuizFeedback}"
+                               FontFamily="NunitoBold" />
+
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding CurrentQuestions}" Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:StoryQuestionRowViewModel">
+                                    <components:SurfaceCard IsElevated="True" CardPadding="14">
+                                        <VerticalStackLayout Spacing="8">
+                                            <Label Text="{Binding Prompt}" FontFamily="NunitoExtraBold" FontSize="15" />
+                                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Options}" Spacing="6">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:StoryQuestionOptionRow">
+                                                        <components:OutlinedButton Text="{Binding OptionText}" Tone="Neutral"
+                                                                                   Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=AnswerStoryQuestionCommand}"
+                                                                                   CommandParameter="{Binding .}" />
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </VerticalStackLayout>
+                                        </VerticalStackLayout>
+                                    </components:SurfaceCard>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- ==================== TAB 2: TRA TỪ ĐIỂN ==================== -->
+                    <VerticalStackLayout IsVisible="{Binding IsDictionaryTab}" Spacing="12">
+                        <components:SurfaceCard IsElevated="True">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="Tra từ điển Anh – Việt (IPA)" Style="{StaticResource SectionTitleStyle}" />
+                                <Border Style="{StaticResource InputWrapperStyle}">
+                                    <Entry Style="{StaticResource FormEntryStyle}"
+                                           Placeholder="Nhập từ tiếng Anh (vd: coffee, reservation, tickets...)"
+                                           Text="{Binding DictionaryQuery}"
+                                           ReturnType="Search"
+                                           ReturnCommand="{Binding SearchDictionaryCommand}" />
+                                </Border>
+                                <components:PrimaryButton Text="Tra từ" Command="{Binding SearchDictionaryCommand}" />
+                            </VerticalStackLayout>
+                        </components:SurfaceCard>
+                    </VerticalStackLayout>
+
+                    <!-- ==================== TAB 3: GÓI TẢI NGOẠI TUYẾN ==================== -->
+                    <VerticalStackLayout IsVisible="{Binding IsPacksTab}" Spacing="12">
+                        <Label Text="Tải trước bài đọc &amp; từ điển dùng khi không có mạng" Style="{StaticResource CaptionStyle}" />
+
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding OfflinePacks}" Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:OfflinePackRowViewModel">
+                                    <components:SurfaceCard IsElevated="True" CardPadding="14">
+                                        <VerticalStackLayout Spacing="8">
+                                            <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
+                                            <Label Text="{Binding MetaText}" Style="{StaticResource CaptionStyle}" />
+                                            <Label Text="{Binding StatusLabel}" FontFamily="NunitoBold" FontSize="13" />
+                                            <ProgressBar IsVisible="{Binding IsDownloading}"
+                                                         Progress="{Binding DownloadProgress}"
+                                                         ProgressColor="{StaticResource PrimaryLight}" />
+                                            <components:PrimaryButton IsVisible="{Binding CanDownload}"
+                                                                      Text="⬇️ Tải gói ngoại tuyến"
+                                                                      Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=DownloadPackCommand}"
+                                                                      CommandParameter="{Binding .}" />
+                                            <components:OutlinedButton IsVisible="{Binding IsDownloaded}"
+                                                                       Text="🗑️ Xóa gói khỏi máy"
+                                                                       Tone="Error"
+                                                                       Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=DeletePackCommand}"
+                                                                       CommandParameter="{Binding .}" />
+                                        </VerticalStackLayout>
+                                    </components:SurfaceCard>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

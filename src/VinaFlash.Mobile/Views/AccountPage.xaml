@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Thư viện Đọc, Nghe & Từ điển -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Thư viện Đọc, Nghe &amp; Từ điển" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Bài hội thoại chạm-để-dịch IPA, Từ của ngày, Thành ngữ, tốc độ nghe chậm/thường và gói tải offline." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Thư viện Đọc &amp; Nghe"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenRichContentCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Đo trình độ Radar & Cá nhân hóa -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">
