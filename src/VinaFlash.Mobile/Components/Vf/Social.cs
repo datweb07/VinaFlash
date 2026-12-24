@@ -1,0 +1,188 @@
+using System.Globalization;
+using System.Windows.Input;
+using VinaFlash.Application.Services;
+
+namespace VinaFlash.Mobile.Components;
+
+/// <summary>Lịch chuỗi ngày theo tháng: ngày đã học, ngày dùng khiên (có hình khiên), hôm nay (có viền).</summary>
+public sealed class StreakCalendar : VfComponent
+{
+    private static readonly string[] WeekDays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+    private static readonly IReadOnlySet<DateOnly> NoDays = new HashSet<DateOnly>();
+
+    public static readonly BindableProperty MonthProperty = Prop<StreakCalendar, DateOnly>(nameof(Month), DateOnly.FromDateTime(DateTime.Today));
+    public static readonly BindableProperty StudiedDaysProperty = Prop<StreakCalendar, IReadOnlySet<DateOnly>>(nameof(StudiedDays));
+    public static readonly BindableProperty FrozenDaysProperty = Prop<StreakCalendar, IReadOnlySet<DateOnly>>(nameof(FrozenDays));
+    public static readonly BindableProperty MonthChangedCommandProperty = Prop<StreakCalendar, ICommand>(nameof(MonthChangedCommand));
+
+    public DateOnly Month { get => (DateOnly)GetValue(MonthProperty); set => SetValue(MonthProperty, value); }
+    public IReadOnlySet<DateOnly>? StudiedDays { get => (IReadOnlySet<DateOnly>?)GetValue(StudiedDaysProperty); set => SetValue(StudiedDaysProperty, value); }
+    public IReadOnlySet<DateOnly>? FrozenDays { get => (IReadOnlySet<DateOnly>?)GetValue(FrozenDaysProperty); set => SetValue(FrozenDaysProperty, value); }
+
+    /// <summary>Nhận ngày đầu của tháng vừa chuyển tới để nạp dữ liệu.</summary>
+    public ICommand? MonthChangedCommand { get => (ICommand?)GetValue(MonthChangedCommandProperty); set => SetValue(MonthChangedCommandProperty, value); }
+
+    protected override View Build()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var cells = StreakCalendarGrid.Build(Month, StudiedDays ?? NoDays, FrozenDays ?? NoDays, today);
+
+        var title = Text($"Tháng {Month.Month}/{Month.Year}", "VfHeading");
+        title.HorizontalOptions = LayoutOptions.Center;
+        var header = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
+        header.Add(Arrow("ic_prev.png", "Tháng trước", -1));
+        header.Add(title, 1);
+        var next = Arrow("ic_next.png", "Tháng sau", 1);
+        next.IsEnabled = Month.Year < today.Year || (Month.Year == today.Year && Month.Month < today.Month);
+        header.Add(next, 2);
+
+        var grid = new Grid { RowSpacing = 4 };
+        for (int column = 0; column < 7; column++) grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        for (int row = 0; row <= cells.Count / 7; row++) grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+
+        for (int column = 0; column < 7; column++)
+        {
+            var label = Text(WeekDays[column], "VfLabel");
+            label.HorizontalOptions = LayoutOptions.Center;
+            grid.Add(label, column, 0);
+        }
+
+        for (int i = 0; i < cells.Count; i++)
+        {
+            if (cells[i].Date is { } date) grid.Add(Day(date, cells[i]), i % 7, i / 7 + 1);
+        }
+
+        return new VerticalStackLayout { Spacing = 8, Children = { header, grid } };
+    }
+
+    private VfIconButton Arrow(string icon, string description, int step)
+    {
+        var button = new VfIconButton { IconSource = icon, Description = description };
+        button.Clicked += (_, _) =>
+        {
+            Month = new DateOnly(Month.Year, Month.Month, 1).AddMonths(step);
+            Execute(MonthChangedCommand, Month);
+        };
+        return button;
+    }
+
+    private static View Day(DateOnly date, CalendarCell cell)
+    {
+        var (background, textColor, status) = cell.Kind switch
+        {
+            CalendarDayKind.Studied => (ThemeTokenHelper.Get("WarningLight"), ThemeTokenHelper.Get("OnGold"), "đã học"),
+            CalendarDayKind.Frozen => (ThemeTokenHelper.Get("StreakFrozen"), ThemeTokenHelper.Get("OnGold"), "dùng khiên"),
+            _ => (Colors.Transparent, ThemeTokenHelper.Themed(cell.IsFuture ? "Disabled" : "TextPrimary"), cell.IsFuture ? "chưa tới" : "không học")
+        };
+
+        var number = Text(date.Day.ToString(CultureInfo.InvariantCulture), "VfCaption", textColor);
+        number.HorizontalOptions = LayoutOptions.Center;
+        var content = new Grid { Children = { number } };
+
+        var circle = Box(content, background,
+            cell.IsToday ? ThemeTokenHelper.Get("SecondaryLight") : Colors.Transparent, 999, 2);
+        circle.WidthRequest = 36;
+        circle.HeightRequest = 36;
+        circle.HorizontalOptions = LayoutOptions.Center;
+
+        var holder = new Grid { HeightRequest = 40, Children = { circle } };
+        if (cell.Kind == CalendarDayKind.Frozen)
+        {
+            var shield = Icon("shield.png", 16);
+            shield.HorizontalOptions = LayoutOptions.End;
+            shield.VerticalOptions = LayoutOptions.End;
+            holder.Add(shield);
+        }
+
+        SemanticProperties.SetDescription(holder, $"Ngày {date.Day}, {status}{(cell.IsToday ? ", hôm nay" : string.Empty)}");
+        return holder;
+    }
+
+    protected override View BuildSkeleton() => Block(-1, 296, 16);
+}
+
+/// <summary>Ảnh đại diện tròn. Không có người thì là ô "+" để mời bạn.</summary>
+public sealed class AvatarBubble : VfComponent
+{
+    public static readonly BindableProperty DisplayNameProperty = Prop<AvatarBubble, string>(nameof(DisplayName));
+    public static readonly BindableProperty SizeProperty = Prop<AvatarBubble, double>(nameof(Size), 56);
+    public static readonly BindableProperty StreakProperty = Prop<AvatarBubble, int>(nameof(Streak));
+    public static readonly BindableProperty CommandProperty = Prop<AvatarBubble, ICommand>(nameof(Command));
+    public static readonly BindableProperty CommandParameterProperty = Prop<AvatarBubble, object>(nameof(CommandParameter));
+
+    public string? DisplayName { get => (string?)GetValue(DisplayNameProperty); set => SetValue(DisplayNameProperty, value); }
+    public double Size { get => (double)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
+    public int Streak { get => (int)GetValue(StreakProperty); set => SetValue(StreakProperty, value); }
+    public ICommand? Command { get => (ICommand?)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
+    public object? CommandParameter { get => GetValue(CommandParameterProperty); set => SetValue(CommandParameterProperty, value); }
+
+    protected override View Build()
+    {
+        bool empty = string.IsNullOrWhiteSpace(DisplayName);
+        var initial = Text(empty ? "+" : DisplayName!.Trim()[..1].ToUpper(CultureInfo.CurrentCulture), "VfTitle",
+            empty ? ThemeTokenHelper.Themed("TextSecondary") : ThemeTokenHelper.Get("OnGold"));
+        initial.HorizontalOptions = LayoutOptions.Center;
+
+        var circle = Box(initial,
+            empty ? Colors.Transparent : ThemeTokenHelper.Get("SecondaryLight"),
+            empty ? ThemeTokenHelper.Themed("Border") : Colors.Transparent, 999);
+        circle.WidthRequest = Size;
+        circle.HeightRequest = Size;
+
+        var content = new Grid
+        {
+            WidthRequest = Math.Max(48, Size),
+            HeightRequest = Math.Max(48, Size),
+            Children = { circle }
+        };
+        if (!empty && Streak > 0)
+        {
+            var flame = Icon("flame.png", 20);
+            flame.HorizontalOptions = LayoutOptions.End;
+            flame.VerticalOptions = LayoutOptions.End;
+            content.Add(flame);
+        }
+
+        var description = empty ? "Mời thêm bạn" : Streak > 0 ? $"{DisplayName}, chuỗi chung {Streak} ngày" : DisplayName!;
+        var bubble = Tappable(content, description, () => Execute(Command, CommandParameter));
+        bubble.HorizontalOptions = LayoutOptions.Center;
+        return bubble;
+    }
+
+    protected override View BuildSkeleton() => Block(Size, Size, 999);
+}
+
+/// <summary>Báo đang mất mạng, không chặn việc học.</summary>
+public sealed class OfflineBanner : VfComponent
+{
+    public static readonly BindableProperty MessageProperty = Prop<OfflineBanner, string>(
+        nameof(Message), "Đang mất mạng. Bạn vẫn học được, tiến độ sẽ được lưu trên máy.");
+    public static readonly BindableProperty CommandProperty = Prop<OfflineBanner, ICommand>(nameof(Command));
+
+    public string Message { get => (string)GetValue(MessageProperty); set => SetValue(MessageProperty, value); }
+
+    /// <summary>Thử kết nối lại. Để trống thì banner chỉ thông báo.</summary>
+    public ICommand? Command { get => (ICommand?)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
+
+    protected override View Build()
+    {
+        var message = Text(Message, "VfCaption", ThemeTokenHelper.Themed("TextPrimary"));
+        var grid = new Grid { ColumnSpacing = 12, ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
+        grid.Add(Icon("offline.png", 32));
+        grid.Add(message, 1);
+        if (Command is not null)
+        {
+            var retry = Text("Thử lại", "VfLabel", ThemeTokenHelper.Themed("SecondaryText"));
+            retry.HorizontalOptions = LayoutOptions.Center;
+            var holder = new Grid { MinimumWidthRequest = 64, HeightRequest = 48, Children = { retry } };
+            grid.Add(Tappable(holder, "Thử kết nối lại", () => Execute(Command)), 2);
+        }
+
+        var banner = Box(grid, ThemeTokenHelper.Themed("SurfaceElevated"), ThemeTokenHelper.Themed("Border"), 16);
+        banner.Padding = new Thickness(12, 8);
+        SemanticProperties.SetDescription(message, Message);
+        return banner;
+    }
+
+    protected override View BuildSkeleton() => Block(-1, 56, 16);
+}

@@ -74,7 +74,7 @@
                                                     Padding="8,3">
                                                 <Label Text="{Binding PeriodBadge}"
                                                        FontFamily="NunitoBlack"
-                                                       FontSize="10"
+                                                       FontSize="12"
                                                        TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
                                             </Border>
                                             <Label Grid.Column="1"
@@ -120,7 +120,7 @@
                                             <Label Grid.Column="0"
                                                    Text="{Binding KindAndRarityLabel}"
                                                    FontFamily="NunitoBlack"
-                                                   FontSize="10"
+                                                   FontSize="12"
                                                    TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
                                                    VerticalTextAlignment="Center" />
 
@@ -131,7 +131,7 @@
                                                     Padding="8,3">
                                                 <Label Text="{Binding TierLabel}"
                                                        FontFamily="NunitoExtraBold"
-                                                       FontSize="11"
+                                                       FontSize="12"
                                                        TextColor="{Binding TierBadgeText}" />
                                             </Border>
                                         </Grid>
@@ -186,7 +186,7 @@
                     <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
                         <Label Text="VINAFLASH • THÀNH TÍCH HỌC TẬP"
                                FontFamily="NunitoBlack"
-                               FontSize="11"
+                               FontSize="12"
                                CharacterSpacing="1"
                                TextColor="{StaticResource PrimaryLight}"
                                HorizontalTextAlignment="Center" />
@@ -197,7 +197,7 @@
                                 StrokeShape="RoundRectangle 36"
                                 HorizontalOptions="Center">
                             <Path Data="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"
-                                  Fill="White"
+                                  Fill="{StaticResource OnColor}"
                                   Aspect="Uniform"
                                   WidthRequest="38"
                                   HeightRequest="38"

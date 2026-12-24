@@ -127,4 +127,72 @@
     <Color x:Key="DangerLight">#FF4B4B</Color>
     <Color x:Key="DangerDark">#FF4B4B</Color>
 
+    <!-- ===== Nhiệm vụ ===== -->
+    <Color x:Key="QuestHeader">#7042BC</Color>
+    <Color x:Key="QuestProgress">#A97DF0</Color>
+    <Color x:Key="QuestProgressPartner">#693CB1</Color>
+    <Color x:Key="OnQuestHeader">#FFFFFF</Color>
+
+    <!-- ===== Chuỗi ngày, giải đấu, sự kiện ===== -->
+    <Color x:Key="StreakFrozen">#6BCCF7</Color>
+    <Color x:Key="RowHighlightLight">#F7F7F7</Color>
+    <Color x:Key="RowHighlightDark">#202F36</Color>
+    <Color x:Key="OnEventHero">#FFFFFF</Color>
+    <Color x:Key="EventDefaultLight">#EAF8F0</Color>
+    <Color x:Key="EventDefaultDark">#1B2E24</Color>
+    <Color x:Key="EventAccentLight">#0B7A4B</Color>
+    <Color x:Key="EventAccentDark">#58CC02</Color>
+
+    <!-- ===== Chữ/nét trên nền màu, lớp phủ ===== -->
+    <Color x:Key="OnColor">#FFFFFF</Color>
+    <Color x:Key="OnGold">#101B20</Color>
+    <Color x:Key="Scrim">#66000000</Color>
+    <Color x:Key="NodeLockedShadow">#AFAFAF</Color>
+
+    <!-- ===== Hạng giải đấu và huy chương ===== -->
+    <Color x:Key="TierBronze">#CD7F32</Color>
+    <Color x:Key="TierSilver">#90A4AE</Color>
+    <Color x:Key="TierGold">#FFC800</Color>
+    <Color x:Key="TierPlatinum">#1CB0F6</Color>
+    <Color x:Key="TierDiamond">#CE82FF</Color>
+    <Color x:Key="PodiumSilver">#B0BEC5</Color>
+    <Color x:Key="MedalDiamondBg">#DDF4FF</Color>
+    <Color x:Key="MedalDiamondText">#06658D</Color>
+    <Color x:Key="MedalGoldBg">#FFF3DB</Color>
+    <Color x:Key="MedalGoldText">#8A4A00</Color>
+    <Color x:Key="MedalSilverBg">#EFEFEF</Color>
+    <Color x:Key="MedalSilverText">#4B4B4B</Color>
+    <Color x:Key="MedalBronzeBg">#FFEAD5</Color>
+    <Color x:Key="MedalBronzeText">#9A4B00</Color>
+    <Color x:Key="MedalNoneBg">#F0F0F0</Color>
+    <Color x:Key="MedalNoneText">#636363</Color>
+    <Color x:Key="AchievementSoft">#F3E4FF</Color>
+    <Color x:Key="AchievementSoftDark">#2E1E3D</Color>
+
+    <!-- ===== Mặt và bóng nút. Bộ "HC" (tương phản cao, chữ trắng đạt >= 4,5:1) được DesignTheme chép đè khi bật ===== -->
+    <Color x:Key="ButtonPrimaryFace">#58CC02</Color>
+    <Color x:Key="ButtonPrimaryFaceNormal">#58CC02</Color>
+    <Color x:Key="ButtonPrimaryFaceHC">#2E7D00</Color>
+    <Color x:Key="ButtonPrimaryShadow">#58A700</Color>
+    <Color x:Key="ButtonPrimaryShadowNormal">#58A700</Color>
+    <Color x:Key="ButtonPrimaryShadowHC">#1F5700</Color>
+    <Color x:Key="ButtonSecondaryFace">#1CB0F6</Color>
+    <Color x:Key="ButtonSecondaryFaceNormal">#1CB0F6</Color>
+    <Color x:Key="ButtonSecondaryFaceHC">#0A6E99</Color>
+    <Color x:Key="ButtonSecondaryShadow">#1899D6</Color>
+    <Color x:Key="ButtonSecondaryShadowNormal">#1899D6</Color>
+    <Color x:Key="ButtonSecondaryShadowHC">#07506F</Color>
+    <Color x:Key="ButtonDangerFace">#FF4B4B</Color>
+    <Color x:Key="ButtonDangerFaceNormal">#FF4B4B</Color>
+    <Color x:Key="ButtonDangerFaceHC">#C81E1E</Color>
+    <Color x:Key="ButtonDangerShadow">#EA2B2B</Color>
+    <Color x:Key="ButtonDangerShadowNormal">#EA2B2B</Color>
+    <Color x:Key="ButtonDangerShadowHC">#8F1515</Color>
+    <Color x:Key="ButtonGoldFace">#FFC800</Color>
+    <Color x:Key="ButtonGoldFaceNormal">#FFC800</Color>
+    <Color x:Key="ButtonGoldFaceHC">#8A6500</Color>
+    <Color x:Key="ButtonGoldShadow">#E5B200</Color>
+    <Color x:Key="ButtonGoldShadowNormal">#E5B200</Color>
+    <Color x:Key="ButtonGoldShadowHC">#5F4500</Color>
+
 </ResourceDictionary>

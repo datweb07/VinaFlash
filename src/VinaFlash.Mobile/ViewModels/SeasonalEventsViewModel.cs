@@ -117,11 +117,11 @@ public partial class SeasonalEventsViewModel : BaseViewModel
 
     public Color BannerSurfaceColor => ParseThemeColor(
         IsDarkTheme ? ActiveTheme.SurfaceTintHexDark : ActiveTheme.SurfaceTintHexLight,
-        IsDarkTheme ? Color.FromArgb("#1B2E24") : Color.FromArgb("#EAF8F0"));
+        IsDarkTheme ? ThemeTokenHelper.Get("EventDefaultDark") : ThemeTokenHelper.Get("EventDefaultLight"));
 
     public Color BannerAccentColor => ParseThemeColor(
         IsDarkTheme ? ActiveTheme.AccentHexDark : ActiveTheme.AccentHexLight,
-        IsDarkTheme ? Color.FromArgb("#58CC02") : Color.FromArgb("#0B7A4B"));
+        IsDarkTheme ? ThemeTokenHelper.Get("EventAccentDark") : ThemeTokenHelper.Get("EventAccentLight"));
 
     public string CurrencyBalanceText => SelectedEvent is not null
         ? $"{SelectedEvent.CurrencyEmoji} Hiện có: {SelectedEvent.CurrentCurrencyBalance} {SelectedEvent.CurrencyName}  •  Tích lũy mốc: {SelectedEvent.EarnedCurrencyTotal}"

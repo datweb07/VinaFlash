@@ -99,20 +99,20 @@ public sealed class Achievement2CardItem
 
     public Color TierBadgeBg => Data.AchievedTier switch
     {
-        MedalTier.Diamond => Color.FromArgb("#DDF4FF"),
-        MedalTier.Gold => Color.FromArgb("#FFF3DB"),
-        MedalTier.Silver => Color.FromArgb("#EFEFEF"),
-        MedalTier.Bronze => Color.FromArgb("#FFEAD5"),
-        _ => Color.FromArgb("#F0F0F0")
+        MedalTier.Diamond => ThemeTokenHelper.Get("MedalDiamondBg"),
+        MedalTier.Gold => ThemeTokenHelper.Get("MedalGoldBg"),
+        MedalTier.Silver => ThemeTokenHelper.Get("MedalSilverBg"),
+        MedalTier.Bronze => ThemeTokenHelper.Get("MedalBronzeBg"),
+        _ => ThemeTokenHelper.Get("MedalNoneBg")
     };
 
     public Color TierBadgeText => Data.AchievedTier switch
     {
-        MedalTier.Diamond => Color.FromArgb("#06658D"),
-        MedalTier.Gold => Color.FromArgb("#C47000"),
-        MedalTier.Silver => Color.FromArgb("#4B4B4B"),
-        MedalTier.Bronze => Color.FromArgb("#9A4B00"),
-        _ => Color.FromArgb("#777777")
+        MedalTier.Diamond => ThemeTokenHelper.Get("MedalDiamondText"),
+        MedalTier.Gold => ThemeTokenHelper.Get("MedalGoldText"),
+        MedalTier.Silver => ThemeTokenHelper.Get("MedalSilverText"),
+        MedalTier.Bronze => ThemeTokenHelper.Get("MedalBronzeText"),
+        _ => ThemeTokenHelper.Get("MedalNoneText")
     };
 
     public Achievement2CardItem(Achievement2Dto data) => Data = data;

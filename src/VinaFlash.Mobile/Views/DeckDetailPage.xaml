@@ -25,17 +25,17 @@
 
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                     <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
-                        <Label Text="{Binding TotalCards}" FontFamily="InterBold" FontSize="22" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding TotalCards}" FontFamily="NunitoExtraBold" FontSize="22" HorizontalTextAlignment="Center" />
                         <Label Text="Tổng thẻ" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
-                        <Label Text="{Binding DueCards}" FontFamily="InterBold" FontSize="22"
+                        <Label Text="{Binding DueCards}" FontFamily="NunitoExtraBold" FontSize="22"
                                TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"
                                HorizontalTextAlignment="Center" />
                         <Label Text="Cần ôn" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
-                        <Label Text="{Binding NewCards}" FontFamily="InterBold" FontSize="22"
+                        <Label Text="{Binding NewCards}" FontFamily="NunitoExtraBold" FontSize="22"
                                TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
                                HorizontalTextAlignment="Center" />
                         <Label Text="Thẻ mới" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />

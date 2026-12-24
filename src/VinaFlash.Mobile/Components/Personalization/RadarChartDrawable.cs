@@ -81,7 +81,7 @@ public sealed class RadarChartDrawable : IDrawable
 
         // 4. Vẽ điểm đỉnh và nhãn tiếng Việt
         canvas.FontColor = labelColor;
-        canvas.FontSize = 11.5f;
+        canvas.FontSize = 12f;
 
         for (int i = 0; i < 5; i++)
         {

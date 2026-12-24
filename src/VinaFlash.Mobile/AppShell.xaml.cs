@@ -32,6 +32,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("privacy-compliance", typeof(PrivacyCompliancePage));
 #if DEBUG
         Routing.RegisterRoute("reward-playground", typeof(Views.Debug.RewardPlaygroundPage));
+        Routing.RegisterRoute("component-gallery", typeof(Views.Debug.ComponentGalleryPage));
 #endif
     }
 }

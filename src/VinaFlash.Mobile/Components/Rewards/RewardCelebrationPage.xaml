@@ -41,7 +41,7 @@
                         Padding="12,5">
                     <Label x:Name="CategoryLabel"
                            FontFamily="NunitoBlack"
-                           FontSize="11"
+                           FontSize="12"
                            CharacterSpacing="0.8"
                            HorizontalTextAlignment="Center" />
                 </Border>

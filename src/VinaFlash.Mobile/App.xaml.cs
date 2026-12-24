@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.Services.Rewards;
 
@@ -12,9 +13,11 @@ public partial class App : Microsoft.Maui.Controls.Application
     public App(
         AppShell shell,
         IAutoSyncCoordinator autoSync,
-        IRewardCelebrationHost rewardHost)
+        IRewardCelebrationHost rewardHost,
+        IAppPreferencesService preferences)
     {
         InitializeComponent();
+        DesignTheme.Initialize(this, preferences.HighContrastEnabled);
         _shell = shell;
         _autoSync = autoSync;
         _rewardHost = rewardHost;

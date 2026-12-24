@@ -74,13 +74,13 @@
                             <Grid HorizontalOptions="Center" VerticalOptions="Center">
                                 <Path IsVisible="{Binding IsUnlocked}"
                                       Data="M18,2C17.1,2 16,3 16,4H8C8,3 6.9,2 6,2H2V11C2,12 3,13 4,13H6.2C6.6,15 7.9,16.7 11,17V19.08C8,19.54 8,22 8,22H16C16,22 16,19.54 13,19.08V17C16.1,16.7 17.4,15 17.8,13H20C21,13 22,12 22,11V2H18Z"
-                                      Fill="#FFFFFF"
+                                      Fill="{StaticResource OnColor}"
                                       Aspect="Uniform"
                                       WidthRequest="{Binding IconSize}"
                                       HeightRequest="{Binding IconSize}" />
                                 <Path IsVisible="{Binding IsLocked}"
                                       Data="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"
-                                      Fill="#FFFFFF"
+                                      Fill="{StaticResource OnColor}"
                                       Aspect="Uniform"
                                       WidthRequest="18"
                                       HeightRequest="18" />
@@ -179,7 +179,7 @@
                                                 <Label Text="{Binding RankLabel}"
                                                        FontFamily="NunitoBlack"
                                                        FontSize="14"
-                                                       TextColor="#FFFFFF"
+                                                       TextColor="{StaticResource OnColor}"
                                                        HorizontalTextAlignment="Center"
                                                        VerticalTextAlignment="Center" />
                                             </Border>
@@ -201,7 +201,7 @@
                                             <Label Text="{Binding Initial}"
                                                    FontFamily="NunitoBlack"
                                                    FontSize="17"
-                                                   TextColor="#FFFFFF"
+                                                   TextColor="{StaticResource OnColor}"
                                                    HorizontalTextAlignment="Center"
                                                    VerticalTextAlignment="Center" />
                                         </Border>

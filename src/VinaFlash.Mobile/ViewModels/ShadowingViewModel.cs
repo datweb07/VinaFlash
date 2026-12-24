@@ -20,23 +20,23 @@ public sealed class WordScoreChipItem
 
     public Color ChipBackground => Status switch
     {
-        WordMatchStatus.Correct => ThemeTokenHelper.GetColor("SuccessSoftLight", "SuccessSoftDark", Color.FromArgb("#D7FFB8")),
-        WordMatchStatus.AlmostCorrect => ThemeTokenHelper.GetColor("WarningSoftLight", "WarningSoftDark", Color.FromArgb("#FFF3DB")),
-        _ => ThemeTokenHelper.GetColor("ErrorSoftLight", "ErrorSoftDark", Color.FromArgb("#FFDFE0"))
+        WordMatchStatus.Correct => ThemeTokenHelper.Themed("SuccessSoft"),
+        WordMatchStatus.AlmostCorrect => ThemeTokenHelper.Themed("WarningSoft"),
+        _ => ThemeTokenHelper.Themed("ErrorSoft")
     };
 
     public Color ChipBorder => Status switch
     {
-        WordMatchStatus.Correct => ThemeTokenHelper.GetColor("SuccessLight", "SuccessDark", Color.FromArgb("#58CC02")),
-        WordMatchStatus.AlmostCorrect => ThemeTokenHelper.GetColor("WarningLight", "WarningDark", Color.FromArgb("#FF9600")),
-        _ => ThemeTokenHelper.GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#FF4B4B"))
+        WordMatchStatus.Correct => ThemeTokenHelper.Themed("Success"),
+        WordMatchStatus.AlmostCorrect => ThemeTokenHelper.Themed("Warning"),
+        _ => ThemeTokenHelper.Themed("Error")
     };
 
     public Color ChipTextColor => Status switch
     {
-        WordMatchStatus.Correct => ThemeTokenHelper.GetColor("PrimaryShadowLight", "PrimaryLight", Color.FromArgb("#3E8E00")),
-        WordMatchStatus.AlmostCorrect => ThemeTokenHelper.GetColor("WarningTextLight", "WarningTextDark", Color.FromArgb("#C47000")),
-        _ => ThemeTokenHelper.GetColor("ErrorShadowLight", "ErrorLight", Color.FromArgb("#C81E1E"))
+        WordMatchStatus.Correct => ThemeTokenHelper.Get(ThemeTokenHelper.IsDark ? "PrimaryLight" : "PrimaryShadowLight"),
+        WordMatchStatus.AlmostCorrect => ThemeTokenHelper.Themed("WarningText"),
+        _ => ThemeTokenHelper.Get(ThemeTokenHelper.IsDark ? "ErrorLight" : "ErrorShadowLight")
     };
 
     public static WordScoreChipItem FromScore(WordPronunciationScore score) => new()

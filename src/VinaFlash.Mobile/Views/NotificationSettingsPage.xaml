@@ -178,7 +178,7 @@
                                         <VerticalStackLayout Spacing="4">
                                             <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="15" />
                                             <Label Text="{Binding Body}" Style="{StaticResource CaptionStyle}" />
-                                            <Label Text="{Binding SentAtUtc, StringFormat='{0:HH:mm dd/MM/yyyy}'}" Style="{StaticResource CaptionStyle}" FontSize="11" />
+                                            <Label Text="{Binding SentAtUtc, StringFormat='{0:HH:mm dd/MM/yyyy}'}" Style="{StaticResource CaptionStyle}" FontSize="12" />
                                         </VerticalStackLayout>
                                     </components:SurfaceCard>
                                 </DataTemplate>

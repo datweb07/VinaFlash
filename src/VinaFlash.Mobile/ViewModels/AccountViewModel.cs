@@ -64,6 +64,9 @@ public partial class AccountViewModel : BaseViewModel
     [ObservableProperty]
     private bool _reduceMotionEnabled;
 
+    [ObservableProperty]
+    private bool _highContrastEnabled;
+
     public bool IsDebugBuild =>
 #if DEBUG
         true;
@@ -161,6 +164,12 @@ public partial class AccountViewModel : BaseViewModel
     partial void OnSoundEnabledChanged(bool value) => _appPreferences.SoundEnabled = value;
     partial void OnReduceMotionEnabledChanged(bool value) => _appPreferences.ReduceMotionEnabled = value;
 
+    partial void OnHighContrastEnabledChanged(bool value)
+    {
+        _appPreferences.HighContrastEnabled = value;
+        Components.DesignTheme.SetHighContrast(value);
+    }
+
     partial void OnIsDarkModeChanged(bool value)
     {
         var app = Microsoft.Maui.Controls.Application.Current;
@@ -203,6 +212,7 @@ public partial class AccountViewModel : BaseViewModel
         HapticEnabled = _appPreferences.HapticEnabled;
         SoundEnabled = _appPreferences.SoundEnabled;
         ReduceMotionEnabled = _appPreferences.ReduceMotionEnabled;
+        HighContrastEnabled = _appPreferences.HighContrastEnabled;
         DailyReminderEnabled = _appPreferences.DailyReminderEnabled;
         DailyReminderTime = _appPreferences.DailyReminderTime;
 
@@ -319,6 +329,16 @@ public partial class AccountViewModel : BaseViewModel
     private async Task OpenShadowingAsync()
     {
         await Shell.Current.GoToAsync("shadowing");
+    }
+
+    [RelayCommand]
+    private async Task OpenComponentGalleryAsync()
+    {
+#if DEBUG
+        await Shell.Current.GoToAsync("component-gallery");
+#else
+        await Task.CompletedTask;
+#endif
     }
 
     [RelayCommand]

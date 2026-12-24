@@ -36,8 +36,8 @@ public sealed partial class WardrobePartCardItem : ObservableObject
     private bool _isSelected;
 
     public Color BorderColor => IsSelected
-        ? ThemeTokenHelper.GetColor("SecondaryLight", "SecondaryDark", Color.FromArgb("#1CB0F6"))
-        : ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
+        ? ThemeTokenHelper.Themed("Secondary")
+        : ThemeTokenHelper.Themed("Border");
 
     partial void OnIsSelectedChanged(bool value) => OnPropertyChanged(nameof(BorderColor));
 }
