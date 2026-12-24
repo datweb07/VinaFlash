@@ -25,6 +25,20 @@ public partial class App : Microsoft.Maui.Controls.Application
         _rewardHost = rewardHost;
     }
 
+    /// <summary>Mở trang Thêm bạn với mã đã điền sẵn. Lúc khởi động nguội phải đợi Shell dựng xong.</summary>
+    public static void OpenInvite(string code) => MainThread.BeginInvokeOnMainThread(async () =>
+    {
+        try
+        {
+            for (int i = 0; i < 40 && Shell.Current?.CurrentPage is null; i++) await Task.Delay(250);
+            if (Shell.Current is not null) await Shell.Current.GoToAsync($"friends?code={Uri.EscapeDataString(code)}");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message);
+        }
+    });
+
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var window = new Window(_shell);

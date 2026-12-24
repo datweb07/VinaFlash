@@ -7,6 +7,7 @@ using VinaFlash.Api.Extensions;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Quests;
 using VinaFlash.Application.Services;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Infrastructure.Server.Persistence;
@@ -26,6 +27,7 @@ public sealed class ProgressController : ControllerBase
     private readonly IValidator<SubmitLessonAttemptRequest> _attemptValidator;
     private readonly IValidator<UpdateLearningPreferencesRequest> _preferencesValidator;
     private readonly IStreakService _streakService;
+    private readonly IAchievementAndQuestService _questService;
 
     public ProgressController(
         AppDbContext db,
@@ -34,8 +36,10 @@ public sealed class ProgressController : ControllerBase
         IDateTimeProvider clock,
         IValidator<SubmitLessonAttemptRequest> attemptValidator,
         IValidator<UpdateLearningPreferencesRequest> preferencesValidator,
-        IStreakService streakService)
+        IStreakService streakService,
+        IAchievementAndQuestService questService)
     {
+        _questService = questService;
         _db = db;
         _progressService = progressService;
         _xpCalculator = xpCalculator;
@@ -159,11 +163,6 @@ public sealed class ProgressController : ControllerBase
             .FirstOrDefaultAsync(d => d.UserId == userId && d.ActivityDateLocal == todayLocal, ct);
 
         int todayXp = todayActivity?.XpEarned ?? 0;
-        int todayLessons = todayActivity?.LessonsCompleted ?? 0;
-        int todayReviews = await _db.ReviewLogs
-            .AsNoTracking()
-            .CountAsync(r => r.UserId == userId && r.ReviewedAt >= _clock.UtcNow.Date.AddHours(-14), ct);
-
         int completedLessonsCount = await _db.LessonAttempts
             .AsNoTracking()
             .Where(a => a.UserId == userId && a.IsPassed)
@@ -177,12 +176,11 @@ public sealed class ProgressController : ControllerBase
 
         bool heartsEnabled = await _progressService.IsHeartsEnabledAsync(ct);
 
-        var dailyQuests = new List<DailyQuestDto>
-        {
-            new("DAILY_XP", $"Đạt mục tiêu {stats.DailyGoalXp} XP hôm nay", todayXp, stats.DailyGoalXp, todayXp >= stats.DailyGoalXp),
-            new("DAILY_LESSON", "Hoàn thành 1 bài học", todayLessons, 1, todayLessons >= 1),
-            new("DAILY_REVIEW", "Ôn tập 5 thẻ từ vựng", Math.Min(todayReviews, 5), 5, todayReviews >= 5)
-        };
+        // Cùng một nguồn với api/quests; trường DailyQuests giữ lại cho APK cũ
+        var dailyQuests = (await _questService.GetQuestsAsync(userId, ct))
+            .Where(q => q.Period == QuestPeriod.Daily)
+            .Select(q => new DailyQuestDto(q.Code, q.Title, q.CurrentValue, q.TargetValue, q.IsCompleted))
+            .ToList();
 
         return Ok(new UserProgressSummaryDto(
             TotalXp: stats.TotalXp,
@@ -213,6 +211,7 @@ public sealed class ProgressController : ControllerBase
         var userId = User.GetUserId();
         var stats = await _progressService.GetOrCreateStatsAsync(userId, ct);
         stats.DailyGoalXp = request.DailyGoalXp;
+        if (request.SpeakingEnabled is { } speaking) stats.SpeakingDisabled = !speaking;
         stats.TimeZoneId = request.TimeZoneId.Trim();
         stats.MarkUpdated(_clock.UtcNow);
 

@@ -63,6 +63,18 @@ public sealed class SettingsPage : VfPage
         }
 
         Body.Add(goals);
+        Toggle("Luyện nói bằng micro", preferences.SpeakingEnabled, async enabled =>
+        {
+            preferences.SpeakingEnabled = enabled;
+            if (!signedIn) return;
+            var saved = await Service<IApiClient>().UpdateLearningPreferencesAsync(
+                new UpdateLearningPreferencesRequest(stats.DailyGoalXp, TimeZone, enabled));
+            if (!saved.IsSuccess)
+            {
+                await Service<IVfDialogService>().AlertAsync("Chưa lưu lên máy chủ",
+                    "Nhiệm vụ hằng ngày sẽ cập nhật khi bạn bật tắt lại lúc có mạng.");
+            }
+        });
 
         Body.Add(new SectionHeader { Title = AppStrings.Notifications });
         Body.Add(Row("ic_bell.png", AppStrings.NotificationRow, "notifications"));

@@ -11,9 +11,9 @@
     <TabBar>
         <ShellContent Title="Học" ContentTemplate="{DataTemplate views:LearnPage}" Route="learn" />
         <ShellContent Title="Luyện tập" ContentTemplate="{DataTemplate views:PracticePage}" Route="practice" />
-        <ShellContent Title="Nhiệm vụ" ContentTemplate="{DataTemplate views:TrophyAndQuestsPage}" Route="quests" />
-        <ShellContent Title="Giải đấu" ContentTemplate="{DataTemplate views:LeaderboardPage}" Route="league" />
-        <ShellContent Title="Bạn bè" ContentTemplate="{DataTemplate views:FeedPage}" Route="social" />
+        <ShellContent Title="Nhiệm vụ" ContentTemplate="{DataTemplate views:QuestsPage}" Route="quests" />
+        <ShellContent Title="Giải đấu" ContentTemplate="{DataTemplate views:LeaguePage}" Route="league" />
+        <ShellContent Title="Bạn bè" ContentTemplate="{DataTemplate views:SocialPage}" Route="social" />
     </TabBar>
 
 </Shell>

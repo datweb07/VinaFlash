@@ -21,7 +21,7 @@ public static class FeedTemplateAndCursorEngine
 
     public sealed record FoldedFeedCandidate(
         RawFeedCandidate Primary,
-        int AggregatedCount);
+        int AggregatedCount, int OtherActors = 0);
 
     /// <summary>
     /// Kiểm tra quyền xem 1 sự kiện Feed:
@@ -57,7 +57,8 @@ public static class FeedTemplateAndCursorEngine
         string actorDisplayName,
         ActivityEventType eventType,
         string? payloadJson,
-        int aggregatedCount = 1)
+        int aggregatedCount = 1,
+        int otherActors = 0)
     {
         string actor = string.IsNullOrWhiteSpace(actorDisplayName) ? "Học viên" : actorDisplayName.Trim();
         var props = ParsePayload(payloadJson);
@@ -67,6 +68,17 @@ public static class FeedTemplateAndCursorEngine
         string leagueName = GetString(props, "leagueName") ?? "hạng mới";
         int streakDays = GetInt(props, "streakDays") ?? GetInt(props, "streak") ?? 7;
         string tierLabel = FormatTierVi(GetString(props, "tier"));
+
+        if (otherActors > 0)
+        {
+            string people = $"{actor} và {otherActors} người khác";
+            return eventType switch
+            {
+                ActivityEventType.LeaguePromoted => ($"{people} đã lên hạng {leagueName}! 🏆", null),
+                ActivityEventType.StreakMilestone => ($"{people} đạt chuỗi học {streakDays} ngày! 🔥", null),
+                _ => ($"{people} đã hoàn thành {unitTitle}!", null)
+            };
+        }
 
         if (aggregatedCount > 1)
         {
@@ -131,12 +143,30 @@ public static class FeedTemplateAndCursorEngine
         if (descendingEvents.Count == 0) return Array.Empty<FoldedFeedCandidate>();
 
         var result = new List<FoldedFeedCandidate>(descendingEvents.Count);
+        var groupActors = new HashSet<Guid>();
         foreach (var ev in descendingEvents)
         {
+            // Nhiều người cùng đạt một mốc liền nhau: "Lan và 2 người khác đã lên Hạng Bạc".
+            // Chỉ gộp các sự kiện LIỀN KỀ để con trỏ phân trang không bỏ sót.
+            if (result.Count > 0 && SharedSubject(ev) is { } subject)
+            {
+                var group = result[^1];
+                bool sameMoment = group.Primary.EventType == ev.EventType &&
+                                  SharedSubject(group.Primary) == subject &&
+                                  (group.Primary.CreatedAtUtc - ev.CreatedAtUtc).Duration() <= CrossActorWindow;
+
+                if (sameMoment && (!groupActors.Contains(ev.ActorUserId) || group.OtherActors > 0))
+                {
+                    groupActors.Add(ev.ActorUserId);
+                    result[^1] = group with { AggregatedCount = group.AggregatedCount + 1, OtherActors = groupActors.Count - 1 };
+                    continue;
+                }
+            }
+
             if (result.Count > 0 && IsFoldableType(ev.EventType))
             {
                 var prev = result[^1];
-                bool sameActorAndType = prev.Primary.ActorUserId == ev.ActorUserId &&
+                bool sameActorAndType = prev.OtherActors == 0 && prev.Primary.ActorUserId == ev.ActorUserId &&
                                         prev.Primary.EventType == ev.EventType;
                 bool withinWindow = (prev.Primary.CreatedAtUtc - ev.CreatedAtUtc).Duration() <= FoldingWindow;
 
@@ -148,6 +178,8 @@ public static class FeedTemplateAndCursorEngine
             }
 
             result.Add(new FoldedFeedCandidate(ev, 1));
+            groupActors.Clear();
+            groupActors.Add(ev.ActorUserId);
         }
 
         return result;
@@ -197,6 +229,21 @@ public static class FeedTemplateAndCursorEngine
         {
             return false;
         }
+    }
+
+    private static readonly TimeSpan CrossActorWindow = TimeSpan.FromHours(24);
+
+    /// <summary>Mốc mà nhiều người có thể cùng đạt; null nếu loại sự kiện không gộp giữa nhiều người.</summary>
+    private static string? SharedSubject(RawFeedCandidate ev)
+    {
+        var props = ParsePayload(ev.PayloadJson);
+        return ev.EventType switch
+        {
+            ActivityEventType.LeaguePromoted => GetString(props, "leagueName"),
+            ActivityEventType.StreakMilestone => (GetInt(props, "streakDays") ?? GetInt(props, "streak"))?.ToString(),
+            ActivityEventType.UnitCompleted => GetString(props, "unitTitle"),
+            _ => null
+        };
     }
 
     private static bool IsFoldableType(ActivityEventType type) => type is

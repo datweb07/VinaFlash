@@ -53,7 +53,8 @@ public record SyncLessonAttemptDto(
     DateTime CompletedAt,
     DateTime CreatedAt,
     DateTime UpdatedAt,
-    bool IsDeleted);
+    bool IsDeleted,
+    int SpokenCount = 0);
 
 public record SyncUserProfileStatsDto(
     int TotalXp,

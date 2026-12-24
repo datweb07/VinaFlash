@@ -1,3 +1,4 @@
+using VinaFlash.Domain.Entities;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -84,18 +85,37 @@ public sealed class Achievements2AndQuestsIntegrationTests : IClassFixture<VinaF
         claim2.Wallet.Coins.Should().Be(coinsAfterClaim1);
         claim2.Wallet.Gems.Should().Be(gemsAfterClaim1);
 
-        // 5. Kiểm tra Nhiệm vụ Ngày / Tuần / Tháng
-        var quests = await client.GetFromJsonAsync<List<QuestProgressDto>>("/api/quests");
-        quests.Should().HaveCount(6);
-        var dailyXp = quests!.Single(q => q.Code == "DAILY_XP_20");
-        dailyXp.CanClaim.Should().BeTrue();
+        // Tắt luyện nói để kho còn 5 loại, trong đó chỉ 2 loại không đạt được bằng bài học
+        (await client.PutAsJsonAsync("/api/progress/preferences",
+            new UpdateLearningPreferencesRequest(20, "Asia/Ho_Chi_Minh", SpeakingEnabled: false))).EnsureSuccessStatusCode();
 
-        var qClaim1 = await (await client.PostAsync($"/api/quests/{dailyXp.QuestId}/claim", null))
+        // 5. Nhiệm vụ: học thêm hai bài không sai để mọi mức XP / bài học / không sai đều đạt
+        foreach (var lesson in detail.Units.SelectMany(u => u.Lessons).Skip(1).Take(2))
+        {
+            (await client.PostAsJsonAsync("/api/progress/attempts", new SubmitLessonAttemptRequest(
+                Guid.NewGuid(), lesson.Id, 8, 8, 0, 40))).EnsureSuccessStatusCode();
+        }
+
+        var quests = await client.GetFromJsonAsync<List<QuestProgressDto>>("/api/quests");
+        quests.Should().HaveCount(7);
+        var daily = quests!.Where(q => q.Period == QuestPeriod.Daily).ToList();
+        daily.Should().HaveCount(3);
+        daily.Should().NotContain(q => q.Code.StartsWith("DAILY_SPEAK"), "đã tắt micro thì không giao nhiệm vụ nói");
+        var again = await client.GetFromJsonAsync<List<QuestProgressDto>>("/api/quests");
+        again!.Select(q => q.Code).Should().Equal(quests.Select(q => q.Code), "tải lại trong ngày không được đổi nhiệm vụ");
+
+        // APK cũ đọc DailyQuests trong summary: phải cùng nguồn với api/quests
+        var summary = await client.GetFromJsonAsync<UserProgressSummaryDto>("/api/progress/summary");
+        summary!.DailyQuests.Select(q => q.Code).Should().Equal(daily.Select(q => q.Code));
+
+        // Có 5 loại mà chọn 3, hai loại không học được bằng bài học, nên luôn có ít nhất một nhiệm vụ đạt
+        var done = daily.First(q => q.CanClaim);
+        var qClaim1 = await (await client.PostAsync($"/api/quests/{done.QuestId}/claim", null))
             .Content.ReadFromJsonAsync<ClaimRewardResponseDto>();
         qClaim1!.IsAlreadyClaimed.Should().BeFalse();
-        qClaim1.CoinsAwarded.Should().Be(15);
+        qClaim1.CoinsAwarded.Should().Be(done.RewardCoins);
 
-        var qClaim2 = await (await client.PostAsync($"/api/quests/{dailyXp.QuestId}/claim", null))
+        var qClaim2 = await (await client.PostAsync($"/api/quests/{done.QuestId}/claim", null))
             .Content.ReadFromJsonAsync<ClaimRewardResponseDto>();
         qClaim2!.IsAlreadyClaimed.Should().BeTrue();
         qClaim2.CoinsAwarded.Should().Be(0);
@@ -104,5 +124,44 @@ public sealed class Achievements2AndQuestsIntegrationTests : IClassFixture<VinaF
         var monthlyXp = quests.Single(q => q.Code == "MONTHLY_XP_300");
         var notReadyRes = await client.PostAsync($"/api/quests/{monthlyXp.QuestId}/claim", null);
         notReadyRes.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task SpokenCount_ShouldNeverExceedSpeakingExercisesOfTheLesson()
+    {
+        var (client, userId) = await CreateAuthenticatedClientAsync();
+        var courses = await client.GetFromJsonAsync<List<CourseSummaryDto>>("/api/courses");
+        var detail = await client.GetFromJsonAsync<CourseDetailDto>($"/api/courses/{courses![0].Id}");
+        var lesson = detail!.Units[0].Lessons[0];
+
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var exercise = new Exercise { LessonId = lesson.Id, Type = ExerciseType.Speaking, PayloadJson = "{}", SortOrder = 99 };
+        db.Exercises.Add(exercise);
+        await db.SaveChangesAsync();
+        try
+        {
+            (await client.PostAsJsonAsync("/api/progress/attempts", new SubmitLessonAttemptRequest(
+                Guid.NewGuid(), lesson.Id, 8, 8, 0, 40, SpokenCount: 999))).EnsureSuccessStatusCode();
+
+            var attempt = await db.LessonAttempts.AsNoTracking().SingleAsync(a => a.UserId == userId);
+            attempt.SpokenCount.Should().Be(1, "bài chỉ có một câu luyện nói");
+        }
+        finally
+        {
+            db.Exercises.Remove(exercise);
+            await db.SaveChangesAsync();
+        }
+    }
+
+    [Fact]
+    public async Task InvitePage_ShouldOpenTheAppAndRejectMarkup()
+    {
+        var client = _factory.CreateClient();
+
+        var page = await client.GetStringAsync("/invite/AB12-CD34");
+        page.Should().Contain("vinaflash://invite?code=AB12-CD34");
+
+        (await client.GetAsync("/invite/%3Cscript%3E")).StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 }

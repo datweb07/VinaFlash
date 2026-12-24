@@ -89,6 +89,40 @@ public sealed class SocialIntegrationTests : IClassFixture<VinaFlashApiFactory>
     }
 
     [Fact]
+    public async Task Suggestions_ShouldOnlyListPublicNonBlockedFriendsOfFriends()
+    {
+        var me = await CreateUserAsync("Tôi");
+        var friend = await CreateUserAsync("Bạn chung");
+        var open = await CreateUserAsync("Công khai");
+        var hidden = await CreateUserAsync("Riêng tư");
+
+        async Task BefriendAsync(TestUser from, TestUser to)
+        {
+            var sent = await from.Client.PostAsJsonAsync("/api/friends/requests", new SendFriendRequestDto(to.UserId));
+            var request = await sent.Content.ReadFromJsonAsync<FriendRequestDto>();
+            (await to.Client.PostAsJsonAsync($"/api/friends/requests/{request!.FriendshipId}/respond",
+                new RespondFriendRequestDto(true))).EnsureSuccessStatusCode();
+        }
+
+        async Task SetVisibilityAsync(TestUser user, ProfileVisibility visibility) =>
+            (await user.Client.PutAsJsonAsync("/api/friends/privacy", new PrivacySettingsDto(visibility, true, true)))
+                .EnsureSuccessStatusCode();
+
+        await BefriendAsync(me, friend);
+        await BefriendAsync(friend, open);
+        await BefriendAsync(friend, hidden);
+        await SetVisibilityAsync(open, ProfileVisibility.Public);
+        await SetVisibilityAsync(hidden, ProfileVisibility.Private);
+
+        var suggestions = await me.Client.GetFromJsonAsync<List<FriendSuggestionDto>>("/api/friends/suggestions");
+        suggestions.Should().ContainSingle().Which.UserId.Should().Be(open.UserId);
+        suggestions![0].MutualFriends.Should().Be(1);
+
+        (await me.Client.PostAsync($"/api/friends/{open.UserId}/block", null)).EnsureSuccessStatusCode();
+        (await me.Client.GetFromJsonAsync<List<FriendSuggestionDto>>("/api/friends/suggestions")).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task SearchUsers_ShouldFindByUsernameAndFriendCode_AndRejectEmailSearch()
     {
         var alice = await CreateUserAsync("Alice Nguyen");

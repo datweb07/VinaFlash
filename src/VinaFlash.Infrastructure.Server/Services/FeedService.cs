@@ -190,7 +190,7 @@ public sealed class FeedService : IFeedService
             string username = cust?.Username ?? $"learner_{ev.ActorUserId.ToString("N")[..8]}";
             string displayName = displayNames.GetValueOrDefault(ev.ActorUserId, username);
             var (headline, detail) = FeedTemplateAndCursorEngine.RenderMessage(
-                displayName, ev.EventType, ev.PayloadJson, f.AggregatedCount);
+                displayName, ev.EventType, ev.PayloadJson, f.AggregatedCount, f.OtherActors);
 
             reactionsByEvent.TryGetValue(ev.EventId, out var evReactions);
             evReactions ??= new List<ActivityReaction>();

@@ -184,6 +184,16 @@ public sealed class AchievementAndQuestService : IAchievementAndQuestService
             .ThenBy(q => q.SortOrder)
             .ToListAsync(ct);
 
+        // Chỉ giao 3 nhiệm vụ ngày trong kho; tuần và tháng giữ nguyên
+        // Không giao nhiệm vụ nói khi người học đã tắt micro, hoặc chưa bài nào có câu luyện nói
+        bool canSpeak = !stats.SpeakingDisabled && await _db.Exercises.AnyAsync(e =>
+            e.Type == ExerciseType.Speaking && e.Lesson!.Status == ContentStatus.Published, ct);
+
+        definitions = DailyQuestSelector.Pick(userId, todayLocal, definitions.Where(q =>
+                canSpeak || q.RuleType != AchievementRuleType.SpeakingExercisesCompleted))
+            .Concat(definitions.Where(q => q.Period != QuestPeriod.Daily))
+            .ToList();
+
         var periodKeys = new Dictionary<QuestPeriod, string>
         {
             [QuestPeriod.Daily] = AchievementRuleEngine.ResolvePeriodKey(QuestPeriod.Daily, todayLocal),
@@ -365,7 +375,8 @@ public sealed class AchievementAndQuestService : IAchievementAndQuestService
             PerfectLessons: perfectLessons,
             CardsReviewed: cardsReviewed,
             ConsecutivePerfectLessons: maxConsecutivePerfect,
-            SpeakingExercisesCompleted: 0,
+            SpeakingExercisesCompleted: await _db.LessonAttempts.AsNoTracking()
+                .Where(a => a.UserId == userId).SumAsync(a => a.SpokenCount, ct),
             PracticeSessionsCompleted: practiceCount,
             FriendsCount: 0,
             EventsParticipated: 0);
@@ -464,7 +475,7 @@ public sealed class AchievementAndQuestService : IAchievementAndQuestService
         });
     }
 
-    private sealed record PeriodMetricSnapshot(int Xp, int Lessons, int PracticeSessions, int CardsReviewed);
+    private sealed record PeriodMetricSnapshot(int Xp, int Lessons, int PracticeSessions, int CardsReviewed, int PerfectLessons, int Spoken);
 
     private async Task<Dictionary<QuestPeriod, PeriodMetricSnapshot>> ComputePeriodMetricsAsync(
         Guid userId,
@@ -499,11 +510,30 @@ public sealed class AchievementAndQuestService : IAchievementAndQuestService
             .Select(dt => _xpCalculator.ResolveLocalDate(dt, timeZoneId))
             .ToList();
 
+        var perfectDates = (await _db.LessonAttempts
+            .AsNoTracking()
+            .Where(a => a.UserId == userId && a.CompletedAt >= earliestUtc &&
+                        a.TotalQuestions > 0 && a.CorrectCount == a.TotalQuestions)
+            .Select(a => a.CompletedAt)
+            .ToListAsync(ct))
+            .Select(dt => _xpCalculator.ResolveLocalDate(dt, timeZoneId))
+            .ToList();
+
+        var spokenRows = (await _db.LessonAttempts
+            .AsNoTracking()
+            .Where(a => a.UserId == userId && a.CompletedAt >= earliestUtc && a.SpokenCount > 0)
+            .Select(a => new { a.CompletedAt, a.SpokenCount })
+            .ToListAsync(ct))
+            .Select(a => (Date: _xpCalculator.ResolveLocalDate(a.CompletedAt, timeZoneId), a.SpokenCount))
+            .ToList();
+
         PeriodMetricSnapshot BuildForRange(DateOnly startDate) => new(
             Xp: activities.Where(a => a.ActivityDateLocal >= startDate).Sum(a => a.XpEarned),
             Lessons: activities.Where(a => a.ActivityDateLocal >= startDate).Sum(a => a.LessonsCompleted),
             PracticeSessions: practiceDates.Count(d => d >= startDate),
-            CardsReviewed: reviewDates.Count(d => d >= startDate));
+            CardsReviewed: reviewDates.Count(d => d >= startDate),
+            PerfectLessons: perfectDates.Count(d => d >= startDate),
+            Spoken: spokenRows.Where(r => r.Date >= startDate).Sum(r => r.SpokenCount));
 
         return new Dictionary<QuestPeriod, PeriodMetricSnapshot>
         {
@@ -519,6 +549,8 @@ public sealed class AchievementAndQuestService : IAchievementAndQuestService
         AchievementRuleType.LessonsCompleted => s.Lessons,
         AchievementRuleType.PracticeSessionsCompleted => s.PracticeSessions,
         AchievementRuleType.CardsReviewed => s.CardsReviewed,
+        AchievementRuleType.PerfectLessons => s.PerfectLessons,
+        AchievementRuleType.SpeakingExercisesCompleted => s.Spoken,
         _ => 0
     };
 }

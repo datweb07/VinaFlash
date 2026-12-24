@@ -36,7 +36,7 @@ public interface ILocalLearningRepository
         int correctCount,
         int wrongCount,
         int durationSeconds,
-        CancellationToken ct = default);
+        CancellationToken ct = default, int spokenCount = 0);
 
     Task<LocalProfileStatsDto> GetProfileStatsAsync(CancellationToken ct = default);
     Task UpdatePreferencesLocallyAsync(int dailyGoalXp, string timeZoneId, CancellationToken ct = default);

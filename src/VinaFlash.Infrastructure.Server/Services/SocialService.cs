@@ -244,6 +244,58 @@ public sealed class SocialService : ISocialService
         }).ToList();
     }
 
+    public async Task<IReadOnlyList<FriendSuggestionDto>> GetSuggestionsAsync(Guid currentUserId, CancellationToken ct = default)
+    {
+        if (await _ageGuard.IsRestrictedAsync(currentUserId, ct)) return [];
+
+        var mine = await _db.Friendships.AsNoTracking()
+            .Where(f => f.UserAId == currentUserId || f.UserBId == currentUserId)
+            .ToListAsync(ct);
+
+        // Đã là bạn, đang chờ hoặc đã chặn đều không gợi ý lại
+        var excluded = mine.Select(f => f.GetOtherUserId(currentUserId)).ToHashSet();
+        excluded.Add(currentUserId);
+        var friends = mine.Where(f => f.Status == FriendshipStatus.Accepted)
+            .Select(f => f.GetOtherUserId(currentUserId)).ToList();
+        if (friends.Count == 0) return [];
+
+        var theirs = await _db.Friendships.AsNoTracking()
+            .Where(f => f.Status == FriendshipStatus.Accepted &&
+                        (friends.Contains(f.UserAId) || friends.Contains(f.UserBId)))
+            .ToListAsync(ct);
+
+        var mutual = theirs
+            .SelectMany(f => new[] { (Friend: f.UserAId, Other: f.UserBId), (Friend: f.UserBId, Other: f.UserAId) })
+            .Where(p => friends.Contains(p.Friend) && !excluded.Contains(p.Other))
+            .GroupBy(p => p.Other)
+            .ToDictionary(g => g.Key, g => g.Select(p => p.Friend).Distinct().Count());
+        if (mutual.Count == 0) return [];
+
+        var candidateIds = mutual.Keys.ToList();
+        var restricted = _ageGuard.RestrictedUserIds();
+        var profiles = await _db.UserProfileCustomizations.AsNoTracking()
+            .Where(c => candidateIds.Contains(c.UserId) &&
+                        c.Visibility == ProfileVisibility.Public &&
+                        !restricted.Contains(c.UserId))
+            .ToListAsync(ct);
+
+        var top = profiles.OrderByDescending(c => mutual[c.UserId]).ThenBy(c => c.Username).Take(10).ToList();
+        var ids = top.Select(c => c.UserId).ToList();
+        var names = await _db.Users.AsNoTracking()
+            .Where(u => ids.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
+        var avatars = await _db.UserAvatars.AsNoTracking()
+            .Where(a => ids.Contains(a.UserId))
+            .ToDictionaryAsync(a => a.UserId, ct);
+
+        return top.Where(c => names.ContainsKey(c.UserId))
+            .Select(c => new FriendSuggestionDto(
+                c.UserId, names[c.UserId], c.Username,
+                avatars.TryGetValue(c.UserId, out var av) ? ToConfigDto(av) : DefaultAvatar(),
+                mutual[c.UserId]))
+            .ToList();
+    }
+
     public async Task<IReadOnlyList<FriendRequestDto>> GetPendingRequestsAsync(Guid currentUserId, CancellationToken ct = default)
     {
         var restrictedIds = _ageGuard.RestrictedUserIds();

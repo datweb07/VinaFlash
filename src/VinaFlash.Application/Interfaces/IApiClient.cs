@@ -62,6 +62,7 @@ public interface IApiClient
     // Social: Friends, Follow, Privacy & Public Profiles (Giai đoạn 7)
     Task<Result<IReadOnlyList<FriendSummaryDto>>> GetFriendsAsync(CancellationToken ct = default);
     Task<Result<IReadOnlyList<FriendRequestDto>>> GetPendingFriendRequestsAsync(CancellationToken ct = default);
+    Task<Result<IReadOnlyList<FriendSuggestionDto>>> GetFriendSuggestionsAsync(CancellationToken ct = default);
     Task<Result<IReadOnlyList<UserSearchResultDto>>> SearchUsersAsync(string query, CancellationToken ct = default);
     Task<Result<FriendRequestDto>> SendFriendRequestAsync(Guid targetUserId, CancellationToken ct = default);
     Task<Result<bool>> RespondFriendRequestAsync(Guid friendshipId, bool accept, CancellationToken ct = default);

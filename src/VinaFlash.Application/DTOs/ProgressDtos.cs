@@ -9,7 +9,8 @@ public sealed record SubmitLessonAttemptRequest(
     int CorrectCount,
     int WrongCount,
     int DurationSeconds,
-    DateTime? CompletedAtUtc = null);
+    DateTime? CompletedAtUtc = null,
+    int SpokenCount = 0);
 
 public sealed record LessonAttemptResultDto(
     Guid AttemptId,
@@ -72,7 +73,8 @@ public sealed record DailyQuestDto(
 
 public sealed record UpdateLearningPreferencesRequest(
     int DailyGoalXp,
-    string TimeZoneId);
+    string TimeZoneId,
+    bool? SpeakingEnabled = null);
 
 public sealed record LeaderboardEntryDto(
     int Rank,

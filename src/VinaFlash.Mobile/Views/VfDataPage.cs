@@ -1,0 +1,309 @@
+using System.Text.Json;
+using VinaFlash.Application.Common;
+using VinaFlash.Application.Interfaces;
+using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Services;
+
+namespace VinaFlash.Mobile.Views;
+
+/// <summary>
+/// Khung chung cho màn lấy dữ liệu từ máy chủ, đủ năm trạng thái: đang tải (khung xương), có dữ liệu,
+/// trống, lỗi, mất mạng. Có bản lưu trong máy thì hiện ngay rồi cập nhật ngầm.
+/// Nội dung là danh sách hàng trong CollectionView nên cuộn dài vẫn tái sử dụng phần tử.
+/// </summary>
+public abstract class VfDataPage<T> : ContentPage where T : class
+{
+    private readonly Grid _root;
+    private readonly ContentView _banner = new() { Padding = new Thickness(20, 0) };
+    private readonly ContentView _host = new();
+    private readonly ContentView _top = new() { Padding = new Thickness(20, 4) };
+    private readonly double _bottom;
+    private bool _loading;
+
+    protected VfDataPage(string title, AppTab? tab = null, bool back = false, View? trailing = null)
+    {
+        Title = title;
+        Shell.SetNavBarIsVisible(this, false);
+        Shell.SetTabBarIsVisible(this, false);
+        _bottom = tab is null ? 32 : 128;
+
+        _root = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star)] };
+        _root.Add(new TabHeader { Title = title, ShowBack = back, ShowProfile = tab is not null, Trailing = trailing });
+        _root.Add(_banner, 0, 1);
+        _root.Add(_top, 0, 2);
+        _root.Add(_host, 0, 3);
+        _top.IsVisible = false;
+        if (tab is { } active)
+        {
+            var bar = new AppTabBar { ActiveTab = active };
+            _root.Add(bar);
+            Grid.SetRowSpan(bar, 4);
+        }
+
+        Content = _root;
+    }
+
+    protected IApiClient Api { get; } = Service<IApiClient>();
+
+    protected IVfDialogService Dialogs { get; } = Service<IVfDialogService>();
+
+    /// <summary>Tên tệp bản lưu của màn này.</summary>
+    protected abstract string CacheName { get; }
+
+    protected abstract Task<Result<T>> FetchAsync();
+
+    /// <summary>Mỗi phần tử là một hàng; hàng chỉ được dựng khi cuộn tới.</summary>
+    protected abstract IReadOnlyList<Func<View>> Rows(T data);
+
+    /// <summary>Lớp phủ riêng của màn (hàng ghim đáy, màn kết quả). Được gọi lại mỗi lần vẽ.</summary>
+    protected virtual void Decorate(T data, Grid root, CollectionView list)
+    {
+    }
+
+    /// <summary>Phần đứng yên phía trên danh sách (thanh chuyển mục). Chỉ hiện khi có dữ liệu.</summary>
+    protected View? Top
+    {
+        set => _top.Content = value;
+    }
+
+    protected static TService Service<TService>() where TService : notnull =>
+        IPlatformApplication.Current!.Services.GetRequiredService<TService>();
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await ReloadAsync();
+    }
+
+    protected async Task ReloadAsync()
+    {
+        if (_loading) return;
+        _loading = true;
+        try
+        {
+            var tokens = Service<ITokenStorageService>();
+            if (string.IsNullOrWhiteSpace(await tokens.GetAccessTokenAsync()))
+            {
+                _banner.Content = null;
+                ShowState("Bạn chưa đăng nhập", "Đăng nhập để dùng mục này và giữ tiến độ trên mọi máy.",
+                    "ĐĂNG NHẬP", () => Shell.Current.GoToAsync("auth"));
+                return;
+            }
+
+            string path = await CachePathAsync(tokens);
+            var cached = ReadCache(path);
+            if (cached is not null) Show(cached);
+            else _host.Content = Skeleton();
+
+            var result = await FetchAsync();
+            if (result.IsSuccess && result.Value is not null)
+            {
+                _banner.Content = null;
+                Show(result.Value);
+                WriteCache(path, result.Value);
+                return;
+            }
+
+            bool offline = result.ErrorCode == "NETWORK_ERROR";
+            string message = offline
+                ? "Đang mất mạng."
+                : result.ErrorCode == "HTTP_404"
+                    ? "Máy chủ chưa hỗ trợ mục này. Bạn thử lại sau."
+                    : result.ErrorMessage ?? "Không tải được dữ liệu.";
+
+            if (cached is not null)
+            {
+                _banner.Content = new OfflineBanner
+                {
+                    Message = $"{message} Đang hiện dữ liệu đã lưu.",
+                    Command = new Command(async () => await ReloadAsync())
+                };
+            }
+            else if (result.ErrorCode == "HTTP_403")
+            {
+                ShowState("Mục này đang tắt", message, null, null);
+            }
+            else
+            {
+                ShowState(offline ? "Mất mạng" : "Chưa tải được",
+                    offline ? "Kiểm tra kết nối rồi thử lại nhé." : message, "THỬ LẠI", ReloadAsync);
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            ShowState("Chưa tải được", "Đã có lỗi. Bạn thử lại nhé.", "THỬ LẠI", ReloadAsync);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    /// <summary>Vẽ lại với dữ liệu đã bổ sung (tải thêm trang), giữ nguyên vị trí cuộn.</summary>
+    protected void Append(T data) => Show(data);
+
+    private void Show(T data)
+    {
+        var rows = Rows(data).ToList();
+        if (rows.Count == 0)
+        {
+            ShowState("Chưa có gì ở đây", "Học thêm một bài rồi quay lại nhé.", "ĐI HỌC", () => Shell.Current.GoToAsync("//learn"));
+            return;
+        }
+
+        // Giữ nguyên danh sách khi làm mới để không nhảy về đầu trang
+        if (_host.Content is not CollectionView list)
+        {
+            list = new CollectionView
+            {
+                SelectionMode = SelectionMode.None,
+                ItemTemplate = new DataTemplate(() =>
+                {
+                    var cell = new ContentView { Padding = new Thickness(20, 6) };
+                    cell.BindingContextChanged += (_, _) => cell.Content = (cell.BindingContext as Func<View>)?.Invoke();
+                    return cell;
+                }),
+                Footer = new BoxView { HeightRequest = _bottom, Opacity = 0 }
+            };
+            _host.Content = list;
+        }
+
+        list.ItemsSource = rows;
+        _top.IsVisible = _top.Content is not null;
+        Decorate(data, _root, list);
+    }
+
+    private void ShowState(string title, string description, string? action, Func<Task>? onAction)
+    {
+        _top.IsVisible = false;
+        _host.Content = new EmptyState
+        {
+            ImageSource = "empty_state.png",
+            Title = title,
+            Description = description,
+            ActionText = action ?? string.Empty,
+            ActionCommand = onAction is null ? null : new Command(async () => await onAction()),
+            VerticalOptions = LayoutOptions.Center
+        };
+    }
+
+    private static View Skeleton()
+    {
+        var stack = new VerticalStackLayout { Spacing = 12, Padding = new Thickness(20, 8) };
+        foreach (double height in new double[] { 120, 72, 72, 72, 72 })
+        {
+            stack.Add(new SkeletonBox { HeightRequest = height });
+        }
+
+        SemanticProperties.SetDescription(stack, "Đang tải");
+        return stack;
+    }
+
+    // Tách theo tài khoản để đăng nhập tài khoản khác không thấy dữ liệu cũ
+    private async Task<string> CachePathAsync(ITokenStorageService tokens) =>
+        Path.Combine(FileSystem.CacheDirectory, $"screen_{CacheName}_{(await tokens.GetCachedUserAsync())?.Id:N}.json");
+
+    private static T? ReadCache(string path)
+    {
+        try
+        {
+            return File.Exists(path) ? JsonSerializer.Deserialize<T>(File.ReadAllText(path)) : null;
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    private static void WriteCache(string path, T data)
+    {
+        try
+        {
+            File.WriteAllText(path, JsonSerializer.Serialize(data));
+        }
+        catch (IOException)
+        {
+            // Mất bản lưu thì lần sau tải lại, không cần báo
+        }
+    }
+
+    // ----- Mảnh giao diện dùng chung -----
+
+    /// <summary>Thanh chuyển mục: mục đang chọn tô màu nhấn.</summary>
+    protected static View Segments(string selected, Action<string> select, params (string Key, string Text)[] items)
+    {
+        var grid = new Grid { ColumnSpacing = 8 };
+        foreach (var (key, text) in items)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            grid.Add(new OutlinedButton
+            {
+                Text = text,
+                IsCompact = true,
+                Tone = key == selected ? ComponentTone.Accent : ComponentTone.Neutral,
+                Command = new Command(() => select(key))
+            }, grid.ColumnDefinitions.Count - 1);
+        }
+
+        return grid;
+    }
+
+    protected static View Note(string title, string description) => Card(Styled(title, "VfHeading"), Styled(description, "VfCaption"));
+
+    /// <summary>Gọi một thao tác; lỗi thì báo, thành công thì tải lại.</summary>
+    protected async Task<bool> RunAsync<TValue>(Func<Task<Result<TValue>>> action, string failureTitle)
+    {
+        var result = await action();
+        if (result.IsSuccess)
+        {
+            await ReloadAsync();
+            return true;
+        }
+
+        await Dialogs.AlertAsync(failureTitle, result.ErrorCode == "NETWORK_ERROR"
+            ? "Kiểm tra kết nối mạng rồi thử lại nhé."
+            : result.ErrorMessage ?? "Bạn thử lại sau.");
+        return false;
+    }
+
+    protected static Label Styled(string text, string style)
+    {
+        var label = new Label { Text = text, VerticalOptions = LayoutOptions.Center };
+        label.SetDynamicResource(StyleProperty, style);
+        return label;
+    }
+
+    protected static View Card(params View[] children)
+    {
+        var stack = new VerticalStackLayout { Spacing = 8 };
+        foreach (var child in children) stack.Add(child);
+        return new SurfaceCard { Content = stack };
+    }
+
+    protected static PrimaryButton Action(string text, Func<Task> onTap, ComponentTone tone = ComponentTone.Success, bool enabled = true) =>
+        new() { Text = text, Tone = tone, ButtonEnabled = enabled, Command = new Command(async () => await onTap()) };
+
+    protected static View Line(View leading, View middle, View? trailing = null)
+    {
+        var grid = new Grid
+        {
+            ColumnSpacing = 12,
+            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)]
+        };
+        grid.Add(leading);
+        grid.Add(middle, 1);
+        if (trailing is not null) grid.Add(trailing, 2);
+        return grid;
+    }
+
+    protected static View Column(params View[] children)
+    {
+        var stack = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
+        foreach (var child in children) stack.Add(child);
+        return stack;
+    }
+
+    protected static Image Picture(string source, double size) =>
+        new() { Source = source, WidthRequest = size, HeightRequest = size, Aspect = Aspect.AspectFit, VerticalOptions = LayoutOptions.Center };
+}
