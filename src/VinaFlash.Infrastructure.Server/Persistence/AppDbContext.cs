@@ -80,6 +80,10 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<LeagueMember> LeagueMembers => Set<LeagueMember>();
     public DbSet<XpAnomalyFlag> XpAnomalyFlags => Set<XpAnomalyFlag>();
 
+    // Personalization & Proficiency (Giai đoạn 12)
+    public DbSet<UserLearningGoal> UserLearningGoals => Set<UserLearningGoal>();
+    public DbSet<ProficiencySnapshot> ProficiencySnapshots => Set<ProficiencySnapshot>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -754,6 +758,25 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasIndex(f => new { f.Status, f.CreatedAt });
             entity.HasIndex(f => new { f.UserId, f.WeekKey });
             entity.HasQueryFilter(f => !f.IsDeleted);
+        });
+
+        // --- Personalization & Proficiency (Giai đoạn 12) ---
+
+        builder.Entity<UserLearningGoal>(entity =>
+        {
+            entity.ToTable("user_learning_goals");
+            entity.HasKey(g => g.Id);
+            entity.HasIndex(g => g.UserId).IsUnique();
+            entity.HasQueryFilter(g => !g.IsDeleted);
+        });
+
+        builder.Entity<ProficiencySnapshot>(entity =>
+        {
+            entity.ToTable("proficiency_snapshots");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.Source).HasMaxLength(60).IsRequired();
+            entity.HasIndex(s => new { s.UserId, s.RecordedAtUtc });
+            entity.HasQueryFilter(s => !s.IsDeleted);
         });
     }
 }

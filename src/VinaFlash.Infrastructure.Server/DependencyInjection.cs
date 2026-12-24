@@ -5,6 +5,7 @@ using VinaFlash.Application.Events;
 using VinaFlash.Application.Feed;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.League;
+using VinaFlash.Application.Personalization;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
 using VinaFlash.Application.Services;
@@ -103,6 +104,7 @@ public static class DependencyInjection
         services.AddScoped<IFriendEngagementService, VinaFlash.Infrastructure.Server.Services.FriendEngagementService>();
         services.AddScoped<ISeasonalEventService, VinaFlash.Infrastructure.Server.Services.SeasonalEventService>();
         services.AddScoped<ILeagueService, VinaFlash.Infrastructure.Server.Services.LeagueService>();
+        services.AddScoped<IPersonalizationService, VinaFlash.Infrastructure.Server.Services.PersonalizationService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAuditLogService, VinaFlash.Infrastructure.Server.Services.AuditLogService>();
         services.Configure<VinaFlash.Infrastructure.Server.Storage.R2StorageOptions>(
             configuration.GetSection(VinaFlash.Infrastructure.Server.Storage.R2StorageOptions.SectionName));

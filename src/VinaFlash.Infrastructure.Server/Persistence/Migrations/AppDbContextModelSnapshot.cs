@@ -1522,6 +1522,60 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("practice_session_logs", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.ProficiencySnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("EstimatedCefr")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("ListeningScore")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OverallScore")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReadingScore")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<int>("SpeakingScore")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("VocabularyScore")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WritingScore")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "RecordedAtUtc");
+
+                    b.ToTable("proficiency_snapshots", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.ProfileTitle", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2121,6 +2175,47 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("user_inventory_items", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.UserLearningGoal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CurrentEstimatedCefr")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DailyMinutesTarget")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("GoalType")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastPlacementTestAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TargetCefr")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("user_learning_goals", (string)null);
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.UserMistake", b =>
