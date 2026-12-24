@@ -4,11 +4,12 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:LeaderboardViewModel"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False"
-    Title="Bảng xếp hạng">
+    Title="Giải đấu">
 
     <Grid RowDefinitions="Auto,Auto,*">
 
@@ -19,21 +20,7 @@
                              BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}">
 
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
-                <Border Grid.Column="0"
-                        WidthRequest="38"
-                        HeightRequest="38"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}"
-                        Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
-                        StrokeThickness="2"
-                        StrokeShape="RoundRectangle 12">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding GoBackCommand}" />
-                    </Border.GestureRecognizers>
-                    <Path Data="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"
-                          Fill="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                          Aspect="Uniform" WidthRequest="18" HeightRequest="18"
-                          HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True" />
-                </Border>
+                <components:VfIconButton Grid.Column="0" IconSource="ic_profile.png" Description="{x:Static strings:AppStrings.Profile}" Command="{Binding OpenProfileCommand}" />
 
                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
                     <Label Text="{Binding CurrentLeagueName}" Style="{StaticResource HeadlineStyle}" FontSize="20" />
@@ -113,7 +100,7 @@
         <!-- Danh sách Xếp hạng -->
         <RefreshView Grid.Row="2" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
             <ScrollView>
-                <VerticalStackLayout Padding="16,8,16,32" Spacing="10">
+                <VerticalStackLayout Padding="16,8,16,128" Spacing="10">
 
                     <!-- Lỗi / Thành công -->
                     <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
@@ -235,5 +222,7 @@
             </ScrollView>
         </RefreshView>
 
+
+        <components:AppTabBar Grid.Row="0" Grid.RowSpan="3" ActiveTab="League" />
     </Grid>
 </ContentPage>

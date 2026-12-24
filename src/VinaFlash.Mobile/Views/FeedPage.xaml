@@ -4,40 +4,37 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:FeedViewModel"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False"
-    Title="Cộng đồng">
+    Title="Bạn bè">
 
     <Grid RowDefinitions="Auto,*">
 
-        <!-- 1. Thanh tiêu đề -->
-        <Grid Grid.Row="0"
-              ColumnDefinitions="Auto,*,Auto"
-              Padding="16,14"
-              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
-            <components:OutlinedButton Grid.Column="0"
-                                       Text="Quay lại"
-                                       IsCompact="True"
-                                       Tone="Neutral"
-                                       Command="{Binding GoBackCommand}" />
-            <Label Grid.Column="1"
-                   Text="Cộng đồng"
-                   Style="{StaticResource SectionTitleStyle}"
-                   HorizontalTextAlignment="Center"
-                   VerticalTextAlignment="Center" />
-            <components:OutlinedButton Grid.Column="2"
-                                       Text="Bạn bè"
-                                       IsCompact="True"
-                                       Tone="Accent"
-                                       Command="{Binding OpenFriendsCommand}" />
-        </Grid>
+        <!-- 1. Thanh tiêu đề: chuông và thêm bạn ở góc phải -->
+        <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.TabSocial}" ShowProfile="True">
+            <components:TabHeader.Trailing>
+                <HorizontalStackLayout>
+                    <components:VfIconButton IconSource="ic_bell.png"
+                                             Description="{x:Static strings:AppStrings.Notifications}"
+                                             Command="{Binding OpenNotificationsCommand}" />
+                    <components:VfIconButton IconSource="ic_add_friend.png"
+                                             Description="{x:Static strings:AppStrings.AddFriend}"
+                                             Command="{Binding OpenFriendsCommand}" />
+                </HorizontalStackLayout>
+            </components:TabHeader.Trailing>
+        </components:TabHeader>
 
         <!-- 2. Danh sách hoạt động do hệ thống tự đăng -->
         <RefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
-                <VerticalStackLayout Padding="16,8,16,32" Spacing="14">
+                <VerticalStackLayout Padding="16,8,16,128" Spacing="14">
+
+                    <components:ListRow IconSource="chest_ready.png"
+                                        Title="{x:Static strings:AppStrings.SocialGifts}"
+                                        Command="{Binding OpenFriendEngagementCommand}" />
 
                     <!-- Lỗi / Offline -->
                     <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
@@ -161,5 +158,7 @@
                 </VerticalStackLayout>
             </ScrollView>
         </RefreshView>
+
+        <components:AppTabBar Grid.Row="0" Grid.RowSpan="2" ActiveTab="Social" />
     </Grid>
 </ContentPage>

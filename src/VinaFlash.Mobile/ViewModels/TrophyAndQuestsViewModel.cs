@@ -295,7 +295,7 @@ public sealed partial class TrophyAndQuestsViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task GoBackAsync() => await Shell.Current.GoToAsync("..");
+    private async Task OpenFriendQuestsAsync() => await Shell.Current.GoToAsync("friend-engagement");
 
     private async Task EnqueueClaimRewardsAsync(ClaimRewardResponseDto claim, bool isMedal)
     {

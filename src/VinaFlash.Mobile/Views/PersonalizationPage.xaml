@@ -145,7 +145,7 @@
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>
                                 </VerticalStackLayout>
-                                <components:OutlinedButton Text="Mở Sổ lỗi sai &amp; Tự luyện"
+                                <components:OutlinedButton Text="Ôn lỗi sai"
                                                            Tone="Accent"
                                                            Command="{Binding OpenPracticeCenterCommand}" />
                             </VerticalStackLayout>

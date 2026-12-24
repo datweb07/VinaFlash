@@ -1,3 +1,4 @@
+using VinaFlash.Application.Services;
 using VinaFlash.Mobile.Views;
 
 namespace VinaFlash.Mobile;
@@ -14,15 +15,12 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(StudyPage), typeof(StudyPage));
         Routing.RegisterRoute("lessonplayer", typeof(LessonPlayerPage));
         Routing.RegisterRoute("placement", typeof(PlacementTestPage));
-        Routing.RegisterRoute("leaderboard", typeof(LeaderboardPage));
         Routing.RegisterRoute("shop", typeof(ShopPage));
         Routing.RegisterRoute("shadowing", typeof(ShadowingPage));
         Routing.RegisterRoute("practice-center", typeof(PracticeCenterPage));
         Routing.RegisterRoute("character", typeof(CharacterPage));
-        Routing.RegisterRoute("trophy-quests", typeof(TrophyAndQuestsPage));
         Routing.RegisterRoute("friends", typeof(FriendsPage));
         Routing.RegisterRoute("public-profile", typeof(PublicProfilePage));
-        Routing.RegisterRoute("feed", typeof(FeedPage));
         Routing.RegisterRoute("friend-engagement", typeof(FriendEngagementPage));
         Routing.RegisterRoute("seasonal-events", typeof(SeasonalEventsPage));
         Routing.RegisterRoute("personalization", typeof(PersonalizationPage));
@@ -30,6 +28,20 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("notifications", typeof(NotificationSettingsPage));
         Routing.RegisterRoute("ai-tutor", typeof(AiTutorPage));
         Routing.RegisterRoute("privacy-compliance", typeof(PrivacyCompliancePage));
+Routing.RegisterRoute("decks", typeof(DecksPage));
+        Routing.RegisterRoute("stats", typeof(StatsPage));
+        Routing.RegisterRoute("profile", typeof(ProfilePage));
+        Routing.RegisterRoute("settings", typeof(SettingsPage));
+        Routing.RegisterRoute("auth", typeof(AuthPage));
+        Routing.RegisterRoute("onboarding", typeof(OnboardingPage));
+        Routing.RegisterRoute("badges", typeof(TrophyAndQuestsBadgesPage));
+
+        // Route của bản cũ: chuyển hướng sang tab mới
+        foreach (var (legacy, target) in AppRoutes.Legacy)
+        {
+            Routing.RegisterRoute(legacy, new RedirectRouteFactory(target));
+        }
+
 #if DEBUG
         Routing.RegisterRoute("reward-playground", typeof(Views.Debug.RewardPlaygroundPage));
         Routing.RegisterRoute("component-gallery", typeof(Views.Debug.ComponentGalleryPage));

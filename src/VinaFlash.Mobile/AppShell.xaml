@@ -7,23 +7,13 @@
     Shell.FlyoutBehavior="Disabled"
     Title="VinaFlash">
 
+    <!-- Thanh tab gốc bị ẩn ở từng trang; điều hướng bằng AppTabBar -->
     <TabBar>
-        <ShellContent
-            Title="Học"
-            ContentTemplate="{DataTemplate views:LearnPage}"
-            Route="learn" />
-        <ShellContent
-            Title="Ôn tập"
-            ContentTemplate="{DataTemplate views:DecksPage}"
-            Route="review" />
-        <ShellContent
-            Title="Thành tích"
-            ContentTemplate="{DataTemplate views:StatsPage}"
-            Route="achievements" />
-        <ShellContent
-            Title="Hồ sơ"
-            ContentTemplate="{DataTemplate views:AccountPage}"
-            Route="profile" />
+        <ShellContent Title="Học" ContentTemplate="{DataTemplate views:LearnPage}" Route="learn" />
+        <ShellContent Title="Luyện tập" ContentTemplate="{DataTemplate views:PracticePage}" Route="practice" />
+        <ShellContent Title="Nhiệm vụ" ContentTemplate="{DataTemplate views:TrophyAndQuestsPage}" Route="quests" />
+        <ShellContent Title="Giải đấu" ContentTemplate="{DataTemplate views:LeaderboardPage}" Route="league" />
+        <ShellContent Title="Bạn bè" ContentTemplate="{DataTemplate views:FeedPage}" Route="social" />
     </TabBar>
 
 </Shell>

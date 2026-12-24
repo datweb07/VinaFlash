@@ -1,0 +1,100 @@
+using System.Resources;
+
+namespace VinaFlash.Mobile.Resources.Strings;
+
+/// <summary>Truy cập chữ hiển thị trong AppStrings.resx. Thêm chuỗi mới: thêm vào .resx và một dòng ở đây.</summary>
+public static class AppStrings
+{
+    private static readonly ResourceManager Manager =
+        new("VinaFlash.Mobile.Resources.Strings.AppStrings", typeof(AppStrings).Assembly);
+
+    private static string Get(string key) => Manager.GetString(key) ?? key;
+
+    public static string TabLearn => Get(nameof(TabLearn));
+    public static string TabPractice => Get(nameof(TabPractice));
+    public static string TabQuests => Get(nameof(TabQuests));
+    public static string TabLeague => Get(nameof(TabLeague));
+    public static string TabSocial => Get(nameof(TabSocial));
+    public static string Back => Get(nameof(Back));
+    public static string Profile => Get(nameof(Profile));
+    public static string Settings => Get(nameof(Settings));
+    public static string Later => Get(nameof(Later));
+    public static string Continue => Get(nameof(Continue));
+    public static string Cancel => Get(nameof(Cancel));
+    public static string Loading => Get(nameof(Loading));
+    public static string PracticeDecks => Get(nameof(PracticeDecks));
+    public static string PracticeCenter => Get(nameof(PracticeCenter));
+    public static string PracticeSkills => Get(nameof(PracticeSkills));
+    public static string PracticeSpeak => Get(nameof(PracticeSpeak));
+    public static string PracticeExplore => Get(nameof(PracticeExplore));
+    public static string PracticeLibrary => Get(nameof(PracticeLibrary));
+    public static string PracticeStats => Get(nameof(PracticeStats));
+    public static string PracticeTutor => Get(nameof(PracticeTutor));
+    public static string SocialGifts => Get(nameof(SocialGifts));
+    public static string AddFriend => Get(nameof(AddFriend));
+    public static string Notifications => Get(nameof(Notifications));
+    public static string QuestsFriends => Get(nameof(QuestsFriends));
+    public static string ProfileJoined => Get(nameof(ProfileJoined));
+    public static string ProfileFriends => Get(nameof(ProfileFriends));
+    public static string ProfileStreak => Get(nameof(ProfileStreak));
+    public static string ProfileXp => Get(nameof(ProfileXp));
+    public static string ProfileRank => Get(nameof(ProfileRank));
+    public static string ProfileWords => Get(nameof(ProfileWords));
+    public static string ProfileBadges => Get(nameof(ProfileBadges));
+    public static string SeeAll => Get(nameof(SeeAll));
+    public static string ProfileSkills => Get(nameof(ProfileSkills));
+    public static string ProfileFriendStreaks => Get(nameof(ProfileFriendStreaks));
+    public static string ChangeOutfit => Get(nameof(ChangeOutfit));
+    public static string StreakDays => Get(nameof(StreakDays));
+    public static string Guest => Get(nameof(Guest));
+    public static string GuestHint => Get(nameof(GuestHint));
+    public static string SignIn => Get(nameof(SignIn));
+    public static string SignUp => Get(nameof(SignUp));
+    public static string HaveAccount => Get(nameof(HaveAccount));
+    public static string NoAccount => Get(nameof(NoAccount));
+    public static string DisplayName => Get(nameof(DisplayName));
+    public static string Email => Get(nameof(Email));
+    public static string Password => Get(nameof(Password));
+    public static string PasswordHint => Get(nameof(PasswordHint));
+    public static string AuthFailed => Get(nameof(AuthFailed));
+    public static string NoNetwork => Get(nameof(NoNetwork));
+    public static string SectionAccount => Get(nameof(SectionAccount));
+    public static string SectionLearning => Get(nameof(SectionLearning));
+    public static string SectionSoundDisplay => Get(nameof(SectionSoundDisplay));
+    public static string SectionPrivacy => Get(nameof(SectionPrivacy));
+    public static string SectionAbout => Get(nameof(SectionAbout));
+    public static string PrivacyRow => Get(nameof(PrivacyRow));
+    public static string ProfileVisibilityRow => Get(nameof(ProfileVisibilityRow));
+    public static string NotificationRow => Get(nameof(NotificationRow));
+    public static string DailyGoal => Get(nameof(DailyGoal));
+    public static string ShowHearts => Get(nameof(ShowHearts));
+    public static string Haptic => Get(nameof(Haptic));
+    public static string Sound => Get(nameof(Sound));
+    public static string DarkMode => Get(nameof(DarkMode));
+    public static string ReduceMotion => Get(nameof(ReduceMotion));
+    public static string HighContrast => Get(nameof(HighContrast));
+    public static string Version => Get(nameof(Version));
+    public static string SignOut => Get(nameof(SignOut));
+    public static string SignOutQuestion => Get(nameof(SignOutQuestion));
+    public static string SignOutDetail => Get(nameof(SignOutDetail));
+    public static string UpdatedAt => Get(nameof(UpdatedAt));
+    public static string WelcomeTitle => Get(nameof(WelcomeTitle));
+    public static string WelcomeBody => Get(nameof(WelcomeBody));
+    public static string Start => Get(nameof(Start));
+    public static string ReasonTitle => Get(nameof(ReasonTitle));
+    public static string ReasonWork => Get(nameof(ReasonWork));
+    public static string ReasonStudy => Get(nameof(ReasonStudy));
+    public static string ReasonTravel => Get(nameof(ReasonTravel));
+    public static string ReasonFun => Get(nameof(ReasonFun));
+    public static string GoalTitle => Get(nameof(GoalTitle));
+    public static string GoalXp => Get(nameof(GoalXp));
+    public static string LevelTitle => Get(nameof(LevelTitle));
+    public static string LevelNew => Get(nameof(LevelNew));
+    public static string LevelSome => Get(nameof(LevelSome));
+    public static string SaveTitle => Get(nameof(SaveTitle));
+    public static string SaveBody => Get(nameof(SaveBody));
+    public static string ReminderTitle => Get(nameof(ReminderTitle));
+    public static string ReminderBody => Get(nameof(ReminderBody));
+    public static string ReminderAllow => Get(nameof(ReminderAllow));
+    public static string EventBadgeName => Get(nameof(EventBadgeName));
+}

@@ -1,0 +1,46 @@
+using VinaFlash.Mobile.Components;
+
+namespace VinaFlash.Mobile.Views;
+
+/// <summary>Khung chung của các trang dựng bằng component: tiêu đề, thân cuộn, thanh tab (nếu là trang tab).</summary>
+public abstract class VfPage : ContentPage
+{
+    protected VfPage(string title, bool back = false, bool profile = false, AppTab? tab = null, View? trailing = null)
+    {
+        Title = title;
+        Shell.SetNavBarIsVisible(this, false);
+        Shell.SetTabBarIsVisible(this, false);
+
+        Body = new VerticalStackLayout { Spacing = 12, Padding = new Thickness(20, 8, 20, tab is null ? 32 : 128) };
+
+        var root = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
+        root.Add(new TabHeader { Title = title, ShowBack = back, ShowProfile = profile, Trailing = trailing });
+        root.Add(new ScrollView { Content = Body }, 0, 1);
+
+        if (tab is { } active)
+        {
+            var bar = new AppTabBar { ActiveTab = active };
+            root.Add(bar);
+            Grid.SetRowSpan(bar, 2);
+        }
+
+        Content = root;
+    }
+
+    protected VerticalStackLayout Body { get; }
+
+    protected static T Service<T>() where T : notnull =>
+        IPlatformApplication.Current!.Services.GetRequiredService<T>();
+
+    protected static Label Styled(string text, string style)
+    {
+        var label = new Label { Text = text };
+        label.SetDynamicResource(StyleProperty, style);
+        return label;
+    }
+
+    protected static void Go(string route) => _ = Shell.Current.GoToAsync(route);
+
+    protected static ListRow Row(string icon, string title, string route, int badge = 0) =>
+        new() { IconSource = icon, Title = title, BadgeCount = badge, Command = new Command(() => Go(route)) };
+}

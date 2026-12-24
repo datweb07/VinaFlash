@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:av="clr-namespace:VinaFlash.Application.Avatar;assembly=VinaFlash.Application"
+    xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:PublicProfileViewModel"
     Shell.NavBarIsVisible="False"
@@ -39,6 +40,8 @@
         <RefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16,10,16,32" Spacing="16">
+
+                <components:ListRow x:Name="GiftRow" IconSource="chest_ready.png" Title="{x:Static strings:AppStrings.SocialGifts}" />
 
                     <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
                         <Label Text="{Binding ErrorMessage}"

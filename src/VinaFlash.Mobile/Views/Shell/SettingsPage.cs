@@ -1,0 +1,158 @@
+using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Interfaces;
+using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Mobile.Services;
+
+namespace VinaFlash.Mobile.Views;
+
+/// <summary>Cài đặt, mở từ bánh răng trong Hồ sơ.</summary>
+public sealed class SettingsPage : VfPage
+{
+    private const string TimeZone = "Asia/Ho_Chi_Minh";
+    private int _versionTaps;
+
+    public SettingsPage() : base(AppStrings.Settings, back: true)
+    {
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await BuildAsync();
+    }
+
+    private async Task BuildAsync()
+    {
+        var tokens = Service<ITokenStorageService>();
+        var preferences = Service<IAppPreferencesService>();
+        var learning = Service<ILocalLearningRepository>();
+        var stats = await learning.GetProfileStatsAsync();
+        var user = await tokens.GetCachedUserAsync();
+        bool signedIn = user is not null && !string.IsNullOrWhiteSpace(await tokens.GetAccessTokenAsync());
+        var reminder = Service<IDailyReminderService>();
+
+        Body.Clear();
+
+        Body.Add(new SectionHeader { Title = AppStrings.SectionAccount });
+        Body.Add(signedIn ? Styled(user!.Email, "VfBody") : Row("ic_profile.png", AppStrings.SignIn, "auth"));
+        if (signedIn && Service<ISyncService>().LastSyncedAtUtc is { } synced)
+        {
+            Body.Add(Styled(string.Format(AppStrings.UpdatedAt, synced.ToLocalTime().ToString("HH:mm")), "VfCaption"));
+        }
+
+        Body.Add(new SectionHeader { Title = AppStrings.SectionLearning });
+        Body.Add(Styled(AppStrings.DailyGoal, "VfHeading"));
+        var goals = new Grid { ColumnSpacing = 8 };
+        foreach (var (goal, index) in new[] { 10, 20, 30, 50 }.Select((g, i) => (g, i)))
+        {
+            goals.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            goals.Add(new OutlinedButton
+            {
+                Text = string.Format(AppStrings.GoalXp, goal),
+                IsCompact = true,
+                Tone = goal == stats.DailyGoalXp ? ComponentTone.Accent : ComponentTone.Neutral,
+                Command = new Command(async () =>
+                {
+                    await learning.UpdatePreferencesLocallyAsync(goal, TimeZone);
+                    Service<IAutoSyncCoordinator>().ScheduleSync();
+                    if (signedIn) await Service<IApiClient>().UpdateLearningPreferencesAsync(new UpdateLearningPreferencesRequest(goal, TimeZone));
+                    await BuildAsync();
+                })
+            }, index);
+        }
+
+        Body.Add(goals);
+
+        Body.Add(new SectionHeader { Title = AppStrings.Notifications });
+        Body.Add(Row("ic_bell.png", AppStrings.NotificationRow, "notifications"));
+
+        Body.Add(new SectionHeader { Title = AppStrings.SectionSoundDisplay });
+        var app = Microsoft.Maui.Controls.Application.Current!;
+        Toggle(AppStrings.Sound, preferences.SoundEnabled, v => preferences.SoundEnabled = v);
+        Toggle(AppStrings.Haptic, preferences.HapticEnabled, v => preferences.HapticEnabled = v);
+        Toggle(AppStrings.DarkMode, app.RequestedTheme == AppTheme.Dark, v =>
+        {
+            preferences.DarkModeOverride = v;
+            app.UserAppTheme = v ? AppTheme.Dark : AppTheme.Light;
+        });
+        Toggle(AppStrings.ReduceMotion, preferences.ReduceMotionEnabled, v => preferences.ReduceMotionEnabled = v);
+        Toggle(AppStrings.HighContrast, preferences.HighContrastEnabled, v =>
+        {
+            preferences.HighContrastEnabled = v;
+            DesignTheme.SetHighContrast(v);
+        });
+
+        Body.Add(new SectionHeader { Title = AppStrings.SectionPrivacy });
+        Body.Add(Row("tab_social.png", AppStrings.ProfileVisibilityRow, "friends?tab=privacy"));
+        Body.Add(Row("ic_lock.png", AppStrings.PrivacyRow, "privacy-compliance"));
+
+        Body.Add(new SectionHeader { Title = AppStrings.SectionAbout });
+        var version = Styled(string.Format(AppStrings.Version, AppInfo.Current.VersionString), "VfCaption");
+        version.MinimumHeightRequest = 48;
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += async (_, _) => await OnVersionTappedAsync();
+        version.GestureRecognizers.Add(tap);
+        Body.Add(version);
+
+        if (signedIn)
+        {
+            Body.Add(new PrimaryButton { Text = AppStrings.SignOut, Tone = ComponentTone.Error, Command = new Command(async () => await SignOutAsync()) });
+        }
+    }
+
+    private void Toggle(string title, bool value, Action<bool> changed)
+    {
+        var toggle = new VfToggleSwitch { IsToggled = value, VerticalOptions = LayoutOptions.Center };
+        SemanticProperties.SetDescription(toggle, title);
+        toggle.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == VfToggleSwitch.IsToggledProperty.PropertyName) changed(toggle.IsToggled);
+        };
+
+        var row = new Grid { MinimumHeightRequest = 56, ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 12 };
+        var label = Styled(title, "VfHeading");
+        label.VerticalOptions = LayoutOptions.Center;
+        row.Add(label);
+        row.Add(toggle, 1);
+        Body.Add(row);
+    }
+
+    /// <summary>Công cụ phát triển: chạm 7 lần vào số phiên bản, chỉ có ở bản debug.</summary>
+    private async Task OnVersionTappedAsync()
+    {
+        if (++_versionTaps < 7) return;
+        _versionTaps = 0;
+#if DEBUG
+        const string playground = "Phòng thử hiệu ứng", gallery = "Component";
+        var choice = await DisplayActionSheetAsync("Debug", AppStrings.Cancel, null, playground, gallery);
+        if (choice == playground) Go("reward-playground");
+        else if (choice == gallery) Go("component-gallery");
+#else
+        await Task.CompletedTask;
+#endif
+    }
+
+    private async Task SignOutAsync()
+    {
+        if (!await Service<IVfDialogService>().ConfirmAsync(
+                AppStrings.SignOutQuestion, AppStrings.SignOutDetail, AppStrings.SignOut, AppStrings.Cancel, isDanger: true))
+        {
+            return;
+        }
+
+        var tokens = Service<ITokenStorageService>();
+        try
+        {
+            var refresh = await tokens.GetRefreshTokenAsync();
+            if (!string.IsNullOrWhiteSpace(refresh)) await Service<IApiClient>().LogoutAsync(refresh);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message);
+        }
+
+        await tokens.ClearSessionAsync();
+        await BuildAsync();
+    }
+}

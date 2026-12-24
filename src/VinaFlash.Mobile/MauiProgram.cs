@@ -58,7 +58,6 @@ public static class MauiProgram
         builder.Services.AddSingleton<LearnViewModel>();
         builder.Services.AddSingleton<DecksViewModel>();
         builder.Services.AddSingleton<StatsViewModel>();
-        builder.Services.AddSingleton<AccountViewModel>();
         builder.Services.AddTransient<DeckDetailViewModel>();
         builder.Services.AddTransient<CardEditorViewModel>();
         builder.Services.AddTransient<StudyViewModel>();
@@ -69,7 +68,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ShadowingViewModel>();
         builder.Services.AddTransient<PracticeCenterViewModel>();
         builder.Services.AddTransient<CharacterViewModel>();
-        builder.Services.AddTransient<TrophyAndQuestsViewModel>();
+        builder.Services.AddSingleton<TrophyAndQuestsViewModel>();
         builder.Services.AddTransient<FriendsViewModel>();
         builder.Services.AddTransient<PublicProfileViewModel>();
         builder.Services.AddTransient<FeedViewModel>();
@@ -83,9 +82,14 @@ public static class MauiProgram
 
         // 4. Đăng ký Views
         builder.Services.AddSingleton<LearnPage>();
-        builder.Services.AddSingleton<DecksPage>();
-        builder.Services.AddSingleton<StatsPage>();
-        builder.Services.AddSingleton<AccountPage>();
+        builder.Services.AddTransient<DecksPage>();
+        builder.Services.AddTransient<StatsPage>();
+        builder.Services.AddSingleton<PracticePage>();
+        builder.Services.AddTransient<ProfilePage>();
+        builder.Services.AddTransient<SettingsPage>();
+        builder.Services.AddTransient<AuthPage>();
+        builder.Services.AddTransient<OnboardingPage>();
+        builder.Services.AddTransient<TrophyAndQuestsBadgesPage>();
         builder.Services.AddTransient<DeckDetailPage>();
         builder.Services.AddTransient<CardEditorPage>();
         builder.Services.AddTransient<StudyPage>();

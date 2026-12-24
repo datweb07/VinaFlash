@@ -3,9 +3,16 @@
     x:Class="VinaFlash.Mobile.Components.TopStatsBar"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    x:Name="Root">
+    x:Name="Root"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings">
 
-    <VerticalStackLayout Spacing="0"
+    <Grid ColumnDefinitions="Auto,*"
+          BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+
+    <components:VfIconButton Grid.Column="0" Margin="8,0,0,0" IconSource="ic_profile.png" Description="{x:Static strings:AppStrings.Profile}" Command="{Binding OpenProfileCommand, Source={x:Reference Root}}" />
+
+    <VerticalStackLayout Grid.Column="1" Spacing="0"
                          BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
 
         <!-- Mode A: Học (Tiếng Anh bên trái • Streak + Xu + Kim cương bên phải, chạm vào Ví mở Cửa hàng) -->
@@ -161,5 +168,6 @@
         <BoxView HeightRequest="2"
                  BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
     </VerticalStackLayout>
+    </Grid>
 
 </ContentView>
