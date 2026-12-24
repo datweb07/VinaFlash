@@ -10,6 +10,7 @@ using VinaFlash.Application.Events;
 using VinaFlash.Application.Feed;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.League;
+using VinaFlash.Application.Personalization;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
 using VinaFlash.Application.Social;
@@ -297,6 +298,18 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<ScopedLeaderboardDto>> GetScopedLeaderboardAsync(VinaFlash.Domain.Enums.LeaderboardScope scope, int limit = 50, CancellationToken ct = default) =>
         SendAuthorizedAsync<ScopedLeaderboardDto>(HttpMethod.Get, $"/api/leaderboards?scope={scope}&limit={Math.Clamp(limit, 5, 100)}", body: null, expectBody: true, ct);
+
+    public Task<Result<PersonalizedDashboardDto>> GetPersonalizationDashboardAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<PersonalizedDashboardDto>(HttpMethod.Get, "/api/personalization/dashboard", body: null, expectBody: true, ct);
+
+    public Task<Result<UserLearningGoalDto>> UpdateLearningGoalAsync(UpdateLearningGoalRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<UserLearningGoalDto>(HttpMethod.Put, "/api/personalization/goal", request, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<AdaptivePlacementQuestionDto>>> GetAdaptivePlacementBankAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<AdaptivePlacementQuestionDto>>(HttpMethod.Get, "/api/personalization/placement-bank", body: null, expectBody: true, ct);
+
+    public Task<Result<AdaptivePlacementResultDto>> SubmitAdaptivePlacementAsync(SubmitAdaptivePlacementRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<AdaptivePlacementResultDto>(HttpMethod.Post, "/api/personalization/placement-submit", request, expectBody: true, ct);
 
     private async Task<Result<T>> SendAnonymousAsync<T>(
         HttpMethod method,

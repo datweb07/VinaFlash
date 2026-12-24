@@ -5,6 +5,7 @@ using VinaFlash.Application.Economy;
 using VinaFlash.Application.Events;
 using VinaFlash.Application.Feed;
 using VinaFlash.Application.League;
+using VinaFlash.Application.Personalization;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Quests;
 using VinaFlash.Application.Social;
@@ -95,4 +96,10 @@ public interface IApiClient
     Task<Result<LeagueOverviewDto>> GetMyLeagueOverviewAsync(CancellationToken ct = default);
     Task<Result<ClaimLeagueRewardResponseDto>> ClaimLeagueRewardAsync(Guid leagueMemberId, CancellationToken ct = default);
     Task<Result<ScopedLeaderboardDto>> GetScopedLeaderboardAsync(VinaFlash.Domain.Enums.LeaderboardScope scope, int limit = 50, CancellationToken ct = default);
+
+    // Personalization & Adaptive Placement 2.0 (Giai đoạn 12)
+    Task<Result<PersonalizedDashboardDto>> GetPersonalizationDashboardAsync(CancellationToken ct = default);
+    Task<Result<UserLearningGoalDto>> UpdateLearningGoalAsync(UpdateLearningGoalRequest request, CancellationToken ct = default);
+    Task<Result<IReadOnlyList<AdaptivePlacementQuestionDto>>> GetAdaptivePlacementBankAsync(CancellationToken ct = default);
+    Task<Result<AdaptivePlacementResultDto>> SubmitAdaptivePlacementAsync(SubmitAdaptivePlacementRequest request, CancellationToken ct = default);
 }

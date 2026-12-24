@@ -180,6 +180,17 @@
                     </VerticalStackLayout>
                 </components:SurfaceCard>
 
+                <!-- Đo trình độ Radar & Cá nhân hóa -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Đo trình độ &amp; Cá nhân hóa" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="Biểu đồ Radar 5 kỹ năng, Placement Test 2.0 thích ứng A1–B2, chọn mục tiêu học và nhắc ôn bài cũ." Style="{StaticResource CaptionStyle}" />
+                        <components:OutlinedButton Text="Mở Đo trình độ &amp; Mục tiêu"
+                                                   Tone="Accent"
+                                                   Command="{Binding OpenPersonalizationCommand}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
                 <!-- Sự kiện theo mùa -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">

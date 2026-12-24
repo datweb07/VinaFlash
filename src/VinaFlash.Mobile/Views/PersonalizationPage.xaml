@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.PersonalizationPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
+    xmlns:pers="clr-namespace:VinaFlash.Application.Personalization;assembly=VinaFlash.Application"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    x:DataType="vm:PersonalizationViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    Title="Đo trình độ &amp; Cá nhân hóa">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- 1. Thanh tiêu đề -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Padding="16,14"
+              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+            <components:OutlinedButton Grid.Column="0"
+                                       Text="Quay lại"
+                                       IsCompact="True"
+                                       Tone="Neutral"
+                                       Command="{Binding GoBackCommand}" />
+            <Label Grid.Column="1"
+                   Text="Trình độ &amp; Mục tiêu"
+                   Style="{StaticResource SectionTitleStyle}"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center" />
+            <components:OutlinedButton Grid.Column="2"
+                                       Text="Chia sẻ"
+                                       IsCompact="True"
+                                       Tone="Accent"
+                                       Command="{Binding RequestShareCardCommand}" />
+        </Grid>
+
+        <!-- 2. 3 Tab con -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,*,*"
+              ColumnSpacing="8"
+              Padding="16,0,16,10">
+            <components:OutlinedButton Grid.Column="0" Text="Biểu đồ Radar" IsCompact="True"
+                                       Tone="{Binding OverviewTabTone}"
+                                       Command="{Binding SelectTabCommand}" CommandParameter="Overview" />
+            <components:OutlinedButton Grid.Column="1" Text="Mục tiêu" IsCompact="True"
+                                       Tone="{Binding GoalTabTone}"
+                                       Command="{Binding SelectTabCommand}" CommandParameter="Goal" />
+            <components:OutlinedButton Grid.Column="2" Text="Kiểm tra 2.0" IsCompact="True"
+                                       Tone="{Binding PlacementTabTone}"
+                                       Command="{Binding SelectTabCommand}" CommandParameter="Placement" />
+        </Grid>
+
+        <!-- 3. Nội dung chính -->
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,6,16,32" Spacing="14">
+
+                    <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                    </Border>
+
+                    <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                            Style="{StaticResource SuccessBannerStyle}">
+                        <Label Text="{Binding StatusMessage}"
+                               FontFamily="NunitoBold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    </Border>
+
+                    <!-- ==================== TAB 1: BIỂU ĐỒ RADAR & ÔN TẬP ==================== -->
+                    <VerticalStackLayout IsVisible="{Binding IsOverviewTab}" Spacing="14">
+
+                        <!-- Thẻ trình độ có thể chụp ảnh chia sẻ -->
+                        <Border x:Name="ProficiencyShareCard"
+                                Style="{StaticResource CardContainerStyle}"
+                                Padding="16">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="Ước lượng trình độ tiếng Anh VinaFlash"
+                                       Style="{StaticResource SectionTitleStyle}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding OverallScoreBadge}"
+                                       FontFamily="NunitoExtraBold"
+                                       FontSize="17"
+                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding GoalSummaryText}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       HorizontalTextAlignment="Center" />
+
+                                <GraphicsView x:Name="RadarChartCanvas"
+                                              WidthRequest="260"
+                                              HeightRequest="240"
+                                              HorizontalOptions="Center" />
+
+                                <Label Text="{Binding DisclaimerText}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       FontSize="11"
+                                       HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <components:PrimaryButton Text="📤 Chia sẻ thẻ trình độ (PNG)"
+                                                  Command="{Binding RequestShareCardCommand}" />
+
+                        <!-- Nhắc ôn lại bài cũ theo đường cong quên -->
+                        <components:SurfaceCard IsVisible="{Binding HasDecayReminders}" IsElevated="True">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="⏰ Nhắc ôn lại bài cũ" Style="{StaticResource SectionTitleStyle}" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding DecayReminders}" Spacing="8">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="pers:LessonDecayReminderDto">
+                                            <Border Style="{StaticResource CardContainerStyle}" Padding="12">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                                        <Label Text="{Binding LessonTitle}" FontFamily="NunitoExtraBold" FontSize="14" />
+                                                        <Label Text="{Binding ReasonVi}" Style="{StaticResource CaptionStyle}" FontSize="12" />
+                                                    </VerticalStackLayout>
+                                                    <components:OutlinedButton Grid.Column="1"
+                                                                               Text="Ôn ngay"
+                                                                               IsCompact="True"
+                                                                               Tone="Accent"
+                                                                               Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonalizationViewModel}}, Path=OpenDecayLessonCommand}"
+                                                                               CommandParameter="{Binding .}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </components:SurfaceCard>
+
+                        <!-- Lỗi hay mắc -->
+                        <components:SurfaceCard IsVisible="{Binding HasWeakTopics}" IsElevated="True">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="🎯 Chủ đề cần luyện thêm" Style="{StaticResource SectionTitleStyle}" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding WeakTopics}" Spacing="8">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="pers:WeakTopicRecommendationDto">
+                                            <Border Style="{StaticResource CardContainerStyle}" Padding="12">
+                                                <VerticalStackLayout Spacing="2">
+                                                    <Label Text="{Binding SuggestedActionVi}" FontFamily="NunitoBold" FontSize="13" />
+                                                </VerticalStackLayout>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                                <components:OutlinedButton Text="Mở Sổ lỗi sai &amp; Tự luyện"
+                                                           Tone="Accent"
+                                                           Command="{Binding OpenPracticeCenterCommand}" />
+                            </VerticalStackLayout>
+                        </components:SurfaceCard>
+
+                        <!-- Lịch sử tiến bộ -->
+                        <components:SurfaceCard IsVisible="{Binding HasHistory}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="📈 Lịch sử tiến bộ" Style="{StaticResource SectionTitleStyle}" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="6">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="pers:ProficiencyHistoryPointDto">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                                <Label Grid.Column="0" Text="{Binding RecordedAtUtc, StringFormat='{0:dd/MM/yyyy}'}" Style="{StaticResource CaptionStyle}" />
+                                                <Label Grid.Column="1" Text="{Binding EstimatedCefr}" FontFamily="NunitoExtraBold" />
+                                                <Label Grid.Column="2" Text="{Binding OverallScore, StringFormat='{0}/100'}" FontFamily="NunitoBold" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </components:SurfaceCard>
+                    </VerticalStackLayout>
+
+                    <!-- ==================== TAB 2: MỤC TIÊU HỌC TẬP ==================== -->
+                    <VerticalStackLayout IsVisible="{Binding IsGoalTab}" Spacing="14">
+                        <components:SurfaceCard IsElevated="True">
+                            <VerticalStackLayout Spacing="12">
+                                <Label Text="Bạn học tiếng Anh vì mục tiêu gì?" Style="{StaticResource SectionTitleStyle}" />
+                                <FlexLayout Wrap="Wrap" JustifyContent="Start">
+                                    <components:OutlinedButton Text="Giao tiếp" IsCompact="True" Margin="0,0,6,6"
+                                                               Tone="{Binding GoalCommTone}"
+                                                               Command="{Binding SelectGoalTypeCommand}" CommandParameter="DailyCommunication" />
+                                    <components:OutlinedButton Text="Du lịch" IsCompact="True" Margin="0,0,6,6"
+                                                               Tone="{Binding GoalTravelTone}"
+                                                               Command="{Binding SelectGoalTypeCommand}" CommandParameter="Travel" />
+                                    <components:OutlinedButton Text="IELTS" IsCompact="True" Margin="0,0,6,6"
+                                                               Tone="{Binding GoalIeltsTone}"
+                                                               Command="{Binding SelectGoalTypeCommand}" CommandParameter="Ielts" />
+                                    <components:OutlinedButton Text="TOEIC" IsCompact="True" Margin="0,0,6,6"
+                                                               Tone="{Binding GoalToeicTone}"
+                                                               Command="{Binding SelectGoalTypeCommand}" CommandParameter="Toeic" />
+                                    <components:OutlinedButton Text="Công việc" IsCompact="True" Margin="0,0,6,6"
+                                                               Tone="{Binding GoalWorkTone}"
+                                                               Command="{Binding SelectGoalTypeCommand}" CommandParameter="WorkCareer" />
+                                </FlexLayout>
+
+                                <Label Text="Chủ đề ưu tiên gợi ý theo mục tiêu:" Style="{StaticResource FieldLabelStyle}" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding GoalFocusTopics}" Spacing="4">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Label Text="{Binding ., StringFormat='• {0}'}" Style="{StaticResource CaptionStyle}" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+
+                                <Label Text="Trình độ mục tiêu" Style="{StaticResource FieldLabelStyle}" />
+                                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                    <components:OutlinedButton Grid.Column="0" Text="A2" IsCompact="True" Tone="Neutral"
+                                                               Command="{Binding SelectTargetCefrCommand}" CommandParameter="A2" />
+                                    <components:OutlinedButton Grid.Column="1" Text="B1" IsCompact="True" Tone="Neutral"
+                                                               Command="{Binding SelectTargetCefrCommand}" CommandParameter="B1" />
+                                    <components:OutlinedButton Grid.Column="2" Text="B2" IsCompact="True" Tone="Neutral"
+                                                               Command="{Binding SelectTargetCefrCommand}" CommandParameter="B2" />
+                                </Grid>
+
+                                <Label Text="{Binding GoalSummaryText}" FontFamily="NunitoBold" FontSize="13" />
+
+                                <components:PrimaryButton Text="Lưu mục tiêu học tập"
+                                                          IsLoading="{Binding IsBusy}"
+                                                          Command="{Binding SaveGoalCommand}" />
+                            </VerticalStackLayout>
+                        </components:SurfaceCard>
+                    </VerticalStackLayout>
+
+                    <!-- ==================== TAB 3: PLACEMENT TEST 2.0 THÍCH ỨNG ==================== -->
+                    <VerticalStackLayout IsVisible="{Binding IsPlacementTab}" Spacing="14">
+                        <components:SurfaceCard IsVisible="{Binding IsPlacementIdle}" IsElevated="True">
+                            <VerticalStackLayout Spacing="12">
+                                <Label Text="Kiểm tra trình độ thích ứng 2.0" Style="{StaticResource SectionTitleStyle}" />
+                                <Label Text="8 câu hỏi tự động tăng/giảm độ khó từ A1 đến B2 theo từng câu trả lời của bạn để ước lượng nhanh biểu đồ Radar 5 kỹ năng."
+                                       Style="{StaticResource CaptionStyle}" />
+                                <Label Text="{Binding DisclaimerText}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       FontSize="12" />
+                                <components:PrimaryButton Text="Bắt đầu kiểm tra 2.0"
+                                                          Command="{Binding StartAdaptivePlacementCommand}" />
+                            </VerticalStackLayout>
+                        </components:SurfaceCard>
+
+                        <components:SurfaceCard IsVisible="{Binding IsPlacementRunning}" IsElevated="True">
+                            <VerticalStackLayout Spacing="12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Grid.Column="0" Text="{Binding PlacementProgressText}" FontFamily="NunitoExtraBold" FontSize="14" />
+                                    <Label Grid.Column="1" Text="{Binding PlacementDifficultyBadge}"
+                                           FontFamily="NunitoBold" FontSize="12"
+                                           TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+                                </Grid>
+
+                                <Label Text="{Binding CurrentQuestion.Prompt}"
+                                       FontFamily="NunitoExtraBold"
+                                       FontSize="16"
+                                       LineBreakMode="WordWrap" />
+
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding CurrentOptions}" Spacing="8">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:AdaptiveOptionRow">
+                                            <components:OutlinedButton Text="{Binding OptionText}"
+                                                                       Tone="Neutral"
+                                                                       Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonalizationViewModel}}, Path=SubmitPlacementAnswerCommand}"
+                                                                       CommandParameter="{Binding .}" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+
+                                <Label IsVisible="{Binding LastAnswerFeedback, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                                       Text="{Binding LastAnswerFeedback}"
+                                       Style="{StaticResource CaptionStyle}" />
+                            </VerticalStackLayout>
+                        </components:SurfaceCard>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>
