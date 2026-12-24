@@ -42,11 +42,11 @@ public sealed class AppTabBar : VfComponent
             Drawable = new NotchedBarDrawable(ThemeTokenHelper.Themed("SurfaceElevated"), ThemeTokenHelper.Themed("Border"))
         });
 
-        var row = new Grid { HeightRequest = 64, VerticalOptions = LayoutOptions.End, Padding = new Thickness(6, 0) };
+        var row = new Grid { HeightRequest = 64, VerticalOptions = LayoutOptions.End, Padding = new Thickness(2, 0) };
         for (int i = 0; i < Tabs.Length; i++)
         {
             // Ô giữa rộng hơn để chừa đủ chỗ cho vết lõm
-            row.ColumnDefinitions.Add(new ColumnDefinition(i == (int)AppTab.Learn ? new GridLength(96) : GridLength.Star));
+            row.ColumnDefinitions.Add(new ColumnDefinition(i == (int)AppTab.Learn ? new GridLength(80) : GridLength.Star));
         }
 
         foreach (AppTab tab in Enum.GetValues<AppTab>())
@@ -72,7 +72,7 @@ public sealed class AppTabBar : VfComponent
         var cell = Box(content,
             selected ? ThemeTokenHelper.Themed("SecondarySoft") : Colors.Transparent,
             selected ? ThemeTokenHelper.Get("SecondaryLight") : Colors.Transparent, 12);
-        cell.Margin = new Thickness(1, 6);
+        cell.Margin = new Thickness(0, 6);
         return Tappable(cell, Describe(tab, name()), () => Open(tab));
     }
 
@@ -113,6 +113,8 @@ public sealed class AppTabBar : VfComponent
         label.FontFamily = "NunitoExtraBold";
         label.HorizontalOptions = LayoutOptions.Center;
         label.MaxLines = 1;
+        // Ô trên thanh dưới hẹp: phóng chữ hệ thống làm mất chữ, nên nhãn giữ nguyên cỡ (trình đọc màn hình vẫn đọc đủ)
+        label.FontAutoScalingEnabled = false;
         return label;
     }
 

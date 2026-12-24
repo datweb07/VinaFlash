@@ -391,7 +391,7 @@ export default function ContentPage() {
               >
                 {(coursesQuery.data ?? []).map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.title} ({c.status === 1 ? "Đã xuất bản" : "Bản nháp"})
+                    {c.title} ({c.status === 1 ? "Đã xuất bản" : c.status === 2 ? "Chờ duyệt" : "Bản nháp"})
                   </option>
                 ))}
               </Select>
@@ -400,7 +400,7 @@ export default function ContentPage() {
             {tree && (
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <Badge tone={tree.status === 1 ? "success" : "warning"}>
-                  {tree.status === 1 ? "Đã xuất bản" : "Bản nháp"}
+                  {tree.status === 1 ? "Đã xuất bản" : tree.status === 2 ? "Chờ duyệt" : "Bản nháp"}
                 </Badge>
                 <div className="flex gap-1.5">
                   <Button
@@ -434,7 +434,7 @@ export default function ContentPage() {
                     <div>
                       <p className="text-sm font-semibold">{unit.title}</p>
                       <Badge tone={unit.status === 1 ? "success" : "neutral"} className="mt-1">
-                        {unit.status === 1 ? "Đã xuất bản" : "Bản nháp"}
+                        {unit.status === 1 ? "Đã xuất bản" : unit.status === 2 ? "Chờ duyệt" : "Bản nháp"}
                       </Badge>
                     </div>
                     <div className="flex gap-1">
@@ -476,7 +476,7 @@ export default function ContentPage() {
                         >
                           <span className="truncate">{lesson.title}</span>
                           <span className="shrink-0 opacity-80">
-                            {lesson.exercises.length} câu • {lesson.status === 1 ? "Đã xuất bản" : "Bản nháp"}
+                            {lesson.exercises.length} câu • {lesson.status === 1 ? "Đã xuất bản" : lesson.status === 2 ? "Chờ duyệt" : "Bản nháp"}
                           </span>
                         </button>
                       );
@@ -502,7 +502,7 @@ export default function ContentPage() {
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg font-semibold">{selectedLesson.title}</h2>
                     <Badge tone={selectedLesson.status === 1 ? "success" : "warning"}>
-                      {selectedLesson.status === 1 ? "Đã xuất bản" : "Bản nháp"}
+                      {selectedLesson.status === 1 ? "Đã xuất bản" : selectedLesson.status === 2 ? "Chờ duyệt" : "Bản nháp"}
                     </Badge>
                   </div>
                   <p className="text-xs text-[var(--text-secondary)]">

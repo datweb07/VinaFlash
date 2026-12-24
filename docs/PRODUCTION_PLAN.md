@@ -282,6 +282,14 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 
 48 bài ở trạng thái bản nháp chờ duyệt, test kiểm tra nội dung, sao lưu mã hóa và thử khôi phục, trang quyền riêng tư, đo hiệu năng, danh sách trước khi phát hành ở mục 13.
 
+**Trạng thái (24/12/2026):** ĐÃ LÀM, CHƯA ĐẠT HẾT. Còn các mục chưa kiểm trong [PHAT_HANH.md](PHAT_HANH.md).
+
+- 48 bài (576 câu) nạp ở trạng thái Chờ duyệt, `SeedVersion` = 2; `CourseContentTests` kiểm tra nội dung.
+- Sao lưu và khôi phục thử: bỏ theo quyết định ngày 24/12/2026.
+- Trang góp ý `/feedback` và nút "Gửi góp ý" trong Cài đặt.
+- Sửa: Hồ sơ trắng khi đang tải; cắt chữ ở 360dp chữ 130%.
+- N10: build Release trên máy cần `-r`.
+
 ---
 
 ## 5. Rủi ro xuyên suốt

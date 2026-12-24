@@ -213,7 +213,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         var stack = new VerticalStackLayout { Spacing = 12, Padding = new Thickness(20, 8) };
         foreach (double height in new double[] { 120, 72, 72, 72, 72 })
         {
-            stack.Add(new SkeletonBox { HeightRequest = height });
+            stack.Add(new SkeletonBox { BoxHeight = height });
         }
 
         SemanticProperties.SetDescription(stack, AppStrings.Loading);
