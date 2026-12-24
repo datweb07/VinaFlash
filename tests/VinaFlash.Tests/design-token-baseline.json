@@ -9,7 +9,6 @@
   "Components/Speaking/WaveformDrawable.cs": 2,
   "Components/StatTile.xaml": 1,
   "Components/Vf/Navigation.cs": 1,
-  "Components/Vf/RoadCell.cs": 5,
   "Components/Vf/VfComponent.cs": 1,
   "Components/VfProgressBar.xaml": 1,
   "Components/VfToggleSwitch.xaml": 2,
@@ -19,17 +18,14 @@
   "Views/DecksPage.xaml": 2,
   "Views/InvitePage.cs": 1,
   "Views/LeaguePage.cs": 1,
-  "Views/LearnPage.cs": 4,
-  "Views/LessonPlayerPage.xaml": 13,
+  "Views/LessonPlayerPage.xaml": 1,
   "Views/NotificationSettingsPage.xaml": 9,
   "Views/PersonalizationPage.xaml": 6,
   "Views/PracticeCenterPage.xaml": 13,
   "Views/PrivacyCompliancePage.xaml": 6,
   "Views/PublicProfilePage.xaml": 9,
-  "Views/QuestsPage.cs": 1,
   "Views/RichContentLibraryPage.xaml": 9,
   "Views/SeasonalEventsPage.cs": 4,
   "Views/ShadowingPage.xaml": 5,
-  "Views/StatsPage.xaml": 5,
-  "Views/StudyPage.xaml": 18
+  "Views/StatsPage.xaml": 5
 }

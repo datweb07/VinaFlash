@@ -3,7 +3,7 @@ namespace VinaFlash.Application.Services;
 /// <summary>Các mốc chuỗi ngày hiển thị ở màn Chuỗi ngày.</summary>
 public static class StreakMonth
 {
-    public static readonly IReadOnlyList<int> Milestones = [7, 14, 30, 50, 100, 365];
+    public static readonly IReadOnlyList<int> Milestones = [3, 7, 14, 30, 50, 100, 365];
 }
 
 /// <summary>Chỉ tải lại trang chủ khi mở app hoặc khi số liệu đã cũ hơn 5 phút (mục 9.1).</summary>

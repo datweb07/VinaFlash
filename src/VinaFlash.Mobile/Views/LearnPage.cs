@@ -4,6 +4,7 @@ using VinaFlash.Application.Services;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Mobile.Services;
+using VinaFlash.Mobile.Services.Rewards;
 using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Views;
@@ -30,7 +31,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private readonly Label _chapterNumber = new();
     private readonly Border _bannerFace = new() { StrokeThickness = 0, Margin = new Thickness(0, 0, 0, 4), Padding = new Thickness(16, 12) };
     private readonly Border _bannerShadow = new() { StrokeThickness = 0, Margin = new Thickness(0, 4, 0, 0) };
-    private readonly Button _guide = new() { Text = AppStrings.HuongDan, FontFamily = "NunitoExtraBold", FontSize = 12, BorderWidth = 2, CornerRadius = 14, Padding = new Thickness(14, 0), HeightRequest = 40, VerticalOptions = LayoutOptions.Center };
+    private readonly Button _guide = new() { Text = AppStrings.HuongDan, FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontCaption, BorderWidth = 2, CornerRadius = (int)DesignTokens.RadiusSmall, Padding = new Thickness(14, 0), HeightRequest = 40, VerticalOptions = LayoutOptions.Center };
     private readonly VfIconButton _jump;
     private readonly View _error;
     private RoadNode? _visibleUnit;
@@ -44,9 +45,9 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         Shell.SetTabBarIsVisible(this, false);
         foreach (var label in new[] { _streak, _coins, _gems }) label.SetDynamicResource(StyleProperty, "VfHeading");
         _chapterNumber.FontFamily = "NunitoExtraBold";
-        _chapterNumber.FontSize = 12;
+        _chapterNumber.FontSize = DesignTokens.FontCaption;
         _chapter.FontFamily = "NunitoExtraBold";
-        _chapter.FontSize = 18;
+        _chapter.FontSize = DesignTokens.FontHeading;
         _chapterNumber.TextColor = _chapter.TextColor = ThemeTokenHelper.Get("OnColor");
 
         var top = new Grid
@@ -60,7 +61,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         top.Add(Stat(new Image { Source = "gem.png", WidthRequest = 24, HeightRequest = 24 }, _gems, "shop"), 3);
 
         // Banner chương 3D: mặt trên và bóng đổ cùng màu chương
-        _bannerFace.StrokeShape = _bannerShadow.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 16 };
+        _bannerFace.StrokeShape = _bannerShadow.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DesignTokens.RadiusCard };
         var bannerText = new Grid { ColumnSpacing = 12, ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)] };
         bannerText.Add(new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center, Children = { _chapterNumber, _chapter } });
         _guide.BackgroundColor = ThemeTokenHelper.Get("OnColor");
@@ -259,32 +260,9 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
                 return;
             }
 
-            // Máy chủ phải có đủ bài đã học rồi mới cho mở
-            await Service<ISyncService>().SyncNowAsync();
-            var api = Service<IApiClient>();
-            var result = await api.OpenUnitChestAsync(unitId);
-            if (!result.IsSuccess || result.Value is null)
-            {
-                System.Diagnostics.Debug.WriteLine($"Mở rương: {result.ErrorCode} {result.ErrorMessage}");
-                // Nói đúng lý do: không phải lỗi nào cũng do mạng
-                await dialogs.AlertAsync(AppStrings.ChuaMoDuocRuong, result.ErrorCode switch
-                {
-                    "NETWORK_ERROR" => AppStrings.KiemTraKetNoiMangRoi,
-                    "SESSION_EXPIRED" => AppStrings.PhienDaHetHanBanDang,
-                    "HTTP_409" => AppStrings.CoBaiTrongChuongChuaDuoc,
-                    "HTTP_404" => AppStrings.TinhNangRuongChuaSanSang,
-                    _ => AppStrings.DaCoLoiPhiaHeThong
-                });
-                return;
-            }
-
-            var wallet = await api.GetWalletAsync();
-            if (wallet.IsSuccess && wallet.Value is not null) await Service<ILocalWalletRepository>().SaveSnapshotAsync(wallet.Value);
+            if (!await Service<IChestLauncher>().OpenUnitAsync(unitId)) return;
             await Service<IHomeSnapshotService>().RefreshAsync(force: true);
             await _viewModel.LoadCommand.ExecuteAsync(null);
-            await dialogs.AlertAsync(
-                result.Value.AlreadyOpened ? AppStrings.RuongDaMoTruocDo : AppStrings.MoRuongThanhCong,
-                result.Value.AlreadyOpened ? AppStrings.PhanThuongDaNamTrongVi : string.Format(AppStrings.XuVaKimCuongFormat, result.Value.Coins, result.Value.Gems));
         }
         catch (Exception ex)
         {

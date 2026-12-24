@@ -152,6 +152,52 @@ internal sealed class SoundPlayer : ISoundPlayer
         _streams.Clear();
     }
 }
+#elif WINDOWS
+/// <summary>
+/// Dùng trình phát của Windows: Plugin.Maui.Audio 5.0 đòi WinRT.Runtime mới hơn bản đi kèm nên làm app sập ngay lúc mở.
+/// </summary>
+internal sealed class SoundPlayer : ISoundPlayer
+{
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> _sounds = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<int, Windows.Media.Playback.MediaPlayer> _players = new();
+
+    public bool IsSilentMode => false;
+
+    public void Load(string file)
+    {
+        if (_sounds.ContainsKey(file)) return;
+        using var source = FileSystem.OpenAppPackageFileAsync($"sfx/{file}.ogg").GetAwaiter().GetResult();
+        using var copy = new MemoryStream();
+        source.CopyTo(copy);
+        _sounds[file] = copy.ToArray();
+    }
+
+    public void Play(int voice, string file, double volume)
+    {
+        if (!_sounds.TryGetValue(file, out var data)) return;
+        var player = new Windows.Media.Playback.MediaPlayer { Volume = volume };
+        player.CommandManager.IsEnabled = false;
+        player.MediaEnded += (_, _) => Stop(voice);
+        player.Source = Windows.Media.Core.MediaSource.CreateFromStream(new MemoryStream(data, writable: false).AsRandomAccessStream(), "audio/ogg");
+        _players[voice] = player;
+        player.Play();
+    }
+
+    public void SetVolume(int voice, double volume)
+    {
+        if (_players.TryGetValue(voice, out var player)) player.Volume = volume;
+    }
+
+    public void Stop(int voice)
+    {
+        if (_players.TryRemove(voice, out var player)) player.Dispose();
+    }
+
+    public void StopAll()
+    {
+        foreach (int voice in _players.Keys) Stop(voice);
+    }
+}
 #else
 internal sealed class SoundPlayer : ISoundPlayer
 {

@@ -58,12 +58,13 @@ def main():
 
     if "--palettes" in sys.argv:
         docs, cells = [doc], []
-        names = ["gold"]
+        names = ["gốc"]
         for variant, colors in doc["meta"]["palettes"].items():
             # Thay một lượt: màu vừa thay không bị thay tiếp
             docs.append(json.loads(re.sub("|".join(map(re.escape, colors)), lambda m: colors[m[0]], text)))
             names.append(variant)
-        opened = scenes["open"][0] + scenes["open"][1] - 1
+        pose = "open" if "open" in scenes else "cheer"
+        opened = scenes[pose][0] + (scenes[pose][1] - 1 if pose == "open" else 26)
         for bg in (LIGHT, DARK):
             for frame, px in ((0, 160), (opened, 160), (0, 64)):
                 cells += [{"doc": i, "bg": bg, "frame": frame, "px": px, "label": f"{n} {px}px"} for i, n in enumerate(names)]

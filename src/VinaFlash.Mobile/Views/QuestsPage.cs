@@ -2,11 +2,11 @@ using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Quests;
-using VinaFlash.Application.Rewards;
 using VinaFlash.Application.Events;
 using VinaFlash.Application.Social;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Views;
 
@@ -18,8 +18,6 @@ public sealed record QuestsData(
 /// <summary>Tab Nhiệm vụ. Nguồn nhiệm vụ duy nhất là api/quests.</summary>
 public sealed class QuestsPage : VfDataPage<QuestsData>
 {
-    private bool _claiming;
-
     public QuestsPage() : base(AppStrings.TabQuests, AppTab.Quests)
     {
     }
@@ -103,7 +101,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         Current = quest.CurrentValue,
         Target = quest.TargetValue,
         IsClaimed = quest.IsClaimed,
-        Command = new Command(async () => await ClaimAsync(() => Api.ClaimQuestRewardAsync(quest.QuestId)))
+        Command = new Command(async () => await ClaimAsync(Service<IChestLauncher>().OpenQuestAsync(quest.QuestId)))
     };
 
     private View MonthCard(QuestProgressDto quest)
@@ -114,7 +112,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         {
             Padding = 16,
             StrokeThickness = 0,
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 20 },
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DesignTokens.RadiusCard },
             Content = new VerticalStackLayout
             {
                 Spacing = 8,
@@ -155,7 +153,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
 
         if (quest.IsCompleted && !quest.IsClaimed)
         {
-            views.Add(Action(AppStrings.NhanThuong, () => ClaimFriendAsync(quest.QuestId)));
+            views.Add(Action(AppStrings.NhanThuong, () => ClaimAsync(Service<IChestLauncher>().OpenFriendQuestAsync(quest.QuestId))));
         }
         else if (!quest.IsCompleted)
         {
@@ -175,55 +173,8 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         else await Dialogs.AlertAsync(AppStrings.ChuaNhacDuoc, result.UserMessage(AppStrings.BanThuLaiSauNhe));
     }
 
-    private async Task ClaimAsync(Func<Task<Result<ClaimRewardResponseDto>>> claim)
+    private async Task ClaimAsync(Task<bool> opening)
     {
-        if (_claiming) return;
-        _claiming = true;
-        try
-        {
-            var result = await claim();
-            if (!result.IsSuccess || result.Value is null)
-            {
-                await Dialogs.AlertAsync(AppStrings.ChuaNhanDuocThuong, result.UserMessage(AppStrings.BanThuLaiSauNhe));
-                return;
-            }
-
-            await CelebrateAsync(result.Value.Wallet, result.Value.CoinsAwarded, result.Value.GemsAwarded, result.Value.Title);
-            await ReloadAsync();
-        }
-        finally
-        {
-            _claiming = false;
-        }
-    }
-
-    private async Task ClaimFriendAsync(Guid questId)
-    {
-        var result = await Api.ClaimFriendsQuestAsync(questId);
-        if (!result.IsSuccess || result.Value is null)
-        {
-            await Dialogs.AlertAsync(AppStrings.ChuaNhanDuocThuong, result.UserMessage(AppStrings.BanThuLaiSauNhe));
-            return;
-        }
-
-        await CelebrateAsync(result.Value.Wallet, result.Value.CoinsAwarded, result.Value.GemsAwarded, AppStrings.QuestsFriends);
-        await ReloadAsync();
-    }
-
-    private static async Task CelebrateAsync(Application.Economy.WalletDto wallet, int coins, int gems, string title)
-    {
-        await Service<ILocalWalletRepository>().SaveSnapshotAsync(wallet);
-        var rewards = new List<RewardEvent>();
-        if (coins > 0)
-        {
-            rewards.Add(new RewardEvent { Type = RewardEventType.CoinsReceived, Title = string.Format(AppStrings.XuFormat, coins), Subtitle = title, Amount = coins, IconKey = "coin", MergeKey = "claim_coins" });
-        }
-
-        if (gems > 0)
-        {
-            rewards.Add(new RewardEvent { Type = RewardEventType.GemsReceived, Title = string.Format(AppStrings.KimCuongFormat2, gems), Subtitle = title, Amount = gems, IconKey = "gem", MergeKey = "claim_gems" });
-        }
-
-        if (rewards.Count > 0) await Service<IRewardQueue>().EnqueueRangeAsync(rewards);
+        if (await opening) await ReloadAsync();
     }
 }

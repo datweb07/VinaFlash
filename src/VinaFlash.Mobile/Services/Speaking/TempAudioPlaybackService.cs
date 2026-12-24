@@ -132,6 +132,12 @@ public sealed class MauiTempAudioPlaybackService(SoundGate gate) : ITempAudioPla
 
     private void StopPlayback()
     {
+        // Chưa phát gì thì không đụng tới thư viện ghi âm: trên Windows nó không nạp được và chặn cả bài học
+        if (_player is not null) DisposePlayer();
+    }
+
+    private void DisposePlayer()
+    {
         try
         {
             _player?.Stop();

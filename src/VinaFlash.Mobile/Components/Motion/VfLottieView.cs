@@ -32,7 +32,7 @@ public sealed class VfLottieView : SKLottieView, IVfAnimationView
     private readonly Task<Clip> _clip;
     private readonly TaskCompletionSource _ready = new();
     private double _fps = 60;
-    private string? _segment;
+    private int _request; // lệnh mới nhất thắng, kể cả khi trùng tên đoạn với lệnh trước
 
     public VfLottieView(string file, string palette = "")
     {
@@ -53,6 +53,11 @@ public sealed class VfLottieView : SKLottieView, IVfAnimationView
     /// <summary>Nạp sẵn để lần hiện đầu tiên không khựng.</summary>
     public static Task PreloadAsync(string file, string palette = "") => LoadAsync(file, palette);
 
+    /// <summary>Hoạt họa thô để tự vẽ ra ảnh.</summary>
+    public static async Task<SkiaSharp.Skottie.Animation> LoadAnimationAsync(string file, string palette = "") =>
+        SkiaSharp.Skottie.Animation.Create(new MemoryStream((await LoadAsync(file, palette)).Json))
+        ?? throw new InvalidOperationException(file);
+
     public double SegmentMilliseconds(string segment) =>
         _clip.IsCompletedSuccessfully && _clip.Result.Segments.TryGetValue(segment, out var s) ? s.Frames / _fps * 1000 : 0;
 
@@ -60,22 +65,22 @@ public sealed class VfLottieView : SKLottieView, IVfAnimationView
 
     public async Task PlayAsync(string segment, CancellationToken skip = default)
     {
-        _segment = segment;
-        if (await FindAsync(segment) is not { } s || _segment != segment) return;
+        int request = ++_request;
+        if (await FindAsync(segment) is not { } s || _request != request) return;
         await Motion.RunAsync(this, "lottie", s.Frames / _fps * 1000, t => Seek(s, t), Easing.Linear, skip);
     }
 
     public async void Loop(string segment)
     {
-        _segment = segment;
-        if (await FindAsync(segment) is not { } s || _segment != segment) return;
+        int request = ++_request;
+        if (await FindAsync(segment) is not { } s || _request != request) return;
         Motion.Loop(this, "lottie", s.Frames / _fps * 1000, t => Seek(s, t));
     }
 
     public async void Hold(string segment)
     {
-        _segment = segment;
-        if (await FindAsync(segment) is not { } s || _segment != segment) return;
+        int request = ++_request;
+        if (await FindAsync(segment) is not { } s || _request != request) return;
         Motion.Stop(this, "lottie", settle: false);
         Seek(s, 0);
     }

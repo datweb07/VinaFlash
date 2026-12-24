@@ -57,6 +57,9 @@ public partial class App : Microsoft.Maui.Controls.Application
         {
             _autoSync.StartMonitoring();
             _rewardHost.Start();
+#if DEBUG || VF_LAB
+            Views.DevTools.LabScript.Start();
+#endif
         };
         window.Resumed += (_, _) =>
         {

@@ -44,8 +44,8 @@
                                          Spacing="12"
                                          HorizontalOptions="Fill">
 
-                        <components:HeroIllustrationView
-                            Kind="Flashcards"
+                        <Image
+                            Source="art_flashcards.png"
                             WidthRequest="170"
                             HeightRequest="170"
                             HorizontalOptions="Center" />

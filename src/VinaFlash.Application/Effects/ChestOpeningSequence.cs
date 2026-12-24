@@ -16,8 +16,11 @@ public enum ChestPhase
     Refused
 }
 
-/// <summary>Kết quả nhận thưởng: có <paramref name="Reward"/> là thành công, không thì có lời báo lỗi.</summary>
-public sealed record ChestClaim<TReward>(TReward? Reward, string? Error = null) where TReward : class;
+/// <summary>
+/// Kết quả nhận thưởng: có <paramref name="Reward"/> là thành công, không thì có lời báo lỗi.
+/// <paramref name="CanRetry"/> = false khi thử lại cũng vô ích (đã nhận ở máy khác).
+/// </summary>
+public sealed record ChestClaim<TReward>(TReward? Reward, string? Error = null, bool CanRetry = true) where TReward : class;
 
 /// <summary>Những gì màn hình phải diễn. Mỗi hàm nhận tín hiệu bỏ qua: đã bỏ qua thì tới thẳng khung cuối.</summary>
 public interface IChestStage<in TReward> where TReward : class

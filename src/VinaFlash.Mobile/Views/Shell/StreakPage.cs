@@ -1,7 +1,10 @@
 using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
+using VinaFlash.Application.Effects;
 using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Services;
+using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Views;
 
@@ -75,9 +78,25 @@ public sealed class StreakPage : VfPage
             return;
         }
 
-        Body.Add(new Image { Source = studiedToday ? "flame.png" : "flame_off.png", WidthRequest = 96, HeightRequest = 96, HorizontalOptions = LayoutOptions.Center });
+        // Đã học hôm nay thì lửa cháy nhẹ, chưa học thì xám và đứng yên
+        var flame = new VfLottieView("flame") { WidthRequest = 170, HeightRequest = 170, HorizontalOptions = LayoutOptions.Center };
+        Body.Add(flame);
         Body.Add(Centered(string.Format(AppStrings.StreakDays, streak), "VfDisplay"));
-        Body.Add(Centered(studiedToday ? AppStrings.TuyetHomNayDaGiuDuoc : AppStrings.HocMotBaiDeGiuChuoi, "VfBody"));
+        var note = Centered(studiedToday ? AppStrings.TuyetHomNayDaGiuDuoc : AppStrings.HocMotBaiDeGiuChuoi, "VfBody");
+        Body.Add(note);
+
+        var preferences = Service<IAppPreferencesService>();
+        if (streak > 0 && StreakFreezeNotice.Pending(server?.FreezeDays ?? [], preferences.LastFreezeShown, today) is { } frozen)
+        {
+            // Ghi nhớ trước khi diễn: mỗi lần dùng khiên chỉ báo đúng một lần
+            preferences.LastFreezeShown = frozen;
+            _ = ThawAsync(flame, note, studiedToday);
+        }
+        else
+        {
+            Rest(flame, studiedToday);
+        }
+
         if (!studiedToday)
         {
             Body.Add(new PrimaryButton { Text = AppStrings.HocNgay, Command = new Command(() => Go("//learn")) });
@@ -108,6 +127,29 @@ public sealed class StreakPage : VfPage
         int freezes = server?.StreakFreezes ?? (await Service<ILocalWalletRepository>().GetCachedWalletAsync()).StreakFreezeCount;
         Body.Add(Row("shield.png", string.Format(AppStrings.KhienDangCoFormat, freezes), "shop"));
         Body.Add(new OutlinedButton { Text = AppStrings.LayThemKhien, Tone = ComponentTone.Accent, Command = new Command(() => Go("shop")) });
+    }
+
+    private static void Rest(VfLottieView flame, bool lit)
+    {
+        if (lit) flame.Loop("idle_on");
+        else flame.Hold("idle_off");
+    }
+
+    /// <summary>Khiên vừa cứu chuỗi: lửa đóng băng, băng nứt vỡ, lửa cháy lại.</summary>
+    private static async Task ThawAsync(VfLottieView flame, Label note, bool lit)
+    {
+        string usual = note.Text;
+        note.Text = AppStrings.KhienDaGiuChuoi;
+        SemanticScreenReader.Default.Announce(note.Text);
+        await flame.ReadyAsync();
+        var thaw = flame.PlayAsync("thaw");
+        await Motion.Delay(1033); // khung 62: băng vỡ
+        Service<ISoundEffectService>().Play(SoundEffect.StreakIgnite);
+        Service<IHapticFeedbackService>().Play(HapticEffect.Milestone);
+        await thaw;
+        await Task.Delay(1200);
+        await Motion.FadeSwap(note, () => note.Text = usual);
+        Rest(flame, lit);
     }
 
     private View TabButton(string text, bool selected, bool friends) => new OutlinedButton

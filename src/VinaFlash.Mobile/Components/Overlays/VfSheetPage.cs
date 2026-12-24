@@ -105,8 +105,7 @@ public sealed class VfSheetPage : VfOverlayPage
                 break;
             case GestureStatus.Running:
                 long now = _clock.ElapsedMilliseconds;
-                // Android tính tọa độ theo chính bảng đang trượt, nên phải cộng lại quãng bảng đã đi
-                double y = OperatingSystem.IsAndroid() ? e.TotalY + _sheet.TranslationY : e.TotalY;
+                double y = e.TotalY;
                 if (now > _last.At) _speed = (y - _last.Y) / (now - _last.At);
                 _last = (y, now);
                 _dragged = Math.Max(0, y);

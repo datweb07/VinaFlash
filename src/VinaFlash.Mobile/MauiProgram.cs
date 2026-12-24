@@ -49,6 +49,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IHapticFeedbackService, MauiHapticFeedbackService>();
         builder.Services.AddSingleton<VinaFlash.Application.Effects.SoundGate>();
         builder.Services.AddSingleton<ISoundEffectService, MauiSoundEffectService>();
+        builder.Services.AddSingleton<IChestLauncher, ChestLauncher>();
         builder.Services.AddSingleton<IRewardCelebrationHost, RewardCelebrationHost>();
         builder.Services.AddSingleton<ISpeechRecognizer, MauiSpeechRecognizer>();
         builder.Services.AddSingleton<ITempAudioPlaybackService, MauiTempAudioPlaybackService>();

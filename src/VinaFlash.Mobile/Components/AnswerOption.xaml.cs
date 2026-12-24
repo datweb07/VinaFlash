@@ -17,7 +17,7 @@ public partial class AnswerOption : ContentView
 
     public static readonly BindableProperty StateProperty = BindableProperty.Create(
         nameof(State), typeof(AnswerOptionState), typeof(AnswerOption), AnswerOptionState.Default,
-        propertyChanged: (b, _, _) => ((AnswerOption)b).ApplyState());
+        propertyChanged: (b, _, _) => ((AnswerOption)b).OnStateChanged());
 
     public static readonly BindableProperty CommandProperty = BindableProperty.Create(
         nameof(Command), typeof(ICommand), typeof(AnswerOption));
@@ -70,6 +70,35 @@ public partial class AnswerOption : ContentView
     {
         PaintState();
         Describe();
+        // Ô ghép cặp hẹp, không có chữ cái đầu ô: dấu tích và dấu chéo đã nói đủ, thêm chữ sẽ đẩy xuống dòng
+        if (string.IsNullOrEmpty(LeadingBadge)) StatusLabel.IsVisible = false;
+    }
+
+    // Chiều dài nét tích chia cho bề dày nét, dư một chút: đơn vị của nét đứt.
+    // Vẽ xong vẫn giữ nét đứt này vì MAUI sập khi StrokeDashArray là null
+    private const double TickLength = 7;
+
+    private void OnStateChanged()
+    {
+        ApplyState();
+        if (State == AnswerOptionState.Wrong)
+        {
+            _ = Motion.Shake(this);
+        }
+        else if (State == AnswerOptionState.Correct)
+        {
+            _ = Motion.Pulse(this, 1.03);
+            _ = DrawTickAsync();
+        }
+    }
+
+    /// <summary>Dấu tích tự vẽ từ đầu tới cuối nét, sau khi ô đã đổi màu một nhịp.</summary>
+    private async Task DrawTickAsync()
+    {
+        CheckIcon.StrokeDashArray = [TickLength, TickLength];
+        CheckIcon.StrokeDashOffset = TickLength;
+        await Motion.Delay(60);
+        await Motion.RunAsync(CheckIcon, "tick", MotionTokens.Standard, t => CheckIcon.StrokeDashOffset = TickLength * (1 - t));
     }
 
     private void PaintState()
@@ -107,7 +136,7 @@ public partial class AnswerOption : ContentView
                 BadgeLabel.TextColor = textPrimary;
                 TextLabel.TextColor = textPrimary;
                 CheckIcon.IsVisible = true;
-                CheckIcon.Fill = new SolidColorBrush(textPrimary);
+                CheckIcon.Stroke = new SolidColorBrush(textPrimary);
                 WrongIcon.IsVisible = false;
                 StatusLabel.Text = AppStrings.Dung;
                 StatusLabel.TextColor = textPrimary;

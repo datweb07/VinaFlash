@@ -10,7 +10,7 @@
     x:DataType="vm:StudyViewModel"
     Title="{Binding Title}">
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="16,12,16,16" RowSpacing="14">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="16,12,16,16" RowSpacing="16">
 
         <!-- Thanh tiến độ & tùy chọn tự phát âm -->
         <VerticalStackLayout Grid.Row="0" Spacing="8">
@@ -18,12 +18,12 @@
                 <Label Grid.Column="0"
                        Text="{Binding ProgressText, StringFormat={x:Static strings:AppStrings.TienDoFormat}}"
                        FontFamily="NunitoBold"
-                       FontSize="14"
+                       FontSize="{StaticResource FontBody}"
                        VerticalOptions="Center" />
 
                 <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
                     <Label Text="{x:Static strings:AppStrings.TuPhatAm}"
-                           Style="{StaticResource CaptionStyle}"
+                           Style="{StaticResource VfCaption}"
                            VerticalOptions="Center" />
                     <components:VfToggleSwitch IsToggled="{Binding AutoSpeakOnFlip}" />
                 </HorizontalStackLayout>
@@ -54,8 +54,7 @@
 
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding FlipCardCommand}" />
-                    <SwipeGestureRecognizer Direction="Left" Swiped="OnCardSwipedLeft" />
-                    <SwipeGestureRecognizer Direction="Right" Swiped="OnCardSwipedRight" />
+                    <PanGestureRecognizer PanUpdated="OnCardPanned" />
                 </Border.GestureRecognizers>
 
                 <Grid>
@@ -63,16 +62,16 @@
                     <VerticalStackLayout IsVisible="{Binding IsFlipped, Converter={StaticResource InvertedBoolConverter}}"
                                          VerticalOptions="Center"
                                          HorizontalOptions="Center"
-                                         Spacing="14">
+                                         Spacing="16">
                         <components:Chip Text="{x:Static strings:AppStrings.MatTruoc}" Tone="Accent" HorizontalOptions="Center" />
 
                         <Label Text="{Binding CurrentCard.FrontText}"
                                FontFamily="NunitoExtraBold"
-                               FontSize="32"
+                               FontSize="{StaticResource FontDisplay}"
                                HorizontalTextAlignment="Center" />
 
                         <Label Text="{Binding CurrentCard.Phonetic}"
-                               FontSize="16"
+                               FontSize="{StaticResource FontBody}"
                                Style="{StaticResource MutedLabelStyle}"
                                HorizontalTextAlignment="Center"
                                IsVisible="{Binding CurrentCard.Phonetic, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
@@ -84,25 +83,30 @@
                             Command="{Binding SpeakWordCommand}" />
 
                         <Label Text="{x:Static strings:AppStrings.ChamVaoTheDeLatXem}"
-                               Style="{StaticResource CaptionStyle}"
+                               Style="{StaticResource VfCaption}"
                                HorizontalTextAlignment="Center"
                                Margin="0,16,0,0" />
                     </VerticalStackLayout>
 
                     <!-- MẶT SAU -->
                     <ScrollView IsVisible="{Binding IsFlipped}" VerticalOptions="Center">
-                        <VerticalStackLayout Spacing="14" VerticalOptions="Center">
+                        <VerticalStackLayout Spacing="16" VerticalOptions="Center">
+                            <!-- Vùng cuộn giữ cử chỉ của nó nên phần nội dung cũng phải nghe kéo và chạm -->
+                            <VerticalStackLayout.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding FlipCardCommand}" />
+                                <PanGestureRecognizer PanUpdated="OnCardPanned" />
+                            </VerticalStackLayout.GestureRecognizers>
                             <components:Chip Text="{x:Static strings:AppStrings.NghiaViDu}" Tone="Success" HorizontalOptions="Center" />
 
                             <Label Text="{Binding CurrentCard.FrontText}"
                                    FontFamily="NunitoBold"
-                                   FontSize="18"
+                                   FontSize="{StaticResource FontHeading}"
                                    Style="{StaticResource MutedLabelStyle}"
                                    HorizontalTextAlignment="Center" />
 
                             <Label Text="{Binding CurrentCard.BackText}"
                                    FontFamily="NunitoExtraBold"
-                                   FontSize="24"
+                                   FontSize="{StaticResource FontTitle}"
                                    HorizontalTextAlignment="Center" />
 
                             <Border IsVisible="{Binding CurrentCard.ExampleSentence, Converter={StaticResource StringNotNullOrEmptyConverter}}"
@@ -110,11 +114,11 @@
                                     Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
                                     StrokeThickness="2"
                                     StrokeShape="RoundRectangle 16"
-                                    Padding="14">
+                                    Padding="16">
                                 <VerticalStackLayout Spacing="8">
-                                    <Label Text="{x:Static strings:AppStrings.ViDu}" Style="{StaticResource CaptionStyle}" />
+                                    <Label Text="{x:Static strings:AppStrings.ViDu}" Style="{StaticResource VfCaption}" />
                                     <Label Text="{Binding CurrentCard.ExampleSentence}"
-                                           FontSize="14"
+                                           FontSize="{StaticResource FontBody}"
                                            FontAttributes="Italic" />
                                     <components:OutlinedButton
                                         Text="{x:Static strings:AppStrings.NgheCauViDu}"
@@ -132,16 +136,24 @@
                                     StrokeShape="RoundRectangle 16"
                                     Padding="12">
                                 <VerticalStackLayout Spacing="4">
-                                    <Label Text="{x:Static strings:AppStrings.GhiChu}" Style="{StaticResource CaptionStyle}" />
-                                    <Label Text="{Binding CurrentCard.Notes}" FontSize="14" />
+                                    <Label Text="{x:Static strings:AppStrings.GhiChu}" Style="{StaticResource VfCaption}" />
+                                    <Label Text="{Binding CurrentCard.Notes}" FontSize="{StaticResource FontBody}" />
                                 </VerticalStackLayout>
                             </Border>
 
-                            <Label Text="{x:Static strings:AppStrings.VuotTraiAgainVuotPhaiGood}"
-                                   Style="{StaticResource CaptionStyle}"
+                            <Label Text="{x:Static strings:AppStrings.KeoTheHoacChonMuc}"
+                                   Style="{StaticResource VfCaption}"
                                    HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                     </ScrollView>
+
+                    <!-- Nhãn hiện dần theo độ kéo -->
+                    <components:Chip x:Name="RememberedStamp" Text="{x:Static strings:AppStrings.Nho}" Tone="Success"
+                                     HorizontalOptions="Start" VerticalOptions="Start" Rotation="-10"
+                                     Opacity="0" InputTransparent="True" />
+                    <components:Chip x:Name="ForgotStamp" Text="{x:Static strings:AppStrings.ChuaNho}" Tone="Error"
+                                     HorizontalOptions="End" VerticalOptions="Start" Rotation="10"
+                                     Opacity="0" InputTransparent="True" />
                 </Grid>
             </Border>
 
@@ -161,7 +173,7 @@
                 CardPadding="24">
                 <VerticalStackLayout Spacing="16">
                     <Label Text="{x:Static strings:AppStrings.HoanThanhPhienOnTap}"
-                           Style="{StaticResource HeadlineStyle}"
+                           Style="{StaticResource VfTitle}"
                            HorizontalTextAlignment="Center" />
                     <Label Text="{Binding ReviewedCount, StringFormat={x:Static strings:AppStrings.BanDaHoanThanhLuotOnFormat}}"
                            Style="{StaticResource MutedLabelStyle}"
@@ -169,28 +181,28 @@
 
                     <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
                         <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
-                            <Label Text="{Binding AgainCount}" FontFamily="NunitoExtraBold" FontSize="20"
+                            <Label Text="{Binding AgainCount}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontTitle}"
                                    TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
                                    HorizontalTextAlignment="Center" />
-                            <Label Text="{x:Static strings:AppStrings.Again}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppStrings.Again}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
-                            <Label Text="{Binding HardCount}" FontFamily="NunitoExtraBold" FontSize="20"
+                            <Label Text="{Binding HardCount}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontTitle}"
                                    TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}"
                                    HorizontalTextAlignment="Center" />
-                            <Label Text="{x:Static strings:AppStrings.Hard}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppStrings.Hard}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
-                            <Label Text="{Binding GoodCount}" FontFamily="NunitoExtraBold" FontSize="20"
+                            <Label Text="{Binding GoodCount}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontTitle}"
                                    TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
                                    HorizontalTextAlignment="Center" />
-                            <Label Text="{x:Static strings:AppStrings.Good}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppStrings.Good}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="3" HorizontalOptions="Center" Spacing="2">
-                            <Label Text="{Binding EasyCount}" FontFamily="NunitoExtraBold" FontSize="20"
+                            <Label Text="{Binding EasyCount}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontTitle}"
                                    TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
                                    HorizontalTextAlignment="Center" />
-                            <Label Text="{x:Static strings:AppStrings.Easy}" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center" />
+                            <Label Text="{x:Static strings:AppStrings.Easy}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                     </Grid>
 
@@ -201,7 +213,14 @@
             </components:SurfaceCard>
 
             <!-- Skeleton Loading -->
-            <components:SkeletonBox IsVisible="{Binding IsBusy}" BoxHeight="320" VerticalOptions="Center" />
+            <!-- Chỉ khi đang mở phiên; lưu từng thẻ thì không che thẻ đang bay -->
+            <components:SkeletonBox IsVisible="{Binding IsBusy}" BoxHeight="320" VerticalOptions="Center">
+                <components:SkeletonBox.Triggers>
+                    <DataTrigger TargetType="components:SkeletonBox" Binding="{Binding HasActiveCard}" Value="True">
+                        <Setter Property="IsVisible" Value="False" />
+                    </DataTrigger>
+                </components:SkeletonBox.Triggers>
+            </components:SkeletonBox>
         </Grid>
 
         <!-- Thanh hành động phía dưới -->
@@ -221,10 +240,10 @@
                         BorderColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
                         BorderWidth="2"
                         TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                        CornerRadius="14"
+                        CornerRadius="12"
                         Padding="4,10"
                         FontFamily="NunitoExtraBold"
-                        FontSize="12"
+                        FontSize="{StaticResource FontCaption}"
                         LineBreakMode="WordWrap"
                         Text="{Binding AgainIntervalLabel, StringFormat='Again&#10;{0}'}"
                         Command="{Binding RateCardCommand}"
@@ -235,10 +254,10 @@
                         BorderColor="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}"
                         BorderWidth="2"
                         TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                        CornerRadius="14"
+                        CornerRadius="12"
                         Padding="4,10"
                         FontFamily="NunitoExtraBold"
-                        FontSize="12"
+                        FontSize="{StaticResource FontCaption}"
                         LineBreakMode="WordWrap"
                         Text="{Binding HardIntervalLabel, StringFormat='Hard&#10;{0}'}"
                         Command="{Binding RateCardCommand}"
@@ -249,10 +268,10 @@
                         BorderColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}"
                         BorderWidth="2"
                         TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
-                        CornerRadius="14"
+                        CornerRadius="12"
                         Padding="4,10"
                         FontFamily="NunitoExtraBold"
-                        FontSize="12"
+                        FontSize="{StaticResource FontCaption}"
                         LineBreakMode="WordWrap"
                         Text="{Binding GoodIntervalLabel, StringFormat='Good&#10;{0}'}"
                         Command="{Binding RateCardCommand}"
@@ -263,10 +282,10 @@
                         BorderColor="{AppThemeBinding Light={StaticResource SuccessShadowLight}, Dark={StaticResource SuccessShadowDark}}"
                         BorderWidth="2"
                         TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                        CornerRadius="14"
+                        CornerRadius="12"
                         Padding="4,10"
                         FontFamily="NunitoExtraBold"
-                        FontSize="12"
+                        FontSize="{StaticResource FontCaption}"
                         LineBreakMode="WordWrap"
                         Text="{Binding EasyIntervalLabel, StringFormat='Easy&#10;{0}'}"
                         Command="{Binding RateCardCommand}"

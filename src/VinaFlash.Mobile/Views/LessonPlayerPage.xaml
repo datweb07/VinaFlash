@@ -12,39 +12,25 @@
     Shell.TabBarIsVisible="False"
     Title="{Binding Title}">
 
-    <Grid RowDefinitions="Auto,*,Auto" Padding="16,14,16,16" RowSpacing="14">
+    <Grid x:Name="Root" RowDefinitions="Auto,*,Auto">
 
         <!-- Thanh tiến độ & nút Thoát (+ chip Tim khi bật feature flag) -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" VerticalOptions="Center"
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" Padding="8,8,16,8" VerticalOptions="Center"
               IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
-            <Border Grid.Column="0"
-                    WidthRequest="38"
-                    HeightRequest="38"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
-                    Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
-                    StrokeThickness="2"
-                    StrokeShape="RoundRectangle 12"
-                    VerticalOptions="Center">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding ExitLessonCommand}" />
-                </Border.GestureRecognizers>
-                <Path Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
-                      Fill="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                      Aspect="Uniform"
-                      WidthRequest="16"
-                      HeightRequest="16"
-                      HorizontalOptions="Center"
-                      VerticalOptions="Center"
-                      InputTransparent="True" />
-            </Border>
+            <components:VfIconButton Grid.Column="0"
+                                     IconSource="ic_close.png"
+                                     Description="{x:Static strings:AppStrings.ThoatBaiHoc}"
+                                     Command="{Binding ExitLessonCommand}" />
 
             <components:VfProgressBar
+                x:Name="LessonProgress"
                 Grid.Column="1"
                 Progress="{Binding ProgressRatio}"
                 Tone="Success"
                 VerticalOptions="Center" />
 
             <Border Grid.Column="2"
+                    x:Name="HeartsChip"
                     IsVisible="{Binding IsHeartsEnabled}"
                     BackgroundColor="{AppThemeBinding Light={StaticResource ErrorSoftLight}, Dark={StaticResource ErrorSoftDark}}"
                     Stroke="{StaticResource ErrorLight}"
@@ -53,15 +39,22 @@
                     Padding="10,5"
                     VerticalOptions="Center">
                 <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                    <Grid>
                     <Path Data="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z"
                           Fill="{StaticResource ErrorLight}"
                           Aspect="Uniform"
                           WidthRequest="14"
                           HeightRequest="14"
                           VerticalOptions="Center" />
+                    <Path x:Name="HeartCrack"
+                          Opacity="0"
+                          Data="M7,2 L5,6 L9,8 L7,13"
+                          Stroke="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}"
+                          StrokeThickness="1.5" />
+                    </Grid>
                     <Label Text="{Binding HeartsRemaining}"
                            FontFamily="NunitoExtraBold"
-                           FontSize="13"
+                           FontSize="{StaticResource FontCaption}"
                            TextColor="{StaticResource ErrorLight}"
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
@@ -69,14 +62,14 @@
 
             <Label Grid.Column="3"
                    Text="{Binding ProgressText}"
-                   Style="{StaticResource CaptionStyle}"
+                   Style="{StaticResource VfCaption}"
                    VerticalOptions="Center" />
         </Grid>
 
         <!-- NỘI DUNG BÀI TẬP -->
         <ScrollView Grid.Row="1"
                     IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
-            <VerticalStackLayout Spacing="16">
+            <VerticalStackLayout Spacing="16" Padding="16,8,16,16">
 
                 <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
                     <Label Text="{Binding ErrorMessage}"
@@ -85,7 +78,7 @@
 
                 <components:Chip Text="{Binding ExerciseTypeLabel}" Tone="Accent" />
 
-                <Label Text="{Binding Prompt}" Style="{StaticResource HeadlineStyle}" />
+                <Label Text="{Binding Prompt}" Style="{StaticResource VfTitle}" />
 
                 <!-- Nút phát âm (TTS) cho bài Nghe / Trắc nghiệm có audio -->
                 <components:OutlinedButton
@@ -106,9 +99,9 @@
                     <VerticalStackLayout Grid.Column="1" Spacing="4">
                         <Label Text="{Binding SourceText}"
                                FontFamily="NunitoExtraBold"
-                               FontSize="20" />
+                               FontSize="{StaticResource FontHeading}" />
                         <Label Text="{Binding HintText, StringFormat={x:Static strings:AppStrings.GoiYFormat}}"
-                               Style="{StaticResource CaptionStyle}"
+                               Style="{StaticResource VfCaption}"
                                IsVisible="{Binding HintText, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                     </VerticalStackLayout>
                 </Grid>
@@ -147,7 +140,7 @@
                         </BindableLayout.ItemTemplate>
                     </FlexLayout>
 
-                    <Border Style="{StaticResource InputWrapperStyle}">
+                    <Border x:Name="AnswerBox" Style="{StaticResource InputWrapperStyle}">
                         <Entry Style="{StaticResource FormEntryStyle}"
                                Placeholder="{x:Static strings:AppStrings.NhapCauTraLoiCuaBan}"
                                IsEnabled="{Binding IsChecked, Converter={StaticResource InvertedBoolConverter}}"
@@ -172,7 +165,7 @@
 
                             <Label Text="{x:Static strings:AppStrings.ChamVaoCacTuBenDuoi}"
                                    Style="{StaticResource MutedLabelStyle}"
-                                   FontSize="14"
+                                   FontSize="{StaticResource FontCaption}"
                                    VerticalOptions="Center"
                                    IsVisible="{Binding HasNoSelectedWords}"
                                    InputTransparent="True" />
@@ -188,9 +181,10 @@
                                         <Grid Margin="0,0,6,6" HeightRequest="42" BackgroundColor="Transparent">
                                             <Grid.GestureRecognizers>
                                                 <TapGestureRecognizer Tapped="OnSelectedWordTapped" />
-                                                <DragGestureRecognizer CanDrag="True" DragStarting="OnSelectedWordDragStarting" />
+                                                <DragGestureRecognizer CanDrag="True" DragStarting="OnSelectedWordDragStarting" DropCompleted="OnWordDragEnded" />
                                                 <DropGestureRecognizer AllowDrop="True"
-                                                                       DragOver="OnWordDragOver"
+                                                                       DragOver="OnWordDragOverWord"
+                                                                       DragLeave="OnWordDragLeave"
                                                                        Drop="OnSelectedWordDropped" />
                                             </Grid.GestureRecognizers>
 
@@ -210,7 +204,7 @@
                                                     InputTransparent="True">
                                                 <Label Text="{Binding Word}"
                                                        FontFamily="NunitoExtraBold"
-                                                       FontSize="15"
+                                                       FontSize="{StaticResource FontBody}"
                                                        TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
                                                        VerticalTextAlignment="Center"
                                                        HorizontalTextAlignment="Center"
@@ -253,7 +247,7 @@
                                                 IsVisible="{Binding BankShadowVisible}"
                                                 BackgroundColor="{Binding BankBorder}"
                                                 StrokeThickness="0"
-                                                StrokeShape="RoundRectangle 14"
+                                                StrokeShape="RoundRectangle 12"
                                                 InputTransparent="True" />
 
                                         <Border HeightRequest="42"
@@ -261,12 +255,12 @@
                                                 BackgroundColor="{Binding BankBackground}"
                                                 Stroke="{Binding BankBorder}"
                                                 StrokeThickness="2"
-                                                StrokeShape="RoundRectangle 14"
+                                                StrokeShape="RoundRectangle 12"
                                                 Padding="14,0"
                                                 InputTransparent="True">
                                             <Label Text="{Binding Word}"
                                                    FontFamily="NunitoExtraBold"
-                                                   FontSize="15"
+                                                   FontSize="{StaticResource FontBody}"
                                                    TextColor="{Binding BankTextColor}"
                                                    VerticalTextAlignment="Center"
                                                    HorizontalTextAlignment="Center"
@@ -318,14 +312,14 @@
                         <VerticalStackLayout Spacing="8">
                             <Label Text="{Binding SpeakingTargetSentence}"
                                    FontFamily="NunitoExtraBold"
-                                   FontSize="22" />
+                                   FontSize="{StaticResource FontTitle}" />
                             <Label Text="{Binding SpeakingPhonetic}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   FontSize="14"
+                                   Style="{StaticResource VfCaption}"
+                                   FontSize="{StaticResource FontCaption}"
                                    IsVisible="{Binding SpeakingPhonetic, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                             <Label Text="{Binding SpeakingTranslationVi}"
                                    Style="{StaticResource MutedLabelStyle}"
-                                   FontSize="15"
+                                   FontSize="{StaticResource FontBody}"
                                    IsVisible="{Binding SpeakingTranslationVi, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                         </VerticalStackLayout>
                     </components:SurfaceCard>
@@ -337,7 +331,7 @@
                                           HorizontalOptions="Fill" />
 
                             <Label Text="{Binding SpeakingCountdownText}"
-                                   Style="{StaticResource CaptionStyle}"
+                                   Style="{StaticResource VfCaption}"
                                    HorizontalTextAlignment="Center" />
 
                             <components:PrimaryButton Text="{Binding SpeakingMicButtonText}"
@@ -390,8 +384,8 @@
                     <!-- Tô màu kết quả từng từ -->
                     <VerticalStackLayout IsVisible="{Binding SpeakingScoreLabel, Converter={StaticResource StringNotNullOrEmptyConverter}}"
                                          Spacing="8">
-                        <Label Text="{Binding SpeakingScoreLabel}" FontFamily="NunitoExtraBold" FontSize="16" />
-                        <Label Text="{Binding SpeakingRecognizedText}" Style="{StaticResource CaptionStyle}" />
+                        <Label Text="{Binding SpeakingScoreLabel}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                        <Label Text="{Binding SpeakingRecognizedText}" Style="{StaticResource VfCaption}" />
                         <FlexLayout Wrap="Wrap"
                                     JustifyContent="Start"
                                     BindableLayout.ItemsSource="{Binding SpeakingWordScores}">
@@ -402,10 +396,10 @@
                                             BackgroundColor="{Binding ChipBackground}"
                                             Stroke="{Binding ChipBorder}"
                                             StrokeThickness="1.5"
-                                            StrokeShape="RoundRectangle 10">
+                                            StrokeShape="RoundRectangle 8">
                                         <Label Text="{Binding Word}"
                                                FontFamily="NunitoExtraBold"
-                                               FontSize="14"
+                                               FontSize="{StaticResource FontCaption}"
                                                TextColor="{Binding ChipTextColor}" />
                                     </Border>
                                 </DataTemplate>
@@ -418,100 +412,15 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- MÀN HÌNH TỔNG KẾT BÀI HỌC -->
-        <ScrollView Grid.Row="0" Grid.RowSpan="3" IsVisible="{Binding IsCompleted}">
-            <VerticalStackLayout Padding="0,20,0,24" Spacing="16">
-
-                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                    <components:Chip Text="{x:Static strings:AppStrings.HoanThanhBaiHoc}" Tone="Success" HorizontalOptions="Center" />
-                    <Label Text="{Binding LessonTitle}" Style="{StaticResource HeadlineStyle}" HorizontalTextAlignment="Center" />
-                </VerticalStackLayout>
-
-                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                    <components:StatTile Grid.Row="0" Grid.Column="0" Label="{x:Static strings:AppStrings.XpNhanDuoc}" Value="{Binding EarnedXp, StringFormat='+{0} XP'}" Tone="Accent" />
-                    <components:StatTile Grid.Row="0" Grid.Column="1" Label="{x:Static strings:AppStrings.DoChinhXac}" Value="{Binding AccuracyPercent, StringFormat='{0:0.#}%'}" Tone="Success" />
-                    <components:StatTile Grid.Row="1" Grid.Column="0" Label="{x:Static strings:AppStrings.ThoiGian}" Value="{Binding DurationText}" Tone="Neutral" />
-                    <components:StatTile Grid.Row="1" Grid.Column="1" Label="{x:Static strings:AppStrings.ChuoiNgay}" Value="{Binding CurrentStreak, StringFormat={x:Static strings:AppStrings.StreakDays}}" Tone="Warning" />
-                </Grid>
-
-                <!-- Cầu nối từ vựng -> Flashcard SM-2 -->
-                <components:SurfaceCard IsVisible="{Binding HasVocabulary}">
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="{x:Static strings:AppStrings.TuVungMoiTrongBai}" Style="{StaticResource SectionTitleStyle}" />
-
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding LessonVocabulary}" Spacing="8">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="ex:VocabularyItemDto">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                        <VerticalStackLayout Grid.Column="0">
-                                            <Label Text="{Binding FrontText}" FontFamily="NunitoExtraBold" FontSize="15" />
-                                            <Label Text="{Binding BackText}" Style="{StaticResource MutedLabelStyle}" />
-                                        </VerticalStackLayout>
-                                        <Label Grid.Column="1"
-                                               Text="{Binding Phonetic}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               VerticalOptions="Center" />
-                                    </Grid>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
-
-                        <Label Text="{Binding VocabularyAddedMessage}"
-                               IsVisible="{Binding VocabularyAddedMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
-                               TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
-                               FontSize="12" />
-
-                        <components:OutlinedButton
-                            Text="{x:Static strings:AppStrings.LuuTuMoiVaoOnTap}"
-                            Tone="Accent"
-                            Command="{Binding AddVocabularyToFlashcardsCommand}" />
-                    </VerticalStackLayout>
-                </components:SurfaceCard>
-
-                <components:PrimaryButton
-                    Text="{x:Static strings:AppStrings.Continue}"
-                    IsLoading="{Binding IsPreparingResult}"
-                    Command="{Binding ContinueResultCommand}" />
-            </VerticalStackLayout>
-        </ScrollView>
-
-        <!-- Màn kết quả tiếp theo: chuỗi ngày, nhiệm vụ, sự kiện -->
-        <Grid Grid.Row="0" Grid.RowSpan="3" ZIndex="50" RowDefinitions="*,Auto" Padding="0,24"
-              IsVisible="{Binding HasResultStep}"
-              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
-            <VerticalStackLayout VerticalOptions="Center" Spacing="16">
-                <Image Source="{Binding ResultStep.Art}" HeightRequest="140" HorizontalOptions="Center" />
-                <Label Text="{Binding ResultStep.Title}" Style="{StaticResource HeadlineStyle}" HorizontalTextAlignment="Center" />
-                <Label Text="{Binding ResultStep.Body}" HorizontalTextAlignment="Center" />
-            </VerticalStackLayout>
-            <components:PrimaryButton Grid.Row="1" Text="{x:Static strings:AppStrings.Continue}" Command="{Binding ContinueResultCommand}" />
-        </Grid>
-
-        <!-- THANH HÀNH ĐỘNG & PHẢN HỒI ĐÚNG/SAI Ở ĐÁY -->
-        <VerticalStackLayout Grid.Row="2" Spacing="10"
-                             IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
-
-            <!-- Panel phản hồi sau khi kiểm tra -->
-            <components:SurfaceCard IsVisible="{Binding IsChecked}" IsElevated="True">
-                <VerticalStackLayout Spacing="6">
-                    <components:Chip Text="{Binding FeedbackTitle}" Tone="{Binding FeedbackTone}" />
-                    <Label Text="{Binding FeedbackMessage}" FontFamily="NunitoBold" FontSize="16" />
-                    <Label Text="{Binding ExplanationText}"
-                           Style="{StaticResource MutedLabelStyle}"
-                           IsVisible="{Binding ExplanationText, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
-                </VerticalStackLayout>
-            </components:SurfaceCard>
-
+        <!-- ĐÁY: nút kiểm tra, chấm xong thì bảng phản hồi trượt lên thế chỗ -->
+        <Grid Grid.Row="2" IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
             <components:PrimaryButton
+                Margin="16,8,16,16"
                 Text="{x:Static strings:AppStrings.KiemTraDapAn}"
                 IsVisible="{Binding IsChecked, Converter={StaticResource InvertedBoolConverter}}"
                 Command="{Binding CheckAnswerCommand}" />
-
-            <components:PrimaryButton
-                Text="{x:Static strings:AppStrings.Continue}"
-                IsVisible="{Binding IsChecked}"
-                Command="{Binding NextExerciseCommand}" />
-        </VerticalStackLayout>
+            <components:FeedbackPanel x:Name="Feedback" Command="{Binding NextExerciseCommand}" />
+        </Grid>
 
     </Grid>
 </ContentPage>

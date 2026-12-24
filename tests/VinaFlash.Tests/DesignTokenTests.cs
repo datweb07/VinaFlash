@@ -16,9 +16,8 @@ public sealed class DesignTokenTests
     private static readonly (string File, string Reason)[] Paintings =
     [
         ("Components/FestivalScene.cs", "tranh cảnh lễ hội"),
-        ("Components/HeroIllustrationView.cs", "tranh minh họa, chuyển thành SVG ở GĐ2"),
         ("Components/Avatar/AvatarCanvasDrawable.cs", "tranh nhân vật"),
-        ("Components/Rewards/CelebrationCanvasDrawable.cs", "màu pháo giấy, thay ở GĐ2"),
+        ("Components/Rewards/CelebrationCanvasDrawable.cs", "màu pháo giấy, dùng chung cho mọi màn ăn mừng"),
         ("Components/Rewards/SparkBurst.cs", "màu tia lửa và tia sáng, phải sáng hơn màu giao diện")
     ];
 

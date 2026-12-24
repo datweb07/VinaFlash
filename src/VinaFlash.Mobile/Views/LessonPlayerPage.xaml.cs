@@ -1,3 +1,7 @@
+using VinaFlash.Application.Effects;
+using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Components.Rewards;
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Views;
@@ -8,19 +12,82 @@ public partial class LessonPlayerPage : ContentPage
     private readonly LessonPlayerViewModel _viewModel;
     private WordTokenItem? _activeDraggedToken;
 
+    private readonly ComboLayer _combo = new();
+    private LessonResultView? _result;
+
     public LessonPlayerPage(LessonPlayerViewModel viewModel)
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
         SpeakingWaveformView.Drawable = _viewModel.SpeakingWaveform;
         _viewModel.RequestSpeakingWaveformInvalidate += () => SpeakingWaveformView.Invalidate();
+        _viewModel.AnswerChecked += OnAnswerChecked;
+        _viewModel.ExerciseLoaded += () => Feedback.Hide();
+        _viewModel.LessonFinished += OnLessonFinished;
+        Root.Add(_combo);
+        Grid.SetRowSpan(_combo, 3);
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
         _viewModel.CleanupSpeakingSession();
+        // Hộp thoại hay rương phủ lên thì trang vẫn còn trong ngăn xếp; chỉ khi rời hẳn mới cho hàng đợi thưởng chạy tiếp
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(400), () =>
+        {
+            if (Shell.Current?.Navigation.NavigationStack.Contains(this) != true) _ = _viewModel.ReleaseRewardsAsync();
+        });
     }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (_result is not null) _result.Back();
+        else _viewModel.ExitLessonCommand.Execute(null);
+        return true;
+    }
+
+    // ---------------------------------------------------------------- Chấm một câu
+
+    private async void OnAnswerChecked(AnswerReport report)
+    {
+        SemanticScreenReader.Default.Announce($"{report.Title}. {report.Message}");
+        _ = Feedback.ShowAsync(report);
+        LessonProgress.Tone = report.Combo.IsHot ? ComponentTone.Warning : ComponentTone.Success;
+        _ = _combo.ShowAsync(report.Combo);
+
+        if (report.Outcome == AnswerOutcome.Wrong)
+        {
+            // Trắc nghiệm và ghép cặp tự lắc từng ô
+            if (_viewModel.IsTextInputMode) _ = Motion.Shake(AnswerBox);
+            if (_viewModel.IsWordOrderMode) _ = Motion.Shake(AnswerFlexLayout);
+            if (_viewModel.IsHeartsEnabled) await CrackHeartAsync();
+            return;
+        }
+
+        await Motion.Delay(150);
+        await LessonProgress.ShineAsync();
+    }
+
+    private async Task CrackHeartAsync()
+    {
+        _ = Motion.Shake(HeartsChip, 3);
+        await Motion.Fade(HeartCrack, 1);
+        await Motion.Delay(MotionTokens.Emphasis);
+        await Motion.Fade(HeartCrack, 0);
+    }
+
+    // ---------------------------------------------------------------- Kết quả
+
+    private void OnLessonFinished(SummaryScreen provisional, Task<LessonResultPlan> plan)
+    {
+        _result = new LessonResultView(_viewModel.LessonTitle, _viewModel.HasVocabulary ? new VocabularyCard(_viewModel) : null,
+            () => _viewModel.ExitLessonCommand.ExecuteAsync(null));
+        Root.Add(_result);
+        Grid.SetRowSpan(_result, 3);
+        _ = _result.RunAsync(provisional, plan);
+    }
+
+    // ---------------------------------------------------------------- Sắp xếp từ
 
     private void OnBankWordTapped(object? sender, TappedEventArgs e)
     {
@@ -47,6 +114,42 @@ public partial class LessonPlayerPage : ContentPage
         _activeDraggedToken = token;
         e.Data.Properties[DragTokenKey] = token;
         e.Data.Text = token.Word;
+
+        // Từ được nhấc lên: phóng nhẹ một nhịp rồi mờ đi, chừa lại chỗ trống
+        if (sender is not Element { Parent: VisualElement word }) return;
+        _lifted = word;
+        _ = Motion.Pulse(word, 1.05);
+        _ = Motion.Fade(word, 0.35);
+    }
+
+    private VisualElement? _lifted;
+    private VisualElement? _aside;
+
+    private void OnWordDragEnded(object? sender, DropCompletedEventArgs e)
+    {
+        StepBack();
+        if (_lifted is not { } word) return;
+        _lifted = null;
+        _ = Motion.Fade(word, 1);
+    }
+
+    /// <summary>Từ đang bị kéo qua thì dạt sang bên, cho thấy chỗ sẽ chèn vào.</summary>
+    private void OnWordDragOverWord(object? sender, DragEventArgs e)
+    {
+        e.AcceptedOperation = DataPackageOperation.Copy;
+        if (sender is not Element { Parent: VisualElement word } || word == _aside || word == _lifted) return;
+        StepBack();
+        _aside = word;
+        _ = Motion.Value(word, "aside", 0, 10, MotionTokens.Quick, x => word.TranslationX = x);
+    }
+
+    private void OnWordDragLeave(object? sender, DragEventArgs e) => StepBack();
+
+    private void StepBack()
+    {
+        if (_aside is not { } word) return;
+        _aside = null;
+        _ = Motion.Value(word, "aside", word.TranslationX, 0, MotionTokens.Quick, x => word.TranslationX = x);
     }
 
     private void OnWordDragOver(object? sender, DragEventArgs e)

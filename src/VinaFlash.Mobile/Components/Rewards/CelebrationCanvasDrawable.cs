@@ -16,7 +16,7 @@ public sealed class CelebrationCanvasDrawable : IDrawable
 {
     private const int ParticleCount = 48;
 
-    private static readonly Color[] ConfettiPalette =
+    internal static readonly Color[] ConfettiPalette =
     [
         Color.FromArgb("#58CC02"), // Primary Green
         Color.FromArgb("#FFC800"), // Gold XP
