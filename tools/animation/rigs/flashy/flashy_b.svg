@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <!-- Phương án B: đầu to thân nhỏ, mắt lớn. Dễ đọc cảm xúc nhất ở cỡ nhỏ.
+       Mỗi nhóm là một bộ phận có thể gắn xương: data-pivot = điểm xoay, data-parent = bộ phận cha. Ánh sáng từ trên bên trái. -->
+  <g id="shadow" data-pivot="160,298">
+    <ellipse cx="160" cy="298" rx="66" ry="8" fill="#101B20" fill-opacity="0.16"/>
+  </g>
+  <g id="tail" data-pivot="208,268" data-parent="body">
+    <path d="M200 252 C224 254 242 244 250 228 C262 236 256 268 214 280 Z" fill="#1490CF"/>
+    <path d="M206 262 C228 262 242 252 249 240 C252 254 240 268 212 274 Z" fill="#1CB0F6"/>
+  </g>
+  <g id="foot_left" data-pivot="138,286" data-parent="root">
+    <path d="M118 296 C116 286 126 280 138 282 C150 280 156 288 152 297 C146 300 142 296 138 298 C132 301 122 301 118 296 Z" fill="#F08A00"/>
+    <path d="M123 291 C126 285 134 283 143 285 C136 286 130 288 127 293 Z" fill="#FFC800"/>
+  </g>
+  <g id="foot_right" data-pivot="182,286" data-parent="root">
+    <path d="M168 297 C164 288 170 280 182 282 C194 280 204 286 202 296 C198 301 188 301 182 298 C178 296 174 300 168 297 Z" fill="#F08A00"/>
+    <path d="M172 291 C175 285 183 283 192 285 C185 286 179 288 176 293 Z" fill="#FFC800"/>
+  </g>
+  <g id="body" data-pivot="160,288" data-parent="root">
+    <path d="M160 190 C204 190 220 222 218 250 C216 276 192 290 160 290 C128 290 104 276 102 250 C100 222 116 190 160 190 Z" fill="#1CB0F6"/>
+    <path d="M204 206 C216 218 219 236 218 250 C216 276 192 290 160 290 C150 290 141 289 133 286 C180 288 206 262 206 230 C206 221 206 213 204 206 Z" fill="#1490CF" fill-opacity="0.7"/>
+    <path d="M160 214 C186 214 196 234 194 252 C192 272 178 282 160 282 C142 282 128 272 126 252 C124 234 134 214 160 214 Z" fill="#D9F1FF"/>
+    <path d="M156 214 C182 212 190 232 188 249 C186 267 174 276 157 276 C140 276 128 268 126 252 C124 234 132 215 156 214 Z" fill="#FFFFFF"/>
+  </g>
+  <g id="wing_left" data-pivot="108,222" data-parent="body">
+    <path d="M114 210 C90 210 68 226 62 250 C72 256 82 252 86 246 C88 254 94 260 102 260 C112 246 122 226 114 210 Z" fill="#1490CF"/>
+    <path d="M114 210 C92 212 74 224 68 243 C78 246 87 241 91 234 C93 243 98 249 106 249 C114 238 120 224 114 210 Z" fill="#1CB0F6"/>
+  </g>
+  <g id="wing_right" data-pivot="212,222" data-parent="body">
+    <path d="M206 212 C222 206 232 188 250 178 C260 186 258 198 252 204 C260 206 262 216 256 222 C244 238 220 242 208 236 Z" fill="#1490CF"/>
+    <path d="M206 212 C222 206 234 192 250 182 C255 190 252 200 244 206 C251 208 252 215 246 220 C234 231 218 234 208 231 Z" fill="#1CB0F6"/>
+  </g>
+  <g id="head" data-pivot="160,212" data-parent="body">
+    <path d="M160 36 C228 36 270 80 270 134 C270 186 222 214 160 214 C98 214 50 186 50 134 C50 80 92 36 160 36 Z" fill="#1CB0F6"/>
+    <path d="M226 56 C254 76 270 104 270 134 C270 186 222 214 160 214 C148 214 137 213 126 211 C200 212 250 178 250 122 C250 96 240 74 226 56 Z" fill="#1490CF" fill-opacity="0.6"/>
+    <path d="M102 58 C80 72 66 92 63 116 C76 94 100 76 128 66 C140 61 136 47 122 49 C115 51 108 54 102 58 Z" fill="#6FD2FF" fill-opacity="0.75"/>
+    <path d="M160 98 C182 74 246 82 246 140 C246 178 210 200 160 200 C110 200 74 178 74 140 C74 82 138 74 160 98 Z" fill="#FFFFFF"/>
+    <path d="M246 140 C246 178 210 200 160 200 C122 200 92 187 80 164 C96 180 124 189 156 189 C206 189 240 168 242 118 C245 125 246 132 246 140 Z" fill="#D9F1FF"/>
+  </g>
+  <g id="crest" data-pivot="160,46" data-parent="head">
+    <path d="M148 44 C124 40 114 24 118 8 C128 22 140 22 150 28 C148 12 160 -2 186 0 C174 8 172 16 174 24 C186 18 200 22 206 32 C192 32 186 42 174 46 Z" fill="#1CB0F6"/>
+    <path d="M158 42 C156 20 166 4 186 0 C174 8 172 16 174 24 C168 32 168 40 174 46 Z" fill="#1490CF" fill-opacity="0.55"/>
+  </g>
+  <g id="eye_left" data-pivot="118,132" data-parent="head">
+    <ellipse cx="118" cy="134" rx="27" ry="32" fill="#BFE6FB"/>
+    <ellipse cx="118" cy="132" rx="27" ry="32" fill="#FFFFFF"/>
+  </g>
+  <g id="pupil_left" data-pivot="121,134" data-parent="eye_left">
+    <ellipse cx="121" cy="134" rx="23" ry="24.840000000000003" fill="#0B4F71"/>
+    <path d="M104.4 142.1 A18.4 18.9 0 0 0 137.6 142.1 A25.3 25.3 0 0 1 104.4 142.1 Z" fill="#0E6FA3"/>
+    <ellipse cx="113.6" cy="125.3" rx="8.3" ry="9.2" fill="#FFFFFF"/>
+    <ellipse cx="129.3" cy="142.3" rx="3.7" ry="3.7" fill="#FFFFFF"/>
+  </g>
+  <g id="eye_right" data-pivot="202,132" data-parent="head">
+    <ellipse cx="202" cy="134" rx="27" ry="32" fill="#BFE6FB"/>
+    <ellipse cx="202" cy="132" rx="27" ry="32" fill="#FFFFFF"/>
+  </g>
+  <g id="pupil_right" data-pivot="199,134" data-parent="eye_right">
+    <ellipse cx="199" cy="134" rx="23" ry="24.840000000000003" fill="#0B4F71"/>
+    <path d="M182.4 142.1 A18.4 18.9 0 0 0 215.6 142.1 A25.3 25.3 0 0 1 182.4 142.1 Z" fill="#0E6FA3"/>
+    <ellipse cx="191.6" cy="125.3" rx="8.3" ry="9.2" fill="#FFFFFF"/>
+    <ellipse cx="207.3" cy="142.3" rx="3.7" ry="3.7" fill="#FFFFFF"/>
+  </g>
+  <g id="lid_left" data-pivot="118,99" data-parent="head">
+    <path d="M98.7 107.0 C101.6 95.0 134.4 95.0 137.3 107.0 C127.1 102.6 108.9 102.6 98.7 107.0 Z" fill="#1CB0F6"/>
+    <path d="M99.7 107.0 C108.9 102.6 127.1 102.6 136.3 107.0" fill="none" stroke="#1490CF" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g id="lid_right" data-pivot="202,99" data-parent="head">
+    <path d="M182.7 107.0 C185.6 95.0 218.4 95.0 221.3 107.0 C211.1 102.6 192.9 102.6 182.7 107.0 Z" fill="#1CB0F6"/>
+    <path d="M183.7 107.0 C192.9 102.6 211.1 102.6 220.3 107.0" fill="none" stroke="#1490CF" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g id="cheeks" data-pivot="160,172" data-parent="head">
+    <ellipse cx="94" cy="174" rx="14" ry="8" fill="#FF9EB0" fill-opacity="0.8"/>
+    <ellipse cx="226" cy="174" rx="14" ry="8" fill="#FF9EB0" fill-opacity="0.8"/>
+  </g>
+  <g id="beak_lower" data-pivot="160,164" data-parent="head">
+    <path d="M146 164 C148 182 172 182 174 164 Z" fill="#B85A00"/>
+    <path d="M152 172 C156 178 164 178 168 172 C163 169 157 169 152 172 Z" fill="#FF4B4B"/>
+  </g>
+  <g id="beak_upper" data-pivot="160,160" data-parent="head">
+    <path d="M138 162 C146 148 174 148 182 162 C178 171 168 171 160 174 C152 171 142 171 138 162 Z" fill="#FFC800"/>
+    <path d="M144 160 C150 152 162 151 170 154 C160 156 152 159 148 165 Z" fill="#FFE27A"/>
+    <path d="M182 162 C178 171 168 171 160 174 C157 173 154 172 151 171 C164 171 175 166 177 156 C179 158 181 160 182 162 Z" fill="#F08A00" fill-opacity="0.7"/>
+  </g>
+  <g id="scarf_tail" data-pivot="200,226" data-parent="body">
+    <path d="M194 218 C204 230 218 240 240 242 L234 260 C212 258 196 246 186 230 Z" fill="#D42F2F"/>
+    <path d="M188 220 C194 238 202 252 218 262 L202 274 C188 262 178 244 176 226 Z" fill="#FF4B4B"/>
+    <path d="M208 257 L197 264" fill="none" stroke="#D42F2F" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g id="scarf" data-pivot="160,214" data-parent="body">
+    <path d="M96 196 C130 216 190 216 224 196 C232 202 234 214 228 222 C194 242 126 242 92 222 C86 214 88 202 96 196 Z" fill="#FF4B4B"/>
+    <path d="M96 196 C130 216 190 216 224 196 C227 198 229 201 230 204 C194 225 126 225 90 204 C91 201 93 198 96 196 Z" fill="#FF8080"/>
+    <path d="M92 222 C126 242 194 242 228 222 C230 219 231 216 231 213 C196 233 124 233 89 213 C89 216 90 219 92 222 Z" fill="#D42F2F"/>
+    <path d="M124 214 C127 219 129 223 129 228" fill="none" stroke="#D42F2F" stroke-width="3" stroke-linecap="round"/>
+    <path d="M178 212 C186 207 200 208 204 215 C206 226 199 234 188 234 C178 232 174 221 178 212 Z" fill="#FF4B4B"/>
+    <path d="M182 215 C187 211 195 211 199 214 C192 216 186 219 182 226 C179 222 179 218 182 215 Z" fill="#FF8080"/>
+  </g>
+</svg>

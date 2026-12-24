@@ -263,8 +263,8 @@ public sealed class SocialPage : VfDataPage<SocialData>
         var add = Action(AppStrings.KetBan2, async () =>
         {
             var result = await Api.SendFriendRequestAsync(person.UserId);
-            await Dialogs.AlertAsync(result.IsSuccess ? AppStrings.DaGuiLoiMoi : AppStrings.ChuaGuiDuoc,
-                result.IsSuccess ? string.Format(AppStrings.ChoDongYNheFormat, person.DisplayName) : result.UserMessage(AppStrings.BanThuLaiSau));
+            if (result.IsSuccess) Toast($"{AppStrings.DaGuiLoiMoi}. {string.Format(AppStrings.ChoDongYNheFormat, person.DisplayName)}");
+            else await Dialogs.AlertAsync(AppStrings.ChuaGuiDuoc, result.UserMessage(AppStrings.BanThuLaiSau));
             if (result.IsSuccess) await ReloadAsync();
         });
         add.WidthRequest = 112;

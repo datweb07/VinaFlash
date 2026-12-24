@@ -41,7 +41,7 @@ public sealed class InvitePage : VfDataPage<InviteData>
             () => Action(AppStrings.SaoChepMa, async () =>
             {
                 await Clipboard.Default.SetTextAsync(data.Code);
-                await Dialogs.AlertAsync(AppStrings.DaSaoChep, AppStrings.GuiMaNayChoBanCua);
+                Toast($"{AppStrings.DaSaoChep}. {AppStrings.GuiMaNayChoBanCua}");
             }, ComponentTone.Neutral)
         ];
     }

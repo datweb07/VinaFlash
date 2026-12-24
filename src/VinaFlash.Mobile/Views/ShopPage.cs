@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
@@ -126,21 +127,12 @@ public sealed class ShopPage : VfDataPage<ShopData>
             WidthRequest = 240,
             HorizontalOptions = LayoutOptions.Center
         };
-        var sheet = new BottomSheet { Title = name, Subtitle = AppStrings.XemThuTrenNhanVatCua };
-        sheet.DismissCommand = new Command(() =>
-        {
-            sheet.IsOpen = false;
-            ((Grid)Content).Remove(sheet);
-        });
-        sheet.SheetContent = new VerticalStackLayout
+        var overlays = Service<IVfOverlayService>();
+        await overlays.SheetAsync(name, AppStrings.XemThuTrenNhanVatCua, new VerticalStackLayout
         {
             Spacing = 12,
-            Children = { view, Action(AppStrings.Dong2, () => { sheet.DismissCommand.Execute(null); return Task.CompletedTask; }) }
-        };
-        ((Grid)Content).Add(sheet);
-        Grid.SetRowSpan(sheet, 4);
-        sheet.IsOpen = true;
-        await Task.CompletedTask;
+            Children = { view, Action(AppStrings.Dong2, overlays.CloseSheetAsync) }
+        });
     }
 
     private async Task BuyAsync(ShopData data, ShopItemDto item)

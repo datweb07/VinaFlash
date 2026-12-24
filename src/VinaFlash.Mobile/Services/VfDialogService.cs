@@ -35,74 +35,56 @@ public interface IVfDialogService
     Task<string?> ChooseAsync(string title, IReadOnlyList<string> options, string? cancelText = null, IReadOnlyList<string>? icons = null);
 }
 
-public sealed class VfDialogService : IVfDialogService
+/// <summary>Lớp vỏ mỏng trên <see cref="IVfOverlayService"/> để các trang cũ không phải sửa cùng lúc.</summary>
+public sealed class VfDialogService(IVfOverlayService overlays) : IVfDialogService
 {
-    public async Task<bool> ConfirmAsync(
-        string title,
-        string message,
-        string? confirmText = null,
-        string? cancelText = null,
-        bool isDanger = false)
-    {
-        confirmText ??= AppStrings.XacNhan;
-        cancelText ??= AppStrings.Cancel;
-        if (Shell.Current is null) return false;
+    public Task<bool> ConfirmAsync(string title, string message, string? confirmText = null, string? cancelText = null, bool isDanger = false) =>
+        MainThread.InvokeOnMainThreadAsync(() => overlays.DialogAsync(
+            new VfDialogPage(title, message, confirmText ?? AppStrings.XacNhan, cancelText ?? AppStrings.Cancel, isDanger)));
 
-        var dialog = new VfDialogPage(title, message, confirmText, cancelText, isDanger);
-        await MainThread.InvokeOnMainThreadAsync(async () =>
+    public Task AlertAsync(string title, string message, string? okText = null) =>
+        MainThread.InvokeOnMainThreadAsync(() => overlays.DialogAsync(
+            new VfDialogPage(title, message, okText ?? AppStrings.DaHieu, null, isDanger: false)));
+
+    public Task<string?> PromptAsync(string title, string message, string? confirmText = null, string? cancelText = null,
+        string? initialValue = null, string? placeholder = null, int maxLength = 200, Keyboard? keyboard = null) =>
+        MainThread.InvokeOnMainThreadAsync(async () =>
         {
-            await Shell.Current.Navigation.PushModalAsync(dialog, animated: false);
+            var dialog = new VfDialogPage(title, message, confirmText ?? AppStrings.Luu, cancelText ?? AppStrings.Cancel, isDanger: false);
+            dialog.UseInput(initialValue, placeholder, maxLength, keyboard);
+            return await overlays.DialogAsync(dialog) ? dialog.InputText : null;
         });
 
-        return await dialog.ResultTask;
-    }
-
-    public async Task AlertAsync(
-        string title,
-        string message,
-        string? okText = null)
-    {
-        okText ??= AppStrings.DaHieu;
-        if (Shell.Current is null) return;
-
-        var dialog = new VfDialogPage(title, message, okText, null, isDanger: false);
-        await MainThread.InvokeOnMainThreadAsync(async () =>
+    /// <summary>Chọn một trong nhiều mục là việc của bảng đáy, không phải hộp thoại.</summary>
+    public Task<string?> ChooseAsync(string title, IReadOnlyList<string> options, string? cancelText = null, IReadOnlyList<string>? icons = null) =>
+        MainThread.InvokeOnMainThreadAsync(async () =>
         {
-            await Shell.Current.Navigation.PushModalAsync(dialog, animated: false);
+            string? choice = null;
+            var list = new VerticalStackLayout { Spacing = DesignTokens.Space12 };
+            for (int i = 0; i < options.Count; i++)
+            {
+                string option = options[i];
+                list.Add(new OutlinedButton
+                {
+                    Text = option,
+                    IconSource = icons is null ? null : ImageSource.FromFile(icons[i]),
+                    Tone = ComponentTone.Accent,
+                    Command = new Command(async () =>
+                    {
+                        choice = option;
+                        await overlays.CloseSheetAsync();
+                    })
+                });
+            }
+
+            list.Add(new OutlinedButton
+            {
+                Text = cancelText ?? AppStrings.Cancel,
+                IsTextOnly = true,
+                Command = new Command(async () => await overlays.CloseSheetAsync())
+            });
+            View content = options.Count > 6 ? new ScrollView { Content = list, MaximumHeightRequest = 440 } : list;
+            await overlays.SheetAsync(title, null, content);
+            return choice;
         });
-
-        await dialog.ResultTask;
-    }
-
-    public async Task<string?> PromptAsync(
-        string title,
-        string message,
-        string? confirmText = null,
-        string? cancelText = null,
-        string? initialValue = null,
-        string? placeholder = null,
-        int maxLength = 200,
-        Keyboard? keyboard = null)
-    {
-        confirmText ??= AppStrings.Luu;
-        cancelText ??= AppStrings.Cancel;
-        var dialog = new VfDialogPage(title, message, confirmText, cancelText, isDanger: false);
-        dialog.UseInput(initialValue, placeholder, maxLength, keyboard);
-        return await ShowAsync(dialog) ? dialog.InputText : null;
-    }
-
-    public async Task<string?> ChooseAsync(string title, IReadOnlyList<string> options, string? cancelText = null, IReadOnlyList<string>? icons = null)
-    {
-        cancelText ??= AppStrings.Cancel;
-        var dialog = new VfDialogPage(title, string.Empty, string.Empty, cancelText, isDanger: false);
-        dialog.UseOptions(options, icons);
-        return await ShowAsync(dialog) ? dialog.Choice : null;
-    }
-
-    private static async Task<bool> ShowAsync(VfDialogPage dialog)
-    {
-        if (Shell.Current is null) return false;
-        await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.Navigation.PushModalAsync(dialog, animated: false));
-        return await dialog.ResultTask;
-    }
 }

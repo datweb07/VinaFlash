@@ -36,10 +36,7 @@ public partial class VfToggleSwitch : ContentView
     {
         InitializeComponent();
         UpdateVisual(animate: false);
-        if (Microsoft.Maui.Controls.Application.Current is not null)
-        {
-            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => UpdateVisual(animate: false);
-        }
+        this.OnDesignThemeChanged(() => UpdateVisual(animate: false));
     }
 
     private void OnToggledTapped(object? sender, TappedEventArgs e)
@@ -58,21 +55,21 @@ public partial class VfToggleSwitch : ContentView
 
     private void UpdateVisual(bool animate)
     {
-        var trackOn = ThemeTokenHelper.GetColor("PrimaryLight", "PrimaryDark", Color.FromArgb("#58CC02"));
-        var borderOn = ThemeTokenHelper.GetColor("PrimaryShadowLight", "PrimaryShadowDark", Color.FromArgb("#58A700"));
-        var trackOff = ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
-
-        TrackBorder.BackgroundColor = IsToggled ? trackOn : trackOff;
-        TrackBorder.Stroke = new SolidColorBrush(IsToggled ? borderOn : trackOff);
+        var trackOn = ThemeTokenHelper.Themed("Primary");
+        var borderOn = ThemeTokenHelper.Themed("PrimaryShadow");
+        var trackOff = ThemeTokenHelper.Themed("Border");
 
         double targetX = IsToggled ? 22 : 0;
+        var track = IsToggled ? trackOn : trackOff;
+        TrackBorder.Stroke = new SolidColorBrush(IsToggled ? borderOn : trackOff);
         if (animate && IsLoaded)
         {
-            ThumbView.TranslateToAsync(targetX, 0, 150, Easing.CubicOut);
+            _ = Motion.Tint(TrackBorder, "tint", TrackBorder.BackgroundColor, track, c => TrackBorder.BackgroundColor = c);
+            _ = Motion.Value(ThumbView, "thumb", ThumbView.TranslationX, targetX, MotionTokens.Quick, x => ThumbView.TranslationX = x);
+            return;
         }
-        else
-        {
-            ThumbView.TranslationX = targetX;
-        }
+
+        TrackBorder.BackgroundColor = track;
+        ThumbView.TranslationX = targetX;
     }
 }

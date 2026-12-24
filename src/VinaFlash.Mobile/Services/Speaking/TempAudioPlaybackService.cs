@@ -1,3 +1,4 @@
+using VinaFlash.Application.Effects;
 using Plugin.Maui.Audio;
 
 namespace VinaFlash.Mobile.Services.Speaking;
@@ -17,8 +18,9 @@ public interface ITempAudioPlaybackService
     void ClearTempRecording();
 }
 
-public sealed class MauiTempAudioPlaybackService : ITempAudioPlaybackService
+public sealed class MauiTempAudioPlaybackService(SoundGate gate) : ITempAudioPlaybackService
 {
+    private IDisposable? _quiet;
     private IAudioRecorder? _recorder;
     private IAudioPlayer? _player;
     private string? _tempFilePath;
@@ -43,6 +45,7 @@ public sealed class MauiTempAudioPlaybackService : ITempAudioPlaybackService
             ClearTempRecording();
             _tempFilePath = Path.Combine(FileSystem.CacheDirectory, $"vf_speaking_tmp_{Guid.NewGuid():N}.wav");
             _recorder = AudioManager.Current.CreateRecorder();
+            _quiet = gate.Hold();
             await _recorder.StartAsync(_tempFilePath);
             return true;
         }
@@ -67,6 +70,10 @@ public sealed class MauiTempAudioPlaybackService : ITempAudioPlaybackService
         catch
         {
             return false;
+        }
+        finally
+        {
+            _quiet?.Dispose();
         }
     }
 
@@ -106,6 +113,7 @@ public sealed class MauiTempAudioPlaybackService : ITempAudioPlaybackService
     public void ClearTempRecording()
     {
         StopPlayback();
+        _quiet?.Dispose();
         try
         {
             if (!string.IsNullOrWhiteSpace(_tempFilePath) && File.Exists(_tempFilePath))

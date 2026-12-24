@@ -45,9 +45,10 @@ Routing.RegisterRoute("decks", typeof(DecksPage));
             Routing.RegisterRoute(legacy, new RedirectRouteFactory(target));
         }
 
-#if DEBUG
-        Routing.RegisterRoute("reward-playground", typeof(Views.Debug.RewardPlaygroundPage));
-        Routing.RegisterRoute("component-gallery", typeof(Views.Debug.ComponentGalleryPage));
+#if DEBUG || VF_LAB
+        Routing.RegisterRoute("reward-playground", typeof(Views.DevTools.RewardPlaygroundPage));
+        Routing.RegisterRoute("component-gallery", typeof(Views.DevTools.ComponentGalleryPage));
+        Routing.RegisterRoute("effects-lab", typeof(Views.DevTools.EffectsLabPage));
 #endif
     }
 }

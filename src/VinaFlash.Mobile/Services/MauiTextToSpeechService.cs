@@ -1,8 +1,9 @@
+using VinaFlash.Application.Effects;
 using VinaFlash.Application.Interfaces;
 
 namespace VinaFlash.Mobile.Services;
 
-public sealed class MauiTextToSpeechService : ITextToSpeechService, IDisposable
+public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechService, IDisposable
 {
     private readonly object _sync = new();
     private CancellationTokenSource? _activeCts;
@@ -34,6 +35,7 @@ public sealed class MauiTextToSpeechService : ITextToSpeechService, IDisposable
                 Locale = locale
             };
 
+            using var quiet = gate.Hold();
             await TextToSpeech.Default.SpeakAsync(text.Trim(), options, linkedCts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)

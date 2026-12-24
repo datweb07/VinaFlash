@@ -31,7 +31,6 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private readonly Border _bannerFace = new() { StrokeThickness = 0, Margin = new Thickness(0, 0, 0, 4), Padding = new Thickness(16, 12) };
     private readonly Border _bannerShadow = new() { StrokeThickness = 0, Margin = new Thickness(0, 4, 0, 0) };
     private readonly Button _guide = new() { Text = AppStrings.HuongDan, FontFamily = "NunitoExtraBold", FontSize = 12, BorderWidth = 2, CornerRadius = 14, Padding = new Thickness(14, 0), HeightRequest = 40, VerticalOptions = LayoutOptions.Center };
-    private readonly BottomSheet _sheet = new();
     private readonly VfIconButton _jump;
     private readonly View _error;
     private RoadNode? _visibleUnit;
@@ -116,10 +115,6 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         root.Add(content, 0, 2);
         var bar = new AppTabBar { ActiveTab = AppTab.Learn };
         root.Add(bar, 0, 2);
-        _sheet.DismissCommand = new Command(() => _sheet.IsOpen = false);
-        root.Add(_sheet);
-        Grid.SetRowSpan(_sheet, 3);
-        _sheet.ZIndex = 100;
         Content = root;
         viewModel.NodeTapped += OpenSheet;
 
@@ -204,9 +199,10 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private void OpenSheet(RoadItem item)
     {
         var node = item.Node;
+        var overlays = Service<IVfOverlayService>();
         var content = new VerticalStackLayout { Spacing = 12 };
-        _sheet.Title = node.Kind == RoadNodeKind.Lesson ? node.Title : $"{node.Title} {node.UnitNumber}";
-        _sheet.Subtitle = node.Kind == RoadNodeKind.Lesson ? string.Format(AppStrings.ChuongBaiFormat, node.UnitNumber, node.Index, node.Count) : RoadmapBuilder.ShortTitle(node.UnitTitle);
+        var title = node.Kind == RoadNodeKind.Lesson ? node.Title : $"{node.Title} {node.UnitNumber}";
+        var subtitle = node.Kind == RoadNodeKind.Lesson ? string.Format(AppStrings.ChuongBaiFormat, node.UnitNumber, node.Index, node.Count) : RoadmapBuilder.ShortTitle(node.UnitTitle);
 
         void Text(string text) => content.Add(new Label { Text = text, HorizontalTextAlignment = TextAlignment.Center });
         void Button(string text, Func<Task> action) => content.Add(new PrimaryButton
@@ -214,7 +210,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             Text = text,
             Command = new Command(async () =>
             {
-                _sheet.IsOpen = false;
+                await overlays.CloseSheetAsync();
                 await action();
             })
         });
@@ -245,8 +241,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             Button(AppStrings.MoRuong, () => OpenChestAsync(node.UnitId));
         }
 
-        _sheet.SheetContent = content;
-        _sheet.IsOpen = true;
+        _ = overlays.SheetAsync(title, subtitle, content);
     }
 
     private async Task OpenChestAsync(Guid unitId)

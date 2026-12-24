@@ -16,6 +16,7 @@ public partial class PublicProfileViewModel : BaseViewModel
 {
     private readonly IApiClient _apiClient;
     private readonly IVfDialogService _dialogService;
+    private readonly IVfOverlayService _overlays;
 
     [ObservableProperty]
     private string _username = string.Empty;
@@ -54,10 +55,12 @@ public partial class PublicProfileViewModel : BaseViewModel
     public string FollowButtonText => Profile?.IsFollowing == true ? AppStrings.DangTheoDoi : AppStrings.TheoDoi;
     public bool HasShowcasedBadges => ShowcasedBadges.Count > 0;
 
-    public PublicProfileViewModel(IApiClient apiClient, IVfDialogService dialogService)
+    public PublicProfileViewModel(IApiClient apiClient, IVfDialogService dialogService,
+        IVfOverlayService overlays)
     {
         _apiClient = apiClient;
         _dialogService = dialogService;
+        _overlays = overlays;
         Title = AppStrings.HoSoNguoiHoc;
     }
 
@@ -204,8 +207,9 @@ public partial class PublicProfileViewModel : BaseViewModel
             return;
         }
 
-        await _dialogService.AlertAsync(AppStrings.DaChan, string.Format(AppStrings.BanDaChanFormat, Profile.DisplayName));
+        string done = string.Format(AppStrings.BanDaChanFormat, Profile.DisplayName);
         await Shell.Current.GoToAsync("..");
+        _overlays.Toast(done);
     }
 
     [RelayCommand]

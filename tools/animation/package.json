@@ -1,0 +1,6 @@
+{
+  "name": "vinaflash-animation-tools",
+  "private": true,
+  "description": "Chỉ dùng để dựng ảnh xem trước hoạt họa, không đi vào ứng dụng.",
+  "dependencies": { "lottie-web": "5.13.0" }
+}

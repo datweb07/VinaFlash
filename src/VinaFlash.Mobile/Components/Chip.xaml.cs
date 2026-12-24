@@ -25,10 +25,7 @@ public partial class Chip : ContentView
     {
         InitializeComponent();
         ApplyTone();
-        if (Microsoft.Maui.Controls.Application.Current is not null)
-        {
-            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => ApplyTone();
-        }
+        this.OnDesignThemeChanged(ApplyTone);
     }
 
     private void ApplyTone()

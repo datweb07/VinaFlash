@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="VinaFlash.Mobile.Views.DevTools.RewardPlaygroundPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    Title="Phòng thử hiệu ứng (Debug)">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Thanh tiêu đề -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Padding="16,14"
+              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
+            <components:OutlinedButton x:Name="BackButton"
+                                       Grid.Column="0"
+                                       Text="Quay lại"
+                                       IsCompact="True"
+                                       Tone="Neutral" />
+            <Label Grid.Column="1"
+                   Text="Phòng thử hiệu ứng"
+                   Style="{StaticResource SectionTitleStyle}"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center" />
+            <Border Grid.Column="2"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource WarningSoftLight}, Dark={StaticResource WarningSoftDark}}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="8,4"
+                    VerticalOptions="Center">
+                <Label Text="DEBUG"
+                       FontFamily="NunitoBlack"
+                       FontSize="12"
+                       TextColor="{AppThemeBinding Light={StaticResource WarningTextLight}, Dark={StaticResource WarningTextDark}}" />
+            </Border>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,12,16,32" Spacing="14">
+
+                <!-- Thông số đo hiệu năng 60fps & hàng đợi -->
+                <components:SurfaceCard IsElevated="True">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Trạng thái Reward Engine" Style="{StaticResource SectionTitleStyle}" />
+                        <Label x:Name="FpsLabel"
+                               Text="FPS gần nhất: Chưa đo (mục tiêu ~60fps)"
+                               FontFamily="NunitoExtraBold"
+                               FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource PrimaryShadowLight}, Dark={StaticResource PrimaryLight}}" />
+                        <Label x:Name="StatusLabel"
+                               Text="Hàng đợi đang rảnh • Sẵn sàng thử hiệu ứng"
+                               Style="{StaticResource CaptionStyle}" />
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <!-- Công tắc nhanh: Âm thanh / Rung / Reduce Motion -->
+                <components:SurfaceCard>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Tùy chọn trải nghiệm" Style="{StaticResource SectionTitleStyle}" />
+
+                        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                            <Label Grid.Column="0" Text="Âm thanh (SFX)" FontFamily="NunitoBold" FontSize="15" VerticalOptions="Center" />
+                            <components:VfToggleSwitch Grid.Column="1" x:Name="SoundToggle" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                            <Label Grid.Column="0" Text="Rung nhẹ (Haptic)" FontFamily="NunitoBold" FontSize="15" VerticalOptions="Center" />
+                            <components:VfToggleSwitch Grid.Column="1" x:Name="HapticToggle" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                            <Label Grid.Column="0" Text="Giảm chuyển động (Reduce Motion)" FontFamily="NunitoBold" FontSize="15" VerticalOptions="Center" />
+                            <components:VfToggleSwitch Grid.Column="1" x:Name="ReduceMotionToggle" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </components:SurfaceCard>
+
+                <!-- Chạy chuỗi nhiều hiệu ứng để kiểm chứng ưu tiên + gộp XP + không chồng -->
+                <components:PrimaryButton x:Name="FullComboButton"
+                                          Text="CHẠY CHUỖI 5 HIỆU ỨNG LIÊN TIẾP (TEST QUEUE)"
+                                          Tone="Success" />
+
+                <!-- Thử từng loại hiệu ứng đơn lẻ -->
+                <Label Text="Thử từng hiệu ứng riêng lẻ" Style="{StaticResource SectionTitleStyle}" Margin="0,4,0,-4" />
+
+                <components:OutlinedButton x:Name="BtnLesson" Text="1. Hoàn thành bài học (Confetti + XP)" Tone="Accent" />
+                <components:OutlinedButton x:Name="BtnXp" Text="2. Nhận +25 XP (Đếm số XP)" Tone="Accent" />
+                <components:OutlinedButton x:Name="BtnProvisionalXp" Text="3. Nhận +15 XP Offline (Chờ xác nhận)" Tone="Neutral" />
+                <components:OutlinedButton x:Name="BtnDailyGoal" Text="4. Đạt mục tiêu ngày (Confetti)" Tone="Accent" />
+                <components:OutlinedButton x:Name="BtnStreak" Text="5. Mốc Streak 7 ngày (Ngọn lửa bùng lên)" Tone="Accent" />
+                <components:OutlinedButton x:Name="BtnBadge" Text="6. Mở khóa Huy hiệu (Xoay 360° + Starburst)" Tone="Accent" />
+                <components:OutlinedButton x:Name="BtnGift" Text="7. Hộp quà bất ngờ (Lắc -> Mở quà -> Confetti)" Tone="Accent" />
+                <components:OutlinedButton x:Name="BtnItem" Text="8. Vật phẩm / Xu bay vào ví (SparkleFly)" Tone="Accent" />
+                <components:OutlinedButton x:Name="BtnLeague" Text="9. Thăng hạng League" Tone="Accent" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

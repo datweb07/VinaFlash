@@ -5,18 +5,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Name="Root">
 
+    <Grid>
     <Border
         x:Name="OptionBorder"
+        AutomationProperties.ExcludedWithChildren="True"
         StrokeThickness="2"
         StrokeShape="RoundRectangle 16"
         MinimumHeightRequest="56"
         Padding="16,12">
-        <Border.GestureRecognizers>
-            <TapGestureRecognizer
-                Command="{Binding Command, Source={x:Reference Root}}"
-                CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}" />
-        </Border.GestureRecognizers>
-
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
             <Border
                 x:Name="BadgeBorder"
@@ -68,5 +64,14 @@
             </HorizontalStackLayout>
         </Grid>
     </Border>
+
+    <!-- Nút trong suốt phủ lên trên: có sự kiện nhấn, thả và trình đọc màn hình nhận ra là nút -->
+    <Button
+        x:Name="TouchLayer"
+        BackgroundColor="Transparent"
+        BorderWidth="0"
+        Command="{Binding Command, Source={x:Reference Root}}"
+        CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}" />
+    </Grid>
 
 </ContentView>

@@ -9,7 +9,8 @@ namespace VinaFlash.Mobile.Components;
 public partial class AnswerOption : ContentView
 {
     public static readonly BindableProperty TextProperty = BindableProperty.Create(
-        nameof(Text), typeof(string), typeof(AnswerOption), string.Empty);
+        nameof(Text), typeof(string), typeof(AnswerOption), string.Empty,
+        propertyChanged: (b, _, _) => ((AnswerOption)b).Describe());
 
     public static readonly BindableProperty LeadingBadgeProperty = BindableProperty.Create(
         nameof(LeadingBadge), typeof(string), typeof(AnswerOption), string.Empty);
@@ -57,21 +58,28 @@ public partial class AnswerOption : ContentView
     public AnswerOption()
     {
         InitializeComponent();
+        PressBehavior.Attach(TouchLayer, OptionBorder);
         ApplyState();
-        if (Microsoft.Maui.Controls.Application.Current is not null)
-        {
-            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => ApplyState();
-        }
+        this.OnDesignThemeChanged(ApplyState);
     }
+
+    private void Describe() => SemanticProperties.SetDescription(TouchLayer,
+        StatusLabel.IsVisible ? $"{Text}, {StatusLabel.Text}" : Text);
 
     private void ApplyState()
     {
+        PaintState();
+        Describe();
+    }
+
+    private void PaintState()
+    {
         // Ô đã nối xong không nhận chạm nữa
         InputTransparent = State == AnswerOptionState.Matched;
-        SemanticProperties.SetHint(this, State == AnswerOptionState.Matched ? AppStrings.DaNoiDung : string.Empty);
-        var textPrimary = ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"));
-        var borderDefault = ThemeTokenHelper.GetColor("BorderLight", "BorderDark", Color.FromArgb("#E5E5E5"));
-        var canvas = ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
+        SemanticProperties.SetHint(TouchLayer, State == AnswerOptionState.Matched ? AppStrings.DaNoiDung : string.Empty);
+        var textPrimary = ThemeTokenHelper.Themed("TextPrimary");
+        var borderDefault = ThemeTokenHelper.Themed("Border");
+        var canvas = ThemeTokenHelper.Themed("Canvas");
 
         switch (State)
         {
@@ -125,8 +133,8 @@ public partial class AnswerOption : ContentView
             }
             case AnswerOptionState.Matched:
             {
-                var muted = ThemeTokenHelper.GetColor("TextMutedLight", "TextMutedDark", Color.FromArgb("#AFAFAF"));
-                OptionBorder.BackgroundColor = ThemeTokenHelper.GetColor("SurfaceElevatedLight", "SurfaceElevatedDark", Color.FromArgb("#F7F7F7"));
+                var muted = ThemeTokenHelper.Themed("TextMuted");
+                OptionBorder.BackgroundColor = ThemeTokenHelper.Themed("SurfaceElevated");
                 OptionBorder.Stroke = new SolidColorBrush(borderDefault);
                 BadgeBorder.BackgroundColor = Colors.Transparent;
                 BadgeBorder.Stroke = new SolidColorBrush(borderDefault);

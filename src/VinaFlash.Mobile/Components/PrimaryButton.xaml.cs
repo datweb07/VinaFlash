@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using VinaFlash.Mobile.Resources.Strings;
 
 namespace VinaFlash.Mobile.Components;
 
@@ -66,44 +67,41 @@ public partial class PrimaryButton : ContentView
     public PrimaryButton()
     {
         InitializeComponent();
+        PressBehavior.Attach(InnerButton, InnerButton, shadow: ShadowLayer);
         UpdateVisualState();
         this.OnDesignThemeChanged(UpdateVisualState);
     }
 
-    private void OnButtonPressed(object? sender, EventArgs e)
-    {
-        if (EffectiveIsEnabled)
-        {
-            InnerButton.TranslationY = 4;
-        }
-    }
-
-    private void OnButtonReleased(object? sender, EventArgs e)
-    {
-        InnerButton.TranslationY = 0;
-    }
+    private bool _wasDisabled;
 
     private void UpdateVisualState()
     {
         OnPropertyChanged(nameof(EffectiveIsEnabled));
 
-        if (!EffectiveIsEnabled)
+        var (face, shadow, text) = ThemeTokenHelper.GetFilledButtonPalette(Tone);
+        bool disabled = !ButtonEnabled;
+        bool wakesUp = _wasDisabled && !disabled && !IsLoading && IsLoaded;
+        _wasDisabled = disabled;
+
+        // Đang tải vẫn giữ màu và bóng của nút, chỉ thay chữ bằng ba chấm
+        ShadowLayer.IsVisible = !disabled;
+        ShadowLayer.BackgroundColor = shadow;
+        InnerButton.TextColor = disabled ? ThemeTokenHelper.Themed("TextMuted") : text;
+        InnerButton.Text = IsLoading ? string.Empty : Text;
+        Dots.Color = InnerButton.TextColor;
+        Dots.IsRunning = IsLoading;
+        SemanticProperties.SetDescription(InnerButton, IsLoading ? AppStrings.Loading : Text);
+
+        var target = disabled ? ThemeTokenHelper.Themed("DisabledBg") : face;
+        if (wakesUp)
         {
-            InnerButton.BackgroundColor = ThemeTokenHelper.GetColor("DisabledBgLight", "DisabledBgDark", Color.FromArgb("#E5E5E5"));
-            InnerButton.TextColor = ThemeTokenHelper.GetColor("TextMutedLight", "TextMutedDark", Color.FromArgb("#636363"));
-            ShadowLayer.IsVisible = false;
-            InnerButton.TranslationY = 0;
-        }
-        else
-        {
-            var (face, shadow, text) = ThemeTokenHelper.GetFilledButtonPalette(Tone);
-            InnerButton.BackgroundColor = face;
-            InnerButton.TextColor = text;
-            ShadowLayer.BackgroundColor = shadow;
-            ShadowLayer.IsVisible = true;
+            _ = Motion.Tint(InnerButton, "tint", InnerButton.BackgroundColor, target, c => InnerButton.BackgroundColor = c);
+            _ = Motion.Pulse(this, 1.03);
+            return;
         }
 
-        InnerButton.Text = IsLoading ? string.Empty : Text;
+        Motion.Stop(InnerButton, "tint", settle: false);
+        InnerButton.BackgroundColor = target;
     }
 
     protected override void OnPropertyChanged(string? propertyName = null)
@@ -112,6 +110,7 @@ public partial class PrimaryButton : ContentView
         if (propertyName == nameof(Text) && InnerButton is not null && !IsLoading)
         {
             InnerButton.Text = Text;
+            SemanticProperties.SetDescription(InnerButton, Text);
         }
     }
 }

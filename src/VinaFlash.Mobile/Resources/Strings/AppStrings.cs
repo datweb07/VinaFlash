@@ -1064,4 +1064,11 @@ public static class AppStrings
     public static string BanHoc => Get(nameof(BanHoc));
     public static string DangMatMangBanVanHoc => Get(nameof(DangMatMangBanVanHoc));
     public static string CongKhai => Get(nameof(CongKhai));
+    public static string RuongThuong => Get(nameof(RuongThuong));
+    public static string ChamRuongDeMo => Get(nameof(ChamRuongDeMo));
+    public static string DangMoRuong => Get(nameof(DangMoRuong));
+    public static string ChamDeThuLai => Get(nameof(ChamDeThuLai));
+    public static string BanNhanDuocFormat => Get(nameof(BanNhanDuocFormat));
+    public static string ViCuaBanFormat => Get(nameof(ViCuaBanFormat));
+    public static string RuongDongLai => Get(nameof(RuongDongLai));
 }

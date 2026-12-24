@@ -32,7 +32,6 @@ public sealed class RewardChest : VfComponent
 
     protected override View Build()
     {
-        this.AbortAnimation("shake");
         var (file, description) = State switch
         {
             ChestState.Ready => ("chest_ready.png", AppStrings.RuongThuongDaSanSangCham),
@@ -47,17 +46,12 @@ public sealed class RewardChest : VfComponent
             SemanticProperties.SetDescription(content, description);
         }
 
-        if (_celebrate && !ReduceMotion) AddConfetti(content);
+        if (_celebrate && !Motion.Reduced) AddConfetti(content);
         _celebrate = false;
 
         if (State != ChestState.Ready) return Centered(content);
 
-        if (!ReduceMotion && IsEnabled)
-        {
-            // Lắc hai nhịp ngắn rồi nghỉ, lặp lại
-            var shake = new Animation(t => image.Rotation = t < 0.3 ? 7 * Math.Sin(t / 0.3 * 4 * Math.PI) : 0);
-            shake.Commit(this, "shake", length: 1600, repeat: () => true);
-        }
+        if (IsEnabled) Motion.WiggleLoop(image);
 
         return Centered(Tappable(content, description, () =>
         {
@@ -80,12 +74,15 @@ public sealed class RewardChest : VfComponent
         var canvas = new GraphicsView { Drawable = drawable, InputTransparent = true };
         host.Add(canvas);
 
-        var fall = new Animation(t =>
+        canvas.Loaded += async (_, _) =>
         {
-            drawable.Progress = t;
-            canvas.Invalidate();
-        });
-        fall.Commit(this, "confetti", length: 900, finished: (_, _) => host.Remove(canvas));
+            await Motion.RunAsync(canvas, "confetti", 900, t =>
+            {
+                drawable.Progress = t;
+                canvas.Invalidate();
+            }, Easing.Linear);
+            host.Remove(canvas);
+        };
     }
 
     protected override View BuildSkeleton() => Block(Size, Size, 12);
@@ -106,12 +103,32 @@ public sealed class ProgressWithChest : VfComponent
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public ICommand? Command { get => (ICommand?)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
 
+    // Giữ nguyên các phần tử giữa hai lần vẽ: thanh chạy từ giá trị cũ sang mới, rương thấy được lúc "sẵn sàng" thành "đã mở"
     private readonly RewardChest _chest = new() { Size = 48 };
+    private readonly VfProgressBar _bar = new() { VerticalOptions = LayoutOptions.Center };
+    private readonly Label _title = Text(string.Empty, "VfHeading");
+    private readonly Label _count = Text(string.Empty, "VfCaption");
+    private readonly Grid _layout;
 
     public ProgressWithChest()
     {
-        // Giữ nguyên một rương để nó thấy được lúc chuyển từ "sẵn sàng" sang "đã mở"
         _chest.Claimed += (_, _) => Execute(Command);
+        _count.HorizontalOptions = LayoutOptions.End;
+        var head = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 8 };
+        head.Add(_title);
+        head.Add(_count, 1);
+
+        _layout = new Grid
+        {
+            ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)],
+            RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto)],
+            ColumnSpacing = 8,
+            RowSpacing = 4
+        };
+        _layout.Add(head);
+        _layout.Add(_bar, 0, 1);
+        _layout.Add(_chest, 1);
+        Grid.SetRowSpan(_chest, 2);
     }
 
     protected override View Build()
@@ -119,30 +136,14 @@ public sealed class ProgressWithChest : VfComponent
         int target = Math.Max(1, Target);
         int current = Math.Clamp(Current, 0, target);
 
-        var count = Text($"{current}/{target}", "VfCaption");
-        count.HorizontalOptions = LayoutOptions.End;
-        var head = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 8 };
-        head.Add(Text(Title, "VfHeading"));
-        head.Add(count, 1);
-
-        var bar = new VfProgressBar { Progress = (double)current / target, VerticalOptions = LayoutOptions.Center };
-        SemanticProperties.SetDescription(bar, string.Format(AppStrings.TrenFormat, Title, current, target));
-
-        (_chest.Parent as Layout)?.Remove(_chest);
+        _title.Text = Title;
+        _title.TextColor = ThemeTokenHelper.Themed("TextPrimary");
+        _count.Text = $"{current}/{target}";
+        _count.TextColor = ThemeTokenHelper.Themed("TextSecondary");
+        _bar.Progress = (double)current / target;
+        SemanticProperties.SetDescription(_bar, string.Format(AppStrings.TrenFormat, Title, current, target));
         _chest.State = IsClaimed ? ChestState.Opened : current >= target ? ChestState.Ready : ChestState.Locked;
-
-        var grid = new Grid
-        {
-            ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)],
-            RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto)],
-            ColumnSpacing = 8,
-            RowSpacing = 4
-        };
-        grid.Add(head);
-        grid.Add(bar, 0, 1);
-        grid.Add(_chest, 1);
-        Grid.SetRowSpan(_chest, 2);
-        return grid;
+        return _layout;
     }
 }
 
@@ -159,37 +160,65 @@ public sealed class DualProgressBar : VfComponent
     public int Target { get => (int)GetValue(TargetProperty); set => SetValue(TargetProperty, value); }
     public string PartnerName { get => (string)GetValue(PartnerNameProperty); set => SetValue(PartnerNameProperty, value); }
 
+    private readonly BoxView _mine = new();
+    private readonly BoxView _partner = new();
+    private readonly Border _track;
+    private readonly Label _myLabel = Text(string.Empty, "VfCaption");
+    private readonly Label _partnerLabel = Text(string.Empty, "VfCaption");
+    private readonly VerticalStackLayout _layout;
+    private (double Mine, double Partner)? _shown;
+
+    public DualProgressBar()
+    {
+        var segments = new Grid { Children = { _partner, _mine } };
+        _track = Box(segments, Colors.Transparent, Colors.Transparent, 8, 0);
+        _track.HeightRequest = 16;
+        _track.SizeChanged += (_, _) => { if (_shown is { } now) Show(now.Mine, now.Partner); };
+
+        _partnerLabel.HorizontalOptions = LayoutOptions.End;
+        var legend = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)] };
+        legend.Add(_myLabel);
+        legend.Add(_partnerLabel, 1);
+        _layout = new VerticalStackLayout { Spacing = 4, Children = { _track, legend } };
+    }
+
     protected override View Build()
     {
         double target = Math.Max(1, Target);
         double mine = Math.Clamp(MyValue / target, 0, 1);
         double partner = Math.Clamp(PartnerValue / target, 0, 1 - mine);
 
-        var segments = new Grid
+        _track.BackgroundColor = ThemeTokenHelper.Themed("DisabledBg");
+        _mine.Color = ThemeTokenHelper.Get("QuestProgress");
+        _partner.Color = ThemeTokenHelper.Get("QuestProgressPartner");
+        _myLabel.Text = string.Format(AppStrings.BanXpFormat, MyValue);
+        _partnerLabel.Text = $"{PartnerName}: {PartnerValue} XP";
+        _myLabel.TextColor = _partnerLabel.TextColor = ThemeTokenHelper.Themed("TextSecondary");
+        SemanticProperties.SetDescription(_track, string.Format(AppStrings.BanGopXpGopXpMucFormat, MyValue, PartnerName, PartnerValue, Target));
+
+        if (_shown is { } old && IsLoaded)
         {
-            ColumnSpacing = 2,
-            ColumnDefinitions =
-            [
-                new(new GridLength(mine, GridUnitType.Star)),
-                new(new GridLength(partner, GridUnitType.Star)),
-                new(new GridLength(1 - mine - partner, GridUnitType.Star))
-            ]
-        };
-        segments.Add(new BoxView { Color = ThemeTokenHelper.Get("QuestProgress") });
-        segments.Add(new BoxView { Color = ThemeTokenHelper.Get("QuestProgressPartner") }, 1);
+            _ = Motion.Value(this, "progress", 0, 1, MotionTokens.Progress,
+                t => Show(old.Mine + (mine - old.Mine) * t, old.Partner + (partner - old.Partner) * t), Easing.CubicInOut);
+        }
+        else
+        {
+            Show(mine, partner);
+        }
 
-        var track = Box(segments, ThemeTokenHelper.Themed("DisabledBg"), Colors.Transparent, 8, 0);
-        track.HeightRequest = 16;
+        return _layout;
+    }
 
-        var legend = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)] };
-        legend.Add(Text(string.Format(AppStrings.BanXpFormat, MyValue), "VfCaption"));
-        var other = Text($"{PartnerName}: {PartnerValue} XP", "VfCaption");
-        other.HorizontalOptions = LayoutOptions.End;
-        legend.Add(other, 1);
-
-        var stack = new VerticalStackLayout { Spacing = 4, Children = { track, legend } };
-        SemanticProperties.SetDescription(track, string.Format(AppStrings.BanGopXpGopXpMucFormat, MyValue, PartnerName, PartnerValue, Target));
-        return stack;
+    /// <summary>Hai phần rộng bằng cả thanh, trượt vào từ bên trái; phần của bạn nằm nối sau phần của tôi.</summary>
+    private void Show(double mine, double partner)
+    {
+        _shown = (mine, partner);
+        double full = _track.Width;
+        if (full <= 0) return;
+        _mine.TranslationX = full * mine - full;
+        _partner.TranslationX = full * (mine + partner) - full;
+        _mine.Opacity = mine > 0 ? 1 : 0;
+        _partner.Opacity = partner > 0 ? 1 : 0;
     }
 
     protected override View BuildSkeleton() => Block(-1, 16, 8);

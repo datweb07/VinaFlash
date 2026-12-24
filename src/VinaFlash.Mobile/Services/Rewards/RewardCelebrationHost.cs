@@ -20,6 +20,7 @@ public sealed class RewardCelebrationHost : IRewardCelebrationHost
     private readonly ISoundEffectService _sound;
     private readonly IHapticFeedbackService _haptic;
     private readonly IReduceMotionService _reduceMotion;
+    private readonly IVfOverlayService _overlays;
     private readonly SemaphoreSlim _presentLock = new(1, 1);
 
     private bool _started;
@@ -30,12 +31,14 @@ public sealed class RewardCelebrationHost : IRewardCelebrationHost
         IRewardQueue rewardQueue,
         ISoundEffectService sound,
         IHapticFeedbackService haptic,
-        IReduceMotionService reduceMotion)
+        IReduceMotionService reduceMotion,
+        IVfOverlayService overlays)
     {
         _rewardQueue = rewardQueue;
         _sound = sound;
         _haptic = haptic;
         _reduceMotion = reduceMotion;
+        _overlays = overlays;
     }
 
     public void Start()
@@ -89,26 +92,9 @@ public sealed class RewardCelebrationHost : IRewardCelebrationHost
                 return;
             }
 
-            RewardCelebrationPage? page = null;
-            await MainThread.InvokeOnMainThreadAsync(async () =>
-            {
-                page = new RewardCelebrationPage(
-                    reward,
-                    _sound,
-                    _haptic,
-                    _reduceMotion.IsReduceMotionEnabled);
-
-                await Shell.Current.Navigation.PushModalAsync(page, animated: false);
-            });
-
-            if (page is not null)
-            {
-                double fps = await page.ResultTask;
-                if (fps > 0)
-                {
-                    LastMeasuredFps = fps;
-                }
-            }
+            double fps = await _overlays.CelebrateAsync(() =>
+                new RewardCelebrationPage(reward, _sound, _haptic, _reduceMotion.IsReduceMotionEnabled));
+            if (fps > 0) LastMeasuredFps = fps;
         }
         catch
         {

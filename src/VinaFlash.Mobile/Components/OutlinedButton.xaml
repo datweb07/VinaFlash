@@ -21,13 +21,12 @@
             Command="{Binding Command, Source={x:Reference Root}}"
             CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}"
             VerticalOptions="Start"
+            LineBreakMode="NoWrap"
             CornerRadius="16"
             FontFamily="NunitoExtraBold"
             FontSize="15"
             CharacterSpacing="0.8"
-            Padding="16,0"
-            Pressed="OnButtonPressed"
-            Released="OnButtonReleased" />
+            Padding="16,0" />
     </Grid>
 
 </ContentView>

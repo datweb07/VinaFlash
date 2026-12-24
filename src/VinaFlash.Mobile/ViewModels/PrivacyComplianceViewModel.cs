@@ -137,7 +137,7 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
         try
         {
             IsBusy = true;
-            _haptic.TriggerClick();
+            _haptic.Play(HapticEffect.Tap);
 
             var res = await _apiClient.UpdatePrivacyConsentsAsync(new UpdateConsentsRequest(
                 BirthYear: parsedBirthYear,
@@ -173,7 +173,7 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
         try
         {
             IsBusy = true;
-            _haptic.TriggerClick();
+            _haptic.Play(HapticEffect.Tap);
 
             var res = await _apiClient.ExportMyPersonalDataAsync();
             if (!res.IsSuccess || res.Value is null)
@@ -214,7 +214,7 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
         try
         {
             IsBusy = true;
-            _haptic.TriggerClick();
+            _haptic.Play(HapticEffect.Tap);
 
             var res = await _apiClient.RequestAccountDeletionAsync(
                 new RequestAccountDeletionRequest(DeletionReason.Trim(), DeletionConfirmPhrase.Trim()));
@@ -245,7 +245,7 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
         try
         {
             IsBusy = true;
-            _haptic.TriggerClick();
+            _haptic.Play(HapticEffect.Tap);
 
             var res = await _apiClient.CancelAccountDeletionAsync();
             if (!res.IsSuccess || res.Value is null)

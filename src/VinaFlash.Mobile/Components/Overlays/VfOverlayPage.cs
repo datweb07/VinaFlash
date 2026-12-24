@@ -1,0 +1,87 @@
+namespace VinaFlash.Mobile.Components;
+
+/// <summary>
+/// Khung chung của hộp thoại và bảng đáy: nền mờ, mở và đóng có chuyển động, phím quay lại, chạm ra ngoài,
+/// báo trình đọc màn hình. Lớp con chỉ dựng phần thẻ và nói thẻ chuyển động thế nào.
+/// </summary>
+public abstract class VfOverlayPage : ContentPage
+{
+    private readonly TaskCompletionSource<bool> _result = new();
+    private readonly BoxView _scrim = new() { Opacity = 0 };
+    private bool _closing;
+    private bool _opened;
+
+    protected VfOverlayPage()
+    {
+        BackgroundColor = Colors.Transparent;
+        Shell.SetNavBarIsVisible(this, false);
+        Shell.SetTabBarIsVisible(this, false);
+        _scrim.Color = ThemeTokenHelper.Get("DialogScrimColor");
+        AutomationProperties.SetIsInAccessibleTree(_scrim, false);
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += (_, _) => _ = CloseAsync(false);
+        _scrim.GestureRecognizers.Add(tap);
+        // Nền mờ phủ sát mép màn hình, còn thẻ thì tránh thanh trạng thái và thanh điều hướng
+        Root = new Grid();
+        Content = new Grid { SafeAreaEdges = SafeAreaEdges.None, Children = { _scrim, Root } };
+        Root.CascadeInputTransparent = false;
+        Root.InputTransparent = true;
+    }
+
+    /// <summary>Hai lớp phủ cùng khóa không được mở chồng lên nhau.</summary>
+    public abstract string Key { get; }
+
+    /// <summary>true nếu người dùng đồng ý, false nếu đóng hoặc hủy.</summary>
+    public Task<bool> Result => _result.Task;
+
+    /// <summary>Chỗ đặt thẻ. Vùng trống không nhận chạm để chạm ra ngoài tới được nền mờ.</summary>
+    protected Grid Root { get; }
+    protected abstract Label Heading { get; }
+    protected abstract Task ShowCardAsync();
+    protected abstract Task HideCardAsync();
+
+    /// <summary>Kéo bảng xuống thì nền sáng dần theo ngón tay.</summary>
+    protected void DimBy(double amount) => _scrim.Opacity = Math.Clamp(amount, 0, 1);
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        if (_opened) return;
+        _opened = true;
+        _ = OpenAsync();
+    }
+
+    private async Task OpenAsync()
+    {
+        // Modal của Android gắn view trễ hơn OnAppearing một nhịp
+        for (int i = 0; i < 20 && !_scrim.IsLoaded; i++) await Task.Delay(10);
+        _ = Motion.Fade(_scrim, 1, MotionTokens.Standard);
+        await ShowCardAsync();
+        Heading.SetSemanticFocus();
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        _ = CloseAsync(false);
+        return true;
+    }
+
+    public async Task CloseAsync(bool result)
+    {
+        if (_closing) return;
+        _closing = true;
+        try
+        {
+            _ = Motion.Fade(_scrim, 0, MotionTokens.Exit);
+            await HideCardAsync();
+            if (Shell.Current?.Navigation.ModalStack.Contains(this) == true)
+            {
+                await Shell.Current.Navigation.PopModalAsync(animated: false);
+            }
+        }
+        finally
+        {
+            _result.TrySetResult(result);
+        }
+    }
+}

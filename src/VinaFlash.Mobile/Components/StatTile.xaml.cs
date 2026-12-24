@@ -43,21 +43,18 @@ public partial class StatTile : ContentView
     {
         InitializeComponent();
         ApplyTone();
-        if (Microsoft.Maui.Controls.Application.Current is not null)
-        {
-            Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (_, _) => ApplyTone();
-        }
+        this.OnDesignThemeChanged(ApplyTone);
     }
 
     private void ApplyTone()
     {
         ValueLabel.TextColor = Tone switch
         {
-            ComponentTone.Accent => ThemeTokenHelper.GetColor("GoldLight", "GoldDark", Color.FromArgb("#FFC800")),
-            ComponentTone.Success => ThemeTokenHelper.GetColor("PrimaryLight", "PrimaryDark", Color.FromArgb("#58CC02")),
-            ComponentTone.Warning => ThemeTokenHelper.GetColor("WarningLight", "WarningDark", Color.FromArgb("#FF9600")),
-            ComponentTone.Error => ThemeTokenHelper.GetColor("ErrorLight", "ErrorDark", Color.FromArgb("#FF4B4B")),
-            _ => ThemeTokenHelper.GetColor("TextPrimaryLight", "TextPrimaryDark", Color.FromArgb("#4B4B4B"))
+            ComponentTone.Accent => ThemeTokenHelper.Themed("Gold"),
+            ComponentTone.Success => ThemeTokenHelper.Themed("Primary"),
+            ComponentTone.Warning => ThemeTokenHelper.Themed("Warning"),
+            ComponentTone.Error => ThemeTokenHelper.Themed("Error"),
+            _ => ThemeTokenHelper.Themed("TextPrimary")
         };
     }
 }

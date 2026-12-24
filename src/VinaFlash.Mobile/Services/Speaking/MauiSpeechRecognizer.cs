@@ -1,3 +1,4 @@
+using VinaFlash.Application.Effects;
 using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Speaking;
 
@@ -11,14 +12,16 @@ namespace VinaFlash.Mobile.Services.Speaking;
 public sealed class MauiSpeechRecognizer : ISpeechRecognizer
 {
     private readonly IVfDialogService _dialogService;
+    private readonly SoundGate _gate;
     private CancellationTokenSource? _activeCts;
 
 #if ANDROID
     private Android.Speech.SpeechRecognizer? _androidRecognizer;
 #endif
 
-    public MauiSpeechRecognizer(IVfDialogService dialogService)
+    public MauiSpeechRecognizer(IVfDialogService dialogService, SoundGate gate)
     {
+        _gate = gate;
         _dialogService = dialogService;
     }
 
@@ -61,6 +64,7 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
                 ErrorMessage: AppStrings.ThietBiChuaBatDichVu);
         }
 
+        using var quiet = _gate.Hold();
         await CancelAsync();
         _activeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         _activeCts.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 3, 60)));

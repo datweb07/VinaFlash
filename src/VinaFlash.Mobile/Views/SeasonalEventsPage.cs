@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
@@ -136,7 +137,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
                 () => Shell.Current.GoToAsync("//learn?start=current"))
         };
         _cta.SetDynamicResource(BackgroundColorProperty, "PageBackgroundColor");
-        _cta.BackgroundColor = ThemeTokenHelper.GetColor("CanvasLight", "CanvasDark", Colors.White);
+        _cta.BackgroundColor = ThemeTokenHelper.Themed("Canvas");
         root.Add(_cta, 0, 3);
     }
 
@@ -292,21 +293,8 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         };
         node.GestureRecognizers.Add(tap);
 
-        if (claimable) chest.Loaded += async (_, _) => await ShakeAsync(chest);
+        if (claimable) Motion.WiggleLoop(chest);
         return node;
-    }
-
-    private static async Task ShakeAsync(View view)
-    {
-        for (int round = 0; round < 3 && view.Handler is not null; round++)
-        {
-            foreach (double angle in new double[] { -12, 12, -8, 8, 0 })
-            {
-                await view.RotateToAsync(angle, 70);
-            }
-
-            await Task.Delay(900);
-        }
     }
 
     private static string RewardText(EventRewardKind kind, int amount) => kind switch
@@ -342,7 +330,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
                 var tap = new TapGestureRecognizer();
                 tap.Tapped += async (_, _) => await ClaimAsync(e, () => Api.ClaimEventDailyGiftAsync(e.Summary.EventId, gift.Step));
                 card.GestureRecognizers.Add(tap);
-                art.Loaded += async (_, _) => await ShakeAsync(art);
+                Motion.WiggleLoop(art);
             }
 
             grid.Add(card, grid.ColumnDefinitions.Count - 1);
@@ -433,7 +421,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
                 return;
             }
 
-            ShowTryOn(name, Dress(wardrobe.Value.Equipped, partCode));
+            await ShowTryOnAsync(name, Dress(wardrobe.Value.Equipped, partCode));
         }
         finally
         {
@@ -453,9 +441,8 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         _ => avatar
     };
 
-    private void ShowTryOn(string name, AvatarConfigDto dressed)
+    private async Task ShowTryOnAsync(string name, AvatarConfigDto dressed)
     {
-        var root = (Grid)Content;
         var view = new GraphicsView
         {
             Drawable = new Components.Avatar.AvatarCanvasDrawable { Config = dressed },
@@ -465,20 +452,12 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         };
         SemanticProperties.SetDescription(view, string.Format(AppStrings.NhanVatCuaBanMacThuFormat, name));
 
-        var sheet = new BottomSheet { Title = name, Subtitle = AppStrings.XemThuTrenNhanVatCua };
-        sheet.DismissCommand = new Command(() =>
-        {
-            sheet.IsOpen = false;
-            root.Remove(sheet);
-        });
-        sheet.SheetContent = new VerticalStackLayout
+        var overlays = Service<IVfOverlayService>();
+        await overlays.SheetAsync(name, AppStrings.XemThuTrenNhanVatCua, new VerticalStackLayout
         {
             Spacing = 12,
-            Children = { view, Action(AppStrings.Dong2, () => { sheet.DismissCommand.Execute(null); return Task.CompletedTask; }) }
-        };
-        root.Add(sheet);
-        Grid.SetRowSpan(sheet, 4);
-        sheet.IsOpen = true;
+            Children = { view, Action(AppStrings.Dong2, overlays.CloseSheetAsync) }
+        });
     }
 
     // ----- Thao tác -----
@@ -556,7 +535,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             }
 
             await Service<ILocalWalletRepository>().SaveSnapshotAsync(result.Value.Wallet);
-            await Dialogs.AlertAsync(AppStrings.DaDoiQua, item.RewardKind is EventRewardKind.AvatarPart or EventRewardKind.Title
+            Toast(item.RewardKind is EventRewardKind.AvatarPart or EventRewardKind.Title
                 ? string.Format(AppStrings.DaCoTrongTuyChinhNhanFormat, item.Name)
                 : string.Format(AppStrings.BanDaNhanFormat, item.Name));
             await ReloadAsync();

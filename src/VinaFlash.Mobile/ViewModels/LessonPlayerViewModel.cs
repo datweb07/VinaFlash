@@ -83,6 +83,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private readonly ITextToSpeechService _tts;
     private readonly IApiClient _apiClient;
     private readonly Services.IAppPreferencesService _appPreferences;
+    private readonly IHapticFeedbackService _haptic;
     private readonly Services.IAutoSyncCoordinator _autoSync;
     private readonly Services.IVfDialogService _dialogService;
     private readonly IHomeSnapshotService? _home = IPlatformApplication.Current?.Services.GetService<IHomeSnapshotService>();
@@ -353,7 +354,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         ISpeechRecognizer speechRecognizer,
         IPronunciationAssessor pronunciationAssessor,
         ITempAudioPlaybackService tempAudio,
-        IReduceMotionService reduceMotion)
+        IReduceMotionService reduceMotion,
+        IHapticFeedbackService haptic,
+        ISoundEffectService sound)
     {
         _learningRepository = learningRepository;
         _walletRepository = walletRepository;
@@ -361,6 +364,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         _tts = tts;
         _apiClient = apiClient;
         _appPreferences = appPreferences;
+        _haptic = haptic;
+        // Nạp sẵn tiếng khi vào bài để lúc chấm là kêu ngay
+        sound.Preload();
         _autoSync = autoSync;
         _dialogService = dialogService;
         _rewardQueue = rewardQueue;
@@ -890,7 +896,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         token.IsSelected = true;
         SelectedWordTokens.Add(token);
-        PerformHaptic(HapticFeedbackType.Click);
+        _haptic.Play(HapticEffect.Select);
         SyncWordOrderState();
     }
 
@@ -901,7 +907,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         token.IsSelected = false;
         SelectedWordTokens.Remove(token);
-        PerformHaptic(HapticFeedbackType.Click);
+        _haptic.Play(HapticEffect.Select);
         SyncWordOrderState();
     }
 
@@ -916,7 +922,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         // Dùng RemoveAt + Insert thay cho Move để BindableLayout trên Android cập nhật vị trí chính xác 100%
         SelectedWordTokens.RemoveAt(oldIndex);
         SelectedWordTokens.Insert(newIndex, dragged);
-        PerformHaptic(HapticFeedbackType.Click);
+        _haptic.Play(HapticEffect.Select);
         SyncWordOrderState();
     }
 
@@ -932,7 +938,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         SelectedWordTokens.RemoveAt(oldIndex);
         SelectedWordTokens.Insert(clamped, dragged);
-        PerformHaptic(HapticFeedbackType.Click);
+        _haptic.Play(HapticEffect.Select);
         SyncWordOrderState();
     }
 
@@ -971,7 +977,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             leftNode.State = AnswerOptionState.Correct;
             node.State = AnswerOptionState.Correct;
             _matchedPairs[leftNode.Key] = node.Key;
-            PerformHaptic(HapticFeedbackType.Click);
+            _haptic.Play(HapticEffect.Success);
 
             await Task.Delay(260);
             leftNode.State = AnswerOptionState.Matched;
@@ -987,7 +993,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             // Ghép sai: nháy đỏ báo sai rồi giữ nguyên vị trí về mặc định để ghép lại
             leftNode.State = AnswerOptionState.Wrong;
             node.State = AnswerOptionState.Wrong;
-            PerformHaptic(HapticFeedbackType.LongPress);
+            _haptic.Play(HapticEffect.Error);
 
             await Task.Delay(420);
             if (leftNode.State == AnswerOptionState.Wrong) leftNode.State = AnswerOptionState.Default;
@@ -1061,14 +1067,14 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             _correctCount++;
             FeedbackTitle = AppStrings.ChinhXac;
             FeedbackTone = ComponentTone.Success;
-            PerformHaptic(HapticFeedbackType.Click);
+            _haptic.Play(HapticEffect.Success);
         }
         else if (grade.Status == AnswerGradeStatus.AlmostCorrect)
         {
             _correctCount++;
             FeedbackTitle = AppStrings.GanDungChuYChinhTa;
             FeedbackTone = ComponentTone.Warning;
-            PerformHaptic(HapticFeedbackType.Click);
+            _haptic.Play(HapticEffect.Warning);
         }
         else
         {
@@ -1081,7 +1087,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 ? AppStrings.HetTimChoLuotHocNay
                 : AppStrings.ChuaChinhXac;
             FeedbackTone = ComponentTone.Error;
-            PerformHaptic(HapticFeedbackType.LongPress);
+            _haptic.Play(HapticEffect.Error);
         }
 
         FeedbackMessage = grade.FeedbackMessage;
@@ -1328,21 +1334,6 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         await Shell.Current.GoToAsync("..");
     }
 
-    private void PerformHaptic(HapticFeedbackType type)
-    {
-        if (!_appPreferences.HapticEnabled) return;
-        try
-        {
-            if (HapticFeedback.Default.IsSupported)
-            {
-                HapticFeedback.Default.Perform(type);
-            }
-        }
-        catch
-        {
-            // Bỏ qua trên Windows desktop
-        }
-    }
 }
 
 /// <summary>Một màn trong chuỗi kết quả sau bài học.</summary>

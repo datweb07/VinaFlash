@@ -1,155 +1,111 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <?xaml-comp compile="true" ?>
+<!-- File được sinh từ design/tokens.json. Không sửa tay; chạy: python design/generate_tokens.py -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- ================================================================
-         VINAFLASH DESIGN SYSTEM TOKENS (Nunito • Light & Dark)
-         Đồng bộ 100% với Web Admin (web/admin/src/app/globals.css)
-         ================================================================ -->
-
-    <!-- Nền & Bề mặt (Canvas & Surfaces) -->
+    <!-- Nền và bề mặt -->
     <Color x:Key="CanvasLight">#FFFFFF</Color>
     <Color x:Key="CanvasDark">#131F24</Color>
-
     <Color x:Key="SurfaceLight">#FFFFFF</Color>
     <Color x:Key="SurfaceDark">#131F24</Color>
-
     <Color x:Key="SurfaceElevatedLight">#F7F7F7</Color>
     <Color x:Key="SurfaceElevatedDark">#202F36</Color>
-
-    <Color x:Key="SurfaceHoverLight">#F7F7F7</Color>
-    <Color x:Key="SurfaceHoverDark">#202F36</Color>
-
-    <!-- Viền (Border) -->
     <Color x:Key="BorderLight">#E5E5E5</Color>
     <Color x:Key="BorderDark">#37464F</Color>
+    <Color x:Key="DisabledBgLight">#E5E5E5</Color>
+    <Color x:Key="DisabledBgDark">#37464F</Color>
+    <Color x:Key="SkeletonLight">#E5E5E5</Color>
+    <Color x:Key="SkeletonDark">#37464F</Color>
 
-    <!-- Kiểu chữ (Typography) -->
+    <!-- Chữ -->
     <Color x:Key="TextPrimaryLight">#4B4B4B</Color>
     <Color x:Key="TextPrimaryDark">#FFFFFF</Color>
-
     <Color x:Key="TextSecondaryLight">#777777</Color>
     <Color x:Key="TextSecondaryDark">#AFAFAF</Color>
-
     <Color x:Key="TextMutedLight">#636363</Color>
     <Color x:Key="TextMutedDark">#AFAFAF</Color>
-
     <Color x:Key="DisabledLight">#AFAFAF</Color>
     <Color x:Key="DisabledDark">#AFAFAF</Color>
 
-    <Color x:Key="DisabledBgLight">#E5E5E5</Color>
-    <Color x:Key="DisabledBgDark">#37464F</Color>
-
-    <!-- Màu Chính (Primary Green) & Bóng lục -->
+    <!-- Màu chính: lục -->
     <Color x:Key="PrimaryLight">#58CC02</Color>
     <Color x:Key="PrimaryDark">#58CC02</Color>
-
     <Color x:Key="PrimaryShadowLight">#58A700</Color>
     <Color x:Key="PrimaryShadowDark">#58A700</Color>
-
-    <!-- Chữ trên nút màu (Chính / Phụ / Cảnh báo): #FFFFFF sáng rõ -->
     <Color x:Key="OnPrimaryLight">#FFFFFF</Color>
     <Color x:Key="OnPrimaryDark">#FFFFFF</Color>
-
     <Color x:Key="PrimarySoftLight">#D7FFB8</Color>
     <Color x:Key="PrimarySoftDark">#1F3A12</Color>
 
-    <!-- Màu Phụ (Secondary Sky Blue) & Bóng lam -->
+    <!-- Màu phụ: lam -->
     <Color x:Key="SecondaryLight">#1CB0F6</Color>
     <Color x:Key="SecondaryDark">#1CB0F6</Color>
-
     <Color x:Key="SecondaryShadowLight">#1899D6</Color>
     <Color x:Key="SecondaryShadowDark">#1899D6</Color>
-
     <Color x:Key="SecondaryTextLight">#06658D</Color>
     <Color x:Key="SecondaryTextDark">#78D6FF</Color>
-
     <Color x:Key="SecondarySoftLight">#DDF4FF</Color>
     <Color x:Key="SecondarySoftDark">#12303D</Color>
 
-    <!-- Trạng thái Đúng / Sai / Chuỗi / Điểm XP / Thành tích -->
+    <!-- Trạng thái: đúng, sai, chuỗi, điểm, thành tích -->
     <Color x:Key="SuccessLight">#58CC02</Color>
     <Color x:Key="SuccessDark">#58CC02</Color>
     <Color x:Key="SuccessShadowLight">#58A700</Color>
     <Color x:Key="SuccessShadowDark">#58A700</Color>
     <Color x:Key="SuccessSoftLight">#D7FFB8</Color>
     <Color x:Key="SuccessSoftDark">#1F3A12</Color>
-
     <Color x:Key="ErrorLight">#FF4B4B</Color>
     <Color x:Key="ErrorDark">#FF4B4B</Color>
     <Color x:Key="ErrorShadowLight">#EA2B2B</Color>
     <Color x:Key="ErrorShadowDark">#EA2B2B</Color>
     <Color x:Key="ErrorSoftLight">#FFDFE0</Color>
     <Color x:Key="ErrorSoftDark">#3A1618</Color>
-
-    <!-- Chuỗi (Streak Orange) -->
     <Color x:Key="WarningLight">#FF9600</Color>
     <Color x:Key="WarningDark">#FF9600</Color>
     <Color x:Key="WarningTextLight">#C47000</Color>
     <Color x:Key="WarningTextDark">#FF9600</Color>
     <Color x:Key="WarningSoftLight">#FFF3DB</Color>
     <Color x:Key="WarningSoftDark">#3A2710</Color>
-
-    <!-- Điểm XP (Gold) & Bóng vàng -->
     <Color x:Key="GoldLight">#FFC800</Color>
     <Color x:Key="GoldDark">#FFC800</Color>
     <Color x:Key="GoldShadowLight">#E5B200</Color>
     <Color x:Key="GoldShadowDark">#E5B200</Color>
-
-    <!-- Thành tích (Achievement Purple) -->
     <Color x:Key="AchievementLight">#CE82FF</Color>
     <Color x:Key="AchievementDark">#CE82FF</Color>
-
-    <!-- Thanh tiến độ (Ánh sáng) & Icon trên LessonNode -->
     <Color x:Key="ProgressHighlight">#91E957</Color>
-    <Color x:Key="OnNodeIcon">#FFFFFF</Color>
 
-    <!-- Dialog Tokens (dùng chung cho mọi hộp thoại trong hệ thống) -->
+    <!-- Lớp phủ -->
+    <Color x:Key="CelebrationScrimColor">#131F24</Color>
     <Color x:Key="DialogScrimColor">#80101B20</Color>
     <Color x:Key="DialogSurfaceLight">#FFFFFF</Color>
     <Color x:Key="DialogSurfaceDark">#202F36</Color>
     <Color x:Key="DialogBorderLight">#E5E5E5</Color>
     <Color x:Key="DialogBorderDark">#37464F</Color>
+    <Color x:Key="Scrim">#66000000</Color>
 
-    <!-- Skeleton Placeholder -->
-    <Color x:Key="SkeletonLight">#E5E5E5</Color>
-    <Color x:Key="SkeletonDark">#37464F</Color>
-
-    <!-- Semantic Aliases (tương thích ngược) -->
-    <Color x:Key="PageBackgroundLight">#FFFFFF</Color>
-    <Color x:Key="PageBackgroundDark">#131F24</Color>
-    <Color x:Key="CardSurfaceLight">#FFFFFF</Color>
-    <Color x:Key="CardSurfaceDark">#131F24</Color>
-    <Color x:Key="InputSurfaceLight">#FFFFFF</Color>
-    <Color x:Key="InputSurfaceDark">#131F24</Color>
-    <Color x:Key="DangerLight">#FF4B4B</Color>
-    <Color x:Key="DangerDark">#FF4B4B</Color>
-
-    <!-- ===== Nhiệm vụ ===== -->
+    <!-- Nhiệm vụ -->
     <Color x:Key="QuestHeader">#7042BC</Color>
     <Color x:Key="QuestProgress">#A97DF0</Color>
     <Color x:Key="QuestProgressPartner">#693CB1</Color>
-    <Color x:Key="OnQuestHeader">#FFFFFF</Color>
 
-    <!-- ===== Chuỗi ngày, giải đấu, sự kiện ===== -->
+    <!-- Chuỗi ngày, sự kiện -->
     <Color x:Key="StreakFrozen">#6BCCF7</Color>
-    <Color x:Key="RowHighlightLight">#F7F7F7</Color>
-    <Color x:Key="RowHighlightDark">#202F36</Color>
-    <Color x:Key="OnEventHero">#FFFFFF</Color>
     <Color x:Key="EventDefaultLight">#EAF8F0</Color>
     <Color x:Key="EventDefaultDark">#1B2E24</Color>
     <Color x:Key="EventAccentLight">#0B7A4B</Color>
     <Color x:Key="EventAccentDark">#58CC02</Color>
 
-    <!-- ===== Chữ/nét trên nền màu, lớp phủ ===== -->
+    <!-- Chữ và nét trên nền màu -->
     <Color x:Key="OnColor">#FFFFFF</Color>
+    <Color x:Key="OnNodeIcon">#FFFFFF</Color>
+    <Color x:Key="OnQuestHeader">#FFFFFF</Color>
+    <Color x:Key="OnEventHero">#FFFFFF</Color>
     <Color x:Key="OnGold">#101B20</Color>
-    <Color x:Key="Scrim">#66000000</Color>
     <Color x:Key="NodeLockedShadow">#AFAFAF</Color>
 
-    <!-- ===== Hạng giải đấu và huy chương ===== -->
+    <!-- Hạng giải đấu và huy chương -->
     <Color x:Key="TierBronze">#CD7F32</Color>
     <Color x:Key="TierSilver">#90A4AE</Color>
     <Color x:Key="TierGold">#FFC800</Color>
@@ -166,10 +122,10 @@
     <Color x:Key="MedalBronzeText">#9A4B00</Color>
     <Color x:Key="MedalNoneBg">#F0F0F0</Color>
     <Color x:Key="MedalNoneText">#636363</Color>
-    <Color x:Key="AchievementSoft">#F3E4FF</Color>
+    <Color x:Key="AchievementSoftLight">#F3E4FF</Color>
     <Color x:Key="AchievementSoftDark">#2E1E3D</Color>
 
-    <!-- ===== Mặt và bóng nút. Bộ "HC" (tương phản cao, chữ trắng đạt >= 4,5:1) được DesignTheme chép đè khi bật ===== -->
+    <!-- Mặt và bóng nút. Bộ "HC" (tương phản cao, chữ trắng đạt >= 4,5:1) được DesignTheme chép đè khi bật -->
     <Color x:Key="ButtonPrimaryFace">#58CC02</Color>
     <Color x:Key="ButtonPrimaryFaceNormal">#58CC02</Color>
     <Color x:Key="ButtonPrimaryFaceHC">#2E7D00</Color>
@@ -194,5 +150,4 @@
     <Color x:Key="ButtonGoldShadow">#E5B200</Color>
     <Color x:Key="ButtonGoldShadowNormal">#E5B200</Color>
     <Color x:Key="ButtonGoldShadowHC">#5F4500</Color>
-
 </ResourceDictionary>

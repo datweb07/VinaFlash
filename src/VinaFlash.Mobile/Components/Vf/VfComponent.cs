@@ -1,7 +1,6 @@
 using VinaFlash.Mobile.Resources.Strings;
 using System.Windows.Input;
 using Microsoft.Maui.Controls.Shapes;
-using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Components;
 
@@ -26,9 +25,6 @@ public abstract class VfComponent : ContentView
         get => (bool)GetValue(IsLoadingProperty);
         set => SetValue(IsLoadingProperty, value);
     }
-
-    protected static bool ReduceMotion =>
-        IPlatformApplication.Current?.Services.GetService<IReduceMotionService>()?.IsReduceMotionEnabled ?? false;
 
     protected static BindableProperty Prop<TOwner, TValue>(string name, TValue? defaultValue = default) =>
         BindableProperty.Create(name, typeof(TValue), typeof(TOwner), defaultValue, propertyChanged: OnVisualChanged);
@@ -143,16 +139,7 @@ public abstract class VfComponent : ContentView
         };
         SemanticProperties.SetDescription(overlay, description);
 
-        overlay.Pressed += (_, _) =>
-        {
-            content.Opacity = 0.7;
-            if (!ReduceMotion) content.ScaleToAsync(0.96, 120);
-        };
-        overlay.Released += (_, _) =>
-        {
-            content.Opacity = 1;
-            content.ScaleToAsync(1, ReduceMotion ? 0u : 120u);
-        };
+        PressBehavior.Attach(overlay, content);
         overlay.Clicked += (_, _) => onTap();
 
         var grid = new Grid();

@@ -1,0 +1,258 @@
+#if DEBUG || VF_LAB
+using VinaFlash.Application.Effects;
+using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Components.Rewards;
+using VinaFlash.Mobile.Services;
+using VinaFlash.Mobile.Services.Rewards;
+
+namespace VinaFlash.Mobile.Views.DevTools;
+
+/// <summary>
+/// Phòng thử hiệu ứng: xem lại mọi hoạt họa, âm thanh, kiểu rung và lớp phủ; chạy chậm, giảm chuyển động,
+/// đổi sáng tối, giả lập máy chủ chậm hoặc lỗi. Chỉ có ở bản Debug.
+/// </summary>
+public sealed class EffectsLabPage : VfPage
+{
+    private enum Server { Fast, Slow, Broken }
+
+    private readonly IAppPreferencesService _preferences = Service<IAppPreferencesService>();
+    private readonly ISoundEffectService _sound = Service<ISoundEffectService>();
+    private readonly IHapticFeedbackService _haptic = Service<IHapticFeedbackService>();
+    private readonly IVfOverlayService _overlays = Service<IVfOverlayService>();
+    private readonly Label _status = Styled(string.Empty, "VfCaption");
+    private Server _server = Server.Fast;
+    private bool _showWallet = true;
+
+    public EffectsLabPage() : base("Phòng thử hiệu ứng", back: true)
+    {
+        _sound.Preload();
+        Chest();
+        Settings();
+        Clips();
+        Motions();
+        Controls();
+        Overlays();
+        Sounds();
+        Haptics();
+        Header("Trang thử cũ");
+        Buttons(("Màn thưởng cũ", () => Go("reward-playground")), ("Bộ component", () => Go("component-gallery")));
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        // Rời phòng thử thì tốc độ trở lại bình thường (mở rương là trang phủ lên nên vẫn giữ)
+        if (Shell.Current?.Navigation.ModalStack.Count == 0) Motion.Speed = 1;
+    }
+
+    // ---------------------------------------------------------------- Mẫu mở rương
+
+    private void Chest()
+    {
+        Header("Mở rương (mẫu)");
+        Body.Add(new PrimaryButton { Text = "Mở rương", Command = new Command(async () => await OpenChestAsync("", new ChestLoot(20, 2))) });
+        Buttons(
+            ("Nhiệm vụ", () => _ = OpenChestAsync("quest", new ChestLoot(15, 0))),
+            ("Sự kiện", () => _ = OpenChestAsync("event", new ChestLoot(50, 5, "Mũ tốt nghiệp"))),
+            ("Quà bạn bè", () => _ = OpenChestAsync("gift", new ChestLoot(0, 3))),
+            ("Mở 30 lần", () => _ = StressAsync()));
+        Body.Add(_status);
+        Pick("Máy chủ", ["Nhanh", "Chậm 5 giây", "Lỗi lần đầu"], 0, i => _server = (Server)i);
+        Toggle("Có ví trên màn hình", true, v => _showWallet = v);
+    }
+
+    private async Task OpenChestAsync(string palette, ChestLoot loot)
+    {
+        int attempts = 0;
+        var server = _server;
+        var got = await _overlays.CelebrateAsync(() => new ChestOpeningPage(palette, async () =>
+        {
+            attempts++;
+            await Task.Delay(server == Server.Slow ? 5000 : 250);
+            return server == Server.Broken && attempts == 1
+                ? new ChestClaim<ChestLoot>(null, "Mạng đang chập chờn")
+                : new ChestClaim<ChestLoot>(loot);
+        }, _sound, _haptic, _showWallet ? new ChestWallet(1240, 36) : null));
+        _status.Text = got is null ? "Đã đóng khi chưa mở được" : $"Đã nhận {got.Coins} xu, {got.Gems} kim cương sau {attempts} lần gọi";
+    }
+
+    /// <summary>Mở và đóng 30 màn liên tiếp để xem bộ nhớ có tăng dần không.</summary>
+    private async Task StressAsync()
+    {
+        var samples = new List<long>();
+        for (int i = 1; i <= 30; i++)
+        {
+            var page = new ChestOpeningPage("", () => Task.FromResult(new ChestClaim<ChestLoot>(new ChestLoot(5, 1))), _sound, _haptic, new ChestWallet(1, 1));
+            await Shell.Current.Navigation.PushModalAsync(page, animated: false);
+            await page.PlayOnceAsync();
+            if (i % 10 != 0) continue;
+            await Task.Delay(300);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            samples.Add(GC.GetTotalMemory(true) / 1024);
+            _status.Text = $"Lần {i}: {string.Join(" → ", samples)} KB";
+        }
+    }
+
+    // ---------------------------------------------------------------- Điều kiện thử
+
+    private void Settings()
+    {
+        Header("Điều kiện thử");
+        Pick("Tốc độ", ["Thường", "Chậm 0,25×"], 0, i => Motion.Speed = i == 0 ? 1 : 0.25);
+        Toggle("Giảm chuyển động", _preferences.ReduceMotionEnabled, v => _preferences.ReduceMotionEnabled = v);
+        Toggle("Nền tối", ThemeTokenHelper.IsDark, v => Microsoft.Maui.Controls.Application.Current!.UserAppTheme = v ? AppTheme.Dark : AppTheme.Light);
+        Toggle("Hiệu ứng âm thanh", _preferences.SoundEnabled, v => _preferences.SoundEnabled = v);
+        Toggle("Rung", _preferences.HapticEnabled, v => _preferences.HapticEnabled = v);
+    }
+
+    // ---------------------------------------------------------------- Từng đoạn hoạt họa
+
+    private void Clips()
+    {
+        Header("Hoạt họa: rương");
+        var host = new Grid { HeightRequest = 220 };
+        var view = Load("");
+        Body.Add(host);
+        Pick("Màu", ["Vàng", "Nhiệm vụ", "Sự kiện", "Quà", "Khóa"], 0, i => view = Load(i switch { 1 => "quest", 2 => "event", 3 => "gift", 4 => "locked", _ => "" }));
+        Buttons([.. new[] { "idle_locked", "idle_ready", "anticipate", "shake_loop", "open", "idle_open", "refuse" }.Select(segment =>
+            (segment, (Action)(() =>
+            {
+                if (segment.StartsWith("idle") || segment.EndsWith("loop")) view.Loop(segment);
+                else _ = view.PlayAsync(segment);
+            })))]);
+
+        VfLottieView Load(string palette)
+        {
+            var clip = new VfLottieView("chest", palette) { WidthRequest = 220, HeightRequest = 220, HorizontalOptions = LayoutOptions.Center };
+            host.Clear();
+            host.Add(clip);
+            clip.Loop("idle_ready");
+            return clip;
+        }
+    }
+
+    private void Motions()
+    {
+        Header("Chuyển động dùng chung");
+        var box = new Image { Source = "gem.png", WidthRequest = 64, HeightRequest = 64 };
+        var number = Styled("0", "VfTitle");
+        number.HorizontalTextAlignment = TextAlignment.Center;
+        var stage = new Grid { HeightRequest = 120, Children = { box } };
+        Body.Add(stage);
+        Body.Add(number);
+        Buttons(
+            ("PopIn", () => _ = Motion.PopIn(box)),
+            ("SlideUp", () => _ = Motion.SlideUp(box, 60)),
+            ("Shake", () => _ = Motion.Shake(box)),
+            ("Pulse", () => _ = Motion.Pulse(box, 1.2)),
+            ("Flip", () => _ = Motion.Flip(box, () => { })),
+            ("FadeSwap", () => _ = Motion.FadeSwap(box, () => box.Source = "coin.png")),
+            ("CountUp", () => _ = Motion.CountUp(number, 0, 120, tick: () => _sound.Play(SoundEffect.CountTick))),
+            ("FlyTo", async () =>
+            {
+                await Motion.FlyTo(box, 120, -90);
+                (box.TranslationX, box.TranslationY, box.Scale) = (0, 0, 1);
+            }));
+    }
+
+    private void Controls()
+    {
+        Header("Nút và thanh tiến độ");
+        var button = new PrimaryButton { Text = "Nút chính" };
+        var bar = new VfProgressBar { Progress = 0.3 };
+        var quest = new ProgressWithChest { Title = "Học 3 bài", Current = 1, Target = 3 };
+        var both = new DualProgressBar { MyValue = 40, PartnerValue = 60, Target = 200, PartnerName = "Lan" };
+        var answer = new AnswerOption { Text = "Ô đáp án", LeadingBadge = "A" };
+        foreach (var view in new View[] { button, new OutlinedButton { Text = "Nút viền" }, answer, bar, quest, both }) Body.Add(view);
+        Buttons(
+            ("Đang tải", () => button.IsLoading = !button.IsLoading),
+            ("Vô hiệu", () => button.ButtonEnabled = !button.ButtonEnabled),
+            ("Tăng tiến độ", () =>
+            {
+                bar.Progress = bar.Progress >= 1 ? 0.1 : bar.Progress + 0.3;
+                quest.Current = quest.Current % 3 + 1;
+                both.MyValue = both.MyValue % 140 + 40;
+            }),
+            ("Đáp án", () => answer.State = (AnswerOptionState)(((int)answer.State + 1) % 4)));
+    }
+
+    private void Overlays()
+    {
+        Header("Lớp phủ");
+        var dialogs = Service<IVfDialogService>();
+        Buttons(
+            ("Hộp thoại", () => _ = dialogs.ConfirmAsync("Bật nhắc học?", "Mỗi ngày một lời nhắc vào giờ bạn chọn.", "Bật", "Để sau")),
+            ("Nguy hiểm", () => _ = dialogs.ConfirmAsync("Xóa bộ thẻ?", "Các thẻ trong bộ sẽ mất.", "Xóa", "Giữ lại", isDanger: true)),
+            ("Nhập chữ", () => _ = dialogs.PromptAsync("Tên bộ thẻ", "Đặt tên dễ nhớ.")),
+            ("Bảng đáy", async () => _status.Text = $"Đã chọn: {await dialogs.ChooseAsync("Gửi cho ai?", ["Lan", "Minh", "Hà"])}"),
+            ("Toast xong", () => _overlays.Toast("Đã sao chép mã mời.")),
+            ("Toast lỗi", () => _overlays.Toast("Chưa gửi được.", ToastTone.Error)));
+    }
+
+    private void Sounds()
+    {
+        Header("Âm thanh");
+        Buttons([.. Enum.GetValues<SoundEffect>().Select(e => (SoundCatalog.Get(e).File, (Action)(() => _sound.Play(e))))]);
+    }
+
+    private void Haptics()
+    {
+        Header("Rung");
+        Buttons([.. Enum.GetValues<HapticEffect>().Select(e => (e.ToString(), (Action)(() => _haptic.Play(e))))]);
+    }
+
+    // ---------------------------------------------------------------- Khung dựng
+
+    private void Header(string title) => Body.Add(new SectionHeader { Title = title });
+
+    private void Buttons(params (string Text, Action Run)[] items)
+    {
+        var flow = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
+        foreach (var (text, run) in items)
+        {
+            flow.Add(new OutlinedButton { Text = text, IsCompact = true, Margin = new Thickness(0, 0, 8, 8), Command = new Command(run) });
+        }
+
+        Body.Add(flow);
+    }
+
+    private void Pick(string title, string[] options, int selected, Action<int> changed)
+    {
+        Body.Add(Styled(title, "VfLabel"));
+        var flow = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
+        var buttons = options.Select((text, i) => new OutlinedButton { Text = text, IsCompact = true, Margin = new Thickness(0, 0, 8, 8) }).ToArray();
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            int index = i;
+            buttons[i].Command = new Command(() => { Mark(index); changed(index); });
+            flow.Add(buttons[i]);
+        }
+
+        Mark(selected);
+        Body.Add(flow);
+
+        void Mark(int index)
+        {
+            for (int i = 0; i < buttons.Length; i++) buttons[i].Tone = i == index ? ComponentTone.Accent : ComponentTone.Neutral;
+        }
+    }
+
+    private void Toggle(string title, bool value, Action<bool> changed)
+    {
+        var toggle = new VfToggleSwitch { IsToggled = value, VerticalOptions = LayoutOptions.Center };
+        SemanticProperties.SetDescription(toggle, title);
+        toggle.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == VfToggleSwitch.IsToggledProperty.PropertyName) changed(toggle.IsToggled);
+        };
+        var row = new Grid { MinimumHeightRequest = 48, ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)] };
+        var label = Styled(title, "VfBody");
+        label.VerticalOptions = LayoutOptions.Center;
+        row.Add(label);
+        row.Add(toggle, 1);
+        Body.Add(row);
+    }
+}
+#endif
