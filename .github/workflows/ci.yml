@@ -55,6 +55,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Restore Backend projects
+        run: |
+          dotnet restore src/VinaFlash.Infrastructure.Server/VinaFlash.Infrastructure.Server.csproj
+          dotnet restore src/VinaFlash.Api/VinaFlash.Api.csproj
+
       - name: Check that every model change has a migration
         run: |
           dotnet tool restore
