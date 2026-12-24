@@ -6,5 +6,6 @@ namespace VinaFlash.Domain.Enums;
 public enum ContentStatus
 {
     Draft = 0,
-    Published = 1
+    Published = 1,
+    InReview = 2
 }

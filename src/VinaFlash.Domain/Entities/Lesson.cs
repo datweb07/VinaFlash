@@ -13,6 +13,9 @@ public class Lesson : BaseEntity
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
     public ContentStatus Status { get; set; } = ContentStatus.Draft;
+    public Guid? AuthorUserId { get; set; }
+    public Guid? ReviewedByUserId { get; set; }
+    public DateTime? ReviewedAtUtc { get; set; }
     public int SortOrder { get; set; }
     public int XpReward { get; set; } = DefaultXpReward;
 
