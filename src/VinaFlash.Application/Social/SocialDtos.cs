@@ -41,6 +41,13 @@ public sealed record UserSearchResultDto(
     bool IsIncomingRequest,
     bool IsFollowing);
 
+public sealed record FriendSuggestionDto(
+    Guid UserId,
+    string DisplayName,
+    string Username,
+    AvatarConfigDto Avatar,
+    int MutualFriends);
+
 public sealed record PublicUserProfileDto(
     Guid UserId,
     string DisplayName,
@@ -78,6 +85,9 @@ public interface ISocialService
     Task<Result<IReadOnlyList<UserSearchResultDto>>> SearchUsersAsync(Guid currentUserId, string query, CancellationToken ct = default);
     Task<IReadOnlyList<FriendSummaryDto>> GetFriendsAsync(Guid currentUserId, CancellationToken ct = default);
     Task<IReadOnlyList<FriendRequestDto>> GetPendingRequestsAsync(Guid currentUserId, CancellationToken ct = default);
+
+    /// <summary>Gợi ý theo bạn chung: chỉ hồ sơ công khai, không chặn, không dưới 16 tuổi.</summary>
+    Task<IReadOnlyList<FriendSuggestionDto>> GetSuggestionsAsync(Guid currentUserId, CancellationToken ct = default);
 
     Task<Result<FriendRequestDto>> SendFriendRequestAsync(Guid currentUserId, Guid targetUserId, CancellationToken ct = default);
     Task<Result<bool>> RespondFriendRequestAsync(Guid currentUserId, Guid friendshipId, bool accept, CancellationToken ct = default);

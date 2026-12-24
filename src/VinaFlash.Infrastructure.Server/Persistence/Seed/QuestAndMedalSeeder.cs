@@ -98,6 +98,162 @@ public static class QuestAndMedalSeeder
         {
             new()
             {
+                Code = "DAILY_SPEAK_2",
+                Title = "Đọc to đúng 2 câu",
+                Description = "Dùng micro trả lời đúng 2 câu luyện nói trong bài học.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.SpeakingExercisesCompleted,
+                TargetValue = 2,
+                RewardCoins = 20,
+                SortOrder = 21,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "DAILY_SPEAK_4",
+                Title = "Đọc to đúng 4 câu",
+                Description = "Dùng micro trả lời đúng 4 câu luyện nói trong bài học.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.SpeakingExercisesCompleted,
+                TargetValue = 4,
+                RewardCoins = 30,
+                SortOrder = 22,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "DAILY_XP_30",
+                Title = "Kiếm 30 XP hôm nay",
+                Description = "Học bài hoặc luyện tập để đạt 30 XP.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.TotalXp,
+                TargetValue = 30,
+                RewardCoins = 20,
+                SortOrder = 11,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "DAILY_XP_50",
+                Title = "Kiếm 50 XP hôm nay",
+                Description = "Một ngày bứt tốc: đạt 50 XP.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.TotalXp,
+                TargetValue = 50,
+                RewardCoins = 30,
+                SortOrder = 12,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "DAILY_LESSON_2",
+                Title = "Hoàn thành 2 bài học",
+                Description = "Vượt qua 2 bài trên lộ trình.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.LessonsCompleted,
+                TargetValue = 2,
+                RewardCoins = 25,
+                SortOrder = 13,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "DAILY_LESSON_3",
+                Title = "Hoàn thành 3 bài học",
+                Description = "Vượt qua 3 bài trên lộ trình.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.LessonsCompleted,
+                TargetValue = 3,
+                RewardCoins = 35,
+                SortOrder = 14,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "DAILY_PRACTICE_1",
+                Title = "Làm 1 phiên luyện tập",
+                Description = "Vào tab Luyện tập và làm xong một phiên.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.PracticeSessionsCompleted,
+                TargetValue = 1,
+                RewardCoins = 15,
+                SortOrder = 15,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "DAILY_PRACTICE_2",
+                Title = "Làm 2 phiên luyện tập",
+                Description = "Hai phiên luyện tập trong ngày.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.PracticeSessionsCompleted,
+                TargetValue = 2,
+                RewardCoins = 25,
+                SortOrder = 16,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "DAILY_CARDS_10",
+                Title = "Ôn 10 thẻ từ vựng",
+                Description = "Ôn thẻ đến hạn trong bộ thẻ của bạn.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.CardsReviewed,
+                TargetValue = 10,
+                RewardCoins = 15,
+                SortOrder = 17,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "DAILY_CARDS_20",
+                Title = "Ôn 20 thẻ từ vựng",
+                Description = "Ôn kỹ 20 thẻ để nhớ lâu hơn.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.CardsReviewed,
+                TargetValue = 20,
+                RewardCoins = 25,
+                SortOrder = 18,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "DAILY_PERFECT_1",
+                Title = "Học 1 bài không sai câu nào",
+                Description = "Trả lời đúng hết mọi câu trong một bài.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.PerfectLessons,
+                TargetValue = 1,
+                RewardCoins = 20,
+                SortOrder = 19,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
+                Code = "DAILY_PERFECT_2",
+                Title = "Học 2 bài không sai câu nào",
+                Description = "Hai bài đúng tuyệt đối trong ngày.",
+                Period = QuestPeriod.Daily,
+                RuleType = AchievementRuleType.PerfectLessons,
+                TargetValue = 2,
+                RewardCoins = 35,
+                SortOrder = 20,
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new()
+            {
                 Code = "DAILY_XP_20",
                 Title = "Kiếm 20 XP hôm nay",
                 Description = "Học bài hoặc tự luyện tập để đạt tối thiểu 20 XP trong ngày.",

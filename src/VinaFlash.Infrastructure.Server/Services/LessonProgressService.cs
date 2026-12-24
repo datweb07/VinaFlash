@@ -162,8 +162,13 @@ public sealed class LessonProgressService : ILessonProgressService
             xpAlreadyEarnedForLessonToday,
             dailyLessonCap);
 
+        // Không tin số máy khách gửi: không thể đọc nhiều hơn số câu nói có trong bài
+        int spoken = request.SpokenCount <= 0 ? 0 : Math.Min(request.SpokenCount,
+            await _db.Exercises.CountAsync(e => e.LessonId == lesson.Id && e.Type == ExerciseType.Speaking, ct));
+
         var attempt = new LessonAttempt
         {
+            SpokenCount = spoken,
             Id = request.AttemptId,
             UserId = userId,
             LessonId = lesson.Id,

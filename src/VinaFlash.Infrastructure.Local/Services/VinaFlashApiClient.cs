@@ -181,6 +181,9 @@ public sealed class VinaFlashApiClient : IApiClient
     public Task<Result<IReadOnlyList<FriendSummaryDto>>> GetFriendsAsync(CancellationToken ct = default) =>
         SendAuthorizedAsync<IReadOnlyList<FriendSummaryDto>>(HttpMethod.Get, "/api/friends", body: null, expectBody: true, ct);
 
+    public Task<Result<IReadOnlyList<FriendSuggestionDto>>> GetFriendSuggestionsAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<FriendSuggestionDto>>(HttpMethod.Get, "/api/friends/suggestions", body: null, expectBody: true, ct);
+
     public Task<Result<IReadOnlyList<FriendRequestDto>>> GetPendingFriendRequestsAsync(CancellationToken ct = default) =>
         SendAuthorizedAsync<IReadOnlyList<FriendRequestDto>>(HttpMethod.Get, "/api/friends/requests", body: null, expectBody: true, ct);
 

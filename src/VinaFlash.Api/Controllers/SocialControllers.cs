@@ -32,6 +32,11 @@ public sealed class FriendsController : ControllerBase
         return Ok(friends);
     }
 
+    [HttpGet("suggestions")]
+    [ProducesResponseType(typeof(IReadOnlyList<FriendSuggestionDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetSuggestions(CancellationToken ct) =>
+        Ok(await _socialService.GetSuggestionsAsync(User.GetUserId(), ct));
+
     [HttpGet("requests")]
     [RequiresSocialAge]
     [ProducesResponseType(typeof(IReadOnlyList<FriendRequestDto>), StatusCodes.Status200OK)]

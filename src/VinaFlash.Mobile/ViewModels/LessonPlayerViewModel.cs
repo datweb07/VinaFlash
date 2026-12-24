@@ -161,6 +161,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private int _currentIndex;
     private int _correctCount;
     private int _wrongCount;
+    private int _spokenCount;
     private int _speakingSkipsUsed;
     private CancellationTokenSource? _speakingCountdownCts;
 
@@ -400,6 +401,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             Title = _lesson.Title;
             _currentIndex = 0;
             _correctCount = 0;
+            _spokenCount = 0;
             _wrongCount = 0;
             _speakingSkipsUsed = 0;
             OnPropertyChanged(nameof(CanSkipSpeaking));
@@ -620,7 +622,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 ExerciseTypeLabel = "LUYỆN NÓI (SPEAKING)";
                 _speakingPayload = JsonSerializer.Deserialize<SpeakingPayload>(ex.PayloadJson, JsonOptions);
                 IsSpeakingMode = true;
-                ShowSpeakingManualFallback = !_speechRecognizer.IsNativeSpeechSupported;
+                ShowSpeakingManualFallback = !_speechRecognizer.IsNativeSpeechSupported || !_appPreferences.SpeakingEnabled;
                 if (_speakingPayload is not null)
                 {
                     SpeakingTargetSentence = _speakingPayload.TargetSentence;
@@ -629,7 +631,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                     AudioTtsText = _speakingPayload.TargetSentence;
                     HasAudio = true;
                     SpeakingCountdownText = ShowSpeakingManualFallback
-                        ? "Nhập câu bạn đọc vào ô bên dưới để chấm phát âm (Windows)"
+                        ? "Nhập câu bạn đọc vào ô bên dưới để chấm phát âm"
                         : $"Nhấn micro và đọc rõ câu trên (tối đa {_speakingPayload.MaxDurationSeconds}s)";
                     SpeakingWaveform.ReduceMotion = _reduceMotion.IsReduceMotionEnabled;
                     SpeakingWaveform.Reset();
@@ -696,6 +698,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
 
             await EvaluateSpeakingTranscriptAsync(stt.Transcript);
+            // Chỉ tính câu đọc đạt bằng micro; gõ tay đi đường khác
+            if (_lastSpeakingResult?.IsPassed == true && IsChecked) _spokenCount++;
         }
         finally
         {
@@ -1126,7 +1130,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             _lesson.Exercises.Count,
             _correctCount,
             _wrongCount,
-            durationSec);
+            durationSec,
+            spokenCount: _spokenCount);
 
         EarnedXp = localResult.ProvisionalXpAwarded;
         AccuracyPercent = localResult.AccuracyPercent;
@@ -1153,7 +1158,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 TotalQuestions: _lesson.Exercises.Count,
                 CorrectCount: _correctCount,
                 WrongCount: _wrongCount,
-                DurationSeconds: durationSec));
+                DurationSeconds: durationSec,
+                SpokenCount: _spokenCount));
 
             if (apiRes.IsSuccess && apiRes.Value is not null)
             {

@@ -10,16 +10,6 @@ using VinaFlash.Mobile.Services;
 
 namespace VinaFlash.Mobile.ViewModels;
 
-public sealed class DailyQuestItemViewModel
-{
-    public string Title { get; init; } = string.Empty;
-    public string ProgressText { get; init; } = string.Empty;
-    public double Ratio { get; init; }
-    public bool IsCompleted { get; init; }
-    public ComponentTone Tone => IsCompleted ? ComponentTone.Success : ComponentTone.Accent;
-    public string BadgeText => IsCompleted ? "Hoàn thành" : "Đang làm";
-}
-
 public sealed class AchievementItemViewModel
 {
     public string Title { get; init; } = string.Empty;
@@ -56,7 +46,6 @@ public partial class StatsViewModel : BaseViewModel
     public WeeklyActivityChartDrawable ChartDrawable { get; } = new();
     public event Action? ChartDataUpdated;
 
-    public ObservableCollection<DailyQuestItemViewModel> DailyQuests { get; } = new();
     public ObservableCollection<AchievementItemViewModel> Achievements { get; } = new();
     public ObservableCollection<LeaderboardItemViewModel> LeaderboardEntries { get; } = new();
 
@@ -219,7 +208,7 @@ public partial class StatsViewModel : BaseViewModel
             TotalXp = localLearningStats.TotalXp;
 
             // Mặc định offline cho Nhiệm vụ ngày & Huy hiệu cơ bản
-            PopulateLocalGamification(localLearningStats, ReviewedTodayCount);
+            PopulateLocalGamification(localLearningStats);
 
             // Best-effort cập nhật từ Backend (Nhiệm vụ, Feature Flag Hearts, Huy hiệu & Top 20 tuần)
             await TryLoadOnlineGamificationAsync();
@@ -256,30 +245,19 @@ public partial class StatsViewModel : BaseViewModel
     }
 
     [RelayCommand]
+    private async Task OpenQuestsAsync()
+    {
+        await Shell.Current.GoToAsync("//quests");
+    }
+
+    [RelayCommand]
     private async Task OpenLeaderboardAsync()
     {
         await Shell.Current.GoToAsync("//league");
     }
 
-    private void PopulateLocalGamification(LocalProfileStatsDto local, int reviewsToday)
+    private void PopulateLocalGamification(LocalProfileStatsDto local)
     {
-        DailyQuests.Clear();
-        int goal = Math.Max(1, local.DailyGoalXp);
-        DailyQuests.Add(new DailyQuestItemViewModel
-        {
-            Title = $"Đạt mục tiêu {goal} XP hôm nay",
-            ProgressText = $"{local.TodayXp} / {goal} XP",
-            Ratio = Math.Clamp((double)local.TodayXp / goal, 0, 1),
-            IsCompleted = local.TodayXp >= goal
-        });
-        DailyQuests.Add(new DailyQuestItemViewModel
-        {
-            Title = "Ôn tập 5 thẻ từ vựng",
-            ProgressText = $"{Math.Min(reviewsToday, 5)} / 5 thẻ",
-            Ratio = Math.Clamp(reviewsToday / 5.0, 0, 1),
-            IsCompleted = reviewsToday >= 5
-        });
-
         Achievements.Clear();
         Achievements.Add(new AchievementItemViewModel
         {
@@ -307,17 +285,6 @@ public partial class StatsViewModel : BaseViewModel
                 // Đồng bộ feature flag Hearts từ server (mặc định tắt)
                 _appPreferences.HeartsEnabled = summaryRes.Value.HeartsEnabled;
 
-                DailyQuests.Clear();
-                foreach (var q in summaryRes.Value.DailyQuests)
-                {
-                    DailyQuests.Add(new DailyQuestItemViewModel
-                    {
-                        Title = q.Title,
-                        ProgressText = $"{q.Current} / {q.Target}",
-                        Ratio = q.Target > 0 ? Math.Clamp((double)q.Current / q.Target, 0, 1) : 0,
-                        IsCompleted = q.IsCompleted
-                    });
-                }
             }
 
             var achRes = await _apiClient.GetAchievementsAsync();

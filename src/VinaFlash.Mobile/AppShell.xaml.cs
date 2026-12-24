@@ -20,6 +20,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("practice-center", typeof(PracticeCenterPage));
         Routing.RegisterRoute("character", typeof(CharacterPage));
         Routing.RegisterRoute("friends", typeof(FriendsPage));
+        Routing.RegisterRoute("invite", typeof(InvitePage));
         Routing.RegisterRoute("public-profile", typeof(PublicProfilePage));
         Routing.RegisterRoute("friend-engagement", typeof(FriendEngagementPage));
         Routing.RegisterRoute("seasonal-events", typeof(SeasonalEventsPage));
@@ -35,7 +36,7 @@ Routing.RegisterRoute("decks", typeof(DecksPage));
         Routing.RegisterRoute("auth", typeof(AuthPage));
         Routing.RegisterRoute("streak", typeof(StreakPage));
         Routing.RegisterRoute("onboarding", typeof(OnboardingPage));
-        Routing.RegisterRoute("badges", typeof(TrophyAndQuestsBadgesPage));
+        Routing.RegisterRoute("badges", typeof(BadgesPage));
 
         // Route của bản cũ: chuyển hướng sang tab mới
         foreach (var (legacy, target) in AppRoutes.Legacy)

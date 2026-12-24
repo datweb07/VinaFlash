@@ -72,6 +72,7 @@ public sealed class LessonAttemptRecord
     public int CorrectCount { get; set; }
     public int WrongCount { get; set; }
     public int DurationSeconds { get; set; }
+    public int SpokenCount { get; set; }
     public int XpAwarded { get; set; }
     public bool IsPassed { get; set; }
     public bool IsSynced { get; set; }

@@ -1738,6 +1738,9 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Property<Guid>("LessonId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("SpokenCount")
+                        .HasColumnType("integer");
+
                     b.Property<int>("TotalQuestions")
                         .HasColumnType("integer");
 
@@ -3081,6 +3084,9 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
 
                     b.Property<int>("LongestStreak")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("SpeakingDisabled")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("TimeZoneId")
                         .IsRequired()

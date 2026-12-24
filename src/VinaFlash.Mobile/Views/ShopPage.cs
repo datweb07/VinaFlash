@@ -1,0 +1,188 @@
+using VinaFlash.Application.Avatar;
+using VinaFlash.Application.Common;
+using VinaFlash.Application.Economy;
+using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Rewards;
+using VinaFlash.Domain.Enums;
+using VinaFlash.Mobile.Components;
+
+namespace VinaFlash.Mobile.Views;
+
+public sealed record ShopData(WalletDto Wallet, List<ShopItemDto> Items, AvatarConfigDto? Avatar);
+
+/// <summary>Cửa hàng theo nhóm. Khóa chống trùng được giữ lại cho tới khi máy chủ trả lời dứt khoát.</summary>
+public sealed class ShopPage : VfDataPage<ShopData>
+{
+    private static readonly (string Title, ShopItemCategory[] Categories)[] Groups =
+    [
+        ("Chuỗi ngày", [ShopItemCategory.StreakFreeze]),
+        ("Tăng tốc", [ShopItemCategory.XpBoost]),
+        ("Trang phục", [ShopItemCategory.AvatarPart, ShopItemCategory.Frame, ShopItemCategory.Title, ShopItemCategory.EventItem]),
+        ("Quà tặng", [ShopItemCategory.Gift])
+    ];
+
+    // Mã vật phẩm trong cửa hàng -> mã mũ / khung mà hình nhân vật vẽ được
+    private static readonly Dictionary<string, (string? Hat, string? Frame)> Previews = new()
+    {
+        ["avatar_conical_hat"] = ("hat_conical_vn", null),
+        ["frame_golden_lotus"] = (null, "frame_golden_lotus")
+    };
+
+    private bool _buying;
+
+    public ShopPage() : base("Cửa hàng", back: true)
+    {
+    }
+
+    protected override string CacheName => "shop";
+
+    protected override async Task<Result<ShopData>> FetchAsync()
+    {
+        var catalog = await Api.GetShopCatalogAsync();
+        if (!catalog.IsSuccess || catalog.Value is null)
+        {
+            return Result<ShopData>.Failure(catalog.ErrorCode ?? "ERROR", catalog.ErrorMessage ?? "Không tải được cửa hàng.");
+        }
+
+        var wallet = await Api.GetWalletAsync();
+        if (!wallet.IsSuccess || wallet.Value is null)
+        {
+            return Result<ShopData>.Failure(wallet.ErrorCode ?? "ERROR", wallet.ErrorMessage ?? "Không tải được số dư.");
+        }
+
+        await Service<ILocalWalletRepository>().SaveSnapshotAsync(wallet.Value);
+        var wardrobe = await Api.GetAvatarWardrobeAsync();
+        return Result<ShopData>.Success(new ShopData(wallet.Value, [.. catalog.Value], wardrobe.Value?.Equipped));
+    }
+
+    protected override IReadOnlyList<Func<View>> Rows(ShopData data)
+    {
+        var rows = new List<Func<View>>();
+        if (data.Items.Count == 0) return rows;
+
+        rows.Add(() => Line(
+            Picture("coin.png", 28),
+            Styled($"{data.Wallet.Coins} xu · {data.Wallet.Gems} kim cương", "VfHeading"),
+            Picture("gem.png", 28)));
+
+        foreach (var (title, categories) in Groups)
+        {
+            var items = data.Items.Where(i => categories.Contains(i.Category)).ToList();
+            if (items.Count == 0) continue;
+            rows.Add(() => Styled(title, "VfHeading"));
+            foreach (var item in items) rows.Add(() => ItemCard(data, item));
+        }
+
+        return rows;
+    }
+
+    private View ItemCard(ShopData data, ShopItemDto item)
+    {
+        string icon = item.Category switch
+        {
+            ShopItemCategory.StreakFreeze => "shield.png",
+            ShopItemCategory.XpBoost => "flame.png",
+            ShopItemCategory.Gift => "chest_ready.png",
+            _ => "ic_profile.png"
+        };
+        string unit = item.Currency == CurrencyType.Coin ? "xu" : "kim cương";
+        int balance = item.Currency == CurrencyType.Coin ? data.Wallet.Coins : data.Wallet.Gems;
+
+        bool owned = item.MaxOwnedQuantity == 1 && item.OwnedQuantity >= 1;
+        bool full = item.MaxOwnedQuantity is { } max && item.OwnedQuantity >= max;
+        string status = owned
+            ? "Đã sở hữu"
+            : item.MaxOwnedQuantity is { } limit
+                ? $"Đang có {item.OwnedQuantity}/{limit}"
+                : item.OwnedQuantity > 0 ? $"Đang có {item.OwnedQuantity}" : string.Empty;
+        if (!full && balance < item.Price) status = $"{status}{(status.Length > 0 ? " · " : "")}Cần thêm {item.Price - balance} {unit}";
+
+        var text = Column(Styled(item.Name, "VfHeading"), Styled(item.Description, "VfCaption"));
+        var views = new List<View> { Line(Picture(icon, 48), text) };
+        if (status.Length > 0) views.Add(Styled(status, "VfLabel"));
+        if (!owned)
+        {
+            views.Add(Action($"{item.Price} {unit.ToUpperInvariant()}", () => BuyAsync(data, item),
+                item.Currency == CurrencyType.Gem ? ComponentTone.Accent : ComponentTone.Success,
+                item.CanPurchase && balance >= item.Price));
+        }
+
+        if (data.Avatar is { } avatar && Previews.TryGetValue(item.Code, out var preview))
+        {
+            views.Add(Action("XEM THỬ", () => PreviewAsync(avatar, item.Name, preview), ComponentTone.Neutral));
+        }
+
+        return Card([.. views]);
+    }
+
+    private async Task PreviewAsync(AvatarConfigDto avatar, string name, (string? Hat, string? Frame) preview)
+    {
+        var dressed = avatar with { HatCode = preview.Hat ?? avatar.HatCode, FrameCode = preview.Frame ?? avatar.FrameCode };
+        var view = new GraphicsView
+        {
+            Drawable = new Components.Avatar.AvatarCanvasDrawable { Config = dressed },
+            HeightRequest = 240,
+            WidthRequest = 240,
+            HorizontalOptions = LayoutOptions.Center
+        };
+        var sheet = new BottomSheet { Title = name, Subtitle = "Xem thử trên nhân vật của bạn" };
+        sheet.DismissCommand = new Command(() =>
+        {
+            sheet.IsOpen = false;
+            ((Grid)Content).Remove(sheet);
+        });
+        sheet.SheetContent = new VerticalStackLayout
+        {
+            Spacing = 12,
+            Children = { view, Action("ĐÓNG", () => { sheet.DismissCommand.Execute(null); return Task.CompletedTask; }) }
+        };
+        ((Grid)Content).Add(sheet);
+        Grid.SetRowSpan(sheet, 4);
+        sheet.IsOpen = true;
+        await Task.CompletedTask;
+    }
+
+    private async Task BuyAsync(ShopData data, ShopItemDto item)
+    {
+        if (_buying) return;
+        _buying = true;
+        try
+        {
+            string unit = item.Currency == CurrencyType.Coin ? "xu" : "kim cương";
+            if (!await Dialogs.ConfirmAsync("Xác nhận mua", $"Mua \"{item.Name}\" với giá {item.Price} {unit}?", "Mua ngay", "Để sau"))
+            {
+                return;
+            }
+
+            // Mất mạng giữa chừng thì không biết đã trừ tiền chưa: lần thử lại phải dùng đúng khóa cũ
+            var user = await Service<ITokenStorageService>().GetCachedUserAsync();
+            string keyName = $"shop_key_{user?.Id:N}_{item.Id:N}";
+            if (!Guid.TryParse(Preferences.Default.Get(keyName, string.Empty), out var key))
+            {
+                key = Guid.NewGuid();
+                Preferences.Default.Set(keyName, key.ToString());
+            }
+
+            var result = await Api.PurchaseShopItemAsync(new PurchaseShopItemRequest(item.Id, 1, key));
+            if (result.IsSuccess && result.Value is not null)
+            {
+                Preferences.Default.Remove(keyName);
+                await Service<ILocalWalletRepository>().SaveSnapshotAsync(result.Value.Wallet);
+                await Service<IRewardQueue>().EnqueueAsync(RewardEvent.ItemReceived(
+                    itemCode: item.Code, itemName: item.Name, quantity: result.Value.QuantityPurchased, iconKey: item.IconKey));
+                await ReloadAsync();
+                return;
+            }
+
+            bool unknown = result.ErrorCode == "NETWORK_ERROR" || result.ErrorCode?.StartsWith("HTTP_5", StringComparison.Ordinal) == true;
+            if (!unknown) Preferences.Default.Remove(keyName);
+            await Dialogs.AlertAsync("Chưa mua được", unknown
+                ? "Mạng chập chờn. Bấm mua lại, bạn sẽ không bị trừ tiền hai lần."
+                : result.ErrorMessage ?? "Giao dịch không thực hiện được.");
+        }
+        finally
+        {
+            _buying = false;
+        }
+    }
+}

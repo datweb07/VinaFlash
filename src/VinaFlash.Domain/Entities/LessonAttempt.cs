@@ -15,6 +15,9 @@ public class LessonAttempt : BaseEntity
     public int CorrectCount { get; set; }
     public int WrongCount { get; set; }
     public int DurationSeconds { get; set; }
+
+    /// <summary>Số câu luyện nói đọc đạt bằng micro (gõ tay hoặc bỏ qua không tính).</summary>
+    public int SpokenCount { get; set; }
     public int XpAwarded { get; set; }
     public bool IsPassed { get; set; }
     public DateTime CompletedAt { get; set; } = DateTime.UtcNow;

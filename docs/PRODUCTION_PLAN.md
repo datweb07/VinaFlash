@@ -216,6 +216,8 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 **Chỉ đạt khi:** tắt mạng học trọn một bài, đồng bộ lại đúng, không nhân đôi XP.
 
 ### GĐ5. Nhiệm vụ, Giải đấu, Bạn bè, Cửa hàng
+
+> **Trạng thái (24/12/2026): đã làm trong thư mục làm việc, chờ duyệt.** Kiểm bằng compile và 344 test, chưa chạy trên máy. Một nguồn nhiệm vụ (12 mẫu ngày, chọn 3); bốn màn mới dùng chung khung 5 trạng thái; gợi ý bạn `GET api/friends/suggestions`. Bổ sung cùng ngày: nhiệm vụ nói (migration `AddSpeakingQuestData`), trang mời bạn có mã QR và `GET /invite/{code}`, 5 trạng thái cho Thêm bạn, Quà và chuỗi chung, Tủ huy hiệu (346 test). Nhiệm vụ nói chỉ được giao khi có bài đã xuất bản chứa câu luyện nói; nội dung mẫu hiện **chưa có câu nào**. Chưa làm: xem trước danh hiệu.
 **Mã:** G8, G9, N7, N9.
 
 1. Kho ít nhất 10 mẫu nhiệm vụ ngày, chọn 3 theo thuật toán tất định. App thôi dùng ba bộ còn lại; trường `DailyQuests` trong API vẫn giữ, lấy dữ liệu từ `api/quests`, để APK cũ chạy được.

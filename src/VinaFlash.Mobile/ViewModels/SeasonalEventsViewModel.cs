@@ -354,9 +354,21 @@ public partial class SeasonalEventsViewModel : BaseViewModel
             cancelText: "Hủy");
         if (!confirm) return;
 
+        // Giữ khóa tới khi máy chủ trả lời dứt khoát, để bấm lại sau khi mất mạng không bị trừ hai lần
+        string keyName = $"event_buy_key_{(await IPlatformApplication.Current!.Services.GetRequiredService<ITokenStorageService>().GetCachedUserAsync())?.Id:N}_{row.ShopItemId:N}";
+        string key = Preferences.Default.Get(keyName, string.Empty);
+        if (key.Length == 0)
+        {
+            key = $"evbuy_{Guid.NewGuid():N}";
+            Preferences.Default.Set(keyName, key);
+        }
+
         var res = await _apiClient.PurchaseEventShopItemAsync(
             SelectedEvent.EventId,
-            new PurchaseEventShopItemRequest(row.ShopItemId, $"evbuy_{Guid.NewGuid():N}"));
+            new PurchaseEventShopItemRequest(row.ShopItemId, key));
+
+        bool unknown = res.ErrorCode == "NETWORK_ERROR" || res.ErrorCode?.StartsWith("HTTP_5", StringComparison.Ordinal) == true;
+        if (res.IsSuccess || !unknown) Preferences.Default.Remove(keyName);
 
         if (!res.IsSuccess || res.Value is null)
         {

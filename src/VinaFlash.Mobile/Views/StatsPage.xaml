@@ -75,26 +75,11 @@
                             Command="{Binding GoToLearnCommand}" />
                     </VerticalStackLayout>
 
-                    <!-- Nhiệm vụ hằng ngày -->
-                    <components:SurfaceCard Margin="0,8,0,0">
-                        <VerticalStackLayout Spacing="12">
-                            <Label Text="Nhiệm vụ hằng ngày" Style="{StaticResource SectionTitleStyle}" />
-                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding DailyQuests}" Spacing="12">
-                                <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:DailyQuestItemViewModel">
-                                        <VerticalStackLayout Spacing="6">
-                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                <Label Grid.Column="0" Text="{Binding Title}" FontFamily="NunitoBold" FontSize="14" VerticalOptions="Center" />
-                                                <components:Chip Grid.Column="1" Text="{Binding BadgeText}" Tone="{Binding Tone}" />
-                                            </Grid>
-                                            <components:VfProgressBar Progress="{Binding Ratio}" Tone="{Binding Tone}" BarHeight="14" />
-                                            <Label Text="{Binding ProgressText}" Style="{StaticResource CaptionStyle}" />
-                                        </VerticalStackLayout>
-                                    </DataTemplate>
-                                </BindableLayout.ItemTemplate>
-                            </VerticalStackLayout>
-                        </VerticalStackLayout>
-                    </components:SurfaceCard>
+                    <!-- Nhiệm vụ nằm ở một nơi duy nhất: tab Nhiệm vụ -->
+                    <components:ListRow Margin="0,8,0,0"
+                                        IconSource="tab_quests.png"
+                                        Title="Xem nhiệm vụ hôm nay"
+                                        Command="{Binding OpenQuestsCommand}" />
 
                     <!-- Danh sách Huy hiệu -->
                     <components:SurfaceCard>

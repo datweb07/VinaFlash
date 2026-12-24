@@ -336,7 +336,8 @@ public sealed class SyncController : ControllerBase
                     CorrectCount: incoming.CorrectCount,
                     WrongCount: incoming.WrongCount,
                     DurationSeconds: Math.Max(3, incoming.DurationSeconds),
-                    CompletedAtUtc: incoming.CompletedAt),
+                    CompletedAtUtc: incoming.CompletedAt,
+                    SpokenCount: incoming.SpokenCount),
                 ct);
 
             if (!submitResult.IsSuccess)
