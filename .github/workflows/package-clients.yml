@@ -82,7 +82,7 @@ jobs:
           ls -lh ./dist/android/
 
       - name: Upload Android APK Artifact (1-click download)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ban-thu-android
           path: ./dist/android/VinaFlash-BAN-THU-android.apk
@@ -145,7 +145,7 @@ jobs:
           Get-Item ./dist/windows/VinaFlash-BAN-THU-windows-x64.zip | Select-Object Name, Length
 
       - name: Upload Windows Package Artifact (1-click download)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ban-thu-windows-x64
           path: ./dist/windows/VinaFlash-BAN-THU-windows-x64.zip
