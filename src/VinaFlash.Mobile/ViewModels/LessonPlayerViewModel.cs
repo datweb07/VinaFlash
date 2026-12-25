@@ -136,6 +136,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private ListenAndTypePayload? _listenTypePayload;
     private ListenChoosePayload? _listenChoosePayload;
     private MatchPairsPayload? _matchPairsPayload;
+    private ErrorCorrectionPayload? _errorPayload;
+    private GuidedTranslationPayload? _guidedPayload;
     private SpeakingPayload? _speakingPayload;
     private PronunciationAssessmentResult? _lastSpeakingResult;
 
@@ -364,6 +366,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             _combo.Reset();
             _questsBefore = ReadQuestsAsync();
             _lesson = await _learningRepository.GetLessonDetailAsync(lessonId);
+            // Câu app chưa biết làm hoặc dữ liệu hỏng thì bỏ ngay từ đầu, để tổng số câu và điểm vẫn công bằng
+            if (_lesson is not null) _lesson = _lesson with { Exercises = [.. _lesson.Exercises.Where(e => ExerciseInput.IsPlayable(e.Type, e.PayloadJson))] };
             if (_lesson is null || _lesson.Exercises.Count == 0)
             {
                 ErrorMessage = AppStrings.KhongTimThayNoiDungBai;
@@ -457,12 +461,14 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         _listenTypePayload = null;
         _listenChoosePayload = null;
         _matchPairsPayload = null;
+        _errorPayload = null;
+        _guidedPayload = null;
 
         switch (ex.Type)
         {
             case ExerciseType.MultipleChoice:
             {
-                _mcPayload = JsonSerializer.Deserialize<MultipleChoicePayload>(ex.PayloadJson, JsonOptions);
+                _mcPayload = JsonSerializer.Deserialize<MultipleChoicePayload>(ex.PayloadJson, JsonOptions)?.Shuffled();
                 IsChoiceMode = true;
                 if (_mcPayload is not null)
                 {
@@ -486,7 +492,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
             case ExerciseType.ListenChoose:
             {
-                _listenChoosePayload = JsonSerializer.Deserialize<ListenChoosePayload>(ex.PayloadJson, JsonOptions);
+                _listenChoosePayload = JsonSerializer.Deserialize<ListenChoosePayload>(ex.PayloadJson, JsonOptions)?.Shuffled();
                 IsChoiceMode = true;
                 if (_listenChoosePayload is not null)
                 {
@@ -546,6 +552,25 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                     AudioTtsText = _listenTypePayload.TtsText;
                     HasAudio = true;
                     _ = PlayAudioAsync();
+                }
+                break;
+            }
+            case ExerciseType.ErrorCorrection:
+            {
+                _errorPayload = JsonSerializer.Deserialize<ErrorCorrectionPayload>(ex.PayloadJson, JsonOptions);
+                IsTextInputMode = true;
+                SourceText = _errorPayload?.IncorrectSentence ?? string.Empty;
+                HintText = _errorPayload?.HintVi ?? string.Empty;
+                break;
+            }
+            case ExerciseType.GuidedTranslation:
+            {
+                _guidedPayload = JsonSerializer.Deserialize<GuidedTranslationPayload>(ex.PayloadJson, JsonOptions);
+                IsTextInputMode = true;
+                SourceText = _guidedPayload?.SourceTextVi ?? string.Empty;
+                foreach (var phrase in _guidedPayload?.HintWordsEn ?? [])
+                {
+                    QuickFillChoices.Add(phrase);
                 }
                 break;
             }
@@ -868,7 +893,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private void PickQuickFill(string? word)
     {
         if (string.IsNullOrWhiteSpace(word) || IsChecked) return;
-        UserTextAnswer = word;
+        UserTextAnswer = _guidedPayload is null ? word : GuidedTranslationPayload.Append(UserTextAnswer, word);
     }
 
     [RelayCommand]
@@ -1017,6 +1042,14 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 grade = _gradingService.GradeTextAnswer(UserTextAnswer, _listenTypePayload.AcceptedAnswers);
                 break;
 
+            case ExerciseType.ErrorCorrection when _errorPayload is not null:
+                grade = _gradingService.GradeErrorCorrection(UserTextAnswer, _errorPayload);
+                break;
+
+            case ExerciseType.GuidedTranslation when _guidedPayload is not null:
+                grade = _gradingService.GradeTextAnswer(UserTextAnswer, _guidedPayload.AcceptedAnswers);
+                break;
+
             case ExerciseType.WordOrder when _wordOrderPayload is not null:
                 grade = _gradingService.GradeWordOrder(
                     SelectedWordTokens.Select(t => t.Word).ToList(),
@@ -1042,8 +1075,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 break;
 
             default:
-                grade = new AnswerGradeResult(AnswerGradeStatus.Correct, "", AppStrings.DaGhiNhan);
-                break;
+                // Đã lọc lúc mở bài nên không tới đây; nếu tới thì đi tiếp chứ không chấm bừa
+                NextExerciseCommand.Execute(null);
+                return;
         }
 
         IsChecked = true;

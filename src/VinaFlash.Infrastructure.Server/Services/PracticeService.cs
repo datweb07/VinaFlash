@@ -59,12 +59,7 @@ public sealed class PracticeService : IPracticeService
         var (todayXp, todayCoins) = await GetTodayPracticeEarningsAsync(userId, stats.TimeZoneId, todayLocal, ct);
         var strengths = await ComputeSkillStrengthsAsync(userId, ct);
 
-        var topics = await _db.ExerciseTags
-            .AsNoTracking()
-            .Select(t => t.Topic)
-            .Distinct()
-            .OrderBy(t => t)
-            .ToListAsync(ct);
+        var topics = await GetTopicsAsync(ct);
 
         return new PracticeOverviewDto(
             UnresolvedMistakesCount: unresolvedMistakes,
@@ -75,6 +70,28 @@ public sealed class PracticeService : IPracticeService
             PracticeDailyCoinCap: PracticeRewardCalculator.DailyPracticeCoinCap,
             SkillStrengths: strengths,
             AvailableTopics: topics);
+    }
+
+    /// <summary>Chủ đề của khóa đang hiện trong app (khóa đã xuất bản đứng đầu), theo thứ tự chương.</summary>
+    private async Task<IReadOnlyList<string>> GetTopicsAsync(CancellationToken ct)
+    {
+        var courseId = await _db.Courses
+            .AsNoTracking()
+            .Where(c => c.Status == ContentStatus.Published)
+            .OrderBy(c => c.SortOrder)
+            .Select(c => (Guid?)c.Id)
+            .FirstOrDefaultAsync(ct);
+        if (courseId is null) return [];
+
+        var rows = await (
+            from tag in _db.ExerciseTags.AsNoTracking()
+            join exercise in _db.Exercises on tag.ExerciseId equals exercise.Id
+            join lesson in _db.Lessons on exercise.LessonId equals lesson.Id
+            join unit in _db.Units on lesson.UnitId equals unit.Id
+            where unit.CourseId == courseId && unit.Status == ContentStatus.Published && lesson.Status == ContentStatus.Published
+            select new { tag.Topic, unit.SortOrder }).Distinct().ToListAsync(ct);
+
+        return rows.OrderBy(r => r.SortOrder).ThenBy(r => r.Topic, StringComparer.Ordinal).Select(r => r.Topic).Distinct().ToList();
     }
 
     public async Task<PracticeSessionDto> BuildSessionAsync(

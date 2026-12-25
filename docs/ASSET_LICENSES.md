@@ -44,7 +44,28 @@ Kenney chặn tải tự động nên chưa lấy được file nào. Muốn tha
 | Tên | Tệp | Nguồn và giấy phép |
 |---|---|---|
 | Hình chủ đề trên nút bài học | `src/VinaFlash.Mobile/Components/VfGlyphs.cs` | Đường vẽ từ [Material Design Icons](https://github.com/Templarian/MaterialDesign), gói `@mdi/js` 7.4.47, giấy phép Apache 2.0; đổi màu và cỡ theo app |
-| Biểu tượng `ic_*`, huy chương `badge_*`, vật phẩm sự kiện | `src/VinaFlash.Mobile/Resources/Images/` | Vẽ bằng mã SVG trong dự án |
+| Biểu tượng `ic_*` (trừ các hình ở mục cuối trang), huy chương `badge_*`, vật phẩm sự kiện | `src/VinaFlash.Mobile/Resources/Images/` | Vẽ bằng mã SVG trong dự án |
 | Các lớp ảnh đại diện | `src/VinaFlash.Application/Avatar/AvatarArt.cs` | Vẽ bằng mã trong dự án |
 
 Không thêm thư viện nào vào app.
+
+## Thêm ở đợt cuối (25/12/2026): thanh tab và biểu tượng
+
+Lấy từ gói `@iconify/json` 2.2.573. Mọi hình được đưa về khung 64×64, căn lại cỡ cho cùng độ nặng; năm hình tab thẳng hàng đáy. Không hình nào dùng `<filter>`, `<mask>`, CSS hay ảnh nhúng (có test canh).
+
+| Tệp trong `Resources/Images/` | Hình gốc | Giấy phép | Đã sửa gì |
+|---|---|---|---|
+| `tab_practice.svg` | `withicons-suite:dumbbell` ([with icons](https://github.com/withevergrow/withicons), Evergrow) | MIT | Đổi sang xanh của app, bỏ lớp bóng |
+| `tab_quests.svg` | `fluent-emoji-flat:bullseye` ([Fluent Emoji](https://github.com/microsoft/fluentui-emoji), Microsoft) | MIT | Căn cỡ |
+| `tab_learn.svg` | `fluent-emoji-flat:house` | MIT | Căn cỡ |
+| `tab_league.svg` | `noto:trophy` ([Noto Emoji](https://github.com/googlefonts/noto-emoji), Google) | Apache 2.0 | Căn cỡ |
+| `tab_social.svg` | `noto:busts-in-silhouette` | Apache 2.0 | Đổi sang hai sắc xanh của app |
+| `ic_add_friend.svg` | `noto:bust-in-silhouette` | Apache 2.0 | Đổi màu, vẽ thêm dấu cộng |
+| `ic_bell.svg` | `noto:bell` | Apache 2.0 | Căn cỡ |
+| `ic_settings.svg` | `noto:gear` | Apache 2.0 | Căn cỡ |
+| `ic_license.svg` | `noto:scroll` | Apache 2.0 | Căn cỡ |
+| `react_clap.svg` | `fluent-emoji-flat:clapping-hands` | MIT | Căn cỡ |
+| `react_celebrate.svg` | `noto:party-popper` | Apache 2.0 | Căn cỡ |
+| `ev_snowflake.svg` | `fluent-emoji-flat:snowflake` | MIT | Đổi sang xanh của app |
+
+Ghi công trong app: Cài đặt → Giấy phép nguồn mở (`Views/Shell/LicensesPage.cs`).

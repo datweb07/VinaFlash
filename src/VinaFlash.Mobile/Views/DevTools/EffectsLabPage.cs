@@ -378,8 +378,7 @@ public sealed class EffectsLabPage : VfPage
 
     private void Toggle(string title, bool value, Action<bool> changed)
     {
-        var toggle = new VfToggleSwitch { IsToggled = value, VerticalOptions = LayoutOptions.Center };
-        SemanticProperties.SetDescription(toggle, title);
+        var toggle = new VfToggleSwitch { Label = title, IsToggled = value, VerticalOptions = LayoutOptions.Center };
         toggle.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == VfToggleSwitch.IsToggledProperty.PropertyName) changed(toggle.IsToggled);

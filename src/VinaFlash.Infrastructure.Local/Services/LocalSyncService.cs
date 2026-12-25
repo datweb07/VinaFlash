@@ -97,6 +97,19 @@ public sealed class LocalSyncService : ISyncService
             }
         }
 
+        // Mục tiêu ngày chọn lúc còn là khách hoặc lúc mất mạng: gửi trước khi kéo về, kẻo bị số của máy chủ ghi đè
+        if (await _learningRepository.GetPendingPreferencesAsync(ct).ConfigureAwait(false) is { } preferences)
+        {
+            var saved = await _apiClient.UpdateLearningPreferencesAsync(preferences, ct).ConfigureAwait(false);
+            if (saved is { IsSuccess: true }) await _learningRepository.ClearPendingPreferencesAsync(ct).ConfigureAwait(false);
+        }
+
+        if (await _learningRepository.GetPendingPlacementAsync(ct).ConfigureAwait(false) is { } placement)
+        {
+            var submitted = await _apiClient.SubmitPlacementAsync(placement, ct).ConfigureAwait(false);
+            if (submitted is { IsSuccess: true }) await _learningRepository.ClearPendingPlacementAsync(ct).ConfigureAwait(false);
+        }
+
         // 2. Kéo delta từ Server về
         var pullResult = await _apiClient.PullAsync(sinceUtc, ct).ConfigureAwait(false);
         if (!pullResult.IsSuccess || pullResult.Value is null)

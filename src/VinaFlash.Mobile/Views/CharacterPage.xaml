@@ -13,7 +13,7 @@
     Shell.TabBarIsVisible="False"
     Title="{x:Static strings:AppStrings.NhanVatHoSo}">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid SafeAreaEdges="All" RowDefinitions="Auto,*">
 
         <!-- Thanh tiêu đề -->
         <components:TabHeader Title="{x:Static strings:AppStrings.NhanVatCuaToi}" ShowBack="True" BackCommand="{Binding GoBackCommand}">

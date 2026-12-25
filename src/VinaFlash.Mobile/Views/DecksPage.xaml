@@ -94,12 +94,13 @@
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Decks}" Spacing="12">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:DeckItemViewModel">
-                                <components:SurfaceCard
-                                    TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:DecksViewModel}}, Path=OpenDeckCommand}"
-                                    TapCommandParameter="{Binding .}">
-                                    <VerticalStackLayout Spacing="10">
-                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <!-- Nút Xóa nằm cạnh thẻ, không nằm trong: thẻ bấm được phủ một nút trong suốt lên nội dung của nó -->
+                                <Grid>
+                                    <components:SurfaceCard
+                                        TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:DecksViewModel}}, Path=OpenDeckCommand}"
+                                        TapCommandParameter="{Binding .}">
+                                        <VerticalStackLayout Spacing="10">
+                                            <VerticalStackLayout Spacing="2" Margin="0,0,64,0">
                                                 <Label Text="{Binding Name}" Style="{StaticResource VfHeading}" />
                                                 <Label Text="{Binding Description}"
                                                        Style="{StaticResource VfCaption}"
@@ -108,23 +109,23 @@
                                                        MaxLines="2" />
                                             </VerticalStackLayout>
 
-                                            <components:OutlinedButton
-                                                Grid.Column="1"
-                                                Text="{x:Static strings:AppStrings.Xoa}"
-                                                Tone="Error"
-                                                IsCompact="True"
-                                                VerticalOptions="Start"
-                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DecksViewModel}}, Path=DeleteDeckCommand}"
-                                                CommandParameter="{Binding .}" />
-                                        </Grid>
-
-                                        <HorizontalStackLayout Spacing="8">
-                                            <components:Chip Text="{Binding TotalCards, StringFormat={x:Static strings:AppStrings.TheFormat}}" Tone="Accent" />
-                                            <components:Chip Text="{Binding DueCards, StringFormat={x:Static strings:AppStrings.DenHanFormat}}" Tone="Warning" />
-                                            <components:Chip Text="{Binding NewCards, StringFormat={x:Static strings:AppStrings.MoiFormat}}" Tone="Success" />
-                                        </HorizontalStackLayout>
-                                    </VerticalStackLayout>
-                                </components:SurfaceCard>
+                                            <HorizontalStackLayout Spacing="8">
+                                                <components:Chip Text="{Binding TotalCards, StringFormat={x:Static strings:AppStrings.TheFormat}}" Tone="Accent" />
+                                                <components:Chip Text="{Binding DueCards, StringFormat={x:Static strings:AppStrings.DenHanFormat}}" Tone="Warning" />
+                                                <components:Chip Text="{Binding NewCards, StringFormat={x:Static strings:AppStrings.MoiFormat}}" Tone="Success" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+                                    </components:SurfaceCard>
+                                    <components:OutlinedButton
+                                        Text="{x:Static strings:AppStrings.Xoa}"
+                                        Tone="Error"
+                                        IsCompact="True"
+                                        HorizontalOptions="End"
+                                        VerticalOptions="Start"
+                                        Margin="0,18,18,0"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DecksViewModel}}, Path=DeleteDeckCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Grid>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>

@@ -1,4 +1,6 @@
 using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Views;
@@ -32,6 +34,7 @@ public partial class PracticeCenterPage : ContentPage, IQueryAttributable
             _ = flashy.PlayAsync(FlashyMood.Celebrate);
         };
         Scroller.SizeChanged += (_, _) => Exercise.MinimumHeightRequest = Math.Max(0, Scroller.Height);
+        TopicButton.Command = Safely.Command(PickTopicAsync);
         Player.Add(_combo);
         Grid.SetRowSpan(_combo, 3);
     }
@@ -49,7 +52,9 @@ public partial class PracticeCenterPage : ContentPage, IQueryAttributable
         });
     }
 
-    private async void OnAnswerChecked(AnswerReport report)
+    private void OnAnswerChecked(AnswerReport report) => Safely.Run(() => OnAnswerCheckedAsync(report));
+
+    private async Task OnAnswerCheckedAsync(AnswerReport report)
     {
         SemanticScreenReader.Default.Announce($"{report.Title}. {report.Message}");
         _ = Feedback.ShowAsync(report);
@@ -75,11 +80,37 @@ public partial class PracticeCenterPage : ContentPage, IQueryAttributable
             () => target.Children.OfType<WordTile>().FirstOrDefault(t => t.BindingContext == token));
     }
 
+    private Task PickTopicAsync()
+    {
+        var overlay = IPlatformApplication.Current!.Services.GetRequiredService<IVfOverlayService>();
+        var list = new VerticalStackLayout { Spacing = DesignTokens.Space8 };
+        foreach (var topic in _viewModel.TopicOptions)
+        {
+            list.Add(new OutlinedButton
+            {
+                Text = topic,
+                Tone = topic == _viewModel.SelectedTopic ? ComponentTone.Accent : ComponentTone.Neutral,
+                Command = Safely.Command(() =>
+                {
+                    _viewModel.SelectedTopic = topic;
+                    return overlay.CloseSheetAsync();
+                })
+            });
+        }
+
+        return overlay.SheetAsync(AppStrings.ChuDe, null, new ScrollView { Content = list, MaximumHeightRequest = 440 });
+    }
+
     private void OnToggleFilters(object? sender, EventArgs e) => FilterSheet.IsVisible = !FilterSheet.IsVisible;
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
+        Safely.Run(AppearAsync);
+    }
+
+    private async Task AppearAsync()
+    {
         if (_viewModel.IsHubVisible)
         {
             await _viewModel.LoadOverviewAsync();

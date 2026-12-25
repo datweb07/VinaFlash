@@ -90,6 +90,12 @@ public sealed class UserProfileStatsRecord
     public int CurrentStreak { get; set; }
     public int LongestStreak { get; set; }
     public int DailyGoalXp { get; set; } = 20;
+    /// <summary>Mục tiêu vừa chọn trên máy, chưa gửi lên máy chủ: đồng bộ không được ghi đè.</summary>
+    public bool IsGoalPending { get; set; }
+    /// <summary>Kết quả xếp lớp làm lúc còn là khách, chờ gửi lên khi đăng nhập.</summary>
+    public string? PendingPlacementCourseId { get; set; }
+    public int PendingPlacementTotal { get; set; }
+    public int PendingPlacementCorrect { get; set; }
     public string TimeZoneId { get; set; } = "Asia/Ho_Chi_Minh";
     public string? LastStudyDateLocalIso { get; set; }
     /// <summary>Số khiên giữ chuỗi theo lần đồng bộ gần nhất.</summary>

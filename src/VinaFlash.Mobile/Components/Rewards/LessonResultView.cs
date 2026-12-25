@@ -29,7 +29,7 @@ public sealed class LessonResultView : Grid, IResultStage
         {
             Text = AppStrings.Continue,
             Margin = new Thickness(DesignTokens.Space16, DesignTokens.Space8, DesignTokens.Space16, DesignTokens.Space16),
-            Command = new Command(async () => await _sequence.ContinueAsync())
+            Command = Safely.Command(async () => await _sequence.ContinueAsync())
         };
         HideButton();
         this.Add(_slot);

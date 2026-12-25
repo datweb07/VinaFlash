@@ -11,14 +11,14 @@ public sealed class WordTile : Grid
     public static readonly BindableProperty IsPickedProperty = BindableProperty.Create(nameof(IsPicked), typeof(bool), typeof(WordTile), false,
         propertyChanged: (b, _, _) => ((WordTile)b).Build());
 
+    private readonly TapGestureRecognizer _tap = new TapGestureRecognizer();
+
     public WordTile()
     {
         HeightRequest = Face + DesignTokens.SizeBorder;
         MinimumWidthRequest = 52;
         BackgroundColor = Colors.Transparent;
-        var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) => Tapped?.Invoke(this, EventArgs.Empty);
-        GestureRecognizers.Add(tap);
+        _tap.Tapped += (_, _) => Tapped?.Invoke(this, EventArgs.Empty);
         this.SetBinding(SemanticProperties.DescriptionProperty, static (WordTokenItem w) => w.Word);
         FlexLayout.SetShrink(this, 0); // chữ luôn nằm trọn một dòng, hết chỗ thì cả ô xuống dòng
         Build();
@@ -61,6 +61,20 @@ public sealed class WordTile : Grid
 
         Add(edge);
         Add(face);
+
+        // Trên Windows chỉ nút thật mới nhận bàn phím và trình đọc màn hình.
+        // Ô trên dòng trả lời giữ cử chỉ chạm vì nút sẽ chặn thao tác kéo
+        GestureRecognizers.Remove(_tap);
+        if (IsPicked || !OperatingSystem.IsWindows())
+        {
+            GestureRecognizers.Add(_tap);
+            return;
+        }
+
+        var press = new Button { BackgroundColor = Colors.Transparent, BorderWidth = 0 };
+        press.SetBinding(SemanticProperties.DescriptionProperty, static (WordTokenItem w) => w.Word);
+        press.Clicked += (_, _) => Tapped?.Invoke(this, EventArgs.Empty);
+        Add(press);
     }
 
     private static Border Plate(LayoutOptions at, double stroke) => new()

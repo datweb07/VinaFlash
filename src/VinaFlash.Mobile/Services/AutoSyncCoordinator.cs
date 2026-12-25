@@ -36,9 +36,7 @@ public sealed class AutoSyncCoordinator : IAutoSyncCoordinator, IDisposable
     private readonly ILocalLearningRepository _learningRepository;
     private readonly IApiClient _apiClient;
 
-    private readonly SemaphoreSlim _syncLock = new(1, 1);
-    private readonly object _debounceLock = new();
-    private CancellationTokenSource? _debounceCts;
+    private readonly DebouncedRunner _runner;
     private bool _isMonitoring;
 
     public AutoSyncCoordinator(
@@ -51,6 +49,7 @@ public sealed class AutoSyncCoordinator : IAutoSyncCoordinator, IDisposable
         _tokenStorage = tokenStorage;
         _learningRepository = learningRepository;
         _apiClient = apiClient;
+        _runner = new DebouncedRunner(SyncAsync);
     }
 
     public void StartMonitoring()
@@ -62,35 +61,11 @@ public sealed class AutoSyncCoordinator : IAutoSyncCoordinator, IDisposable
         _ = Task.Run(() => SyncNowSilentAsync());
     }
 
-    public void ScheduleSync(int debounceMs = 2000)
-    {
-        CancellationToken token;
-        lock (_debounceLock)
-        {
-            _debounceCts?.Cancel();
-            _debounceCts?.Dispose();
-            _debounceCts = new CancellationTokenSource();
-            token = _debounceCts.Token;
-        }
+    public void ScheduleSync(int debounceMs = 2000) => _runner.Schedule(TimeSpan.FromMilliseconds(debounceMs));
 
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await Task.Delay(debounceMs, token).ConfigureAwait(false);
-                if (!token.IsCancellationRequested)
-                {
-                    await SyncNowSilentAsync(token).ConfigureAwait(false);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                // Đã có thao tác mới thay thế lịch đồng bộ trước đó
-            }
-        });
-    }
+    public Task SyncNowSilentAsync(CancellationToken ct = default) => _runner.RunNowAsync(ct);
 
-    public async Task SyncNowSilentAsync(CancellationToken ct = default)
+    private async Task SyncAsync(CancellationToken ct)
     {
         if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
         {
@@ -100,18 +75,6 @@ public sealed class AutoSyncCoordinator : IAutoSyncCoordinator, IDisposable
         var token = await _tokenStorage.GetAccessTokenAsync().ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(token))
         {
-            return;
-        }
-
-        // Hủy debounce đang chờ vì sắp đồng bộ ngay
-        lock (_debounceLock)
-        {
-            _debounceCts?.Cancel();
-        }
-
-        if (!await _syncLock.WaitAsync(0, ct).ConfigureAwait(false))
-        {
-            // Đang có một phiên đồng bộ chạy song song
             return;
         }
 
@@ -136,10 +99,6 @@ public sealed class AutoSyncCoordinator : IAutoSyncCoordinator, IDisposable
         {
             Debug.WriteLine(UserMessageMapper.FromException(ex, "[AutoSync] Silent sync skipped. Bạn thử lại nhé."));
         }
-        finally
-        {
-            _syncLock.Release();
-        }
     }
 
     private void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e)
@@ -158,13 +117,6 @@ public sealed class AutoSyncCoordinator : IAutoSyncCoordinator, IDisposable
             _isMonitoring = false;
         }
 
-        lock (_debounceLock)
-        {
-            _debounceCts?.Cancel();
-            _debounceCts?.Dispose();
-            _debounceCts = null;
-        }
-
-        _syncLock.Dispose();
+        _runner.Dispose();
     }
 }

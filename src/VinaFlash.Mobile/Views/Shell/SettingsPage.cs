@@ -18,10 +18,10 @@ public sealed class SettingsPage : VfPage
     {
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await BuildAsync();
+        Safely.Run(() => BuildAsync());
     }
 
     private async Task BuildAsync()
@@ -54,11 +54,10 @@ public sealed class SettingsPage : VfPage
                 Text = string.Format(AppStrings.GoalXp, goal),
                 IsCompact = true,
                 Tone = goal == stats.DailyGoalXp ? ComponentTone.Accent : ComponentTone.Neutral,
-                Command = new Command(async () =>
+                Command = Safely.Command(async () =>
                 {
                     await learning.UpdatePreferencesLocallyAsync(goal, TimeZone);
                     Service<IAutoSyncCoordinator>().ScheduleSync();
-                    if (signedIn) await Service<IApiClient>().UpdateLearningPreferencesAsync(new UpdateLearningPreferencesRequest(goal, TimeZone));
                     await BuildAsync();
                 })
             }, index);
@@ -115,7 +114,7 @@ public sealed class SettingsPage : VfPage
             Body.Add(new OutlinedButton
             {
                 Text = AppStrings.DangXuatMoiThietBi, IsTextOnly = true, Tone = ComponentTone.Error,
-                Command = new Command(async () => await SignOutEverywhereAsync())
+                Command = Safely.Command(async () => await SignOutEverywhereAsync())
             });
         }
 
@@ -129,20 +128,20 @@ public sealed class SettingsPage : VfPage
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionAbout });
         if (web is not null) Body.Add(LinkButton(AppStrings.GuiGopY, $"{web}/feedback"));
+        Body.Add(Row(VfIcons.Licenses, AppStrings.GiayPhepNguonMo, "licenses"));
         var version = Styled(string.Format(AppStrings.Version, AppInfo.Current.VersionString), "VfCaption");
         version.MinimumHeightRequest = 48;
         Body.Add(VfComponent.Touchable(version, version.Text, async () => await OnVersionTappedAsync()));
 
         if (signedIn)
         {
-            Body.Add(new PrimaryButton { Text = AppStrings.SignOut, Tone = ComponentTone.Error, Command = new Command(async () => await SignOutAsync()) });
+            Body.Add(new PrimaryButton { Text = AppStrings.SignOut, Tone = ComponentTone.Error, Command = Safely.Command(async () => await SignOutAsync()) });
         }
     }
 
     private void Toggle(string title, bool value, Action<bool> changed)
     {
-        var toggle = new VfToggleSwitch { IsToggled = value, VerticalOptions = LayoutOptions.Center };
-        SemanticProperties.SetDescription(toggle, title);
+        var toggle = new VfToggleSwitch { Label = title, IsToggled = value, VerticalOptions = LayoutOptions.Center };
         toggle.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == VfToggleSwitch.IsToggledProperty.PropertyName) changed(toggle.IsToggled);
@@ -172,7 +171,7 @@ public sealed class SettingsPage : VfPage
     private static OutlinedButton LinkButton(string text, string url) => new()
     {
         Text = text, IsTextOnly = true, Tone = ComponentTone.Accent,
-        Command = new Command(async () => await Launcher.Default.OpenAsync(url))
+        Command = Safely.Command(async () => await Launcher.Default.OpenAsync(url))
     };
 
     private async Task SignOutEverywhereAsync()

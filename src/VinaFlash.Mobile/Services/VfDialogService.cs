@@ -69,7 +69,7 @@ public sealed class VfDialogService(IVfOverlayService overlays) : IVfDialogServi
                     Text = option,
                     IconSource = icons is null ? null : ImageSource.FromFile(icons[i]),
                     Tone = ComponentTone.Accent,
-                    Command = new Command(async () =>
+                    Command = Safely.Command(async () =>
                     {
                         choice = option;
                         await overlays.CloseSheetAsync();
@@ -81,7 +81,7 @@ public sealed class VfDialogService(IVfOverlayService overlays) : IVfDialogServi
             {
                 Text = cancelText ?? AppStrings.Cancel,
                 IsTextOnly = true,
-                Command = new Command(async () => await overlays.CloseSheetAsync())
+                Command = Safely.Command(async () => await overlays.CloseSheetAsync())
             });
             View content = options.Count > 6 ? new ScrollView { Content = list, MaximumHeightRequest = 440 } : list;
             await overlays.SheetAsync(title, null, content);

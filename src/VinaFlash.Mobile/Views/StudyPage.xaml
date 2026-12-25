@@ -30,7 +30,7 @@
                     <Label Text="{x:Static strings:AppStrings.TuPhatAm}"
                            Style="{StaticResource VfCaption}"
                            VerticalOptions="Center" />
-                    <components:VfToggleSwitch IsToggled="{Binding AutoSpeakOnFlip}" />
+                    <components:VfToggleSwitch Label="{x:Static strings:AppStrings.TuPhatAm}" IsToggled="{Binding AutoSpeakOnFlip}" />
                 </HorizontalStackLayout>
             </Grid>
 

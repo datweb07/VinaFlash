@@ -21,9 +21,9 @@ public partial class RichContentLibraryPage : ContentPage, IQueryAttributable
         BindingContext = _viewModel;
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.LoadAsync();
+        Safely.Run(() => _viewModel.LoadAsync());
     }
 }

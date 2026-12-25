@@ -142,8 +142,9 @@ public sealed class RoadCell : ContentView
         // Chương đầu đã có banner dính phía trên
         if (node.UnitNumber == 1) return new BoxView { HeightRequest = 12, Color = Colors.Transparent };
 
-        var line = new Grid { Padding = new Thickness(20, 20, 20, 8), ColumnSpacing = 12, ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto), new(GridLength.Star)] };
-        var text = new Label { Text = RoadmapBuilder.ShortTitle(node.UnitTitle), FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontBody, HorizontalTextAlignment = TextAlignment.Center, MaximumWidthRequest = 220 };
+        // Nút sự kiện nổi ở góc trái rộng khoảng 90: chừa đều hai bên để không đè lên đường kẻ và tên chương
+        var line = new Grid { Padding = new Thickness(EventBadge.Span, 20, EventBadge.Span, 8), ColumnSpacing = 12, ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto), new(GridLength.Star)] };
+        var text = new Label { Text = RoadmapBuilder.ShortTitle(node.UnitTitle), FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontBody, HorizontalTextAlignment = TextAlignment.Center, MaximumWidthRequest = 150 };
         text.SetAppThemeColor(Label.TextColorProperty, ThemeTokenHelper.Get("TextSecondaryLight"), ThemeTokenHelper.Get("TextSecondaryDark"));
         line.Add(Rule(), 0);
         line.Add(text, 1);

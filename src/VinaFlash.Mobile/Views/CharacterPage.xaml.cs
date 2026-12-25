@@ -15,9 +15,9 @@ public partial class CharacterPage : ContentPage
         _viewModel.RequestPreviewInvalidate += () => AvatarPreviewCanvas.Invalidate();
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.LoadAsync();
+        Safely.Run(() => _viewModel.LoadAsync());
     }
 }

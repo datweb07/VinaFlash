@@ -61,7 +61,9 @@ public sealed partial class VfRefreshView : Grid
 
     partial void Detach();
 
-    private async void OnPulled(object? sender, EventArgs e)
+    private void OnPulled(object? sender, EventArgs e) => Safely.Run(() => OnPulledAsync(sender, e));
+
+    private async Task OnPulledAsync(object? sender, EventArgs e)
     {
         Update();
         try

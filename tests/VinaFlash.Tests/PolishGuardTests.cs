@@ -67,6 +67,26 @@ public sealed class PolishGuardTests
         Assert.Equal(BareTaps.Select(b => (b.File, b.Count)).OrderBy(b => b.File, StringComparer.Ordinal), found);
     }
 
+    [Fact]
+    public void EverySwitch_HasANameForScreenReaders()
+    {
+        var unnamed = Sources().Where(s => !s.File.Contains("DevTools"))
+            .SelectMany(s => Regex.Matches(s.Text, @"<components:VfToggleSwitch\b[^>]*>|new VfToggleSwitch\b[^;]*;")
+                .Where(m => !m.Value.Contains("Label")).Select(m => $"{s.File}: {m.Value}"));
+        Assert.Empty(unnamed);
+    }
+
+    [Fact]
+    public void TappableCards_HoldNoOtherButton()
+    {
+        // Thẻ có TapCommand được phủ một nút trong suốt, nút nằm bên trong sẽ không bao giờ bấm được
+        var blocked = Sources().Where(s => s.File.EndsWith(".xaml"))
+            .SelectMany(s => Regex.Matches(s.Text, @"<components:SurfaceCard\b[^>]*\bTapCommand=.*?</components:SurfaceCard>", RegexOptions.Singleline)
+                .Where(m => Regex.IsMatch(m.Value, @"<(components:\w*Button|Button|ImageButton|Switch|components:VfToggleSwitch|Entry|Editor)\b"))
+                .Select(_ => s.File));
+        Assert.Empty(blocked);
+    }
+
     // ----- Câu hỏi -----
 
     [Theory]

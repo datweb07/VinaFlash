@@ -24,7 +24,7 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
 
     public PasswordPage() : base(AppStrings.Password, back: true)
     {
-        _submit = new PrimaryButton { Command = new Command(async () => await SubmitAsync()) };
+        _submit = new PrimaryButton { Command = Safely.Command(async () => await SubmitAsync()) };
         Show(false);
     }
 

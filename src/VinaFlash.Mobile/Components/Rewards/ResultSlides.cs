@@ -247,7 +247,7 @@ internal sealed class StreakSlide : ResultSlide
             Text = AppStrings.ChiaSe, Tone = ComponentTone.Accent, IsVisible = screen.Milestone is not null,
             Opacity = 0, InputTransparent = true, HorizontalOptions = LayoutOptions.Center
         };
-        _share.Command = new Command(async () => await StreakShareCard.ShareAsync(screen.To));
+        _share.Command = Safely.Command(async () => await StreakShareCard.ShareAsync(screen.To));
         Content = Column(stage, new Grid { HeightRequest = 72, Children = { _old, _number } }, _title, _week, _share);
         _flame.Hold(screen.FreezeUsed ? "thaw" : "idle_off");
     }
@@ -396,7 +396,7 @@ internal sealed class QuestSlide : ResultSlide
             };
             if (step is { CanClaim: true, QuestId: { } id })
             {
-                row.Command = new Command(async () =>
+                row.Command = Safely.Command(async () =>
                 {
                     if (await Services.GetRequiredService<IChestLauncher>().OpenQuestAsync(id)) row.IsClaimed = true;
                 });

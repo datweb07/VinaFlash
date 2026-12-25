@@ -12,7 +12,7 @@
     Shell.TabBarIsVisible="False"
     Title="{Binding Title}">
 
-    <Grid x:Name="Root" RowDefinitions="Auto,*,Auto">
+    <Grid SafeAreaEdges="All" x:Name="Root" RowDefinitions="Auto,*,Auto">
 
         <!-- Thanh tiến độ & nút Thoát (+ chip Tim khi bật feature flag) -->
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" Padding="8,8,16,8" VerticalOptions="Center"

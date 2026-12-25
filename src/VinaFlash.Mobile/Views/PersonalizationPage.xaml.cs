@@ -22,10 +22,10 @@ public partial class PersonalizationPage : ContentPage
         _viewModel.ShareCardRequested += OnShareCardRequested;
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.LoadAsync();
+        Safely.Run(() => _viewModel.LoadAsync());
     }
 
     private void OnRadarUpdated(object? sender, RadarSkillScoresDto scores)
@@ -37,7 +37,9 @@ public partial class PersonalizationPage : ContentPage
         });
     }
 
-    private async void OnShareCardRequested(object? sender, EventArgs e)
+    private void OnShareCardRequested(object? sender, EventArgs e) => Safely.Run(() => OnShareCardRequestedAsync(sender, e));
+
+    private async Task OnShareCardRequestedAsync(object? sender, EventArgs e)
     {
         try
         {

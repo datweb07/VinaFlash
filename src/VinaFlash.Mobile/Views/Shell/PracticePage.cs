@@ -65,9 +65,14 @@ public sealed class PracticePage : VfPage
         Body.Add(_tutor);
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
+        Safely.Run(AppearAsync);
+    }
+
+    private async Task AppearAsync()
+    {
         try
         {
             await _decks.LoadDecksCommand.ExecuteAsync(null);
@@ -112,7 +117,7 @@ public sealed class PracticePage : VfPage
                 Styled(AppStrings.TuCuaNgay, "VfCaption"),
                 Styled(word.FrontText, "VfTitle"),
                 Styled(string.IsNullOrWhiteSpace(word.Phonetic) ? word.BackText : $"{word.Phonetic} · {word.BackText}", "VfBody"),
-                new OutlinedButton { Text = AppStrings.Nghe, IsCompact = true, Tone = ComponentTone.Accent, HorizontalOptions = LayoutOptions.Start, Command = new Command(async () => await speech.SpeakAsync(word.FrontText)) }
+                new OutlinedButton { Text = AppStrings.Nghe, IsCompact = true, Tone = ComponentTone.Accent, HorizontalOptions = LayoutOptions.Start, Command = Safely.Command(async () => await speech.SpeakAsync(word.FrontText)) }
             }
         };
     }

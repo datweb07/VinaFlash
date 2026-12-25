@@ -340,7 +340,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             SemanticProperties.SetDescription(card, string.Format(AppStrings.QuaBaiHocThuongFormat, gift.RequiredLessons, gift.CurrencyReward, e.Summary.CurrencyName));
             if (gift.CanClaim)
             {
-                ((SurfaceCard)card).TapCommand = new Command(async () => await OpenAsync(e, isGift: true, AppStrings.QuaHomNay2, () => Api.ClaimEventDailyGiftAsync(e.Summary.EventId, gift.Step)));
+                ((SurfaceCard)card).TapCommand = Safely.Command(async () => await OpenAsync(e, isGift: true, AppStrings.QuaHomNay2, () => Api.ClaimEventDailyGiftAsync(e.Summary.EventId, gift.Step)));
                 Motion.WiggleLoop(art);
             }
 

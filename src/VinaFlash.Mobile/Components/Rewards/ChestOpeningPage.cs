@@ -96,7 +96,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         _touch = new Button { BackgroundColor = Colors.Transparent, BorderWidth = 0 };
         SemanticProperties.SetDescription(_touch, $"{_title.Text}. {AppStrings.ChamRuongDeMo}");
         PressBehavior.Attach(_touch, _chest);
-        _touch.Clicked += async (_, _) => await _sequence.TapAsync();
+        _touch.Clicked += (_, _) => Safely.Run(() => _sequence.TapAsync());
 
         _coins = Pill(VfIcons.Coin, wallet?.Coins);
         _gems = Pill(VfIcons.Gem, wallet?.Gems);
@@ -125,9 +125,9 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         {
             Text = AppStrings.TiepTuc,
             IsVisible = false,
-            Command = new Command(async () => await CloseAsync())
+            Command = Safely.Command(async () => await CloseAsync())
         };
-        _later = new OutlinedButton { Text = AppStrings.Later, IsTextOnly = true, IsOnScrim = true, IsVisible = false, Command = new Command(async () => await CloseAsync()) };
+        _later = new OutlinedButton { Text = AppStrings.Later, IsTextOnly = true, IsOnScrim = true, IsVisible = false, Command = Safely.Command(async () => await CloseAsync()) };
         var actions = new VerticalStackLayout
         {
             VerticalOptions = LayoutOptions.End,
@@ -157,9 +157,14 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
 
     public Task<ChestLoot?> ResultTask => _result.Task;
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
+        Safely.Run(AppearAsync);
+    }
+
+    private async Task AppearAsync()
+    {
         _sound.Preload();
         await Motion.ShownAsync(_root);
         _ = Motion.Fade(_root, 1, MotionTokens.Standard);

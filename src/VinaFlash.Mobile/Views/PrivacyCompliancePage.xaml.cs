@@ -13,9 +13,9 @@ public partial class PrivacyCompliancePage : ContentPage
         BindingContext = _viewModel;
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.LoadAsync();
+        Safely.Run(() => _viewModel.LoadAsync());
     }
 }

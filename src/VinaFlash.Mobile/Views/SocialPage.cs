@@ -34,8 +34,8 @@ public sealed class SocialPage : VfDataPage<SocialData>
     {
         Children =
         {
-            new VfIconButton { IconSource = VfIcons.Reminder, Description = AppStrings.Notifications, Command = new Command(async () => await Shell.Current.GoToAsync("notifications")) },
-            new VfIconButton { IconSource = VfIcons.AddFriend, Description = AppStrings.AddFriend, Command = new Command(async () => await Shell.Current.GoToAsync("friends")) }
+            new VfIconButton { IconSource = VfIcons.Reminder, Description = AppStrings.Notifications, Command = Safely.Command(async () => await Shell.Current.GoToAsync("notifications")) },
+            new VfIconButton { IconSource = VfIcons.AddFriend, Description = AppStrings.AddFriend, Command = Safely.Command(async () => await Shell.Current.GoToAsync("friends")) }
         }
     };
 
@@ -116,7 +116,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
         IconSource = icon,
         Title = title,
         BadgeCount = badge,
-        Command = new Command(async () => await Shell.Current.GoToAsync(route))
+        Command = Safely.Command(async () => await Shell.Current.GoToAsync(route))
     };
 
     // Luôn đủ 5 ô; ô trống là dấu cộng để mời thêm bạn
@@ -134,7 +134,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
                 UserId = friend?.FriendUserId ?? Guid.Empty,
                 Avatar = friend?.Avatar,
                 Streak = friend?.EffectiveStreak ?? 0,
-                Command = new Command(async () => await Shell.Current.GoToAsync(friend is null ? "friends" : "friend-engagement"))
+                Command = Safely.Command(async () => await Shell.Current.GoToAsync(friend is null ? "friends" : "friend-engagement"))
             }, i);
         }
 

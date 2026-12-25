@@ -87,8 +87,8 @@ public sealed class VfDialogPage : VfOverlayPage
 
     private VerticalStackLayout Buttons(string confirmText, string? cancelText, bool isDanger)
     {
-        var confirm = new Command(async () => await CloseAsync(true));
-        var cancel = new Command(async () => await CloseAsync(false));
+        var confirm = Safely.Command(async () => await CloseAsync(true));
+        var cancel = Safely.Command(async () => await CloseAsync(false));
         var stack = new VerticalStackLayout { Spacing = DesignTokens.Space12, Margin = new Thickness(0, DesignTokens.Space8, 0, 0) };
         if (isDanger && !string.IsNullOrWhiteSpace(cancelText))
         {

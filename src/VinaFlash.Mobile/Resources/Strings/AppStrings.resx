@@ -35,7 +35,7 @@
   <data name="ProfileRank" xml:space="preserve"><value>Hạng</value></data>
   <data name="ProfileWords" xml:space="preserve"><value>Từ đã học</value></data>
   <data name="ProfileBadges" xml:space="preserve"><value>Huy hiệu</value></data>
-  <data name="SeeAll" xml:space="preserve"><value>Xem tất cả</value></data>
+  <data name="SeeAllBadges" xml:space="preserve"><value>Xem tất cả huy hiệu</value></data>
   <data name="ProfileSkills" xml:space="preserve"><value>Kỹ năng</value></data>
   <data name="ProfileFriendStreaks" xml:space="preserve"><value>Chuỗi bạn bè</value></data>
   <data name="ChangeOutfit" xml:space="preserve"><value>Đổi trang phục</value></data>
@@ -218,7 +218,7 @@
   <data name="KhongTheLuuTheBanThu" xml:space="preserve"><value>Không thể lưu thẻ. Bạn thử lại nhé.</value></data>
   <data name="DaMo2" xml:space="preserve"><value>Đã mở</value></data>
   <data name="CuaHang" xml:space="preserve"><value>Cửa hàng</value></data>
-  <data name="A0MoiBatDau" xml:space="preserve"><value>A0 (Mới bắt đầu)</value></data>
+  <data name="A0MoiBatDau" xml:space="preserve"><value>A0 · Mới bắt đầu</value></data>
   <data name="T0XpChuoi0Ngay0" xml:space="preserve"><value>0 XP · Chuỗi 0 ngày · 0 bài hoàn thành</value></data>
   <data name="NhanVatHoSo" xml:space="preserve"><value>Nhân vật &amp; Hồ sơ</value></data>
   <data name="Nen" xml:space="preserve"><value>Nền</value></data>
@@ -340,9 +340,9 @@
   <data name="KiemTraXepLop" xml:space="preserve"><value>Kiểm tra xếp lớp</value></data>
   <data name="ChuaCoDuLieuKhoaHoc" xml:space="preserve"><value>Chưa có dữ liệu khóa học.</value></data>
   <data name="KhongTheTaiBaiKiemTra" xml:space="preserve"><value>Không thể tải bài kiểm tra xếp lớp. Bạn thử lại nhé.</value></data>
-  <data name="A1MoThangChuong2" xml:space="preserve"><value>A1+ (Mở thẳng Chương 2)</value></data>
-  <data name="A1CoBanMoBai2" xml:space="preserve"><value>A1 Cơ bản (Mở Bài 2)</value></data>
-  <data name="A0MoiBatDauBai1" xml:space="preserve"><value>A0 Mới bắt đầu (Bài 1)</value></data>
+  <data name="A1MoThangChuong2" xml:space="preserve"><value>A1+ · Học từ Chương 2</value></data>
+  <data name="A1CoBanMoBai2" xml:space="preserve"><value>A1 · Học từ Bài 2</value></data>
+  <data name="A0MoiBatDauBai1" xml:space="preserve"><value>A0 · Bắt đầu từ Bài 1</value></data>
   <data name="BanTraLoiDungCauLoFormat" xml:space="preserve"><value>Bạn trả lời đúng {0}/{1} câu ({2}%). Lộ trình đã được điều chỉnh phù hợp!</value></data>
   <data name="CanOnLoiFormat" xml:space="preserve"><value>{0:0}% · Cần ôn ({1} lỗi)</value></data>
   <data name="HomNay030Xp0" xml:space="preserve"><value>Hôm nay: 0/30 XP · 0/20 Xu</value></data>
@@ -909,6 +909,8 @@
   <data name="NhacHocHangNgay" xml:space="preserve"><value>Nhắc học hằng ngày</value></data>
   <data name="MayNayTuNhacDungGio" xml:space="preserve"><value>Máy này tự nhắc đúng giờ, kể cả khi đã đóng app (bản Android)</value></data>
   <data name="GioNhacHhMmVd20" xml:space="preserve"><value>Giờ nhắc (HH:mm, vd: 20:00)</value></data>
+  <data name="CongTacBatFormat" xml:space="preserve"><value>{0}, đang bật</value></data>
+  <data name="CongTacTatFormat" xml:space="preserve"><value>{0}, đang tắt</value></data>
   <data name="NhacGiuChuoi" xml:space="preserve"><value>Nhắc giữ chuỗi</value></data>
   <data name="ChiNhacKhiHomNayBan" xml:space="preserve"><value>Chỉ nhắc khi hôm nay bạn chưa học bài nào</value></data>
   <data name="TuyChinhTungNhomThongBao" xml:space="preserve"><value>Chọn loại thông báo</value></data>
@@ -986,7 +988,7 @@
   <data name="ViDu2005" xml:space="preserve"><value>Ví dụ: 2005</value></data>
   <data name="CheDoBaoVeDuoi16" xml:space="preserve"><value>Chế độ bảo vệ dưới 16 tuổi đang BẬT: Hồ sơ ở chế độ Riêng tư, tạm khóa Xã hội/Bảng tin/Quà tặng và AI Gia sư. Bạn vẫn học đầy đủ bài học và flashcard.</value></data>
   <data name="DongYSuDungMicroLuyen" xml:space="preserve"><value>Đồng ý sử dụng Micro luyện nói</value></data>
-  <data name="MacDinhKhongLuuFileGhi" xml:space="preserve"><value>Mặc định không lưu file ghi âm .</value></data>
+  <data name="MacDinhKhongLuuFileGhi" xml:space="preserve"><value>Mặc định không lưu file ghi âm.</value></data>
   <data name="DongYDungAiGiaSu" xml:space="preserve"><value>Đồng ý dùng AI Gia sư (khi bật)</value></data>
   <data name="TuDongKhoaVoiTaiKhoan" xml:space="preserve"><value>Tự động khóa với tài khoản dưới 16 tuổi.</value></data>
   <data name="DongYPhanTichCaiThien" xml:space="preserve"><value>Đồng ý phân tích cải thiện ứng dụng</value></data>
@@ -1139,4 +1141,9 @@
   <data name="KhachHoSo2" xml:space="preserve"><value>Đăng nhập để xem thành tích và kết bạn với nhau.</value></data>
   <data name="ChuaTaiDuocBaiDoc" xml:space="preserve"><value>Chưa tải được bài đọc</value></data>
   <data name="XemHoSoChuaDuoc" xml:space="preserve"><value>Chưa xem được hồ sơ</value></data>
+  <data name="GiayPhepNguonMo" xml:space="preserve"><value>Giấy phép nguồn mở</value></data>
+  <data name="GiayPhepNguonMoMoTa" xml:space="preserve"><value>VinaFlash dùng các hình vẽ và thư viện dưới đây. Cảm ơn những người đã chia sẻ.</value></data>
+  <data name="GiayPhepHinhVe" xml:space="preserve"><value>Hình vẽ</value></data>
+  <data name="GiayPhepThuVien" xml:space="preserve"><value>Thư viện và phông chữ</value></data>
+  <data name="GiayPhepXemFormat" xml:space="preserve"><value>Xem giấy phép {0}</value></data>
 </root>

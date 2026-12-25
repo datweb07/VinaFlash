@@ -373,7 +373,71 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
         var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
         stats.DailyGoalXp = dailyGoalXp;
         stats.TimeZoneId = timeZoneId;
+        stats.IsGoalPending = true;
         stats.UpdatedAt = _clock.UtcNow;
+        await conn.InsertOrReplaceAsync(stats).ConfigureAwait(false);
+    }
+
+    public async Task UnlockByPlacementAsync(SubmitPlacementRequest result, IReadOnlyList<Guid> lessonIds, CancellationToken ct = default)
+    {
+        var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
+        var now = _clock.UtcNow;
+        foreach (var lessonId in lessonIds)
+        {
+            await conn.InsertAsync(new LessonAttemptRecord
+            {
+                Id = Guid.NewGuid(),
+                LessonId = lessonId,
+                TotalQuestions = Math.Max(1, result.TotalQuestions),
+                CorrectCount = result.CorrectCount,
+                WrongCount = Math.Max(0, result.TotalQuestions - result.CorrectCount),
+                DurationSeconds = 30,
+                IsPassed = true,
+                // Không gửi như một lượt học, nếu không máy chủ sẽ cộng XP; gửi qua kết quả xếp lớp
+                IsSynced = true,
+                CompletedAt = now,
+                CreatedAt = now,
+                UpdatedAt = now
+            }).ConfigureAwait(false);
+        }
+
+        var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
+        stats.PendingPlacementCourseId = result.CourseId.ToString();
+        stats.PendingPlacementTotal = result.TotalQuestions;
+        stats.PendingPlacementCorrect = result.CorrectCount;
+        await conn.InsertOrReplaceAsync(stats).ConfigureAwait(false);
+    }
+
+    public async Task<SubmitPlacementRequest?> GetPendingPlacementAsync(CancellationToken ct = default)
+    {
+        var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
+        var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
+        return Guid.TryParse(stats.PendingPlacementCourseId, out var courseId)
+            ? new SubmitPlacementRequest(courseId, stats.PendingPlacementTotal, stats.PendingPlacementCorrect)
+            : null;
+    }
+
+    public async Task ClearPendingPlacementAsync(CancellationToken ct = default)
+    {
+        var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
+        var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
+        stats.PendingPlacementCourseId = null;
+        await conn.InsertOrReplaceAsync(stats).ConfigureAwait(false);
+    }
+
+    public async Task<UpdateLearningPreferencesRequest?> GetPendingPreferencesAsync(CancellationToken ct = default)
+    {
+        var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
+        var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
+        return stats.IsGoalPending ? new UpdateLearningPreferencesRequest(stats.DailyGoalXp, stats.TimeZoneId) : null;
+    }
+
+    public async Task ClearPendingPreferencesAsync(CancellationToken ct = default)
+    {
+        var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
+        var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
+        if (!stats.IsGoalPending) return;
+        stats.IsGoalPending = false;
         await conn.InsertOrReplaceAsync(stats).ConfigureAwait(false);
     }
 
@@ -458,12 +522,19 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
     {
         var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
         var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
-        stats.TotalXp = Math.Max(stats.TotalXp, remoteStats.TotalXp);
+        // Máy chủ là nơi chốt XP: điểm tạm tính trên máy có thể cao hơn, giữ số lớn hơn thì hai nơi lệch nhau mãi.
+        // Chỉ cộng thêm những lượt học chưa gửi lên.
+        var pending = await conn.Table<LessonAttemptRecord>().Where(a => !a.IsSynced).ToListAsync().ConfigureAwait(false);
+        stats.TotalXp = remoteStats.TotalXp + pending.Sum(a => a.XpAwarded);
         stats.CurrentStreak = remoteStats.CurrentStreak;
         stats.StreakFreezes = remoteStats.StreakFreezeCount;
         stats.LongestStreak = Math.Max(stats.LongestStreak, remoteStats.LongestStreak);
-        stats.DailyGoalXp = remoteStats.DailyGoalXp;
-        stats.TimeZoneId = remoteStats.TimeZoneId;
+        if (!stats.IsGoalPending)
+        {
+            stats.DailyGoalXp = remoteStats.DailyGoalXp;
+            stats.TimeZoneId = remoteStats.TimeZoneId;
+        }
+
         stats.LastStudyDateLocalIso = remoteStats.LastStudyDateLocal?.ToString("yyyy-MM-dd");
         stats.UpdatedAt = remoteStats.UpdatedAt.ToUniversalTime();
         await conn.InsertOrReplaceAsync(stats).ConfigureAwait(false);

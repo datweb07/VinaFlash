@@ -24,9 +24,9 @@ public partial class PlacementTestPage : ContentPage
         };
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await _vm.LoadCommand.ExecuteAsync(null);
+        Safely.Run(() => _vm.LoadCommand.ExecuteAsync(null));
     }
 }

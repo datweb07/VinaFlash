@@ -19,10 +19,10 @@ public sealed class ProfilePage : VfPage
     {
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await ReloadAsync();
+        Safely.Run(() => ReloadAsync());
     }
 
     private async Task ReloadAsync()
@@ -51,7 +51,7 @@ public sealed class ProfilePage : VfPage
                 Title = AppStrings.ChuaTaiDuoc,
                 Description = AppStrings.DaCoLoiBanThuLai,
                 ActionText = AppStrings.ThuLai2,
-                ActionCommand = new Command(async () => await ReloadAsync())
+                ActionCommand = Safely.Command(async () => await ReloadAsync())
             });
         }
     }
@@ -106,8 +106,12 @@ public sealed class ProfilePage : VfPage
         }
 
         var tiles = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto)], ColumnSpacing = 8, RowSpacing = 8 };
-        tiles.Add(Tile(VfIcons.Streak, stats.CurrentStreak.ToString(), AppStrings.ProfileStreak), 0, 0);
-        tiles.Add(Tile(VfIcons.Xp, stats.TotalXp.ToString(), AppStrings.ProfileXp), 1, 0);
+        // Cùng nguồn với trang Nhân vật; còn lượt học chưa gửi thì số trên máy mới là số đúng
+        var (streak, xp) = profile is not null && stats.UnsyncedAttemptsCount == 0
+            ? (profile.CurrentStreak, profile.TotalXp)
+            : (stats.CurrentStreak, stats.TotalXp);
+        tiles.Add(Tile(VfIcons.Streak, streak.ToString(), AppStrings.ProfileStreak), 0, 0);
+        tiles.Add(Tile(VfIcons.Xp, xp.ToString(), AppStrings.ProfileXp), 1, 0);
         tiles.Add(Tile(VfIcons.League, league?.TierNameVi ?? "—", AppStrings.ProfileRank), 0, 1);
         tiles.Add(Tile(VfIcons.LearnedWords, words.ToString(), AppStrings.ProfileWords), 1, 1);
         Body.Add(tiles);
@@ -119,10 +123,10 @@ public sealed class ProfilePage : VfPage
             foreach (var badge in (badges ?? []).Where(b => b.IsUnlocked).OrderByDescending(b => b.AchievedTier).Take(4))
             {
                 var name = Centered(badge.Title, "VfCaption");
-                name.MaxLines = 2;
+                name.MaxLines = 3;
                 row.Add(new VerticalStackLayout
                 {
-                    WidthRequest = 88,
+                    WidthRequest = 104,
                     Spacing = 4,
                     Children = { new MedalView(badge.AchievedTier, badge.RuleType, 72), name }
                 });
@@ -131,15 +135,15 @@ public sealed class ProfilePage : VfPage
             Body.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = row });
         }
 
-        Body.Add(Row(VfIcons.Badges, AppStrings.SeeAll + ": " + AppStrings.ProfileBadges, "badges"));
+        Body.Add(Row(VfIcons.Badges, AppStrings.SeeAllBadges, "badges"));
         Body.Add(Row(VfIcons.Skills, AppStrings.ProfileSkills, "personalization"));
 
         if (streaks is { Count: > 0 })
         {
             Body.Add(new SectionHeader { Title = AppStrings.ProfileFriendStreaks });
-            foreach (var streak in streaks)
+            foreach (var shared in streaks)
             {
-                Body.Add(Row(VfIcons.Streak, $"{streak.FriendDisplayName} · {string.Format(AppStrings.StreakDays, streak.EffectiveStreak)}", "friend-engagement"));
+                Body.Add(Row(VfIcons.Streak, $"{shared.FriendDisplayName} · {string.Format(AppStrings.StreakDays, shared.EffectiveStreak)}", "friend-engagement"));
             }
         }
     }

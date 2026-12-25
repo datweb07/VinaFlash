@@ -41,7 +41,7 @@ public static class AppStrings
     public static string ProfileRank => Get(nameof(ProfileRank));
     public static string ProfileWords => Get(nameof(ProfileWords));
     public static string ProfileBadges => Get(nameof(ProfileBadges));
-    public static string SeeAll => Get(nameof(SeeAll));
+    public static string SeeAllBadges => Get(nameof(SeeAllBadges));
     public static string ProfileSkills => Get(nameof(ProfileSkills));
     public static string ProfileFriendStreaks => Get(nameof(ProfileFriendStreaks));
     public static string ChangeOutfit => Get(nameof(ChangeOutfit));
@@ -909,6 +909,8 @@ public static class AppStrings
     public static string NhacHocHangNgay => Get(nameof(NhacHocHangNgay));
     public static string MayNayTuNhacDungGio => Get(nameof(MayNayTuNhacDungGio));
     public static string GioNhacHhMmVd20 => Get(nameof(GioNhacHhMmVd20));
+    public static string CongTacBatFormat => Get(nameof(CongTacBatFormat));
+    public static string CongTacTatFormat => Get(nameof(CongTacTatFormat));
     public static string NhacGiuChuoi => Get(nameof(NhacGiuChuoi));
     public static string ChiNhacKhiHomNayBan => Get(nameof(ChiNhacKhiHomNayBan));
     public static string TuyChinhTungNhomThongBao => Get(nameof(TuyChinhTungNhomThongBao));
@@ -1139,4 +1141,9 @@ public static class AppStrings
     public static string KhachHoSo2 => Get(nameof(KhachHoSo2));
     public static string ChuaTaiDuocBaiDoc => Get(nameof(ChuaTaiDuocBaiDoc));
     public static string XemHoSoChuaDuoc => Get(nameof(XemHoSoChuaDuoc));
+    public static string GiayPhepNguonMo => Get(nameof(GiayPhepNguonMo));
+    public static string GiayPhepNguonMoMoTa => Get(nameof(GiayPhepNguonMoMoTa));
+    public static string GiayPhepHinhVe => Get(nameof(GiayPhepHinhVe));
+    public static string GiayPhepThuVien => Get(nameof(GiayPhepThuVien));
+    public static string GiayPhepXemFormat => Get(nameof(GiayPhepXemFormat));
 }

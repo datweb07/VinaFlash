@@ -56,7 +56,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
                 IconSource = VfIcons.Chest,
                 EventName = ev.Name,
                 EndsAtUtc = ev.EndsAtUtc,
-                Command = new Command(async () => await Shell.Current.GoToAsync("seasonal-events"))
+                Command = Safely.Command(async () => await Shell.Current.GoToAsync("seasonal-events"))
             });
         }
 
@@ -67,7 +67,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
             {
                 IconSource = VfIcons.AddFriend,
                 Title = AppStrings.MoiBanCungLamNhiemVu,
-                Command = new Command(async () => await Shell.Current.GoToAsync("friend-engagement"))
+                Command = Safely.Command(async () => await Shell.Current.GoToAsync("friend-engagement"))
             });
         }
         else
@@ -83,7 +83,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         {
             IconSource = VfIcons.Badges,
             Title = AppStrings.TuHuyHieu,
-            Command = new Command(async () => await Shell.Current.GoToAsync("badges"))
+            Command = Safely.Command(async () => await Shell.Current.GoToAsync("badges"))
         });
         return rows;
     }
@@ -103,7 +103,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         Current = quest.CurrentValue,
         Target = quest.TargetValue,
         IsClaimed = quest.IsClaimed,
-        Command = new Command(async () => await ClaimAsync(Service<IChestLauncher>().OpenQuestAsync(quest.QuestId)))
+        Command = Safely.Command(async () => await ClaimAsync(Service<IChestLauncher>().OpenQuestAsync(quest.QuestId)))
     };
 
     private View MonthCard(QuestProgressDto quest)

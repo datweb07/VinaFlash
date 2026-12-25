@@ -75,10 +75,14 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
         ApplySearchFilter();
     }
 
+    private readonly ReloadGate _reload = new();
+
     [RelayCommand]
-    public async Task LoadAsync()
+    public Task LoadAsync() => _reload.RunAsync(ReadAsync);
+
+    private async Task ReadAsync()
     {
-        if (_deckId == Guid.Empty || IsBusy)
+        if (_deckId == Guid.Empty)
         {
             return;
         }

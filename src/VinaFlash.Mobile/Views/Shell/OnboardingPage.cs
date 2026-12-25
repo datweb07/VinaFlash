@@ -54,9 +54,14 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
         if (query.TryGetValue("mode", out var mode) && mode?.ToString() == "after") Show(Step.Save);
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
+        Safely.Run(AppearAsync);
+    }
+
+    private async Task AppearAsync()
+    {
         // Quay về từ trang đăng ký đã thành công thì sang bước nhắc học
         if (_step == Step.Save && !string.IsNullOrWhiteSpace(await _tokens.GetAccessTokenAsync())) Show(Step.Reminder);
     }

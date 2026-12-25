@@ -14,7 +14,8 @@ public abstract class VfPage : ContentPage
 
         Body = new VerticalStackLayout { Spacing = 12, Padding = new Thickness(20, 8, 20, tab is null ? 32 : 128) };
 
-        var root = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
+        // All: bàn phím bật lên thì trang co lại, nút ở đáy không bị che
+        var root = new Grid { SafeAreaEdges = SafeAreaEdges.All, RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
         root.Add(new TabHeader { Title = title, ShowBack = back, ShowProfile = profile, Trailing = trailing });
         root.Add(new ScrollView { Content = Body }, 0, 1);
 
@@ -41,6 +42,17 @@ public abstract class VfPage : ContentPage
         var label = new Label { Text = text };
         label.SetDynamicResource(StyleProperty, style);
         return label;
+    }
+
+    /// <summary>
+    /// Đóng trang này sau một việc chạy nền. Màn mừng thưởng có thể vừa phủ lên trên:
+    /// lúc đó ".." chỉ đóng màn mừng, còn trang này vẫn nằm lại.
+    /// </summary>
+    protected Task CloseAsync()
+    {
+        if (Navigation.ModalStack.Count == 0) return Shell.Current.GoToAsync("..");
+        Navigation.RemovePage(this);
+        return Task.CompletedTask;
     }
 
     protected static void Go(string route) => _ = Shell.Current.GoToAsync(route);

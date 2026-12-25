@@ -13,9 +13,9 @@ public partial class DecksPage : ContentPage
         BindingContext = _viewModel;
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.LoadDecksCommand.ExecuteAsync(null);
+        Safely.Run(() => _viewModel.LoadDecksCommand.ExecuteAsync(null));
     }
 }

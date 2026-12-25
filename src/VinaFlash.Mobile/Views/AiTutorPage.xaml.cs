@@ -16,16 +16,18 @@ public partial class AiTutorPage : ContentPage
     }
 
     /// <summary>Tin mới nằm dưới cùng; đợi bố cục xong mới biết cuộn tới đâu.</summary>
-    private async void ShowLatest()
+    private void ShowLatest() => Safely.Run(() => ShowLatestAsync());
+
+    private async Task ShowLatestAsync()
     {
         await Task.Delay(120);
         if (Chat.Content is null || Chat.ContentSize.Height <= Chat.Height) return;
         await Chat.ScrollToAsync(0, Chat.ContentSize.Height - Chat.Height, !Motion.Reduced);
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.LoadAsync();
+        Safely.Run(() => _viewModel.LoadAsync());
     }
 }

@@ -6,6 +6,18 @@ public sealed record VocabularyItemDto(
     string? Phonetic = null,
     string? ExampleSentence = null);
 
+/// <summary>Trộn lựa chọn mỗi lần hiện: người soạn hay để đáp án đúng ở A, học vẹt vị trí là qua bài.</summary>
+public static class ChoiceShuffle
+{
+    public static (IReadOnlyList<string> Options, int CorrectIndex) Mix(IReadOnlyList<string> options, int correctIndex)
+    {
+        if (correctIndex < 0 || correctIndex >= options.Count) return (options, correctIndex);
+        var order = Enumerable.Range(0, options.Count).ToArray();
+        Random.Shared.Shuffle(order);
+        return (order.Select(i => options[i]).ToList(), Array.IndexOf(order, correctIndex));
+    }
+}
+
 public sealed record MultipleChoicePayload(
     IReadOnlyList<string> Options,
     int CorrectIndex,
@@ -16,6 +28,12 @@ public sealed record MultipleChoicePayload(
     public bool AudioRevealsAnswer() =>
         CorrectIndex >= 0 && CorrectIndex < Options.Count
         && string.Equals(AudioText?.Trim(), Options[CorrectIndex].Trim(), StringComparison.OrdinalIgnoreCase);
+
+    public MultipleChoicePayload Shuffled()
+    {
+        var (options, correct) = ChoiceShuffle.Mix(Options, CorrectIndex);
+        return this with { Options = options, CorrectIndex = correct };
+    }
 }
 
 public sealed record TranslatePayload(
@@ -48,7 +66,14 @@ public sealed record ListenChoosePayload(
     string TtsText,
     IReadOnlyList<string> Options,
     int CorrectIndex,
-    string? AudioUrl = null);
+    string? AudioUrl = null)
+{
+    public ListenChoosePayload Shuffled()
+    {
+        var (options, correct) = ChoiceShuffle.Mix(Options, CorrectIndex);
+        return this with { Options = options, CorrectIndex = correct };
+    }
+}
 
 public sealed record MatchPairItem(string Left, string Right);
 
@@ -82,4 +107,9 @@ public sealed record ErrorCorrectionPayload(
 public sealed record GuidedTranslationPayload(
     string SourceTextVi,
     IReadOnlyList<string> HintWordsEn,
-    IReadOnlyList<string> AcceptedAnswers);
+    IReadOnlyList<string> AcceptedAnswers)
+{
+    /// <summary>Chạm một cụm gợi ý thì nối vào cuối câu đang gõ, không xóa phần đã có.</summary>
+    public static string Append(string? typed, string phrase) =>
+        string.IsNullOrWhiteSpace(typed) ? phrase : $"{typed.TrimEnd()} {phrase}";
+}

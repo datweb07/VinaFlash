@@ -26,6 +26,7 @@ public static class VfIcons
     public const string AddFriend = "ic_add_friend.png";
     public const string Guest = "ic_profile.png";
     public const string Offline = "offline.png";
+    public const string Licenses = "ic_license.png";
 
     // Thưởng và tiến độ
     public const string Coin = "coin.png";

@@ -31,6 +31,7 @@ Cần nghĩa mới thì thêm hình mới, đừng mượn hình cũ.
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_add_friend.svg" width="32"> | Thêm bạn | `VfIcons.AddFriend` |
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_profile.svg" width="32"> | Khách, chưa có ảnh | `VfIcons.Guest` |
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/offline.svg" width="32"> | Mất mạng | `VfIcons.Offline` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_license.svg" width="32"> | Giấy phép nguồn mở | `VfIcons.Licenses` |
 
 ## Thưởng và tiến độ
 

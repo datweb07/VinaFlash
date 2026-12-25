@@ -12,7 +12,7 @@
     Shell.TabBarIsVisible="False"
     Title="{x:Static strings:AppStrings.Notifications}">
 
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid SafeAreaEdges="All" RowDefinitions="Auto,Auto,*">
 
         <!-- 1. Thanh tiêu đề -->
         <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.ThongBaoVaTienIch}" ShowBack="True" BackCommand="{Binding GoBackCommand}" />
@@ -55,7 +55,7 @@
                                         <Label Text="{x:Static strings:AppStrings.NhacHocHangNgay}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                                         <Label Text="{x:Static strings:AppStrings.MayNayTuNhacDungGio}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
-                                    <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding DailyReminderEnabled}" />
+                                    <components:VfToggleSwitch Grid.Column="1" Label="{x:Static strings:AppStrings.NhacHocHangNgay}" IsToggled="{Binding DailyReminderEnabled}" />
                                 </Grid>
 
                                 <Border Style="{StaticResource InputWrapperStyle}">
@@ -70,7 +70,7 @@
                                         <Label Text="{x:Static strings:AppStrings.NhacGiuChuoi}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                                         <Label Text="{x:Static strings:AppStrings.ChiNhacKhiHomNayBan}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
-                                    <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding StreakAtRiskEnabled}" />
+                                    <components:VfToggleSwitch Grid.Column="1" Label="{x:Static strings:AppStrings.NhacGiuChuoi}" IsToggled="{Binding StreakAtRiskEnabled}" />
                                 </Grid>
                             </VerticalStackLayout>
                         </components:SurfaceCard>
@@ -84,7 +84,7 @@
                                         <Label Text="{x:Static strings:AppStrings.BanBeQuaTangCamXuc}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                                         <Label Text="{x:Static strings:AppStrings.LoiMoiKetBanHopQua}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
-                                    <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding FriendSocialEnabled}" />
+                                    <components:VfToggleSwitch Grid.Column="1" Label="{x:Static strings:AppStrings.BanBeQuaTangCamXuc}" IsToggled="{Binding FriendSocialEnabled}" />
                                 </Grid>
 
                                 <BoxView HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
@@ -94,7 +94,7 @@
                                         <Label Text="{x:Static strings:AppStrings.SuKienTheoMua}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                                         <Label Text="{x:Static strings:AppStrings.SuKienMoiVaNhacKhi}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
-                                    <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding SeasonalEventsEnabled}" />
+                                    <components:VfToggleSwitch Grid.Column="1" Label="{x:Static strings:AppStrings.SuKienTheoMua}" IsToggled="{Binding SeasonalEventsEnabled}" />
                                 </Grid>
 
                                 <BoxView HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
@@ -104,7 +104,7 @@
                                         <Label Text="{x:Static strings:AppStrings.KetQuaGiaiDau}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                                         <Label Text="{x:Static strings:AppStrings.ThangHangVaNhanThuongCuoi}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
-                                    <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding LeagueResultsEnabled}" />
+                                    <components:VfToggleSwitch Grid.Column="1" Label="{x:Static strings:AppStrings.KetQuaGiaiDau}" IsToggled="{Binding LeagueResultsEnabled}" />
                                 </Grid>
                             </VerticalStackLayout>
                         </components:SurfaceCard>
@@ -118,7 +118,7 @@
                                         <Label Text="{x:Static strings:AppStrings.BatGioYenTinh}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                                         <Label Text="{x:Static strings:AppStrings.KhongGuiThongBaoLamPhien}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
-                                    <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding QuietHoursEnabled}" />
+                                    <components:VfToggleSwitch Grid.Column="1" Label="{x:Static strings:AppStrings.BatGioYenTinh}" IsToggled="{Binding QuietHoursEnabled}" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">

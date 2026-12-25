@@ -3,6 +3,7 @@ using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using VinaFlash.Application.Exercises;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.RichContent;
 using VinaFlash.Domain.Entities;
@@ -316,7 +317,12 @@ public partial class RichContentLibraryViewModel : BaseViewModel
             foreach (var l in detail.Lines) CurrentLines.Add(new StoryLineRowViewModel(l));
 
             CurrentQuestions.Clear();
-            foreach (var q in detail.Questions) CurrentQuestions.Add(new StoryQuestionRowViewModel(q));
+            foreach (var q in detail.Questions)
+            {
+                var (options, correct) = ChoiceShuffle.Mix(q.Options, q.CorrectIndex);
+                CurrentQuestions.Add(new StoryQuestionRowViewModel(q with { Options = options, CorrectIndex = correct }));
+            }
+
 
             IsReadingStory = true;
         }

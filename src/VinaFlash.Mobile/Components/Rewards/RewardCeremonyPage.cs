@@ -92,7 +92,7 @@ public sealed class RewardCeremonyPage : ContentPage, ICelebration<bool>
 
         _error = Line("VfBody", string.Empty);
         _error.IsVisible = false;
-        _action = new PrimaryButton { Text = script.ActionText, Command = new Command(async () => await ActAsync()) };
+        _action = new PrimaryButton { Text = script.ActionText, Command = Safely.Command(async () => await ActAsync()) };
         var buttons = new VerticalStackLayout
         {
             Spacing = DesignTokens.Space8,
@@ -101,7 +101,7 @@ public sealed class RewardCeremonyPage : ContentPage, ICelebration<bool>
         };
         if (script.DismissText is { } later)
         {
-            _dismiss = new OutlinedButton { Text = later, IsTextOnly = true, IsOnScrim = true, Command = new Command(async () => await CloseAsync(false)) };
+            _dismiss = new OutlinedButton { Text = later, IsTextOnly = true, IsOnScrim = true, Command = Safely.Command(async () => await CloseAsync(false)) };
             buttons.Add(_dismiss);
         }
 
@@ -126,9 +126,14 @@ public sealed class RewardCeremonyPage : ContentPage, ICelebration<bool>
 
     public Task<bool> ResultTask => _result.Task;
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
+        Safely.Run(AppearAsync);
+    }
+
+    private async Task AppearAsync()
+    {
         if (_started) return;
         _started = true;
         _sound.Preload();

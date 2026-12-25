@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using VinaFlash.Domain.Entities;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -29,6 +31,29 @@ public sealed class PracticeCenterIntegrationTests : IClassFixture<VinaFlashApiF
         var auth = await registerRes.Content.ReadFromJsonAsync<AuthResponse>();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth!.AccessToken);
         return client;
+    }
+
+    [Fact]
+    public async Task Topics_ListOnlyTheCourseShownInTheApp_InUnitOrder()
+    {
+        var client = await CreateAuthenticatedClientAsync();
+        var expected = await _factory.WithDbAsync(async db =>
+        {
+            // Khóa chưa duyệt, đứng trước khóa đang phát hành: không được lộ tên chương
+            var draft = new Course { Id = Guid.NewGuid(), Slug = $"nhap-{Guid.NewGuid():N}", Title = "Khóa nháp", Level = "A1", Status = ContentStatus.InReview, SortOrder = -1 };
+            var unit = new VinaFlash.Domain.Entities.Unit { Id = Guid.NewGuid(), CourseId = draft.Id, Title = "Chương 1: Chưa duyệt", SortOrder = 1, Status = ContentStatus.InReview };
+            var lesson = new Lesson { Id = Guid.NewGuid(), UnitId = unit.Id, Title = "Bài nháp", SortOrder = 1, Status = ContentStatus.InReview };
+            var exercise = new Exercise { Id = Guid.NewGuid(), LessonId = lesson.Id, Type = ExerciseType.FillBlank, Prompt = "Nháp", PayloadJson = "{}", SortOrder = 1 };
+            db.AddRange(draft, unit, lesson, exercise, new ExerciseTag { Id = Guid.NewGuid(), ExerciseId = exercise.Id, Skill = SkillType.Grammar, CefrLevel = CefrLevel.A1, Topic = unit.Title });
+            await db.SaveChangesAsync();
+
+            var course = await db.Courses.Where(c => c.Status == ContentStatus.Published).OrderBy(c => c.SortOrder).FirstAsync();
+            return await db.Units.Where(u => u.CourseId == course.Id && u.Status == ContentStatus.Published).OrderBy(u => u.SortOrder).Select(u => u.Title).ToListAsync();
+        });
+
+        var overview = await client.GetFromJsonAsync<PracticeOverviewDto>("/api/practice/overview");
+
+        overview!.AvailableTopics.Should().Equal(expected);
     }
 
     [Fact]

@@ -12,7 +12,7 @@
     Shell.TabBarIsVisible="False"
     Title="{x:Static strings:AppStrings.TrungTamTuLuyenTap}">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid SafeAreaEdges="All" RowDefinitions="Auto,*">
 
         <!-- Thanh tiêu đề -->
         <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.TrungTamLuyenTap}" ShowBack="True" BackCommand="{Binding GoBackCommand}">
@@ -173,10 +173,9 @@
 
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="{x:Static strings:AppStrings.ChuDe}" Style="{StaticResource VfLabel}" />
-                                <Border Style="{StaticResource InputWrapperStyle}">
-                                    <Picker ItemsSource="{Binding TopicOptions}"
-                                            SelectedItem="{Binding SelectedTopic}" />
-                                </Border>
+                                <components:OutlinedButton x:Name="TopicButton"
+                                                           Text="{Binding SelectedTopic}"
+                                                           Tone="Neutral" />
                             </VerticalStackLayout>
 
                             <components:OutlinedButton Text="{x:Static strings:AppStrings.BatDauLuyenTheoBoLoc}"
@@ -237,6 +236,9 @@
                                Text="{Binding CurrentSourceText}"
                                FontFamily="NunitoExtraBold"
                                FontSize="{StaticResource FontHeading}" />
+                        <Label IsVisible="{Binding CurrentHintText, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                               Text="{Binding CurrentHintText, StringFormat={x:Static strings:AppStrings.GoiYFormat}}"
+                               Style="{StaticResource VfCaption}" />
                     </VerticalStackLayout>
 
                     <Grid Grid.Row="1" VerticalOptions="Center">
@@ -280,12 +282,23 @@
                         </VerticalStackLayout>
 
                         <!-- Tự luận / Điền từ / Nghe gõ -->
-                        <Border x:Name="AnswerBox" IsVisible="{Binding IsTextQuestion}" Style="{StaticResource InputWrapperStyle}">
-                            <Entry Style="{StaticResource FormEntryStyle}"
-                                   Placeholder="{x:Static strings:AppStrings.NhapCauTraLoiCuaBan}"
-                                   IsEnabled="{Binding IsQuestionChecked, Converter={StaticResource InvertedBoolConverter}}"
-                                   Text="{Binding UserAnswerText}" />
-                        </Border>
+                        <VerticalStackLayout IsVisible="{Binding IsTextQuestion}" Spacing="12">
+                            <FlexLayout Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding HintPhrases}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <components:OutlinedButton Margin="0,0,8,8" Text="{Binding .}" Tone="Accent" IsCompact="True"
+                                                                   Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PracticeCenterViewModel}}, Path=PickHintCommand}"
+                                                                   CommandParameter="{Binding .}" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+                            <Border x:Name="AnswerBox" Style="{StaticResource InputWrapperStyle}">
+                                <Entry Style="{StaticResource FormEntryStyle}"
+                                       Placeholder="{x:Static strings:AppStrings.NhapCauTraLoiCuaBan}"
+                                       IsEnabled="{Binding IsQuestionChecked, Converter={StaticResource InvertedBoolConverter}}"
+                                       Text="{Binding UserAnswerText}" />
+                            </Border>
+                        </VerticalStackLayout>
                     </Grid>
                 </Grid>
             </ScrollView>

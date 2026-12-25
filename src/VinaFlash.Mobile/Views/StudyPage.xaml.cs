@@ -23,9 +23,14 @@ public partial class StudyPage : ContentPage
         BindingContext = _viewModel;
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
+        Safely.Run(AppearAsync);
+    }
+
+    private async Task AppearAsync()
+    {
         _viewModel.RequestFlipAnimation += AnimateFlipAsync;
         _viewModel.RequestNextCardAnimation += AnimateNextCardAsync;
         await _viewModel.LoadSessionCommand.ExecuteAsync(null);
@@ -76,7 +81,9 @@ public partial class StudyPage : ContentPage
     private CardVerdict _verdict;
 
     /// <summary>Kéo thẻ: đi theo ngón tay và nghiêng; qua ngưỡng thì thả tay là trả lời, chưa tới thì nảy về.</summary>
-    private async void OnCardPanned(object? sender, PanUpdatedEventArgs e)
+    private void OnCardPanned(object? sender, PanUpdatedEventArgs e) => Safely.Run(() => OnCardPannedAsync(sender, e));
+
+    private async Task OnCardPannedAsync(object? sender, PanUpdatedEventArgs e)
     {
         if (!_viewModel.IsFlipped || _viewModel.IsBusy || _isAnimating) return;
         switch (e.StatusType)

@@ -34,3 +34,9 @@ Kết quả đã học của khóa cũ vẫn còn trong dữ liệu, nhưng ti�
 ```powershell
 dotnet publish src/VinaFlash.Mobile/VinaFlash.Mobile.csproj -p:MobileTargetFramework=net10.0-android -f net10.0-android -c Release -r android-arm64 -p:AndroidPackageFormat=apk -p:AndroidSdkDirectory=D:\Sdk
 ```
+
+## Chạy API bằng Docker ở máy
+
+API từ chối khóa JWT mặc định, nên phải đặt `JWT_SECRET_KEY` (từ 32 ký tự) trong `.env` hoặc biến môi trường trước khi chạy `docker compose up`.
+
+Kết quả kiểm thử gần nhất: `docs/kiem-thu/BAO_CAO.md`.

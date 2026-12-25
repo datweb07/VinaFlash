@@ -22,7 +22,8 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     private readonly ContentView _top = new() { Padding = new Thickness(20, 4) };
     private readonly double _bottom;
     private readonly TabHeader _header;
-    private bool _loading;
+    // Đóng hộp thoại xác nhận làm trang tự tải lại, trùng lúc với lần tải sau khi mua, nhận quà...
+    private readonly ReloadGate _reload = new();
 
     protected VfDataPage(string title, AppTab? tab = null, bool back = false, View? trailing = null)
     {
@@ -31,7 +32,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         Shell.SetTabBarIsVisible(this, false);
         _bottom = tab is null ? 32 : 128;
 
-        _root = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star)] };
+        _root = new Grid { SafeAreaEdges = SafeAreaEdges.All, RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star)] };
         _header = new TabHeader { Title = title, ShowBack = back, ShowProfile = tab is not null, Trailing = trailing };
         _root.Add(_header);
         _root.Add(_banner, 0, 1);
@@ -95,16 +96,16 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     protected static TService Service<TService>() where TService : notnull =>
         IPlatformApplication.Current!.Services.GetRequiredService<TService>();
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await ReloadAsync();
+        Safely.Run(() => ReloadAsync());
     }
 
-    protected async Task ReloadAsync()
+    protected Task ReloadAsync() => _reload.RunAsync(LoadAsync);
+
+    private async Task LoadAsync()
     {
-        if (_loading) return;
-        _loading = true;
         try
         {
             var tokens = Service<ITokenStorageService>();
@@ -141,7 +142,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
                 _banner.Content = new OfflineBanner
                 {
                     Message = string.Format(AppStrings.DangHienDuLieuDaLuuFormat, message),
-                    Command = new Command(async () => await ReloadAsync())
+                    Command = Safely.Command(async () => await ReloadAsync())
                 };
             }
             else if (result.ErrorCode == "HTTP_403")
@@ -158,10 +159,6 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         {
             System.Diagnostics.Debug.WriteLine(ex);
             ShowState(FlashyMood.Encourage, AppStrings.ChuaTaiDuoc, AppStrings.DaCoLoiBanThuLai, AppStrings.ThuLai2, ReloadAsync);
-        }
-        finally
-        {
-            _loading = false;
         }
     }
 
@@ -250,7 +247,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             Title = title,
             Description = description,
             ActionText = action ?? string.Empty,
-            ActionCommand = onAction is null ? null : new Command(async () => await onAction()),
+            ActionCommand = onAction is null ? null : Safely.Command(async () => await onAction()),
             VerticalOptions = LayoutOptions.Center
         });
     }
@@ -367,7 +364,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     // Việc phụ (Neutral) dùng nút viền, để mỗi thẻ chỉ có một nút nổi bật
     protected static View Action(string text, Func<Task> onTap, ComponentTone tone = ComponentTone.Success, bool enabled = true)
     {
-        var command = new Command(async () => await onTap(), () => enabled);
+        var command = Safely.Command(async () => await onTap(), () => enabled);
         return tone == ComponentTone.Neutral
             ? new OutlinedButton { Text = text, Command = command }
             : new PrimaryButton { Text = text, Tone = tone, ButtonEnabled = enabled, Command = command };

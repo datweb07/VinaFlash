@@ -281,7 +281,7 @@ public sealed class ProgressController : ControllerBase
             await _db.SaveChangesAsync(ct);
         }
 
-        string level = accuracy >= 0.8 ? "A1+ (Bắt đầu từ Chương 2)" : (accuracy >= 0.5 ? "A1 Cơ bản (Mở Bài 2)" : "A0 Mới bắt đầu (Bài 1)");
+        string level = accuracy >= 0.8 ? "A1+ · Học từ Chương 2" : (accuracy >= 0.5 ? "A1 · Học từ Bài 2" : "A0 · Bắt đầu từ Bài 1");
         string msg = lessonsToUnlock > 0
             ? $"Chúc mừng! Bạn đạt {Math.Round(accuracy * 100)}% và đã mở khóa {lessonsToUnlock} bài đầu tiên."
             : "Bạn nên bắt đầu từ Bài 1 để xây dựng nền tảng vững chắc nhất.";

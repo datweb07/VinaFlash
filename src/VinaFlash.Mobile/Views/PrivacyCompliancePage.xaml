@@ -11,7 +11,7 @@
     Shell.NavBarIsVisible="False"
     Title="{x:Static strings:AppStrings.QuyenRiengTuDuLieu}">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid SafeAreaEdges="All" RowDefinitions="Auto,*">
     <components:TabHeader Title="{x:Static strings:AppStrings.QuyenRiengTuDuLieu}" ShowBack="True" />
 
     <ScrollView Grid.Row="1">
@@ -58,7 +58,7 @@
                             <Label Text="{x:Static strings:AppStrings.DongYSuDungMicroLuyen}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                             <Label Text="{x:Static strings:AppStrings.MacDinhKhongLuuFileGhi}" Style="{StaticResource VfCaption}" />
                         </VerticalStackLayout>
-                        <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding MicrophoneConsentGranted}" />
+                        <components:VfToggleSwitch Grid.Column="1" Label="{x:Static strings:AppStrings.DongYSuDungMicroLuyen}" IsToggled="{Binding MicrophoneConsentGranted}" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
@@ -66,7 +66,7 @@
                             <Label Text="{x:Static strings:AppStrings.DongYDungAiGiaSu}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                             <Label Text="{x:Static strings:AppStrings.TuDongKhoaVoiTaiKhoan}" Style="{StaticResource VfCaption}" />
                         </VerticalStackLayout>
-                        <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding AiTutorConsentGranted}" />
+                        <components:VfToggleSwitch Grid.Column="1" Label="{x:Static strings:AppStrings.DongYDungAiGiaSu}" IsToggled="{Binding AiTutorConsentGranted}" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
@@ -74,7 +74,7 @@
                             <Label Text="{x:Static strings:AppStrings.DongYPhanTichCaiThien}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                             <Label Text="{x:Static strings:AppStrings.ChiThuThapSoLieuTong}" Style="{StaticResource VfCaption}" />
                         </VerticalStackLayout>
-                        <components:VfToggleSwitch Grid.Column="1" IsToggled="{Binding AnalyticsConsentGranted}" />
+                        <components:VfToggleSwitch Grid.Column="1" Label="{x:Static strings:AppStrings.DongYPhanTichCaiThien}" IsToggled="{Binding AnalyticsConsentGranted}" />
                     </Grid>
 
                     <components:PrimaryButton

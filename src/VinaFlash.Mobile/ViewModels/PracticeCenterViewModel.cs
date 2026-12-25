@@ -63,6 +63,8 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     private ListenAndTypePayload? _listenTypePayload;
     private ListenChoosePayload? _listenChoosePayload;
     private WordOrderPayload? _wordOrderPayload;
+    private ErrorCorrectionPayload? _errorPayload;
+    private GuidedTranslationPayload? _guidedPayload;
     private int? _selectedChoiceIndex;
 
     // 4 chế độ hiển thị chính của trang
@@ -382,6 +384,8 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             }
 
             session ??= await BuildOfflineFallbackSessionAsync(request);
+            // Máy chủ bản cũ còn gửi cả câu ghép cặp và câu nói, trang này không có chỗ trả lời
+            session = session with { Exercises = [.. session.Exercises.Where(e => ExerciseInput.IsPracticable(e.Type, e.PayloadJson))] };
 
             if (session.Exercises.Count == 0)
             {
@@ -505,11 +509,15 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         _listenTypePayload = null;
         _listenChoosePayload = null;
         _wordOrderPayload = null;
+        _errorPayload = null;
+        _guidedPayload = null;
+        CurrentHintText = string.Empty;
+        HintPhrases.Clear();
 
         switch (ex.Type)
         {
             case ExerciseType.MultipleChoice:
-                _mcPayload = JsonSerializer.Deserialize<MultipleChoicePayload>(ex.PayloadJson, JsonOptions);
+                _mcPayload = JsonSerializer.Deserialize<MultipleChoicePayload>(ex.PayloadJson, JsonOptions)?.Shuffled();
                 IsChoiceQuestion = true;
                 if (_mcPayload is not null)
                 {
@@ -526,7 +534,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
                 break;
 
             case ExerciseType.ListenChoose:
-                _listenChoosePayload = JsonSerializer.Deserialize<ListenChoosePayload>(ex.PayloadJson, JsonOptions);
+                _listenChoosePayload = JsonSerializer.Deserialize<ListenChoosePayload>(ex.PayloadJson, JsonOptions)?.Shuffled();
                 IsChoiceQuestion = true;
                 if (_listenChoosePayload is not null)
                 {
@@ -563,10 +571,25 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
                 }
                 break;
 
-            default:
+            case ExerciseType.TranslateEnToVi:
+            case ExerciseType.TranslateViToEn:
                 _translatePayload = JsonSerializer.Deserialize<TranslatePayload>(ex.PayloadJson, JsonOptions);
                 IsTextQuestion = true;
-                CurrentSourceText = _translatePayload?.SourceText ?? ex.Prompt;
+                CurrentSourceText = _translatePayload?.SourceText ?? string.Empty;
+                break;
+
+            case ExerciseType.ErrorCorrection:
+                _errorPayload = JsonSerializer.Deserialize<ErrorCorrectionPayload>(ex.PayloadJson, JsonOptions);
+                IsTextQuestion = true;
+                CurrentSourceText = _errorPayload?.IncorrectSentence ?? string.Empty;
+                CurrentHintText = _errorPayload?.HintVi ?? string.Empty;
+                break;
+
+            case ExerciseType.GuidedTranslation:
+                _guidedPayload = JsonSerializer.Deserialize<GuidedTranslationPayload>(ex.PayloadJson, JsonOptions);
+                IsTextQuestion = true;
+                CurrentSourceText = _guidedPayload?.SourceTextVi ?? string.Empty;
+                foreach (var phrase in _guidedPayload?.HintWordsEn ?? []) HintPhrases.Add(phrase);
                 break;
         }
 
@@ -620,6 +643,19 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         OnPropertyChanged(nameof(CanCheck));
     }
 
+    [ObservableProperty]
+    private string _currentHintText = string.Empty;
+
+    /// <summary>Cụm từ gợi ý của câu dịch; chạm là nối vào câu đang gõ.</summary>
+    public ObservableCollection<string> HintPhrases { get; } = new();
+
+    [RelayCommand]
+    private void PickHint(string? phrase)
+    {
+        if (string.IsNullOrWhiteSpace(phrase) || IsQuestionChecked) return;
+        UserAnswerText = GuidedTranslationPayload.Append(UserAnswerText, phrase);
+    }
+
     [RelayCommand]
     private void SelectChoice(ChoiceOptionItem? option)
     {
@@ -639,7 +675,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         if (_activeSession is null || IsQuestionChecked) return;
         var ex = _activeSession.Exercises[_currentQuestionIndex];
 
-        AnswerGradeResult grade = ex.Type switch
+        AnswerGradeResult? graded = ex.Type switch
         {
             ExerciseType.MultipleChoice when _mcPayload is not null =>
                 _gradingService.GradeMultipleChoice(_selectedChoiceIndex ?? -1, _mcPayload.CorrectIndex, _mcPayload.Options),
@@ -651,10 +687,20 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
                 _gradingService.GradeTextAnswer(UserAnswerText, _listenTypePayload.AcceptedAnswers),
             ExerciseType.WordOrder when _wordOrderPayload is not null =>
                 _gradingService.GradeWordOrder(PickedWords.Select(w => w.Word).ToList(), _wordOrderPayload.CorrectTokens),
-            _ when _translatePayload is not null =>
+            ExerciseType.TranslateEnToVi or ExerciseType.TranslateViToEn when _translatePayload is not null =>
                 _gradingService.GradeTextAnswer(UserAnswerText, _translatePayload.AcceptedAnswers),
-            _ => new AnswerGradeResult(AnswerGradeStatus.Correct, string.Empty, AppStrings.DaGhiNhan)
+            ExerciseType.ErrorCorrection when _errorPayload is not null =>
+                _gradingService.GradeErrorCorrection(UserAnswerText, _errorPayload),
+            ExerciseType.GuidedTranslation when _guidedPayload is not null =>
+                _gradingService.GradeTextAnswer(UserAnswerText, _guidedPayload.AcceptedAnswers),
+            _ => null
         };
+        if (graded is not { } grade)
+        {
+            // Đã lọc lúc dựng phiên nên không tới đây; nếu tới thì đi tiếp chứ không chấm bừa
+            NextQuestionCommand.Execute(null);
+            return;
+        }
 
         IsQuestionChecked = true;
         bool isCorrect = grade.IsAccepted;

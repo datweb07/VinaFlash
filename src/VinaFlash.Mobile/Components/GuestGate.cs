@@ -26,8 +26,8 @@ public sealed class GuestGate : Grid
             Spacing = DesignTokens.Space8,
             Children =
             {
-                new PrimaryButton { Text = AppStrings.SignUp, Command = new Command(async () => await signUp()) },
-                new OutlinedButton { Text = AppStrings.DangNhap, Command = new Command(async () => await signIn()) }
+                new PrimaryButton { Text = AppStrings.SignUp, Command = Safely.Command(async () => await signUp()) },
+                new OutlinedButton { Text = AppStrings.DangNhap, Command = Safely.Command(async () => await signIn()) }
             }
         };
         Add(new SurfaceCard

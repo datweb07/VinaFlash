@@ -82,7 +82,7 @@ public sealed class RewardChest : VfComponent
         var canvas = new GraphicsView { Drawable = drawable, InputTransparent = true };
         host.Add(canvas);
 
-        canvas.Loaded += async (_, _) =>
+        canvas.Loaded += (_, _) => Safely.Run(async () =>
         {
             await Motion.RunAsync(canvas, "confetti", 900, t =>
             {
@@ -90,7 +90,7 @@ public sealed class RewardChest : VfComponent
                 canvas.Invalidate();
             }, Easing.Linear);
             host.Remove(canvas);
-        };
+        });
     }
 
     protected override View BuildSkeleton() => Block(Size, Size, 12);
@@ -294,6 +294,9 @@ public sealed class EventBadge : VfComponent
     public DateTime? EndsAtUtc { get => (DateTime?)GetValue(EndsAtUtcProperty); set => SetValue(EndsAtUtcProperty, value); }
     public ICommand? Command { get => (ICommand?)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
 
+    /// <summary>Bề ngang nút chiếm trên trang Học, kể cả đồng hồ đếm ngược.</summary>
+    public const double Span = 88;
+
     protected override View Build()
     {
         var circle = Box(Icon(IconSource, 36), ThemeTokenHelper.Themed("SurfaceElevated"), ThemeTokenHelper.Themed("Border"), 999);
@@ -302,7 +305,7 @@ public sealed class EventBadge : VfComponent
         circle.HorizontalOptions = LayoutOptions.Center;
 
         var countdown = new CountdownLabel { EndsAtUtc = EndsAtUtc, HorizontalOptions = LayoutOptions.Center };
-        var stack = new VerticalStackLayout { MinimumWidthRequest = 112, Spacing = 2, Children = { circle, countdown } };
+        var stack = new VerticalStackLayout { MinimumWidthRequest = Span, Spacing = 2, Children = { circle, countdown } };
 
         var time = EndsAtUtc is { } end ? CountdownText.Format(end - DateTime.UtcNow) : string.Empty;
         var badge = Tappable(stack, string.Format(AppStrings.SuKienFormat, EventName, time), () => Execute(Command));

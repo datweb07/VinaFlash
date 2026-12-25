@@ -17,7 +17,7 @@ public sealed class EventEntry : ContentView
     public EventEntry()
     {
         IsVisible = false;
-        Loaded += async (_, _) =>
+        Loaded += (_, _) => Safely.Run(async () =>
         {
             _home = IPlatformApplication.Current?.Services.GetService<IHomeSnapshotService>();
             if (_home is null) return;
@@ -32,7 +32,7 @@ public sealed class EventEntry : ContentView
             {
                 System.Diagnostics.Debug.WriteLine(ex.Message);
             }
-        };
+        });
         Unloaded += (_, _) => { if (_home is not null) _home.Changed -= OnChanged; };
     }
 

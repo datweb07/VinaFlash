@@ -26,7 +26,7 @@ public sealed class AuthPage : VfPage, IQueryAttributable
         _error = Styled(string.Empty, "VfBody");
         _error.SetAppThemeColor(Label.TextColorProperty, ThemeTokenHelper.Get("ErrorLight"), ThemeTokenHelper.Get("ErrorDark"));
         _error.IsVisible = false;
-        _submit = new PrimaryButton { Command = new Command(async () => await SubmitAsync()) };
+        _submit = new PrimaryButton { Command = Safely.Command(async () => await SubmitAsync()) };
         _switch = new OutlinedButton { IsTextOnly = true, Tone = ComponentTone.Accent, Command = new Command(() => SetMode(!_register)) };
 
         Body.Add(_nameBox);
@@ -58,9 +58,14 @@ public sealed class AuthPage : VfPage, IQueryAttributable
     }
 
     /// <summary>Máy chủ chưa cấu hình gửi email thì không hiện nút, tránh hứa suông.</summary>
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
+        Safely.Run(AppearAsync);
+    }
+
+    private async Task AppearAsync()
+    {
         var features = await Service<IApiClient>().GetAuthFeaturesAsync();
         _canReset = features.IsSuccess && features.Value?.PasswordReset == true;
         _forgot.IsVisible = !_register && _canReset;
@@ -71,6 +76,7 @@ public sealed class AuthPage : VfPage, IQueryAttributable
         if (_submit.IsLoading) return;
         _error.IsVisible = false;
         _submit.IsLoading = true;
+        foreach (var field in new[] { _name, _email, _password }) field.Unfocus();
         try
         {
             var api = Service<IApiClient>();
@@ -90,11 +96,14 @@ public sealed class AuthPage : VfPage, IQueryAttributable
             await Service<ITokenStorageService>().SaveSessionAsync(result.Value);
             _password.Text = string.Empty;
 
+            // Tài khoản cũ đã có mục tiêu riêng thì theo tài khoản; tài khoản mới nhận mục tiêu vừa chọn lúc làm khách
+            if (!_register) await Service<ILocalLearningRepository>().ClearPendingPreferencesAsync();
+
             // Đẩy bài đã học khi còn là khách lên tài khoản; máy chủ chống trùng theo mã lượt học
             await Service<ISyncService>().SyncNowAsync();
             Services.PushRegistration.Sync();
             await Service<IHomeSnapshotService>().RefreshAsync(force: true);
-            await Shell.Current.GoToAsync("..");
+            await CloseAsync();
         }
         catch (Exception ex)
         {

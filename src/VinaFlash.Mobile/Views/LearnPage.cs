@@ -71,7 +71,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         var bannerText = new Grid { ColumnSpacing = 12, ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)] };
         bannerText.Add(new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center, Children = { _chapterNumber, _chapter } });
         _guide.BackgroundColor = ThemeTokenHelper.Get("OnColor");
-        _guide.Clicked += async (_, _) => await ShowGuideAsync();
+        _guide.Clicked += (_, _) => Safely.Run(() => ShowGuideAsync());
         bannerText.Add(_guide, 1);
         _bannerFace.Content = bannerText;
         var banner = new Grid { Margin = new Thickness(16, 4, 16, 4), Children = { _bannerShadow, _bannerFace } };
@@ -131,6 +131,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         content.Add(_road);
         content.Add(_error);
         content.Add(new EventEntry { AsBadge = true, HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Start, Margin = new Thickness(4, 8) });
+        content.Add(BottomFade()); // dưới nút nhảy, để nút không bị mờ
         content.Add(_jump);
 
         var root = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star)] };
@@ -150,16 +151,21 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             };
             root.Add(_launch);
             Grid.SetRowSpan(_launch, 3);
-            _launch.Loaded += async (_, _) => await LeaveSplashAsync(root);
+            _launch.Loaded += (_, _) => Safely.Run(() => LeaveSplashAsync(root));
         }
 
         Content = root;
         viewModel.PropertyChanged += OnViewModelChanged;
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
+        Safely.Run(AppearAsync);
+    }
+
+    private async Task AppearAsync()
+    {
         await ShowFirstRunAsync();
         await _viewModel.LoadCommand.ExecuteAsync(null);
         Render();
@@ -168,6 +174,20 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         _startCurrent = false;
         var node = _viewModel.Items.FirstOrDefault(i => i.Node.IsCurrent && i.Node.Kind == RoadNodeKind.Lesson)?.Node;
         if (node is not null) await Shell.Current.GoToAsync($"lessonplayer?lessonId={node.LessonId}");
+    }
+
+    /// <summary>Lộ trình tan dần vào nền trước khi tới thanh tab, để nút "Học" nổi không cắt ngang chữ dưới nút bài.</summary>
+    private static BoxView BottomFade()
+    {
+        var fade = new BoxView { HeightRequest = 148, VerticalOptions = LayoutOptions.End, InputTransparent = true };
+        fade.SetAppTheme<Brush>(BackgroundProperty, Gradient("CanvasLight"), Gradient("CanvasDark"));
+        return fade;
+
+        static Brush Gradient(string token)
+        {
+            var color = ThemeTokenHelper.Get(token);
+            return new LinearGradientBrush([new(color.WithAlpha(0f), 0f), new(color, 0.34f), new(color, 1f)], new Point(0, 0), new Point(0, 1));
+        }
     }
 
     private async Task LeaveSplashAsync(Grid root)
@@ -304,7 +324,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
                 Text = action,
                 Margin = new Thickness(0, 4, 0, 0),
                 Tone = node.UnitNumber % 2 == 1 ? ComponentTone.Success : ComponentTone.Accent,
-                Command = new Command(async () =>
+                Command = Safely.Command(async () =>
                 {
                     foreach (var cell in _cells) cell.ClosePopover();
                     await go();

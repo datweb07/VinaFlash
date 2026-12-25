@@ -34,6 +34,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("stats", typeof(StatsPage));
         Routing.RegisterRoute("profile", typeof(ProfilePage));
         Routing.RegisterRoute("settings", typeof(SettingsPage));
+        Routing.RegisterRoute("licenses", typeof(LicensesPage));
         Routing.RegisterRoute("auth", typeof(AuthPage));
         Routing.RegisterRoute("password", typeof(PasswordPage));
         Routing.RegisterRoute("streak", typeof(StreakPage));

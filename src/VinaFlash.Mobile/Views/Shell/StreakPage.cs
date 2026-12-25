@@ -18,10 +18,10 @@ public sealed class StreakPage : VfPage
     {
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await SafeBuildAsync();
+        Safely.Run(() => SafeBuildAsync());
     }
 
     private async Task SafeBuildAsync()
@@ -107,7 +107,7 @@ public sealed class StreakPage : VfPage
             Month = _month,
             StudiedDays = studied.ToHashSet(),
             FrozenDays = (server?.FreezeDays ?? []).ToHashSet(),
-            MonthChangedCommand = new Command<DateOnly>(async month =>
+            MonthChangedCommand = Safely.Command<DateOnly>(async month =>
             {
                 _month = month;
                 await SafeBuildAsync();
@@ -157,7 +157,7 @@ public sealed class StreakPage : VfPage
         Text = text,
         IsCompact = true,
         Tone = selected ? ComponentTone.Accent : ComponentTone.Neutral,
-        Command = new Command(async () =>
+        Command = Safely.Command(async () =>
         {
             _friends = friends;
             await SafeBuildAsync();

@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using VinaFlash.Application.Effects;
+using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Components;
@@ -21,6 +22,20 @@ public partial class VfToggleSwitch : ContentView
         nameof(ToggledCommand),
         typeof(ICommand),
         typeof(VfToggleSwitch));
+
+    public static readonly BindableProperty LabelProperty = BindableProperty.Create(
+        nameof(Label),
+        typeof(string),
+        typeof(VfToggleSwitch),
+        string.Empty,
+        propertyChanged: (b, _, _) => ((VfToggleSwitch)b).Describe());
+
+    /// <summary>Tên công tắc cho trình đọc màn hình; component tự đọc thêm đang bật hay đang tắt.</summary>
+    public string Label
+    {
+        get => (string)GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
 
     public bool IsToggled
     {
@@ -58,8 +73,12 @@ public partial class VfToggleSwitch : ContentView
         IsToggled = !IsToggled;
     }
 
+    private void Describe() => SemanticProperties.SetDescription(TrackBorder,
+        string.Format(IsToggled ? AppStrings.CongTacBatFormat : AppStrings.CongTacTatFormat, Label));
+
     private void UpdateVisual(bool animate)
     {
+        Describe();
         var trackOn = ThemeTokenHelper.Themed("Primary");
         var borderOn = ThemeTokenHelper.Themed("PrimaryShadow");
         var trackOff = ThemeTokenHelper.Themed("Border");

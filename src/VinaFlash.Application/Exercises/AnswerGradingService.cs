@@ -25,6 +25,7 @@ public sealed record AnswerGradeResult(
 public interface IAnswerGradingService
 {
     AnswerGradeResult GradeTextAnswer(string? userAnswer, IReadOnlyList<string> acceptedAnswers);
+    AnswerGradeResult GradeErrorCorrection(string? userAnswer, ErrorCorrectionPayload payload);
     AnswerGradeResult GradeMultipleChoice(int selectedIndex, int correctIndex, IReadOnlyList<string> options);
     AnswerGradeResult GradeWordOrder(IReadOnlyList<string> userTokens, IReadOnlyList<string> correctTokens);
     AnswerGradeResult GradeMatchPairs(IReadOnlyDictionary<string, string> userPairs, IReadOnlyList<MatchPairItem> expectedPairs);
@@ -107,6 +108,32 @@ public sealed partial class AnswerGradingService : IAnswerGradingService
             bestMatch,
             $"Chưa chính xác. Đáp án đúng: {bestMatch}",
             bestDistance);
+    }
+
+    /// <summary>
+    /// Chấm câu sửa lỗi. Dung sai lỗi gõ chỉ áp cho phần còn lại của câu: "in Monday" cách "on Monday" đúng một chữ cái
+    /// nhưng chính là lỗi cần sửa, nên từ được sửa phải đúng hoàn toàn.
+    /// </summary>
+    public AnswerGradeResult GradeErrorCorrection(string? userAnswer, ErrorCorrectionPayload payload)
+    {
+        var grade = GradeTextAnswer(userAnswer, payload.AcceptedCorrections);
+        if (grade.Status == AnswerGradeStatus.AlmostCorrect)
+        {
+            var typed = Words(userAnswer);
+            var before = Words(payload.IncorrectSentence);
+            var after = Words(grade.CanonicalAnswer);
+            bool stillWrong = typed.SequenceEqual(before)
+                || after.Except(before).Except(typed).Any()
+                || before.Except(after).Intersect(typed).Any();
+            if (stillWrong) grade = grade with { Status = AnswerGradeStatus.Incorrect };
+        }
+
+        // Đáp án hiện ra luôn là cả câu, không phải mỗi từ được chấp nhận viết tắt
+        return grade.Status == AnswerGradeStatus.Incorrect
+            ? grade with { CanonicalAnswer = payload.AcceptedCorrections[0], FeedbackMessage = $"Chưa chính xác. Đáp án đúng: {payload.AcceptedCorrections[0]}" }
+            : grade;
+
+        string[] Words(string? text) => Normalize(text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
     }
 
     public AnswerGradeResult GradeMultipleChoice(int selectedIndex, int correctIndex, IReadOnlyList<string> options)

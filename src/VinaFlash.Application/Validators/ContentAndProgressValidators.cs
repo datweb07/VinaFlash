@@ -156,6 +156,26 @@ public static class ExercisePayloadValidator
                     return (true, null);
                 }
 
+                case ExerciseType.ErrorCorrection:
+                {
+                    var p = JsonSerializer.Deserialize<ErrorCorrectionPayload>(payloadJson, JsonOptions);
+                    if (p is null || string.IsNullOrWhiteSpace(p.IncorrectSentence))
+                        return (false, "ErrorCorrection cần IncorrectSentence.");
+                    if (p.AcceptedCorrections is null || p.AcceptedCorrections.Count == 0 || p.AcceptedCorrections.Any(string.IsNullOrWhiteSpace))
+                        return (false, "ErrorCorrection cần ít nhất 1 câu sửa đúng.");
+                    return (true, null);
+                }
+
+                case ExerciseType.GuidedTranslation:
+                {
+                    var p = JsonSerializer.Deserialize<GuidedTranslationPayload>(payloadJson, JsonOptions);
+                    if (p is null || string.IsNullOrWhiteSpace(p.SourceTextVi))
+                        return (false, "GuidedTranslation cần SourceTextVi.");
+                    if (p.AcceptedAnswers is null || p.AcceptedAnswers.Count == 0 || p.AcceptedAnswers.Any(string.IsNullOrWhiteSpace))
+                        return (false, "GuidedTranslation cần ít nhất 1 đáp án chấp nhận được.");
+                    return (true, null);
+                }
+
                 default:
                     return (false, $"ExerciseType '{type}' không được hỗ trợ.");
             }

@@ -44,9 +44,14 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         query.Clear();
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
+        Safely.Run(AppearAsync);
+    }
+
+    private async Task AppearAsync()
+    {
         if (!_searchRequested) return;
         _searchRequested = false;
         await SearchAsync();
@@ -156,7 +161,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
             {
                 var entry = new Entry { Placeholder = AppStrings.TenNguoiDungHoacMaKet, Text = _query, ReturnType = ReturnType.Search };
                 entry.TextChanged += (_, e) => _query = e.NewTextValue ?? string.Empty;
-                entry.Completed += async (_, _) => await SearchAsync();
+                entry.Completed += (_, _) => Safely.Run(() => SearchAsync());
                 return Card(entry, Action(AppStrings.Tim, SearchAsync));
             }
         };
@@ -227,8 +232,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
 
     private static View Switch(string title, bool value, Action<bool> changed)
     {
-        var toggle = new VfToggleSwitch { IsToggled = value, VerticalOptions = LayoutOptions.Center };
-        SemanticProperties.SetDescription(toggle, title);
+        var toggle = new VfToggleSwitch { Label = title, IsToggled = value, VerticalOptions = LayoutOptions.Center };
         toggle.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == VfToggleSwitch.IsToggledProperty.PropertyName && toggle.IsToggled != value) changed(toggle.IsToggled);

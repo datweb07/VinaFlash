@@ -67,7 +67,9 @@ public partial class LessonPlayerPage : ContentPage
 
     // ---------------------------------------------------------------- Chấm một câu
 
-    private async void OnAnswerChecked(AnswerReport report)
+    private void OnAnswerChecked(AnswerReport report) => Safely.Run(() => OnAnswerCheckedAsync(report));
+
+    private async Task OnAnswerCheckedAsync(AnswerReport report)
     {
         SemanticScreenReader.Default.Announce($"{report.Title}. {report.Message}");
         _ = Feedback.ShowAsync(report);

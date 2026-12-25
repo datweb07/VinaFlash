@@ -69,6 +69,66 @@ public sealed class GuestProgressMergeTests : IClassFixture<VinaFlashApiFactory>
         (await learning.GetProfileStatsAsync()).TotalXp.Should().Be(Math.Max(guest.UpdatedStats.TotalXp, first.Xp));
     }
 
+    [Theory]
+    [InlineData(true, 10)]  // đăng ký mới: giữ mục tiêu chọn lúc làm khách
+    [InlineData(false, 30)] // đăng nhập tài khoản cũ: theo tài khoản
+    public async Task GuestDailyGoal_AfterSignIn(bool isNewAccount, int expected)
+    {
+        var clock = new SystemDateTimeProvider();
+        var decks = new SqliteDeckRepository(_dbContext, clock);
+        var cards = new SqliteCardRepository(_dbContext, clock);
+        var logs = new SqliteReviewLogRepository(_dbContext);
+        var learning = new SqliteLearningRepository(_dbContext, decks, cards, new XpStreakCalculator(), clock);
+        await learning.UpdatePreferencesLocallyAsync(10, "Asia/Ho_Chi_Minh");
+
+        var account = await _factory.CreateAccountAsync();
+        var tokens = new MemoryTokenStorage(account.Auth);
+        var api = new VinaFlashApiClient(account.Client, tokens, clock);
+        var sync = new LocalSyncService(_dbContext, decks, cards, logs, learning, api, tokens);
+        if (!isNewAccount)
+        {
+            (await api.UpdateLearningPreferencesAsync(new UpdateLearningPreferencesRequest(30, "Asia/Ho_Chi_Minh"))).IsSuccess.Should().BeTrue();
+            await learning.ClearPendingPreferencesAsync();
+        }
+
+
+        (await sync.SyncNowAsync()).IsSuccess.Should().BeTrue();
+
+        int server = await _factory.WithDbAsync(async db => (await db.UserProfileStats.SingleAsync(s => s.UserId == account.Id)).DailyGoalXp);
+        server.Should().Be(expected);
+        (await learning.GetProfileStatsAsync()).DailyGoalXp.Should().Be(expected);
+        (await learning.GetPendingPreferencesAsync()).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task GuestPlacement_UnlocksLessons_WithoutXpOrStreak()
+    {
+        var clock = new SystemDateTimeProvider();
+        var decks = new SqliteDeckRepository(_dbContext, clock);
+        var cards = new SqliteCardRepository(_dbContext, clock);
+        var logs = new SqliteReviewLogRepository(_dbContext);
+        var learning = new SqliteLearningRepository(_dbContext, decks, cards, new XpStreakCalculator(), clock);
+        var course = (await learning.GetCoursesAsync())[0];
+        var lessons = (await learning.GetCourseDetailAsync(course.Id))!.Units.SelectMany(u => u.Lessons).ToList();
+
+        await learning.UnlockByPlacementAsync(new SubmitPlacementRequest(course.Id, 6, 6), lessons.Take(3).Select(l => l.Id).ToList());
+
+        (await learning.GetProfileStatsAsync()).Should().Match<LocalProfileStatsDto>(s => s.TotalXp == 0 && s.CurrentStreak == 0);
+        (await learning.GetCourseDetailAsync(course.Id))!.Units.SelectMany(u => u.Lessons).Take(4).Should().OnlyContain(l => l.IsUnlocked);
+
+        var account = await _factory.CreateAccountAsync();
+        var tokens = new MemoryTokenStorage(account.Auth);
+        var sync = new LocalSyncService(_dbContext, decks, cards, logs, learning, new VinaFlashApiClient(account.Client, tokens, clock), tokens);
+        (await sync.SyncNowAsync()).IsSuccess.Should().BeTrue();
+        (await sync.SyncNowAsync()).IsSuccess.Should().BeTrue();
+
+        var server = await _factory.WithDbAsync(async db => (
+            Passed: await db.LessonAttempts.CountAsync(a => a.UserId == account.Id && a.IsPassed),
+            Xp: await db.UserProfileStats.Where(s => s.UserId == account.Id).SumAsync(s => s.TotalXp)));
+        server.Should().Be((3, 0));
+        (await learning.GetPendingPlacementAsync()).Should().BeNull();
+    }
+
     private sealed class MemoryTokenStorage(AuthResponse auth) : ITokenStorageService
     {
         private DateTime? _lastSync;

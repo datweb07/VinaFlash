@@ -137,11 +137,11 @@ public static partial class ProfileContentFilter
     /// </summary>
     public static string EstimateCefrBand(int totalXp) => totalXp switch
     {
-        >= 3000 => "B2 (Trên trung cấp • Ước lượng)",
-        >= 1500 => "B1 (Trung cấp • Ước lượng)",
-        >= 500 => "A2 (Sơ trung cấp • Ước lượng)",
-        >= 100 => "A1 (Cơ bản • Ước lượng)",
-        _ => "A0 (Mới bắt đầu)"
+        >= 3000 => "B2 · Trên trung cấp (ước lượng)",
+        >= 1500 => "B1 · Trung cấp (ước lượng)",
+        >= 500 => "A2 · Sơ trung cấp (ước lượng)",
+        >= 100 => "A1 · Cơ bản (ước lượng)",
+        _ => "A0 · Mới bắt đầu"
     };
 
     private static string RemoveVietnameseDiacritics(string text)

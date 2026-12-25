@@ -11,7 +11,7 @@
     Shell.TabBarIsVisible="False"
     Title="{x:Static strings:AppStrings.PracticeSpeak}">
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid SafeAreaEdges="All" RowDefinitions="Auto,*,Auto">
 
         <!-- Thanh tiêu đề -->
         <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.PracticeSpeak}" ShowBack="True" BackCommand="{Binding GoBackCommand}">

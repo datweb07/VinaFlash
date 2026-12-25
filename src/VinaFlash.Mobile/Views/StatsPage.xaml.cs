@@ -15,9 +15,14 @@ public partial class StatsPage : ContentPage
         this.OnDesignThemeChanged(_viewModel.RefreshTheme);
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
+        Safely.Run(AppearAsync);
+    }
+
+    private async Task AppearAsync()
+    {
         _viewModel.ChartDataUpdated += OnChartDataUpdated;
         await _viewModel.LoadStatsCommand.ExecuteAsync(null);
     }

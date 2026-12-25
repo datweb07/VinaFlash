@@ -96,7 +96,7 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
                         var payload = JsonSerializer.Deserialize<MultipleChoicePayload>(mc.PayloadJson, JsonOptions);
                         if (payload is not null)
                         {
-                            _questions.Add((lesson.Id, mc.Prompt, payload));
+                            _questions.Add((lesson.Id, mc.Prompt, payload.Shuffled()));
                         }
                     }
 
@@ -182,29 +182,24 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
         ProgressRatio = 1.0;
         double acc = _questions.Count > 0 ? (double)_correctCount / _questions.Count : 0;
 
+        var result = new SubmitPlacementRequest(_courseId, _questions.Count, _correctCount);
         int unlockCount = acc >= 0.8 ? 3 : (acc >= 0.5 ? 1 : 0);
 
         // Mở khóa cục bộ trên SQLite (offline-first)
         var detail = await _learningRepository.GetCourseDetailAsync(_courseId);
         if (detail is not null && unlockCount > 0)
         {
-            var toUnlock = detail.Units.SelectMany(u => u.Lessons).Take(unlockCount).ToList();
-            foreach (var lesson in toUnlock)
-            {
-                if (!lesson.IsCompleted)
-                {
-                    await _learningRepository.RecordAttemptLocallyAsync(lesson.Id, _questions.Count, _correctCount, _questions.Count - _correctCount, 20);
-                }
-            }
+            await _learningRepository.UnlockByPlacementAsync(result,
+                detail.Units.SelectMany(u => u.Lessons).Take(unlockCount).Where(l => !l.IsCompleted).Select(l => l.Id).ToList());
         }
 
         // Best-effort đồng bộ lên server
         try
         {
-            var apiRes = await _apiClient.SubmitPlacementAsync(
-                new SubmitPlacementRequest(_courseId, _questions.Count, _correctCount));
+            var apiRes = await _apiClient.SubmitPlacementAsync(result);
             if (apiRes.IsSuccess && apiRes.Value is not null)
             {
+                await _learningRepository.ClearPendingPlacementAsync();
                 ResultLevel = apiRes.Value.RecommendedLevel;
                 ResultMessage = apiRes.Value.Message;
                 IsCompleted = true;

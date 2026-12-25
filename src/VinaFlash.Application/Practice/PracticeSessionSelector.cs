@@ -1,3 +1,4 @@
+using VinaFlash.Application.Exercises;
 using VinaFlash.Domain.Enums;
 
 namespace VinaFlash.Application.Practice;
@@ -99,11 +100,11 @@ public static class PracticeSessionSelector
     public static SkillType InferSkillFromExerciseType(ExerciseType type) => type switch
     {
         ExerciseType.MultipleChoice or ExerciseType.MatchPairs => SkillType.Vocabulary,
-        ExerciseType.FillBlank or ExerciseType.WordOrder => SkillType.Grammar,
+        ExerciseType.FillBlank or ExerciseType.WordOrder or ExerciseType.ErrorCorrection => SkillType.Grammar,
         ExerciseType.ListenChoose or ExerciseType.ListenAndType => SkillType.Listening,
         ExerciseType.Speaking => SkillType.Speaking,
         ExerciseType.TranslateEnToVi => SkillType.Reading,
-        ExerciseType.TranslateViToEn => SkillType.Writing,
+        ExerciseType.TranslateViToEn or ExerciseType.GuidedTranslation => SkillType.Writing,
         _ => SkillType.Vocabulary
     };
 
@@ -165,6 +166,7 @@ public static class PracticeSessionSelector
         IReadOnlyList<SkillStrengthDto>? skillStrengths = null)
     {
         int targetCount = PracticeRewardCalculator.GetTargetQuestionCount(request.DurationMinutes);
+        pool = pool.Where(x => ExerciseInput.IsPracticable(x.Type, x.PayloadJson)).ToList();
         if (pool.Count == 0)
         {
             return Array.Empty<PracticeExerciseDto>();

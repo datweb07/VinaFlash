@@ -71,14 +71,18 @@ public sealed class VfLottieView : SKLottieView, IVfAnimationView
         await Motion.RunAsync(this, "lottie", s.Frames / _fps * 1000, t => Seek(s, t), Easing.Linear, skip);
     }
 
-    public async void Loop(string segment)
+    public void Loop(string segment) => Safely.Run(() => LoopAsync(segment));
+
+    private async Task LoopAsync(string segment)
     {
         int request = ++_request;
         if (await FindAsync(segment) is not { } s || _request != request) return;
         Motion.Loop(this, "lottie", s.Frames / _fps * 1000, t => Seek(s, t));
     }
 
-    public async void Hold(string segment)
+    public void Hold(string segment) => Safely.Run(() => HoldAsync(segment));
+
+    private async Task HoldAsync(string segment)
     {
         int request = ++_request;
         if (await FindAsync(segment) is not { } s || _request != request) return;

@@ -60,7 +60,9 @@ public sealed class EmptyState : ContentView
     }
 
     /// <summary>Nằm sẵn trong trang mà chưa hiện thì chưa nạp hoạt họa. Dáng lặp được thì lặp, còn lại diễn một lần rồi nghỉ.</summary>
-    private async void Pose()
+    private void Pose() => Safely.Run(() => PoseAsync());
+
+    private async Task PoseAsync()
     {
         if (!IsLoaded || !IsVisible)
         {

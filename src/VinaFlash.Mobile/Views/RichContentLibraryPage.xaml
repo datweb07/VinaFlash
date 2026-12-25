@@ -12,7 +12,7 @@
     Shell.TabBarIsVisible="False"
     Title="{x:Static strings:AppStrings.ThuVienDocNghe}">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*">
+    <Grid SafeAreaEdges="All" RowDefinitions="Auto,Auto,Auto,*">
 
         <!-- 1. Thanh tiêu đề -->
         <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.ThuVienDocNghe}" ShowBack="True" BackCommand="{Binding GoBackCommand}" />

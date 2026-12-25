@@ -71,14 +71,14 @@ public partial class DecksViewModel : BaseViewModel
         SyncThemeLabel();
     }
 
-    [RelayCommand]
-    public async Task LoadDecksAsync()
-    {
-        if (IsBusy)
-        {
-            return;
-        }
+    // Đóng hộp thoại xóa làm trang tự tải lại, trùng lúc với lần tải sau khi xóa
+    private readonly ReloadGate _reload = new();
 
+    [RelayCommand]
+    public Task LoadDecksAsync() => _reload.RunAsync(ReadDecksAsync);
+
+    private async Task ReadDecksAsync()
+    {
         try
         {
             IsBusy = true;

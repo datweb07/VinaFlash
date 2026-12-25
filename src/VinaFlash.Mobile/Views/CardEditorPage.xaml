@@ -11,7 +11,7 @@
     Shell.TabBarIsVisible="False"
     Title="{Binding Title}">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid SafeAreaEdges="All" RowDefinitions="Auto,*">
         <components:TabHeader Title="{Binding Title}" ShowBack="True" />
 
     <ScrollView Grid.Row="1">

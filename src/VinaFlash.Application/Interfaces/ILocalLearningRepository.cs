@@ -40,6 +40,22 @@ public interface ILocalLearningRepository
 
     Task<LocalProfileStatsDto> GetProfileStatsAsync(CancellationToken ct = default);
     Task UpdatePreferencesLocallyAsync(int dailyGoalXp, string timeZoneId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Mở khóa các bài đầu theo bài xếp lớp: không XP, không chuỗi ngày, đúng như máy chủ.
+    /// Kết quả được giữ lại để gửi khi có tài khoản.
+    /// </summary>
+    Task UnlockByPlacementAsync(SubmitPlacementRequest result, IReadOnlyList<Guid> lessonIds, CancellationToken ct = default);
+
+    Task<SubmitPlacementRequest?> GetPendingPlacementAsync(CancellationToken ct = default);
+
+    Task ClearPendingPlacementAsync(CancellationToken ct = default);
+
+    /// <summary>Mục tiêu ngày chọn trên máy mà máy chủ chưa biết; null nếu không có gì cần gửi.</summary>
+    Task<UpdateLearningPreferencesRequest?> GetPendingPreferencesAsync(CancellationToken ct = default);
+
+    /// <summary>Máy chủ đã nhận mục tiêu, hoặc bỏ lựa chọn trên máy để theo tài khoản vừa đăng nhập.</summary>
+    Task ClearPendingPreferencesAsync(CancellationToken ct = default);
     /// <summary>Toàn bộ từ vựng của các bài đã đóng kèm app, để chọn "Từ của ngày".</summary>
     Task<IReadOnlyList<VocabularyItemDto>> GetAllVocabularyAsync(CancellationToken ct = default);
     /// <summary>Những ngày có học (được XP) ghi trên máy này, trong một tháng.</summary>
