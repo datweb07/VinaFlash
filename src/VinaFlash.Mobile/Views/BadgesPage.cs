@@ -19,6 +19,8 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
     {
     }
 
+    protected override (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachHuyHieu, AppStrings.KhachHuyHieu2, GuestPeek.Badges());
+
     protected override string CacheName => "badges";
 
     protected override async Task<Result<BadgesData>> FetchAsync()
@@ -41,13 +43,9 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
         _ => AppStrings.ChuaMoKhoa
     };
 
-    /// <summary>Viền theo hạng: đồng, bạc, vàng, kim cương. Chưa mở thì là huy hiệu bạc mờ.</summary>
-    public static string MedalImage(MedalTier tier) => tier == MedalTier.None ? "medal_silver.png" : $"medal_{tier.ToString().ToLowerInvariant()}.png";
-
     private View AchievementCard(Achievement2Dto a)
     {
-        var art = Picture(MedalImage(a.AchievedTier), 64);
-        art.Opacity = a.IsUnlocked ? 1 : 0.35;
+        var art = new MedalView(a.AchievedTier, a.RuleType, 72);
         var views = new List<View>
         {
             Line(art, Column(
@@ -76,7 +74,7 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
                 Children =
                 {
                     Centered(AppStrings.VinaflashThanhTichHocTap, "VfLabel"),
-                    new Image { Source = MedalImage(a.AchievedTier), HeightRequest = 120 },
+                    new MedalView(a.AchievedTier, a.RuleType, 140),
                     Centered(TierName(a), "VfLabel"),
                     Centered(a.Title, "VfTitle"),
                     Centered(a.Description, "VfCaption"),

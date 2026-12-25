@@ -22,6 +22,8 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
     {
     }
 
+    protected override (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachNhiemVu, AppStrings.KhachNhiemVu2, GuestPeek.Quests());
+
     protected override string CacheName => "quests";
 
     protected override async Task<Result<QuestsData>> FetchAsync()
@@ -51,7 +53,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         {
             rows.Add(() => new EventBadge
             {
-                IconSource = "chest_ready.png",
+                IconSource = VfIcons.Chest,
                 EventName = ev.Name,
                 EndsAtUtc = ev.EndsAtUtc,
                 Command = new Command(async () => await Shell.Current.GoToAsync("seasonal-events"))
@@ -63,7 +65,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         {
             rows.Add(() => new ListRow
             {
-                IconSource = "ic_add_friend.png",
+                IconSource = VfIcons.AddFriend,
                 Title = AppStrings.MoiBanCungLamNhiemVu,
                 Command = new Command(async () => await Shell.Current.GoToAsync("friend-engagement"))
             });
@@ -79,7 +81,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
 
         rows.Add(() => new ListRow
         {
-            IconSource = "cup_gold.png",
+            IconSource = VfIcons.Badges,
             Title = AppStrings.TuHuyHieu,
             Command = new Command(async () => await Shell.Current.GoToAsync("badges"))
         });
@@ -138,11 +140,11 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
             PartnerName = quest.PartnerDisplayName
         };
         var people = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
-        people.Add(new AvatarBubble { DisplayName = AppStrings.Toi2, Size = 40 });
+        people.Add(new AvatarBubble { DisplayName = AppStrings.Toi2, Avatar = Service<MyAvatar>().Current, Size = 48 });
         var title = Styled(quest.Title, "VfBody");
         title.HorizontalTextAlignment = TextAlignment.Center;
         people.Add(title, 1);
-        people.Add(new AvatarBubble { DisplayName = quest.PartnerDisplayName, Size = 40 }, 2);
+        people.Add(new AvatarBubble { DisplayName = quest.PartnerDisplayName, UserId = quest.PartnerUserId, Avatar = quest.PartnerAvatar, Size = 48 }, 2);
 
         var views = new List<View>
         {
@@ -169,6 +171,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
     private async Task NudgeAsync(Guid friendId)
     {
         var result = await Api.NudgeFriendAsync(friendId);
+        if (result.IsSuccess) Cheer(SoundEffect.Message);
         if (result.IsSuccess) Toast(result.Value!.Message);
         else await Dialogs.AlertAsync(AppStrings.ChuaNhacDuoc, result.UserMessage(AppStrings.BanThuLaiSauNhe));
     }

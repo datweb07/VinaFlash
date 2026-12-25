@@ -15,26 +15,15 @@
     <Grid RowDefinitions="Auto,Auto,*">
 
         <!-- 1. Thanh tiêu đề -->
-        <Grid Grid.Row="0"
-              ColumnDefinitions="Auto,*,Auto"
-              Padding="16,14"
-              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
-            <components:OutlinedButton Grid.Column="0"
-                                       Text="{x:Static strings:AppStrings.Back}"
-                                       IsCompact="True"
-                                       Tone="Neutral"
-                                       Command="{Binding GoBackCommand}" />
-            <Label Grid.Column="1"
-                   Text="{x:Static strings:AppStrings.TrinhDoMucTieu}"
-                   Style="{StaticResource VfHeading}"
-                   HorizontalTextAlignment="Center"
-                   VerticalTextAlignment="Center" />
-            <components:OutlinedButton Grid.Column="2"
-                                       Text="{x:Static strings:AppStrings.ChiaSe2}"
-                                       IsCompact="True"
-                                       Tone="Accent"
-                                       Command="{Binding RequestShareCardCommand}" />
-        </Grid>
+        <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.TrinhDoMucTieu}" ShowBack="True" BackCommand="{Binding GoBackCommand}">
+            <components:TabHeader.Trailing>
+                <components:OutlinedButton
+                                           Text="{x:Static strings:AppStrings.ChiaSe2}"
+                                           IsCompact="True"
+                                           Tone="Accent"
+                                           Command="{Binding RequestShareCardCommand}" />
+            </components:TabHeader.Trailing>
+        </components:TabHeader>
 
         <!-- 2. 3 Tab con -->
         <Grid Grid.Row="1"

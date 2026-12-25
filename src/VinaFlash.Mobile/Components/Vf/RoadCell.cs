@@ -13,18 +13,27 @@ namespace VinaFlash.Mobile.Components;
 /// </summary>
 public sealed class RoadCell : ContentView
 {
-    private const string PlayIcon = "M8,5.14V19.14L19,12.14L8,5.14Z";
-    private const string CheckIcon = "M9,16.17L4.83,12L3.41,13.41L9,19L21,7L19.59,5.59L9,16.17Z";
-    private const string StarIcon = "M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z";
-    private const string LockIcon = "M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z";
+    // Mỗi chương gặp Flashy ở một dáng khác
+    private static readonly FlashyMood[] RoadMoods = [FlashyMood.Idle, FlashyMood.Think, FlashyMood.Fly, FlashyMood.Sleep];
+    private const double NodeSize = 96;
+
 
     private readonly LearnViewModel _viewModel;
+    private readonly Func<RoadItem, View> _popup;
+    private readonly Action<RoadCell> _opened;
+    private VerticalStackLayout? _stack;
+    private View? _popover;
+    private View? _hint;
     private readonly List<Border> _dots = [];
     private Func<Task>? _unlock;
     private Color? _builtWith; // màu của chế độ sáng/tối lúc dựng ô
 
-    public RoadCell(LearnViewModel viewModel)
+    /// <param name="viewModel">Biết bài nào đang chờ diễn cảnh mở khóa.</param>
+    /// <param name="popup">Dựng ruột khung nhỏ cho một nút.</param>
+    /// <param name="opened">Báo cho trang để đóng khung khác và cuộn khung này vào tầm nhìn.</param>
+    public RoadCell(LearnViewModel viewModel, Func<RoadItem, View> popup, Action<RoadCell> opened)
     {
+        (_popup, _opened) = (popup, opened);
         _viewModel = viewModel;
         this.OnDesignThemeChanged(() =>
         {
@@ -59,10 +68,12 @@ public sealed class RoadCell : ContentView
     {
         _dots.Clear();
         _unlock = null;
+        _stack = null;
+        _popover = _hint = null;
         var node = item.Node;
         if (node.Kind == RoadNodeKind.Unit) return Separator(node);
 
-        var stack = new VerticalStackLayout { Spacing = 6, HorizontalOptions = LayoutOptions.Center, TranslationX = node.Offset };
+        var stack = _stack = new VerticalStackLayout { Spacing = 6, HorizontalOptions = LayoutOptions.Center, TranslationX = node.Offset };
         var pill = node.IsCurrent ? StartPill() : null;
         if (pill is not null) stack.Add(pill);
         stack.Add(node.Kind == RoadNodeKind.Chest ? Chest(item) : Node(item, pill));
@@ -77,7 +88,7 @@ public sealed class RoadCell : ContentView
         if (item.ShowMascot)
         {
             // Linh vật đứng phía đối diện hướng lệch của nút
-            cell.Add(new FlashyView(100, canTap: true)
+            cell.Add(new FlashyView(100, RoadMoods[(item.Node.UnitNumber - 1) % RoadMoods.Length], canTap: true)
             {
                 HorizontalOptions = node.Offset > 0 ? LayoutOptions.Start : LayoutOptions.End,
                 VerticalOptions = LayoutOptions.Center,
@@ -115,7 +126,7 @@ public sealed class RoadCell : ContentView
                 VerticalOptions = LayoutOptions.Start,
                 Margin = new Thickness(0, 2 + i * 12, 0, 0),
                 TranslationX = from + (node.Offset - from) * t,
-                BackgroundColor = node.IsUnlocked && !IsPending(node) ? ThemeTokenHelper.Get("PrimaryLight") : ThemeTokenHelper.Themed("Border")
+                BackgroundColor = node.IsUnlocked && !IsPending(node) ? ThemeTokenHelper.Get(node.UnitNumber % 2 == 1 ? "PrimaryLight" : "SecondaryLight") : ThemeTokenHelper.Themed("Border")
             };
             _dots.Add(dot);
             path.Add(dot);
@@ -161,58 +172,70 @@ public sealed class RoadCell : ContentView
     private View Node(RoadItem item, View? pill)
     {
         var node = item.Node;
-        var (face, shadow) = node.IsCompleted || node.IsCurrent ? ("PrimaryLight", "PrimaryShadowLight")
-            : node.IsUnlocked ? ("SecondaryLight", "SecondaryShadowLight")
-            : ("DisabledBgLight", "NodeLockedShadow");
-        var icon = !node.IsUnlocked ? LockIcon
-            : node.Kind == RoadNodeKind.Review ? StarIcon
-            : node.IsCompleted ? CheckIcon
-            : PlayIcon;
+        string tone = node.UnitNumber % 2 == 1 ? "Primary" : "Secondary";
+        Color face = Themed(node.IsUnlocked ? $"{tone}Light" : null, "SurfaceElevated"), shadow = Themed(node.IsUnlocked ? $"{tone}ShadowLight" : null, "Border");
+        var ink = node.IsUnlocked ? ThemeTokenHelper.Get("OnColor") : ThemeTokenHelper.Themed("TextMuted");
+        var glyph = node.Kind == RoadNodeKind.Review ? VfGlyphs.Review : VfGlyphs.Of(LessonTopics.Of(node.Title));
 
-        var holder = new Grid { WidthRequest = 86, HeightRequest = 86, HorizontalOptions = LayoutOptions.Center };
+        var holder = new Grid { WidthRequest = NodeSize, HeightRequest = NodeSize, HorizontalOptions = LayoutOptions.Center };
 
         Border? ring = null;
         if (node.IsCurrent)
         {
             ring = new Border
             {
-                WidthRequest = 80,
-                HeightRequest = 80,
-                StrokeThickness = 3,
+                WidthRequest = 92,
+                HeightRequest = 92,
+                StrokeThickness = 4,
                 StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusRound },
-                Stroke = new SolidColorBrush(ThemeTokenHelper.Get("PrimaryLight")),
+                Stroke = new SolidColorBrush(face),
                 BackgroundColor = Colors.Transparent,
                 HorizontalOptions = LayoutOptions.Center,
                 VerticalOptions = LayoutOptions.Center,
                 InputTransparent = true
             };
-            Motion.Breathe(ring, 0.94, 1.09, 0.6, 1500);
+            Motion.Breathe(ring, 1, 1.08, 0.5, 1500);
             holder.Add(ring);
         }
 
-        var body = new Grid { WidthRequest = 64, HeightRequest = 64, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center, InputTransparent = true };
-        var bottom = Disc(ThemeTokenHelper.Get(shadow), LayoutOptions.End);
+        // Đĩa dày: bóng đổ thấp hơn mặt 8dp, mặt có vệt sáng phía trên
+        var body = new Grid { WidthRequest = 74, HeightRequest = 74, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center, InputTransparent = true };
+        var bottom = Disc(shadow, LayoutOptions.End);
         body.Add(bottom);
-        var top = Disc(ThemeTokenHelper.Get(face), LayoutOptions.Start);
-        var symbol = Symbol(icon, node.IsUnlocked ? "OnColor" : "TextMutedLight");
-        top.Content = symbol;
+        var top = Disc(face, LayoutOptions.Start);
+        var symbol = VfGlyphs.Draw(glyph, 32, ink);
+        var layers = new Grid();
+        if (node.IsUnlocked)
+        {
+            layers.Add(new BoxView
+            {
+                WidthRequest = 26, HeightRequest = 6, CornerRadius = DesignTokens.RadiusLabel, Rotation = -24, Opacity = 0.45,
+                Color = ThemeTokenHelper.Get("OnColor"), HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Start, Margin = new Thickness(11, 12, 0, 0)
+            });
+        }
+
+        layers.Add(symbol);
+        top.Content = layers;
         body.Add(top);
         holder.Add(body);
 
-        // Nhấn thì mặt nút lún xuống sát bóng đổ, thả ra thì nảy lên
+        // Trạng thái nói bằng huy hiệu nhỏ ở góc, để hình chủ đề luôn còn đó
+        View? padlock = null;
+        if (!node.IsUnlocked) holder.Add(padlock = Corner(VfGlyphs.Lock, "TextMuted", "Border"));
+        else if (node.IsCompleted) holder.Add(Corner(VfGlyphs.Check, null, "Canvas"));
+
         AddTap(holder, item, top,
-            $"{node.Title}, {(node.IsCompleted ? AppStrings.DaXong : node.IsCurrent ? AppStrings.BaiDangHoc : node.IsUnlocked ? AppStrings.DaMo : AppStrings.DangKhoa)}");
+            $"{node.Title}, {(node.IsCompleted ? AppStrings.DaXong : node.IsCurrent ? AppStrings.BaiDangHoc : node.IsUnlocked ? AppStrings.DaMo : AppStrings.DangKhoa)}",
+            padlock ?? symbol);
         if (IsPending(node)) PrepareUnlock();
         return holder;
 
         void PrepareUnlock()
         {
-            Color lockedFace = ThemeTokenHelper.Get("DisabledBgLight"), lockedShadow = ThemeTokenHelper.Get("NodeLockedShadow");
-            var padlock = Symbol(LockIcon, "TextMutedLight");
-            // Ổ khóa nằm ngoài mặt nút để lúc bật ra không bị viền tròn cắt mất
-            padlock.Margin = new Thickness(0, 0, 0, 6);
-            body.Add(padlock);
-            symbol.Opacity = 0;
+            Color lockedFace = ThemeTokenHelper.Themed("SurfaceElevated"), lockedShadow = ThemeTokenHelper.Themed("Border"), muted = ThemeTokenHelper.Themed("TextMuted");
+            var badge = Corner(VfGlyphs.Lock, "TextMuted", "Border");
+            holder.Insert(holder.Count - 1, badge);
+            symbol.Fill = new SolidColorBrush(muted);
             (top.BackgroundColor, bottom.BackgroundColor) = (lockedFace, lockedShadow);
             if (ring is not null) ring.IsVisible = false;
             if (pill is not null) pill.Opacity = 0;
@@ -220,21 +243,21 @@ public sealed class RoadCell : ContentView
             _unlock = async () =>
             {
                 var services = IPlatformApplication.Current!.Services;
-                var primary = ThemeTokenHelper.Get("PrimaryLight");
                 foreach (var dot in _dots.ToArray())
                 {
-                    _ = Motion.Tint(dot, "tint", dot.BackgroundColor, primary, c => dot.BackgroundColor = c);
+                    _ = Motion.Tint(dot, "tint", dot.BackgroundColor, face, c => dot.BackgroundColor = c);
                     _ = Motion.Pulse(dot, 1.6);
                     await Motion.Delay(110);
                 }
 
-                await Motion.Shake(padlock, 4, 3, MotionTokens.Standard);
+                await Motion.Shake(badge, 4, 3, MotionTokens.Standard);
                 services.GetService<ISoundEffectService>()?.Play(SoundEffect.WordSnap);
                 services.GetService<IHapticFeedbackService>()?.Play(HapticEffect.Success);
-                _ = Motion.FlyTo(padlock, 30, -46, bend: -24, endScale: 0.7, milliseconds: MotionTokens.Emphasis);
-                _ = Motion.Fade(padlock, 0, MotionTokens.Emphasis);
-                _ = Motion.Tint(top, "tint", lockedFace, ThemeTokenHelper.Get(face), c => top.BackgroundColor = c, MotionTokens.Standard);
-                _ = Motion.Tint(bottom, "tint", lockedShadow, ThemeTokenHelper.Get(shadow), c => bottom.BackgroundColor = c, MotionTokens.Standard);
+                _ = Motion.FlyTo(badge, 24, -56, bend: -24, endScale: 0.7, milliseconds: MotionTokens.Emphasis);
+                _ = Motion.Fade(badge, 0, MotionTokens.Emphasis);
+                _ = Motion.Tint(top, "tint", lockedFace, face, c => top.BackgroundColor = c, MotionTokens.Standard);
+                _ = Motion.Tint(bottom, "tint", lockedShadow, shadow, c => bottom.BackgroundColor = c, MotionTokens.Standard);
+                symbol.Fill = new SolidColorBrush(ink);
                 _ = Motion.PopIn(symbol);
                 await Motion.Pulse(body, 1.22, MotionTokens.Emphasis);
                 if (ring is not null) ring.IsVisible = true;
@@ -242,25 +265,30 @@ public sealed class RoadCell : ContentView
             };
         }
 
-        static Microsoft.Maui.Controls.Shapes.Path Symbol(string icon, string color) => new()
+        static Color Themed(string? fixedKey, string themedKey) => fixedKey is null ? ThemeTokenHelper.Themed(themedKey) : ThemeTokenHelper.Get(fixedKey);
+
+        static Border Corner(string glyph, string? ink, string rim) => new()
         {
-            Data = (Geometry?)new PathGeometryConverter().ConvertFromInvariantString(icon),
-            Fill = new SolidColorBrush(ThemeTokenHelper.Get(color)),
-            Aspect = Stretch.Uniform,
-            WidthRequest = 24,
-            HeightRequest = 24,
-            HorizontalOptions = LayoutOptions.Center,
-            VerticalOptions = LayoutOptions.Center
+            WidthRequest = 28,
+            HeightRequest = 28,
+            StrokeThickness = 2,
+            Stroke = new SolidColorBrush(ThemeTokenHelper.Themed(rim)),
+            StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusRound },
+            BackgroundColor = ink is null ? ThemeTokenHelper.Get("GoldLight") : ThemeTokenHelper.Themed("Canvas"),
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.End,
+            InputTransparent = true,
+            Content = VfGlyphs.Draw(glyph, 15, ink is null ? ThemeTokenHelper.Get("OnGold") : ThemeTokenHelper.Themed(ink))
         };
 
         static Border Disc(Color color, LayoutOptions vertical) => new()
         {
-            WidthRequest = 64,
-            HeightRequest = 58,
+            WidthRequest = 74,
+            HeightRequest = 66,
             VerticalOptions = vertical,
             BackgroundColor = color,
             StrokeThickness = 0,
-            StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusRound }
+            StrokeShape = new Ellipse()
         };
     }
 
@@ -279,32 +307,114 @@ public sealed class RoadCell : ContentView
         }
         else
         {
-            image = new Image { Source = item.ChestOpened ? "chest_open.png" : "chest_locked.png", WidthRequest = 76, HeightRequest = 76 };
+            image = new Image { Source = item.ChestOpened ? VfIcons.ChestOpened : VfIcons.ChestLocked, WidthRequest = 76, HeightRequest = 76 };
         }
 
         image.HorizontalOptions = image.VerticalOptions = LayoutOptions.Center;
         var holder = new Grid { WidthRequest = 86, HeightRequest = 86, HorizontalOptions = LayoutOptions.Center, Children = { image } };
         var slot = new ContentView { Content = holder };
         AddTap(holder, item, slot,
-            item.ChestOpened ? AppStrings.RuongDaMo : ready ? AppStrings.RuongSanSang : AppStrings.RuongDangKhoa);
+            item.ChestOpened ? AppStrings.RuongDaMo : ready ? AppStrings.RuongSanSang : AppStrings.RuongDangKhoa, image);
         return slot;
     }
 
     /// <summary>Nút trong suốt phủ lên trên: nhận chạm ổn định trong danh sách cuộn và báo lúc nhấn, lúc thả.</summary>
-    private void AddTap(Grid holder, RoadItem item, VisualElement face, string description)
+    private void AddTap(Grid holder, RoadItem item, VisualElement face, string description, VisualElement symbol)
     {
         var button = new Button
         {
             BackgroundColor = Colors.Transparent,
             BorderWidth = 0,
             CornerRadius = (int)DesignTokens.RadiusRound,
-            WidthRequest = 86,
-            HeightRequest = 86,
-            Command = _viewModel.TapCommand,
-            CommandParameter = item
+            WidthRequest = NodeSize,
+            HeightRequest = NodeSize,
+            Command = new Command(() =>
+            {
+                if (item.Node.IsUnlocked) TogglePopover(item);
+                else _ = RefuseAsync(item, symbol);
+            })
         };
-        PressBehavior.Attach(button, face, () => 6);
+        PressBehavior.Attach(button, face, () => 7);
         SemanticProperties.SetDescription(button, description);
         holder.Add(button);
+    }
+
+    /// <summary>Chạm nút đang khóa: ổ khóa lắc và một nhãn nhỏ nói cần làm gì, không mở bảng chắn cả màn hình.</summary>
+    private async Task RefuseAsync(RoadItem item, VisualElement symbol)
+    {
+        if (Content is not Grid cell || _hint is not null) return;
+        var text = item.Node.LockedHint ?? AppStrings.BaiNayChuaMo;
+        var label = new Label { Text = text, FontFamily = "NunitoBold", FontSize = DesignTokens.FontCaption, HorizontalTextAlignment = TextAlignment.Center, TextColor = ThemeTokenHelper.Themed("Canvas") };
+        var hint = _hint = new Border
+        {
+            Content = label,
+            Padding = new Thickness(12, 8),
+            MaximumWidthRequest = 240,
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusSmall },
+            BackgroundColor = ThemeTokenHelper.Themed("TextPrimary"),
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Start,
+            TranslationX = item.Node.Offset,
+            ZIndex = 5,
+            InputTransparent = true
+        };
+        if (cell.RowDefinitions.Count > 0) Grid.SetRowSpan(hint, 2);
+        cell.Add(hint);
+        SemanticScreenReader.Announce(text);
+        var services = IPlatformApplication.Current!.Services;
+        services.GetService<ISoundEffectService>()?.Play(SoundEffect.Locked);
+        services.GetService<IHapticFeedbackService>()?.Play(HapticEffect.Error);
+        _ = Motion.PopIn(hint, 0.8);
+        await Motion.Shake(symbol, 5, 3);
+        await Motion.Delay(2200);
+        await Motion.Fade(hint, 0);
+        cell.Remove(hint);
+        if (_hint == hint) _hint = null;
+    }
+
+    /// <summary>Khung nhỏ có mũi tên mọc ra ngay dưới nút, nên người học không rời mắt khỏi lộ trình.</summary>
+    private void TogglePopover(RoadItem item)
+    {
+        if (_popover is not null)
+        {
+            ClosePopover();
+            return;
+        }
+
+        if (_stack is null) return;
+        var arrow = new Polygon
+        {
+            Points = [new Point(0, 12), new Point(12, 0), new Point(24, 12)],
+            Fill = new SolidColorBrush(ThemeTokenHelper.Themed("SurfaceElevated")),
+            HorizontalOptions = LayoutOptions.Center,
+            WidthRequest = 24,
+            HeightRequest = 12
+        };
+        var card = new Border
+        {
+            Content = _popup(item),
+            Padding = new Thickness(DesignTokens.Space16),
+            WidthRequest = 280,
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusCard },
+            BackgroundColor = ThemeTokenHelper.Themed("SurfaceElevated"),
+            // Nút lệch sang bên thì khung lùi lại để không tràn mép màn hình
+            TranslationX = -item.Node.Offset * 0.55
+        };
+        _popover = new VerticalStackLayout { Children = { arrow, card }, AnchorY = 0 };
+        _stack.Add(_popover);
+        _opened(this);
+        _ = Motion.PopIn(_popover, 0.7);
+    }
+
+    /// <summary>Đang mở khung nhỏ của mục nào; null nếu không mở.</summary>
+    public RoadItem? OpenItem => _popover is null ? null : BindingContext as RoadItem;
+
+    public void ClosePopover()
+    {
+        if (_popover is not { } open) return;
+        _popover = null;
+        _stack?.Remove(open);
     }
 }

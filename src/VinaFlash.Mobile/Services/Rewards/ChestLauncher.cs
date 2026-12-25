@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Components;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Effects;
@@ -76,7 +77,7 @@ public sealed class ChestLauncher(
     });
 
     public Task<bool> OpenGiftAsync(GiftInboxItemDto gift) =>
-        OpenAsync(new ChestSkin(Title: gift.GiftName, Sender: gift.SenderDisplayName, IsGift: true, AutoOpen: true), async () =>
+        OpenAsync(new ChestSkin(Title: gift.GiftName, Sender: gift.SenderDisplayName, SenderAvatar: gift.SenderAvatar ?? AvatarDefaults.For(gift.SenderUserId), IsGift: true, AutoOpen: true), async () =>
         {
             var result = await api.OpenGiftAsync(gift.GiftId);
             if (result.Value is not { } opened) return Failed(result.UserMessage(AppStrings.KiemTraKetNoiRoiThu));
@@ -84,7 +85,7 @@ public sealed class ChestLauncher(
             if (opened.IsAlreadyOpened) return new(null, AppStrings.QuaDaMoTruocDo, CanRetry: false);
             return opened.RewardKind == GiftRewardKind.Coins
                 ? Got(opened.RewardAmount, 0)
-                : new(new ChestLoot(0, 0, opened.GiftName, opened.RewardKind == GiftRewardKind.StreakFreeze ? "shield.png" : "xp.png"));
+                : new(new ChestLoot(0, 0, opened.GiftName, opened.RewardKind == GiftRewardKind.StreakFreeze ? VfIcons.StreakFreeze : VfIcons.Xp));
         });
 
     public async Task<ClaimEventRewardResponseDto?> OpenEventAsync(bool isGift, string title, string currencyName, string currencyIcon, Func<Task<Result<ClaimEventRewardResponseDto>>> claim)
@@ -108,10 +109,11 @@ public sealed class ChestLauncher(
     private static string? ItemImage(string? code) => code switch
     {
         null => null,
-        _ when code.Contains("freeze", StringComparison.OrdinalIgnoreCase) => "shield.png",
-        _ when code.StartsWith("title", StringComparison.OrdinalIgnoreCase) => "cup_gold.png",
-        _ when code.StartsWith("hat_", StringComparison.Ordinal) || code.StartsWith("frame_", StringComparison.Ordinal) => "ic_profile.png",
-        _ => "chest_ready.png"
+        _ when code.Contains("freeze", StringComparison.OrdinalIgnoreCase) => VfIcons.StreakFreeze,
+        _ when code.StartsWith("title", StringComparison.OrdinalIgnoreCase) => VfIcons.ProfileTitle,
+        _ when code.StartsWith("frame_", StringComparison.Ordinal) => VfIcons.AvatarFrame,
+        _ when code.StartsWith("hat_", StringComparison.Ordinal) => VfIcons.Outfit,
+        _ => VfIcons.Chest
     };
 
     private Task<bool> OpenAsync(string palette, Func<Task<ChestClaim<ChestLoot>>> claim) => OpenAsync(new ChestSkin(palette), claim);

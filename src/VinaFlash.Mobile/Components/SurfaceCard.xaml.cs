@@ -30,8 +30,6 @@ public class SurfaceCard : Border
         nameof(TapCommandParameter), typeof(object), typeof(SurfaceCard),
         propertyChanged: (b, _, _) => ((SurfaceCard)b).SyncTapGesture());
 
-    private TapGestureRecognizer? _tapGesture;
-
     public Thickness CardPadding
     {
         get => (Thickness)GetValue(CardPaddingProperty);
@@ -74,25 +72,38 @@ public class SurfaceCard : Border
         Stroke = new SolidColorBrush(ThemeTokenHelper.Themed("Border"));
     }
 
+    private Button? _touch;
+
+    /// <summary>Có lệnh thì phủ nút trong suốt lên thẻ, để thẻ lún và rung như mọi nút khác.</summary>
     private void SyncTapGesture()
     {
-        if (TapCommand is null)
+        if (_touch is not null)
         {
-            if (_tapGesture is not null)
-            {
-                GestureRecognizers.Remove(_tapGesture);
-                _tapGesture = null;
-            }
+            _touch.Command = TapCommand;
+            _touch.CommandParameter = TapCommandParameter;
             return;
         }
 
-        if (_tapGesture is null)
+        if (TapCommand is null || Content is not { } inner) return;
+        // Nút phủ cả phần đệm của thẻ
+        _touch = new Button
         {
-            _tapGesture = new TapGestureRecognizer();
-            GestureRecognizers.Add(_tapGesture);
-        }
-
-        _tapGesture.Command = TapCommand;
-        _tapGesture.CommandParameter = TapCommandParameter;
+            BackgroundColor = Colors.Transparent, BorderWidth = 0, Padding = 0, MinimumHeightRequest = 0,
+            Margin = new Thickness(-Padding.Left, -Padding.Top, -Padding.Right, -Padding.Bottom),
+            Command = TapCommand, CommandParameter = TapCommandParameter
+        };
+        SemanticProperties.SetDescription(_touch, SemanticProperties.GetDescription(this) ?? Spoken(inner));
+        PressBehavior.Attach(_touch, this);
+        Content = null;
+        Content = new Grid { Children = { inner, _touch } };
     }
+
+    protected override void OnPropertyChanged(string? propertyName = null)
+    {
+        base.OnPropertyChanged(propertyName);
+        if (propertyName == nameof(Content) && _touch is null && TapCommand is not null) SyncTapGesture();
+    }
+
+    /// <summary>Nút phủ kín thẻ nên trình đọc màn hình cần nghe lại chữ trong thẻ.</summary>
+    private static string Spoken(View view) => string.Join(", ", view.GetVisualTreeDescendants().OfType<Label>().Select(l => l.Text).Where(s => !string.IsNullOrWhiteSpace(s)));
 }

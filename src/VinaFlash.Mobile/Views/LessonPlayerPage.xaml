@@ -18,7 +18,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" Padding="8,8,16,8" VerticalOptions="Center"
               IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
             <components:VfIconButton Grid.Column="0"
-                                     IconSource="ic_close.png"
+                                     IconSource="{x:Static components:VfIcons.Close}"
                                      Description="{x:Static strings:AppStrings.ThoatBaiHoc}"
                                      Command="{Binding ExitLessonCommand}" />
 
@@ -67,45 +67,45 @@
         </Grid>
 
         <!-- NỘI DUNG BÀI TẬP -->
-        <ScrollView Grid.Row="1"
+        <ScrollView x:Name="Scroller" Grid.Row="1"
                     IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
-            <VerticalStackLayout Spacing="16" Padding="16,8,16,16">
+            <!-- Cao ít nhất bằng khung nhìn để phần trả lời nằm giữa chỗ trống, vừa tầm ngón cái -->
+            <Grid x:Name="Exercise" RowDefinitions="Auto,*" RowSpacing="20" Padding="16,8,16,16">
+            <VerticalStackLayout Spacing="16">
 
                 <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
                     <Label Text="{Binding ErrorMessage}"
                            TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
                 </Border>
 
-                <components:Chip Text="{Binding ExerciseTypeLabel}" Tone="Accent" />
-
                 <Label Text="{Binding Prompt}" Style="{StaticResource VfTitle}" />
 
-                <!-- Nút phát âm (TTS) cho bài Nghe / Trắc nghiệm có audio -->
-                <components:OutlinedButton
-                    IsVisible="{Binding HasAudio}"
-                    Text="{x:Static strings:AppStrings.NghePhatAm}"
-                    Tone="Accent"
-                    HorizontalOptions="Start"
-                    Command="{Binding PlayAudioCommand}" />
+                <!-- Bài nghe: loa là thứ chính trên màn hình -->
+                <HorizontalStackLayout IsVisible="{Binding IsListening}" Spacing="20" HorizontalOptions="Center" Margin="0,8">
+                    <components:RoundButton Size="104" Icon="{x:Static components:VfIcons.SpeakerOnColor}" Description="{x:Static strings:AppStrings.NgheLaiCau}" Command="{Binding PlayAudioCommand}" />
+                    <components:RoundButton Size="64" IsQuiet="True" Icon="{x:Static components:VfIcons.SpeakerSlow}" Description="{x:Static strings:AppStrings.NgheCham}" Command="{Binding PlaySlowCommand}" />
+                </HorizontalStackLayout>
 
-                <!-- Câu gốc / Câu điền từ (tối giản không bọc khối xám, chỉ có vạch nhấn mỏng bên trái) -->
-                <Grid ColumnDefinitions="3,*"
-                      ColumnSpacing="12"
-                      Padding="0,4"
-                      IsVisible="{Binding SourceText, Converter={StaticResource StringNotNullOrEmptyConverter}}">
-                    <Border Grid.Column="0"
-                             StrokeThickness="0"
-                             StrokeShape="RoundRectangle 999"
-                             BackgroundColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}" />
-                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasSourceRow}">
+                    <HorizontalStackLayout Spacing="12" Margin="0,0,12,0" IsVisible="{Binding HasSideAudio}">
+                    <components:RoundButton Size="52" Icon="{x:Static components:VfIcons.SpeakerOnColor}"
+                                            Description="{x:Static strings:AppStrings.NgheLaiCau}" Command="{Binding PlayAudioCommand}" />
+                    <components:RoundButton Size="44" IsQuiet="True" Icon="{x:Static components:VfIcons.SpeakerSlow}"
+                                            Description="{x:Static strings:AppStrings.NgheCham}" Command="{Binding PlaySlowCommand}" />
+                    </HorizontalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
                         <Label Text="{Binding SourceText}"
+                               IsVisible="{Binding SourceText, Converter={StaticResource StringNotNullOrEmptyConverter}}"
                                FontFamily="NunitoExtraBold"
-                               FontSize="{StaticResource FontHeading}" />
+                               FontSize="{StaticResource FontTitle}" />
                         <Label Text="{Binding HintText, StringFormat={x:Static strings:AppStrings.GoiYFormat}}"
                                Style="{StaticResource VfCaption}"
                                IsVisible="{Binding HintText, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                     </VerticalStackLayout>
                 </Grid>
+            </VerticalStackLayout>
+
+            <Grid x:Name="Answers" Grid.Row="1" VerticalOptions="Center">
 
                 <!-- 1. MULTIPLE CHOICE / LISTEN CHOOSE -->
                 <VerticalStackLayout IsVisible="{Binding IsChoiceMode}"
@@ -157,7 +157,7 @@
                         <BoxView HeightRequest="2"
                                  BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
 
-                        <Grid Padding="2,10" MinimumHeightRequest="64" BackgroundColor="Transparent">
+                        <Grid Padding="2,10" MinimumHeightRequest="116" BackgroundColor="Transparent">
                             <Grid.GestureRecognizers>
                                 <DropGestureRecognizer AllowDrop="True"
                                                        DragOver="OnWordDragOver"
@@ -179,7 +179,7 @@
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="vm:WordTokenItem">
                                         <!-- Nút từ sát nhau trên dòng căn lề -->
-                                        <Grid Margin="0,0,6,6" HeightRequest="42" BackgroundColor="Transparent">
+                                        <Grid Margin="0,0,6,8" HeightRequest="50" MinimumWidthRequest="52" FlexLayout.Shrink="0" BackgroundColor="Transparent">
                                             <Grid.GestureRecognizers>
                                                 <TapGestureRecognizer Tapped="OnSelectedWordTapped" />
                                                 <DragGestureRecognizer CanDrag="True" DragStarting="OnSelectedWordDragStarting" DropCompleted="OnWordDragEnded" />
@@ -189,13 +189,13 @@
                                                                        Drop="OnSelectedWordDropped" />
                                             </Grid.GestureRecognizers>
 
-                                            <Border HeightRequest="40"
+                                            <Border HeightRequest="48"
                                                     VerticalOptions="End"
                                                     BackgroundColor="{StaticResource SecondaryLight}"
                                                     StrokeThickness="0"
                                                     StrokeShape="RoundRectangle 12"
                                                     InputTransparent="True" />
-                                            <Border HeightRequest="40"
+                                            <Border HeightRequest="48"
                                                     VerticalOptions="Start"
                                                     BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
                                                     Stroke="{StaticResource SecondaryLight}"
@@ -204,11 +204,12 @@
                                                     Padding="12,0"
                                                     InputTransparent="True">
                                                 <Label Text="{Binding Word}"
+                                                       LineBreakMode="NoWrap"
+                                                       HorizontalTextAlignment="Center"
                                                        FontFamily="NunitoExtraBold"
                                                        FontSize="{StaticResource FontBody}"
                                                        TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
                                                        VerticalTextAlignment="Center"
-                                                       HorizontalTextAlignment="Center"
                                                        InputTransparent="True" />
                                             </Border>
                                         </Grid>
@@ -229,12 +230,12 @@
                                                    Drop="OnWordBankDropped" />
                         </Grid.GestureRecognizers>
 
-                        <FlexLayout Wrap="Wrap"
+                        <FlexLayout x:Name="WordBankLayout" Wrap="Wrap"
                                     JustifyContent="Center"
                                     BindableLayout.ItemsSource="{Binding WordBank}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:WordTokenItem">
-                                    <Grid Margin="0,0,8,10" HeightRequest="44" BackgroundColor="Transparent">
+                                    <Grid Margin="0,0,8,10" HeightRequest="50" MinimumWidthRequest="52" FlexLayout.Shrink="0" BackgroundColor="Transparent">
                                         <Grid.GestureRecognizers>
                                             <TapGestureRecognizer Tapped="OnBankWordTapped" />
                                             <DropGestureRecognizer AllowDrop="True"
@@ -243,7 +244,7 @@
                                         </Grid.GestureRecognizers>
 
                                         <!-- Bóng 3D 2dp (ẩn khi đã chọn -> thành ô xám chìm) -->
-                                        <Border HeightRequest="42"
+                                        <Border HeightRequest="48"
                                                 VerticalOptions="End"
                                                 IsVisible="{Binding BankShadowVisible}"
                                                 BackgroundColor="{Binding BankBorder}"
@@ -251,7 +252,7 @@
                                                 StrokeShape="RoundRectangle 12"
                                                 InputTransparent="True" />
 
-                                        <Border HeightRequest="42"
+                                        <Border HeightRequest="48"
                                                 VerticalOptions="Start"
                                                 BackgroundColor="{Binding BankBackground}"
                                                 Stroke="{Binding BankBorder}"
@@ -260,11 +261,12 @@
                                                 Padding="14,0"
                                                 InputTransparent="True">
                                             <Label Text="{Binding Word}"
+                                                   LineBreakMode="NoWrap"
+                                                   HorizontalTextAlignment="Center"
                                                    FontFamily="NunitoExtraBold"
                                                    FontSize="{StaticResource FontBody}"
                                                    TextColor="{Binding BankTextColor}"
                                                    VerticalTextAlignment="Center"
-                                                   HorizontalTextAlignment="Center"
                                                    InputTransparent="True" />
                                         </Border>
                                     </Grid>
@@ -283,6 +285,7 @@
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:MatchPairNode">
                                 <components:AnswerOption
+                                    HeightRequest="76"
                                     Text="{Binding Text}"
                                     State="{Binding State}"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LessonPlayerViewModel}}, Path=TapMatchNodeCommand}"
@@ -297,6 +300,7 @@
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:MatchPairNode">
                                 <components:AnswerOption
+                                    HeightRequest="76"
                                     Text="{Binding Text}"
                                     State="{Binding State}"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LessonPlayerViewModel}}, Path=TapMatchNodeCommand}"
@@ -335,10 +339,11 @@
                                    Style="{StaticResource VfCaption}"
                                    HorizontalTextAlignment="Center" />
 
-                            <components:PrimaryButton Text="{Binding SpeakingMicButtonText}"
-                                                      Tone="Accent"
-                                                      ButtonEnabled="{Binding IsChecked, Converter={StaticResource InvertedBoolConverter}}"
-                                                      Command="{Binding ToggleSpeakingListenCommand}" />
+                            <components:RoundButton x:Name="MicButton" Size="96" Icon="{x:Static components:VfIcons.SpeakingOnColor}"
+                                                    Description="{Binding SpeakingMicButtonText}"
+                                                    IsEnabled="{Binding IsChecked, Converter={StaticResource InvertedBoolConverter}}"
+                                                    Command="{Binding ToggleSpeakingListenCommand}" />
+                            <Label Text="{Binding SpeakingMicButtonText}" Style="{StaticResource VfLabel}" HorizontalTextAlignment="Center" />
 
                             <components:OutlinedButton IsVisible="{Binding SpeakingPermissionDeniedPermanently}"
                                                        Text="{x:Static strings:AppStrings.MoCaiDatDeBatQuyen}"
@@ -399,6 +404,8 @@
                                             StrokeThickness="1.5"
                                             StrokeShape="RoundRectangle 8">
                                         <Label Text="{Binding Word}"
+                                               LineBreakMode="NoWrap"
+                                               HorizontalTextAlignment="Center"
                                                FontFamily="NunitoExtraBold"
                                                FontSize="{StaticResource FontCaption}"
                                                TextColor="{Binding ChipTextColor}" />
@@ -410,7 +417,8 @@
 
                 </VerticalStackLayout>
 
-            </VerticalStackLayout>
+            </Grid>
+            </Grid>
         </ScrollView>
 
         <!-- ĐÁY: nút kiểm tra, chấm xong thì bảng phản hồi trượt lên thế chỗ -->
@@ -418,7 +426,8 @@
             <components:PrimaryButton
                 Margin="16,8,16,16"
                 Text="{x:Static strings:AppStrings.KiemTraDapAn}"
-                IsVisible="{Binding IsChecked, Converter={StaticResource InvertedBoolConverter}}"
+                IsVisible="{Binding ShowCheckButton}"
+                ButtonEnabled="{Binding CanCheck}"
                 Command="{Binding CheckAnswerCommand}" />
             <components:FeedbackPanel x:Name="Feedback" Command="{Binding NextExerciseCommand}" />
         </Grid>

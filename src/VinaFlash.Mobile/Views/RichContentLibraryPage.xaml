@@ -15,22 +15,7 @@
     <Grid RowDefinitions="Auto,Auto,*">
 
         <!-- 1. Thanh tiêu đề -->
-        <Grid Grid.Row="0"
-              ColumnDefinitions="Auto,*,Auto"
-              Padding="16,14"
-              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
-            <components:OutlinedButton Grid.Column="0"
-                                       Text="{x:Static strings:AppStrings.Back}"
-                                       IsCompact="True"
-                                       Tone="Neutral"
-                                       Command="{Binding GoBackCommand}" />
-            <Label Grid.Column="1"
-                   Text="{x:Static strings:AppStrings.ThuVienDocNghe}"
-                   Style="{StaticResource VfHeading}"
-                   HorizontalTextAlignment="Center"
-                   VerticalTextAlignment="Center" />
-            <BoxView Grid.Column="2" WidthRequest="64" Color="Transparent" />
-        </Grid>
+        <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.ThuVienDocNghe}" ShowBack="True" BackCommand="{Binding GoBackCommand}" />
 
         <!-- 2. 3 Tab con -->
         <Grid Grid.Row="1"
@@ -53,10 +38,8 @@
             <ScrollView>
                 <VerticalStackLayout Padding="16,6,16,32" Spacing="14">
 
-                    <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
-                        <Label Text="{Binding ErrorMessage}"
-                               TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
-                    </Border>
+                    <components:EmptyState IsVisible="{Binding HasError}" Mood="Sleep" Title="{x:Static strings:AppStrings.ChuaTaiDuocBaiDoc}"
+                                           Description="{Binding ErrorMessage}" ActionText="{x:Static strings:AppStrings.ThuLai2}" ActionCommand="{Binding LoadCommand}" />
 
                     <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
                             Style="{StaticResource SuccessBannerStyle}">
@@ -183,16 +166,15 @@
                                             <FlexLayout Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding WordChips}">
                                                 <BindableLayout.ItemTemplate>
                                                     <DataTemplate x:DataType="vm:StoryTokenChipViewModel">
-                                                        <Border Padding="8,4" Margin="0,0,5,5" StrokeThickness="1"
+                                                        <components:TouchArea Margin="0,0,5,5" Description="{Binding DisplayText}"
+                                                                              Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=TapWordCommand}"
+                                                                              CommandParameter="{Binding LookupKey}">
+                                                        <Border Padding="8,4" StrokeThickness="1"
                                                                 Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
                                                                 StrokeShape="RoundRectangle 12">
-                                                            <Border.GestureRecognizers>
-                                                                <TapGestureRecognizer
-                                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=TapWordCommand}"
-                                                                    CommandParameter="{Binding LookupKey}" />
-                                                            </Border.GestureRecognizers>
                                                             <Label Text="{Binding DisplayText}" FontFamily="NunitoBold" FontSize="{StaticResource FontBody}" />
                                                         </Border>
+                                                        </components:TouchArea>
                                                     </DataTemplate>
                                                 </BindableLayout.ItemTemplate>
                                             </FlexLayout>

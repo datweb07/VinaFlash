@@ -123,10 +123,7 @@ public sealed class OutfitStage : CeremonyStage
         foreach (var view in new[] { _before, _after }) view.HorizontalOptions = view.VerticalOptions = LayoutOptions.Center;
         Content = new Grid { Children = { _before, _after } };
 
-        static View Portrait(AvatarConfigDto avatar) => new GraphicsView
-        {
-            Drawable = new AvatarCanvasDrawable { Config = avatar }, WidthRequest = Art * 0.9, HeightRequest = Art * 0.9
-        };
+        static View Portrait(AvatarConfigDto avatar) => new AvatarView(avatar, Art * 0.9);
     }
 
     public override Task ReadyAsync() => _after is FlashyView flashy ? flashy.ReadyAsync() : Task.CompletedTask;
@@ -194,14 +191,18 @@ public sealed class RankClimbView : Grid
     private readonly View _mine;
     private readonly View[] _others;
 
-    public RankClimbView(int rank, string name)
+    private readonly Label _rank = Text(string.Empty);
+    private readonly int _final;
+
+    public RankClimbView(int rank, string name, AvatarConfigDto? avatar)
     {
+        _final = rank;
         HeightRequest = Row * 3;
         MaximumWidthRequest = 360;
         InputTransparent = true;
         AutomationProperties.SetIsInAccessibleTree(this, false);
         _others = [Line(null), Line(null)];
-        _mine = Line((rank, name));
+        _mine = Line((_rank, name, avatar ?? AvatarDefaults.For(name)));
         Add(_others[0]);
         Add(_others[1]);
         Add(_mine);
@@ -213,6 +214,8 @@ public sealed class RankClimbView : Grid
     private void Place(double t)
     {
         double climbed = 2 * t;
+        // Mỗi lần vượt qua một dòng thì số hạng bớt đi một
+        _rank.Text = (_final + 2 - (int)Math.Round(climbed)).ToString();
         _mine.TranslationY = Row * (2 - climbed);
         // Mỗi khung trống lùi xuống đúng lúc dòng của tôi đi ngang qua
         _others[1].TranslationY = Row * (1 + Math.Clamp(climbed, 0, 1));
@@ -220,7 +223,7 @@ public sealed class RankClimbView : Grid
         _mine.Scale = 1 + 0.05 * Math.Sin(Math.PI * t);
     }
 
-    private static Border Line((int Rank, string Name)? mine)
+    private static Border Line((Label Rank, string Name, AvatarConfigDto Avatar)? mine)
     {
         View content;
         if (mine is { } me)
@@ -228,7 +231,7 @@ public sealed class RankClimbView : Grid
             content = new HorizontalStackLayout
             {
                 Spacing = DesignTokens.Space12,
-                Children = { Text(me.Rank.ToString()), new Image { Source = "ic_profile.png", WidthRequest = 28, HeightRequest = 28 }, Text(me.Name) }
+                Children = { me.Rank, new AvatarView(me.Avatar, 38) { VerticalOptions = LayoutOptions.Center }, Text(me.Name) }
             };
         }
         else
@@ -251,13 +254,13 @@ public sealed class RankClimbView : Grid
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DesignTokens.RadiusSmall },
             Content = content
         };
+    }
 
-        static Label Text(string text)
-        {
-            var label = new Label { Text = text, VerticalOptions = LayoutOptions.Center };
-            label.SetDynamicResource(StyleProperty, "VfHeading");
-            label.TextColor = ThemeTokenHelper.Get("OnColor");
-            return label;
-        }
+    private static Label Text(string text)
+    {
+        var label = new Label { Text = text, VerticalOptions = LayoutOptions.Center };
+        label.SetDynamicResource(StyleProperty, "VfHeading");
+        label.TextColor = ThemeTokenHelper.Get("OnColor");
+        return label;
     }
 }

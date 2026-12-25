@@ -14,11 +14,11 @@ public sealed class AppTabBar : VfComponent
 {
     private static readonly (string Icon, Func<string> Label, string Route)[] Tabs =
     [
-        ("tab_practice.png", () => AppStrings.TabPractice, AppRoutes.Practice),
-        ("tab_quests.png", () => AppStrings.TabQuests, AppRoutes.Quests),
-        ("tab_learn.png", () => AppStrings.TabLearn, AppRoutes.Learn),
-        ("tab_league.png", () => AppStrings.TabLeague, AppRoutes.League),
-        ("tab_social.png", () => AppStrings.TabSocial, AppRoutes.Social)
+        (VfIcons.Practice, () => AppStrings.TabPractice, AppRoutes.Practice),
+        (VfIcons.Quests, () => AppStrings.TabQuests, AppRoutes.Quests),
+        (VfIcons.Learn, () => AppStrings.TabLearn, AppRoutes.Learn),
+        (VfIcons.League, () => AppStrings.TabLeague, AppRoutes.League),
+        (VfIcons.Friends, () => AppStrings.TabSocial, AppRoutes.Social)
     ];
 
     public static readonly BindableProperty ActiveTabProperty = Prop<AppTabBar, AppTab>(nameof(ActiveTab), AppTab.Learn);
@@ -42,6 +42,12 @@ public sealed class AppTabBar : VfComponent
     protected override View Build()
     {
         var root = new Grid { HeightRequest = 94, Margin = new Thickness(DesignTokens.Space8, 0, DesignTokens.Space8, DesignTokens.Space12) };
+        // Dải nền kín sau nửa dưới thanh tab: nội dung cuộn qua không ló ra ở mép dưới và hai góc
+        root.Add(new BoxView
+        {
+            Color = ThemeTokenHelper.Themed("Canvas"), InputTransparent = true, VerticalOptions = LayoutOptions.End, HeightRequest = 32 + DesignTokens.Space12,
+            Margin = new Thickness(-DesignTokens.Space8, 0, -DesignTokens.Space8, -DesignTokens.Space12)
+        });
         root.Add(new GraphicsView
         {
             HeightRequest = 64,
@@ -198,6 +204,11 @@ public sealed class TabHeader : VfComponent
 
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
 
+    public static readonly BindableProperty BackCommandProperty = Prop<TabHeader, ICommand>(nameof(BackCommand));
+
+    /// <summary>Trang cần hỏi trước khi rời đi thì đặt lệnh riêng; để trống là quay lại trang trước.</summary>
+    public ICommand? BackCommand { get => (ICommand?)GetValue(BackCommandProperty); set => SetValue(BackCommandProperty, value); }
+
     public bool ShowBack { get => (bool)GetValue(ShowBackProperty); set => SetValue(ShowBackProperty, value); }
 
     /// <summary>Avatar ở góc trái để mở Hồ sơ.</summary>
@@ -221,12 +232,22 @@ public sealed class TabHeader : VfComponent
         };
         if (ShowBack || ShowProfile)
         {
-            var leading = new VfIconButton
+            View leading;
+            if (ShowBack)
             {
-                IconSource = ShowBack ? "ic_prev.png" : "ic_profile.png",
-                Description = ShowBack ? AppStrings.Back : AppStrings.Profile
-            };
-            leading.Clicked += (_, _) => _ = Shell.Current.GoToAsync(ShowBack ? ".." : "profile");
+                var back = new VfIconButton { IconSource = VfIcons.Back, Description = AppStrings.Back };
+                back.Clicked += (_, _) =>
+                {
+                    if (BackCommand is { } command) Execute(command);
+                    else _ = Shell.Current.GoToAsync("..");
+                };
+                leading = back;
+            }
+            else
+            {
+                leading = new ProfileButton();
+            }
+
             grid.Padding = new Thickness(8, 4, 12, 4);
             grid.Add(leading);
         }
@@ -317,7 +338,7 @@ public sealed class ListRow : VfComponent
         if (!string.IsNullOrEmpty(IconSource)) grid.Add(Icon(IconSource, 32));
         grid.Add(Text(Title, "VfHeading"), 1);
         if (BadgeCount > 0) grid.Add(Badge(BadgeCount), 2);
-        grid.Add(Icon("ic_chevron.png", 16), 3);
+        grid.Add(Icon(VfIcons.Open, 16), 3);
 
         var description = BadgeCount > 0 ? string.Format(AppStrings.MucCanLamFormat, Title, BadgeCount) : Title;
         return Tappable(grid, description, () => Execute(Command, CommandParameter));
@@ -342,7 +363,7 @@ public sealed class ListRow : VfComponent
 /// <summary>Nút chỉ có biểu tượng, vùng chạm 48dp. Bắt buộc có <see cref="Description"/> cho trình đọc màn hình.</summary>
 public sealed class VfIconButton : VfComponent
 {
-    public static readonly BindableProperty IconSourceProperty = Prop<VfIconButton, string>(nameof(IconSource), "ic_settings.png");
+    public static readonly BindableProperty IconSourceProperty = Prop<VfIconButton, string>(nameof(IconSource), VfIcons.Settings);
     public static readonly BindableProperty DescriptionProperty = Prop<VfIconButton, string>(nameof(Description), string.Empty);
     public static readonly BindableProperty BadgeCountProperty = Prop<VfIconButton, int>(nameof(BadgeCount));
     public static readonly BindableProperty CommandProperty = Prop<VfIconButton, ICommand>(nameof(Command));

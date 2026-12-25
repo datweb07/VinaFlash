@@ -342,7 +342,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     {
         ActiveSession = session;
         HasActiveSession = true;
-        ActivePersonaHeader = $"{session.PersonaName} • {session.ScenarioTitle} ({session.CefrLevel})";
+        ActivePersonaHeader = $"{session.PersonaName} · {session.ScenarioTitle} ({session.CefrLevel})";
 
         Messages.Clear();
         foreach (var msg in session.Messages)

@@ -22,7 +22,12 @@ public partial class LessonPlayerPage : ContentPage
         SpeakingWaveformView.Drawable = _viewModel.SpeakingWaveform;
         _viewModel.RequestSpeakingWaveformInvalidate += () => SpeakingWaveformView.Invalidate();
         _viewModel.AnswerChecked += OnAnswerChecked;
-        _viewModel.ExerciseLoaded += () => Feedback.Hide();
+        _viewModel.ExerciseLoaded += OnExerciseLoaded;
+        // Khung kết quả bật lên làm khung nhìn thấp đi: giữ nguyên chiều cao để đáp án không giật chỗ
+        Scroller.SizeChanged += (_, _) =>
+        {
+            if (!_viewModel.IsChecked) Exercise.MinimumHeightRequest = Math.Max(0, Scroller.Height);
+        };
         _viewModel.LessonFinished += OnLessonFinished;
         Root.Add(_combo);
         Grid.SetRowSpan(_combo, 3);
@@ -44,6 +49,20 @@ public partial class LessonPlayerPage : ContentPage
         if (_result is not null) _result.Back();
         else _viewModel.ExitLessonCommand.Execute(null);
         return true;
+    }
+
+    private bool _entered;
+
+    /// <summary>Câu mới trượt vào từ phải; câu đầu tiên hiện sẵn vì cả trang vừa chuyển cảnh.</summary>
+    private void OnExerciseLoaded()
+    {
+        Feedback.Hide();
+        if (_entered) Dispatcher.Dispatch(() =>
+        {
+            _ = Scroller.ScrollToAsync(0, 0, false);
+            _ = Motion.SlideIn(Exercise);
+        });
+        _entered = true;
     }
 
     // ---------------------------------------------------------------- Chấm một câu
@@ -94,7 +113,9 @@ public partial class LessonPlayerPage : ContentPage
         if (sender is not VisualElement element) return;
         if (element.BindingContext is not WordTokenItem token) return;
 
-        _viewModel.ToggleWordTokenCommand.Execute(token);
+        if (_viewModel.IsChecked || token.IsSelected) return;
+        _ = WordFlight.PlayAsync(Root, element, token.Word, () => _viewModel.ToggleWordTokenCommand.Execute(token),
+            () => AnswerFlexLayout.Children.OfType<VisualElement>().FirstOrDefault(v => v.BindingContext == token));
     }
 
     private void OnSelectedWordTapped(object? sender, TappedEventArgs e)
@@ -102,7 +123,9 @@ public partial class LessonPlayerPage : ContentPage
         if (sender is not VisualElement element) return;
         if (element.BindingContext is not WordTokenItem token) return;
 
-        _viewModel.RemoveWordTokenCommand.Execute(token);
+        if (_viewModel.IsChecked) return;
+        _ = WordFlight.PlayAsync(Root, element, token.Word, () => _viewModel.RemoveWordTokenCommand.Execute(token),
+            () => WordBankLayout.Children.OfType<VisualElement>().FirstOrDefault(v => v.BindingContext == token));
     }
 
     private void OnSelectedWordDragStarting(object? sender, DragStartingEventArgs e)

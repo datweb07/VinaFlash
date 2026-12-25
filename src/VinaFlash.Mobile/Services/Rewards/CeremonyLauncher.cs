@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Components;
 using System.Text.Json;
 using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Effects;
@@ -66,7 +67,7 @@ public sealed class CeremonyLauncher(
             Grand = plan.Celebrates,
             Sparks = plan.Celebrates,
             Sound = plan.Celebrates ? SoundEffect.LeagueUp : SoundEffect.WordSnap,
-            Climb = plan.Celebrates && reward.FinalRank > 0 ? new RankClimbView(reward.FinalRank, AppStrings.Ban) : null,
+            Climb = plan.Celebrates && reward.FinalRank > 0 ? new RankClimbView(reward.FinalRank, AppStrings.Ban, IPlatformApplication.Current?.Services.GetService<MyAvatar>()?.Current) : null,
             ActionText = AppStrings.NhanThuong,
             Action = claim
         });
@@ -97,18 +98,19 @@ public sealed class CeremonyLauncher(
 
     private static string ImageOf(RewardEvent reward) => reward.Type switch
     {
-        RewardEventType.CoinsReceived => "coin.png",
-        RewardEventType.GemsReceived => "gem.png",
-        RewardEventType.GiftReceived => "ev_gift.png",
-        RewardEventType.XpGained or RewardEventType.DailyGoalReached or RewardEventType.LessonCompleted => "xp.png",
+        RewardEventType.CoinsReceived => VfIcons.Coin,
+        RewardEventType.GemsReceived => VfIcons.Gem,
+        RewardEventType.GiftReceived => VfIcons.Gift,
+        RewardEventType.XpGained or RewardEventType.DailyGoalReached or RewardEventType.LessonCompleted => VfIcons.Xp,
         // Trang sự kiện gửi thẳng tên ảnh của vật phẩm mùa này
-        RewardEventType.EventReward => reward.IconKey is { } key && key.EndsWith(".png", StringComparison.Ordinal) ? key : "ev_token.png",
+        RewardEventType.EventReward => reward.IconKey is { } key && key.EndsWith(".png", StringComparison.Ordinal) ? key : VfIcons.EventToken,
         _ => reward.IconKey switch
         {
-            "streak_freeze" => "shield.png",
-            "xp_boost" => "xp.png",
-            "avatar_hat" or "frame_gold" => "ic_profile.png",
-            _ => "chest_ready.png"
+            "streak_freeze" => VfIcons.StreakFreeze,
+            "xp_boost" => VfIcons.Xp,
+            "frame_gold" => VfIcons.AvatarFrame,
+            "avatar_hat" => VfIcons.Outfit,
+            _ => VfIcons.Chest
         }
     };
 

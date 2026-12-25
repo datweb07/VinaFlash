@@ -34,6 +34,14 @@ public partial class PublicProfileViewModel : BaseViewModel
 
     public event EventHandler<AvatarConfigDto>? AvatarUpdated;
 
+    [ObservableProperty] private string _missingTitle = string.Empty;
+    [ObservableProperty] private string _missingText = string.Empty;
+    [ObservableProperty] private string _missingAction = string.Empty;
+    private Func<Task>? _missing;
+
+    [RelayCommand]
+    private Task ResolveMissingAsync() => _missing?.Invoke() ?? Task.CompletedTask;
+
     public bool HasProfile => Profile is not null && !IsNotFound;
     public string DisplayName => Profile?.DisplayName ?? string.Empty;
     public string UsernameTag => Profile is not null ? $"@{Profile.Username}" : string.Empty;
@@ -45,6 +53,7 @@ public partial class PublicProfileViewModel : BaseViewModel
     public string LessonsCountText => Profile is not null ? Profile.CompletedLessonsCount.ToString() : "0";
     public string FollowCountsText => Profile is not null ? string.Format(AppStrings.NguoiTheoDoiDangTheoDoiFormat, Profile.FollowersCount, Profile.FollowingCount) : string.Empty;
 
+    public bool HasBond => Profile is { IsFriend: true } or { HasPendingRequest: true };
     public string FriendButtonText => Profile switch
     {
         { IsFriend: true } => AppStrings.HuyKetBan,
@@ -85,6 +94,7 @@ public partial class PublicProfileViewModel : BaseViewModel
         OnPropertyChanged(nameof(LessonsCountText));
         OnPropertyChanged(nameof(FollowCountsText));
         OnPropertyChanged(nameof(FriendButtonText));
+        OnPropertyChanged(nameof(HasBond));
         OnPropertyChanged(nameof(FollowButtonText));
         OnPropertyChanged(nameof(HasShowcasedBadges));
     }
@@ -105,7 +115,11 @@ public partial class PublicProfileViewModel : BaseViewModel
             {
                 Profile = null;
                 IsNotFound = true;
-                ErrorMessage = res.UserMessage(AppStrings.HoSoNayDangOChe);
+                // Chưa đăng nhập và không tìm thấy là hai chuyện khác nhau, mỗi chuyện có một việc nên làm
+                bool guest = await _apiClient.GetMyCharacterProfileAsync() is { IsSuccess: false, ErrorCode: "HTTP_401" or "UNAUTHORIZED" };
+                (MissingTitle, MissingText, MissingAction, _missing) = guest
+                    ? (AppStrings.KhachHoSo, AppStrings.KhachHoSo2, AppStrings.DangNhap, () => Shell.Current.GoToAsync("auth"))
+                    : (AppStrings.XemHoSoChuaDuoc, res.ErrorCode is "PROFILE_NOT_FOUND" or "HTTP_404" ? AppStrings.HoSoNayDangOChe : res.UserMessage(AppStrings.HoSoNayDangOChe), AppStrings.ThuLai2, (Func<Task>)LoadAsync);
                 return;
             }
 

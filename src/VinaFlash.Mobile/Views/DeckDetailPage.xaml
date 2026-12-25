@@ -8,14 +8,21 @@
     xmlns:domain="clr-namespace:VinaFlash.Domain.Entities;assembly=VinaFlash.Domain"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:DeckDetailViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
     Title="{Binding Title}">
 
-    <ContentPage.ToolbarItems>
-        <ToolbarItem Text="{x:Static strings:AppStrings.Sua}" Command="{Binding EditDeckSettingsCommand}" />
-        <ToolbarItem Text="{x:Static strings:AppStrings.The}" Command="{Binding AddCardCommand}" />
-    </ContentPage.ToolbarItems>
+    <Grid RowDefinitions="Auto,*">
+        <components:TabHeader Title="{Binding Title}" ShowBack="True">
+            <components:TabHeader.Trailing>
+                <HorizontalStackLayout Spacing="8">
+                    <components:OutlinedButton Text="{x:Static strings:AppStrings.Sua}" IsCompact="True" Command="{Binding EditDeckSettingsCommand}" />
+                    <components:OutlinedButton Text="{x:Static strings:AppStrings.The}" IsCompact="True" Tone="Accent" Command="{Binding AddCardCommand}" />
+                </HorizontalStackLayout>
+            </components:TabHeader.Trailing>
+        </components:TabHeader>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16,16,16,12" RowSpacing="12">
+    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,*" Padding="16,16,16,12" RowSpacing="12">
 
         <!-- Tổng quan bộ thẻ + 1 hành động chính duy nhất -->
         <components:SurfaceCard Grid.Row="0">
@@ -134,5 +141,6 @@
                 <components:SkeletonBox BoxHeight="84" />
             </VerticalStackLayout>
         </Grid>
+    </Grid>
     </Grid>
 </ContentPage>

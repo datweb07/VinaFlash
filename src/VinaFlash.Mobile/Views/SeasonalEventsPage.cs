@@ -30,6 +30,8 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
     {
     }
 
+    protected override (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachSuKien, AppStrings.KhachSuKien2, GuestPeek.Shop());
+
     protected override string CacheName => "events";
 
     protected override bool HidesHeader => true;
@@ -58,7 +60,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
     {
         FestivalTheme.Winter => "ev_snowflake.png",
         FestivalTheme.Tet => "ev_banhchung.png",
-        _ => "ev_token.png"
+        _ => VfIcons.EventToken
     };
 
     private static string Left(DateTime untilUtc)
@@ -130,7 +132,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         {
             Padding = new Thickness(20, 12, 20, 24),
             VerticalOptions = LayoutOptions.End,
-            Content = Action(string.Format(AppStrings.HocDeNhanFormat, Current(data).Summary.CurrencyName.ToUpperInvariant()),
+            Content = Action(string.Format(AppStrings.HocDeNhanFormat, Current(data).Summary.CurrencyName),
                 () => Shell.Current.GoToAsync("//learn?start=current"))
         };
         _cta.SetDynamicResource(BackgroundColorProperty, "PageBackgroundColor");
@@ -168,7 +170,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
 
         var close = new Button
         {
-            ImageSource = "ic_close_light.png",
+            ImageSource = VfIcons.CloseOnDark,
             BackgroundColor = ThemeTokenHelper.Get("Scrim"),
             CornerRadius = 24,
             WidthRequest = 48,
@@ -278,7 +280,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
     private View TierNode(SeasonalEventDetailDto e, EventRewardTierDto tier)
     {
         bool claimable = tier.IsUnlocked && !tier.IsClaimed;
-        var chest = Picture(tier.IsClaimed ? "chest_open.png" : claimable ? "chest_ready.png" : "chest_locked.png", 52);
+        var chest = Picture(tier.IsClaimed ? VfIcons.ChestOpened : claimable ? VfIcons.Chest : VfIcons.ChestLocked, 52);
         View art = chest;
         // Mốc cuối cho thấy sẵn trang phục
         if (tier.RewardKind == EventRewardKind.AvatarPart)
@@ -296,8 +298,8 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         SemanticProperties.SetDescription(node,
             $"{tier.Title}, {RewardText(tier.RewardKind, tier.RewardAmount)}, {(tier.IsClaimed ? AppStrings.DaNhan : claimable ? AppStrings.ChamDeMo : string.Format(AppStrings.CanFormat, tier.RequiredCurrency))}");
 
-        var tap = new TapGestureRecognizer();
-        tap.Tapped += async (_, _) =>
+        if (claimable) Motion.WiggleLoop(art);
+        return VfComponent.Touchable(node, SemanticProperties.GetDescription(node), async () =>
         {
             if (claimable) await OpenAsync(e, isGift: false, tier.Title, () => Api.ClaimEventTierAsync(e.Summary.EventId, tier.TierOrder));
             else
@@ -305,11 +307,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
                 await Dialogs.AlertAsync(tier.Title,
                     $"{RewardText(tier.RewardKind, tier.RewardAmount)}. {(tier.IsClaimed ? AppStrings.BanDaNhan : string.Format(AppStrings.GomDuDeMoFormat, tier.RequiredCurrency, e.Summary.CurrencyName))}");
             }
-        };
-        node.GestureRecognizers.Add(tap);
-
-        if (claimable) Motion.WiggleLoop(art);
-        return node;
+        });
     }
 
     private static string RewardText(EventRewardKind kind, int amount) => kind switch
@@ -330,7 +328,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         foreach (var gift in gifts)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-            var art = Picture("ev_gift.png", 56);
+            var art = Picture(VfIcons.Gift, 56);
             art.HorizontalOptions = LayoutOptions.Center;
             art.Opacity = gift.IsClaimed || gift.CanClaim ? 1 : 0.55;
             var caption = Styled(gift.IsClaimed ? AppStrings.DaNhan2 : gift.CanClaim ? string.Format(AppStrings.MoFormat, gift.CurrencyReward) : string.Format(AppStrings.BaiHocFormat, gift.RequiredLessons), "VfLabel");
@@ -342,9 +340,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             SemanticProperties.SetDescription(card, string.Format(AppStrings.QuaBaiHocThuongFormat, gift.RequiredLessons, gift.CurrencyReward, e.Summary.CurrencyName));
             if (gift.CanClaim)
             {
-                var tap = new TapGestureRecognizer();
-                tap.Tapped += async (_, _) => await OpenAsync(e, isGift: true, AppStrings.QuaHomNay2, () => Api.ClaimEventDailyGiftAsync(e.Summary.EventId, gift.Step));
-                card.GestureRecognizers.Add(tap);
+                ((SurfaceCard)card).TapCommand = new Command(async () => await OpenAsync(e, isGift: true, AppStrings.QuaHomNay2, () => Api.ClaimEventDailyGiftAsync(e.Summary.EventId, gift.Step)));
                 Motion.WiggleLoop(art);
             }
 
@@ -380,13 +376,13 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         for (int i = 0; i < pair.Length; i++)
         {
             var item = pair[i];
-            var art = Picture(item.RewardKind switch
+            View art = item.RewardKind == EventRewardKind.AvatarPart && item.RewardItemCode is { } worn ? Portrait(worn, 84) : Picture(item.RewardKind switch
             {
-                EventRewardKind.Coins => "coin.png",
-                EventRewardKind.Gems => "gem.png",
-                EventRewardKind.ShopItem => "shield.png",
-                EventRewardKind.Title => "cup_gold.png",
-                _ => "flashy_happy.png"
+                EventRewardKind.Coins => VfIcons.Coin,
+                EventRewardKind.Gems => VfIcons.Gem,
+                EventRewardKind.ShopItem => VfIcons.StreakFreeze,
+                EventRewardKind.Title => VfIcons.ProfileTitle,
+                _ => VfIcons.Gift
             }, 72);
             art.HorizontalOptions = LayoutOptions.Center;
             var name = Styled(item.Name, "VfBody");
@@ -416,12 +412,16 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
 
     /// <summary>Trang phục là phần thưởng mốc cuối chứ không bán, nhưng vẫn cho thử để có động lực.</summary>
     private View OutfitRow(SeasonalEventDetailDto e, EventRewardTierDto tier) => Card(
-        Line(Picture(TokenIcon(e), 32),
+        Line(Portrait(tier.RewardItemCode!, 72),
             Column(Styled(AppStrings.TrangPhucCuaMuaNay, "VfBody"),
                 Styled(tier.IsClaimed
                     ? AppStrings.BanDaSoHuuMacTrong
                     : string.Format(AppStrings.PhanThuongKhiGomDuFormat, tier.RequiredCurrency, e.Summary.CurrencyName), "VfCaption"))),
         Action(AppStrings.MacThu, () => TryOnAsync(tier.Title, tier.RewardItemCode!), ComponentTone.Neutral));
+
+    /// <summary>Chính nhân vật của tôi đang mặc món đó.</summary>
+    private static AvatarView Portrait(string partCode, double size) =>
+        new(AvatarOutfit.Wear(Service<MyAvatar>().Current ?? AvatarDefaults.For(partCode), partCode), size);
 
     private async Task TryOnAsync(string name, string partCode)
     {

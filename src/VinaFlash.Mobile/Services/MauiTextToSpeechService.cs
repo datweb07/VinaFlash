@@ -9,7 +9,11 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
     private CancellationTokenSource? _activeCts;
     private Locale? _cachedEnglishLocale;
 
-    public async Task SpeakAsync(string text, string languageCode = "en-US", CancellationToken ct = default)
+    public Task SpeakAsync(string text, string languageCode = "en-US", CancellationToken ct = default) => SpeakAsync(text, languageCode, 1f, ct);
+
+    public Task SpeakSlowlyAsync(string text, CancellationToken ct = default) => SpeakAsync(text, "en-US", 0.55f, ct);
+
+    private async Task SpeakAsync(string text, string languageCode, float rate, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -32,6 +36,7 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
             {
                 Pitch = 1.0f,
                 Volume = 1.0f,
+                Rate = rate,
                 Locale = locale
             };
 

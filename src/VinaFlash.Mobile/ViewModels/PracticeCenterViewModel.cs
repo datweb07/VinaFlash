@@ -49,6 +49,8 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     private readonly IAnswerGradingService _gradingService;
     private readonly ITextToSpeechService _tts;
     private readonly IRewardQueue _rewardQueue;
+    private readonly ISoundEffectService _sound;
+    private readonly IHapticFeedbackService _haptic;
 
     private PracticeSessionDto? _activeSession;
     private int _currentQuestionIndex;
@@ -125,9 +127,6 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     private double _questionProgressRatio;
 
     [ObservableProperty]
-    private string _currentSkillBadge = string.Empty;
-
-    [ObservableProperty]
     private string _currentPrompt = string.Empty;
 
     [ObservableProperty]
@@ -151,21 +150,12 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     [ObservableProperty]
     private bool _isQuestionChecked;
 
-    [ObservableProperty]
-    private string _questionFeedbackTitle = string.Empty;
-
-    [ObservableProperty]
-    private string _questionFeedbackMessage = string.Empty;
-
-    [ObservableProperty]
-    private ComponentTone _questionFeedbackTone = ComponentTone.Success;
-
     // Tổng kết phiên
     [ObservableProperty]
     private string _summaryAccuracyText = "0%";
 
     [ObservableProperty]
-    private string _summaryRewardText = "+0 XP • +0 Xu";
+    private string _summaryRewardText = "+0 XP · +0 Xu";
 
     [ObservableProperty]
     private string _summaryMistakeText = string.Empty;
@@ -190,7 +180,9 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         ITokenStorageService tokenStorage,
         IAnswerGradingService gradingService,
         ITextToSpeechService tts,
-        IRewardQueue rewardQueue)
+        IRewardQueue rewardQueue,
+        ISoundEffectService sound,
+        IHapticFeedbackService haptic)
     {
         _apiClient = apiClient;
         _learningRepository = learningRepository;
@@ -199,6 +191,8 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         _gradingService = gradingService;
         _tts = tts;
         _rewardQueue = rewardQueue;
+        _sound = sound;
+        _haptic = haptic;
         Title = AppStrings.TrungTamTuLuyenTap;
     }
 
@@ -482,7 +476,6 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         var ex = _activeSession.Exercises[_currentQuestionIndex];
         QuestionProgressText = $"{_currentQuestionIndex + 1} / {_activeSession.Exercises.Count}";
         QuestionProgressRatio = (double)_currentQuestionIndex / _activeSession.Exercises.Count;
-        CurrentSkillBadge = $"{PracticeSessionSelector.GetSkillDisplayName(ex.Skill).ToUpperInvariant()} • {ex.CefrLevel}";
         CurrentPrompt = ex.Prompt;
         CurrentSourceText = string.Empty;
         CurrentAudioText = string.Empty;
@@ -508,7 +501,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
                 IsChoiceQuestion = true;
                 if (_mcPayload is not null)
                 {
-                    if (!string.IsNullOrWhiteSpace(_mcPayload.AudioText))
+                    if (!string.IsNullOrWhiteSpace(_mcPayload.AudioText) && !_mcPayload.AudioRevealsAnswer())
                     {
                         CurrentAudioText = _mcPayload.AudioText;
                         HasCurrentAudio = true;
@@ -562,6 +555,33 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
                 CurrentSourceText = _translatePayload?.SourceText ?? ex.Prompt;
                 break;
         }
+
+        OnPropertyChanged(nameof(CanCheck));
+        QuestionLoaded?.Invoke(_currentQuestionIndex == 0);
+        if (_currentQuestionIndex == 0) _combo.Reset();
+        if (HasCurrentAudio) _ = PlayQuestionAudioAsync();
+    }
+
+    /// <summary>Một câu vừa chấm xong; trang lo phần nhìn.</summary>
+    public event Action<AnswerReport>? AnswerChecked;
+
+    /// <summary>Câu mới đã sẵn sàng; true là câu đầu phiên.</summary>
+    public event Action<bool>? QuestionLoaded;
+
+    public event Action? SessionFinished;
+
+    private readonly AnswerComboTracker _combo = new();
+    private readonly PhraseWheel _praise = PhraseWheel.Parse(AppStrings.LoiKhen);
+    private readonly PhraseWheel _comfort = PhraseWheel.Parse(AppStrings.LoiDongVien);
+
+    public bool CanCheck => IsChoiceQuestion ? _selectedChoiceIndex is not null : !string.IsNullOrWhiteSpace(UserAnswerText);
+
+    partial void OnUserAnswerTextChanged(string value) => OnPropertyChanged(nameof(CanCheck));
+
+    [RelayCommand]
+    private async Task PlayQuestionSlowAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(CurrentAudioText)) await _tts.SpeakSlowlyAsync(CurrentAudioText);
     }
 
     [RelayCommand]
@@ -580,6 +600,8 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         {
             item.State = item.Index == option.Index ? AnswerOptionState.Selected : AnswerOptionState.Default;
         }
+
+        OnPropertyChanged(nameof(CanCheck));
     }
 
     [RelayCommand]
@@ -607,9 +629,29 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
 
         IsQuestionChecked = true;
         bool isCorrect = grade.IsAccepted;
-        QuestionFeedbackTitle = isCorrect ? AppStrings.ChinhXac : AppStrings.ChuaChinhXacDaLuuVao;
-        QuestionFeedbackMessage = grade.FeedbackMessage;
-        QuestionFeedbackTone = isCorrect ? ComponentTone.Success : ComponentTone.Error;
+        if (IsChoiceQuestion && (_mcPayload?.CorrectIndex ?? _listenChoosePayload?.CorrectIndex) is { } right)
+        {
+            foreach (var option in ChoiceItems)
+            {
+                option.State = option.Index == right ? AnswerOptionState.Correct
+                    : option.Index == _selectedChoiceIndex ? AnswerOptionState.Wrong : AnswerOptionState.Default;
+            }
+        }
+
+        var outcome = grade.Status switch
+        {
+            AnswerGradeStatus.Correct => AnswerOutcome.Correct,
+            AnswerGradeStatus.AlmostCorrect => AnswerOutcome.Almost,
+            _ => AnswerOutcome.Wrong
+        };
+        var combo = _combo.Record(outcome);
+        _sound.Play(combo.Sound);
+        _haptic.Play(outcome switch { AnswerOutcome.Correct => HapticEffect.Success, AnswerOutcome.Almost => HapticEffect.Warning, _ => HapticEffect.Error });
+        QuestionProgressRatio = (double)(_currentQuestionIndex + 1) / _activeSession.Exercises.Count;
+        string answer = outcome == AnswerOutcome.Correct || grade.CanonicalAnswer.Length == 0 ? string.Empty : string.Format(AppStrings.DapAnFormat, grade.CanonicalAnswer);
+        AnswerChecked?.Invoke(new AnswerReport(outcome, combo,
+            outcome switch { AnswerOutcome.Correct => _praise.Next(), AnswerOutcome.Almost => AppStrings.GanDungChuYChinhTa, _ => _comfort.Next() },
+            answer, isCorrect ? string.Empty : AppStrings.DaLuuVaoSoLoi));
 
         _submittedAnswers.Add(new PracticeAnswerItemDto(ex.ExerciseId, ex.Skill, ex.Topic, isCorrect));
 
@@ -675,7 +717,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             if (submitRes.IsSuccess && submitRes.Value is not null)
             {
                 var dto = submitRes.Value;
-                SummaryRewardText = $"+{dto.XpAwarded} XP • +{dto.CoinsAwarded} Xu" +
+                SummaryRewardText = $"+{dto.XpAwarded} XP · +{dto.CoinsAwarded} Xu" +
                     (dto.HitDailyPracticeCap ? AppStrings.DaChamTranLuyenTapHom : string.Empty);
                 SummaryMistakeText = dto.NewlyResolvedMistakesCount > 0
                     ? string.Format(AppStrings.TuyetVoiBanDaKhacPhucFormat, dto.NewlyResolvedMistakesCount, dto.RemainingMistakesCount)
@@ -714,6 +756,9 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         }
 
         SwitchView(summary: true);
+        _sound.Play(SoundEffect.AllDone);
+        _haptic.Play(HapticEffect.Milestone);
+        SessionFinished?.Invoke();
     }
 
     [RelayCommand]

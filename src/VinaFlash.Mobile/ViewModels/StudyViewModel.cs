@@ -82,6 +82,13 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
     [ObservableProperty]
     private int _easyCount;
 
+    /// <summary>Đang mở phiên. Lưu từng thẻ không tính, để ô xám không nháy giữa hai thẻ.</summary>
+    [ObservableProperty]
+    private bool _isOpening;
+
+    [ObservableProperty]
+    private string _ratingHint = AppStrings.KeoTheHoacChonMuc;
+
     public bool HasActiveCard => CurrentCard is not null && !IsCompleted && !IsEmptyQueue;
 
     public StudyViewModel(
@@ -136,6 +143,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
         try
         {
             IsBusy = true;
+            IsOpening = CurrentCard is null;
             ErrorMessage = null;
             IsCompleted = false;
             IsEmptyQueue = false;
@@ -190,6 +198,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
         }
         finally
         {
+            IsOpening = false;
             IsBusy = false;
         }
     }
@@ -332,6 +341,9 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
         HardIntervalLabel = FormatInterval(_sm2Scheduler.Calculate(card.RepetitionCount, card.IntervalDays, card.EaseFactor, ReviewRating.Hard, now).IntervalDays);
         GoodIntervalLabel = FormatInterval(_sm2Scheduler.Calculate(card.RepetitionCount, card.IntervalDays, card.EaseFactor, ReviewRating.Good, now).IntervalDays);
         EasyIntervalLabel = FormatInterval(_sm2Scheduler.Calculate(card.RepetitionCount, card.IntervalDays, card.EaseFactor, ReviewRating.Easy, now).IntervalDays);
+        // Bốn nút cùng một mốc thì nói lý do, nếu không người học tưởng bấm nút nào cũng như nhau
+        bool alike = AgainIntervalLabel == HardIntervalLabel && HardIntervalLabel == GoodIntervalLabel;
+        RatingHint = alike ? AppStrings.GapLaiNhuNhau : AppStrings.KeoTheHoacChonMuc;
     }
 
     private void UpdateProgress()

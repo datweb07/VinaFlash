@@ -292,16 +292,17 @@ public sealed class AvatarProfileService : IAvatarProfileService
         if (avatar is not null) return avatar;
 
         var now = _clock.UtcNow;
+        var look = AvatarDefaults.For(userId);
         avatar = new UserAvatar
         {
             UserId = userId,
-            BackgroundCode = "bg_sky",
-            BodyCode = "body_hoodie_green",
-            FaceCode = "face_happy",
-            HairCode = "hair_short_dark",
-            HatCode = "hat_none",
-            AccessoryCode = "acc_none",
-            FrameCode = "frame_none",
+            BackgroundCode = look.BackgroundCode,
+            BodyCode = look.BodyCode,
+            FaceCode = look.FaceCode,
+            HairCode = look.HairCode,
+            HatCode = look.HatCode ?? "hat_none",
+            AccessoryCode = look.AccessoryCode ?? "acc_none",
+            FrameCode = look.FrameCode ?? "frame_none",
             CreatedAt = now,
             UpdatedAt = now
         };

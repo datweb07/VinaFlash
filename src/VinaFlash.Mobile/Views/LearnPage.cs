@@ -32,7 +32,10 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private readonly Border _bannerFace = new() { StrokeThickness = 0, Margin = new Thickness(0, 0, 0, 4), Padding = new Thickness(16, 12) };
     private readonly Border _bannerShadow = new() { StrokeThickness = 0, Margin = new Thickness(0, 4, 0, 0) };
     private readonly Button _guide = new() { Text = AppStrings.HuongDan, FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontCaption, BorderWidth = 2, CornerRadius = (int)DesignTokens.RadiusSmall, Padding = new Thickness(14, 0), HeightRequest = 40, VerticalOptions = LayoutOptions.Center };
-    private readonly VfIconButton _jump;
+    private readonly Grid _jump;
+    private readonly Border _jumpFace;
+    private readonly Microsoft.Maui.Controls.Shapes.Path _arrow = VfGlyphs.Draw(VfGlyphs.ArrowUp, 26, Colors.Transparent);
+    private int _jumpSide; // -1: bài đang học ở phía trên, 1: ở phía dưới, 0: đang thấy
     private readonly View _error;
     private readonly List<RoadCell> _cells = [];
     private readonly Grid? _launch;
@@ -58,10 +61,10 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             Padding = new Thickness(8, 4, 16, 4),
             ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Star), new(GridLength.Star)]
         };
-        top.Add(new VfIconButton { IconSource = "ic_profile.png", Description = AppStrings.Profile, Command = Go("profile") });
+        top.Add(new ProfileButton());
         top.Add(Stat(_flame, _streak, "streak"), 1);
-        top.Add(Stat(new Image { Source = "coin.png", WidthRequest = 24, HeightRequest = 24 }, _coins, "shop"), 2);
-        top.Add(Stat(new Image { Source = "gem.png", WidthRequest = 24, HeightRequest = 24 }, _gems, "shop"), 3);
+        top.Add(Stat(new Image { Source = VfIcons.Coin, WidthRequest = 24, HeightRequest = 24 }, _coins, "shop"), 2);
+        top.Add(Stat(new Image { Source = VfIcons.Gem, WidthRequest = 24, HeightRequest = 24 }, _gems, "shop"), 3);
 
         // Banner chương 3D: mặt trên và bóng đổ cùng màu chương
         _bannerFace.StrokeShape = _bannerShadow.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DesignTokens.RadiusCard };
@@ -78,7 +81,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             SelectionMode = SelectionMode.None,
             ItemTemplate = new DataTemplate(() =>
             {
-                var cell = new RoadCell(viewModel);
+                var cell = new RoadCell(viewModel, Popup, OnPopupOpened);
                 _cells.Add(cell);
                 return cell;
             }),
@@ -88,15 +91,27 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         _road.SetBinding(ItemsView.ItemsSourceProperty, nameof(LearnViewModel.Items));
         _road.Scrolled += OnScrolled;
 
-        _jump = new VfIconButton
+        _jumpFace = new Border
         {
-            IconSource = "tab_learn.png",
-            Description = AppStrings.VeBaiDangHoc,
+            WidthRequest = 52,
+            HeightRequest = 52,
+            StrokeThickness = 3,
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DesignTokens.RadiusOverlay },
+            Content = _arrow
+        };
+        _jumpFace.SetAppThemeColor(BackgroundColorProperty, ThemeTokenHelper.Get("CanvasLight"), ThemeTokenHelper.Get("SurfaceElevatedDark"));
+        var jumpButton = new Button { BackgroundColor = Colors.Transparent, Command = new Command(() => ScrollToCurrent(animate: true)) };
+        SemanticProperties.SetDescription(jumpButton, AppStrings.VeBaiDangHoc);
+        PressBehavior.Attach(jumpButton, _jumpFace);
+        _jump = new Grid
+        {
             IsVisible = false,
+            WidthRequest = 56,
+            HeightRequest = 56,
             HorizontalOptions = LayoutOptions.End,
             VerticalOptions = LayoutOptions.End,
-            Margin = new Thickness(0, 0, 16, 120),
-            Command = new Command(() => ScrollToCurrent(animate: true))
+            Margin = new Thickness(0, 0, 16, 116),
+            Children = { _jumpFace, jumpButton }
         };
 
         _error = new VerticalStackLayout
@@ -139,8 +154,6 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         }
 
         Content = root;
-        viewModel.NodeTapped += OpenSheet;
-
         viewModel.PropertyChanged += OnViewModelChanged;
     }
 
@@ -197,7 +210,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         _coins.Text = _viewModel.Coins.ToString();
         _gems.Text = _viewModel.Gems.ToString();
         // Ngọn lửa xám khi hôm nay chưa học
-        _flame.Source = _viewModel.StudiedToday ? "flame.png" : "flame_off.png";
+        _flame.Source = _viewModel.StudiedToday ? VfIcons.Streak : VfIcons.StreakOff;
         _error.IsVisible = _viewModel.IsLoadError;
     }
 
@@ -206,7 +219,33 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         (_first, _last) = (e.FirstVisibleItemIndex, e.LastVisibleItemIndex);
         if (_first >= 0 && _first < _viewModel.Items.Count) ShowChapter(_viewModel.Items[_first].Node);
         int current = _viewModel.CurrentIndex;
-        _jump.IsVisible = current >= 0 && (current < _first || current > _last);
+        ShowJump(current < 0 ? 0 : current < _first ? -1 : current > _last ? 1 : 0);
+    }
+
+    /// <summary>Mũi tên chỉ về phía bài đang học, trượt vào khi đi xa và trượt ra khi đã thấy bài.</summary>
+    private void ShowJump(int side)
+    {
+        if (side == _jumpSide) return;
+        int before = _jumpSide;
+        _jumpSide = side;
+        double shown = before == 0 ? 0 : 1;
+        if (side != 0)
+        {
+            double from = _arrow.Rotation, to = side < 0 ? 0 : 180;
+            if (before == 0) _arrow.Rotation = to;
+            else _ = Motion.Value(_arrow, "turn", from, to, MotionTokens.Standard, r => _arrow.Rotation = r, Easing.CubicInOut);
+            _jump.IsVisible = true;
+        }
+
+        double target = side == 0 ? 0 : 1;
+        if (target == shown) return;
+        _ = SlideAsync();
+
+        async Task SlideAsync()
+        {
+            await Motion.Value(_jump, "jump", shown, target, MotionTokens.Standard, v => (_jump.TranslationX, _jump.Opacity) = ((1 - v) * 88, v), Easing.CubicOut);
+            if (_jumpSide == 0) _jump.IsVisible = false;
+        }
     }
 
     private void ShowChapter(RoadNode? node)
@@ -222,6 +261,8 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         _bannerFace.BackgroundColor = ThemeTokenHelper.Get($"{tone}Light");
         _bannerShadow.BackgroundColor = shadow;
         _guide.BorderColor = _guide.TextColor = shadow;
+        _jumpFace.Stroke = new SolidColorBrush(ThemeTokenHelper.Get($"{tone}Light"));
+        _arrow.Fill = new SolidColorBrush(ThemeTokenHelper.Themed(tone == "Secondary" ? "SecondaryText" : "PrimaryShadow"));
     }
 
     private void ScrollToCurrent(bool animate)
@@ -229,7 +270,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         int index = _viewModel.CurrentIndex;
         if (index < 0) return;
         _road.ScrollTo(index, position: ScrollToPosition.Center, animate: animate);
-        _jump.IsVisible = false;
+        ShowJump(0);
     }
 
     private async Task ShowGuideAsync()
@@ -241,53 +282,52 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         await Service<IVfDialogService>().AlertAsync(unit.UnitTitle, body);
     }
 
-    /// <summary>Bảng đáy khi chạm một nút: bài học, ôn chương hoặc rương.</summary>
-    private void OpenSheet(RoadItem item)
+    /// <summary>Ruột khung nhỏ khi chạm một nút đã mở: bài học, ôn chương hoặc rương.</summary>
+    private View Popup(RoadItem item)
     {
         var node = item.Node;
-        var overlays = Service<IVfOverlayService>();
-        var content = new VerticalStackLayout { Spacing = 12 };
-        var title = node.Kind == RoadNodeKind.Lesson ? node.Title : $"{node.Title} {node.UnitNumber}";
-        var subtitle = node.Kind == RoadNodeKind.Lesson ? string.Format(AppStrings.ChuongBaiFormat, node.UnitNumber, node.Index, node.Count) : RoadmapBuilder.ShortTitle(node.UnitTitle);
-
-        void Text(string text) => content.Add(new Label { Text = text, HorizontalTextAlignment = TextAlignment.Center });
-        void Button(string text, Func<Task> action) => content.Add(new PrimaryButton
+        var (title, detail, action, go) = node.Kind switch
         {
-            Text = text,
-            Command = new Command(async () =>
+            RoadNodeKind.Lesson => (node.Title,
+                $"{string.Format(AppStrings.ChuongBaiFormat, node.UnitNumber, node.Index, node.Count)}\n{string.Format(AppStrings.ThuongXpFormat, node.XpReward)}",
+                node.IsCompleted ? AppStrings.HocLai : AppStrings.BatDau, () => Shell.Current.GoToAsync($"lessonplayer?lessonId={node.LessonId}")),
+            RoadNodeKind.Review => ($"{node.Title} {node.UnitNumber}", AppStrings.OnLaiCauHoiCuaRieng, AppStrings.OnNgay, () => Shell.Current.GoToAsync($"practice-center?unit={node.UnitId}")),
+            _ when item.ChestOpened => ($"{node.Title} {node.UnitNumber}", AppStrings.BanDaNhanThuongRuongNay, null, null),
+            _ => ($"{node.Title} {node.UnitNumber}", AppStrings.BanDaHocXongChuongMo, AppStrings.MoRuong, (Func<Task>?)(() => OpenChestAsync(node.UnitId)))
+        };
+
+        var content = new VerticalStackLayout { Spacing = 8, Children = { Line(title, "VfHeading"), Line(detail, "VfCaption") } };
+        if (action is not null && go is not null)
+        {
+            content.Add(new PrimaryButton
             {
-                await overlays.CloseSheetAsync();
-                await action();
-            })
-        });
-
-        if (!node.IsUnlocked)
-        {
-            Text(node.LockedHint ?? AppStrings.BaiNayChuaMo);
-            Button(AppStrings.DaHieu2, () => Task.CompletedTask);
-        }
-        else if (node.Kind == RoadNodeKind.Lesson)
-        {
-            Text(string.Format(AppStrings.ThuongXpFormat, node.XpReward));
-            Button(string.Format(AppStrings.BatDauXpFormat, node.XpReward), () => Shell.Current.GoToAsync($"lessonplayer?lessonId={node.LessonId}"));
-        }
-        else if (node.Kind == RoadNodeKind.Review)
-        {
-            Text(AppStrings.OnLaiCauHoiCuaRieng);
-            Button(AppStrings.OnNgay, () => Shell.Current.GoToAsync($"practice-center?unit={node.UnitId}"));
-        }
-        else if (item.ChestOpened)
-        {
-            Text(AppStrings.BanDaNhanThuongRuongNay);
-            Button(AppStrings.DaHieu2, () => Task.CompletedTask);
-        }
-        else
-        {
-            Text(AppStrings.BanDaHocXongChuongMo);
-            Button(AppStrings.MoRuong, () => OpenChestAsync(node.UnitId));
+                Text = action,
+                Margin = new Thickness(0, 4, 0, 0),
+                Tone = node.UnitNumber % 2 == 1 ? ComponentTone.Success : ComponentTone.Accent,
+                Command = new Command(async () =>
+                {
+                    foreach (var cell in _cells) cell.ClosePopover();
+                    await go();
+                })
+            });
         }
 
-        _ = overlays.SheetAsync(title, subtitle, content);
+        return content;
+
+        static Label Line(string text, string style)
+        {
+            var label = new Label { Text = text, HorizontalTextAlignment = TextAlignment.Center };
+            label.SetDynamicResource(StyleProperty, style);
+            return label;
+        }
+    }
+
+    private void OnPopupOpened(RoadCell opened)
+    {
+        foreach (var cell in _cells.Where(c => c != opened)) cell.ClosePopover();
+        // Khung mở ở mép dưới thì kéo lên khỏi thanh tab
+        int index = _viewModel.Items.ToList().IndexOf((RoadItem)opened.BindingContext);
+        if (index >= _last - 2) Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(60), () => _road.ScrollTo(index, position: ScrollToPosition.Center));
     }
 
     private async Task OpenChestAsync(Guid unitId)
@@ -324,9 +364,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     {
         var stat = new HorizontalStackLayout { Spacing = 4, HorizontalOptions = LayoutOptions.Center, MinimumHeightRequest = 48, Children = { icon, value } };
         icon.VerticalOptions = LayoutOptions.Center;
-        stat.GestureRecognizers.Add(new TapGestureRecognizer { Command = Go(route) });
-        SemanticProperties.SetDescription(stat, route == "streak" ? AppStrings.ChuoiNgayHoc : AppStrings.CuaHang);
-        return stat;
+        return VfComponent.Touchable(stat, route == "streak" ? AppStrings.ChuoiNgayHoc : AppStrings.CuaHang, () => Go(route).Execute(null));
     }
 
     /// <summary>Mở phần chào mừng cho người mới, và lời mời lưu tiến độ sau bài đầu tiên.</summary>

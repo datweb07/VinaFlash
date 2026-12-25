@@ -14,25 +14,14 @@
     <Grid RowDefinitions="Auto,*,Auto">
 
         <!-- Thanh tiêu đề -->
-        <Grid Grid.Row="0"
-              ColumnDefinitions="Auto,*,Auto"
-              Padding="16,14"
-              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
-            <components:OutlinedButton Grid.Column="0"
-                                       Text="{x:Static strings:AppStrings.Back}"
-                                       IsCompact="True"
-                                       Tone="Neutral"
-                                       Command="{Binding GoBackCommand}" />
-            <Label Grid.Column="1"
-                   Text="{x:Static strings:AppStrings.PracticeSpeak}"
-                   Style="{StaticResource VfHeading}"
-                   HorizontalTextAlignment="Center"
-                   VerticalTextAlignment="Center" />
-            <Label Grid.Column="2"
-                   Text="{Binding ProgressText}"
-                   Style="{StaticResource VfCaption}"
-                   VerticalTextAlignment="Center" />
-        </Grid>
+        <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.PracticeSpeak}" ShowBack="True" BackCommand="{Binding GoBackCommand}">
+            <components:TabHeader.Trailing>
+                <Label
+                       Text="{Binding ProgressText}"
+                       Style="{StaticResource VfCaption}"
+                       VerticalTextAlignment="Center" />
+            </components:TabHeader.Trailing>
+        </components:TabHeader>
 
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="16,12,16,24" Spacing="16">

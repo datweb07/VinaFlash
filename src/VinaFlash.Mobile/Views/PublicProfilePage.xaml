@@ -15,33 +15,22 @@
     <Grid RowDefinitions="Auto,*">
 
         <!-- Thanh tiêu đề -->
-        <Grid Grid.Row="0"
-              ColumnDefinitions="Auto,*,Auto"
-              Padding="16,14"
-              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
-            <components:OutlinedButton Grid.Column="0"
-                                       Text="{x:Static strings:AppStrings.Back}"
-                                       IsCompact="True"
-                                       Tone="Neutral"
-                                       Command="{Binding GoBackCommand}" />
-            <Label Grid.Column="1"
-                   Text="{x:Static strings:AppStrings.HoSoHocVien}"
-                   Style="{StaticResource VfHeading}"
-                   HorizontalTextAlignment="Center"
-                   VerticalTextAlignment="Center" />
-            <components:OutlinedButton Grid.Column="2"
-                                       Text="{x:Static strings:AppStrings.BaoCao}"
-                                       IsCompact="True"
-                                       Tone="Error"
-                                       IsVisible="{Binding HasProfile}"
-                                       Command="{Binding ReportUserCommand}" />
-        </Grid>
+        <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.HoSoHocVien}" ShowBack="True" BackCommand="{Binding GoBackCommand}">
+            <components:TabHeader.Trailing>
+                <components:OutlinedButton
+                                           Text="{x:Static strings:AppStrings.BaoCao}"
+                                           IsCompact="True"
+                                           Tone="Error"
+                                           IsVisible="{Binding HasProfile}"
+                                           Command="{Binding ReportUserCommand}" />
+            </components:TabHeader.Trailing>
+        </components:TabHeader>
 
         <components:VfRefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16,10,16,32" Spacing="16">
 
-                <components:ListRow x:Name="GiftRow" IconSource="chest_ready.png" Title="{x:Static strings:AppStrings.SocialGifts}" />
+                <components:ListRow x:Name="GiftRow" IsVisible="{Binding HasProfile}" IconSource="{x:Static components:VfIcons.Gift}" Title="{x:Static strings:AppStrings.SocialGifts}" />
 
                     <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
                         <Label Text="{Binding ErrorMessage}"
@@ -54,6 +43,9 @@
                                FontFamily="NunitoBold"
                                TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
                     </Border>
+
+                    <components:EmptyState IsVisible="{Binding IsNotFound}" Mood="Think" Title="{Binding MissingTitle}" Description="{Binding MissingText}"
+                                           ActionText="{Binding MissingAction}" ActionCommand="{Binding ResolveMissingCommand}" />
 
                     <!-- Hồ sơ công khai -->
                     <VerticalStackLayout IsVisible="{Binding HasProfile}" Spacing="16">
@@ -117,8 +109,13 @@
 
                         <!-- Hành động chính: Kết bạn & Theo dõi -->
                         <components:PrimaryButton Text="{Binding FriendButtonText}"
+                                                  IsVisible="{Binding HasBond, Converter={StaticResource InvertedBoolConverter}}"
                                                   IsLoading="{Binding IsBusy}"
                                                   Command="{Binding ToggleFriendCommand}" />
+                        <!-- Đã là bạn hoặc đang chờ: gỡ ra là việc phụ, không làm nút nổi bật -->
+                        <components:OutlinedButton Text="{Binding FriendButtonText}"
+                                                   IsVisible="{Binding HasBond}"
+                                                   Command="{Binding ToggleFriendCommand}" />
 
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                             <components:OutlinedButton Grid.Column="0"
@@ -140,7 +137,7 @@
                                         <DataTemplate x:DataType="av:ShowcasedBadgeDto">
                                             <Border Style="{StaticResource CardContainerStyle}" Padding="12,10">
                                                 <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
-                                                    <Image Source="cup_gold.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                                                    <Image Source="{x:Static components:VfIcons.Badges}" WidthRequest="28" HeightRequest="28" VerticalOptions="Center" />
                                                     <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" VerticalOptions="Center" />
                                                 </HorizontalStackLayout>
                                             </Border>

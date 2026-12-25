@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Views;
@@ -22,6 +23,46 @@ public partial class PracticeCenterPage : ContentPage, IQueryAttributable
         InitializeComponent();
         _viewModel = viewModel;
         BindingContext = _viewModel;
+        _viewModel.AnswerChecked += OnAnswerChecked;
+        _viewModel.QuestionLoaded += OnQuestionLoaded;
+        _viewModel.SessionFinished += () =>
+        {
+            var flashy = new FlashyView(150);
+            SummaryStage.Content = flashy;
+            _ = flashy.PlayAsync(FlashyMood.Celebrate);
+        };
+        Scroller.SizeChanged += (_, _) => Exercise.MinimumHeightRequest = Math.Max(0, Scroller.Height);
+        Player.Add(_combo);
+        Grid.SetRowSpan(_combo, 3);
+    }
+
+    private readonly ComboLayer _combo = new();
+
+    private void OnQuestionLoaded(bool first)
+    {
+        Feedback.Hide();
+        if (first) return;
+        Dispatcher.Dispatch(() =>
+        {
+            _ = Scroller.ScrollToAsync(0, 0, false);
+            _ = Motion.SlideIn(Exercise);
+        });
+    }
+
+    private async void OnAnswerChecked(AnswerReport report)
+    {
+        SemanticScreenReader.Default.Announce($"{report.Title}. {report.Message}");
+        _ = Feedback.ShowAsync(report);
+        SessionProgress.Tone = report.Combo.IsHot ? ComponentTone.Warning : ComponentTone.Success;
+        _ = _combo.ShowAsync(report.Combo);
+        if (report.Outcome == AnswerOutcome.Wrong)
+        {
+            if (_viewModel.IsTextQuestion) await Motion.Shake(AnswerBox);
+            return;
+        }
+
+        await Motion.Delay(150);
+        await SessionProgress.ShineAsync();
     }
 
     private void OnToggleFilters(object? sender, EventArgs e) => FilterSheet.IsVisible = !FilterSheet.IsVisible;

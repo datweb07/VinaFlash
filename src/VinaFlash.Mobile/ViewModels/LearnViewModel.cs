@@ -57,12 +57,6 @@ public sealed partial class LearnViewModel : BaseViewModel
         Items = items;
     }
 
-    /// <summary>Người dùng chạm một nút trên lộ trình.</summary>
-    public event Action<RoadItem>? NodeTapped;
-
-    [RelayCommand]
-    private void Tap(RoadItem item) => NodeTapped?.Invoke(item);
-
     [RelayCommand]
     public async Task LoadAsync()
     {

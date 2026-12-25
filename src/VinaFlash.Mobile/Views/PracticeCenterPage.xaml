@@ -15,39 +15,20 @@
     <Grid RowDefinitions="Auto,*">
 
         <!-- Thanh tiêu đề -->
-        <Grid Grid.Row="0"
-              ColumnDefinitions="Auto,*,Auto"
-              Padding="16,14"
-              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
-            <components:OutlinedButton Grid.Column="0"
-                                       Text="{x:Static strings:AppStrings.Back}"
-                                       IsCompact="True"
-                                       Tone="Neutral"
-                                       Command="{Binding GoBackCommand}" />
-            <Label Grid.Column="1"
-                   Text="{x:Static strings:AppStrings.TrungTamLuyenTap}"
-                   Style="{StaticResource VfHeading}"
-                   HorizontalTextAlignment="Center"
-                   VerticalTextAlignment="Center" />
-            <Label Grid.Column="2"
-                   Text="{Binding QuestionProgressText}"
-                   Style="{StaticResource VfCaption}"
-                   IsVisible="{Binding IsPlayerVisible}"
-                   VerticalTextAlignment="Center" />
-        </Grid>
+        <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.TrungTamLuyenTap}" ShowBack="True" BackCommand="{Binding GoBackCommand}">
+            <components:TabHeader.Trailing>
+                <Label
+                       Text="{Binding QuestionProgressText}"
+                       Style="{StaticResource VfCaption}"
+                       IsVisible="{Binding IsPlayerVisible}"
+                       VerticalTextAlignment="Center" />
+            </components:TabHeader.Trailing>
+        </components:TabHeader>
 
         <!-- CHẾ ĐỘ 1: HUB TRUNG TÂM TỰ LUYỆN TẬP -->
         <components:VfRefreshView Grid.Row="1" IsVisible="{Binding IsHubVisible}" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadOverviewCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16,12,16,32" Spacing="16">
-
-                    <!-- Loading skeleton -->
-                    <VerticalStackLayout IsVisible="{Binding IsBusy}" Spacing="12">
-                        <BoxView HeightRequest="120" CornerRadius="16"
-                                 Color="{AppThemeBinding Light={StaticResource SkeletonLight}, Dark={StaticResource SkeletonDark}}" />
-                        <BoxView HeightRequest="96" CornerRadius="16"
-                                 Color="{AppThemeBinding Light={StaticResource SkeletonLight}, Dark={StaticResource SkeletonDark}}" />
-                    </VerticalStackLayout>
 
                     <!-- Offline banner -->
                     <Border IsVisible="{Binding IsOfflineMode}"
@@ -239,77 +220,70 @@
         </ScrollView>
 
         <!-- CHẾ ĐỘ 3: LÀM BÀI LUYỆN TẬP -->
-        <Grid Grid.Row="1" IsVisible="{Binding IsPlayerVisible}" RowDefinitions="Auto,*,Auto" Padding="16,10,16,16" RowSpacing="14">
-            <components:VfProgressBar Grid.Row="0" Progress="{Binding QuestionProgressRatio}" Tone="Success" />
+        <Grid x:Name="Player" Grid.Row="1" IsVisible="{Binding IsPlayerVisible}" RowDefinitions="Auto,*,Auto">
+            <components:VfProgressBar x:Name="SessionProgress" Grid.Row="0" Margin="16,10" Progress="{Binding QuestionProgressRatio}" Tone="Success" />
 
-            <ScrollView Grid.Row="1">
-                <VerticalStackLayout Spacing="14">
-                    <components:Chip Text="{Binding CurrentSkillBadge}" Tone="Accent" HorizontalOptions="Start" />
-                    <Label Text="{Binding CurrentPrompt}" Style="{StaticResource VfTitle}" />
+            <ScrollView x:Name="Scroller" Grid.Row="1">
+                <Grid x:Name="Exercise" RowDefinitions="Auto,*" RowSpacing="20" Padding="16,4,16,16">
+                    <VerticalStackLayout Spacing="16">
+                        <Label Text="{Binding CurrentPrompt}" Style="{StaticResource VfTitle}" />
 
-                    <components:OutlinedButton IsVisible="{Binding HasCurrentAudio}"
-                                               Text="{x:Static strings:AppStrings.NghePhatAm}"
-                                               IsCompact="True"
-                                               Tone="Accent"
-                                               HorizontalOptions="Start"
-                                               Command="{Binding PlayQuestionAudioCommand}" />
+                        <HorizontalStackLayout IsVisible="{Binding HasCurrentAudio}" Spacing="20" HorizontalOptions="Center" Margin="0,8">
+                            <components:RoundButton Size="104" Icon="{x:Static components:VfIcons.SpeakerOnColor}" Description="{x:Static strings:AppStrings.NgheLaiCau}" Command="{Binding PlayQuestionAudioCommand}" />
+                            <components:RoundButton Size="64" IsQuiet="True" Icon="{x:Static components:VfIcons.SpeakerSlow}" Description="{x:Static strings:AppStrings.NgheCham}" Command="{Binding PlayQuestionSlowCommand}" />
+                        </HorizontalStackLayout>
 
-                    <Label IsVisible="{Binding CurrentSourceText, Converter={StaticResource StringNotNullOrEmptyConverter}}"
-                           Text="{Binding CurrentSourceText}"
-                           FontFamily="NunitoExtraBold"
-                           FontSize="{StaticResource FontHeading}" />
-
-                    <!-- Trắc nghiệm -->
-                    <VerticalStackLayout IsVisible="{Binding IsChoiceQuestion}"
-                                         BindableLayout.ItemsSource="{Binding ChoiceItems}"
-                                         Spacing="10">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ChoiceOptionItem">
-                                <components:AnswerOption
-                                    LeadingBadge="{Binding Badge}"
-                                    Text="{Binding Text}"
-                                    State="{Binding State}"
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PracticeCenterViewModel}}, Path=SelectChoiceCommand}"
-                                    CommandParameter="{Binding .}" />
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
+                        <Label IsVisible="{Binding CurrentSourceText, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                               Text="{Binding CurrentSourceText}"
+                               FontFamily="NunitoExtraBold"
+                               FontSize="{StaticResource FontHeading}" />
                     </VerticalStackLayout>
 
-                    <!-- Tự luận / Điền từ / Nghe gõ -->
-                    <Border IsVisible="{Binding IsTextQuestion}" Style="{StaticResource InputWrapperStyle}">
-                        <Entry Style="{StaticResource FormEntryStyle}"
-                               Placeholder="{x:Static strings:AppStrings.NhapCauTraLoiCuaBan}"
-                               IsEnabled="{Binding IsQuestionChecked, Converter={StaticResource InvertedBoolConverter}}"
-                               Text="{Binding UserAnswerText}" />
-                    </Border>
-
-                    <!-- Phản hồi sau khi chấm -->
-                    <components:SurfaceCard IsVisible="{Binding IsQuestionChecked}" IsElevated="True">
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="{Binding QuestionFeedbackTitle}" FontFamily="NunitoBlack" FontSize="16" />
-                            <Label Text="{Binding QuestionFeedbackMessage}" Style="{StaticResource VfCaption}" />
+                    <Grid Grid.Row="1" VerticalOptions="Center">
+                        <!-- Trắc nghiệm -->
+                        <VerticalStackLayout IsVisible="{Binding IsChoiceQuestion}"
+                                             BindableLayout.ItemsSource="{Binding ChoiceItems}"
+                                             Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChoiceOptionItem">
+                                    <components:AnswerOption
+                                        LeadingBadge="{Binding Badge}"
+                                        Text="{Binding Text}"
+                                        State="{Binding State}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PracticeCenterViewModel}}, Path=SelectChoiceCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
-                    </components:SurfaceCard>
-                </VerticalStackLayout>
+
+                        <!-- Tự luận / Điền từ / Nghe gõ -->
+                        <Border x:Name="AnswerBox" IsVisible="{Binding IsTextQuestion}" Style="{StaticResource InputWrapperStyle}">
+                            <Entry Style="{StaticResource FormEntryStyle}"
+                                   Placeholder="{x:Static strings:AppStrings.NhapCauTraLoiCuaBan}"
+                                   IsEnabled="{Binding IsQuestionChecked, Converter={StaticResource InvertedBoolConverter}}"
+                                   Text="{Binding UserAnswerText}" />
+                        </Border>
+                    </Grid>
+                </Grid>
             </ScrollView>
 
             <Grid Grid.Row="2">
-                <components:PrimaryButton IsVisible="{Binding IsQuestionChecked, Converter={StaticResource InvertedBoolConverter}}"
+                <components:PrimaryButton Margin="16,8,16,16"
+                                          IsVisible="{Binding IsQuestionChecked, Converter={StaticResource InvertedBoolConverter}}"
+                                          ButtonEnabled="{Binding CanCheck}"
                                           Text="{x:Static strings:AppStrings.KiemTra}"
                                           Tone="Success"
                                           Command="{Binding CheckCurrentQuestionCommand}" />
-                <components:PrimaryButton IsVisible="{Binding IsQuestionChecked}"
-                                          Text="{x:Static strings:AppStrings.CauTiepTheo2}"
-                                          Tone="Accent"
-                                          Command="{Binding NextQuestionCommand}" />
+                <components:FeedbackPanel x:Name="Feedback" Command="{Binding NextQuestionCommand}" />
             </Grid>
         </Grid>
 
         <!-- CHẾ ĐỘ 4: TỔNG KẾT PHIÊN -->
         <ScrollView Grid.Row="1" IsVisible="{Binding IsSummaryVisible}">
             <VerticalStackLayout Padding="16,24,16,32" Spacing="16">
-                <components:Chip Text="{x:Static strings:AppStrings.HoanThanhPhienLuyenTap2}" Tone="Success" HorizontalOptions="Center" />
-                <Label Text="{Binding SessionTitle}" Style="{StaticResource VfTitle}" HorizontalTextAlignment="Center" />
+                <ContentView x:Name="SummaryStage" HeightRequest="150" HorizontalOptions="Center" />
+                <Label Text="{x:Static strings:AppStrings.XongPhienLuyen}" Style="{StaticResource VfTitle}" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding SessionTitle}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
 
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="8">

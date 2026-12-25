@@ -7,22 +7,24 @@
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:PlacementTestViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
     Title="{x:Static strings:AppStrings.KiemTraXepLop}">
 
-    <Grid RowDefinitions="Auto,*,Auto" Padding="16,16,16,20" RowSpacing="16">
+    <Grid RowDefinitions="Auto,*">
+        <components:TabHeader Title="{Binding Title}" ShowBack="True" />
+
+    <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" Padding="16,16,16,20" RowSpacing="16">
 
         <VerticalStackLayout Grid.Row="0" Spacing="8"
                              IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="{x:Static strings:AppStrings.KiemTraXepLopNhanh}" Style="{StaticResource VfHeading}" />
-                <Label Grid.Column="1" Text="{Binding ProgressText}" Style="{StaticResource VfCaption}" VerticalOptions="Center" />
-            </Grid>
+            <Label Text="{Binding ProgressText}" Style="{StaticResource VfCaption}" VerticalOptions="Center" />
             <components:VfProgressBar Progress="{Binding ProgressRatio}" Tone="Accent" />
         </VerticalStackLayout>
 
         <ScrollView Grid.Row="1"
                     IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
-            <VerticalStackLayout Spacing="14">
+            <VerticalStackLayout x:Name="Exercise" Spacing="14">
                 <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
                     <Label Text="{Binding ErrorMessage}"
                            TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
@@ -48,7 +50,8 @@
         <components:PrimaryButton
             Grid.Row="2"
             IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}"
-            Text="{x:Static strings:AppStrings.CauTiepTheo}"
+            Text="{x:Static strings:AppStrings.CauTiepTheo2}"
+            ButtonEnabled="{Binding HasAnswer}"
             Command="{Binding SubmitAnswerCommand}" />
 
         <!-- Kết quả xếp lớp -->
@@ -56,12 +59,14 @@
                                 VerticalOptions="Center"
                                 IsVisible="{Binding IsCompleted}">
             <VerticalStackLayout Spacing="14">
-                <components:Chip Text="{x:Static strings:AppStrings.KetQuaXepLop}" Tone="Success" HorizontalOptions="Center" />
+                <ContentView x:Name="ResultStage" HeightRequest="150" HorizontalOptions="Center" />
+                <Label Text="{x:Static strings:AppStrings.KetQuaXepLop}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                 <Label Text="{Binding ResultLevel}" Style="{StaticResource VfTitle}" HorizontalTextAlignment="Center" />
                 <Label Text="{Binding ResultMessage}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                 <components:PrimaryButton Text="{x:Static strings:AppStrings.BatDauTheoLoTrinh}" Command="{Binding CloseCommand}" />
             </VerticalStackLayout>
         </components:SurfaceCard>
 
+    </Grid>
     </Grid>
 </ContentPage>

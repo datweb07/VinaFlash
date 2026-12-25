@@ -37,6 +37,8 @@ public sealed class ShopPage : VfDataPage<ShopData>
     {
     }
 
+    protected override (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachCuaHang, AppStrings.KhachCuaHang2, GuestPeek.Shop());
+
     protected override string CacheName => "shop";
 
     protected override async Task<Result<ShopData>> FetchAsync()
@@ -64,9 +66,9 @@ public sealed class ShopPage : VfDataPage<ShopData>
         if (data.Items.Count == 0) return rows;
 
         rows.Add(() => Line(
-            Picture("coin.png", 28),
+            Picture(VfIcons.Coin, 28),
             Styled(string.Format(AppStrings.XuKimCuongFormat2, data.Wallet.Coins, data.Wallet.Gems), "VfHeading"),
-            Picture("gem.png", 28)));
+            Picture(VfIcons.Gem, 28)));
 
         foreach (var (title, categories) in Groups)
         {
@@ -81,13 +83,20 @@ public sealed class ShopPage : VfDataPage<ShopData>
 
     private View ItemCard(ShopData data, ShopItemDto item)
     {
-        string icon = item.Category switch
+        // Trang phục hiện ngay trên nhân vật của tôi; món khác dùng biểu tượng của nó
+        bool worn = Previews.TryGetValue(item.Code, out var look);
+        var me = data.Avatar ?? Service<MyAvatar>().Current ?? AvatarDefaults.For(item.Code);
+        View art = worn
+            ? new Components.Avatar.AvatarView(me with { HatCode = look.Hat ?? me.HatCode, FrameCode = look.Frame ?? me.FrameCode }, 72)
+            : Picture(item.Category switch
         {
-            ShopItemCategory.StreakFreeze => "shield.png",
-            ShopItemCategory.XpBoost => "xp.png",
-            ShopItemCategory.Gift => "ev_gift.png",
-            _ => "ic_profile.png"
-        };
+            ShopItemCategory.StreakFreeze => VfIcons.StreakFreeze,
+            ShopItemCategory.XpBoost => VfIcons.Xp,
+            ShopItemCategory.Gift => VfIcons.Gift,
+            ShopItemCategory.Title => VfIcons.ProfileTitle,
+            ShopItemCategory.Frame => VfIcons.AvatarFrame,
+            _ => VfIcons.Outfit
+        }, 48);
         string unit = item.Currency == CurrencyType.Coin ? "xu" : AppStrings.KimCuong2;
         int balance = item.Currency == CurrencyType.Coin ? data.Wallet.Coins : data.Wallet.Gems;
 
@@ -101,11 +110,11 @@ public sealed class ShopPage : VfDataPage<ShopData>
         if (!full && balance < item.Price) status = string.Format(AppStrings.CanThemFormat, status, ((status.Length > 0 ? " · " : "")), item.Price - balance, unit);
 
         var text = Column(Styled(item.Name, "VfHeading"), Styled(item.Description, "VfCaption"));
-        var views = new List<View> { Line(Picture(icon, 48), text) };
+        var views = new List<View> { Line(art, text) };
         if (status.Length > 0) views.Add(Styled(status, "VfLabel"));
         if (!owned)
         {
-            views.Add(Action($"{item.Price} {unit.ToUpperInvariant()}", () => BuyAsync(data, item),
+            views.Add(Action($"{item.Price} {unit}", () => BuyAsync(data, item),
                 item.Currency == CurrencyType.Gem ? ComponentTone.Accent : ComponentTone.Success,
                 item.CanPurchase && balance >= item.Price));
         }
@@ -121,13 +130,8 @@ public sealed class ShopPage : VfDataPage<ShopData>
     private async Task PreviewAsync(AvatarConfigDto avatar, string name, (string? Hat, string? Frame) preview)
     {
         var dressed = avatar with { HatCode = preview.Hat ?? avatar.HatCode, FrameCode = preview.Frame ?? avatar.FrameCode };
-        var view = new GraphicsView
-        {
-            Drawable = new Components.Avatar.AvatarCanvasDrawable { Config = dressed },
-            HeightRequest = 240,
-            WidthRequest = 240,
-            HorizontalOptions = LayoutOptions.Center
-        };
+        var view = new Components.Avatar.AvatarView(dressed, 240, alive: true) { HorizontalOptions = LayoutOptions.Center };
+        Service<ISoundEffectService>().Play(SoundEffect.DressUp);
         var overlays = Service<IVfOverlayService>();
         await overlays.SheetAsync(name, AppStrings.XemThuTrenNhanVatCua, new VerticalStackLayout
         {
@@ -161,6 +165,7 @@ public sealed class ShopPage : VfDataPage<ShopData>
             if (result.IsSuccess && result.Value is not null)
             {
                 Preferences.Default.Remove(keyName);
+                Service<ISoundEffectService>().Play(SoundEffect.Purchase);
                 await Service<ILocalWalletRepository>().SaveSnapshotAsync(result.Value.Wallet);
                 bool isOutfit = item.Category is ShopItemCategory.AvatarPart or ShopItemCategory.Frame;
                 if (!isOutfit || !await Service<ICeremonyLauncher>().ShowOutfitAsync(item.Code, item.Name))

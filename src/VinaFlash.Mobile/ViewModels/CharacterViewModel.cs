@@ -10,6 +10,9 @@ using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Components.Avatar;
+using VinaFlash.Application.Effects;
+using VinaFlash.Mobile.Services;
+using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.ViewModels;
 
@@ -32,7 +35,9 @@ public sealed partial class WardrobePartCardItem : ObservableObject
     public string Name => Part.Name;
     public bool IsUnlocked => Part.IsUnlocked;
     public string StatusBadge => Part.IsUnlocked ? AppStrings.DaMo2 : AppStrings.CuaHang;
-    public Color SwatchColor => Color.FromArgb(Part.PrimaryColorHex);
+
+    /// <summary>Nhân vật đang mặc thử món này, để chọn bằng mắt chứ không phải đọc tên.</summary>
+    public AvatarConfigDto Look { get; init; } = null!;
 
     [ObservableProperty]
     private bool _isSelected;
@@ -62,6 +67,8 @@ public sealed partial class CharacterViewModel : BaseViewModel
     private readonly IApiClient _apiClient;
     private readonly ITokenStorageService _tokenStorage;
     private readonly IRewardQueue _rewardQueue;
+    private readonly MyAvatar _mine;
+    private readonly ISoundEffectService _sound;
 
     private AvatarWardrobeDto? _wardrobe;
     private AvatarConfigDto _savedAvatar = new("bg_sky", "body_hoodie_green", "face_happy", "hair_short_dark", "hat_none", "acc_none", "frame_none");
@@ -118,11 +125,15 @@ public sealed partial class CharacterViewModel : BaseViewModel
     public CharacterViewModel(
         IApiClient apiClient,
         ITokenStorageService tokenStorage,
-        IRewardQueue rewardQueue)
+        IRewardQueue rewardQueue,
+        MyAvatar mine,
+        ISoundEffectService sound)
     {
         _apiClient = apiClient;
         _tokenStorage = tokenStorage;
         _rewardQueue = rewardQueue;
+        _mine = mine;
+        _sound = sound;
         Title = AppStrings.NhanVatHoSo;
 
         var layers = new (AvatarLayerType Layer, string Name)[]
@@ -133,7 +144,7 @@ public sealed partial class CharacterViewModel : BaseViewModel
             (AvatarLayerType.Hair, AppStrings.Toc),
             (AvatarLayerType.Hat, AppStrings.Mu),
             (AvatarLayerType.Accessory, AppStrings.PhuKien),
-            (AvatarLayerType.Frame, "Khung")
+            (AvatarLayerType.Frame, AppStrings.KhungAnh)
         };
 
         foreach (var (layer, name) in layers)
@@ -190,6 +201,7 @@ public sealed partial class CharacterViewModel : BaseViewModel
             SelectedTitleCode = p.SelectedTitleCode ?? "title_learner";
 
             _savedAvatar = p.Avatar;
+            await _mine.SaveAsync(p.Avatar);
             ApplyPreview(p.Avatar);
 
             AvailableTitles.Clear();
@@ -238,6 +250,7 @@ public sealed partial class CharacterViewModel : BaseViewModel
     private void TryPart(WardrobePartCardItem? card)
     {
         if (card is null) return;
+        _sound.Play(SoundEffect.DressUp);
 
         _previewAvatar = card.Part.Layer switch
         {
@@ -297,6 +310,7 @@ public sealed partial class CharacterViewModel : BaseViewModel
             }
 
             _savedAvatar = res.Value;
+            await _mine.SaveAsync(res.Value);
             ApplyPreview(res.Value);
             StatusMessage = AppStrings.DaLuuTrangPhucNhanVat;
 
@@ -439,6 +453,7 @@ public sealed partial class CharacterViewModel : BaseViewModel
             VisibleParts.Add(new WardrobePartCardItem
             {
                 Part = part,
+                Look = AvatarOutfit.Wear(_previewAvatar, part.Code),
                 IsSelected = string.Equals(part.Code, activeCode, StringComparison.OrdinalIgnoreCase)
             });
         }

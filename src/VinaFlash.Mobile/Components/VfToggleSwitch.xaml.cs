@@ -1,4 +1,6 @@
 using System.Windows.Input;
+using VinaFlash.Application.Effects;
+using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Components;
 
@@ -41,6 +43,9 @@ public partial class VfToggleSwitch : ContentView
 
     private void OnToggledTapped(object? sender, TappedEventArgs e)
     {
+        var services = IPlatformApplication.Current?.Services;
+        services?.GetService<ISoundEffectService>()?.Play(SoundEffect.Toggle);
+        services?.GetService<IHapticFeedbackService>()?.Play(HapticEffect.Select);
         if (ToggledCommand is not null)
         {
             if (ToggledCommand.CanExecute(null))

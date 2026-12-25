@@ -8,22 +8,49 @@ public enum SoundEffect
     Combo5, Combo10, LessonDone, LessonPerfect, CountTick,
     StreakIgnite, StreakMilestone,
     ChestShake, ChestOpen, Coin, Gem,
-    Badge, LeagueUp, EventLight
+    Badge, LeagueUp, EventLight,
+    CardFlip, CardThrow, SheetOpen, SheetClose, Toggle, RecordStart, RecordStop,
+    Purchase, DressUp, GiftSend, Message, Locked, Reaction, Good, AllDone
 }
 
 /// <summary>Mức ưu tiên càng cao thì càng ít bị cắt; tiếng thấp hơn tự nhỏ lại khi có tiếng quan trọng hơn.</summary>
-public sealed record SoundInfo(string File, int Priority, double Milliseconds);
+/// <param name="File">Tên file, không có đuôi.</param>
+/// <param name="Priority">Mức ưu tiên.</param>
+/// <param name="Milliseconds">Độ dài tối đa.</param>
+/// <param name="Variants">Số bản khác nhau của cùng một tiếng; các bản sau tên là file_b, file_c…</param>
+public sealed record SoundInfo(string File, int Priority, double Milliseconds, int Variants = 1)
+{
+    public IEnumerable<string> Files => Enumerable.Range(0, Variants).Select(FileOf);
+
+    public string FileOf(int variant) => variant == 0 ? File : $"{File}_{(char)('a' + variant)}";
+}
+
+/// <summary>Đổi bản mỗi lần phát, không bao giờ lặp lại bản vừa nghe, để tiếng hay gặp không thành máy móc.</summary>
+public sealed class SoundShuffle(Random random)
+{
+    private readonly Dictionary<SoundEffect, int> _last = [];
+
+    public string Next(SoundEffect effect)
+    {
+        var info = SoundCatalog.Get(effect);
+        if (info.Variants == 1) return info.File;
+        int last = _last.GetValueOrDefault(effect, -1);
+        int pick = last < 0 ? random.Next(info.Variants) : (last + 1 + random.Next(info.Variants - 1)) % info.Variants;
+        _last[effect] = pick;
+        return info.FileOf(pick);
+    }
+}
 
 public static class SoundCatalog
 {
     private static readonly Dictionary<SoundEffect, SoundInfo> Items = new()
     {
-        [SoundEffect.TapSoft] = new("tap_soft", 0, 80),
-        [SoundEffect.WordSnap] = new("word_snap", 0, 100),
-        [SoundEffect.CountTick] = new("count_tick", 0, 40),
-        [SoundEffect.Coin] = new("coin", 1, 200),
+        [SoundEffect.TapSoft] = new("tap_soft", 0, 80, 4),
+        [SoundEffect.WordSnap] = new("word_snap", 0, 100, 4),
+        [SoundEffect.CountTick] = new("count_tick", 0, 40, 3),
+        [SoundEffect.Coin] = new("coin", 1, 200, 3),
         [SoundEffect.Gem] = new("gem", 1, 200),
-        [SoundEffect.Correct] = new("correct", 2, 450),
+        [SoundEffect.Correct] = new("correct", 2, 450, 3),
         [SoundEffect.Correct2] = new("correct_2", 2, 450),
         [SoundEffect.Correct3] = new("correct_3", 2, 450),
         [SoundEffect.Correct4] = new("correct_4", 2, 450),
@@ -39,6 +66,21 @@ public static class SoundCatalog
         [SoundEffect.Badge] = new("badge", 4, 1800),
         [SoundEffect.LeagueUp] = new("league_up", 4, 1800),
         [SoundEffect.EventLight] = new("event_light", 4, 1800),
+        [SoundEffect.CardFlip] = new("card_flip", 0, 180, 3),
+        [SoundEffect.CardThrow] = new("card_throw", 0, 260, 2),
+        [SoundEffect.SheetOpen] = new("sheet_open", 0, 240),
+        [SoundEffect.SheetClose] = new("sheet_close", 0, 200),
+        [SoundEffect.Toggle] = new("toggle", 0, 90),
+        [SoundEffect.Locked] = new("locked", 1, 300),
+        [SoundEffect.Reaction] = new("reaction", 1, 220),
+        [SoundEffect.RecordStart] = new("record_start", 2, 240),
+        [SoundEffect.RecordStop] = new("record_stop", 2, 240),
+        [SoundEffect.Message] = new("message", 2, 450),
+        [SoundEffect.Good] = new("good", 2, 700),
+        [SoundEffect.Purchase] = new("purchase", 3, 700),
+        [SoundEffect.DressUp] = new("dress_up", 3, 700),
+        [SoundEffect.GiftSend] = new("gift_send", 3, 800),
+        [SoundEffect.AllDone] = new("all_done", 4, 1500),
         [SoundEffect.LessonDone] = new("lesson_done", 5, 2200),
         [SoundEffect.LessonPerfect] = new("lesson_perfect", 5, 2200)
     };

@@ -75,7 +75,7 @@ public sealed class ComponentGalleryPage : ContentPage
         _body.Add(new OutlinedButton { Text = "Để sau", Tone = ComponentTone.Neutral });
 
         Section("TabHeader và VfIconButton");
-        var trailing = new VfIconButton { IconSource = "ic_add_friend.png", Description = "Thêm bạn", BadgeCount = 3 };
+        var trailing = new VfIconButton { IconSource = VfIcons.AddFriend, Description = "Thêm bạn", BadgeCount = 3 };
         _stateful.Add(trailing);
         Add(new TabHeader { Title = "Bạn bè", Trailing = trailing, Margin = new Thickness(-20, 0) });
 
@@ -85,8 +85,8 @@ public sealed class ComponentGalleryPage : ContentPage
         Add(new CountdownLabel { EndsAtUtc = DateTime.UtcNow.AddMinutes(-1) });
 
         Section("ListRow");
-        Add(new ListRow { IconSource = "ic_bell.png", Title = "Thông báo", BadgeCount = 5 });
-        Add(new ListRow { IconSource = "ic_book.png", Title = "Sổ từ" });
+        Add(new ListRow { IconSource = VfIcons.Reminder, Title = "Thông báo", BadgeCount = 5 });
+        Add(new ListRow { IconSource = VfIcons.Guide, Title = "Sổ từ" });
 
         Section("RewardChest: khóa, sẵn sàng (chạm thử), đã mở");
         var chests = new HorizontalStackLayout { Spacing = 24 };
@@ -116,7 +116,7 @@ public sealed class ComponentGalleryPage : ContentPage
         {
             Items =
             [
-                new("50 XP", ChestState.Opened), new("Mốc 100", ChestState.Ready, "chest_ready.png"),
+                new("50 XP", ChestState.Opened), new("Mốc 100", ChestState.Ready, VfIcons.Chest),
                 new("Mốc 200", ChestState.Locked), new("Mốc 300", ChestState.Locked), new("Mốc 500", ChestState.Locked)
             ]
         });

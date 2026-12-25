@@ -6,6 +6,7 @@
              xmlns:strings="clr-namespace:VinaFlash.Mobile.Resources.Strings"
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:av="clr-namespace:VinaFlash.Application.Avatar;assembly=VinaFlash.Application"
+    xmlns:avatar="clr-namespace:VinaFlash.Mobile.Components.Avatar"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:CharacterViewModel"
     Shell.NavBarIsVisible="False"
@@ -15,26 +16,11 @@
     <Grid RowDefinitions="Auto,*">
 
         <!-- Thanh tiêu đề -->
-        <Grid Grid.Row="0"
-              ColumnDefinitions="Auto,*,Auto"
-              Padding="16,14"
-              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
-            <components:OutlinedButton Grid.Column="0"
-                                       Text="{x:Static strings:AppStrings.Back}"
-                                       IsCompact="True"
-                                       Tone="Neutral"
-                                       Command="{Binding GoBackCommand}" />
-            <Label Grid.Column="1"
-                   Text="{x:Static strings:AppStrings.NhanVatCuaToi}"
-                   Style="{StaticResource VfHeading}"
-                   HorizontalTextAlignment="Center"
-                   VerticalTextAlignment="Center" />
-            <components:OutlinedButton Grid.Column="2"
-                                       Text="{x:Static strings:AppStrings.CuaHang}"
-                                       IsCompact="True"
-                                       Tone="Accent"
-                                       Command="{Binding OpenShopCommand}" />
-        </Grid>
+        <components:TabHeader Title="{x:Static strings:AppStrings.NhanVatCuaToi}" ShowBack="True" BackCommand="{Binding GoBackCommand}">
+            <components:TabHeader.Trailing>
+                <components:OutlinedButton Text="{x:Static strings:AppStrings.CuaHang}" IsCompact="True" Tone="Accent" Command="{Binding OpenShopCommand}" />
+            </components:TabHeader.Trailing>
+        </components:TabHeader>
 
         <components:VfRefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
@@ -77,7 +63,8 @@
                                    HorizontalTextAlignment="Center" />
 
                             <!-- Mã kết bạn -->
-                            <Border BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
+                            <Border IsVisible="{Binding IsOfflineOrGuest, Converter={StaticResource InvertedBoolConverter}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
                                     StrokeThickness="0"
                                     StrokeShape="RoundRectangle 12"
                                     Padding="12,5"
@@ -104,7 +91,7 @@
                     </components:SurfaceCard>
 
                     <!-- TỦ ĐỒ 7 LỚP (Nền / Áo / Mặt / Tóc / Mũ / Phụ kiện / Khung) -->
-                    <components:SurfaceCard>
+                    <components:SurfaceCard IsVisible="{Binding IsOfflineOrGuest, Converter={StaticResource InvertedBoolConverter}}">
                         <VerticalStackLayout Spacing="12">
                             <Label Text="{x:Static strings:AppStrings.TuDo7LopChamDe}" Style="{StaticResource VfHeading}" />
 
@@ -122,39 +109,30 @@
                                 </HorizontalStackLayout>
                             </ScrollView>
 
-                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding VisibleParts}" Spacing="8">
+                            <FlexLayout BindableLayout.ItemsSource="{Binding VisibleParts}" Wrap="Wrap" JustifyContent="Start">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="vm:WardrobePartCardItem">
-                                        <Border BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
-                                                Stroke="{Binding BorderColor}"
-                                                StrokeThickness="2"
-                                                StrokeShape="RoundRectangle 12"
-                                                Padding="12,10">
-                                            <Border.GestureRecognizers>
-                                                <TapGestureRecognizer
-                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CharacterViewModel}}, Path=TryPartCommand}"
-                                                    CommandParameter="{Binding .}" />
-                                            </Border.GestureRecognizers>
-                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
-                                                <BoxView Grid.Column="0"
-                                                         WidthRequest="28"
-                                                         HeightRequest="28"
-                                                         CornerRadius="12"
-                                                         Color="{Binding SwatchColor}" />
-                                                <Label Grid.Column="1"
-                                                       Text="{Binding Name}"
-                                                       FontFamily="NunitoExtraBold"
-                                                       FontSize="{StaticResource FontBody}"
-                                                       VerticalTextAlignment="Center" />
-                                                <Label Grid.Column="2"
-                                                       Text="{Binding StatusBadge}"
-                                                       Style="{StaticResource VfCaption}"
-                                                       VerticalTextAlignment="Center" />
-                                            </Grid>
-                                        </Border>
+                                        <components:TouchArea FlexLayout.Basis="33.3%" Padding="4" Description="{Binding Name}"
+                                                              Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CharacterViewModel}}, Path=TryPartCommand}"
+                                                              CommandParameter="{Binding .}">
+                                            <Border BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                                    Stroke="{Binding BorderColor}"
+                                                    StrokeThickness="2"
+                                                    StrokeShape="RoundRectangle 16"
+                                                    Padding="4,8">
+                                                <VerticalStackLayout Spacing="4">
+                                                    <Grid HorizontalOptions="Center">
+                                                        <avatar:AvatarView Config="{Binding Look}" WidthRequest="76" HeightRequest="76" />
+                                                        <Image Source="{x:Static components:VfIcons.Locked}" IsVisible="{Binding IsUnlocked, Converter={StaticResource InvertedBoolConverter}}"
+                                                               WidthRequest="24" HeightRequest="24" HorizontalOptions="End" VerticalOptions="End" />
+                                                    </Grid>
+                                                    <Label Text="{Binding Name}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" MaxLines="1" LineBreakMode="TailTruncation" />
+                                                </VerticalStackLayout>
+                                            </Border>
+                                        </components:TouchArea>
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
-                            </VerticalStackLayout>
+                            </FlexLayout>
                         </VerticalStackLayout>
                     </components:SurfaceCard>
 

@@ -31,9 +31,9 @@ public sealed class StreakCalendar : VfComponent
         var title = Text(string.Format(AppStrings.ThangFormat, Month.Month, Month.Year), "VfHeading");
         title.HorizontalOptions = LayoutOptions.Center;
         var header = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
-        header.Add(Arrow("ic_prev.png", AppStrings.ThangTruoc, -1));
+        header.Add(Arrow(VfIcons.Back, AppStrings.ThangTruoc, -1));
         header.Add(title, 1);
-        var next = Arrow("ic_next.png", AppStrings.ThangSau, 1);
+        var next = Arrow(VfIcons.Next, AppStrings.ThangSau, 1);
         next.IsEnabled = Month.Year < today.Year || (Month.Year == today.Year && Month.Month < today.Month);
         header.Add(next, 2);
 
@@ -89,7 +89,7 @@ public sealed class StreakCalendar : VfComponent
         var holder = new Grid { HeightRequest = 40, Children = { circle } };
         if (cell.Kind == CalendarDayKind.Frozen)
         {
-            var shield = Icon("shield.png", 16);
+            var shield = Icon(VfIcons.StreakFreeze, 16);
             shield.HorizontalOptions = LayoutOptions.End;
             shield.VerticalOptions = LayoutOptions.End;
             holder.Add(shield);
@@ -111,7 +111,14 @@ public sealed class AvatarBubble : VfComponent
     public static readonly BindableProperty CommandProperty = Prop<AvatarBubble, ICommand>(nameof(Command));
     public static readonly BindableProperty CommandParameterProperty = Prop<AvatarBubble, object>(nameof(CommandParameter));
 
+    public static readonly BindableProperty AvatarProperty = Prop<AvatarBubble, AvatarConfigDto>(nameof(Avatar));
+    public static readonly BindableProperty UserIdProperty = Prop<AvatarBubble, Guid>(nameof(UserId), Guid.Empty);
+
     public string? DisplayName { get => (string?)GetValue(DisplayNameProperty); set => SetValue(DisplayNameProperty, value); }
+
+    /// <summary>Để trống khi máy chủ chưa gửi: bong bóng tự lấy gương mặt mặc định theo <see cref="UserId"/>.</summary>
+    public AvatarConfigDto? Avatar { get => (AvatarConfigDto?)GetValue(AvatarProperty); set => SetValue(AvatarProperty, value); }
+    public Guid UserId { get => (Guid)GetValue(UserIdProperty); set => SetValue(UserIdProperty, value); }
     public double Size { get => (double)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
     public int Streak { get => (int)GetValue(StreakProperty); set => SetValue(StreakProperty, value); }
     public ICommand? Command { get => (ICommand?)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
@@ -120,15 +127,23 @@ public sealed class AvatarBubble : VfComponent
     protected override View Build()
     {
         bool empty = string.IsNullOrWhiteSpace(DisplayName);
-        var initial = Text(empty ? "+" : DisplayName!.Trim()[..1].ToUpper(CultureInfo.CurrentCulture), "VfTitle",
-            empty ? ThemeTokenHelper.Themed("TextSecondary") : ThemeTokenHelper.Get("OnGold"));
-        initial.HorizontalOptions = LayoutOptions.Center;
-
-        var circle = Box(initial,
-            empty ? Colors.Transparent : ThemeTokenHelper.Get("SecondaryLight"),
-            empty ? ThemeTokenHelper.Themed("Border") : Colors.Transparent, 999);
-        circle.WidthRequest = Size;
-        circle.HeightRequest = Size;
+        View circle;
+        if (empty)
+        {
+            var plus = Text("+", "VfTitle", ThemeTokenHelper.Themed("TextSecondary"));
+            plus.HorizontalOptions = LayoutOptions.Center;
+            circle = Box(plus, Colors.Transparent, ThemeTokenHelper.Themed("Border"), 999);
+            circle.WidthRequest = Size;
+            circle.HeightRequest = Size;
+        }
+        else
+        {
+            circle = new AvatarView(Avatar ?? (UserId == Guid.Empty ? AvatarDefaults.For(DisplayName!) : AvatarDefaults.For(UserId)), Size)
+            {
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            };
+        }
 
         var content = new Grid
         {
@@ -138,7 +153,7 @@ public sealed class AvatarBubble : VfComponent
         };
         if (!empty && Streak > 0)
         {
-            var flame = Icon("flame.png", 20);
+            var flame = Icon(VfIcons.Streak, 20);
             flame.HorizontalOptions = LayoutOptions.End;
             flame.VerticalOptions = LayoutOptions.End;
             content.Add(flame);
@@ -169,11 +184,12 @@ public sealed class OfflineBanner : VfComponent
     {
         var message = Text(Message, "VfCaption", ThemeTokenHelper.Themed("TextPrimary"));
         var grid = new Grid { ColumnSpacing = 12, ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
-        grid.Add(Icon("offline.png", 32));
+        grid.Add(Icon(VfIcons.Offline, 32));
         grid.Add(message, 1);
         if (Command is not null)
         {
-            var retry = Text(AppStrings.ThuLai, "VfLabel", ThemeTokenHelper.Themed("SecondaryText"));
+            var retry = Text(AppStrings.ThuLai, "VfCaption", ThemeTokenHelper.Themed("SecondaryText"));
+            retry.FontFamily = "NunitoExtraBold";
             retry.HorizontalOptions = LayoutOptions.Center;
             var holder = new Grid { MinimumWidthRequest = 64, HeightRequest = 48, Children = { retry } };
             grid.Add(Tappable(holder, AppStrings.ThuKetNoiLai, () => Execute(Command)), 2);

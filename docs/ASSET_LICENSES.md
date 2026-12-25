@@ -6,7 +6,7 @@ Mọi hình, âm thanh, hoạt họa và thư viện đi kèm app hoặc dùng �
 
 | Tài nguyên | File trong app | Nguồn dựng |
 |---|---|---|
-| 23 hiệu ứng âm thanh | `src/VinaFlash.Mobile/Resources/Raw/sfx/*.ogg` | Tổng hợp bằng `tools/audio/build.py`, không dùng mẫu thu sẵn của ai |
+| 53 hiệu ứng âm thanh | `src/VinaFlash.Mobile/Resources/Raw/sfx/*.ogg` | Tổng hợp bằng `tools/audio/build.py`, không dùng mẫu thu sẵn của ai |
 | Hoạt họa rương | `src/VinaFlash.Mobile/Resources/Raw/anim/chest.json` | Hình `tools/animation/rigs/chest.svg`, chuyển động `tools/animation/motions/chest.py` |
 | Hoạt họa Flashy | `src/VinaFlash.Mobile/Resources/Raw/anim/flashy.json`, `flashy_more.json` | Hình `tools/animation/rigs/flashy.svg` (dáng A), chuyển động `tools/animation/motions/flashy.py`, `flashy_more.py` |
 | Hoạt họa ngọn lửa chuỗi ngày | `src/VinaFlash.Mobile/Resources/Raw/anim/flame.json` | Hình `tools/animation/rigs/flame.svg`, chuyển động `tools/animation/motions/flame.py` |
@@ -37,3 +37,13 @@ Kenney chặn tải tự động nên chưa lấy được file nào. Muốn tha
 
 - Interface Sounds: https://kenney.nl/assets/interface-sounds
 - Music Jingles: https://kenney.nl/assets/music-jingles
+
+## Thêm ở đợt đánh bóng cuối
+
+| Tên | Tệp | Nguồn và giấy phép |
+|---|---|---|
+| Hình chủ đề trên nút bài học | `src/VinaFlash.Mobile/Components/VfGlyphs.cs` | Đường vẽ từ [Material Design Icons](https://github.com/Templarian/MaterialDesign), gói `@mdi/js` 7.4.47, giấy phép Apache 2.0; đổi màu và cỡ theo app |
+| Biểu tượng `ic_*`, huy chương `badge_*`, vật phẩm sự kiện | `src/VinaFlash.Mobile/Resources/Images/` | Vẽ bằng mã SVG trong dự án |
+| Các lớp ảnh đại diện | `src/VinaFlash.Application/Avatar/AvatarArt.cs` | Vẽ bằng mã trong dự án |
+
+Không thêm thư viện nào vào app.

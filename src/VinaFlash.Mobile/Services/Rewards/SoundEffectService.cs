@@ -20,6 +20,7 @@ public sealed class MauiSoundEffectService : ISoundEffectService
     private readonly IAppPreferencesService _preferences;
     private readonly SoundGate _gate;
     private readonly SoundMixer _mixer = new();
+    private readonly SoundShuffle _shuffle = new(Random.Shared);
     private readonly ISoundPlayer _player = new SoundPlayer();
     private readonly object _sync = new();
     private bool _loaded;
@@ -41,7 +42,12 @@ public sealed class MauiSoundEffectService : ISoundEffectService
 
         _ = Task.Run(() => Safe(() =>
         {
-            foreach (var effect in Enum.GetValues<SoundEffect>()) _player.Load(SoundCatalog.Get(effect).File);
+            foreach (var effect in Enum.GetValues<SoundEffect>()) LoadAll(effect);
+
+            void LoadAll(SoundEffect effect)
+            {
+                foreach (string file in SoundCatalog.Get(effect).Files) _player.Load(file);
+            }
         }));
     }
 
@@ -61,7 +67,7 @@ public sealed class MauiSoundEffectService : ISoundEffectService
                     if (voice != mix.Voice) _player.SetVolume(voice, volume);
                 }
 
-                _player.Play(mix.Voice, SoundCatalog.Get(effect).File, mix.Volumes[mix.Voice]);
+                _player.Play(mix.Voice, _shuffle.Next(effect), mix.Volumes[mix.Voice]);
             }
         });
     }

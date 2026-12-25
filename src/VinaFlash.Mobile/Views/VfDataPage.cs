@@ -55,6 +55,13 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     /// <summary>Báo một việc đã xong mà không bắt người học bấm đóng.</summary>
     protected static void Toast(string message) => Service<IVfOverlayService>().Toast(message);
 
+    /// <summary>Tiếng và nhịp rung cho một việc vừa thành công.</summary>
+    protected static void Cheer(SoundEffect sound)
+    {
+        Service<ISoundEffectService>().Play(sound);
+        Service<IHapticFeedbackService>().Play(HapticEffect.Success);
+    }
+
     /// <summary>Tên tệp bản lưu của màn này.</summary>
     protected abstract string CacheName { get; }
 
@@ -104,8 +111,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             if (string.IsNullOrWhiteSpace(await tokens.GetAccessTokenAsync()))
             {
                 _banner.Content = null;
-                ShowState(FlashyMood.Wave, AppStrings.BanChuaDangNhap, AppStrings.DangNhapDeDungMucNay,
-                    AppStrings.DangNhap, () => Shell.Current.GoToAsync("auth"));
+                ShowGuest();
                 return;
             }
 
@@ -216,6 +222,21 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             await Motion.Fade(skeleton, 0, MotionTokens.Exit);
             _host.Remove(skeleton);
         }
+    }
+
+    /// <summary>Lời mời và khung mờ dành cho khách, mỗi trang một kiểu.</summary>
+    protected virtual (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachBanHoc, AppStrings.KhachBanHoc2, GuestPeek.Friends());
+
+    private void ShowGuest()
+    {
+        _top.IsVisible = false;
+        _header.IsVisible = true;
+        _list = null;
+        var (title, text, peek) = Guest;
+        SetBody(new GuestGate(title, text, peek, () => Shell.Current.GoToAsync("auth"), () => Shell.Current.GoToAsync("auth?mode=register"))
+        {
+            Padding = new Thickness(0, 0, 0, _bottom > 32 ? 104 : 0)
+        });
     }
 
     private void ShowState(FlashyMood mood, string title, string description, string? action, Func<Task>? onAction)
@@ -330,8 +351,14 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         return new SurfaceCard { Content = stack };
     }
 
-    protected static PrimaryButton Action(string text, Func<Task> onTap, ComponentTone tone = ComponentTone.Success, bool enabled = true) =>
-        new() { Text = text, Tone = tone, ButtonEnabled = enabled, Command = new Command(async () => await onTap()) };
+    // Việc phụ (Neutral) dùng nút viền, để mỗi thẻ chỉ có một nút nổi bật
+    protected static View Action(string text, Func<Task> onTap, ComponentTone tone = ComponentTone.Success, bool enabled = true)
+    {
+        var command = new Command(async () => await onTap(), () => enabled);
+        return tone == ComponentTone.Neutral
+            ? new OutlinedButton { Text = text, Command = command }
+            : new PrimaryButton { Text = text, Tone = tone, ButtonEnabled = enabled, Command = command };
+    }
 
     protected static View Line(View leading, View middle, View? trailing = null)
     {

@@ -1,11 +1,13 @@
 using System.Windows.Input;
+using VinaFlash.Application.Services;
 
 namespace VinaFlash.Mobile.Components;
 
 public partial class OutlinedButton : ContentView
 {
     public static readonly BindableProperty TextProperty = BindableProperty.Create(
-        nameof(Text), typeof(string), typeof(OutlinedButton), string.Empty);
+        nameof(Text), typeof(string), typeof(OutlinedButton), string.Empty,
+        propertyChanged: (b, _, value) => ((OutlinedButton)b).InnerButton.Text = ButtonCase.Apply((string?)value));
 
     public static readonly BindableProperty IconSourceProperty = BindableProperty.Create(
         nameof(IconSource), typeof(ImageSource), typeof(OutlinedButton));
@@ -121,7 +123,7 @@ public partial class OutlinedButton : ContentView
         InnerButton.HeightRequest = faceHeight;
         InnerButton.CornerRadius = radius;
         InnerButton.FontSize = IsCompact ? 13 : 16;
-        InnerButton.CharacterSpacing = IsCompact ? 0.2 : 0.8;
+        InnerButton.CharacterSpacing = 0.2;
         InnerButton.Padding = IsCompact ? new Thickness(12, 0) : new Thickness(18, 0);
 
         InnerButton.TextColor = fg;

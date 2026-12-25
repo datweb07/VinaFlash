@@ -10,7 +10,13 @@ public sealed record MultipleChoicePayload(
     IReadOnlyList<string> Options,
     int CorrectIndex,
     string? ImageUrl = null,
-    string? AudioText = null);
+    string? AudioText = null)
+{
+    // Loa đọc đúng lựa chọn đúng thì nghe là biết đáp án: chỉ được đọc sau khi đã kiểm tra
+    public bool AudioRevealsAnswer() =>
+        CorrectIndex >= 0 && CorrectIndex < Options.Count
+        && string.Equals(AudioText?.Trim(), Options[CorrectIndex].Trim(), StringComparison.OrdinalIgnoreCase);
+}
 
 public sealed record TranslatePayload(
     string SourceText,

@@ -10,12 +10,15 @@ public partial class StudyPage : ContentPage
 {
     private readonly StudyViewModel _viewModel;
     private readonly IHapticFeedbackService _haptic;
+    private readonly ISoundEffectService _sound;
     private bool _isAnimating;
 
-    public StudyPage(StudyViewModel viewModel, IHapticFeedbackService haptic)
+    public StudyPage(StudyViewModel viewModel, IHapticFeedbackService haptic, ISoundEffectService sound)
     {
         InitializeComponent();
         _haptic = haptic;
+        _sound = sound;
+        WatchForFinish(viewModel);
         _viewModel = viewModel;
         BindingContext = _viewModel;
     }
@@ -46,7 +49,7 @@ public partial class StudyPage : ContentPage
         try
         {
             _isAnimating = true;
-
+            _sound.Play(SoundEffect.CardFlip);
             await Motion.Flip(FlashcardContainer, () => _viewModel.IsFlipped = !_viewModel.IsFlipped);
         }
         finally
@@ -55,7 +58,19 @@ public partial class StudyPage : ContentPage
         }
     }
 
-    private Task AnimateNextCardAsync() => Motion.SlideIn(FlashcardContainer);
+    private Task AnimateNextCardAsync()
+    {
+        _sound.Play(SoundEffect.CardThrow);
+        return Motion.SlideIn(FlashcardContainer);
+    }
+
+    /// <summary>Hết hàng đợi: một tiếng kết phiên thay cho tiếng lướt thẻ.</summary>
+    private void WatchForFinish(StudyViewModel viewModel) => viewModel.PropertyChanged += (_, e) =>
+    {
+        if (e.PropertyName != nameof(StudyViewModel.IsCompleted) || !viewModel.IsCompleted) return;
+        _sound.Play(SoundEffect.AllDone);
+        _haptic.Play(HapticEffect.Success);
+    };
 
     private double _dragX;
     private CardVerdict _verdict;

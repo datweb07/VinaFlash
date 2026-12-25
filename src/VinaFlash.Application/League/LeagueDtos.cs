@@ -1,3 +1,4 @@
+using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Economy;
 using VinaFlash.Domain.Enums;
@@ -12,7 +13,11 @@ public sealed record LeagueStandingEntryDto(
     int WeeklyXp,
     bool IsCurrentUser,
     string Zone,
-    bool IsDisqualified);
+    bool IsDisqualified)
+{
+    /// <summary>Ảnh đại diện; null khi máy chủ chưa gửi trường này.</summary>
+    public AvatarConfigDto? Avatar { get; init; }
+}
 
 public sealed record PendingLeagueRewardDto(
     Guid LeagueMemberId,

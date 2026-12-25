@@ -34,8 +34,8 @@ public sealed class SocialPage : VfDataPage<SocialData>
     {
         Children =
         {
-            new VfIconButton { IconSource = "ic_bell.png", Description = AppStrings.Notifications, Command = new Command(async () => await Shell.Current.GoToAsync("notifications")) },
-            new VfIconButton { IconSource = "ic_add_friend.png", Description = AppStrings.AddFriend, Command = new Command(async () => await Shell.Current.GoToAsync("friends")) }
+            new VfIconButton { IconSource = VfIcons.Reminder, Description = AppStrings.Notifications, Command = new Command(async () => await Shell.Current.GoToAsync("notifications")) },
+            new VfIconButton { IconSource = VfIcons.AddFriend, Description = AppStrings.AddFriend, Command = new Command(async () => await Shell.Current.GoToAsync("friends")) }
         }
     };
 
@@ -71,12 +71,12 @@ public sealed class SocialPage : VfDataPage<SocialData>
 
         if (data.Requests > 0)
         {
-            rows.Add(() => Link("ic_add_friend.png", AppStrings.LoiMoiKetBan, "friends", data.Requests));
+            rows.Add(() => Link(VfIcons.AddFriend, AppStrings.LoiMoiKetBan, "friends", data.Requests));
         }
 
         if (data.Gifts.Count > 0)
         {
-            rows.Add(() => Link("chest_ready.png", AppStrings.CoQuaDangChoMo, "friend-engagement", data.Gifts.Count));
+            rows.Add(() => Link(VfIcons.Chest, AppStrings.CoQuaDangChoMo, "friend-engagement", data.Gifts.Count));
         }
 
         rows.Add(() => Styled(AppStrings.BangTin, "VfHeading"));
@@ -131,6 +131,8 @@ public sealed class SocialPage : VfDataPage<SocialData>
             {
                 Size = 48,
                 DisplayName = friend?.FriendDisplayName,
+                UserId = friend?.FriendUserId ?? Guid.Empty,
+                Avatar = friend?.Avatar,
                 Streak = friend?.EffectiveStreak ?? 0,
                 Command = new Command(async () => await Shell.Current.GoToAsync(friend is null ? "friends" : "friend-engagement"))
             }, i);
@@ -148,8 +150,11 @@ public sealed class SocialPage : VfDataPage<SocialData>
         var heart = new Button
         {
             BackgroundColor = Colors.Transparent,
+            BorderWidth = 0,
             Padding = 4,
+            HeightRequest = 44,
             MinimumWidthRequest = 56,
+            HorizontalOptions = LayoutOptions.Start,
             FontFamily = "NunitoExtraBold",
             ImageSource = ReactionBar.Icon(item.MyReaction),
             Text = item.TotalReactions > 0 ? item.TotalReactions.ToString() : ""
@@ -181,7 +186,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
         // Cùng việc đó cho người không nhấn giữ được
         var more = new VfIconButton
         {
-            IconSource = "ic_chevron.png",
+            IconSource = VfIcons.Open,
             Description = AppStrings.ChonCamXuc,
             Command = new Command(() => OpenBar(bar))
         };
@@ -189,6 +194,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
         void React(ReactionType reaction)
         {
             // Phản hồi ngay, máy chủ trả lời sau
+            Cheer(SoundEffect.Reaction);
             heart.ImageSource = ReactionBar.Icon(item.MyReaction == reaction ? null : reaction);
             _ = Motion.Pulse(heart, 1.3, MotionTokens.Standard);
             _ = ReactAsync(item, reaction, () => heart.ImageSource = ReactionBar.Icon(item.MyReaction));
@@ -196,25 +202,26 @@ public sealed class SocialPage : VfDataPage<SocialData>
 
         var picture = Picture(item.EventType switch
         {
-            ActivityEventType.StreakMilestone => "flame.png",
-            ActivityEventType.LeaguePromoted => "cup_gold.png",
-            ActivityEventType.QuestCompleted => "chest_open.png",
+            ActivityEventType.StreakMilestone => VfIcons.Streak,
+            ActivityEventType.LeaguePromoted => VfIcons.Cup,
+            ActivityEventType.QuestCompleted => VfIcons.ChestOpened,
             _ => "flashy_cheer.png"
         }, 40);
 
+        // Chữ chiếm trọn bề ngang; cảm xúc xuống dòng dưới để tên dài không bị ép thành cột
         var row = new Grid
         {
-            ColumnSpacing = 8,
-            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto)]
+            ColumnSpacing = 12,
+            RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto)],
+            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)]
         };
-        row.Add(new AvatarBubble { DisplayName = item.ActorDisplayName, Size = 40 });
+        row.Add(new AvatarBubble { DisplayName = item.ActorDisplayName, UserId = item.ActorUserId, Avatar = item.ActorAvatar, Size = 48 });
         row.Add(text, 1);
         row.Add(picture, 2);
-        row.Add(heart, 3);
-        row.Add(more, 4);
-        row.Add(bar);
-        Grid.SetColumnSpan(bar, 4);
-        return row;
+        row.Add(new HorizontalStackLayout { Children = { heart, more } }, 1, 1);
+        row.Add(bar, 0, 1);
+        Grid.SetColumnSpan(bar, 3);
+        return new SurfaceCard { Content = row };
     }
 
     private void OpenBar(ReactionBar bar)
@@ -275,13 +282,14 @@ public sealed class SocialPage : VfDataPage<SocialData>
         var add = Action(AppStrings.KetBan2, async () =>
         {
             var result = await Api.SendFriendRequestAsync(person.UserId);
+            if (result.IsSuccess) Cheer(SoundEffect.Message);
             if (result.IsSuccess) Toast($"{AppStrings.DaGuiLoiMoi}. {string.Format(AppStrings.ChoDongYNheFormat, person.DisplayName)}");
             else await Dialogs.AlertAsync(AppStrings.ChuaGuiDuoc, result.UserMessage(AppStrings.BanThuLaiSau));
             if (result.IsSuccess) await ReloadAsync();
         });
         add.WidthRequest = 112;
         return Line(
-            new AvatarBubble { DisplayName = person.DisplayName, Size = 40 },
+            new AvatarBubble { DisplayName = person.DisplayName, UserId = person.UserId, Avatar = person.Avatar, Size = 48 },
             Column(Styled(person.DisplayName, "VfBody"), Styled(string.Format(AppStrings.BanChungFormat, person.MutualFriends), "VfCaption")),
             add);
     }

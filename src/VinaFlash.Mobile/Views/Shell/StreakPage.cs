@@ -66,7 +66,7 @@ public sealed class StreakPage : VfPage
             {
                 foreach (var friend in friendStreaks)
                 {
-                    Body.Add(Row("flame.png", string.Format(AppStrings.NgayFormat3, friend.FriendDisplayName, friend.EffectiveStreak), "friend-engagement"));
+                    Body.Add(Row(VfIcons.Streak, string.Format(AppStrings.NgayFormat3, friend.FriendDisplayName, friend.EffectiveStreak), "friend-engagement"));
                 }
             }
             else
@@ -125,7 +125,7 @@ public sealed class StreakPage : VfPage
         Body.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = milestones });
 
         int freezes = server?.StreakFreezes ?? (await Service<ILocalWalletRepository>().GetCachedWalletAsync()).StreakFreezeCount;
-        Body.Add(Row("shield.png", string.Format(AppStrings.KhienDangCoFormat, freezes), "shop"));
+        Body.Add(Row(VfIcons.StreakFreeze, string.Format(AppStrings.KhienDangCoFormat, freezes), "shop"));
         Body.Add(new OutlinedButton { Text = AppStrings.LayThemKhien, Tone = ComponentTone.Accent, Command = new Command(() => Go("shop")) });
     }
 

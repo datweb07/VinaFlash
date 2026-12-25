@@ -156,7 +156,7 @@ public sealed class SocialService : ISocialService
             friendshipByOther.TryGetValue(m.UserId, out var rel);
             string displayName = displayNames.GetValueOrDefault(m.UserId, m.Username);
             string? titleName = m.SelectedTitleCode is not null ? titleNames.GetValueOrDefault(m.SelectedTitleCode) : null;
-            var avatarDto = avatars.TryGetValue(m.UserId, out var av) ? ToConfigDto(av) : DefaultAvatar();
+            var avatarDto = avatars.TryGetValue(m.UserId, out var av) ? ToConfigDto(av) : AvatarDefaults.For(m.UserId);
 
             return new UserSearchResultDto(
                 UserId: m.UserId,
@@ -244,7 +244,7 @@ public sealed class SocialService : ISocialService
                 TitleName: titleName,
                 TotalXp: st?.TotalXp ?? 0,
                 CurrentStreak: showStreak ? streaks.GetValueOrDefault(otherId) : null,
-                Avatar: av is not null ? ToConfigDto(av) : DefaultAvatar(),
+                Avatar: av is not null ? ToConfigDto(av) : AvatarDefaults.For(otherId),
                 FriendsSinceUtc: f.AcceptedAtUtc ?? f.UpdatedAt);
         }).ToList();
     }
@@ -296,7 +296,7 @@ public sealed class SocialService : ISocialService
         return top.Where(c => names.ContainsKey(c.UserId))
             .Select(c => new FriendSuggestionDto(
                 c.UserId, names[c.UserId], c.Username,
-                avatars.TryGetValue(c.UserId, out var av) ? ToConfigDto(av) : DefaultAvatar(),
+                avatars.TryGetValue(c.UserId, out var av) ? ToConfigDto(av) : AvatarDefaults.For(c.UserId),
                 mutual[c.UserId]))
             .ToList();
     }
@@ -346,7 +346,7 @@ public sealed class SocialService : ISocialService
                 OtherUserId: otherId,
                 DisplayName: users.GetValueOrDefault(otherId, username),
                 Username: username,
-                Avatar: av is not null ? ToConfigDto(av) : DefaultAvatar(),
+                Avatar: av is not null ? ToConfigDto(av) : AvatarDefaults.For(otherId),
                 IsIncoming: f.RequesterId != currentUserId,
                 CreatedAtUtc: f.UpdatedAt);
         }).ToList();
@@ -813,7 +813,7 @@ public sealed class SocialService : ISocialService
             CurrentStreak: revealStreak ? await _streakService.GetEffectiveAsync(stats, ct) : null,
             CompletedLessonsCount: completedLessons,
             EstimatedCefrBand: ProfileContentFilter.EstimateCefrBand(totalXp),
-            Avatar: avatar is not null ? ToConfigDto(avatar) : DefaultAvatar(),
+            Avatar: avatar is not null ? ToConfigDto(avatar) : AvatarDefaults.For(targetUserId),
             ShowcasedBadges: showcasedBadges,
             IsFriend: isFriend,
             HasPendingRequest: hasPending,
@@ -871,7 +871,7 @@ public sealed class SocialService : ISocialService
             OtherUserId: otherId,
             DisplayName: otherDisplayName,
             Username: cust?.Username ?? $"learner_{otherId.ToString("N")[..8]}",
-            Avatar: av is not null ? ToConfigDto(av) : DefaultAvatar(),
+            Avatar: av is not null ? ToConfigDto(av) : AvatarDefaults.For(otherId),
             IsIncoming: friendship.RequesterId != currentUserId,
             CreatedAtUtc: friendship.UpdatedAt);
     }
@@ -884,15 +884,6 @@ public sealed class SocialService : ISocialService
         a.HatCode,
         a.AccessoryCode,
         a.FrameCode);
-
-    private static AvatarConfigDto DefaultAvatar() => new(
-        "bg_sky",
-        "body_hoodie_green",
-        "face_happy",
-        "hair_short_dark",
-        "hat_none",
-        "acc_none",
-        "frame_none");
 
     private static List<Guid> ParseGuidList(string? json)
     {

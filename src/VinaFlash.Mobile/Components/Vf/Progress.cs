@@ -34,9 +34,9 @@ public sealed class RewardChest : VfComponent
     {
         var (file, description) = State switch
         {
-            ChestState.Ready => ("chest_ready.png", AppStrings.RuongThuongDaSanSangCham),
-            ChestState.Opened => ("chest_open.png", AppStrings.RuongThuongDaMo),
-            _ => ("chest_locked.png", AppStrings.RuongThuongConKhoa)
+            ChestState.Ready => (VfIcons.Chest, AppStrings.RuongThuongDaSanSangCham),
+            ChestState.Opened => (VfIcons.ChestOpened, AppStrings.RuongThuongDaMo),
+            _ => (VfIcons.ChestLocked, AppStrings.RuongThuongConKhoa)
         };
 
         View image = Icon(file, Size);
@@ -284,7 +284,7 @@ public sealed class CountdownLabel : VfComponent
 /// <summary>Huy hiệu sự kiện tròn kèm số ngày còn lại, đặt nổi ở mép trang Học.</summary>
 public sealed class EventBadge : VfComponent
 {
-    public static readonly BindableProperty IconSourceProperty = Prop<EventBadge, string>(nameof(IconSource), "chest_ready.png");
+    public static readonly BindableProperty IconSourceProperty = Prop<EventBadge, string>(nameof(IconSource), VfIcons.Chest);
     public static readonly BindableProperty EventNameProperty = Prop<EventBadge, string>(nameof(EventName), string.Empty);
     public static readonly BindableProperty EndsAtUtcProperty = Prop<EventBadge, DateTime?>(nameof(EndsAtUtc));
     public static readonly BindableProperty CommandProperty = Prop<EventBadge, ICommand>(nameof(Command));
@@ -313,7 +313,7 @@ public sealed class EventBadge : VfComponent
     protected override View BuildSkeleton() => Block(56, 56, 999);
 }
 
-public sealed record RewardTrackItem(string Label, ChestState State, string IconSource = "chest_locked.png");
+public sealed record RewardTrackItem(string Label, ChestState State, string IconSource = VfIcons.ChestLocked);
 
 /// <summary>Dãy mốc thưởng cuộn ngang.</summary>
 public sealed class RewardTrack : VfComponent
@@ -333,9 +333,9 @@ public sealed class RewardTrack : VfComponent
         {
             var (status, icon) = item.State switch
             {
-                ChestState.Opened => (AppStrings.DaNhan, "ic_check.png"),
+                ChestState.Opened => (AppStrings.DaNhan, VfIcons.Done),
                 ChestState.Ready => (AppStrings.ChamDeNhan, item.IconSource),
-                _ => (AppStrings.ConKhoa, "ic_lock.png")
+                _ => (AppStrings.ConKhoa, VfIcons.Locked)
             };
             var label = Text(item.Label, "VfCaption");
             label.HorizontalOptions = LayoutOptions.Center;

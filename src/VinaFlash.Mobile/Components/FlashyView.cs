@@ -81,7 +81,23 @@ public sealed class FlashyView : ContentView
         }
 
         await layer.PlayAsync(Segment(mood), skip);
-        if (run == _run) Rest(_rest);
+        if (run != _run) return;
+        Rest(_rest);
+        if (mood == FlashyMood.Celebrate) await EncoreAsync();
+    }
+
+    /// <summary>Ăn mừng xong thì thỉnh thoảng reo thêm, rồi mới thôi.</summary>
+    private async Task EncoreAsync()
+    {
+        int run = _run;
+        for (int i = 0; i < 3 && !Motion.Reduced; i++)
+        {
+            await Motion.Delay(2200);
+            if (run != _run || !IsLoaded) return;
+            await Layer(FlashyMood.Cheer).PlayAsync(Segment(FlashyMood.Cheer));
+            if (run != _run) return;
+            Layer(_rest).Loop(Segment(_rest));
+        }
     }
 
     private void React()

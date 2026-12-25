@@ -24,9 +24,9 @@ public sealed class PracticePage : VfPage
         : base(AppStrings.TabPractice, profile: true, tab: AppTab.Practice)
     {
         (_decks, _api, _home) = (decks, api, home);
-        _mistakes = Row("shield.png", AppStrings.LoiSaiCanSua, "practice-center?start=mistakes");
-        _cards = Row("ic_book.png", AppStrings.PracticeDecks, "decks");
-        _tutor = Row("flashy_hello.png", AppStrings.PracticeTutor, "ai-tutor");
+        _mistakes = Row(VfIcons.Mistakes, AppStrings.LoiSaiCanSua, "practice-center?start=mistakes");
+        _cards = Row(VfIcons.Decks, AppStrings.PracticeDecks, "decks");
+        _tutor = Row(VfIcons.Tutor, AppStrings.PracticeTutor, "ai-tutor");
         _tutor.IsVisible = false;
         _start = new PrimaryButton { Text = AppStrings.BatDau, Command = new Command(() => Go("practice-center?start=daily")) };
         _xpHint = Styled(string.Empty, "VfCaption");
@@ -54,14 +54,14 @@ public sealed class PracticePage : VfPage
         Body.Add(_cards);
 
         Body.Add(new SectionHeader { Title = AppStrings.PracticeSkills });
-        Body.Add(Row("node_listen_dark.png", "Nghe", "practice-center?skill=Listening"));
-        Body.Add(Row("node_speak_dark.png", AppStrings.Noi, "practice-center?skill=Speaking"));
-        Body.Add(Row("flashy_cheer.png", AppStrings.PhatAm, "shadowing"));
+        Body.Add(Row(VfIcons.Listening, AppStrings.Nghe, "practice-center?skill=Listening"));
+        Body.Add(Row(VfIcons.Speaking, AppStrings.Noi, "practice-center?skill=Speaking"));
+        Body.Add(Row(VfIcons.Pronunciation, AppStrings.PhatAm, "shadowing"));
 
         Body.Add(new SectionHeader { Title = AppStrings.PracticeExplore });
-        Body.Add(Row("ic_book.png", AppStrings.TruyenNgan, "rich-content?tab=Stories"));
-        Body.Add(Row("flashy_thinking.png", AppStrings.TuDien, "rich-content?tab=Dictionary"));
-        Body.Add(Row("tab_league.png", AppStrings.PracticeStats, "stats"));
+        Body.Add(Row(VfIcons.Story, AppStrings.TruyenNgan, "rich-content?tab=Stories"));
+        Body.Add(Row(VfIcons.Dictionary, AppStrings.TuDien, "rich-content?tab=Dictionary"));
+        Body.Add(Row(VfIcons.Stats, AppStrings.PracticeStats, "stats"));
         Body.Add(_tutor);
     }
 

@@ -19,7 +19,6 @@
         <!-- Mặt nút chính (52dp, bo góc 16dp, dịch xuống 4dp khi nhấn) -->
         <Button
             x:Name="InnerButton"
-            Text="{Binding Text, Source={x:Reference Root}}"
             Command="{Binding Command, Source={x:Reference Root}}"
             CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}"
             IsEnabled="{Binding EffectiveIsEnabled, Source={x:Reference Root}}"
@@ -28,7 +27,7 @@
             CornerRadius="16"
             FontFamily="NunitoExtraBold"
             FontSize="16"
-            CharacterSpacing="0.8"
+            CharacterSpacing="0.2"
             Padding="20,0" />
 
         <components:LoadingDots x:Name="Dots" Margin="0,0,0,4" />

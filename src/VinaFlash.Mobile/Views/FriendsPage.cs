@@ -116,11 +116,11 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         foreach (var friend in data.Friends)
         {
             rows.Add(() => Card(
-                Person(friend.DisplayName, friend.Username,
+                Person(friend.Avatar, friend.DisplayName, friend.Username,
                     friend.CurrentStreak is { } streak ? string.Format(AppStrings.XpChuoiNgayFormat, friend.TotalXp, streak) : $"{friend.TotalXp} XP"),
                 Pair(
                     Action(AppStrings.HoSo, () => OpenProfileAsync(friend.Username), ComponentTone.Neutral),
-                    Action(AppStrings.HuyKetBan2, () => RemoveAsync(friend), ComponentTone.Error))));
+                    Action(AppStrings.HuyKetBan2, () => RemoveAsync(friend), ComponentTone.Neutral))));
         }
 
         return rows;
@@ -134,10 +134,13 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         foreach (var request in data.Requests.OrderByDescending(r => r.IsIncoming))
         {
             rows.Add(() => Card(
-                Person(request.DisplayName, request.Username, request.IsIncoming ? AppStrings.MuonKetBanVoiBan : AppStrings.DangChoDongY),
+                Person(request.Avatar, request.DisplayName, request.Username, request.IsIncoming ? AppStrings.MuonKetBanVoiBan : AppStrings.DangChoDongY),
                 request.IsIncoming
                     ? Pair(
-                        Action(AppStrings.DongY2, () => RunAsync(() => Api.RespondFriendRequestAsync(request.FriendshipId, true), AppStrings.ChuaDongYDuoc)),
+                        Action(AppStrings.DongY2, async () =>
+                        {
+                            if (await RunAsync(() => Api.RespondFriendRequestAsync(request.FriendshipId, true), AppStrings.ChuaDongYDuoc)) Cheer(SoundEffect.Good);
+                        }),
                         Action(AppStrings.TuChoi, () => RunAsync(() => Api.RespondFriendRequestAsync(request.FriendshipId, false), AppStrings.ChuaTuChoiDuoc), ComponentTone.Neutral))
                     : Action(AppStrings.ThuHoi, () => RunAsync(() => Api.RemoveOrCancelFriendAsync(request.OtherUserId), AppStrings.ChuaThuHoiDuoc), ComponentTone.Neutral)));
         }
@@ -189,11 +192,13 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         };
         var profile = Action(AppStrings.HoSo, () => OpenProfileAsync(user.Username), ComponentTone.Neutral);
         return Card(
-            Person(user.DisplayName, user.Username, status),
+            Person(user.Avatar, user.DisplayName, user.Username, status),
             user.RelationshipStatus is null
                 ? Pair(profile, Action(AppStrings.KetBan2, async () =>
                 {
-                    if (await RunAsync(() => Api.SendFriendRequestAsync(user.UserId), AppStrings.ChuaGuiDuoc)) await SearchAsync();
+                    if (!await RunAsync(() => Api.SendFriendRequestAsync(user.UserId), AppStrings.ChuaGuiDuoc)) return;
+                    Cheer(SoundEffect.Message);
+                    await SearchAsync();
                 }))
                 : profile);
     }
@@ -284,8 +289,8 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
     private static Task OpenProfileAsync(string username) =>
         Shell.Current.GoToAsync($"public-profile?username={Uri.EscapeDataString(username)}");
 
-    private static View Person(string name, string username, string detail) => Line(
-        new AvatarBubble { DisplayName = name, Size = 40 },
+    private static View Person(AvatarConfigDto? avatar, string name, string username, string detail) => Line(
+        new AvatarBubble { DisplayName = name, Avatar = avatar, Size = 48 },
         Column(Styled(name, "VfBody"), Styled($"@{username}", "VfCaption"), Styled(detail, "VfCaption")));
 
     private static View Pair(View first, View second)

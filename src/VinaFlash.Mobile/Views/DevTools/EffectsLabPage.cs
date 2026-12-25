@@ -273,7 +273,7 @@ public sealed class EffectsLabPage : VfPage
     private void Motions()
     {
         Header("Chuyển động dùng chung");
-        var box = new Image { Source = "gem.png", WidthRequest = 64, HeightRequest = 64 };
+        var box = new Image { Source = VfIcons.Gem, WidthRequest = 64, HeightRequest = 64 };
         var number = Styled("0", "VfTitle");
         number.HorizontalTextAlignment = TextAlignment.Center;
         var stage = new Grid { HeightRequest = 120, Children = { box } };
@@ -285,7 +285,7 @@ public sealed class EffectsLabPage : VfPage
             ("Shake", () => _ = Motion.Shake(box)),
             ("Pulse", () => _ = Motion.Pulse(box, 1.2)),
             ("Flip", () => _ = Motion.Flip(box, () => { })),
-            ("FadeSwap", () => _ = Motion.FadeSwap(box, () => box.Source = "coin.png")),
+            ("FadeSwap", () => _ = Motion.FadeSwap(box, () => box.Source = VfIcons.Coin)),
             ("CountUp", () => _ = Motion.CountUp(number, 0, 120, tick: () => _sound.Play(SoundEffect.CountTick))),
             ("FlyTo", async () =>
             {

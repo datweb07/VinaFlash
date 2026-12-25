@@ -214,7 +214,7 @@ public sealed class FeedService : IFeedService
                 ActorUserId: ev.ActorUserId,
                 ActorDisplayName: displayName,
                 ActorUsername: username,
-                ActorAvatar: av is not null ? ToConfigDto(av) : DefaultAvatar(),
+                ActorAvatar: av is not null ? ToConfigDto(av) : AvatarDefaults.For(ev.ActorUserId),
                 EventType: ev.EventType,
                 HeadlineText: headline,
                 DetailText: detail,
@@ -348,13 +348,4 @@ public sealed class FeedService : IFeedService
         a.HatCode,
         a.AccessoryCode,
         a.FrameCode);
-
-    private static AvatarConfigDto DefaultAvatar() => new(
-        "bg_sky",
-        "body_hoodie_green",
-        "face_happy",
-        "hair_short_dark",
-        "hat_none",
-        "acc_none",
-        "frame_none");
 }

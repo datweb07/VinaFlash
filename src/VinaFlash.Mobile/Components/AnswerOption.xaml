@@ -11,7 +11,7 @@
         AutomationProperties.ExcludedWithChildren="True"
         StrokeThickness="2"
         StrokeShape="RoundRectangle 16"
-        MinimumHeightRequest="56"
+        MinimumHeightRequest="64"
         Padding="16,12">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
             <Border
@@ -37,7 +37,7 @@
                 Grid.Column="1"
                 Text="{Binding Text, Source={x:Reference Root}}"
                 FontFamily="NunitoExtraBold"
-                FontSize="16"
+                FontSize="{StaticResource FontHeading}"
                 VerticalOptions="Center" />
 
             <HorizontalStackLayout Grid.Column="2" Spacing="5" VerticalOptions="Center">

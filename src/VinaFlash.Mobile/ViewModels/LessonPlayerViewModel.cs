@@ -139,7 +139,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private SpeakingPayload? _speakingPayload;
     private PronunciationAssessmentResult? _lastSpeakingResult;
 
-    private MatchPairNode? _selectedLeftMatch;
+    private MatchPairNode? _pickedMatch;
     private readonly Dictionary<string, string> _matchedPairs = new();
 
     [ObservableProperty]
@@ -155,13 +155,13 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private string _progressText = "0 / 0";
 
     [ObservableProperty]
-    private string _exerciseTypeLabel = string.Empty;
-
-    [ObservableProperty]
     private string _prompt = string.Empty;
 
     [ObservableProperty]
     private string _sourceText = string.Empty;
+
+    partial void OnSourceTextChanged(string value) => OnPropertyChanged(nameof(HasSourceRow));
+    partial void OnHintTextChanged(string value) => OnPropertyChanged(nameof(HasSourceRow));
 
     [ObservableProperty]
     private string _hintText = string.Empty;
@@ -170,22 +170,46 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private string _audioTtsText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSideAudio), nameof(HasSourceRow))]
     private bool _hasAudio;
+
+    /// <summary>Bài nghe: loa to nằm giữa. Bài khác có tiếng thì loa nhỏ đứng cạnh câu gốc.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSideAudio), nameof(HasSourceRow))]
+    private bool _isListening;
+
+    public bool HasSideAudio => HasAudio && !IsListening;
+    public bool HasSourceRow => HasSideAudio || SourceText.Length > 0 || HintText.Length > 0;
+
+    /// <summary>Chưa trả lời thì nút kiểm tra mờ đi. Ghép cặp tự chấm khi nối xong nên không có nút.</summary>
+    public bool CanCheck => IsChoiceMode ? _selectedChoiceIndex is not null
+        : IsTextInputMode ? !string.IsNullOrWhiteSpace(UserTextAnswer)
+        : IsWordOrderMode ? HasSelectedWords
+        : !IsSpeakingMode || _lastSpeakingResult is not null;
+
+    public bool ShowCheckButton => !IsChecked && (IsChoiceMode || IsTextInputMode || IsWordOrderMode || IsSpeakingMode);
+
+    private readonly PhraseWheel _praise = PhraseWheel.Parse(AppStrings.LoiKhen);
+    private readonly PhraseWheel _comfort = PhraseWheel.Parse(AppStrings.LoiDongVien);
 
     // Exercise mode visibility flags
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowCheckButton))]
     private bool _isChoiceMode;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowCheckButton))]
     private bool _isTextInputMode;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowCheckButton))]
     private bool _isWordOrderMode;
 
     [ObservableProperty]
     private bool _isMatchPairsMode;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowCheckButton))]
     private bool _isSpeakingMode;
 
     [ObservableProperty]
@@ -232,6 +256,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     public ObservableCollection<WordScoreChipItem> SpeakingWordScores { get; } = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCheck))]
     private string _userTextAnswer = string.Empty;
 
     [ObservableProperty]
@@ -241,10 +266,12 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private bool _hasNoSelectedWords = true;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCheck))]
     private bool _hasSelectedWords;
 
     // Feedback state
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowCheckButton))]
     private bool _isChecked;
 
     [ObservableProperty]
@@ -391,11 +418,11 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         UserTextAnswer = string.Empty;
         SelectedSentencePreview = string.Empty;
         _selectedChoiceIndex = null;
-        _selectedLeftMatch = null;
+        _pickedMatch = null;
         _matchedPairs.Clear();
 
         IsChecked = false;
-        ExerciseLoaded?.Invoke();
+        IsListening = ex.Type is ExerciseType.ListenChoose or ExerciseType.ListenAndType;
         IsChoiceMode = false;
         IsTextInputMode = false;
         IsWordOrderMode = false;
@@ -435,15 +462,15 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         {
             case ExerciseType.MultipleChoice:
             {
-                ExerciseTypeLabel = AppStrings.TracNghiem;
                 _mcPayload = JsonSerializer.Deserialize<MultipleChoicePayload>(ex.PayloadJson, JsonOptions);
                 IsChoiceMode = true;
                 if (_mcPayload is not null)
                 {
-                    if (!string.IsNullOrWhiteSpace(_mcPayload.AudioText))
+                    if (!string.IsNullOrWhiteSpace(_mcPayload.AudioText) && !_mcPayload.AudioRevealsAnswer())
                     {
                         AudioTtsText = _mcPayload.AudioText;
                         HasAudio = true;
+                        _ = PlayAudioAsync();
                     }
                     for (int i = 0; i < _mcPayload.Options.Count; i++)
                     {
@@ -459,7 +486,6 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
             case ExerciseType.ListenChoose:
             {
-                ExerciseTypeLabel = AppStrings.NgheChon;
                 _listenChoosePayload = JsonSerializer.Deserialize<ListenChoosePayload>(ex.PayloadJson, JsonOptions);
                 IsChoiceMode = true;
                 if (_listenChoosePayload is not null)
@@ -482,7 +508,6 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             case ExerciseType.TranslateEnToVi:
             case ExerciseType.TranslateViToEn:
             {
-                ExerciseTypeLabel = ex.Type == ExerciseType.TranslateEnToVi ? AppStrings.DichAnhViet : AppStrings.DichVietAnh;
                 _translatePayload = JsonSerializer.Deserialize<TranslatePayload>(ex.PayloadJson, JsonOptions);
                 IsTextInputMode = true;
                 if (_translatePayload is not null)
@@ -499,7 +524,6 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
             case ExerciseType.FillBlank:
             {
-                ExerciseTypeLabel = AppStrings.DienVaoChoTrong;
                 _fillBlankPayload = JsonSerializer.Deserialize<FillBlankPayload>(ex.PayloadJson, JsonOptions);
                 IsTextInputMode = true;
                 if (_fillBlankPayload is not null)
@@ -515,21 +539,18 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
             case ExerciseType.ListenAndType:
             {
-                ExerciseTypeLabel = AppStrings.NgheGoLai;
                 _listenTypePayload = JsonSerializer.Deserialize<ListenAndTypePayload>(ex.PayloadJson, JsonOptions);
                 IsTextInputMode = true;
                 if (_listenTypePayload is not null)
                 {
                     AudioTtsText = _listenTypePayload.TtsText;
                     HasAudio = true;
-                    SourceText = AppStrings.NhanNutPhatAmDeNghe;
                     _ = PlayAudioAsync();
                 }
                 break;
             }
             case ExerciseType.WordOrder:
             {
-                ExerciseTypeLabel = AppStrings.SapXepTuThanhCau;
                 _wordOrderPayload = JsonSerializer.Deserialize<WordOrderPayload>(ex.PayloadJson, JsonOptions);
                 IsWordOrderMode = true;
                 if (_wordOrderPayload is not null)
@@ -548,7 +569,6 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
             case ExerciseType.MatchPairs:
             {
-                ExerciseTypeLabel = AppStrings.GhepCapTu;
                 _matchPairsPayload = JsonSerializer.Deserialize<MatchPairsPayload>(ex.PayloadJson, JsonOptions);
                 IsMatchPairsMode = true;
                 if (_matchPairsPayload is not null)
@@ -566,7 +586,6 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             }
             case ExerciseType.Speaking:
             {
-                ExerciseTypeLabel = AppStrings.LuyenNoiSpeaking;
                 _speakingPayload = JsonSerializer.Deserialize<SpeakingPayload>(ex.PayloadJson, JsonOptions);
                 IsSpeakingMode = true;
                 ShowSpeakingManualFallback = !_speechRecognizer.IsNativeSpeechSupported || !_appPreferences.SpeakingEnabled;
@@ -587,6 +606,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 break;
             }
         }
+
+        OnPropertyChanged(nameof(CanCheck));
+        ExerciseLoaded?.Invoke();
     }
 
     partial void OnIsSpeakingListeningChanged(bool value) => OnPropertyChanged(nameof(SpeakingMicButtonText));
@@ -615,6 +637,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         ErrorMessage = null;
         SpeakingPermissionDeniedPermanently = false;
         IsSpeakingListening = true;
+        _sound.Play(SoundEffect.RecordStart);
+        _haptic.Play(HapticEffect.Select);
         SpeakingWaveform.ReduceMotion = _reduceMotion.IsReduceMotionEnabled;
         SpeakingWaveform.IsListening = true;
         StartSpeakingCountdown(_speakingPayload.MaxDurationSeconds);
@@ -652,6 +676,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         {
             StopSpeakingCountdown();
             IsSpeakingListening = false;
+            _sound.Play(SoundEffect.RecordStop);
             SpeakingWaveform.Reset();
             RequestSpeakingWaveformInvalidate?.Invoke();
         }
@@ -717,6 +742,15 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         await Task.CompletedTask;
     }
 
+    // Đợi tiếng đúng/sai xong rồi mới đọc từ vừa học
+    private async Task SpeakAnswerAsync(string text)
+    {
+        await Task.Delay(700);
+        if (!IsChecked) return;
+        try { await _tts.SpeakAsync(text); }
+        catch { /* Bỏ qua nếu thiết bị chưa cài TTS */ }
+    }
+
     private async Task EvaluateSpeakingTranscriptAsync(string transcript)
     {
         if (_speakingPayload is null) return;
@@ -728,6 +762,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             _speakingPayload.PassScoreThreshold);
 
         _lastSpeakingResult = assessment;
+        OnPropertyChanged(nameof(CanCheck));
         SpeakingRecognizedText = string.Format(AppStrings.BanDaNoiFormat, assessment.RecognizedText);
         SpeakingScoreLabel = string.Format(AppStrings.DoKhopPhatAmFormat, assessment.OverallScorePercent);
 
@@ -810,6 +845,12 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     }
 
     [RelayCommand]
+    private async Task PlaySlowAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(AudioTtsText)) await _tts.SpeakSlowlyAsync(AudioTtsText);
+    }
+
+    [RelayCommand]
     private void SelectChoice(ChoiceOptionItem? item)
     {
         if (item is null || IsChecked) return;
@@ -818,6 +859,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         {
             opt.State = opt.Index == item.Index ? AnswerOptionState.Selected : AnswerOptionState.Default;
         }
+
+        OnPropertyChanged(nameof(CanCheck));
     }
 
     [RelayCommand]
@@ -895,21 +938,19 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     {
         if (node is null || IsChecked || node.State is AnswerOptionState.Correct or AnswerOptionState.Matched) return;
 
-        if (node.IsLeft)
+        // Bắt đầu từ cột nào cũng được; chạm ô khác cùng cột là đổi ý
+        if (_pickedMatch is null || _pickedMatch.IsLeft == node.IsLeft)
         {
-            foreach (var l in LeftMatchItems.Where(x => x.State == AnswerOptionState.Selected))
-            {
-                l.State = AnswerOptionState.Default;
-            }
+            if (_pickedMatch is { State: AnswerOptionState.Selected }) _pickedMatch.State = AnswerOptionState.Default;
             node.State = AnswerOptionState.Selected;
-            _selectedLeftMatch = node;
+            _pickedMatch = node;
             return;
         }
 
-        if (_selectedLeftMatch is null || _matchPairsPayload is null) return;
-
-        var leftNode = _selectedLeftMatch;
-        _selectedLeftMatch = null;
+        if (_matchPairsPayload is null) return;
+        var leftNode = node.IsLeft ? node : _pickedMatch;
+        if (node.IsLeft) node = _pickedMatch;
+        _pickedMatch = null;
 
         var expected = _matchPairsPayload.Pairs.FirstOrDefault(p => p.Left == leftNode.Key);
         if (expected is not null && string.Equals(expected.Right, node.Key, StringComparison.OrdinalIgnoreCase))
@@ -1013,19 +1054,20 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         };
         var combo = _combo.Record(outcome);
         _sound.Play(combo.Sound);
+        if (_mcPayload is { } choice && choice.AudioRevealsAnswer()) _ = SpeakAnswerAsync(choice.AudioText!);
 
         string title;
         if (outcome == AnswerOutcome.Wrong)
         {
             _wrongCount++;
             if (IsHeartsEnabled && HeartsRemaining > 0) HeartsRemaining--;
-            title = IsHeartsEnabled && HeartsRemaining == 0 ? AppStrings.HetTimChoLuotHocNay : AppStrings.ChuaChinhXac;
+            title = IsHeartsEnabled && HeartsRemaining == 0 ? AppStrings.HetTimChoLuotHocNay : _comfort.Next();
             _haptic.Play(HapticEffect.Error);
         }
         else
         {
             _correctCount++;
-            title = outcome == AnswerOutcome.Correct ? AppStrings.ChinhXac : AppStrings.GanDungChuYChinhTa;
+            title = outcome == AnswerOutcome.Correct ? _praise.Next() : AppStrings.GanDungChuYChinhTa;
             _haptic.Play(outcome == AnswerOutcome.Correct ? HapticEffect.Success : HapticEffect.Warning);
         }
 

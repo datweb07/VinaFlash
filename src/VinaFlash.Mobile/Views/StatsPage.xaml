@@ -77,7 +77,7 @@
 
                     <!-- Nhiệm vụ nằm ở một nơi duy nhất: tab Nhiệm vụ -->
                     <components:ListRow Margin="0,8,0,0"
-                                        IconSource="tab_quests.png"
+                                        IconSource="{x:Static components:VfIcons.Quests}"
                                         Title="{x:Static strings:AppStrings.XemNhiemVuHomNay}"
                                         Command="{Binding OpenQuestsCommand}" />
 

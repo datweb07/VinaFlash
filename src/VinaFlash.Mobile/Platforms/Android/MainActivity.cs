@@ -16,8 +16,28 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Android.OS.Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        MatchSystemBars();
+        if (Microsoft.Maui.Controls.Application.Current is { } app) app.RequestedThemeChanged += OnThemeChanged;
         OpenInvite(Intent);
         OpenNotification(Intent);
+    }
+
+    protected override void OnDestroy()
+    {
+        if (Microsoft.Maui.Controls.Application.Current is { } app) app.RequestedThemeChanged -= OnThemeChanged;
+        base.OnDestroy();
+    }
+
+    private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => MatchSystemBars();
+
+    // Giờ, pin và thanh cử chỉ theo nền của app, không theo nền của máy: hai bên có thể khác nhau
+    private void MatchSystemBars()
+    {
+        if (Window is null) return;
+        var bars = AndroidX.Core.View.WindowCompat.GetInsetsController(Window, Window.DecorView);
+        bool light = Microsoft.Maui.Controls.Application.Current?.RequestedTheme != AppTheme.Dark;
+        bars.AppearanceLightStatusBars = light;
+        bars.AppearanceLightNavigationBars = light;
     }
 
     protected override void OnNewIntent(Intent? intent)

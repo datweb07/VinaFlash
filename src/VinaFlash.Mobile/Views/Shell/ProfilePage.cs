@@ -1,3 +1,4 @@
+using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Components.Avatar;
@@ -11,7 +12,7 @@ public sealed class ProfilePage : VfPage
     public ProfilePage()
         : base(AppStrings.Profile, back: true, trailing: new VfIconButton
         {
-            IconSource = "ic_settings.png",
+            IconSource = VfIcons.Settings,
             Description = AppStrings.Settings,
             Command = new Command(() => Go("settings"))
         })
@@ -76,13 +77,12 @@ public sealed class ProfilePage : VfPage
         Body.Clear();
 
         var character = new Command(() => Go("character"));
-        View avatar = profile is null
-            ? new Image { Source = "flashy_hello.png", WidthRequest = 120, HeightRequest = 120 }
-            : new GraphicsView { Drawable = new AvatarCanvasDrawable { Config = profile.Avatar }, WidthRequest = 120, HeightRequest = 120, InputTransparent = true };
-        var tap = new TapGestureRecognizer { Command = character };
-        var frame = new Grid { HorizontalOptions = LayoutOptions.Center, Children = { avatar } };
-        frame.GestureRecognizers.Add(tap);
-        SemanticProperties.SetDescription(frame, AppStrings.ChangeOutfit);
+        if (profile is not null) await Service<MyAvatar>().SaveAsync(profile.Avatar);
+        View avatar = signedIn
+            ? new AvatarView(profile?.Avatar ?? Service<MyAvatar>().Current ?? AvatarDefaults.For(user!.Id), 136, alive: true)
+            : new FlashyView(136);
+        var frame = VfComponent.Touchable(avatar, AppStrings.ChangeOutfit, () => character.Execute(null));
+        frame.HorizontalOptions = LayoutOptions.Center;
         Body.Add(frame);
         Body.Add(new OutlinedButton { Text = AppStrings.ChangeOutfit, Tone = ComponentTone.Accent, IsCompact = true, Command = character, HorizontalOptions = LayoutOptions.Center });
 
@@ -100,16 +100,16 @@ public sealed class ProfilePage : VfPage
         else
         {
             var social = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 8 };
-            social.Add(Row("tab_social.png", string.Format(AppStrings.ProfileFriends, friends?.Count ?? 0), "friends"));
-            social.Add(new VfIconButton { IconSource = "ic_add_friend.png", Description = AppStrings.AddFriend, Command = new Command(() => Go("friends")) }, 1);
+            social.Add(Row(VfIcons.Friends, string.Format(AppStrings.ProfileFriends, friends?.Count ?? 0), "friends"));
+            social.Add(new VfIconButton { IconSource = VfIcons.AddFriend, Description = AppStrings.AddFriend, Command = new Command(() => Go("friends")) }, 1);
             Body.Add(social);
         }
 
         var tiles = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto)], ColumnSpacing = 8, RowSpacing = 8 };
-        tiles.Add(Tile("flame.png", stats.CurrentStreak.ToString(), AppStrings.ProfileStreak), 0, 0);
-        tiles.Add(Tile("coin.png", stats.TotalXp.ToString(), AppStrings.ProfileXp), 1, 0);
-        tiles.Add(Tile("tab_league.png", league?.TierNameVi ?? "—", AppStrings.ProfileRank), 0, 1);
-        tiles.Add(Tile("ic_book.png", words.ToString(), AppStrings.ProfileWords), 1, 1);
+        tiles.Add(Tile(VfIcons.Streak, stats.CurrentStreak.ToString(), AppStrings.ProfileStreak), 0, 0);
+        tiles.Add(Tile(VfIcons.Xp, stats.TotalXp.ToString(), AppStrings.ProfileXp), 1, 0);
+        tiles.Add(Tile(VfIcons.League, league?.TierNameVi ?? "—", AppStrings.ProfileRank), 0, 1);
+        tiles.Add(Tile(VfIcons.LearnedWords, words.ToString(), AppStrings.ProfileWords), 1, 1);
         Body.Add(tiles);
 
         if (signedIn)
@@ -124,22 +124,22 @@ public sealed class ProfilePage : VfPage
                 {
                     WidthRequest = 88,
                     Spacing = 4,
-                    Children = { new Image { Source = BadgesPage.MedalImage(badge.AchievedTier), WidthRequest = 64, HeightRequest = 64 }, name }
+                    Children = { new MedalView(badge.AchievedTier, badge.RuleType, 72), name }
                 });
             }
 
             Body.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = row });
         }
 
-        Body.Add(Row("tab_league.png", AppStrings.SeeAll + ": " + AppStrings.ProfileBadges, "badges"));
-        Body.Add(Row("flashy_thinking.png", AppStrings.ProfileSkills, "personalization"));
+        Body.Add(Row(VfIcons.Badges, AppStrings.SeeAll + ": " + AppStrings.ProfileBadges, "badges"));
+        Body.Add(Row(VfIcons.Skills, AppStrings.ProfileSkills, "personalization"));
 
         if (streaks is { Count: > 0 })
         {
             Body.Add(new SectionHeader { Title = AppStrings.ProfileFriendStreaks });
             foreach (var streak in streaks)
             {
-                Body.Add(Row("flame.png", $"{streak.FriendDisplayName} · {string.Format(AppStrings.StreakDays, streak.EffectiveStreak)}", "friend-engagement"));
+                Body.Add(Row(VfIcons.Streak, $"{streak.FriendDisplayName} · {string.Format(AppStrings.StreakDays, streak.EffectiveStreak)}", "friend-engagement"));
             }
         }
     }

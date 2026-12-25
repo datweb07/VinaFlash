@@ -102,10 +102,12 @@ public sealed class FriendEngagementService : IFriendEngagementService
             .Where(c => senderIds.Contains(c.UserId))
             .ToDictionaryAsync(c => c.UserId, c => c.Username, ct);
 
+        var avatarOf = await _db.LoadAvatarsAsync(senderIds, ct);
+
         return gifts.Select(g => ToInboxDto(
             g,
             displayNames.GetValueOrDefault(g.SenderUserId, "Bạn bè"),
-            usernames.GetValueOrDefault(g.SenderUserId, $"learner_{g.SenderUserId.ToString("N")[..8]}")))
+            usernames.GetValueOrDefault(g.SenderUserId, $"learner_{g.SenderUserId.ToString("N")[..8]}")) with { SenderAvatar = avatarOf(g.SenderUserId) })
             .ToList();
     }
 
@@ -379,6 +381,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
             .AsNoTracking()
             .Where(c => friendIds.Contains(c.UserId))
             .ToDictionaryAsync(c => c.UserId, c => c.Username, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(friendIds, ct);
 
         var now = _clock.UtcNow;
         var myToday = _xpCalculator.ResolveLocalDate(now, timeZones.GetValueOrDefault(currentUserId, "Asia/Ho_Chi_Minh"));
@@ -417,7 +420,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
                 IsAtRisk: view.IsAtRisk,
                 IsBroken: view.IsBroken,
                 CanNudgeNow: canNudge,
-                StatusMessage: view.GentleMessage);
+                StatusMessage: view.GentleMessage) { Avatar = avatarOf(friendId) };
         })
         .OrderByDescending(x => x.EffectiveStreak)
         .ThenBy(x => x.FriendDisplayName)
@@ -578,6 +581,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
         var usernames = await _db.UserProfileCustomizations.AsNoTracking()
             .Where(c => partnerIds.Contains(c.UserId))
             .ToDictionaryAsync(c => c.UserId, c => c.Username, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(partnerIds, ct);
 
         return quests.Select(q =>
         {
@@ -587,7 +591,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
                 currentUserId,
                 partnerId,
                 displayNames.GetValueOrDefault(partnerId, "Bạn đồng hành"),
-                usernames.GetValueOrDefault(partnerId, $"learner_{partnerId.ToString("N")[..8]}"));
+                usernames.GetValueOrDefault(partnerId, $"learner_{partnerId.ToString("N")[..8]}")) with { PartnerAvatar = avatarOf(partnerId) };
         }).ToList();
     }
 

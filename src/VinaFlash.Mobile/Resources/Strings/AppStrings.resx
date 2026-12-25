@@ -105,24 +105,24 @@
 {0}</value></data>
   <data name="TuVungFormat" xml:space="preserve"><value>Từ vựng
 {0}</value></data>
-  <data name="NgayFormat" xml:space="preserve"><value>{0} NGÀY</value></data>
-  <data name="T0Ngay" xml:space="preserve"><value>0 NGÀY</value></data>
-  <data name="KimCuong" xml:space="preserve"><value>KIM CƯƠNG</value></data>
-  <data name="MoQua" xml:space="preserve"><value>MỞ QUÀ</value></data>
-  <data name="TiepTuc" xml:space="preserve"><value>TIẾP TỤC</value></data>
-  <data name="KimCuongFormat" xml:space="preserve"><value>+{0} KIM CƯƠNG</value></data>
+  <data name="NgayFormat" xml:space="preserve"><value>{0} ngày</value></data>
+  <data name="T0Ngay" xml:space="preserve"><value>0 ngày</value></data>
+  <data name="KimCuong" xml:space="preserve"><value>Kim cương</value></data>
+  <data name="MoQua" xml:space="preserve"><value>Mở quà</value></data>
+  <data name="TiepTuc" xml:space="preserve"><value>Tiếp tục</value></data>
+  <data name="KimCuongFormat" xml:space="preserve"><value>+{0} kim cương</value></data>
   <data name="ChucMungBanNhanDuocXFormat" xml:space="preserve"><value>Chúc mừng! Bạn nhận được x{0} phần quà mới.</value></data>
   <data name="ChucMungPhanQuaDaDuoc" xml:space="preserve"><value>Chúc mừng! Phần quà đã được thêm vào hành trang của bạn.</value></data>
-  <data name="TuyetVoi" xml:space="preserve"><value>TUYỆT VỜI!</value></data>
-  <data name="HoanThanhBaiHoc" xml:space="preserve"><value>HOÀN THÀNH BÀI HỌC</value></data>
-  <data name="DiemKinhNghiem" xml:space="preserve"><value>ĐIỂM KINH NGHIỆM</value></data>
-  <data name="MucTieuHangNgay" xml:space="preserve"><value>MỤC TIÊU HẰNG NGÀY</value></data>
-  <data name="MocChuoiNgayHoc" xml:space="preserve"><value>MỐC CHUỖI NGÀY HỌC</value></data>
-  <data name="HuanChuongMoi" xml:space="preserve"><value>HUÂN CHƯƠNG MỚI</value></data>
-  <data name="HuyHieuMoi" xml:space="preserve"><value>HUY HIỆU MỚI</value></data>
-  <data name="HopQuaBatNgo" xml:space="preserve"><value>HỘP QUÀ BẤT NGỜ</value></data>
-  <data name="ThangHangGiaiDau" xml:space="preserve"><value>THĂNG HẠNG GIẢI ĐẤU</value></data>
-  <data name="VatPhamMoi" xml:space="preserve"><value>VẬT PHẨM MỚI</value></data>
+  <data name="TuyetVoi" xml:space="preserve"><value>Tuyệt vời!</value></data>
+  <data name="HoanThanhBaiHoc" xml:space="preserve"><value>Hoàn thành bài học</value></data>
+  <data name="DiemKinhNghiem" xml:space="preserve"><value>Điểm kinh nghiệm</value></data>
+  <data name="MucTieuHangNgay" xml:space="preserve"><value>Mục tiêu hằng ngày</value></data>
+  <data name="MocChuoiNgayHoc" xml:space="preserve"><value>Mốc chuỗi ngày học</value></data>
+  <data name="HuanChuongMoi" xml:space="preserve"><value>Huân chương mới</value></data>
+  <data name="HuyHieuMoi" xml:space="preserve"><value>Huy hiệu mới</value></data>
+  <data name="HopQuaBatNgo" xml:space="preserve"><value>Hộp quà bất ngờ</value></data>
+  <data name="ThangHangGiaiDau" xml:space="preserve"><value>Thăng hạng giải đấu</value></data>
+  <data name="VatPhamMoi" xml:space="preserve"><value>Vật phẩm mới</value></data>
   <data name="DangChon" xml:space="preserve"><value>, đang chọn</value></data>
   <data name="CoViecMoi" xml:space="preserve"><value>, có việc mới</value></data>
   <data name="MucCanLamFormat" xml:space="preserve"><value>{0}, {1} mục cần làm</value></data>
@@ -137,7 +137,7 @@
   <data name="DaNhan" xml:space="preserve"><value>đã nhận</value></data>
   <data name="ChamDeNhan" xml:space="preserve"><value>chạm để nhận</value></data>
   <data name="ConKhoa" xml:space="preserve"><value>còn khóa</value></data>
-  <data name="BatDau" xml:space="preserve"><value>BẮT ĐẦU</value></data>
+  <data name="BatDau" xml:space="preserve"><value>Bắt đầu</value></data>
   <data name="DaXong" xml:space="preserve"><value>đã xong</value></data>
   <data name="BaiDangHoc" xml:space="preserve"><value>bài đang học</value></data>
   <data name="DaMo" xml:space="preserve"><value>đã mở</value></data>
@@ -219,7 +219,7 @@
   <data name="DaMo2" xml:space="preserve"><value>Đã mở</value></data>
   <data name="CuaHang" xml:space="preserve"><value>Cửa hàng</value></data>
   <data name="A0MoiBatDau" xml:space="preserve"><value>A0 (Mới bắt đầu)</value></data>
-  <data name="T0XpChuoi0Ngay0" xml:space="preserve"><value>0 XP • Chuỗi 0 ngày • 0 bài hoàn thành</value></data>
+  <data name="T0XpChuoi0Ngay0" xml:space="preserve"><value>0 XP · Chuỗi 0 ngày · 0 bài hoàn thành</value></data>
   <data name="NhanVatHoSo" xml:space="preserve"><value>Nhân vật &amp; Hồ sơ</value></data>
   <data name="Nen" xml:space="preserve"><value>Nền</value></data>
   <data name="Ao" xml:space="preserve"><value>Áo</value></data>
@@ -227,10 +227,10 @@
   <data name="Toc" xml:space="preserve"><value>Tóc</value></data>
   <data name="Mu" xml:space="preserve"><value>Mũ</value></data>
   <data name="PhuKien" xml:space="preserve"><value>Phụ kiện</value></data>
-  <data name="DangNhapOTabHoSo" xml:space="preserve"><value>Đăng nhập ở tab Hồ sơ để lưu nhân vật, chọn danh hiệu và nhận Mã kết bạn.</value></data>
+  <data name="DangNhapOTabHoSo" xml:space="preserve"><value>Đăng nhập để lưu nhân vật, chọn danh hiệu và nhận mã kết bạn.</value></data>
   <data name="KhongTheTaiDuLieuNhan" xml:space="preserve"><value>Không thể tải dữ liệu nhân vật.</value></data>
   <data name="ThamGiaTuFormat" xml:space="preserve"><value>Tham gia từ {0:dd/MM/yyyy}</value></data>
-  <data name="XpChuoiNgayBaiHoanThanhFormat" xml:space="preserve"><value>{0} XP • Chuỗi {1} ngày • {2} bài hoàn thành</value></data>
+  <data name="XpChuoiNgayBaiHoanThanhFormat" xml:space="preserve"><value>{0} XP · Chuỗi {1} ngày · {2} bài hoàn thành</value></data>
   <data name="LoiTaiNhanVatBanThu" xml:space="preserve"><value>Lỗi tải nhân vật. Bạn thử lại nhé.</value></data>
   <data name="DangXemTruocCanMoKhoaFormat" xml:space="preserve"><value>Đang xem trước "{0}" (cần mở khóa tại Cửa hàng để lưu).</value></data>
   <data name="DaHoanTacVeTrangPhuc" xml:space="preserve"><value>Đã hoàn tác về trang phục đã lưu.</value></data>
@@ -274,24 +274,24 @@
   <data name="MaiHocTiepDeGiuLua" xml:space="preserve"><value>Mai học tiếp để giữ lửa nhé.</value></data>
   <data name="NhiemVuTienThem" xml:space="preserve"><value>Nhiệm vụ tiến thêm</value></data>
   <data name="MucTieuHomNay" xml:space="preserve"><value>Mục tiêu hôm nay</value></data>
-  <data name="DungNghe" xml:space="preserve"><value>DỪNG NGHE</value></data>
-  <data name="NhanDeNoi" xml:space="preserve"><value>NHẤN ĐỂ NÓI</value></data>
+  <data name="DungNghe" xml:space="preserve"><value>Dừng nghe</value></data>
+  <data name="NhanDeNoi" xml:space="preserve"><value>Nhấn để nói</value></data>
   <data name="DungGhiAm" xml:space="preserve"><value>Dừng ghi âm</value></data>
   <data name="GhiAmDeNgheLai" xml:space="preserve"><value>Ghi âm để nghe lại</value></data>
   <data name="KhongNoiDuocLucNayConFormat" xml:space="preserve"><value>Không nói được lúc này (còn {0})</value></data>
   <data name="BaiHoc" xml:space="preserve"><value>Bài học</value></data>
   <data name="KhongTimThayNoiDungBai" xml:space="preserve"><value>Không tìm thấy nội dung bài học.</value></data>
   <data name="KhongTheMoBaiHocBan" xml:space="preserve"><value>Không thể mở bài học. Bạn thử lại nhé.</value></data>
-  <data name="TracNghiem" xml:space="preserve"><value>TRẮC NGHIỆM</value></data>
+  <data name="TracNghiem" xml:space="preserve"><value>Trắc nghiệm</value></data>
   <data name="NgheChon" xml:space="preserve"><value>NGHE &amp; CHỌN</value></data>
-  <data name="DichAnhViet" xml:space="preserve"><value>DỊCH ANH → VIỆT</value></data>
-  <data name="DichVietAnh" xml:space="preserve"><value>DỊCH VIỆT → ANH</value></data>
-  <data name="DienVaoChoTrong" xml:space="preserve"><value>ĐIỀN VÀO CHỖ TRỐNG</value></data>
+  <data name="DichAnhViet" xml:space="preserve"><value>Dịch sang tiếng Việt</value></data>
+  <data name="DichVietAnh" xml:space="preserve"><value>Dịch sang tiếng Anh</value></data>
+  <data name="DienVaoChoTrong" xml:space="preserve"><value>Điền vào chỗ trống</value></data>
   <data name="NgheGoLai" xml:space="preserve"><value>NGHE &amp; GÕ LẠI</value></data>
   <data name="NhanNutPhatAmDeNghe" xml:space="preserve"><value>Nhấn nút Phát âm để nghe và gõ lại chính xác câu tiếng Anh.</value></data>
-  <data name="SapXepTuThanhCau" xml:space="preserve"><value>SẮP XẾP TỪ THÀNH CÂU</value></data>
-  <data name="GhepCapTu" xml:space="preserve"><value>GHÉP CẶP TỪ</value></data>
-  <data name="LuyenNoiSpeaking" xml:space="preserve"><value>LUYỆN NÓI (SPEAKING)</value></data>
+  <data name="SapXepTuThanhCau" xml:space="preserve"><value>Sắp xếp từ thành câu</value></data>
+  <data name="GhepCapTu" xml:space="preserve"><value>Ghép cặp từ</value></data>
+  <data name="LuyenNoiSpeaking" xml:space="preserve"><value>Luyện nói</value></data>
   <data name="NhapCauBanDocVaoO" xml:space="preserve"><value>Nhập câu bạn đọc vào ô bên dưới để chấm phát âm</value></data>
   <data name="NhanMicroVaDocRoCauFormat" xml:space="preserve"><value>Nhấn micro và đọc rõ câu trên (tối đa {0}s)</value></data>
   <data name="ChuaNgheRoBanThuLai" xml:space="preserve"><value>Chưa nghe rõ, bạn thử lại nhé.</value></data>
@@ -335,7 +335,7 @@
   <data name="DaCapNhatMucTieuFormat" xml:space="preserve"><value>Đã cập nhật mục tiêu: {0}!</value></data>
   <data name="DapAnDungFormat" xml:space="preserve"><value>Đáp án đúng: {0}. {1}</value></data>
   <data name="CauFormat" xml:space="preserve"><value>Câu {0}/{1}</value></data>
-  <data name="DoKhoThichUngFormat" xml:space="preserve"><value>Độ khó thích ứng: {0} • {1}</value></data>
+  <data name="DoKhoThichUngFormat" xml:space="preserve"><value>Độ khó thích ứng: {0} · {1}</value></data>
   <data name="BanLamXongBaiKiemTraFormat" xml:space="preserve"><value>Bạn làm xong bài kiểm tra! Ước lượng: {0} ({1}/100).</value></data>
   <data name="KiemTraXepLop" xml:space="preserve"><value>Kiểm tra xếp lớp</value></data>
   <data name="ChuaCoDuLieuKhoaHoc" xml:space="preserve"><value>Chưa có dữ liệu khóa học.</value></data>
@@ -344,13 +344,13 @@
   <data name="A1CoBanMoBai2" xml:space="preserve"><value>A1 Cơ bản (Mở Bài 2)</value></data>
   <data name="A0MoiBatDauBai1" xml:space="preserve"><value>A0 Mới bắt đầu (Bài 1)</value></data>
   <data name="BanTraLoiDungCauLoFormat" xml:space="preserve"><value>Bạn trả lời đúng {0}/{1} câu ({2}%). Lộ trình đã được điều chỉnh phù hợp!</value></data>
-  <data name="CanOnLoiFormat" xml:space="preserve"><value>{0:0}% • Cần ôn ({1} lỗi)</value></data>
-  <data name="HomNay030Xp0" xml:space="preserve"><value>Hôm nay: 0/30 XP • 0/20 Xu</value></data>
+  <data name="CanOnLoiFormat" xml:space="preserve"><value>{0:0}% · Cần ôn ({1} lỗi)</value></data>
+  <data name="HomNay030Xp0" xml:space="preserve"><value>Hôm nay: 0/30 XP · 0/20 Xu</value></data>
   <data name="TatCaChuDe" xml:space="preserve"><value>Tất cả chủ đề</value></data>
   <data name="TrungTamTuLuyenTap" xml:space="preserve"><value>Trung tâm tự luyện tập</value></data>
   <data name="BanChuaDangNhapVanCo" xml:space="preserve"><value>Bạn chưa đăng nhập. Vẫn có thể luyện tập khi không có mạng với các câu hỏi đã tải sẵn!</value></data>
   <data name="DangKhongCoMangBanLuyen" xml:space="preserve"><value>Đang không có mạng. Bạn luyện với câu hỏi đã lưu nhé.</value></data>
-  <data name="HomNayXpXuFormat" xml:space="preserve"><value>Hôm nay: {0}/{1} XP • {2}/{3} Xu</value></data>
+  <data name="HomNayXpXuFormat" xml:space="preserve"><value>Hôm nay: {0}/{1} XP · {2}/{3} Xu</value></data>
   <data name="KhongTheTaiTrungTamLuyen" xml:space="preserve"><value>Không thể tải Trung tâm luyện tập. Bạn thử lại nhé.</value></data>
   <data name="KhongCoMangThuongTinhSau" xml:space="preserve"><value>Không có mạng · Thưởng tính sau</value></data>
   <data name="SoLoiSaiHienDangTrong" xml:space="preserve"><value>Sổ lỗi sai hiện đang trống - tuyệt vời!</value></data>
@@ -393,7 +393,7 @@ Từ gợi ý: {1}</value></data>
   <data name="HocVienVinaflash" xml:space="preserve"><value>Học viên VinaFlash</value></data>
   <data name="KhoangTrinhDoFormat" xml:space="preserve"><value>Khoảng trình độ: {0}</value></data>
   <data name="DangAn" xml:space="preserve"><value>Đang ẩn</value></data>
-  <data name="NguoiTheoDoiDangTheoDoiFormat" xml:space="preserve"><value>{0} người theo dõi • Đang theo dõi {1}</value></data>
+  <data name="NguoiTheoDoiDangTheoDoiFormat" xml:space="preserve"><value>{0} người theo dõi · Đang theo dõi {1}</value></data>
   <data name="HuyKetBan" xml:space="preserve"><value>Hủy kết bạn</value></data>
   <data name="HuyLoiMoi" xml:space="preserve"><value>Hủy lời mời</value></data>
   <data name="KetBan" xml:space="preserve"><value>Kết bạn</value></data>
@@ -428,7 +428,7 @@ Từ gợi ý: {1}</value></data>
   <data name="LyDoKhac" xml:space="preserve"><value>Lý do khác</value></data>
   <data name="KhongTheGuiBaoCao" xml:space="preserve"><value>Không thể gửi báo cáo.</value></data>
   <data name="DaGuiBaoCaoCamOn" xml:space="preserve"><value>Đã gửi báo cáo. Cảm ơn bạn đã góp phần giữ môi trường học tập an toàn!</value></data>
-  <data name="BaiDocTuDienFormat" xml:space="preserve"><value>{0} bài đọc • {1} từ điển • {2}</value></data>
+  <data name="BaiDocTuDienFormat" xml:space="preserve"><value>{0} bài đọc · {1} từ điển · {2}</value></data>
   <data name="ChuaTai" xml:space="preserve"><value>Chưa tải</value></data>
   <data name="DaTaiTrenMayFormat" xml:space="preserve"><value>Đã tải trên máy ({0})</value></data>
   <data name="ChuaTaiVeMay" xml:space="preserve"><value>Chưa tải về máy</value></data>
@@ -476,14 +476,14 @@ Từ gợi ý: {1}</value></data>
   <data name="KJuSMTF" xml:space="preserve"><value>/θæŋk juː səʊ mʌtʃ fɔːr jɔːr help təˈdeɪ/</value></data>
   <data name="CamOnBanRatNhieuVi" xml:space="preserve"><value>Cảm ơn bạn rất nhiều vì sự giúp đỡ hôm nay.</value></data>
   <data name="NhanMicroVaLapLaiCau" xml:space="preserve"><value>Nhấn micro và lặp lại câu mẫu</value></data>
-  <data name="NhanDeLapLai" xml:space="preserve"><value>NHẤN ĐỂ LẶP LẠI</value></data>
+  <data name="NhanDeLapLai" xml:space="preserve"><value>Nhấn để lặp lại</value></data>
   <data name="DungGhiAmNgheLai" xml:space="preserve"><value>Dừng ghi âm nghe lại</value></data>
   <data name="GhiAmDeNgheLaiGiong" xml:space="preserve"><value>Ghi âm để nghe lại giọng mình</value></data>
-  <data name="NgheGiongMauRoiNhapCau" xml:space="preserve"><value>Nghe giọng mẫu rồi nhập câu bạn đọc (chế độ Windows)</value></data>
-  <data name="Buoc1NgheCauMauBuoc" xml:space="preserve"><value>Bước 1: Nghe câu mẫu • Bước 2: Nhấn micro và lặp lại</value></data>
+  <data name="NgheGiongMauRoiNhapCau" xml:space="preserve"><value>Nghe giọng mẫu rồi gõ lại câu bạn vừa đọc</value></data>
+  <data name="Buoc1NgheCauMauBuoc" xml:space="preserve"><value>Bước 1: Nghe câu mẫu · Bước 2: Nhấn micro và lặp lại</value></data>
   <data name="Dat" xml:space="preserve"><value>Đạt!</value></data>
   <data name="ThuLaiNhe" xml:space="preserve"><value>Thử lại nhé</value></data>
-  <data name="DoKhopFormat" xml:space="preserve"><value>Độ khớp: {0:0.#}% • {1}</value></data>
+  <data name="DoKhopFormat" xml:space="preserve"><value>Độ khớp: {0:0.#}% · {1}</value></data>
   <data name="DangNgheConGiayFormat" xml:space="preserve"><value>Đang nghe... còn {0} giây</value></data>
   <data name="DaDat" xml:space="preserve"><value>Đã đạt</value></data>
   <data name="ChuaDat" xml:space="preserve"><value>Chưa đạt</value></data>
@@ -504,7 +504,7 @@ Từ gợi ý: {1}</value></data>
   <data name="DuyTriChuoiHoc3Ngay" xml:space="preserve"><value>Duy trì chuỗi học 3 ngày liên tiếp.</value></data>
   <data name="BanFormat" xml:space="preserve"><value>{0} (Bạn)</value></data>
   <data name="TuanFormat" xml:space="preserve"><value>Tuần {0:dd/MM} - {1:dd/MM}</value></data>
-  <data name="DangNhapOTabHoSo2" xml:space="preserve"><value>Đăng nhập ở tab Hồ sơ để tham gia bảng xếp hạng tuần (Top 20).</value></data>
+  <data name="DangNhapOTabHoSo2" xml:space="preserve"><value>Đăng nhập để vào bảng xếp hạng tuần.</value></data>
   <data name="T1Ngay" xml:space="preserve"><value>1 ngày</value></data>
   <data name="T4Ngay" xml:space="preserve"><value>4 ngày</value></data>
   <data name="KhongTimThayBoTheDe" xml:space="preserve"><value>Không tìm thấy bộ thẻ để ôn tập.</value></data>
@@ -521,14 +521,14 @@ Từ gợi ý: {1}</value></data>
   <data name="BacDong" xml:space="preserve"><value>Bậc Đồng</value></data>
   <data name="DaMoKhoa" xml:space="preserve"><value>Đã mở khóa</value></data>
   <data name="ChuaMoKhoa" xml:space="preserve"><value>Chưa mở khóa</value></data>
-  <data name="HuanChuong" xml:space="preserve"><value>HUÂN CHƯƠNG</value></data>
-  <data name="HuyHieu" xml:space="preserve"><value>HUY HIỆU</value></data>
-  <data name="NhanThuong" xml:space="preserve"><value>NHẬN THƯỞNG</value></data>
-  <data name="ChiaSe" xml:space="preserve"><value>CHIA SẺ</value></data>
-  <data name="VinaflashThanhTichHocTap" xml:space="preserve"><value>VINAFLASH · THÀNH TÍCH HỌC TẬP</value></data>
+  <data name="HuanChuong" xml:space="preserve"><value>Huân chương</value></data>
+  <data name="HuyHieu" xml:space="preserve"><value>Huy hiệu</value></data>
+  <data name="NhanThuong" xml:space="preserve"><value>Nhận thưởng</value></data>
+  <data name="ChiaSe" xml:space="preserve"><value>Chia sẻ</value></data>
+  <data name="VinaflashThanhTichHocTap" xml:space="preserve"><value>VinaFlash · Thành tích học tập</value></data>
   <data name="DatNgayFormat" xml:space="preserve"><value>Đạt ngày {0:dd/MM/yyyy}</value></data>
-  <data name="ChiaSeThanhAnh" xml:space="preserve"><value>CHIA SẺ ẢNH</value></data>
-  <data name="Dong2" xml:space="preserve"><value>ĐÓNG</value></data>
+  <data name="ChiaSeThanhAnh" xml:space="preserve"><value>Chia sẻ ảnh</value></data>
+  <data name="Dong2" xml:space="preserve"><value>Đóng</value></data>
   <data name="ChiaSeThanhTichVinaflash" xml:space="preserve"><value>Chia sẻ thành tích VinaFlash</value></data>
   <data name="ChuaNhanDuocThuong" xml:space="preserve"><value>Chưa nhận được thưởng</value></data>
   <data name="KiemTraKetNoiRoiThu" xml:space="preserve"><value>Kiểm tra kết nối rồi thử lại nhé.</value></data>
@@ -543,7 +543,7 @@ Từ gợi ý: {1}</value></data>
   <data name="DaHetHan" xml:space="preserve"><value>Đã hết hạn</value></data>
   <data name="ChuaCoBanDeTang" xml:space="preserve"><value>Chưa có bạn để tặng</value></data>
   <data name="KetBanTruocRoiQuayLai" xml:space="preserve"><value>Kết bạn trước rồi quay lại nhé.</value></data>
-  <data name="NguoiNhanFormat" xml:space="preserve"><value>NGƯỜI NHẬN: {0}</value></data>
+  <data name="NguoiNhanFormat" xml:space="preserve"><value>Người nhận: {0}</value></data>
   <data name="CoLen" xml:space="preserve"><value>Cố lên!</value></data>
   <data name="ChucMung" xml:space="preserve"><value>Chúc mừng!</value></data>
   <data name="HocVui" xml:space="preserve"><value>Học vui!</value></data>
@@ -551,16 +551,16 @@ Từ gợi ý: {1}</value></data>
   <data name="BanThuLaiSau" xml:space="preserve"><value>Bạn thử lại sau.</value></data>
   <data name="DangCoTrongTuiGuiMienFormat" xml:space="preserve"><value>Đang có {0} trong túi, gửi miễn phí</value></data>
   <data name="GiaXuFormat" xml:space="preserve"><value>Giá {0} xu</value></data>
-  <data name="GuiQuaNay" xml:space="preserve"><value>GỬI QUÀ NÀY</value></data>
+  <data name="GuiQuaNay" xml:space="preserve"><value>Gửi quà này</value></data>
   <data name="ChuaCoChuoiChung" xml:space="preserve"><value>Chưa có chuỗi chung</value></data>
   <data name="KetBanVaCungHocMoi" xml:space="preserve"><value>Kết bạn và cùng học mỗi ngày để thắp chuỗi.</value></data>
   <data name="KyLucNgayFormat" xml:space="preserve"><value>Kỷ lục {0} ngày</value></data>
-  <data name="NhacNhe" xml:space="preserve"><value>NHẮC NHẸ</value></data>
+  <data name="NhacNhe" xml:space="preserve"><value>Nhắc nhẹ</value></data>
   <data name="ChuaCoNhiemVuCungBan" xml:space="preserve"><value>Chưa có nhiệm vụ cùng bạn</value></data>
   <data name="ChonMotNguoiBanDeBat" xml:space="preserve"><value>Chọn một người bạn để bắt đầu nhiệm vụ tuần.</value></data>
   <data name="ThuongMoiNguoiXuKimCuongFormat" xml:space="preserve"><value>Thưởng mỗi người: {0} xu, {1} kim cương</value></data>
   <data name="DaNhanThuong" xml:space="preserve"><value>Đã nhận thưởng</value></data>
-  <data name="LamCungFormat" xml:space="preserve"><value>LÀM CÙNG {0}</value></data>
+  <data name="LamCungFormat" xml:space="preserve"><value>Làm cùng {0}</value></data>
   <data name="ChuaBatDauDuoc" xml:space="preserve"><value>Chưa bắt đầu được</value></data>
   <data name="GuiChoAi" xml:space="preserve"><value>Gửi cho ai?</value></data>
   <data name="ChuaMoDuocQua" xml:space="preserve"><value>Chưa mở được quà</value></data>
@@ -585,32 +585,32 @@ Từ gợi ý: {1}</value></data>
   <data name="TimBan" xml:space="preserve"><value>Tìm bạn</value></data>
   <data name="RiengTu" xml:space="preserve"><value>Riêng tư</value></data>
   <data name="KetBanDangTat" xml:space="preserve"><value>Kết bạn đang tắt</value></data>
-  <data name="MoiBanMaQr" xml:space="preserve"><value>MỜI BẠN</value></data>
+  <data name="MoiBanMaQr" xml:space="preserve"><value>Mời bạn</value></data>
   <data name="ChuaCoBanBe" xml:space="preserve"><value>Chưa có bạn bè</value></data>
   <data name="TimBanBangTenNguoiDung" xml:space="preserve"><value>Tìm bạn bằng tên người dùng, hoặc đưa mã QR cho bạn quét.</value></data>
   <data name="XpChuoiNgayFormat" xml:space="preserve"><value>{0} XP · chuỗi {1} ngày</value></data>
-  <data name="HoSo" xml:space="preserve"><value>HỒ SƠ</value></data>
-  <data name="HuyKetBan2" xml:space="preserve"><value>HỦY KẾT BẠN</value></data>
+  <data name="HoSo" xml:space="preserve"><value>Hồ sơ</value></data>
+  <data name="HuyKetBan2" xml:space="preserve"><value>Hủy kết bạn</value></data>
   <data name="KhongCoLoiMoiNao" xml:space="preserve"><value>Không có lời mời nào</value></data>
   <data name="LoiMoiDenVaDaGui" xml:space="preserve"><value>Lời mời đến và đã gửi sẽ hiện ở đây.</value></data>
   <data name="MuonKetBanVoiBan" xml:space="preserve"><value>Muốn kết bạn với bạn</value></data>
   <data name="DangChoDongY" xml:space="preserve"><value>Đang chờ đồng ý</value></data>
-  <data name="DongY2" xml:space="preserve"><value>ĐỒNG Ý</value></data>
+  <data name="DongY2" xml:space="preserve"><value>Đồng ý</value></data>
   <data name="ChuaDongYDuoc" xml:space="preserve"><value>Chưa đồng ý được</value></data>
-  <data name="TuChoi" xml:space="preserve"><value>TỪ CHỐI</value></data>
+  <data name="TuChoi" xml:space="preserve"><value>Từ chối</value></data>
   <data name="ChuaTuChoiDuoc" xml:space="preserve"><value>Chưa từ chối được</value></data>
-  <data name="ThuHoi" xml:space="preserve"><value>THU HỒI</value></data>
+  <data name="ThuHoi" xml:space="preserve"><value>Thu hồi</value></data>
   <data name="ChuaThuHoiDuoc" xml:space="preserve"><value>Chưa thu hồi được</value></data>
   <data name="TenNguoiDungHoacMaKet" xml:space="preserve"><value>Tên người dùng hoặc mã kết bạn</value></data>
-  <data name="Tim" xml:space="preserve"><value>TÌM</value></data>
+  <data name="Tim" xml:space="preserve"><value>Tìm</value></data>
   <data name="ChuaTimDuoc" xml:space="preserve"><value>Chưa tìm được</value></data>
   <data name="KhongTimThayAi" xml:space="preserve"><value>Không tìm thấy ai</value></data>
   <data name="KiemTraLaiTenNguoiDung" xml:space="preserve"><value>Kiểm tra lại tên người dùng hoặc mã kết bạn.</value></data>
-  <data name="MaCuaToi" xml:space="preserve"><value>MÃ CỦA TÔI</value></data>
+  <data name="MaCuaToi" xml:space="preserve"><value>Mã của tôi</value></data>
   <data name="DaLaBanBe" xml:space="preserve"><value>Đã là bạn bè</value></data>
   <data name="DangGuiLoiMoiChoBan" xml:space="preserve"><value>Đang gửi lời mời cho bạn</value></data>
   <data name="DaGuiLoiMoi" xml:space="preserve"><value>Đã gửi lời mời</value></data>
-  <data name="KetBan2" xml:space="preserve"><value>KẾT BẠN</value></data>
+  <data name="KetBan2" xml:space="preserve"><value>Kết bạn</value></data>
   <data name="ChuaTaiDuocCaiDat" xml:space="preserve"><value>Chưa tải được cài đặt</value></data>
   <data name="KiemTraKetNoiRoiMo" xml:space="preserve"><value>Kiểm tra kết nối rồi mở lại trang này.</value></data>
   <data name="AiXemDuocHoSoCua" xml:space="preserve"><value>Ai xem hồ sơ bạn?</value></data>
@@ -625,39 +625,39 @@ Từ gợi ý: {1}</value></data>
   <data name="MoiBan" xml:space="preserve"><value>Mời bạn</value></data>
   <data name="KhongLayDuocMaKetBan" xml:space="preserve"><value>Không lấy được mã kết bạn.</value></data>
   <data name="QuetBangCameraDienThoaiDeFormat" xml:space="preserve"><value>@{0} · Quét bằng camera điện thoại để kết bạn</value></data>
-  <data name="ChiaSeLienKet" xml:space="preserve"><value>CHIA SẺ LINK</value></data>
+  <data name="ChiaSeLienKet" xml:space="preserve"><value>Chia sẻ link</value></data>
   <data name="MoiBanHocVinaflash" xml:space="preserve"><value>Mời bạn học VinaFlash</value></data>
   <data name="HocTiengAnhCungMinhTrenFormat" xml:space="preserve"><value>Học tiếng Anh cùng mình trên VinaFlash nhé! Mã kết bạn: {0}
 {1}</value></data>
-  <data name="SaoChepMa" xml:space="preserve"><value>SAO CHÉP MÃ</value></data>
+  <data name="SaoChepMa" xml:space="preserve"><value>Sao chép mã</value></data>
   <data name="DaSaoChep" xml:space="preserve"><value>Đã sao chép</value></data>
   <data name="GuiMaNayChoBanCua" xml:space="preserve"><value>Gửi mã này cho bạn của bạn nhé.</value></data>
   <data name="MaQrMoiKetBan" xml:space="preserve"><value>Mã QR mời kết bạn</value></data>
   <data name="Hoc1BaiDeVaoGiai" xml:space="preserve"><value>Học 1 bài vào giải</value></data>
-  <data name="DiHoc" xml:space="preserve"><value>ĐI HỌC</value></data>
-  <data name="KhuVucXuongHang" xml:space="preserve"><value>KHU VỰC XUỐNG HẠNG</value></data>
-  <data name="KhuVucThangHang" xml:space="preserve"><value>KHU VỰC THĂNG HẠNG</value></data>
+  <data name="DiHoc" xml:space="preserve"><value>Đi học</value></data>
+  <data name="KhuVucXuongHang" xml:space="preserve"><value>Khu vực xuống hạng</value></data>
+  <data name="KhuVucThangHang" xml:space="preserve"><value>Khu vực thăng hạng</value></data>
   <data name="TaiKhoanDangBiTamLoai" xml:space="preserve"><value>Tài khoản đang bị tạm loại khỏi giải tuần này.</value></data>
   <data name="HangXpFormat" xml:space="preserve"><value>Hạng {0}, {1}, {2} XP</value></data>
   <data name="BanDaThangHang" xml:space="preserve"><value>Bạn đã thăng hạng!</value></data>
   <data name="TuanNayBanXuongHang" xml:space="preserve"><value>Tuần này bạn xuống hạng</value></data>
   <data name="BanDaGiuHang" xml:space="preserve"><value>Bạn đã giữ hạng</value></data>
   <data name="VeDichHangXuKimCuongFormat" xml:space="preserve"><value>Về đích hạng {0} · +{1} xu · +{2} kim cương</value></data>
-  <data name="HuongDan" xml:space="preserve"><value>HƯỚNG DẪN</value></data>
+  <data name="HuongDan" xml:space="preserve"><value>Hướng dẫn</value></data>
   <data name="VeBaiDangHoc" xml:space="preserve"><value>Về bài đang học</value></data>
   <data name="ChuaMoDuocLoTrinh" xml:space="preserve"><value>Chưa mở được lộ trình</value></data>
-  <data name="ChuongFormat" xml:space="preserve"><value>CHƯƠNG {0}</value></data>
+  <data name="ChuongFormat" xml:space="preserve"><value>Chương {0}</value></data>
   <data name="HocLanLuotTungBaiDe" xml:space="preserve"><value>Học lần lượt từng bài để nắm từ vựng và mẫu câu của chương.</value></data>
   <data name="ChuongBaiFormat" xml:space="preserve"><value>Chương {0} · Bài {1}/{2}</value></data>
   <data name="BaiNayChuaMo" xml:space="preserve"><value>Bài này chưa mở</value></data>
-  <data name="DaHieu2" xml:space="preserve"><value>ĐÃ HIỂU</value></data>
+  <data name="DaHieu2" xml:space="preserve"><value>Đã hiểu</value></data>
   <data name="ThuongXpFormat" xml:space="preserve"><value>Thưởng +{0} XP</value></data>
-  <data name="BatDauXpFormat" xml:space="preserve"><value>BẮT ĐẦU +{0} XP</value></data>
+  <data name="BatDauXpFormat" xml:space="preserve"><value>Bắt đầu +{0} XP</value></data>
   <data name="OnLaiCauHoiCuaRieng" xml:space="preserve"><value>Ôn lại câu hỏi của riêng chương này.</value></data>
-  <data name="OnNgay" xml:space="preserve"><value>ÔN NGAY</value></data>
+  <data name="OnNgay" xml:space="preserve"><value>Ôn ngay</value></data>
   <data name="BanDaNhanThuongRuongNay" xml:space="preserve"><value>Bạn đã nhận thưởng rương này rồi.</value></data>
   <data name="BanDaHocXongChuongMo" xml:space="preserve"><value>Bạn đã học xong chương. Mở rương để nhận thưởng!</value></data>
-  <data name="MoRuong" xml:space="preserve"><value>MỞ RƯƠNG</value></data>
+  <data name="MoRuong" xml:space="preserve"><value>Mở rương</value></data>
   <data name="DangNhapDeNhanThuong" xml:space="preserve"><value>Đăng nhập để nhận thưởng</value></data>
   <data name="XuVaKimCuongDuocLuu" xml:space="preserve"><value>Xu và kim cương được lưu vào tài khoản của bạn.</value></data>
   <data name="ChuaMoDuocRuong" xml:space="preserve"><value>Chưa mở được rương</value></data>
@@ -676,25 +676,25 @@ Từ gợi ý: {1}</value></data>
   <data name="NhiemVuHangNgay" xml:space="preserve"><value>Nhiệm vụ hằng ngày</value></data>
   <data name="NhiemVuTuan" xml:space="preserve"><value>Nhiệm vụ tuần</value></data>
   <data name="ThemTrongThang" xml:space="preserve"><value>Thêm trong tháng</value></data>
-  <data name="NhiemVuThangConNgayFormat" xml:space="preserve"><value>NHIỆM VỤ THÁNG {0} · CÒN {1} NGÀY</value></data>
+  <data name="NhiemVuThangConNgayFormat" xml:space="preserve"><value>Nhiệm vụ tháng {0} · còn {1} ngày</value></data>
   <data name="Toi2" xml:space="preserve"><value>Tôi</value></data>
   <data name="BanXpXpFormat" xml:space="preserve"><value>Bạn {0} XP · {1} {2} XP</value></data>
-  <data name="TangQua" xml:space="preserve"><value>TẶNG QUÀ</value></data>
+  <data name="TangQua" xml:space="preserve"><value>Tặng quà</value></data>
   <data name="KhongTaiDuocSuKien" xml:space="preserve"><value>Không tải được sự kiện.</value></data>
   <data name="ConNgayFormat" xml:space="preserve"><value>Còn {0} ngày</value></data>
   <data name="ConGioFormat" xml:space="preserve"><value>Còn {0} giờ</value></data>
   <data name="ConPhutFormat" xml:space="preserve"><value>Còn {0} phút</value></data>
   <data name="SuKienDaKhepLai" xml:space="preserve"><value>Sự kiện đã khép lại</value></data>
   <data name="DeNhanThuongVaDoiQuaFormat" xml:space="preserve"><value>{0} để nhận thưởng và đổi quà.</value></data>
-  <data name="DuongPhanThuong" xml:space="preserve"><value>ĐƯỜNG PHẦN THƯỞNG</value></data>
+  <data name="DuongPhanThuong" xml:space="preserve"><value>Đường phần thưởng</value></data>
   <data name="MoiMocThapSangThemMot" xml:space="preserve"><value>Mỗi mốc thắp sáng thêm một phần bức tranh</value></data>
-  <data name="QuaHomNay" xml:space="preserve"><value>QUÀ HÔM NAY</value></data>
+  <data name="QuaHomNay" xml:space="preserve"><value>Quà hôm nay</value></data>
   <data name="VaoHocBaiDeMoQua" xml:space="preserve"><value>Vào học bài để mở quà</value></data>
-  <data name="ThuThach" xml:space="preserve"><value>THỬ THÁCH</value></data>
+  <data name="ThuThach" xml:space="preserve"><value>Thử thách</value></data>
   <data name="HoanThanhDeNhanThemFormat" xml:space="preserve"><value>Hoàn thành để nhận thêm {0}</value></data>
-  <data name="DoiQua" xml:space="preserve"><value>ĐỔI QUÀ</value></data>
+  <data name="DoiQua" xml:space="preserve"><value>Đổi quà</value></data>
   <data name="DungDeDoiFormat" xml:space="preserve"><value>Dùng {0} để đổi</value></data>
-  <data name="HocDeNhanFormat" xml:space="preserve"><value>HỌC NHẬN {0}</value></data>
+  <data name="HocDeNhanFormat" xml:space="preserve"><value>Học nhận {0}</value></data>
   <data name="BucTranhLeHoiDaThapFormat" xml:space="preserve"><value>Bức tranh lễ hội, đã thắp sáng {0} trên {1} phần</value></data>
   <data name="DaKetThuc" xml:space="preserve"><value>Đã kết thúc</value></data>
   <data name="DaGomDangCoFormat" xml:space="preserve"><value>Đã gom {0} · đang có {1} {2}</value></data>
@@ -711,9 +711,9 @@ Từ gợi ý: {1}</value></data>
   <data name="MoFormat" xml:space="preserve"><value>Mở +{0}</value></data>
   <data name="BaiHocFormat" xml:space="preserve"><value>{0} bài học</value></data>
   <data name="QuaBaiHocThuongFormat" xml:space="preserve"><value>Quà {0} bài học, thưởng {1} {2}</value></data>
-  <data name="MacThu" xml:space="preserve"><value>MẶC THỬ</value></data>
-  <data name="DaDoi" xml:space="preserve"><value>ĐÃ ĐỔI</value></data>
-  <data name="Doi" xml:space="preserve"><value>ĐỔI</value></data>
+  <data name="MacThu" xml:space="preserve"><value>Mặc thử</value></data>
+  <data name="DaDoi" xml:space="preserve"><value>Đã đổi</value></data>
+  <data name="Doi" xml:space="preserve"><value>Đổi</value></data>
   <data name="TrangPhucCuaMuaNay" xml:space="preserve"><value>Trang phục của mùa này</value></data>
   <data name="BanDaSoHuuMacTrong" xml:space="preserve"><value>Bạn đã sở hữu. Mặc trong Tùy chỉnh nhân vật.</value></data>
   <data name="PhanThuongKhiGomDuFormat" xml:space="preserve"><value>Phần thưởng khi gom đủ {0} {1}.</value></data>
@@ -743,7 +743,7 @@ Từ gợi ý: {1}</value></data>
   <data name="DangCoFormat" xml:space="preserve"><value>Đang có {0}/{1}</value></data>
   <data name="DangCoFormat2" xml:space="preserve"><value>Đang có {0}</value></data>
   <data name="CanThemFormat" xml:space="preserve"><value>{0}{1}Cần thêm {2} {3}</value></data>
-  <data name="XemThu" xml:space="preserve"><value>XEM THỬ</value></data>
+  <data name="XemThu" xml:space="preserve"><value>Xem thử</value></data>
   <data name="XacNhanMua" xml:space="preserve"><value>Xác nhận mua</value></data>
   <data name="MuaVoiGiaFormat" xml:space="preserve"><value>Mua "{0}" với giá {1} {2}?</value></data>
   <data name="ChuaMuaDuoc" xml:space="preserve"><value>Chưa mua được</value></data>
@@ -754,8 +754,8 @@ Từ gợi ý: {1}</value></data>
   <data name="CoQuaDangChoMo" xml:space="preserve"><value>Có quà đang chờ mở</value></data>
   <data name="BangTin" xml:space="preserve"><value>Bảng tin</value></data>
   <data name="ChuaCoTinNao" xml:space="preserve"><value>Chưa có tin nào</value></data>
-  <data name="ThemBan" xml:space="preserve"><value>THÊM BẠN</value></data>
-  <data name="XemThem" xml:space="preserve"><value>XEM THÊM</value></data>
+  <data name="ThemBan" xml:space="preserve"><value>Thêm bạn</value></data>
+  <data name="XemThem" xml:space="preserve"><value>Xem thêm</value></data>
   <data name="GoiYKetBan" xml:space="preserve"><value>Gợi ý kết bạn</value></data>
   <data name="BangBanBe" xml:space="preserve"><value>Bảng bạn bè</value></data>
   <data name="ThaCamXucNhanGiuDe" xml:space="preserve"><value>Thả cảm xúc. Nhấn giữ để chọn cảm xúc khác.</value></data>
@@ -771,13 +771,13 @@ Từ gợi ý: {1}</value></data>
   <data name="BanChungFormat" xml:space="preserve"><value>{0} bạn chung</value></data>
   <data name="BanChuaDangNhap" xml:space="preserve"><value>Bạn chưa đăng nhập</value></data>
   <data name="DangNhapDeDungMucNay" xml:space="preserve"><value>Đăng nhập để dùng mục này và giữ tiến độ trên mọi máy.</value></data>
-  <data name="DangNhap" xml:space="preserve"><value>ĐĂNG NHẬP</value></data>
+  <data name="DangNhap" xml:space="preserve"><value>Đăng nhập</value></data>
   <data name="MucNayChuaMoBanThu" xml:space="preserve"><value>Mục này chưa mở. Bạn thử lại sau.</value></data>
   <data name="KhongTaiDuocDuLieu" xml:space="preserve"><value>Không tải được dữ liệu.</value></data>
   <data name="DangHienDuLieuDaLuuFormat" xml:space="preserve"><value>{0} Đang hiện dữ liệu đã lưu.</value></data>
   <data name="MucNayDangTat" xml:space="preserve"><value>Mục này đang tắt</value></data>
   <data name="MatMang" xml:space="preserve"><value>Mất mạng</value></data>
-  <data name="ThuLai2" xml:space="preserve"><value>THỬ LẠI</value></data>
+  <data name="ThuLai2" xml:space="preserve"><value>Thử lại</value></data>
   <data name="DaCoLoiBanThuLai" xml:space="preserve"><value>Đã có lỗi. Bạn thử lại nhé.</value></data>
   <data name="ChuaCoGiODay" xml:space="preserve"><value>Chưa có gì ở đây</value></data>
   <data name="HocThemMotBaiRoiQuay" xml:space="preserve"><value>Học thêm một bài rồi quay lại nhé.</value></data>
@@ -788,11 +788,11 @@ Từ gợi ý: {1}</value></data>
   <data name="MatKhauHienTai" xml:space="preserve"><value>Mật khẩu hiện tại</value></data>
   <data name="MatKhauMoi" xml:space="preserve"><value>Mật khẩu mới</value></data>
   <data name="DoiMatKhauSeDangXuat" xml:space="preserve"><value>Đổi mật khẩu sẽ đăng xuất mọi thiết bị khác.</value></data>
-  <data name="DoiMatKhau" xml:space="preserve"><value>ĐỔI MẬT KHẨU</value></data>
+  <data name="DoiMatKhau" xml:space="preserve"><value>Đổi mật khẩu</value></data>
   <data name="NhapEmailChungToiGuiMa" xml:space="preserve"><value>Nhập email, chúng tôi gửi mã đặt lại mật khẩu.</value></data>
-  <data name="GuiMa" xml:space="preserve"><value>GỬI MÃ</value></data>
+  <data name="GuiMa" xml:space="preserve"><value>Gửi mã</value></data>
   <data name="NeuCoTaiKhoanMaDaFormat" xml:space="preserve"><value>Nếu {0} có tài khoản, mã đã được gửi tới đó. Mã dùng được trong 15 phút.</value></data>
-  <data name="DatMatKhauMoi" xml:space="preserve"><value>ĐẶT MẬT KHẨU MỚI</value></data>
+  <data name="DatMatKhauMoi" xml:space="preserve"><value>Đặt mật khẩu mới</value></data>
   <data name="GuiLaiMa" xml:space="preserve"><value>Gửi lại mã</value></data>
   <data name="DaDoiMatKhau" xml:space="preserve"><value>Đã đổi mật khẩu</value></data>
   <data name="CacThietBiKhacDaDuoc" xml:space="preserve"><value>Các thiết bị khác đã được đăng xuất.</value></data>
@@ -803,7 +803,7 @@ Từ gợi ý: {1}</value></data>
   <data name="OnTapHomNay" xml:space="preserve"><value>Ôn tập hôm nay</value></data>
   <data name="CungCo" xml:space="preserve"><value>Củng cố</value></data>
   <data name="Noi" xml:space="preserve"><value>Nói</value></data>
-  <data name="PhatAm" xml:space="preserve"><value>Phát âm</value></data>
+  <data name="PhatAm" xml:space="preserve"><value>Nghe từ</value></data>
   <data name="TruyenNgan" xml:space="preserve"><value>Truyện ngắn</value></data>
   <data name="TuDien" xml:space="preserve"><value>Từ điển</value></data>
   <data name="TraLoiDungHetDeNhan" xml:space="preserve"><value>Trả lời đúng hết để nhận đủ</value></data>
@@ -839,7 +839,7 @@ Từ gợi ý: {1}</value></data>
   <data name="NhanVatFormat" xml:space="preserve"><value>Nhân vật: {0}</value></data>
   <data name="BatDauNhapVai" xml:space="preserve"><value>Nhập vai</value></data>
   <data name="DoiTinhHuong" xml:space="preserve"><value>Đổi tình huống</value></data>
-  <data name="NghePhatAm" xml:space="preserve"><value>Nghe phát âm</value></data>
+  <data name="NghePhatAm" xml:space="preserve"><value>Nghe câu</value></data>
   <data name="GoiYSuaNheNhang" xml:space="preserve"><value>Gợi ý sửa nhẹ nhàng:</value></data>
   <data name="NenNoiFormat" xml:space="preserve"><value>Nên nói: {0}</value></data>
   <data name="MeoFormat" xml:space="preserve"><value>Mẹo: {0}</value></data>
@@ -860,14 +860,14 @@ Từ gợi ý: {1}</value></data>
   <data name="TuLoaiCollocationHoacMeoNho" xml:space="preserve"><value>Từ loại, collocation hoặc mẹo nhớ...</value></data>
   <data name="NhanVatCuaToi" xml:space="preserve"><value>Nhân vật của tôi</value></data>
   <data name="MaKetBanFormat" xml:space="preserve"><value>Mã kết bạn: {0}</value></data>
-  <data name="LuuNhanVat" xml:space="preserve"><value>LƯU NHÂN VẬT</value></data>
+  <data name="LuuNhanVat" xml:space="preserve"><value>Lưu nhân vật</value></data>
   <data name="TuDo7LopChamDe" xml:space="preserve"><value>Tủ đồ</value></data>
   <data name="TuyChinhHoSo" xml:space="preserve"><value>Tùy chỉnh hồ sơ</value></data>
   <data name="ViDuMinhAnh" xml:space="preserve"><value>Ví dụ: Minh Anh</value></data>
   <data name="TenNguoiDungChuThuongSo" xml:space="preserve"><value>Tên người dùng · chữ thường, số và dấu _</value></data>
   <data name="DanhHieuDangDung" xml:space="preserve"><value>Danh hiệu đang dùng</value></data>
   <data name="HuyHieuTrungBayChonToi" xml:space="preserve"><value>Huy hiệu trưng bày (chọn tối đa 3)</value></data>
-  <data name="LuuHoSo" xml:space="preserve"><value>LƯU HỒ SƠ</value></data>
+  <data name="LuuHoSo" xml:space="preserve"><value>Lưu hồ sơ</value></data>
   <data name="Sua" xml:space="preserve"><value>Sửa</value></data>
   <data name="The" xml:space="preserve"><value>+ Thẻ</value></data>
   <data name="TongThe" xml:space="preserve"><value>Tổng thẻ</value></data>
@@ -880,8 +880,8 @@ Từ gợi ý: {1}</value></data>
   <data name="ThemTheMoiHoacThayDoi" xml:space="preserve"><value>Thêm thẻ mới hoặc thay đổi từ khóa tìm kiếm.</value></data>
   <data name="ThemTheMoi2" xml:space="preserve"><value>+ Thêm thẻ mới</value></data>
   <data name="GhiNhoLauHonVoiThe" xml:space="preserve"><value>Ghi nhớ lâu hơn với thẻ từ vựng.</value></data>
-  <data name="BoThe01" xml:space="preserve"><value>BỘ THẺ 01</value></data>
-  <data name="OnTapNgay" xml:space="preserve"><value>ÔN TẬP NGAY</value></data>
+  <data name="BoThe01" xml:space="preserve"><value>Bộ thẻ 01</value></data>
+  <data name="OnTapNgay" xml:space="preserve"><value>Ôn tập ngay</value></data>
   <data name="TatCaBoThe" xml:space="preserve"><value>Tất cả bộ thẻ</value></data>
   <data name="BoThe" xml:space="preserve"><value>+ Bộ thẻ</value></data>
   <data name="TheFormat" xml:space="preserve"><value>{0} thẻ</value></data>
@@ -889,12 +889,12 @@ Từ gợi ý: {1}</value></data>
   <data name="MoiFormat" xml:space="preserve"><value>{0} mới</value></data>
   <data name="ChuaCoTuDeOn" xml:space="preserve"><value>Chưa có từ để ôn</value></data>
   <data name="HocMotBaiHoacTaoBo" xml:space="preserve"><value>Học một bài hoặc tạo bộ thẻ mới để thêm từ vựng nhé!</value></data>
-  <data name="TaoBoThe" xml:space="preserve"><value>+ TẠO BỘ THẺ</value></data>
+  <data name="TaoBoThe" xml:space="preserve"><value>+ Tạo bộ thẻ</value></data>
   <data name="GoiYFormat" xml:space="preserve"><value>Gợi ý: {0}</value></data>
   <data name="NhapCauTraLoiCuaBan" xml:space="preserve"><value>Nhập câu trả lời của bạn...</value></data>
   <data name="ChamVaoCacTuBenDuoi" xml:space="preserve"><value>Chạm vào các từ bên dưới để ghép câu...</value></data>
   <data name="MoCaiDatDeBatQuyen" xml:space="preserve"><value>Mở Cài đặt</value></data>
-  <data name="NhapCauBanDocDeCham" xml:space="preserve"><value>Nhập câu bạn đọc để chấm phát âm (Windows)...</value></data>
+  <data name="NhapCauBanDocDeCham" xml:space="preserve"><value>Gõ lại câu bạn vừa đọc</value></data>
   <data name="ChamPhatAmCauVuaNhap" xml:space="preserve"><value>Chấm phát âm</value></data>
   <data name="NgheLaiGiongMinh" xml:space="preserve"><value>Nghe lại</value></data>
   <data name="XpNhanDuoc" xml:space="preserve"><value>XP nhận được</value></data>
@@ -935,7 +935,7 @@ Từ gợi ý: {1}</value></data>
   <data name="ChuaCoThongBaoNaoGan" xml:space="preserve"><value>Chưa có thông báo nào gần đây.</value></data>
   <data name="Moi" xml:space="preserve"><value>● Mới</value></data>
   <data name="DoTrinhDoCaNhanHoa" xml:space="preserve"><value>Trình độ của bạn</value></data>
-  <data name="TrinhDoMucTieu" xml:space="preserve"><value>Trình độ &amp; Mục tiêu</value></data>
+  <data name="TrinhDoMucTieu" xml:space="preserve"><value>Kỹ năng của tôi</value></data>
   <data name="ChiaSe2" xml:space="preserve"><value>Chia sẻ</value></data>
   <data name="MucTieu" xml:space="preserve"><value>Mục tiêu</value></data>
   <data name="KiemTra20" xml:space="preserve"><value>Kiểm tra</value></data>
@@ -955,13 +955,13 @@ Từ gợi ý: {1}</value></data>
   <data name="BatDauKiemTra20" xml:space="preserve"><value>Bắt đầu làm</value></data>
   <data name="KiemTraXepLopNhanh" xml:space="preserve"><value>Kiểm tra xếp lớp nhanh</value></data>
   <data name="CauTiepTheo" xml:space="preserve"><value>Câu tiếp</value></data>
-  <data name="KetQuaXepLop" xml:space="preserve"><value>KẾT QUẢ XẾP LỚP</value></data>
+  <data name="KetQuaXepLop" xml:space="preserve"><value>Kết quả xếp lớp</value></data>
   <data name="BatDauTheoLoTrinh" xml:space="preserve"><value>Bắt đầu học</value></data>
   <data name="TrungTamLuyenTap" xml:space="preserve"><value>Trung tâm luyện tập</value></data>
-  <data name="GoiYHomNay" xml:space="preserve"><value>GỢI Ý HÔM NAY</value></data>
+  <data name="GoiYHomNay" xml:space="preserve"><value>Gợi ý hôm nay</value></data>
   <data name="PhienThongMinhHomNay" xml:space="preserve"><value>Phiên thông minh hôm nay</value></data>
   <data name="TuDongTronSoLoiSai" xml:space="preserve"><value>Tự động trộn Sổ lỗi sai, kỹ năng đang yếu và thẻ từ vựng đến lúc ôn.</value></data>
-  <data name="BatDauPhienThongMinh" xml:space="preserve"><value>BẮT ĐẦU LUYỆN</value></data>
+  <data name="BatDauPhienThongMinh" xml:space="preserve"><value>Bắt đầu luyện</value></data>
   <data name="TuyChinh" xml:space="preserve"><value>Tùy chỉnh</value></data>
   <data name="SoLoiSai" xml:space="preserve"><value>Sổ lỗi sai</value></data>
   <data name="CauCanOnFormat" xml:space="preserve"><value>{0} câu cần ôn</value></data>
@@ -975,13 +975,13 @@ Từ gợi ý: {1}</value></data>
   <data name="ChonKyNangChuDe" xml:space="preserve"><value>Chọn kỹ năng &amp; chủ đề</value></data>
   <data name="ChuDe" xml:space="preserve"><value>Chủ đề</value></data>
   <data name="BatDauLuyenTheoBoLoc" xml:space="preserve"><value>Bắt đầu luyện</value></data>
-  <data name="MeoNguPhapNgan" xml:space="preserve"><value>MẸO NGỮ PHÁP NGẮN</value></data>
+  <data name="MeoNguPhapNgan" xml:space="preserve"><value>Mẹo ngữ pháp ngắn</value></data>
   <data name="ViDuAnhViet" xml:space="preserve"><value>Ví dụ Anh - Việt</value></data>
-  <data name="DaHieuBatDauLamBai" xml:space="preserve"><value>BẮT ĐẦU LÀM</value></data>
-  <data name="KiemTra" xml:space="preserve"><value>KIỂM TRA</value></data>
-  <data name="CauTiepTheo2" xml:space="preserve"><value>CÂU TIẾP</value></data>
-  <data name="HoanThanhPhienLuyenTap2" xml:space="preserve"><value>HOÀN THÀNH PHIÊN LUYỆN TẬP</value></data>
-  <data name="QuayVeTrungTamLuyenTap" xml:space="preserve"><value>VỀ LUYỆN TẬP</value></data>
+  <data name="DaHieuBatDauLamBai" xml:space="preserve"><value>Bắt đầu làm</value></data>
+  <data name="KiemTra" xml:space="preserve"><value>Kiểm tra</value></data>
+  <data name="CauTiepTheo2" xml:space="preserve"><value>Câu tiếp</value></data>
+  <data name="HoanThanhPhienLuyenTap2" xml:space="preserve"><value>Hoàn thành phiên luyện tập</value></data>
+  <data name="QuayVeTrungTamLuyenTap" xml:space="preserve"><value>Về luyện tập</value></data>
   <data name="NamSinhVaDongYXu" xml:space="preserve"><value>Năm sinh và đồng ý</value></data>
   <data name="NamSinhBaoVeNguoiHoc" xml:space="preserve"><value>Năm sinh (bảo vệ người học dưới 16 tuổi)</value></data>
   <data name="ViDu2005" xml:space="preserve"><value>Ví dụ: 2005</value></data>
@@ -1015,7 +1015,7 @@ Từ gợi ý: {1}</value></data>
   <data name="ThanhNguHomNay" xml:space="preserve"><value>Thành ngữ hôm nay</value></data>
   <data name="LuuThanhNguVaoThe" xml:space="preserve"><value>Lưu thành ngữ</value></data>
   <data name="BaiHoiThoaiCauChuyenNgan" xml:space="preserve"><value>Hội thoại và truyện ngắn</value></data>
-  <data name="ChuDePhutDocNgheFormat" xml:space="preserve"><value>Chủ đề • ~{0} phút đọc &amp; nghe</value></data>
+  <data name="ChuDePhutDocNgheFormat" xml:space="preserve"><value>Chủ đề · ~{0} phút đọc &amp; nghe</value></data>
   <data name="DocNgheBaiNay" xml:space="preserve"><value>Đọc và nghe</value></data>
   <data name="ChamVaoTungTuMauXanh" xml:space="preserve"><value>Chạm vào từng từ màu xanh để xem phiên âm, nghĩa tiếng Việt và thêm vào thẻ ôn tập.</value></data>
   <data name="TocDoThuong" xml:space="preserve"><value>Tốc độ Thường</value></data>
@@ -1036,8 +1036,8 @@ Từ gợi ý: {1}</value></data>
   <data name="BanGhiAmChiLuuTam" xml:space="preserve"><value>Bản ghi âm chỉ lưu tạm trong phiên này và tự động xóa khi bạn chuyển câu.</value></data>
   <data name="CauTruoc" xml:space="preserve"><value>Câu trước</value></data>
   <data name="MoiNgayMotBuocTien" xml:space="preserve"><value>Mỗi ngày một bước tiến!</value></data>
-  <data name="HuyHieuDau" xml:space="preserve"><value>HUY HIỆU ĐẦU</value></data>
-  <data name="VaoHoc" xml:space="preserve"><value>VÀO HỌC</value></data>
+  <data name="HuyHieuDau" xml:space="preserve"><value>Huy hiệu đầu</value></data>
+  <data name="VaoHoc" xml:space="preserve"><value>Vào học</value></data>
   <data name="XemNhiemVuHomNay" xml:space="preserve"><value>Xem nhiệm vụ hôm nay</value></data>
   <data name="HuyHieuThanhTich" xml:space="preserve"><value>Huy hiệu thành tích</value></data>
   <data name="TienDoFormat" xml:space="preserve"><value>Tiến độ: {0}</value></data>
@@ -1046,8 +1046,8 @@ Từ gợi ý: {1}</value></data>
   <data name="HoatDong7NgayGanNhat" xml:space="preserve"><value>7 ngày gần đây</value></data>
   <data name="LuotOnNgay" xml:space="preserve"><value>Lượt ôn / ngày</value></data>
   <data name="TuPhatAm" xml:space="preserve"><value>Tự phát âm</value></data>
-  <data name="MatTruoc" xml:space="preserve"><value>MẶT TRƯỚC</value></data>
-  <data name="ChamVaoTheDeLatXem" xml:space="preserve"><value>Chạm vào thẻ để lật xem nghĩa</value></data>
+  <data name="MatTruoc" xml:space="preserve"><value>Mặt trước</value></data>
+  <data name="ChamVaoTheDeLatXem" xml:space="preserve"><value>Chạm vào thẻ để xem nghĩa</value></data>
   <data name="NghiaViDu" xml:space="preserve"><value>NGHĨA &amp; VÍ DỤ</value></data>
   <data name="ViDu" xml:space="preserve"><value>Ví dụ</value></data>
   <data name="NgheCauViDu" xml:space="preserve"><value>Nghe ví dụ</value></data>
@@ -1056,10 +1056,10 @@ Từ gợi ý: {1}</value></data>
   <data name="QuayLaiBoThe" xml:space="preserve"><value>Về bộ thẻ</value></data>
   <data name="HoanThanhPhienOnTap" xml:space="preserve"><value>Hoàn thành phiên ôn tập!</value></data>
   <data name="BanDaHoanThanhLuotOnFormat" xml:space="preserve"><value>Bạn đã hoàn thành {0} lượt ôn tập.</value></data>
-  <data name="Again" xml:space="preserve"><value>Again</value></data>
-  <data name="Hard" xml:space="preserve"><value>Hard</value></data>
-  <data name="Good" xml:space="preserve"><value>Good</value></data>
-  <data name="Easy" xml:space="preserve"><value>Easy</value></data>
+  <data name="Again" xml:space="preserve"><value>Quên</value></data>
+  <data name="Hard" xml:space="preserve"><value>Khó</value></data>
+  <data name="Good" xml:space="preserve"><value>Nhớ</value></data>
+  <data name="Easy" xml:space="preserve"><value>Dễ</value></data>
   <data name="LatTheXemNghia" xml:space="preserve"><value>Xem nghĩa</value></data>
   <data name="BanHoc" xml:space="preserve"><value>Bạn học</value></data>
   <data name="DangMatMangBanVanHoc" xml:space="preserve"><value>Đang mất mạng. Bạn vẫn học được, tiến độ sẽ được lưu trên máy.</value></data>
@@ -1089,7 +1089,7 @@ Từ gợi ý: {1}</value></data>
   <data name="ChuoiNgayDocFormat" xml:space="preserve"><value>Chuỗi {0} ngày</value></data>
   <data name="Nho" xml:space="preserve"><value>Nhớ</value></data>
   <data name="ChuaNho" xml:space="preserve"><value>Chưa nhớ</value></data>
-  <data name="KeoTheHoacChonMuc" xml:space="preserve"><value>Kéo thẻ sang phải nếu nhớ, sang trái nếu chưa</value></data>
+  <data name="KeoTheHoacChonMuc" xml:space="preserve"><value>Bạn nhớ từ này tới đâu?</value></data>
   <data name="XemTuVungFormat" xml:space="preserve"><value>Từ mới trong bài ({0})</value></data>
   <data name="AnBot" xml:space="preserve"><value>Ẩn bớt</value></data>
   <data name="DaHocNgay" xml:space="preserve"><value>đã học</value></data>
@@ -1100,16 +1100,44 @@ Từ gợi ý: {1}</value></data>
   <data name="MotVatPham" xml:space="preserve"><value>Vật phẩm mới</value></data>
   <data name="GiuHangKhichLe" xml:space="preserve"><value>Tuần mới rồi, mình cùng vươn lên nhé</value></data>
   <data name="XuongHangKhichLe" xml:space="preserve"><value>Không sao cả, tuần này mình lấy lại nhé</value></data>
-  <data name="MacNgay" xml:space="preserve"><value>MẶC NGAY</value></data>
+  <data name="MacNgay" xml:space="preserve"><value>Mặc ngay</value></data>
   <data name="TrangPhucMoi" xml:space="preserve"><value>Trang phục mới</value></data>
   <data name="ChuaMacDuocThuLai" xml:space="preserve"><value>Chưa mặc được. Bạn thử lại nhé</value></data>
   <data name="DaMacDoMoi" xml:space="preserve"><value>Đã mặc đồ mới</value></data>
   <data name="KetQuaTuanTruoc" xml:space="preserve"><value>Kết quả tuần trước</value></data>
-  <data name="XemKetQua" xml:space="preserve"><value>XEM KẾT QUẢ</value></data>
+  <data name="XemKetQua" xml:space="preserve"><value>Xem kết quả</value></data>
   <data name="DaNhanXuKimCuongFormat" xml:space="preserve"><value>Đã nhận {0} xu và {1} kim cương</value></data>
   <data name="QuaDaMoTruocDo" xml:space="preserve"><value>Quà đã mở trước đó</value></data>
   <data name="QuaHomNay2" xml:space="preserve"><value>Quà hôm nay</value></data>
   <data name="DangMoQua" xml:space="preserve"><value>Đang mở quà…</value></data>
   <data name="CamXucTim" xml:space="preserve"><value>Tim</value></data>
   <data name="ChonCamXuc" xml:space="preserve"><value>Chọn cảm xúc</value></data>
+  <data name="GapLaiNhuNhau" xml:space="preserve"><value>Thẻ mới nên lần gặp lại gần như nhau. Cứ chọn đúng cảm nhận, app sẽ giãn lịch dần.</value></data>
+  <data name="GapLaiSau" xml:space="preserve"><value>Gặp lại sau</value></data>
+  <data name="NgheCham" xml:space="preserve"><value>Nghe chậm</value></data>
+  <data name="KhungAnh" xml:space="preserve"><value>Khung</value></data>
+  <data name="HocLai" xml:space="preserve"><value>Học lại</value></data>
+  <data name="LoiKhen" xml:space="preserve"><value>Chính xác!|Chuẩn luôn!|Hay quá!|Giỏi lắm!|Đúng rồi!|Tuyệt cú mèo!|Quá mượt!|Bạn nhớ tốt lắm!|Trúng phóc!|Không chê vào đâu được!</value></data>
+  <data name="LoiDongVien" xml:space="preserve"><value>Chưa đúng, thử lần sau nhé|Gần tới rồi, đừng nản|Sai một câu, nhớ một từ|Không sao, xem lại nhé|Câu này hơi khó đấy|Mình ôn lại câu này sau|Từ từ rồi sẽ quen|Hụt chút xíu thôi</value></data>
+  <data name="NgheLaiCau" xml:space="preserve"><value>Nghe câu</value></data>
+  <data name="NoiVaoMicro" xml:space="preserve"><value>Nói vào micro</value></data>
+  <data name="DaLuuVaoSoLoi" xml:space="preserve"><value>Đã cất vào sổ câu sai để ôn lại.</value></data>
+  <data name="XongPhienLuyen" xml:space="preserve"><value>Xong phiên luyện!</value></data>
+  <data name="TenMau" xml:space="preserve"><value>Minh|Linh|An|Hà|Khoa</value></data>
+  <data name="KhachNhiemVu" xml:space="preserve"><value>Mỗi ngày một rương quà</value></data>
+  <data name="KhachNhiemVu2" xml:space="preserve"><value>Tạo tài khoản để nhận nhiệm vụ mỗi ngày và mở rương xu.</value></data>
+  <data name="KhachGiaiDau" xml:space="preserve"><value>Đua cùng người học khác</value></data>
+  <data name="KhachGiaiDau2" xml:space="preserve"><value>Mỗi tuần một bảng mới. Học đủ XP là lên hạng.</value></data>
+  <data name="KhachBanHoc" xml:space="preserve"><value>Học cùng bạn vui hơn</value></data>
+  <data name="KhachBanHoc2" xml:space="preserve"><value>Kết bạn, giữ chuỗi chung và tặng quà cho nhau.</value></data>
+  <data name="KhachCuaHang" xml:space="preserve"><value>Sắm đồ cho nhân vật</value></data>
+  <data name="KhachCuaHang2" xml:space="preserve"><value>Đổi xu kiếm được lấy mũ, khung và khiên giữ chuỗi.</value></data>
+  <data name="KhachHuyHieu" xml:space="preserve"><value>Sưu tầm đủ bộ huy hiệu</value></data>
+  <data name="KhachHuyHieu2" xml:space="preserve"><value>Từ đồng tới kim cương, mỗi mốc học là một huy hiệu.</value></data>
+  <data name="KhachSuKien" xml:space="preserve"><value>Sự kiện đang chờ bạn</value></data>
+  <data name="KhachSuKien2" xml:space="preserve"><value>Tạo tài khoản để gom quà và trang phục theo mùa.</value></data>
+  <data name="KhachHoSo" xml:space="preserve"><value>Xem hồ sơ bạn học</value></data>
+  <data name="KhachHoSo2" xml:space="preserve"><value>Đăng nhập để xem thành tích và kết bạn với nhau.</value></data>
+  <data name="ChuaTaiDuocBaiDoc" xml:space="preserve"><value>Chưa tải được bài đọc</value></data>
+  <data name="XemHoSoChuaDuoc" xml:space="preserve"><value>Chưa xem được hồ sơ</value></data>
 </root>

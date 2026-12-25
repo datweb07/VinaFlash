@@ -20,11 +20,12 @@ public partial class AppTopBar : ContentView
     public AppTopBar()
     {
         InitializeComponent();
+        ThemeTouch.Command = new Command(ToggleTheme);
         UpdateThemeLabel();
         this.OnDesignThemeChanged(UpdateThemeLabel);
     }
 
-    private void OnToggleThemeTapped(object? sender, TappedEventArgs e)
+    private void ToggleTheme()
     {
         var app = Microsoft.Maui.Controls.Application.Current;
         if (app is null) return;
@@ -38,5 +39,6 @@ public partial class AppTopBar : ContentView
     {
         bool isDark = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
         ThemeLabel.Text = isDark ? AppStrings.Sang : AppStrings.Toi;
+        ThemeTouch.Description = ThemeLabel.Text;
     }
 }

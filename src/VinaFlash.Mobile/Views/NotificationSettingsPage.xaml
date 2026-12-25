@@ -15,16 +15,7 @@
     <Grid RowDefinitions="Auto,Auto,*">
 
         <!-- 1. Thanh tiêu đề -->
-        <Grid Grid.Row="0"
-              ColumnDefinitions="Auto,*,Auto"
-              Padding="16,14"
-              BackgroundColor="{AppThemeBinding Light={StaticResource CanvasLight}, Dark={StaticResource CanvasDark}}">
-            <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.Back}" IsCompact="True" Tone="Neutral"
-                                       Command="{Binding GoBackCommand}" />
-            <Label Grid.Column="1" Text="{x:Static strings:AppStrings.ThongBaoVaTienIch}" Style="{StaticResource VfHeading}"
-                   HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
-            <BoxView Grid.Column="2" WidthRequest="64" Color="Transparent" />
-        </Grid>
+        <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.ThongBaoVaTienIch}" ShowBack="True" BackCommand="{Binding GoBackCommand}" />
 
         <!-- 2. 2 Tab con -->
         <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8" Padding="16,0,16,10">
@@ -175,12 +166,9 @@
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="10">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="notif:NotificationHistoryItemDto">
-                                    <components:SurfaceCard IsElevated="True" CardPadding="14">
-                                        <components:SurfaceCard.GestureRecognizers>
-                                            <TapGestureRecognizer
-                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotificationSettingsViewModel}}, Path=OpenCommand, x:DataType=vm:NotificationSettingsViewModel}"
-                                                CommandParameter="{Binding .}" />
-                                        </components:SurfaceCard.GestureRecognizers>
+                                    <components:SurfaceCard IsElevated="True" CardPadding="14"
+                                                            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:NotificationSettingsViewModel}}, Path=OpenCommand, x:DataType=vm:NotificationSettingsViewModel}"
+                                                            TapCommandParameter="{Binding .}">
                                         <VerticalStackLayout Spacing="4">
                                             <Label Text="{x:Static strings:AppStrings.Moi}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontCaption}"
                                                    TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}">

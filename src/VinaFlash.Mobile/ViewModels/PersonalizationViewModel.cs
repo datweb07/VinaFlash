@@ -88,7 +88,7 @@ public partial class PersonalizationViewModel : BaseViewModel
     public ComponentTone GoalToeicTone => SelectedGoal == LearningGoalType.Toeic ? ComponentTone.Accent : ComponentTone.Neutral;
     public ComponentTone GoalWorkTone => SelectedGoal == LearningGoalType.WorkCareer ? ComponentTone.Accent : ComponentTone.Neutral;
 
-    public string OverallScoreBadge => $"{CurrentRadar.OverallScore}/100 • {CurrentRadar.CefrLabelVi}";
+    public string OverallScoreBadge => $"{CurrentRadar.OverallScore}/100 · {CurrentRadar.CefrLabelVi}";
     public string GoalSummaryText => string.Format(AppStrings.MucTieuPhutNgayFormat, ProficiencyAndAdaptiveEngine.GetGoalLabelVi(SelectedGoal), SelectedTargetCefr, SelectedDailyMinutes);
     public string DisclaimerText => CurrentRadar.DisclaimerVi;
     public bool HasWeakTopics => WeakTopics.Count > 0;

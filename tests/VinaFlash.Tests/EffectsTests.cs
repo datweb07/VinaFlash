@@ -161,8 +161,20 @@ public sealed class EffectsTests
     {
         var folder = Path.Combine(RepoRoot(), "src", "VinaFlash.Mobile", "Resources", "Raw", "sfx");
         var files = Directory.GetFiles(folder, "*.ogg").Select(f => Path.GetFileNameWithoutExtension(f)!).Order();
-        Assert.Equal(Enum.GetValues<SoundEffect>().Select(e => SoundCatalog.Get(e).File).Order(), files);
+        Assert.Equal(Enum.GetValues<SoundEffect>().SelectMany(e => SoundCatalog.Get(e).Files).Order(), files);
         Assert.True(Directory.GetFiles(folder).Sum(f => new FileInfo(f).Length) < 600 * 1024);
+    }
+
+    [Fact]
+    public void Shuffle_NeverRepeatsTheVariantJustHeard()
+    {
+        var shuffle = new SoundShuffle(new Random(7));
+        foreach (var effect in new[] { SoundEffect.TapSoft, SoundEffect.WordSnap, SoundEffect.Coin, SoundEffect.Correct, SoundEffect.CountTick })
+        {
+            var heard = Enumerable.Range(0, 60).Select(_ => shuffle.Next(effect)).ToList();
+            Assert.All(heard.Zip(heard.Skip(1)), pair => Assert.NotEqual(pair.First, pair.Second));
+            Assert.Equal(SoundCatalog.Get(effect).Variants, heard.Distinct().Count());
+        }
     }
 
     internal static string RepoRoot()

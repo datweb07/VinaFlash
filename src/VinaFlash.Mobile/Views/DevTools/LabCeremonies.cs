@@ -41,7 +41,7 @@ internal static class LabCeremonies
                 return new CeremonyScript(new CupStage(plan), title, note + "Về đích hạng 2 · +50 xu · +3 kim cương")
                 {
                     Grand = plan.Celebrates, Sparks = plan.Celebrates, Sound = plan.Celebrates ? SoundEffect.LeagueUp : SoundEffect.WordSnap,
-                    Climb = plan.Celebrates ? new RankClimbView(2, "Bạn") : null, ActionText = "NHẬN THƯỞNG", Action = server
+                    Climb = plan.Celebrates ? new RankClimbView(2, "Bạn", null) : null, ActionText = "NHẬN THƯỞNG", Action = server
                 };
             case "medal":
                 var medal = CeremonyPlan.Badge(Enum.Parse<MedalTier>(arg));

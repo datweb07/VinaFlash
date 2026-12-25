@@ -22,6 +22,11 @@ LIMIT = {
     "almost": .4, "wrong": .4, "combo_5": .9, "combo_10": .9, "lesson_done": 2.2, "lesson_perfect": 2.2, "count_tick": .04,
     "streak_ignite": 1.8, "streak_milestone": 1.8, "chest_shake": 1.2, "chest_open": 1.2, "coin": .2, "gem": .2,
     "badge": 1.8, "league_up": 1.8, "event_light": 1.8,
+    "tap_soft_b": .08, "tap_soft_c": .08, "tap_soft_d": .08, "word_snap_b": .1, "word_snap_c": .1, "word_snap_d": .1,
+    "count_tick_b": .04, "count_tick_c": .04, "coin_b": .2, "coin_c": .2, "correct_b": .45, "correct_c": .45,
+    "card_flip": .18, "card_flip_b": .18, "card_flip_c": .18, "card_throw": .26, "card_throw_b": .26,
+    "sheet_open": .24, "sheet_close": .2, "toggle": .09, "locked": .3, "reaction": .22, "record_start": .24, "record_stop": .24,
+    "message": .45, "good": .7, "purchase": .7, "dress_up": .7, "gift_send": .8, "all_done": 1.5,
 }
 NOTE = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
 rng = np.random.default_rng(20261224)
@@ -168,6 +173,58 @@ SOUNDS = {
     "badge": lambda: mix(1.7, (0, .22, noise(.4, 500, 4200, .7) * swell(.4, .25)), (.2, .8, wood("D5", .6)), (.3, .85, wood("F#5", .6)), (.4, 1, chord(("D5", "A5", "D6"), 1.25, .01)), (.55, .14, bell("A6", 1))),
     "league_up": lambda: mix(1.78, *[(i * .1, .7 + .06 * i, wood(n, .6)) for i, n in enumerate(("C5", "F5", "A5"))], (.32, .9, chord(("F5", "A5", "C6"), .6, .008)), (.62, 1, chord(("G5", "C6", "E6"), 1.15, .01)), (.8, .13, bell("G6", .9))),
     "event_light": lambda: mix(1.7, *[(i * .11, .4, bell(n, 1.2, .5)) for i, n in enumerate(("E5", "B5", "E6", "G#6"))], (0, .25, noise(1.1, 900, 3600, .5) * swell(1.1, .5))),
+}
+
+
+def snap(low, high):
+    return mix(.098, (0, 1, wood(low, .09, .28, .9)), (.018, .5, wood(high, .075, .2, .4)))
+
+
+def coin(low, high):
+    return mix(.175, (0, .5, bell(low, .1, 1.6)), (.045, 1, bell(high, .15, 1.6)))
+
+
+def flip(start, end, note):
+    # Giấy bật cong rồi đập nhẹ xuống bàn
+    return mix(.17, (0, .5, noise(.11, start, end, .8) * swell(.11, .05)), (.075, .8, wood(note, .09, .2, 1.2)))
+
+
+def whoosh(seconds, start, end, peak=.4):
+    return noise(seconds, start, end, .7) * swell(seconds, seconds * peak)
+
+
+SOUNDS |= {
+    "tap_soft_b": lambda: wood("F#5", .078, .22, .5),
+    "tap_soft_c": lambda: wood("A5", .078, .2, .45),
+    "tap_soft_d": lambda: wood("E5", .078, .22, .55),
+    "word_snap_b": lambda: snap("E5", "B5"),
+    "word_snap_c": lambda: snap("C5", "G5"),
+    "word_snap_d": lambda: snap("D5", "B5"),
+    "count_tick_b": lambda: wood("B5", .038, .12, .5),
+    "count_tick_c": lambda: wood("D6", .038, .12, .5),
+    "coin_b": lambda: coin("C6", "F6"),
+    "coin_c": lambda: coin("A5", "D6"),
+    # Cùng quãng năm với "correct" nên vẫn nhận ra ngay là đúng, chỉ khác cách rải nốt
+    "correct_b": lambda: mix(.42, (0, .7, wood("C5", .3)), (.05, .6, wood("E5", .3)), (.1, 1, wood("G5", .33)), (.1, .25, bell("G5", .32))),
+    "correct_c": lambda: mix(.42, (0, .8, wood("G4", .3)), (.075, 1, wood("C5", .35)), (.075, .5, wood("G5", .35)), (.075, .25, bell("C6", .34))),
+    "card_flip": lambda: flip(900, 3200, "D5"),
+    "card_flip_b": lambda: flip(1100, 3700, "E5"),
+    "card_flip_c": lambda: flip(800, 2800, "C5"),
+    "card_throw": lambda: whoosh(.25, 700, 3400),
+    "card_throw_b": lambda: whoosh(.25, 900, 4200),
+    "sheet_open": lambda: mix(.24, (0, .4, whoosh(.2, 400, 1800, .6)), (.09, .6, wood("C5", .14, .4)), (.13, .5, wood("G5", .1, .3))),
+    "sheet_close": lambda: mix(.2, (0, .35, whoosh(.16, 1600, 420, .3)), (.05, .6, wood("G4", .14, .4))),
+    "toggle": lambda: mix(.09, (0, .8, wood("A5", .06, .15, 1)), (.03, .7, wood("E6", .055, .12, .6))),
+    "locked": lambda: mix(.26, (0, 1, wood(210, .12, .35, 1.2)), (.07, .3, bell(1450, .07, 1.5)), (.105, .9, wood(188, .14, .35, 1.1)), (.17, .25, bell(1320, .07, 1.5))),
+    "reaction": lambda: mix(.22, (0, .7, wood("E5", .12, .4)), (.05, .9, wood("B5", .16, .5)), (.05, .3, bell("B5", .16))),
+    "record_start": lambda: mix(.2, (0, .7, bell("G5", .16, .4)), (.06, .9, bell("C6", .14, .4))),
+    "record_stop": lambda: mix(.2, (0, .7, bell("C6", .16, .4)), (.06, .9, bell("G5", .14, .4))),
+    "message": lambda: mix(.44, (0, .7, bell("E6", .3, .6)), (.1, .9, bell("A6", .33, .5)), (.1, .3, wood("A5", .2))),
+    "good": lambda: mix(.68, (0, .7, wood("D5", .3)), (.09, .8, wood("F#5", .3)), (.18, .9, wood("A5", .45)), (.18, .35, bell("D6", .48))),
+    "purchase": lambda: mix(.68, (0, .8, wood(170, .12, .4, 1.4)), (.05, .5, bell("B5", .12, 1.6)), (.11, .8, bell("E6", .3, 1.4)), (.2, .5, wood("G5", .3)), (.28, .6, wood("C6", .38)), (.28, .3, bell("G6", .38))),
+    "dress_up": lambda: mix(.68, (0, .35, whoosh(.32, 600, 3000, .5)), *[(.14 + .055 * i, .5, bell(n, .4, .6)) for i, n in enumerate(("D6", "F#6", "A6", "D7"))], (.14, .6, wood("D5", .35))),
+    "gift_send": lambda: mix(.78, (0, .7, wood("G4", .25)), (.08, .7, wood("C5", .25)), (.16, .5, whoosh(.45, 500, 3600, .5)), (.4, .6, bell("G6", .36, .7)), (.47, .5, bell("C7", .3, .6))),
+    "all_done": lambda: mix(1.48, *[(i * .085, .65 + .06 * i, wood(n, .5)) for i, n in enumerate(("G4", "B4", "D5", "G5"))], (.36, .9, chord(("G4", "D5", "G5", "B5"), 1.1, .01)), *[(.5 + .08 * i, .13, bell(n, .7)) for i, n in enumerate(("D6", "G6", "B6"))]),
 }
 
 

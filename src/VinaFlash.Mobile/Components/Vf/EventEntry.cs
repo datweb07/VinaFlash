@@ -76,7 +76,7 @@ public sealed class EventEntry : ContentView
         {
             stack.Add(AsBadge
                 ? new EventBadge { EventName = item.Name, EndsAtUtc = item.EndsAtUtc, Command = open }
-                : new ListRow { IconSource = "chest_ready.png", Title = item.Name, Command = open });
+                : new ListRow { IconSource = VfIcons.Chest, Title = item.Name, Command = open });
         }
 
         Content = stack;

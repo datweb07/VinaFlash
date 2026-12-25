@@ -8,9 +8,14 @@
     xmlns:enums="clr-namespace:VinaFlash.Domain.Enums;assembly=VinaFlash.Domain"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
     x:DataType="vm:StudyViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
     Title="{Binding Title}">
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="16,12,16,16" RowSpacing="16">
+    <Grid RowDefinitions="Auto,*">
+        <components:TabHeader Title="{Binding Title}" ShowBack="True" />
+
+    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" Padding="16,12,16,16" RowSpacing="16">
 
         <!-- Thanh tiến độ & tùy chọn tự phát âm -->
         <VerticalStackLayout Grid.Row="0" Spacing="8">
@@ -63,8 +68,6 @@
                                          VerticalOptions="Center"
                                          HorizontalOptions="Center"
                                          Spacing="16">
-                        <components:Chip Text="{x:Static strings:AppStrings.MatTruoc}" Tone="Accent" HorizontalOptions="Center" />
-
                         <Label Text="{Binding CurrentCard.FrontText}"
                                FontFamily="NunitoExtraBold"
                                FontSize="{StaticResource FontDisplay}"
@@ -96,8 +99,6 @@
                                 <TapGestureRecognizer Command="{Binding FlipCardCommand}" />
                                 <PanGestureRecognizer PanUpdated="OnCardPanned" />
                             </VerticalStackLayout.GestureRecognizers>
-                            <components:Chip Text="{x:Static strings:AppStrings.NghiaViDu}" Tone="Success" HorizontalOptions="Center" />
-
                             <Label Text="{Binding CurrentCard.FrontText}"
                                    FontFamily="NunitoBold"
                                    FontSize="{StaticResource FontHeading}"
@@ -214,13 +215,7 @@
 
             <!-- Skeleton Loading -->
             <!-- Chỉ khi đang mở phiên; lưu từng thẻ thì không che thẻ đang bay -->
-            <components:SkeletonBox IsVisible="{Binding IsBusy}" BoxHeight="320" VerticalOptions="Center">
-                <components:SkeletonBox.Triggers>
-                    <DataTrigger TargetType="components:SkeletonBox" Binding="{Binding HasActiveCard}" Value="True">
-                        <Setter Property="IsVisible" Value="False" />
-                    </DataTrigger>
-                </components:SkeletonBox.Triggers>
-            </components:SkeletonBox>
+            <components:SkeletonBox IsVisible="{Binding IsOpening}" BoxHeight="320" VerticalOptions="Center" />
         </Grid>
 
         <!-- Thanh hành động phía dưới -->
@@ -231,66 +226,22 @@
                 IsVisible="{Binding IsFlipped, Converter={StaticResource InvertedBoolConverter}}"
                 Command="{Binding FlipCardCommand}" />
 
+            <VerticalStackLayout Spacing="8" IsVisible="{Binding IsFlipped}">
+            <Label Text="{Binding RatingHint}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
             <Grid ColumnDefinitions="*,*,*,*"
-                  ColumnSpacing="8"
-                  IsVisible="{Binding IsFlipped}">
+                  ColumnSpacing="8">
 
-                <Button Grid.Column="0"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource ErrorSoftLight}, Dark={StaticResource ErrorSoftDark}}"
-                        BorderColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
-                        BorderWidth="2"
-                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                        CornerRadius="12"
-                        Padding="4,10"
-                        FontFamily="NunitoExtraBold"
-                        FontSize="{StaticResource FontCaption}"
-                        LineBreakMode="WordWrap"
-                        Text="{Binding AgainIntervalLabel, StringFormat='Again&#10;{0}'}"
-                        Command="{Binding RateCardCommand}"
-                        CommandParameter="{x:Static enums:ReviewRating.Again}" />
-
-                <Button Grid.Column="1"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource WarningSoftLight}, Dark={StaticResource WarningSoftDark}}"
-                        BorderColor="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}"
-                        BorderWidth="2"
-                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                        CornerRadius="12"
-                        Padding="4,10"
-                        FontFamily="NunitoExtraBold"
-                        FontSize="{StaticResource FontCaption}"
-                        LineBreakMode="WordWrap"
-                        Text="{Binding HardIntervalLabel, StringFormat='Hard&#10;{0}'}"
-                        Command="{Binding RateCardCommand}"
-                        CommandParameter="{x:Static enums:ReviewRating.Hard}" />
-
-                <Button Grid.Column="2"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
-                        BorderColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}"
-                        BorderWidth="2"
-                        TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
-                        CornerRadius="12"
-                        Padding="4,10"
-                        FontFamily="NunitoExtraBold"
-                        FontSize="{StaticResource FontCaption}"
-                        LineBreakMode="WordWrap"
-                        Text="{Binding GoodIntervalLabel, StringFormat='Good&#10;{0}'}"
-                        Command="{Binding RateCardCommand}"
-                        CommandParameter="{x:Static enums:ReviewRating.Good}" />
-
-                <Button Grid.Column="3"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource SuccessSoftLight}, Dark={StaticResource SuccessSoftDark}}"
-                        BorderColor="{AppThemeBinding Light={StaticResource SuccessShadowLight}, Dark={StaticResource SuccessShadowDark}}"
-                        BorderWidth="2"
-                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                        CornerRadius="12"
-                        Padding="4,10"
-                        FontFamily="NunitoExtraBold"
-                        FontSize="{StaticResource FontCaption}"
-                        LineBreakMode="WordWrap"
-                        Text="{Binding EasyIntervalLabel, StringFormat='Easy&#10;{0}'}"
-                        Command="{Binding RateCardCommand}"
-                        CommandParameter="{x:Static enums:ReviewRating.Easy}" />
+                <components:RateButton Grid.Column="0" Title="{x:Static strings:AppStrings.Again}" Detail="{Binding AgainIntervalLabel}" Tone="Error"
+                                       Command="{Binding RateCardCommand}" CommandParameter="{x:Static enums:ReviewRating.Again}" />
+                <components:RateButton Grid.Column="1" Title="{x:Static strings:AppStrings.Hard}" Detail="{Binding HardIntervalLabel}" Tone="Warning"
+                                       Command="{Binding RateCardCommand}" CommandParameter="{x:Static enums:ReviewRating.Hard}" />
+                <components:RateButton Grid.Column="2" Title="{x:Static strings:AppStrings.Good}" Detail="{Binding GoodIntervalLabel}" Tone="Accent"
+                                       Command="{Binding RateCardCommand}" CommandParameter="{x:Static enums:ReviewRating.Good}" />
+                <components:RateButton Grid.Column="3" Title="{x:Static strings:AppStrings.Easy}" Detail="{Binding EasyIntervalLabel}" Tone="Success"
+                                       Command="{Binding RateCardCommand}" CommandParameter="{x:Static enums:ReviewRating.Easy}" />
             </Grid>
+            </VerticalStackLayout>
         </Grid>
+    </Grid>
     </Grid>
 </ContentPage>

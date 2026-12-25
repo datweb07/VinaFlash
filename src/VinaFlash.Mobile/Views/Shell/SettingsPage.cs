@@ -37,7 +37,7 @@ public sealed class SettingsPage : VfPage
         Body.Clear();
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionAccount });
-        Body.Add(signedIn ? Styled(user!.Email, "VfBody") : Row("ic_profile.png", AppStrings.SignIn, "auth"));
+        Body.Add(signedIn ? Styled(user!.Email, "VfBody") : Row(VfIcons.Guest, AppStrings.SignIn, "auth"));
         if (signedIn && Service<ISyncService>().LastSyncedAtUtc is { } synced)
         {
             Body.Add(Styled(string.Format(AppStrings.UpdatedAt, synced.ToLocalTime().ToString("HH:mm")), "VfCaption"));
@@ -80,7 +80,7 @@ public sealed class SettingsPage : VfPage
 
         Body.Add(new SectionHeader { Title = AppStrings.Notifications });
         int unread = signedIn ? (await Service<IHomeSnapshotService>().GetCachedAsync())?.UnreadNotifications ?? 0 : 0;
-        Body.Add(Row("ic_bell.png", AppStrings.NotificationRow, "notifications", unread));
+        Body.Add(Row(VfIcons.Reminder, AppStrings.NotificationRow, "notifications", unread));
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionSoundDisplay });
         var app = Microsoft.Maui.Controls.Application.Current!;
@@ -107,11 +107,11 @@ public sealed class SettingsPage : VfPage
         });
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionPrivacy });
-        Body.Add(Row("tab_social.png", AppStrings.ProfileVisibilityRow, "friends?tab=privacy"));
-        Body.Add(Row("ic_lock.png", AppStrings.PrivacyRow, "privacy-compliance"));
+        Body.Add(Row(VfIcons.ProfileVisibility, AppStrings.ProfileVisibilityRow, "friends?tab=privacy"));
+        Body.Add(Row(VfIcons.Privacy, AppStrings.PrivacyRow, "privacy-compliance"));
         if (signedIn)
         {
-            Body.Add(Row("ic_lock.png", AppStrings.DoiMatKhau2, "password?mode=change"));
+            Body.Add(Row(VfIcons.Password, AppStrings.DoiMatKhau2, "password?mode=change"));
             Body.Add(new OutlinedButton
             {
                 Text = AppStrings.DangXuatMoiThietBi, IsTextOnly = true, Tone = ComponentTone.Error,
@@ -131,10 +131,7 @@ public sealed class SettingsPage : VfPage
         if (web is not null) Body.Add(LinkButton(AppStrings.GuiGopY, $"{web}/feedback"));
         var version = Styled(string.Format(AppStrings.Version, AppInfo.Current.VersionString), "VfCaption");
         version.MinimumHeightRequest = 48;
-        var tap = new TapGestureRecognizer();
-        tap.Tapped += async (_, _) => await OnVersionTappedAsync();
-        version.GestureRecognizers.Add(tap);
-        Body.Add(version);
+        Body.Add(VfComponent.Touchable(version, version.Text, async () => await OnVersionTappedAsync()));
 
         if (signedIn)
         {

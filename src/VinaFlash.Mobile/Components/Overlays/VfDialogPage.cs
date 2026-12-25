@@ -92,13 +92,13 @@ public sealed class VfDialogPage : VfOverlayPage
         var stack = new VerticalStackLayout { Spacing = DesignTokens.Space12, Margin = new Thickness(0, DesignTokens.Space8, 0, 0) };
         if (isDanger && !string.IsNullOrWhiteSpace(cancelText))
         {
-            stack.Add(new PrimaryButton { Text = cancelText.ToUpperInvariant(), Command = cancel });
-            stack.Add(new OutlinedButton { Text = confirmText.ToUpperInvariant(), Tone = ComponentTone.Error, Command = confirm });
+            stack.Add(new PrimaryButton { Text = cancelText, Command = cancel });
+            stack.Add(new OutlinedButton { Text = confirmText, Tone = ComponentTone.Error, Command = confirm });
             return stack;
         }
 
-        stack.Add(new PrimaryButton { Text = confirmText.ToUpperInvariant(), Command = confirm });
-        if (!string.IsNullOrWhiteSpace(cancelText)) stack.Add(new OutlinedButton { Text = cancelText.ToUpperInvariant(), Command = cancel });
+        stack.Add(new PrimaryButton { Text = confirmText, Command = confirm });
+        if (!string.IsNullOrWhiteSpace(cancelText)) stack.Add(new OutlinedButton { Text = cancelText, Command = cancel });
         return stack;
     }
 

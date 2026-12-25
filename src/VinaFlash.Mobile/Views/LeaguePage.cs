@@ -22,6 +22,8 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
     {
     }
 
+    protected override (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachGiaiDau, AppStrings.KhachGiaiDau2, GuestPeek.League());
+
     protected override string CacheName => "league";
 
     protected override async Task<Result<LeagueOverviewDto>> FetchAsync()
@@ -136,7 +138,7 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
     {
         var rank = Styled(entry.Rank > 0 ? entry.Rank.ToString() : "-", "VfHeading");
         rank.WidthRequest = 32;
-        var left = new HorizontalStackLayout { Spacing = 8, Children = { rank, new AvatarBubble { DisplayName = entry.DisplayName, Size = 40 } } };
+        var left = new HorizontalStackLayout { Spacing = 8, Children = { rank, new AvatarBubble { DisplayName = entry.DisplayName, UserId = entry.UserId, Avatar = entry.Avatar ?? (entry.IsCurrentUser ? IPlatformApplication.Current!.Services.GetRequiredService<MyAvatar>().Current : null), Size = 48 } } };
         var row = new Border
         {
             Padding = new Thickness(12, 4),

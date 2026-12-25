@@ -13,7 +13,7 @@ public interface ICelebration<TResult>
 
 /// <summary>Vỏ của màn mở: rương nhiều màu, hoặc hộp quà bạn tặng.</summary>
 /// <param name="AutoOpen">Người học đã bấm "Mở quà" ở trang trước nên hộp rơi xuống rồi tự tháo, không bắt chạm thêm lần nữa.</param>
-public sealed record ChestSkin(string Palette = "", string? Title = null, string? Sender = null, bool IsGift = false, bool AutoOpen = false)
+public sealed record ChestSkin(string Palette = "", string? Title = null, string? Sender = null, AvatarConfigDto? SenderAvatar = null, bool IsGift = false, bool AutoOpen = false)
 {
     public string File => IsGift ? "gift" : "chest";
 
@@ -98,8 +98,8 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         PressBehavior.Attach(_touch, _chest);
         _touch.Clicked += async (_, _) => await _sequence.TapAsync();
 
-        _coins = Pill("coin.png", wallet?.Coins);
-        _gems = Pill("gem.png", wallet?.Gems);
+        _coins = Pill(VfIcons.Coin, wallet?.Coins);
+        _gems = Pill(VfIcons.Gem, wallet?.Gems);
         var bar = new HorizontalStackLayout
         {
             Spacing = DesignTokens.Space8,
@@ -147,7 +147,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
                 TranslationY = ChestSize / 2 + 56,
                 Opacity = 0,
                 InputTransparent = true,
-                Children = { new AvatarBubble { DisplayName = sender, Size = 64 }, from }
+                Children = { new AvatarBubble { DisplayName = sender, Avatar = skin.SenderAvatar, Size = 72 }, from }
             };
             _root.Insert(_root.IndexOf(_touch), _sender);
         }
@@ -304,9 +304,9 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     private void AddItems(ChestLoot loot)
     {
         var found = new List<(string Image, string Text, int Amount, bool Gem)>();
-        if (loot.Coins > 0) found.Add(("coin.png", $"+{loot.Coins}", loot.Coins, false));
-        if (loot.Gems > 0) found.Add(("gem.png", $"+{loot.Gems}", loot.Gems, true));
-        if (loot.ItemName is { } name) found.Add((loot.ItemIcon ?? "chest_ready.png", name, 0, false));
+        if (loot.Coins > 0) found.Add((VfIcons.Coin, $"+{loot.Coins}", loot.Coins, false));
+        if (loot.Gems > 0) found.Add((VfIcons.Gem, $"+{loot.Gems}", loot.Gems, true));
+        if (loot.ItemName is { } name) found.Add((loot.ItemIcon ?? VfIcons.Chest, name, 0, false));
 
         for (int i = 0; i < found.Count; i++)
         {

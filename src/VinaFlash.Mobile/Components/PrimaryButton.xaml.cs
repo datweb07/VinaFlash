@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using VinaFlash.Application.Services;
 using VinaFlash.Mobile.Resources.Strings;
 
 namespace VinaFlash.Mobile.Components;
@@ -87,7 +88,7 @@ public partial class PrimaryButton : ContentView
         ShadowLayer.IsVisible = !disabled;
         ShadowLayer.BackgroundColor = shadow;
         InnerButton.TextColor = disabled ? ThemeTokenHelper.Themed("TextMuted") : text;
-        InnerButton.Text = IsLoading ? string.Empty : Text;
+        InnerButton.Text = IsLoading ? string.Empty : ButtonCase.Apply(Text);
         Dots.Color = InnerButton.TextColor;
         Dots.IsRunning = IsLoading;
         SemanticProperties.SetDescription(InnerButton, IsLoading ? AppStrings.Loading : Text);
@@ -109,7 +110,7 @@ public partial class PrimaryButton : ContentView
         base.OnPropertyChanged(propertyName);
         if (propertyName == nameof(Text) && InnerButton is not null && !IsLoading)
         {
-            InnerButton.Text = Text;
+            InnerButton.Text = ButtonCase.Apply(Text);
             SemanticProperties.SetDescription(InnerButton, Text);
         }
     }

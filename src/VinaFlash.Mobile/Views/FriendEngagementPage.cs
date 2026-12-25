@@ -89,7 +89,7 @@ public sealed class FriendEngagementPage : VfDataPage<GiftsData>, IQueryAttribut
         {
             var views = new List<View>
             {
-                Line(Picture("ev_gift.png", 48),
+                Line(Picture(VfIcons.Gift, 48),
                     Column(Styled(string.Format(AppStrings.TuFormat, gift.GiftName, gift.SenderDisplayName), "VfHeading"), Styled(gift.MessageText, "VfCaption")))
             };
             if (gift.Status == GiftStatus.Pending) views.Add(Action(AppStrings.MoQua, () => OpenAsync(gift)));
@@ -133,7 +133,7 @@ public sealed class FriendEngagementPage : VfDataPage<GiftsData>, IQueryAttribut
         {
             var views = new List<View>
             {
-                Line(new AvatarBubble { DisplayName = streak.FriendDisplayName, Size = 40, Streak = streak.EffectiveStreak },
+                Line(new AvatarBubble { DisplayName = streak.FriendDisplayName, UserId = streak.FriendUserId, Avatar = streak.Avatar, Size = 48, Streak = streak.EffectiveStreak },
                     Column(Styled(streak.FriendDisplayName, "VfBody"), Styled(string.Format(AppStrings.KyLucNgayFormat, streak.LongestStreak), "VfCaption")),
                     Styled(string.Format(AppStrings.StreakDays, streak.EffectiveStreak), "VfHeading")),
                 Styled(streak.StatusMessage, "VfCaption")
@@ -233,6 +233,7 @@ public sealed class FriendEngagementPage : VfDataPage<GiftsData>, IQueryAttribut
                 return;
             }
 
+            Cheer(SoundEffect.GiftSend);
             Toast(string.Format(AppStrings.SeThayQuaTrongHopCuaFormat, friend.DisplayName));
             await ReloadAsync();
         }
@@ -245,6 +246,7 @@ public sealed class FriendEngagementPage : VfDataPage<GiftsData>, IQueryAttribut
     private async Task NudgeAsync(Guid friendId)
     {
         var result = await Api.NudgeFriendAsync(friendId);
+        if (result.IsSuccess) Cheer(SoundEffect.Message);
         if (result.IsSuccess) Toast(result.Value!.Message);
         else await Dialogs.AlertAsync(AppStrings.ChuaNhacDuoc, result.UserMessage(AppStrings.BanThuLaiSauNhe));
         if (result.IsSuccess) await ReloadAsync();

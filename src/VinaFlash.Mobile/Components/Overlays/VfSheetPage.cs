@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using VinaFlash.Application.Effects;
+using VinaFlash.Mobile.Services.Rewards;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace VinaFlash.Mobile.Components;
@@ -70,6 +72,7 @@ public sealed class VfSheetPage : VfOverlayPage
 
     protected override Task ShowCardAsync()
     {
+        Sound(SoundEffect.SheetOpen);
         _sheet.Padding = new Thickness(_sheet.Padding.Left, _sheet.Padding.Top, _sheet.Padding.Right, DesignTokens.Space24 + NavigationBarHeight());
         double height = Math.Max(120, _sheet.Height);
         _sheet.TranslationY = Motion.Reduced ? 0 : height;
@@ -78,9 +81,15 @@ public sealed class VfSheetPage : VfOverlayPage
         return Motion.SlideTo(_sheet, height, 0, MotionTokens.Standard);
     }
 
-    protected override Task HideCardAsync() => Motion.Reduced
-        ? Motion.Fade(_sheet, 0)
-        : Motion.SlideTo(_sheet, _sheet.TranslationY, Math.Max(120, _sheet.Height), MotionTokens.Exit, Easing.CubicIn);
+    protected override Task HideCardAsync()
+    {
+        Sound(SoundEffect.SheetClose);
+        return Motion.Reduced ? Motion.Fade(_sheet, 0) : LeaveAsync();
+    }
+
+    private static void Sound(SoundEffect effect) => IPlatformApplication.Current?.Services.GetService<ISoundEffectService>()?.Play(effect);
+
+    private Task LeaveAsync() => Motion.SlideTo(_sheet, _sheet.TranslationY, Math.Max(120, _sheet.Height), MotionTokens.Exit, Easing.CubicIn);
 
     private double NavigationBarHeight()
     {

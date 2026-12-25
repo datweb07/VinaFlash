@@ -47,6 +47,11 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
     [ObservableProperty]
     private string _resultMessage = string.Empty;
 
+    /// <summary>Chưa chọn thì nút đi tiếp mờ đi. Bài xếp lớp không báo đúng sai từng câu nên chỉ cần thế.</summary>
+    public bool HasAnswer => _selectedOption is not null;
+
+    public event Action? QuestionLoaded;
+
     public ObservableCollection<ChoiceOptionItem> Options { get; } = new();
 
     public PlacementTestViewModel(ILocalLearningRepository learningRepository, IApiClient apiClient)
@@ -133,6 +138,9 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
                 Text = q.Payload.Options[i]
             });
         }
+
+        OnPropertyChanged(nameof(HasAnswer));
+        QuestionLoaded?.Invoke();
     }
 
     [RelayCommand]
@@ -144,6 +152,8 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
         {
             opt.State = opt.Index == item.Index ? AnswerOptionState.Selected : AnswerOptionState.Default;
         }
+
+        OnPropertyChanged(nameof(HasAnswer));
     }
 
     [RelayCommand]

@@ -170,7 +170,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
 
         var item = BuiltInPrompts[_currentIndex];
         ProgressText = $"{_currentIndex + 1} / {BuiltInPrompts.Count}";
-        TopicLabel = item.Topic.ToUpperInvariant();
+        TopicLabel = item.Topic;
         TargetSentence = item.TargetSentence;
         Phonetic = item.Phonetic;
         TranslationVi = item.TranslationVi;

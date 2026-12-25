@@ -58,6 +58,7 @@ public sealed class LeagueService : ILeagueService
         var usernames = await _db.UserProfileCustomizations.AsNoTracking()
             .Where(c => allUserIds.Contains(c.UserId))
             .ToDictionaryAsync(c => c.UserId, c => c.Username, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(allUserIds, ct);
 
         var (promoCount, demoCount) = LeagueRulesEngine.ComputeZoneCounts(group.Tier, ranked.Count);
         int demoStartRank = demoCount > 0 ? ranked.Count - demoCount + 1 : 0;
@@ -79,7 +80,7 @@ public sealed class LeagueService : ILeagueService
                 WeeklyXp: m.WeeklyXp,
                 IsCurrentUser: m.UserId == currentUserId,
                 Zone: LeagueRulesEngine.GetZoneLabel(group.Tier, rank, ranked.Count, false),
-                IsDisqualified: false));
+                IsDisqualified: false) { Avatar = avatarOf(m.UserId) });
         }
 
         foreach (var dq in disqualified)
@@ -92,7 +93,7 @@ public sealed class LeagueService : ILeagueService
                 WeeklyXp: dq.WeeklyXp,
                 IsCurrentUser: dq.UserId == currentUserId,
                 Zone: "Disqualified",
-                IsDisqualified: true));
+                IsDisqualified: true) { Avatar = avatarOf(dq.UserId) });
         }
 
         // Kiểm tra xem người dùng có thưởng tuần trước chưa nhận không

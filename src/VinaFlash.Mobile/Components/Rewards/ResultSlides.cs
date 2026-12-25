@@ -145,7 +145,7 @@ internal sealed class SummarySlide : ResultSlide
         SemanticScreenReader.Default.Announce(string.Format(AppStrings.XuKimCuongFormat, screen.Coins, screen.Gems));
         Play(screen.Coins > 0 ? SoundEffect.Coin : SoundEffect.Gem, skip);
         var pops = new List<Task>();
-        foreach (var (icon, amount) in new[] { ("coin.png", screen.Coins), ("gem.png", screen.Gems) })
+        foreach (var (icon, amount) in new[] { (VfIcons.Coin, screen.Coins), (VfIcons.Gem, screen.Gems) })
         {
             if (amount <= 0) continue;
             var label = Text($"+{amount}", "VfHeading");
@@ -352,7 +352,7 @@ internal sealed class StreakSlide : ResultSlide
             });
             if (day.Studied || day.Frozen)
             {
-                var icon = new Image { Source = day.Frozen ? "shield.png" : "flame.png", WidthRequest = 22, HeightRequest = 22 };
+                var icon = new Image { Source = day.Frozen ? VfIcons.StreakFreeze : VfIcons.Streak, WidthRequest = 22, HeightRequest = 22 };
                 if (day.IsToday)
                 {
                     icon.Opacity = 0;
@@ -469,7 +469,7 @@ internal sealed class HonorSlide : ResultSlide
         }
 
 
-        if (screen.Event is { } ev) Add(new Image { Source = "ev_token.png", WidthRequest = 72, HeightRequest = 72, HorizontalOptions = LayoutOptions.Center }, $"+{ev.Earned} {ev.Currency}", screen.Badges.Count > 0 ? ev.Name : string.Empty);
+        if (screen.Event is { } ev) Add(new Image { Source = VfIcons.EventToken, WidthRequest = 72, HeightRequest = 72, HorizontalOptions = LayoutOptions.Center }, $"+{ev.Earned} {ev.Currency}", screen.Badges.Count > 0 ? ev.Name : string.Empty);
         Content = column;
 
         void Add(View art, string heading, string body)

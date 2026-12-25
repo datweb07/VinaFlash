@@ -1,3 +1,4 @@
+using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Economy;
 using VinaFlash.Domain.Enums;
@@ -33,7 +34,11 @@ public sealed record GiftInboxItemDto(
     GiftStatus Status,
     DateTime SentAtUtc,
     DateTime ExpiresAtUtc,
-    DateTime? OpenedAtUtc);
+    DateTime? OpenedAtUtc)
+{
+    /// <summary>Ảnh đại diện; null khi máy chủ chưa gửi trường này.</summary>
+    public AvatarConfigDto? SenderAvatar { get; init; }
+}
 
 public sealed record OpenGiftResponseDto(
     Guid GiftId,
@@ -54,7 +59,11 @@ public sealed record FriendStreakDto(
     bool IsAtRisk,
     bool IsBroken,
     bool CanNudgeNow,
-    string StatusMessage);
+    string StatusMessage)
+{
+    /// <summary>Ảnh đại diện; null khi máy chủ chưa gửi trường này.</summary>
+    public AvatarConfigDto? Avatar { get; init; }
+}
 
 public sealed record NudgeFriendResponseDto(
     Guid FriendUserId,
@@ -75,7 +84,11 @@ public sealed record FriendsQuestDto(
     int RewardCoins,
     int RewardGems,
     bool IsCompleted,
-    bool IsClaimed);
+    bool IsClaimed)
+{
+    /// <summary>Ảnh đại diện; null khi máy chủ chưa gửi trường này.</summary>
+    public AvatarConfigDto? PartnerAvatar { get; init; }
+}
 
 public sealed record ClaimFriendsQuestResponseDto(
     Guid QuestId,
