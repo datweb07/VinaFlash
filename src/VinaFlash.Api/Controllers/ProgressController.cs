@@ -220,73 +220,60 @@ public sealed class ProgressController : ControllerBase
     }
 
     /// <summary>
-    /// Nộp kết quả kiểm tra xếp lớp: mở khóa các bài đầu nếu đạt ≥ 75% (0 XP để chống gian lận).
+    /// Nộp kết quả kiểm tra xếp lớp: cho phép bỏ qua các bài đầu, không ghi là đã học và không có XP.
     /// </summary>
     [HttpPost("placement")]
     [ProducesResponseType(typeof(PlacementResultDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> SubmitPlacement([FromBody] SubmitPlacementRequest request, CancellationToken ct)
     {
         var userId = User.GetUserId();
-        var now = _clock.UtcNow;
-
-        double accuracy = request.TotalQuestions > 0
-            ? (double)Math.Clamp(request.CorrectCount, 0, request.TotalQuestions) / request.TotalQuestions
-            : 0;
-
-        int lessonsToUnlock = accuracy switch
-        {
-            >= 0.8 => 3, // Mở khóa thẳng sang Chương 2
-            >= 0.5 => 1, // Mở khóa tới Bài 2
-            _ => 0
-        };
-
-        var orderedLessons = await _db.Lessons
+        int count = request.SkipAhead ? PlacementPolicy.LessonsToSkip(request.TotalQuestions, request.CorrectCount) : 0;
+        var lessonIds = await _db.Lessons
             .AsNoTracking()
             .Where(l => l.Status == ContentStatus.Published && l.Unit != null && l.Unit.CourseId == request.CourseId)
             .OrderBy(l => l.Unit!.SortOrder)
             .ThenBy(l => l.SortOrder)
-            .Take(lessonsToUnlock)
+            .Take(count)
             .Select(l => l.Id)
             .ToListAsync(ct);
+        await SetSkipsAsync(userId, request.CourseId, lessonIds, ct);
 
-        int newlyMarked = 0;
-        foreach (var lessonId in orderedLessons)
-        {
-            bool alreadyPassed = await _db.LessonAttempts
-                .AsNoTracking()
-                .AnyAsync(a => a.UserId == userId && a.LessonId == lessonId && a.IsPassed, ct);
-
-            if (!alreadyPassed)
-            {
-                _db.LessonAttempts.Add(new VinaFlash.Domain.Entities.LessonAttempt
-                {
-                    UserId = userId,
-                    LessonId = lessonId,
-                    TotalQuestions = Math.Max(1, request.TotalQuestions),
-                    CorrectCount = request.CorrectCount,
-                    WrongCount = Math.Max(0, request.TotalQuestions - request.CorrectCount),
-                    DurationSeconds = 30,
-                    XpAwarded = 0, // Không cộng XP ảo khi bỏ qua bài bằng xếp lớp
-                    IsPassed = true,
-                    CompletedAt = now,
-                    CreatedAt = now,
-                    UpdatedAt = now
-                });
-                newlyMarked++;
-            }
-        }
-
-        if (newlyMarked > 0)
-        {
-            await _db.SaveChangesAsync(ct);
-        }
-
-        string level = accuracy >= 0.8 ? "A1+ · Học từ Chương 2" : (accuracy >= 0.5 ? "A1 · Học từ Bài 2" : "A0 · Bắt đầu từ Bài 1");
-        string msg = lessonsToUnlock > 0
-            ? $"Chúc mừng! Bạn đạt {Math.Round(accuracy * 100)}% và đã mở khóa {lessonsToUnlock} bài đầu tiên."
+        double percent = request.TotalQuestions > 0
+            ? Math.Round(100.0 * Math.Clamp(request.CorrectCount, 0, request.TotalQuestions) / request.TotalQuestions)
+            : 0;
+        string level = count switch { 3 => "A1+ · Học từ Chương 2", 1 => "A1 · Học từ Bài 2", _ => "A0 · Bắt đầu từ Bài 1" };
+        string msg = count > 0
+            ? $"Chúc mừng! Bạn đạt {percent}% và có thể học tiếp từ {(count == 3 ? "chương 2" : "bài 2")}."
             : "Bạn nên bắt đầu từ Bài 1 để xây dựng nền tảng vững chắc nhất.";
 
-        return Ok(new PlacementResultDto(level, lessonsToUnlock, msg));
+        return Ok(new PlacementResultDto(level, count, msg));
+    }
+
+    /// <summary>Người học chọn "Học từ đầu": bỏ các bài đang được mở sẵn.</summary>
+    [HttpDelete("placement/{courseId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> ResetPlacement(Guid courseId, CancellationToken ct)
+    {
+        await SetSkipsAsync(User.GetUserId(), courseId, [], ct);
+        return NoContent();
+    }
+
+    private async Task SetSkipsAsync(Guid userId, Guid courseId, IReadOnlyList<Guid> lessonIds, CancellationToken ct)
+    {
+        var now = _clock.UtcNow;
+        var existing = await _db.PlacementSkips.IgnoreQueryFilters()
+            .Where(s => s.UserId == userId && s.Lesson!.Unit!.CourseId == courseId)
+            .ToListAsync(ct);
+        foreach (var skip in existing.Where(s => s.IsDeleted == lessonIds.Contains(s.LessonId)))
+        {
+            skip.IsDeleted = !skip.IsDeleted;
+            skip.MarkUpdated(now);
+        }
+
+        _db.PlacementSkips.AddRange(lessonIds
+            .Except(existing.Select(s => s.LessonId))
+            .Select(id => new VinaFlash.Domain.Entities.PlacementSkip { UserId = userId, LessonId = id, CreatedAt = now, UpdatedAt = now }));
+        await _db.SaveChangesAsync(ct);
     }
 
     [HttpGet("achievements")]

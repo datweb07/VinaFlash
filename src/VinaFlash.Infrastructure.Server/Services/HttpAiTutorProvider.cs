@@ -22,7 +22,7 @@ public sealed class AiTutorOptions
     /// </summary>
     public string? ApiKey { get; set; }
 
-    public string Model { get; set; } = "gemini-2.0-flash";
+    public string Model { get; set => field = string.IsNullOrWhiteSpace(value) ? field : value.Trim(); } = "gemini-3.6-flash";
     public string? BaseUrl { get; set; }
     public int TimeoutSeconds { get; set; } = 20;
 }

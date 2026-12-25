@@ -21,7 +21,6 @@ public static class WordFlight
         to.Opacity = 0;
         // Đợi khung xếp chỗ cho từ mới
         await Task.Delay(32);
-        var end = Place(to, stage);
         var label = new Label { Text = word, FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontBody, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center, TextColor = ThemeTokenHelper.Themed("SecondaryText") };
         var ghost = new Border
         {
@@ -38,6 +37,8 @@ public static class WordFlight
         {
             await Motion.RunAsync(ghost, "flight", MotionTokens.Quick, t =>
             {
+                // Chỗ đáp còn đang co giãn theo từ mới nên phải nhìn lại từng khung hình
+                var end = Place(to, stage);
                 ghost.TranslationX = start.X + (end.X - start.X) * t;
                 ghost.TranslationY = start.Y + (end.Y - start.Y) * t - 14 * Math.Sin(t * Math.PI);
             }, Easing.CubicOut);

@@ -11,7 +11,7 @@ using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Views;
 
-public sealed record ShopData(WalletDto Wallet, List<ShopItemDto> Items, AvatarConfigDto? Avatar);
+public sealed record ShopData(WalletDto Wallet, List<ShopItemDto> Items, AvatarConfigDto? Avatar, bool CanTopUp = false);
 
 /// <summary>Cửa hàng theo nhóm. Khóa chống trùng được giữ lại cho tới khi máy chủ trả lời dứt khoát.</summary>
 public sealed class ShopPage : VfDataPage<ShopData>
@@ -41,6 +41,8 @@ public sealed class ShopPage : VfDataPage<ShopData>
 
     protected override string CacheName => "shop";
 
+    protected override PageShape Shape => PageShape.Shop;
+
     protected override async Task<Result<ShopData>> FetchAsync()
     {
         var catalog = await Api.GetShopCatalogAsync();
@@ -57,7 +59,9 @@ public sealed class ShopPage : VfDataPage<ShopData>
 
         await Service<ILocalWalletRepository>().SaveSnapshotAsync(wallet.Value);
         var wardrobe = await Api.GetAvatarWardrobeAsync();
-        return Result<ShopData>.Success(new ShopData(wallet.Value, [.. catalog.Value], wardrobe.Value?.Equipped));
+        // Máy chủ cũ chưa có phần nạp, hoặc chủ app chưa bật: không hiện lối vào
+        bool canTopUp = (await Api.GetTopUpCatalogAsync()).Value?.Enabled == true;
+        return Result<ShopData>.Success(new ShopData(wallet.Value, [.. catalog.Value], wardrobe.Value?.Equipped, canTopUp));
     }
 
     protected override IReadOnlyList<Func<View>> Rows(ShopData data)
@@ -66,6 +70,7 @@ public sealed class ShopPage : VfDataPage<ShopData>
         if (data.Items.Count == 0) return rows;
 
         rows.Add(() => Balance(data.Wallet));
+        if (data.CanTopUp) rows.Add(() => Action(AppStrings.NapKimCuong, () => Shell.Current.GoToAsync("topup"), ComponentTone.Accent));
 
         foreach (var (title, categories) in Groups)
         {

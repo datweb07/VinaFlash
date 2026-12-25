@@ -88,6 +88,7 @@ public sealed class SettingsPage : VfPage
             preferences.SoundEnabled = v;
             Service<ISoundEffectService>().Play(SoundEffect.Correct);
         });
+        if (Service<ISoundEffectService>().IsDeviceSilent) Body.Add(Styled(AppStrings.MayDangImLang, "VfCaption"));
         Toggle(AppStrings.Haptic, preferences.HapticEnabled, v =>
         {
             preferences.HapticEnabled = v;

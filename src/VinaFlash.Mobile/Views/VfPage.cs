@@ -35,7 +35,7 @@ public abstract class VfPage : ContentPage
         IPlatformApplication.Current!.Services.GetRequiredService<T>();
 
     /// <summary>Báo một việc đã xong mà không bắt người học bấm đóng.</summary>
-    protected static void Toast(string message) => Service<IVfOverlayService>().Toast(message);
+    protected static void Toast(string message, ToastTone tone = ToastTone.Success) => Service<IVfOverlayService>().Toast(message, tone);
 
     protected static Label Styled(string text, string style)
     {

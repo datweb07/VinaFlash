@@ -1,3 +1,4 @@
+using VinaFlash.Application.Services;
 using VinaFlash.Mobile.Resources.Strings;
 using System.Windows.Input;
 
@@ -10,7 +11,11 @@ public partial class AnswerOption : ContentView
 {
     public static readonly BindableProperty TextProperty = BindableProperty.Create(
         nameof(Text), typeof(string), typeof(AnswerOption), string.Empty,
-        propertyChanged: (b, _, _) => ((AnswerOption)b).Describe());
+        propertyChanged: (b, _, _) =>
+        {
+            ((AnswerOption)b).Describe();
+            ((AnswerOption)b).FitText();
+        });
 
     public static readonly BindableProperty LeadingBadgeProperty = BindableProperty.Create(
         nameof(LeadingBadge), typeof(string), typeof(AnswerOption), string.Empty);
@@ -59,8 +64,36 @@ public partial class AnswerOption : ContentView
     {
         InitializeComponent();
         PressBehavior.Attach(TouchLayer, OptionBorder);
+        SizeChanged += (_, _) => FitText();
         ApplyState();
         this.OnDesignThemeChanged(ApplyState);
+    }
+
+    private Label? _ruler;
+
+    /// <summary>Ô hẹp hoặc cỡ chữ hệ thống lớn: thu chữ vừa đủ để không từ nào bị ngắt đôi.</summary>
+    private void FitText()
+    {
+        if (Width <= 0 || Handler is null || Text is not { Length: > 0 }) return;
+        double room = Width - OptionBorder.Padding.HorizontalThickness - 2 * OptionBorder.StrokeThickness
+            - (LeadingBadge.Length > 0 ? BadgeBorder.WidthRequest + DesignTokens.Space12 : 0) - (LeadingBadge.Length > 0 ? 0 : DesignTokens.Space32);
+        if (_ruler is null)
+        {
+            _ruler = new Label { FontFamily = TextLabel.FontFamily, LineBreakMode = LineBreakMode.NoWrap, Opacity = 0, InputTransparent = true, HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Start };
+            AutomationProperties.SetIsInAccessibleTree(_ruler, false);
+            ((Grid)Content).Insert(0, _ruler);
+        }
+
+        _ruler.FontSize = DesignTokens.FontHeading;
+        double widest = 0;
+        foreach (string word in Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            _ruler.Text = word;
+            widest = Math.Max(widest, _ruler.Measure(double.PositiveInfinity, double.PositiveInfinity).Width);
+        }
+
+        _ruler.Text = string.Empty;
+        TextLabel.FontSize = TextRoom.Fit(DesignTokens.FontHeading, widest, room);
     }
 
     private void Describe() => SemanticProperties.SetDescription(TouchLayer,

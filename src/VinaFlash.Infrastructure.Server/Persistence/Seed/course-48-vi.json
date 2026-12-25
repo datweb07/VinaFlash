@@ -153,7 +153,7 @@
         "correctTokens": [
          "Good",
          "morning",
-         "Mr",
+         "Mr.",
          "Nam"
         ],
         "distractorTokens": [
@@ -214,7 +214,10 @@
        "payload": {
         "sourceText": "Chúc ngủ ngon.",
         "acceptedAnswers": [
-         "Good night and sleep well."
+         "Good night and sleep well.",
+         "Good night.",
+         "Sleep well.",
+         "Have a good night."
         ]
        }
       },
@@ -450,7 +453,11 @@
        "payload": {
         "sourceText": "Rất vui được gặp bạn.",
         "acceptedAnswers": [
-         "Nice to meet you."
+         "Nice to meet you.",
+         "Pleased to meet you.",
+         "Glad to meet you.",
+         "It is nice to meet you.",
+         "I am happy to meet you."
         ]
        }
       },
@@ -630,7 +637,7 @@
          "you"
         ],
         "distractorTokens": [
-         "very",
+         "is",
          "be"
         ]
        }
@@ -687,7 +694,11 @@
        "payload": {
         "sourceText": "Tôi hơi mệt.",
         "acceptedAnswers": [
-         "I am a little tired."
+         "I am a little tired.",
+         "I am a bit tired.",
+         "I am slightly tired.",
+         "I feel a little tired.",
+         "I feel a bit tired."
         ]
        }
       },
@@ -923,7 +934,10 @@
        "payload": {
         "sourceText": "Thành phố của tôi rất đẹp.",
         "acceptedAnswers": [
-         "My city is very beautiful."
+         "My city is very beautiful.",
+         "My city is really beautiful.",
+         "My city is so beautiful.",
+         "My city is very pretty."
         ]
        }
       },
@@ -1104,7 +1118,7 @@
          "late"
         ],
         "distractorTokens": [
-         "very",
+         "is",
          "you"
         ]
        }
@@ -1161,7 +1175,11 @@
        "payload": {
         "sourceText": "Không có chi đâu.",
         "acceptedAnswers": [
-         "You are very welcome."
+         "You are very welcome.",
+         "You are welcome.",
+         "No problem.",
+         "Not at all.",
+         "Do not mention it."
         ]
        }
       },
@@ -1399,7 +1417,8 @@
        "payload": {
         "sourceText": "Bạn đến từ đâu?",
         "acceptedAnswers": [
-         "Where are you from?"
+         "Where are you from?",
+         "Where do you come from?"
         ]
        }
       },
@@ -1643,7 +1662,10 @@
        "payload": {
         "sourceText": "Bố tôi đang đi làm.",
         "acceptedAnswers": [
-         "My father is at work."
+         "My father is at work.",
+         "My dad is at work.",
+         "My father is working.",
+         "My dad is working."
         ]
        }
       },
@@ -1880,7 +1902,9 @@
        "payload": {
         "sourceText": "Tôi thăm ông bà vào Chủ nhật.",
         "acceptedAnswers": [
-         "I visit my grandparents on Sunday."
+         "I visit my grandparents on Sunday.",
+         "I visit my grandparents on Sundays.",
+         "I visit my grandparents every Sunday."
         ]
        }
       },
@@ -2117,7 +2141,9 @@
        "payload": {
         "sourceText": "Em bé được một tháng tuổi.",
         "acceptedAnswers": [
-         "The baby is one month old."
+         "The baby is one month old.",
+         "The baby is a month old.",
+         "My baby is one month old."
         ]
        }
       },
@@ -2355,7 +2381,8 @@
        "payload": {
         "sourceText": "Cô ấy trông như thế nào?",
         "acceptedAnswers": [
-         "What does she look like?"
+         "What does she look like?",
+         "How does she look?"
         ]
        }
       },
@@ -2593,7 +2620,10 @@
        "payload": {
         "sourceText": "Làm ơn đóng cửa sổ.",
         "acceptedAnswers": [
-         "Please close the window."
+         "Please close the window.",
+         "Close the window, please.",
+         "Please shut the window.",
+         "Could you close the window, please?"
         ]
        }
       },
@@ -2830,7 +2860,9 @@
        "payload": {
         "sourceText": "Cô ấy có mái tóc đen dài.",
         "acceptedAnswers": [
-         "She has long black hair."
+         "She has long black hair.",
+         "She has got long black hair.",
+         "Her hair is long and black."
         ]
        }
       },
@@ -3074,7 +3106,9 @@
        "payload": {
         "sourceText": "Số điện thoại của tôi là số mới.",
         "acceptedAnswers": [
-         "My phone number is new."
+         "My phone number is new.",
+         "I have a new phone number.",
+         "My telephone number is new."
         ]
        }
       },
@@ -3782,7 +3816,12 @@
        "payload": {
         "sourceText": "Tôi thích mùa đông nhất.",
         "acceptedAnswers": [
-         "I like winter the most."
+         "I like winter the most.",
+         "I like winter best.",
+         "I like winter the best.",
+         "Winter is my favorite season.",
+         "My favorite season is winter.",
+         "I love winter the most."
         ]
        }
       },
@@ -4020,7 +4059,11 @@
        "payload": {
         "sourceText": "Chúng tôi ăn tối lúc bảy giờ.",
         "acceptedAnswers": [
-         "We have dinner at seven."
+         "We have dinner at seven.",
+         "We eat dinner at seven.",
+         "We have dinner at seven o'clock.",
+         "We eat dinner at seven o'clock.",
+         "We have dinner at 7 pm."
         ]
        }
       },
@@ -4446,6 +4489,15 @@
         "distractorTokens": [
          "sweet",
          "want"
+        ],
+        "alternativeOrders": [
+         [
+          "Every",
+          "morning",
+          "I",
+          "drink",
+          "coffee"
+         ]
         ]
        }
       },
@@ -4501,7 +4553,9 @@
        "payload": {
         "sourceText": "Nước ép này rất ngọt.",
         "acceptedAnswers": [
-         "This juice is very sweet."
+         "This juice is very sweet.",
+         "This juice is really sweet.",
+         "This juice is so sweet."
         ]
        }
       },
@@ -4738,7 +4792,10 @@
        "payload": {
         "sourceText": "Phở là món ăn Việt Nam nổi tiếng.",
         "acceptedAnswers": [
-         "Pho is a famous Vietnamese dish."
+         "Pho is a famous Vietnamese dish.",
+         "Pho is a famous dish in Vietnam.",
+         "Pho is a well-known Vietnamese dish.",
+         "Pho is a famous Vietnamese food."
         ]
        }
       },
@@ -4974,7 +5031,10 @@
        "payload": {
         "sourceText": "Chuối tốt cho sức khỏe.",
         "acceptedAnswers": [
-         "Bananas are good for you."
+         "Bananas are good for you.",
+         "Bananas are good for your health.",
+         "Bananas are healthy.",
+         "Bananas are good for health."
         ]
        }
       },
@@ -5213,7 +5273,11 @@
        "payload": {
         "sourceText": "Đồ ăn ở đây rất ngon.",
         "acceptedAnswers": [
-         "The food here is delicious."
+         "The food here is delicious.",
+         "The food here is very good.",
+         "The food here is very delicious.",
+         "The food here is really good.",
+         "The food is very good here."
         ]
        }
       },
@@ -5451,7 +5515,9 @@
        "payload": {
         "sourceText": "Cái bánh này ngọt quá.",
         "acceptedAnswers": [
-         "This cake is too sweet."
+         "This cake is too sweet.",
+         "This cake is so sweet.",
+         "This cake is very sweet."
         ]
        }
       },
@@ -5688,7 +5754,12 @@
        "payload": {
         "sourceText": "Cho tôi xem thực đơn được không?",
         "acceptedAnswers": [
-         "Can I see the menu?"
+         "Can I see the menu?",
+         "Could I see the menu?",
+         "May I see the menu?",
+         "Can I have the menu?",
+         "Could I have the menu, please?",
+         "Can I see the menu, please?"
         ]
        }
       },
@@ -5932,7 +6003,9 @@
        "payload": {
         "sourceText": "Tôi muốn mua cái áo này.",
         "acceptedAnswers": [
-         "I want to buy this shirt."
+         "I want to buy this shirt.",
+         "I would like to buy this shirt.",
+         "I want this shirt."
         ]
        }
       },
@@ -6169,7 +6242,9 @@
        "payload": {
         "sourceText": "Cô ấy đang mặc váy đỏ.",
         "acceptedAnswers": [
-         "She is wearing a red dress."
+         "She is wearing a red dress.",
+         "She is in a red dress.",
+         "She is wearing a red skirt."
         ]
        }
       },
@@ -6407,7 +6482,11 @@
        "payload": {
         "sourceText": "Tôi lấy cái màu xanh lá.",
         "acceptedAnswers": [
-         "I will take the green one."
+         "I will take the green one.",
+         "I will have the green one.",
+         "I will get the green one.",
+         "I would like the green one.",
+         "I take the green one."
         ]
        }
       },
@@ -6881,7 +6960,12 @@
        "payload": {
         "sourceText": "Cho tôi xin biên lai được không?",
         "acceptedAnswers": [
-         "Can I have a receipt?"
+         "Can I have a receipt?",
+         "Could I have a receipt?",
+         "May I have a receipt?",
+         "Can I get a receipt?",
+         "Can I have the receipt?",
+         "Can I have a receipt, please?"
         ]
        }
       },
@@ -7119,7 +7203,9 @@
        "payload": {
         "sourceText": "Ngày nào tôi cũng đi chợ.",
         "acceptedAnswers": [
-         "I go to the market every day."
+         "I go to the market every day.",
+         "Every day I go to the market.",
+         "I go to the market daily."
         ]
        }
       },
@@ -7325,9 +7411,9 @@
          "next"
         ],
         "choices": [
-         "near to of",
          "next",
-         "beside of"
+         "beside",
+         "between"
         ],
         "hint": "Có một trường học cạnh ngân hàng."
        }
@@ -7365,7 +7451,10 @@
        "payload": {
         "sourceText": "Tôi làm việc ở bưu điện.",
         "acceptedAnswers": [
-         "I work at the post office."
+         "I work at the post office.",
+         "I work at a post office.",
+         "I work in the post office.",
+         "I work in a post office."
         ]
        }
       },
@@ -7740,7 +7829,7 @@
        "id": "41000000-0000-0000-0000-000000060304",
        "type": "MultipleChoice",
        "sortOrder": 4,
-       "prompt": "Từ nào có nghĩa là \"xe taxi\"?",
+       "prompt": "Từ nào chỉ loại xe bạn gọi để đi riêng và trả tiền theo quãng đường?",
        "explanation": "Ví dụ: Let us take a taxi.",
        "payload": {
         "options": [
@@ -7783,7 +7872,7 @@
         ],
         "distractorTokens": [
          "us",
-         "go"
+         "is"
         ]
        }
       },
@@ -7839,7 +7928,11 @@
        "payload": {
         "sourceText": "Anh ấy đi xe máy đến trường.",
         "acceptedAnswers": [
-         "He rides his motorbike to school."
+         "He rides his motorbike to school.",
+         "He goes to school by motorbike.",
+         "He rides a motorbike to school.",
+         "He rides his motorcycle to school.",
+         "He goes to school by motorcycle."
         ]
        }
       },
@@ -8076,7 +8169,9 @@
        "payload": {
         "sourceText": "Quầy làm thủ tục ở đâu?",
         "acceptedAnswers": [
-         "Where is the check-in counter?"
+         "Where is the check-in counter?",
+         "Where is the check-in desk?",
+         "Where are the check-in counters?"
         ]
        }
       },
@@ -8258,7 +8353,7 @@
          "night"
         ],
         "distractorTokens": [
-         "the",
+         "are",
          "have"
         ]
        }
@@ -8315,7 +8410,12 @@
        "payload": {
         "sourceText": "Cho tôi xin chìa khóa phòng.",
         "acceptedAnswers": [
-         "Can I have the room key?"
+         "Can I have the room key?",
+         "Could I have the room key?",
+         "May I have the room key?",
+         "Can I have my room key?",
+         "Can I have the key to my room?",
+         "Can I have the room key, please?"
         ]
        }
       },
@@ -8553,7 +8653,12 @@
        "payload": {
         "sourceText": "Cho tôi xem hộ chiếu của bạn.",
         "acceptedAnswers": [
-         "May I see your passport?"
+         "May I see your passport?",
+         "Can I see your passport?",
+         "Could I see your passport?",
+         "May I have your passport?",
+         "Please show me your passport.",
+         "Show me your passport, please."
         ]
        }
       },
@@ -8797,7 +8902,8 @@
        "payload": {
         "sourceText": "Bố tôi là nông dân.",
         "acceptedAnswers": [
-         "My father is a farmer."
+         "My father is a farmer.",
+         "My dad is a farmer."
         ]
        }
       },
@@ -8994,9 +9100,9 @@
          "a lot of"
         ],
         "choices": [
-         "many of",
+         "many",
          "a lot of",
-         "much of a"
+         "a few"
         ],
         "hint": "Tôi có nhiều bài tập về nhà."
        }
@@ -9034,7 +9140,11 @@
        "payload": {
         "sourceText": "Từ đó đánh vần thế nào?",
         "acceptedAnswers": [
-         "How do you spell it?"
+         "How do you spell it?",
+         "How do you spell that word?",
+         "How do you spell that?",
+         "How is that word spelled?",
+         "How do you spell the word?"
         ]
        }
       },
@@ -9232,8 +9342,8 @@
         ],
         "choices": [
          "by",
-         "until of",
-         "at of"
+         "at",
+         "in"
         ],
         "hint": "Vui lòng gửi tôi báo cáo trước thứ Sáu."
        }
@@ -9469,7 +9579,7 @@
         ],
         "choices": [
          "for",
-         "to of",
+         "at",
          "with"
         ],
         "hint": "Tôi đồng ý với bạn."
@@ -9508,7 +9618,8 @@
        "payload": {
         "sourceText": "Hạn chót là khi nào?",
         "acceptedAnswers": [
-         "What is the deadline?"
+         "What is the deadline?",
+         "When is the deadline?"
         ]
        }
       },
@@ -9690,7 +9801,7 @@
         ],
         "distractorTokens": [
          "not",
-         "the"
+         "is"
         ]
        }
       },
@@ -9746,7 +9857,9 @@
        "payload": {
         "sourceText": "Vui lòng để lại lời nhắn.",
         "acceptedAnswers": [
-         "Please leave a message."
+         "Please leave a message.",
+         "Leave a message, please.",
+         "Please leave me a message."
         ]
        }
       },
@@ -9928,7 +10041,7 @@
          "with"
         ],
         "choices": [
-         "to of",
+         "at",
          "with",
          "for"
         ],
@@ -9984,7 +10097,10 @@
        "payload": {
         "sourceText": "Cuộc họp bắt đầu lúc mười giờ.",
         "acceptedAnswers": [
-         "The meeting starts at ten."
+         "The meeting starts at ten.",
+         "The meeting begins at ten.",
+         "The meeting starts at ten o'clock.",
+         "The meeting begins at ten o'clock."
         ]
        }
       },
@@ -10190,7 +10306,7 @@
         "choices": [
          "has",
          "have",
-         "is have"
+         "having"
         ],
         "hint": "Anh ấy bị sốt."
        }
@@ -10228,7 +10344,11 @@
        "payload": {
         "sourceText": "Tôi bị đau bụng.",
         "acceptedAnswers": [
-         "My stomach hurts."
+         "My stomach hurts.",
+         "I have a stomachache.",
+         "I have a stomach ache.",
+         "I have stomach pain.",
+         "I have got a stomachache."
         ]
        }
       },
@@ -10465,7 +10585,11 @@
        "payload": {
         "sourceText": "Tôi muốn đặt lịch hẹn.",
         "acceptedAnswers": [
-         "I want to make an appointment."
+         "I want to make an appointment.",
+         "I would like to make an appointment.",
+         "I want to book an appointment.",
+         "I want to schedule an appointment.",
+         "I would like to book an appointment."
         ]
        }
       },
@@ -10702,7 +10826,12 @@
        "payload": {
         "sourceText": "Hôm nay trời rất nóng.",
         "acceptedAnswers": [
-         "It is very hot today."
+         "It is very hot today.",
+         "Today is very hot.",
+         "It is really hot today.",
+         "The weather is very hot today.",
+         "Today it is very hot.",
+         "It is so hot today."
         ]
        }
       },
@@ -10939,7 +11068,12 @@
        "payload": {
         "sourceText": "Anh ấy chạy bộ trong công viên.",
         "acceptedAnswers": [
-         "He runs in the park."
+         "He runs in the park.",
+         "He jogs in the park.",
+         "He is running in the park.",
+         "He goes running in the park.",
+         "He goes jogging in the park.",
+         "He is jogging in the park."
         ]
        }
       },
@@ -11178,7 +11312,10 @@
        "payload": {
         "sourceText": "Tôi thường nghe nhạc buổi tối.",
         "acceptedAnswers": [
-         "I often listen to music at night."
+         "I often listen to music at night.",
+         "I often listen to music in the evening.",
+         "I usually listen to music in the evening.",
+         "I usually listen to music at night."
         ]
        }
       },
@@ -11414,7 +11551,9 @@
        "payload": {
         "sourceText": "Bạn có chơi môn thể thao nào không?",
         "acceptedAnswers": [
-         "Do you play any sports?"
+         "Do you play any sports?",
+         "Do you play sports?",
+         "Do you play any sport?"
         ]
        }
       },

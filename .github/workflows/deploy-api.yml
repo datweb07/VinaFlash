@@ -2,7 +2,7 @@ name: Deploy API (migrate rồi mới triển khai)
 
 # Chạy sau khi "VinaFlash CI" xanh trên main: cập nhật database production, xong mới gọi Render triển khai bản mới.
 # Cần 2 secret: PRODUCTION_DB_CONNECTION (chuỗi kết nối TRỰC TIẾP của Neon, không có "-pooler") và RENDER_DEPLOY_HOOK_URL.
-# Chưa cấu hình thì workflow bỏ qua kèm cảnh báo. Xem docs/PRODUCTION_DEPLOYMENT.md.
+# Chưa cấu hình thì workflow bỏ qua kèm cảnh báo. Xem docs/BAN_GIAO.md.
 on:
   workflow_run:
     workflows: [ "VinaFlash CI" ]

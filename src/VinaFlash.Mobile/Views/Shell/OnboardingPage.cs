@@ -38,7 +38,8 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
         var column = new VerticalStackLayout
         {
             Spacing = DesignTokens.Space16,
-            Padding = DesignTokens.Space24,
+            // Trên cao hơn dưới: vùng cuộn cắt ở mép cột, Flashy nhảy lên không được mất chỏm tóc
+            Padding = new Thickness(DesignTokens.Space24, DesignTokens.Space24 * 3, DesignTokens.Space24, DesignTokens.Space24),
             VerticalOptions = LayoutOptions.Center,
             Children = { _flashy, _body }
         };

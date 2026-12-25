@@ -7,6 +7,14 @@ const AUDIT_ACTIONS: Record<string, string> = {
   USER_REVOKE_TOKENS: "Đăng xuất mọi thiết bị",
   SUPPORT_STREAK_RESTORE: "Khôi phục chuỗi ngày học",
   ECONOMY_MANUAL_ADJUST: "Điều chỉnh xu, kim cương",
+  PAYMENT_ORDER_APPROVE: "Duyệt tay đơn nạp",
+  PAYMENT_ORDER_REFUND: "Ghi nhận hoàn tiền",
+  PAYMENT_EVENT_ATTACH: "Gắn giao dịch vào đơn",
+  PAYMENT_EVENT_RESOLVE: "Đánh dấu giao dịch đã xử lý",
+  PAYMENT_RECONCILE: "Đối soát tiền nạp",
+  PAYMENT_EXPORT: "Xuất danh sách đơn nạp",
+  TOPUP_PACKAGE_CREATE: "Thêm gói nạp",
+  TOPUP_PACKAGE_UPDATE: "Sửa gói nạp",
   SHOP_ITEM_CREATE: "Thêm vật phẩm",
   SHOP_ITEM_UPDATE: "Sửa vật phẩm",
   SETTING_UPDATE: "Đổi cấu hình",
@@ -81,6 +89,8 @@ const CONTENT_STATUS: Record<string, string> = {
   Archived: "Đã lưu trữ",
 };
 
+/** Dòng thời gian trộn mã nhật ký với câu tiếng Việt: câu đã đọc được thì giữ nguyên. */
+export const auditAction = (code: string) => AUDIT_ACTIONS[code] ?? code;
 export const auditActionLabel = (code: string) => AUDIT_ACTIONS[code] ?? "Thao tác khác";
 export const entityLabel = (name: string) => ENTITIES[name] ?? "Mục khác";
 export const campaignStatusLabel = (status: string) => CAMPAIGN_STATUS[status] ?? "Không rõ";

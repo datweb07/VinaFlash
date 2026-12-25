@@ -20,7 +20,8 @@ public sealed record RoadNode(
     bool IsCurrent,
     double Offset,
     string? LockedHint,
-    Guid UnitId = default);
+    Guid UnitId = default,
+    bool IsSkipped = false);
 
 /// <summary>Trải khóa học thành một dòng chảy liên tục: tiêu đề chương, các bài, bài ôn chương, rương.</summary>
 public static class RoadmapBuilder
@@ -30,7 +31,7 @@ public static class RoadmapBuilder
     public static IReadOnlyList<RoadNode> Build(CourseDetailDto course)
     {
         var nodes = new List<RoadNode>();
-        var currentId = course.Units.SelectMany(u => u.Lessons).FirstOrDefault(l => l.IsUnlocked && !l.IsCompleted)?.Id;
+        var currentId = course.Units.SelectMany(u => u.Lessons).FirstOrDefault(l => l is { IsUnlocked: true, IsCompleted: false, IsSkipped: false })?.Id;
         string? previousTitle = null;
         int step = 0;
         int unitNumber = 0;
@@ -55,7 +56,7 @@ public static class RoadmapBuilder
                     i + 1, count, lesson.XpReward,
                     lesson.IsCompleted, lesson.IsUnlocked, lesson.Id == currentId,
                     OffsetAt(step++),
-                    lesson.IsUnlocked || previousTitle is null ? null : $"Học xong bài “{previousTitle}” để mở nhé", unit.Id));
+                    lesson.IsUnlocked || previousTitle is null ? null : $"Học xong bài “{previousTitle}” để mở nhé", unit.Id, lesson.IsSkipped));
                 previousTitle = lesson.Title;
             }
 

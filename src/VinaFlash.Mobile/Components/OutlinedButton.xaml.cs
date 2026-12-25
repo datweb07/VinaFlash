@@ -7,7 +7,20 @@ public partial class OutlinedButton : ContentView
 {
     public static readonly BindableProperty TextProperty = BindableProperty.Create(
         nameof(Text), typeof(string), typeof(OutlinedButton), string.Empty,
-        propertyChanged: (b, _, value) => ((OutlinedButton)b).InnerButton.Text = ButtonCase.Apply((string?)value));
+        propertyChanged: (b, _, _) => ((OutlinedButton)b).ApplyText());
+
+    /// <summary>Chữ là nội dung bài học: hiện đúng như dữ liệu, không tự viết hoa như nhãn nút.</summary>
+    public static readonly BindableProperty IsContentProperty = BindableProperty.Create(
+        nameof(IsContent), typeof(bool), typeof(OutlinedButton), false,
+        propertyChanged: (b, _, _) => ((OutlinedButton)b).ApplyText());
+
+    public bool IsContent
+    {
+        get => (bool)GetValue(IsContentProperty);
+        set => SetValue(IsContentProperty, value);
+    }
+
+    private void ApplyText() => InnerButton.Text = IsContent ? Text : ButtonCase.Apply(Text);
 
     public static readonly BindableProperty IconSourceProperty = BindableProperty.Create(
         nameof(IconSource), typeof(ImageSource), typeof(OutlinedButton));
@@ -98,7 +111,7 @@ public partial class OutlinedButton : ContentView
     protected override Size MeasureOverride(double widthConstraint, double heightConstraint)
     {
         var size = base.MeasureOverride(widthConstraint, heightConstraint);
-        return new Size(Math.Min(widthConstraint, Math.Ceiling(size.Width) + 1), size.Height);
+        return new Size(TextRoom.Widen(size.Width, widthConstraint), size.Height);
     }
 
     private void ApplyAppearance()

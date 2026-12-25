@@ -37,5 +37,8 @@ public sealed class SkeletonBox : ContentView
         Motion.Loop(band, "sweep", Sweep, t => band.TranslationX = -Band + (Math.Max(Width, 0) + Band) * Math.Min(1, t * 1.5));
     }
 
+    /// <summary>Bo góc theo hình thật: ảnh đại diện tròn, dòng chữ bo nhẹ.</summary>
+    public double Radius { set => ((Border)Content).StrokeShape = new RoundRectangle { CornerRadius = value }; }
+
     public double BoxHeight { get => (double)GetValue(BoxHeightProperty); set => SetValue(BoxHeightProperty, value); }
 }

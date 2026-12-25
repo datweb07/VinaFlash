@@ -42,10 +42,10 @@ public interface ILocalLearningRepository
     Task UpdatePreferencesLocallyAsync(int dailyGoalXp, string timeZoneId, CancellationToken ct = default);
 
     /// <summary>
-    /// Mở khóa các bài đầu theo bài xếp lớp: không XP, không chuỗi ngày, đúng như máy chủ.
+    /// Lưu lựa chọn sau bài xếp lớp: bỏ qua các bài đầu hoặc học từ đầu. Bài được bỏ qua không tính là đã học.
     /// Kết quả được giữ lại để gửi khi có tài khoản.
     /// </summary>
-    Task UnlockByPlacementAsync(SubmitPlacementRequest result, IReadOnlyList<Guid> lessonIds, CancellationToken ct = default);
+    Task ApplyPlacementAsync(SubmitPlacementRequest result, CancellationToken ct = default);
 
     Task<SubmitPlacementRequest?> GetPendingPlacementAsync(CancellationToken ct = default);
 

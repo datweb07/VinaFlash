@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using VinaFlash.Application.Exercises;
 using VinaFlash.Application.Validators;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
@@ -118,6 +119,7 @@ public static class SampleCourseSeeder
         bool exists = await db.Courses.IgnoreQueryFilters().AnyAsync(c => c.Slug == seedModel.Slug, ct);
         if (exists)
         {
+            await UpdateUntouchedAsync(db, seedModel, ct);
             return;
         }
 
@@ -198,6 +200,33 @@ public static class SampleCourseSeeder
         }
 
         db.Courses.Add(course);
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
+    /// Khóa đã có trong database: chỉ thay những câu còn đúng nguyên bản cũ (dấu vân tay nằm trong superseded-questions.json).
+    /// Câu đã sửa trong trang quản trị có dấu khác nên được giữ nguyên; chạy lại lần nữa thì không còn gì để thay.
+    /// </summary>
+    private static async Task UpdateUntouchedAsync(AppDbContext db, SeedCourseModel seed, CancellationToken ct)
+    {
+        var assembly = Assembly.GetExecutingAssembly();
+        string name = assembly.GetManifestResourceNames().Single(n => n.EndsWith("superseded-questions.json", StringComparison.OrdinalIgnoreCase));
+        await using var stream = assembly.GetManifestResourceStream(name)!;
+        var superseded = (await JsonSerializer.DeserializeAsync<Dictionary<Guid, HashSet<string>>>(stream, JsonOptions, ct))!;
+
+        var latest = seed.Units.SelectMany(u => u.Lessons).SelectMany(l => l.Exercises).Where(e => superseded.ContainsKey(e.Id)).ToDictionary(e => e.Id);
+        var ids = latest.Keys.ToList();
+        var now = DateTime.UtcNow;
+        foreach (var row in await db.Exercises.Where(e => ids.Contains(e.Id)).ToListAsync(ct))
+        {
+            if (!superseded[row.Id].Contains(QuestionFingerprint.Of(row.Prompt, row.Explanation, row.PayloadJson))) continue;
+            var fresh = latest[row.Id];
+            row.Prompt = fresh.Prompt;
+            row.Explanation = fresh.Explanation;
+            row.PayloadJson = fresh.Payload.GetRawText();
+            row.MarkUpdated(now);
+        }
+
         await db.SaveChangesAsync(ct);
     }
 

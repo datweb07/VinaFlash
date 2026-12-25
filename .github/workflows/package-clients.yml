@@ -1,4 +1,7 @@
-name: Package Mobile & Windows Clients
+name: Bản thử mỗi lần đẩy code (KHÔNG phát hành)
+
+# Bản ký bằng khóa tạm: không cài đè được lên bản chính thức và không gửi cho người dùng.
+# Bản chính thức nằm ở release-clients.yml.
 
 on:
   push:
@@ -59,7 +62,7 @@ jobs:
 
       - name: Publish Android APK (Release)
         env:
-          API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL || '' }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: |
           dotnet publish src/VinaFlash.Mobile/VinaFlash.Mobile.csproj \
             -p:MobileTargetFramework=net10.0-android \
@@ -75,14 +78,14 @@ jobs:
             echo "Không tìm thấy file .apk sau khi publish!" >&2
             exit 1
           fi
-          cp "$APK_FILE" ./dist/android/VinaFlash-android-latest.apk
+          cp "$APK_FILE" ./dist/android/VinaFlash-BAN-THU-android.apk
           ls -lh ./dist/android/
 
       - name: Upload Android APK Artifact (1-click download)
         uses: actions/upload-artifact@v4
         with:
-          name: vinaflash-android-apk
-          path: ./dist/android/VinaFlash-android-latest.apk
+          name: ban-thu-android
+          path: ./dist/android/VinaFlash-BAN-THU-android.apk
           retention-days: 30
           overwrite: true
 
@@ -102,8 +105,8 @@ jobs:
             --artifact-type application/vnd.android.package-archive \
             --annotation "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
             --annotation "org.opencontainers.image.revision=${{ github.sha }}" \
-            --annotation "org.opencontainers.image.description=VinaFlash Android APK (latest commit)" \
-            VinaFlash-android-latest.apk:application/vnd.android.package-archive
+            --annotation "org.opencontainers.image.description=VinaFlash Android APK (ban thu, latest commit)" \
+            VinaFlash-BAN-THU-android.apk:application/vnd.android.package-archive
 
   package-windows-desktop:
     name: Package Windows Desktop (.zip / .exe)
@@ -124,7 +127,7 @@ jobs:
       - name: Publish Windows Desktop x64 (Unpackaged Self-Contained .exe)
         shell: pwsh
         env:
-          API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL || '' }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: |
           $ErrorActionPreference = "Stop"
           dotnet publish src/VinaFlash.Mobile/VinaFlash.Mobile.csproj `
@@ -138,14 +141,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           New-Item -ItemType Directory -Path ./dist/windows -Force | Out-Null
-          Compress-Archive -Path ./publish/windows/* -DestinationPath ./dist/windows/VinaFlash-windows-x64-latest.zip -Force
-          Get-Item ./dist/windows/VinaFlash-windows-x64-latest.zip | Select-Object Name, Length
+          Compress-Archive -Path ./publish/windows/* -DestinationPath ./dist/windows/VinaFlash-BAN-THU-windows-x64.zip -Force
+          Get-Item ./dist/windows/VinaFlash-BAN-THU-windows-x64.zip | Select-Object Name, Length
 
       - name: Upload Windows Package Artifact (1-click download)
         uses: actions/upload-artifact@v4
         with:
-          name: vinaflash-windows-x64
-          path: ./dist/windows/VinaFlash-windows-x64-latest.zip
+          name: ban-thu-windows-x64
+          path: ./dist/windows/VinaFlash-BAN-THU-windows-x64.zip
           retention-days: 30
           overwrite: true
 
@@ -166,6 +169,6 @@ jobs:
             --artifact-type application/zip `
             --annotation "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" `
             --annotation "org.opencontainers.image.revision=${{ github.sha }}" `
-            --annotation "org.opencontainers.image.description=VinaFlash Windows x64 Desktop App (latest commit)" `
-            VinaFlash-windows-x64-latest.zip:application/zip
+            --annotation "org.opencontainers.image.description=VinaFlash Windows x64 Desktop App (ban thu, latest commit)" `
+            VinaFlash-BAN-THU-windows-x64.zip:application/zip
           Pop-Location

@@ -17,7 +17,7 @@
         <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.PracticeStats}" ShowBack="True" />
 
         <!-- 2. Nội dung Thành tích -->
-        <components:VfRefreshView Grid.Row="1"
+        <components:VfRefreshView Bones="Stats" Grid.Row="1"
                      IsRefreshing="{Binding IsRefreshing}"
                      Command="{Binding LoadStatsCommand}">
             <ScrollView>

@@ -106,8 +106,11 @@ public sealed class LocalSyncService : ISyncService
 
         if (await _learningRepository.GetPendingPlacementAsync(ct).ConfigureAwait(false) is { } placement)
         {
-            var submitted = await _apiClient.SubmitPlacementAsync(placement, ct).ConfigureAwait(false);
-            if (submitted is { IsSuccess: true }) await _learningRepository.ClearPendingPlacementAsync(ct).ConfigureAwait(false);
+            // Máy chủ bản cũ chưa có đường "học từ đầu" thì cũng chưa ghi gì, nên coi như xong
+            bool sent = placement.SkipAhead
+                ? await _apiClient.SubmitPlacementAsync(placement, ct).ConfigureAwait(false) is { IsSuccess: true }
+                : await _apiClient.ResetPlacementAsync(placement.CourseId, ct).ConfigureAwait(false) is { IsSuccess: true } or { ErrorCode: "HTTP_404" or "HTTP_405" };
+            if (sent) await _learningRepository.ClearPendingPlacementAsync(ct).ConfigureAwait(false);
         }
 
         // 2. Kéo delta từ Server về

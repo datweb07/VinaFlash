@@ -23,6 +23,8 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
 
     protected override string CacheName => "badges";
 
+    protected override PageShape Shape => PageShape.Badges;
+
     protected override async Task<Result<BadgesData>> FetchAsync()
     {
         var result = await Api.GetAchievementsV2Async();

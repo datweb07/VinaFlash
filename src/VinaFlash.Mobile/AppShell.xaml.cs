@@ -17,6 +17,9 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("lessonplayer", typeof(LessonPlayerPage));
         Routing.RegisterRoute("placement", typeof(PlacementTestPage));
         Routing.RegisterRoute("shop", typeof(ShopPage));
+        Routing.RegisterRoute("topup", typeof(TopUpPage));
+        Routing.RegisterRoute("topup-history", typeof(TopUpHistoryPage));
+        Routing.RegisterRoute("payment", typeof(PaymentPage));
         Routing.RegisterRoute("shadowing", typeof(ShadowingPage));
         Routing.RegisterRoute("practice-center", typeof(PracticeCenterPage));
         Routing.RegisterRoute("character", typeof(CharacterPage));

@@ -145,7 +145,7 @@ Chưa có trong mục 3, đề xuất gán vào giai đoạn ở cột cuối.
 | N10 | Thấp | `dotnet publish` APK Release không kèm `-r` lỗi `NU1102` trên máy này. Đạt khi thêm `-r android-arm64`, và đạt trên CI | Chạy | 9 |
 | N11 | Vừa | Gói có lỗ hổng đã công bố: `SQLitePCLRaw.lib.e_sqlite3.android` 2.1.11 (mức cao, nằm trong APK). Web có 3 cảnh báo `npm audit` (2 cao, 1 vừa). Gói của API: không có | Chạy | 1 |
 | N12 | Vừa | `DispatchAsync` bị chặn bởi giờ yên tĩnh hoặc giới hạn ngày thì **không ghi cả vào hộp thư**, và bản ghi chưa có trạng thái đã đọc. Phải tách "ghi hộp thư" khỏi "đẩy thông báo" | Đọc | 7 |
-| N13 | Thấp | `PRODUCTION_DEPLOYMENT.md` khuyên đặt health check là `/health/ready`, đường dẫn này chạm database và giữ Neon thức. `render.yaml` dùng `/health` là đúng | Đọc | 1 |
+| N13 | Thấp | Tài liệu triển khai cũ khuyên đặt health check là `/health/ready`, đường dẫn này chạm database và giữ Neon thức. `render.yaml` dùng `/health` là đúng | Đọc | 1 |
 
 Phát hiện N6 (phân vùng theo `Identity.Name`) đã gộp vào H2.
 
@@ -257,7 +257,7 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 
 **Trạng thái (24/12/2026):** đã triển khai; 366 test, build Release Windows, Android tới bước dex và build trang quản trị đạt. **CHƯA ĐẠT tiêu chí:** chưa thử trên điện thoại thật.
 
-- Hướng dẫn cài đặt và danh sách kiểm thử trên máy: `docs/SETUP_THONG_BAO.md`. Migration: `AddNotificationsAndPasswordReset`.
+- Hướng dẫn cài đặt và danh sách kiểm thử trên máy: `docs/BIEN_MOI_TRUONG.md`. Migration: `AddNotificationsAndPasswordReset`.
 - Nhắc học, giữ chuỗi, sự kiện do máy tự hẹn; máy chủ không đẩy trùng các loại này.
 - Firebase dùng `Xamarin.Firebase.Messaging` 124.1.2 để giữ Android 5 (bản 125 đòi Android 6). FCM chưa thử với dự án Firebase thật.
 - Trang công khai `/privacy` và `/delete-account` (mục 9.3) đã có trong web quản trị; cấu hình ở mục D của tài liệu cài đặt.
@@ -282,7 +282,7 @@ Mỗi giai đoạn làm trên một nhánh riêng, dừng chờ duyệt. "Chỉ 
 
 48 bài ở trạng thái bản nháp chờ duyệt, test kiểm tra nội dung, sao lưu mã hóa và thử khôi phục, trang quyền riêng tư, đo hiệu năng, danh sách trước khi phát hành ở mục 13.
 
-**Trạng thái (24/12/2026):** ĐÃ LÀM, CHƯA ĐẠT HẾT. Còn các mục chưa kiểm trong [PHAT_HANH.md](PHAT_HANH.md).
+**Trạng thái (24/12/2026):** ĐÃ LÀM, CHƯA ĐẠT HẾT. Còn các mục chưa kiểm trong [HUONG_DAN_PHAT_HANH.md](HUONG_DAN_PHAT_HANH.md).
 
 - 48 bài (576 câu) nạp ở trạng thái Chờ duyệt, `SeedVersion` = 2; `CourseContentTests` kiểm tra nội dung.
 - Sao lưu và khôi phục thử: bỏ theo quyết định ngày 24/12/2026.

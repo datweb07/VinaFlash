@@ -4,12 +4,13 @@ import type { AuthResponse } from "@/lib/types";
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as { email?: string; password?: string };
+    const body = (await request.json()) as { email?: string; password?: string; humanToken?: string };
     const apiUrl = `${getBackendApiBaseUrl()}/api/auth/login`;
 
     const backendRes = await fetch(apiUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      // Luôn gửi tiêu đề này, kể cả khi rỗng: API đã bật chống bot thì mã rỗng bị từ chối
+      headers: { "Content-Type": "application/json", "X-Turnstile-Token": body.humanToken ?? "" },
       body: JSON.stringify({ email: body.email, password: body.password }),
       cache: "no-store",
     });

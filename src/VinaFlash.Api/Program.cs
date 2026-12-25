@@ -30,6 +30,8 @@ builder.Services.AddControllers();
 builder.Services.AddMemoryCache();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddSingleton(new VinaFlash.Application.Diagnostics.ErrorReporter(
+    builder.Configuration["Sentry:Dsn"], $"vinaflash-api@{typeof(Program).Assembly.GetName().Version}", builder.Environment.EnvironmentName, "api"));
 
 // Nội dung khóa học là JSON lớn, nén giúp mạng di động tải nhanh hơn. API không dùng cookie nên bật cho HTTPS an toàn.
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
@@ -84,6 +86,7 @@ var app = builder.Build();
 if (!isTestingEnv)
 {
     StartupConfigurationGuard.EnsureValid(app.Configuration, app.Environment);
+    StartupConfigurationGuard.LogDisabledServices(app.Configuration, app.Logger);
 }
 
 bool autoMigrate = app.Configuration.GetValue<bool>("Database:AutoMigrate");

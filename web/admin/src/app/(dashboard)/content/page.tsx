@@ -227,7 +227,7 @@ export default function ContentPage() {
   });
 
   const saveExerciseMutation = useMutation({
-    mutationFn: (payload: {
+    mutationFn: async (payload: {
       id?: string;
       lessonId: string;
       type: number;
@@ -236,6 +236,16 @@ export default function ContentPage() {
       explanation: string;
       payloadJson: string;
     }) => {
+      const issues = await apiFetch<string[]>("/api/admin/exercises/check", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (
+        issues.length > 0 &&
+        !window.confirm(`Câu hỏi còn ${issues.length} điểm nên xem lại:\n\n- ${issues.join("\n- ")}\n\nVẫn lưu?`)
+      ) {
+        throw new Error("Chưa lưu. Bạn sửa rồi lưu lại nhé.");
+      }
       if (payload.id) {
         return apiFetch(`/api/admin/exercises/${payload.id}`, {
           method: "PUT",

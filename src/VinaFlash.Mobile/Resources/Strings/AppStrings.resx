@@ -343,7 +343,7 @@
   <data name="A1MoThangChuong2" xml:space="preserve"><value>A1+ · Học từ Chương 2</value></data>
   <data name="A1CoBanMoBai2" xml:space="preserve"><value>A1 · Học từ Bài 2</value></data>
   <data name="A0MoiBatDauBai1" xml:space="preserve"><value>A0 · Bắt đầu từ Bài 1</value></data>
-  <data name="BanTraLoiDungCauLoFormat" xml:space="preserve"><value>Bạn trả lời đúng {0}/{1} câu ({2}%). Lộ trình đã được điều chỉnh phù hợp!</value></data>
+  <data name="BanTraLoiDungCauLoFormat" xml:space="preserve"><value>Bạn trả lời đúng {0}/{1} câu ({2}%).</value></data>
   <data name="CanOnLoiFormat" xml:space="preserve"><value>{0:0}% · Cần ôn ({1} lỗi)</value></data>
   <data name="HomNay030Xp0" xml:space="preserve"><value>Hôm nay: 0/30 XP · 0/20 Xu</value></data>
   <data name="TatCaChuDe" xml:space="preserve"><value>Tất cả chủ đề</value></data>
@@ -1146,4 +1146,97 @@
   <data name="GiayPhepHinhVe" xml:space="preserve"><value>Hình vẽ</value></data>
   <data name="GiayPhepThuVien" xml:space="preserve"><value>Thư viện và phông chữ</value></data>
   <data name="GiayPhepXemFormat" xml:space="preserve"><value>Xem giấy phép {0}</value></data>
+  <data name="VaoChuong2" xml:space="preserve"><value>Vào chương 2</value></data>
+  <data name="VaoBai2" xml:space="preserve"><value>Vào bài 2</value></data>
+  <data name="HocTuDau" xml:space="preserve"><value>Học từ đầu</value></data>
+  <data name="BaiDuocBoQua" xml:space="preserve"><value>Đã bỏ qua</value></data>
+  <data name="BaiBoQuaVanHocDuoc" xml:space="preserve"><value>Bạn đã bỏ qua bài này. Học vẫn được thưởng như bài mới.</value></data>
+  <data name="ChonNoiBatDau" xml:space="preserve"><value>Bạn muốn học tiếp từ đâu? Bài bỏ qua vẫn mở, học lúc nào cũng được.</value></data>
+  <data name="ChoTrong" xml:space="preserve"><value>chỗ trống</value></data>
+  <data name="ChoTrongDaDienFormat" xml:space="preserve"><value>Chỗ trống, đã điền {0}</value></data>
+  <data name="DaDienTuFormat" xml:space="preserve"><value>Đã điền {0}</value></data>
+  <data name="DaBoTuFormat" xml:space="preserve"><value>Đã bỏ {0}</value></data>
+  <data name="BanLaNguoiDauTien" xml:space="preserve"><value>Bạn là người đầu tiên của nhóm tuần này</value></data>
+  <data name="BanLaNguoiDauTienGiaiThich" xml:space="preserve"><value>Người học khác sẽ vào nhóm khi họ học bài trong tuần. Có bạn đua cùng thì vui hơn, rủ thêm một người nhé.</value></data>
+  <data name="MoiBanCungHoc" xml:space="preserve"><value>Mời bạn bè</value></data>
+  <data name="BanDaXemHet" xml:space="preserve"><value>Bạn đã xem hết tin.</value></data>
+  <data name="MayDangImLang" xml:space="preserve"><value>Máy đang để im lặng hoặc rung nên hiệu ứng âm thanh tạm tắt. Bật chuông máy để nghe lại.</value></data>
+  <data name="NapKimCuong" xml:space="preserve"><value>Nạp kim cương</value></data>
+  <data name="DangNhapDeNap" xml:space="preserve"><value>Đăng nhập để kim cương được cất an toàn trong tài khoản của bạn.</value></data>
+  <data name="NapTamDong" xml:space="preserve"><value>Đang tạm đóng</value></data>
+  <data name="NapTamDongMoTa" xml:space="preserve"><value>Hiện chưa nạp được. Bạn vẫn kiếm xu và kim cương khi học nhé.</value></data>
+  <data name="NhoPhuHuynh" xml:space="preserve"><value>Nhờ phụ huynh nhé</value></data>
+  <data name="NhoPhuHuynhMoTa" xml:space="preserve"><value>Bạn chưa đủ 16 tuổi nên chưa tự nạp được. Hãy nhờ bố mẹ hoặc người giám hộ. Mọi bài học vẫn miễn phí.</value></data>
+  <data name="NapLoiGioiThieu" xml:space="preserve"><value>Kim cương dùng để mua trang phục và tiện ích. Bài học, ôn tập và giải đấu luôn miễn phí.</value></data>
+  <data name="HoanTien" xml:space="preserve"><value>Hoàn tiền</value></data>
+  <data name="HoanTienMoTa" xml:space="preserve"><value>Nạp nhầm hoặc chưa dùng số kim cương vừa nạp thì nhắn hỗ trợ trong 7 ngày để được hoàn tiền.</value></data>
+  <data name="LichSuNap" xml:space="preserve"><value>Lịch sử nạp</value></data>
+  <data name="SoKimCuongFormat" xml:space="preserve"><value>{0} kim cương</value></data>
+  <data name="LoiNhat" xml:space="preserve"><value>Lợi nhất</value></data>
+  <data name="DonConCho" xml:space="preserve"><value>Còn đơn đang chờ</value></data>
+  <data name="DonConChoMoTa" xml:space="preserve"><value>Bạn đang có 3 đơn chờ chuyển tiền. Hoàn tất hoặc hủy bớt một đơn rồi tạo đơn mới nhé.</value></data>
+  <data name="XemDon" xml:space="preserve"><value>Xem đơn</value></data>
+  <data name="ChuaTaoDuocDon" xml:space="preserve"><value>Chưa tạo được đơn</value></data>
+  <data name="ChuaNapLanNao" xml:space="preserve"><value>Chưa nạp lần nào</value></data>
+  <data name="ChuaNapLanNaoMoTa" xml:space="preserve"><value>Mỗi lần nạp sẽ được ghi lại ở đây kèm mã đơn.</value></data>
+  <data name="MaDonFormat" xml:space="preserve"><value>Mã đơn {0}</value></data>
+  <data name="TiepTucNap" xml:space="preserve"><value>Tiếp tục nạp</value></data>
+  <data name="ToiCanHoTro" xml:space="preserve"><value>Cần hỗ trợ</value></data>
+  <data name="ThanhToan" xml:space="preserve"><value>Thanh toán</value></data>
+  <data name="ConLaiFormat" xml:space="preserve"><value>Còn {0}</value></data>
+  <data name="HetGioVanNhan" xml:space="preserve"><value>Hết giờ. Đã chuyển rồi thì vẫn được cộng.</value></data>
+  <data name="ConThieuTien" xml:space="preserve"><value>Còn thiếu tiền</value></data>
+  <data name="ConThieuTienMoTaFormat" xml:space="preserve"><value>Đã nhận {0}. Chuyển thêm {1} với đúng nội dung cũ là nhận được kim cương.</value></data>
+  <data name="MaQrChuyenTien" xml:space="preserve"><value>Mã QR chuyển tiền</value></data>
+  <data name="MoAppNganHang" xml:space="preserve"><value>Mở ngân hàng</value></data>
+  <data name="QuetBangDienThoai" xml:space="preserve"><value>Mở app ngân hàng trên điện thoại rồi quét mã này.</value></data>
+  <data name="LuuMaQr" xml:space="preserve"><value>Lưu mã</value></data>
+  <data name="NhoTraHo" xml:space="preserve"><value>Nhờ trả hộ</value></data>
+  <data name="NganHang" xml:space="preserve"><value>Ngân hàng</value></data>
+  <data name="NguoiNhan" xml:space="preserve"><value>Người nhận</value></data>
+  <data name="SoTaiKhoan" xml:space="preserve"><value>Số tài khoản</value></data>
+  <data name="SoTien" xml:space="preserve"><value>Số tiền</value></data>
+  <data name="NoiDung" xml:space="preserve"><value>Nội dung chuyển khoản</value></data>
+  <data name="GiuDungNoiDung" xml:space="preserve"><value>Giữ đúng nội dung để kim cương tự vào ví.</value></data>
+  <data name="ToiDaChuyen" xml:space="preserve"><value>Tôi đã chuyển</value></data>
+  <data name="HuyDon" xml:space="preserve"><value>Hủy đơn</value></data>
+  <data name="HuyDonHoi" xml:space="preserve"><value>Hủy đơn này?</value></data>
+  <data name="HuyDonMoTa" xml:space="preserve"><value>Nếu bạn đã chuyển tiền rồi thì đừng hủy, kim cương sẽ tới sau ít phút.</value></data>
+  <data name="Chep" xml:space="preserve"><value>Chép</value></data>
+  <data name="DaChepFormat" xml:space="preserve"><value>Đã chép: {0}</value></data>
+  <data name="DaLuuMaQr" xml:space="preserve"><value>Đã lưu mã QR vào thư viện ảnh</value></data>
+  <data name="TienChuaToi" xml:space="preserve"><value>Ngân hàng chưa báo tiền tới. Mình vẫn đang chờ giúp bạn.</value></data>
+  <data name="TimNganHang" xml:space="preserve"><value>Tìm ngân hàng</value></data>
+  <data name="KhongThayNganHang" xml:space="preserve"><value>Không thấy ngân hàng này. Bạn lưu mã QR rồi mở app ngân hàng để quét từ ảnh nhé.</value></data>
+  <data name="TuDienSan" xml:space="preserve"><value>Tự điền sẵn</value></data>
+  <data name="CanQuetTuAnh" xml:space="preserve"><value>Quét mã từ ảnh</value></data>
+  <data name="VuaDung" xml:space="preserve"><value>Vừa dùng</value></data>
+  <data name="ChonNganHang" xml:space="preserve"><value>Chọn ngân hàng</value></data>
+  <data name="ChonNganHangMoTa" xml:space="preserve"><value>Chọn app ngân hàng có trên máy này</value></data>
+  <data name="QuetTuAnh" xml:space="preserve"><value>Quét từ ảnh</value></data>
+  <data name="QuetTuAnhMoTaFormat" xml:space="preserve"><value>Đã lưu mã QR và chép nội dung. Trong {0}, chọn quét QR rồi lấy ảnh vừa lưu trong thư viện.</value></data>
+  <data name="TuNhapMoTaFormat" xml:space="preserve"><value>Đã chép nội dung chuyển khoản. Trong {0}, nhập số tài khoản, số tiền rồi dán nội dung.</value></data>
+  <data name="MoApp" xml:space="preserve"><value>Mở app</value></data>
+  <data name="ChuaMoDuocApp" xml:space="preserve"><value>Chưa mở được</value></data>
+  <data name="ChuaMoDuocAppMoTa" xml:space="preserve"><value>Bạn tự mở app ngân hàng rồi quét mã QR đã lưu nhé.</value></data>
+  <data name="BienNhan" xml:space="preserve"><value>Biên nhận</value></data>
+  <data name="MaDon" xml:space="preserve"><value>Mã đơn</value></data>
+  <data name="DenCuaHang" xml:space="preserve"><value>Đến cửa hàng</value></data>
+  <data name="KimCuongDaVaoVi" xml:space="preserve"><value>Kim cương đã vào ví!</value></data>
+  <data name="DonHetGio" xml:space="preserve"><value>Đơn đã hết giờ</value></data>
+  <data name="DonHetGioMoTa" xml:space="preserve"><value>Đã chuyển tiền rồi thì bạn đợi thêm ít phút, kim cương vẫn được cộng. Chưa chuyển thì tạo đơn mới nhé.</value></data>
+  <data name="DonDaHuy" xml:space="preserve"><value>Đơn đã hủy</value></data>
+  <data name="DonDaHuyMoTa" xml:space="preserve"><value>Lỡ chuyển tiền cho đơn này thì kim cương vẫn được cộng khi tiền tới.</value></data>
+  <data name="DonDaHoan" xml:space="preserve"><value>Đã hoàn tiền</value></data>
+  <data name="DonDaHoanMoTa" xml:space="preserve"><value>Tiền của đơn này đã được trả lại cho bạn.</value></data>
+  <data name="DonDangXem" xml:space="preserve"><value>Đang được xem lại</value></data>
+  <data name="DonDangXemMoTa" xml:space="preserve"><value>Đơn này cần người xem lại. Bạn nhắn hỗ trợ kèm mã đơn để được xử lý nhanh hơn.</value></data>
+  <data name="TaoDonMoi" xml:space="preserve"><value>Tạo đơn mới</value></data>
+  <data name="TtChoTien" xml:space="preserve"><value>Đang chờ tiền</value></data>
+  <data name="TtDaNap" xml:space="preserve"><value>Đã nạp xong</value></data>
+  <data name="DaChepMaDonFormat" xml:space="preserve"><value>Đã chép mã đơn {0}</value></data>
+  <data name="CoBanMoi" xml:space="preserve"><value>Có bản mới</value></data>
+  <data name="BanMoiFormat" xml:space="preserve"><value>VinaFlash {0} đã sẵn sàng. Bài học và tài khoản của bạn vẫn giữ nguyên khi cập nhật.</value></data>
+  <data name="TaiBanMoi" xml:space="preserve"><value>Tải bản mới</value></data>
+  <data name="DeLucKhac" xml:space="preserve"><value>Để lúc khác</value></data>
 </root>

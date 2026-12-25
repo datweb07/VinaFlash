@@ -48,6 +48,7 @@ coverage*.json
 # Secrets & Environment files
 .env
 .env.*
+!.env.example
 appsettings.Development.json
 appsettings.Local.json
 secrets.json
@@ -61,3 +62,15 @@ src/VinaFlash.Mobile/Platforms/Android/google-services.json
 # Khóa máy chủ Firebase: tuyệt đối không commit
 service-account*.json
 *firebase-adminsdk*.json
+
+# Khóa ký, tệp ghi mật khẩu
+signing.txt
+*.pfx
+*.p12
+
+# Câu lệnh làm việc và ảnh chụp tạm ở thư mục gốc
+/PROMPT_*.md
+/Screenshot_*.png
+
+# Sinh ra khi đóng gói MSIX
+BundleArtifacts/

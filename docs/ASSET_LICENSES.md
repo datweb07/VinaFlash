@@ -69,3 +69,15 @@ Lấy từ gói `@iconify/json` 2.2.573. Mọi hình được đưa về khung 6
 | `ev_snowflake.svg` | `fluent-emoji-flat:snowflake` | MIT | Đổi sang xanh của app |
 
 Ghi công trong app: Cài đặt → Giấy phép nguồn mở (`Views/Shell/LicensesPage.cs`).
+
+## Thêm ở đợt phát hành (25/12/2026)
+
+| Tên | Dùng ở | Giấy phép |
+|---|---|---|
+| [Nunito](https://github.com/googlefonts/nunito) | Phông chữ của app (`Resources/Fonts/`) và web (tải qua `next/font`) | SIL OFL 1.1, được đóng gói kèm app |
+| [QRCoder](https://github.com/codebude/QRCoder) 1.6.0 | Mã VietQR, mã mời bạn trong app | MIT |
+| [qrcode](https://github.com/soldair/node-qrcode) 1.5.4 | Mã QR ở trang tải | MIT |
+| [Plugin.Maui.Audio](https://github.com/jfversluis/Plugin.Maui.Audio) 5.0.0, [CommunityToolkit](https://github.com/CommunityToolkit/Maui) | App | MIT |
+| Danh sách và biểu trưng ngân hàng | `Resources/Raw/bank-apps.json` giữ tên và địa chỉ ảnh; ảnh tải từ VietQR lúc hiện, không đóng gói | Biểu trưng thuộc về từng ngân hàng, chỉ dùng để người mua nhận ra ngân hàng của mình |
+
+Thư viện web (Next.js, React, TanStack Query, Recharts, lucide-react, sonner, zod) đều là MIT hoặc ISC. Repo chưa có tệp `LICENSE`: mặc định người khác được xem nhưng không được dùng lại mã.

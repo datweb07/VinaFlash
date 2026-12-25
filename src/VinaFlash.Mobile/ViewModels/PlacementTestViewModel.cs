@@ -47,6 +47,12 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
     [ObservableProperty]
     private string _resultMessage = string.Empty;
 
+    [ObservableProperty]
+    private bool _canSkip;
+
+    [ObservableProperty]
+    private string _skipText = string.Empty;
+
     /// <summary>Chưa chọn thì nút đi tiếp mờ đi. Bài xếp lớp không báo đúng sai từng câu nên chỉ cần thế.</summary>
     public bool HasAnswer => _selectedOption is not null;
 
@@ -157,7 +163,7 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task SubmitAnswerAsync()
+    private void SubmitAnswer()
     {
         if (_selectedOption is null || _index >= _questions.Count) return;
 
@@ -174,47 +180,53 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
             return;
         }
 
-        await FinishPlacementAsync();
+        FinishPlacement();
     }
 
-    private async Task FinishPlacementAsync()
+    private void FinishPlacement()
     {
         ProgressRatio = 1.0;
-        double acc = _questions.Count > 0 ? (double)_correctCount / _questions.Count : 0;
+        int percent = _questions.Count > 0 ? (int)Math.Round(100.0 * _correctCount / _questions.Count) : 0;
+        int skip = PlacementPolicy.LessonsToSkip(_questions.Count, _correctCount);
 
-        var result = new SubmitPlacementRequest(_courseId, _questions.Count, _correctCount);
-        int unlockCount = acc >= 0.8 ? 3 : (acc >= 0.5 ? 1 : 0);
-
-        // Mở khóa cục bộ trên SQLite (offline-first)
-        var detail = await _learningRepository.GetCourseDetailAsync(_courseId);
-        if (detail is not null && unlockCount > 0)
-        {
-            await _learningRepository.UnlockByPlacementAsync(result,
-                detail.Units.SelectMany(u => u.Lessons).Take(unlockCount).Where(l => !l.IsCompleted).Select(l => l.Id).ToList());
-        }
-
-        // Best-effort đồng bộ lên server
-        try
-        {
-            var apiRes = await _apiClient.SubmitPlacementAsync(result);
-            if (apiRes.IsSuccess && apiRes.Value is not null)
-            {
-                await _learningRepository.ClearPendingPlacementAsync();
-                ResultLevel = apiRes.Value.RecommendedLevel;
-                ResultMessage = apiRes.Value.Message;
-                IsCompleted = true;
-                return;
-            }
-        }
-        catch
-        {
-        }
-
-        ResultLevel = acc >= 0.8 ? AppStrings.A1MoThangChuong2 : (acc >= 0.5 ? AppStrings.A1CoBanMoBai2 : AppStrings.A0MoiBatDauBai1);
-        ResultMessage = string.Format(AppStrings.BanTraLoiDungCauLoFormat, _correctCount, _questions.Count, Math.Round(acc * 100));
+        CanSkip = skip > 0;
+        SkipText = skip >= 3 ? AppStrings.VaoChuong2 : AppStrings.VaoBai2;
+        ResultLevel = skip >= 3 ? AppStrings.A1MoThangChuong2 : skip > 0 ? AppStrings.A1CoBanMoBai2 : AppStrings.A0MoiBatDauBai1;
+        ResultMessage = string.Format(AppStrings.BanTraLoiDungCauLoFormat, _correctCount, _questions.Count, percent)
+            + (skip > 0 ? "\n" + AppStrings.ChonNoiBatDau : "");
+        // Chưa chọn thì chưa mở bài nào
         IsCompleted = true;
     }
 
     [RelayCommand]
-    private async Task CloseAsync() => await Shell.Current.GoToAsync("..");
+    private Task SkipAheadAsync() => ChooseAsync(skipAhead: true);
+
+    [RelayCommand]
+    private Task StartFromBeginningAsync() => ChooseAsync(skipAhead: false);
+
+    private async Task ChooseAsync(bool skipAhead)
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        try
+        {
+            var choice = new SubmitPlacementRequest(_courseId, _questions.Count, _correctCount, skipAhead);
+            await _learningRepository.ApplyPlacementAsync(choice);
+            await Shell.Current.GoToAsync("..");
+
+            // Gửi được thì gửi ngay; khách hoặc mất mạng thì lần đồng bộ sau sẽ gửi
+            bool sent = skipAhead
+                ? (await _apiClient.SubmitPlacementAsync(choice)).IsSuccess
+                : (await _apiClient.ResetPlacementAsync(_courseId)).IsSuccess;
+            if (sent) await _learningRepository.ClearPendingPlacementAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 }

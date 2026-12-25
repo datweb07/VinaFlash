@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/privacy", "/delete-account", "/feedback", "/login", "/api/auth/login", "/icon.png", "/apple-icon.png", "/logo.png"];
+const PUBLIC_PATHS = ["/about", "/download", "/terms", "/refund", "/contact", "/privacy", "/delete-account", "/feedback", "/login", "/api/auth/login", "/icon.png", "/apple-icon.png", "/logo.png"];
 const STATIC_ASSET_REGEX = /\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|otf|css|js|map)$/i;
 
 export function middleware(request: NextRequest) {
@@ -22,6 +22,8 @@ export function middleware(request: NextRequest) {
     Boolean(request.cookies.get("vf_admin_refresh")?.value);
 
   if (!hasSession) {
+    // Khách mở tên miền trống thì thấy trang giới thiệu, không phải màn đăng nhập quản trị
+    if (pathname === "/") return NextResponse.redirect(new URL("/about", request.url));
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);

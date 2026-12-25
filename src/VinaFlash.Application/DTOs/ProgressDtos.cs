@@ -100,7 +100,20 @@ public sealed record PlacementTestDto(
 public sealed record SubmitPlacementRequest(
     Guid CourseId,
     int TotalQuestions,
-    int CorrectCount);
+    int CorrectCount,
+    bool SkipAhead = true);
+
+/// <summary>Đạt bao nhiêu thì được bỏ qua mấy bài đầu: máy và máy chủ dùng chung một luật.</summary>
+public static class PlacementPolicy
+{
+    public static int LessonsToSkip(int totalQuestions, int correctCount) =>
+        totalQuestions <= 0 ? 0 : ((double)Math.Clamp(correctCount, 0, totalQuestions) / totalQuestions) switch
+        {
+            >= 0.8 => 3, // cả chương 1
+            >= 0.5 => 1,
+            _ => 0
+        };
+}
 
 public sealed record PlacementResultDto(
     string RecommendedLevel,

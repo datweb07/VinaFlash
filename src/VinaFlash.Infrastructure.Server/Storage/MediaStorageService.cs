@@ -29,6 +29,12 @@ public sealed record PresignedUploadResult(
 public interface IMediaStorageService
 {
     bool IsCloudConfigured { get; }
+
+    /// <summary>true khi tệp phải gửi qua máy chủ này để ký, thay vì trình duyệt đẩy thẳng lên kho.</summary>
+    bool UploadsThroughServer => false;
+
+    /// <summary>Đẩy tệp lên kho và trả địa chỉ công khai. Chỉ gọi khi <see cref="UploadsThroughServer"/>.</summary>
+    Task<string> UploadAsync(string storageKey, string contentType, Stream content, CancellationToken ct) => throw new NotSupportedException();
     PresignedUploadResult CreatePresignedPutUrl(
         Guid assetId,
         string storageKey,

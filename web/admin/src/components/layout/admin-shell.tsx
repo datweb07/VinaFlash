@@ -7,6 +7,7 @@ import { useTheme } from "next-themes";
 import {
   Activity,
   Award,
+  Banknote,
   BookOpen,
   CalendarHeart,
   Coins,
@@ -35,6 +36,7 @@ const NAV_ITEMS = [
   { href: "/workflow", label: "Duyệt nội dung", icon: FileCheck2 },
   { href: "/events", label: "Sự kiện theo mùa", icon: CalendarHeart },
   { href: "/economy", label: "Xu và cửa hàng", icon: Coins },
+  { href: "/payments", label: "Nạp tiền", icon: Banknote },
   { href: "/moderation", label: "Kiểm duyệt & Gian lận", icon: ShieldAlert },
   { href: "/campaigns", label: "Chiến dịch & AI", icon: Megaphone },
   { href: "/support", label: "Hỗ trợ người dùng", icon: Headphones },

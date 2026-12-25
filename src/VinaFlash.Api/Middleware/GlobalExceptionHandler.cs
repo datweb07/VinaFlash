@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using VinaFlash.Application.Diagnostics;
 
 namespace VinaFlash.Api.Middleware;
 
@@ -11,13 +12,16 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
 {
     private readonly ILogger<GlobalExceptionHandler> _logger;
     private readonly IHostEnvironment _environment;
+    private readonly ErrorReporter _errors;
 
     public GlobalExceptionHandler(
         ILogger<GlobalExceptionHandler> logger,
-        IHostEnvironment environment)
+        IHostEnvironment environment,
+        ErrorReporter errors)
     {
         _logger = logger;
         _environment = environment;
+        _errors = errors;
     }
 
     public async ValueTask<bool> TryHandleAsync(
@@ -42,6 +46,13 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
                 httpContext.Request.Method,
                 httpContext.Request.Path,
                 httpContext.TraceIdentifier);
+
+            if (_errors.IsConfigured)
+            {
+                // Mẫu đường dẫn, không phải đường dẫn thật: mã người dùng hay mã đơn không được lọt ra ngoài
+                string route = (httpContext.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "unknown";
+                _ = _errors.SendAsync(_errors.Describe(exception, $"{httpContext.Request.Method} {route}"));
+            }
         }
         else
         {

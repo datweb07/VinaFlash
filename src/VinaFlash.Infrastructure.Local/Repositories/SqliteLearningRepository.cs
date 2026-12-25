@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using SQLite;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Exercises;
 using VinaFlash.Application.Interfaces;
@@ -60,7 +61,7 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
 
         int existingCourses = await conn.Table<CourseRecord>().CountAsync().ConfigureAwait(false);
         int existingUnits = await conn.Table<UnitRecord>().Where(u => u.CourseId == seed.Id).CountAsync().ConfigureAwait(false);
-        if (existingCourses > 0 && existingUnits >= seed.Units.Count)
+        if (existingCourses > 0 && existingUnits >= seed.Units.Count && !await HasOldSeedAsync(conn, seed).ConfigureAwait(false))
         {
             return;
         }
@@ -82,6 +83,23 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
             seed.Id, seed.Slug, seed.Title, seed.Description, seed.Level, now, string.Empty, units);
 
         await SaveCourseBundleAsync(bundle, ct).ConfigureAwait(false);
+    }
+
+    private bool _seedCompared;
+
+    /// <summary>
+    /// Bài kèm sẵn trong app đã đổi sau khi cập nhật app. Bài tải từ máy chủ có mã phiên bản riêng nên không đụng tới.
+    /// Mỗi lần mở app chỉ so một lần.
+    /// </summary>
+    private async Task<bool> HasOldSeedAsync(SQLiteAsyncConnection conn, SeedCourse seed)
+    {
+        if (_seedCompared) return false;
+        _seedCompared = true;
+        if (await conn.FindAsync<CourseRecord>(seed.Id).ConfigureAwait(false) is not { CachedETag: null }) return false;
+
+        var saved = (await conn.Table<ExerciseRecord>().ToListAsync().ConfigureAwait(false)).ToDictionary(e => e.Id);
+        return seed.Units.SelectMany(u => u.Lessons).SelectMany(l => l.Exercises).Any(e =>
+            !saved.TryGetValue(e.Id, out var row) || row.Prompt != e.Prompt || row.Explanation != e.Explanation || row.PayloadJson != e.Payload.GetRawText());
     }
 
     public async Task SaveCourseBundleAsync(CourseBundleDto bundle, CancellationToken ct = default)
@@ -211,6 +229,8 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
         var allExercises = await conn.Table<ExerciseRecord>().ToListAsync().ConfigureAwait(false);
         var allAttempts = await conn.Table<LessonAttemptRecord>().ToListAsync().ConfigureAwait(false);
 
+        var skipped = (await conn.Table<PlacementSkipRecord>().ToListAsync().ConfigureAwait(false)).Select(s => s.LessonId).ToHashSet();
+
         var exerciseCounts = allExercises.GroupBy(e => e.LessonId).ToDictionary(g => g.Key, g => g.Count());
         var bestByLesson = allAttempts
             .GroupBy(a => a.LessonId)
@@ -233,14 +253,15 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
             {
                 bestByLesson.TryGetValue(l.Id, out var stat);
                 bool isCompleted = stat.IsPassed;
-                bool isUnlocked = previousCompleted || isCompleted;
+                bool isSkipped = !isCompleted && skipped.Contains(l.Id);
+                bool isUnlocked = previousCompleted || isCompleted || isSkipped;
 
                 lessonDtos.Add(new LessonSummaryDto(
                     l.Id, l.UnitId, l.Title, l.Description, l.SortOrder, l.XpReward,
                     exerciseCounts.GetValueOrDefault(l.Id, 0),
-                    isCompleted, isUnlocked, stat.BestScore, l.UpdatedAt));
+                    isCompleted, isUnlocked, stat.BestScore, l.UpdatedAt, isSkipped));
 
-                previousCompleted = isCompleted;
+                previousCompleted = isCompleted || isSkipped;
             }
 
             unitDtos.Add(new UnitDto(u.Id, u.CourseId, u.Title, u.Description, u.SortOrder, lessonDtos, u.UpdatedAt));
@@ -378,33 +399,25 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
         await conn.InsertOrReplaceAsync(stats).ConfigureAwait(false);
     }
 
-    public async Task UnlockByPlacementAsync(SubmitPlacementRequest result, IReadOnlyList<Guid> lessonIds, CancellationToken ct = default)
+    public async Task ApplyPlacementAsync(SubmitPlacementRequest result, CancellationToken ct = default)
     {
+        var course = await GetCourseDetailAsync(result.CourseId, ct).ConfigureAwait(false);
+        if (course is null) return;
         var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
-        var now = _clock.UtcNow;
-        foreach (var lessonId in lessonIds)
+        int count = result.SkipAhead ? PlacementPolicy.LessonsToSkip(result.TotalQuestions, result.CorrectCount) : 0;
+
+        // Chỉ có một khóa trên máy, và lựa chọn mới luôn thay lựa chọn cũ
+        await conn.DeleteAllAsync<PlacementSkipRecord>().ConfigureAwait(false);
+        foreach (var lesson in course.Units.SelectMany(u => u.Lessons).Take(count))
         {
-            await conn.InsertAsync(new LessonAttemptRecord
-            {
-                Id = Guid.NewGuid(),
-                LessonId = lessonId,
-                TotalQuestions = Math.Max(1, result.TotalQuestions),
-                CorrectCount = result.CorrectCount,
-                WrongCount = Math.Max(0, result.TotalQuestions - result.CorrectCount),
-                DurationSeconds = 30,
-                IsPassed = true,
-                // Không gửi như một lượt học, nếu không máy chủ sẽ cộng XP; gửi qua kết quả xếp lớp
-                IsSynced = true,
-                CompletedAt = now,
-                CreatedAt = now,
-                UpdatedAt = now
-            }).ConfigureAwait(false);
+            await conn.InsertAsync(new PlacementSkipRecord { LessonId = lesson.Id }).ConfigureAwait(false);
         }
 
         var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
         stats.PendingPlacementCourseId = result.CourseId.ToString();
         stats.PendingPlacementTotal = result.TotalQuestions;
         stats.PendingPlacementCorrect = result.CorrectCount;
+        stats.PendingPlacementRestart = !result.SkipAhead;
         await conn.InsertOrReplaceAsync(stats).ConfigureAwait(false);
     }
 
@@ -413,7 +426,7 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
         var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
         var stats = await GetOrCreateStatsRecordAsync(conn).ConfigureAwait(false);
         return Guid.TryParse(stats.PendingPlacementCourseId, out var courseId)
-            ? new SubmitPlacementRequest(courseId, stats.PendingPlacementTotal, stats.PendingPlacementCorrect)
+            ? new SubmitPlacementRequest(courseId, stats.PendingPlacementTotal, stats.PendingPlacementCorrect, !stats.PendingPlacementRestart)
             : null;
     }
 
@@ -499,6 +512,15 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
         var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
         foreach (var r in remoteAttempts)
         {
+            if (r.Source == LessonAttemptSource.Placement)
+            {
+                // Lựa chọn trên máy chưa gửi đi thì mới hơn thứ máy chủ đang giữ
+                if (await GetPendingPlacementAsync(ct).ConfigureAwait(false) is not null) continue;
+                if (r.IsDeleted) await conn.DeleteAsync<PlacementSkipRecord>(r.LessonId).ConfigureAwait(false);
+                else await conn.InsertOrReplaceAsync(new PlacementSkipRecord { LessonId = r.LessonId }).ConfigureAwait(false);
+                continue;
+            }
+
             await conn.InsertOrReplaceAsync(new LessonAttemptRecord
             {
                 Id = r.Id,
@@ -516,6 +538,9 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
                 UpdatedAt = r.UpdatedAt.ToUniversalTime()
             }).ConfigureAwait(false);
         }
+
+        // Máy chủ bản cũ chưa phân biệt nguồn gốc
+        await LocalDbContext.MoveFakeAttemptsAsync(conn).ConfigureAwait(false);
     }
 
     public async Task ApplyRemoteProfileStatsAsync(SyncUserProfileStatsDto remoteStats, CancellationToken ct = default)

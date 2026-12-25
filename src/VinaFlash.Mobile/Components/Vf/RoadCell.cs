@@ -82,6 +82,10 @@ public sealed class RoadCell : ContentView
             var title = new Label { Text = node.Title, FontFamily = "NunitoBold", FontSize = DesignTokens.FontCaption, HorizontalTextAlignment = TextAlignment.Center, MaximumWidthRequest = 144 };
             title.SetAppThemeColor(Label.TextColorProperty, ThemeTokenHelper.Get("TextSecondaryLight"), ThemeTokenHelper.Get("TextSecondaryDark"));
             stack.Add(title);
+            if (node.IsSkipped)
+            {
+                title.Text = $"{node.Title}\n{AppStrings.BaiDuocBoQua}";
+            }
         }
 
         var cell = new Grid { Padding = new Thickness(0, 9) };
@@ -174,8 +178,10 @@ public sealed class RoadCell : ContentView
     {
         var node = item.Node;
         string tone = node.UnitNumber % 2 == 1 ? "Primary" : "Secondary";
-        Color face = Themed(node.IsUnlocked ? $"{tone}Light" : null, "SurfaceElevated"), shadow = Themed(node.IsUnlocked ? $"{tone}ShadowLight" : null, "Border");
-        var ink = node.IsUnlocked ? ThemeTokenHelper.Get("OnColor") : ThemeTokenHelper.Themed("TextMuted");
+        // Bài được bỏ qua: nền nhạt, viền và hình màu chương. Khác bài đã xong (đặc màu, dấu tích) và bài khóa (xám, ổ khóa)
+        bool solid = node.IsUnlocked && !node.IsSkipped;
+        Color face = Themed(solid ? $"{tone}Light" : null, "SurfaceElevated"), shadow = Themed(node.IsUnlocked ? $"{tone}{(solid ? "Shadow" : "")}Light" : null, "Border");
+        var ink = solid ? ThemeTokenHelper.Get("OnColor") : node.IsSkipped ? ThemeTokenHelper.Get($"{tone}Light") : ThemeTokenHelper.Themed("TextMuted");
         var glyph = node.Kind == RoadNodeKind.Review ? VfGlyphs.Review : VfGlyphs.Of(LessonTopics.Of(node.Title));
 
         var holder = new Grid { WidthRequest = NodeSize, HeightRequest = NodeSize, HorizontalOptions = LayoutOptions.Center };
@@ -206,7 +212,7 @@ public sealed class RoadCell : ContentView
         var top = Disc(face, LayoutOptions.Start);
         var symbol = VfGlyphs.Draw(glyph, 32, ink);
         var layers = new Grid();
-        if (node.IsUnlocked)
+        if (solid)
         {
             layers.Add(new BoxView
             {
@@ -226,7 +232,7 @@ public sealed class RoadCell : ContentView
         else if (node.IsCompleted) holder.Add(Corner(VfGlyphs.Check, null, "Canvas"));
 
         AddTap(holder, item, top,
-            $"{node.Title}, {(node.IsCompleted ? AppStrings.DaXong : node.IsCurrent ? AppStrings.BaiDangHoc : node.IsUnlocked ? AppStrings.DaMo : AppStrings.DangKhoa)}",
+            $"{node.Title}, {(node.IsCompleted ? AppStrings.DaXong : node.IsCurrent ? AppStrings.BaiDangHoc : node.IsSkipped ? AppStrings.BaiDuocBoQua : node.IsUnlocked ? AppStrings.DaMo : AppStrings.DangKhoa)}",
             padlock ?? symbol);
         if (IsPending(node)) PrepareUnlock();
         return holder;

@@ -44,7 +44,8 @@ public sealed record TranslatePayload(
 public sealed record WordOrderPayload(
     string SourceText,
     IReadOnlyList<string> CorrectTokens,
-    IReadOnlyList<string>? DistractorTokens = null)
+    IReadOnlyList<string>? DistractorTokens = null,
+    IReadOnlyList<IReadOnlyList<string>>? AlternativeOrders = null)
 {
     /// <summary>Kho từ cho người học: từ đúng lẫn từ gây nhiễu, đã xáo.</summary>
     public IReadOnlyList<string> ShuffledTokens() =>

@@ -141,6 +141,13 @@ public static class DependencyInjection
         services.AddScoped<VinaFlash.Application.Interfaces.IPasswordService, VinaFlash.Infrastructure.Server.Identity.PasswordService>();
         services.AddSingleton<VinaFlash.Infrastructure.Server.Services.FcmAccessTokenProvider>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.ICampaignSender, VinaFlash.Infrastructure.Server.Services.CampaignSender>();
+        services.Configure<VinaFlash.Infrastructure.Server.Payments.PaymentOptions>(
+            configuration.GetSection(VinaFlash.Infrastructure.Server.Payments.PaymentOptions.SectionName));
+        services.PostConfigure<VinaFlash.Infrastructure.Server.Payments.PaymentOptions>(o =>
+            configuration.GetSection(VinaFlash.Infrastructure.Server.Payments.SepayOptions.SectionName).Bind(o.Sepay));
+        services.AddHttpClient<VinaFlash.Infrastructure.Server.Payments.ISepayClient, VinaFlash.Infrastructure.Server.Payments.SepayClient>();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Payments.IPaymentService, VinaFlash.Infrastructure.Server.Payments.PaymentService>();
+        services.AddScoped<IScheduledJob, VinaFlash.Infrastructure.Server.Payments.PaymentReconcileJob>();
         services.AddScoped<IScheduledJob, RemindersJob>();
         services.AddScoped<IScheduledJob, LeagueSettleJob>();
         services.AddScoped<IScheduledJob, DailyMaintenanceJob>();
@@ -149,7 +156,16 @@ public static class DependencyInjection
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAuditLogService, VinaFlash.Infrastructure.Server.Services.AuditLogService>();
         services.Configure<VinaFlash.Infrastructure.Server.Storage.R2StorageOptions>(
             configuration.GetSection(VinaFlash.Infrastructure.Server.Storage.R2StorageOptions.SectionName));
-        services.AddSingleton<VinaFlash.Infrastructure.Server.Storage.IMediaStorageService, VinaFlash.Infrastructure.Server.Storage.MediaStorageService>();
+        services.Configure<VinaFlash.Infrastructure.Server.Storage.CloudinaryOptions>(
+            configuration.GetSection(VinaFlash.Infrastructure.Server.Storage.CloudinaryOptions.SectionName));
+        services.AddSingleton<VinaFlash.Infrastructure.Server.Storage.MediaStorageService>();
+        services.AddHttpClient<VinaFlash.Infrastructure.Server.Storage.CloudinaryStorageService>();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Storage.IMediaStorageService>(sp =>
+            VinaFlash.Infrastructure.Server.Storage.MediaProvider.UsesCloudinary(configuration)
+                ? sp.GetRequiredService<VinaFlash.Infrastructure.Server.Storage.CloudinaryStorageService>()
+                : sp.GetRequiredService<VinaFlash.Infrastructure.Server.Storage.MediaStorageService>());
+        services.AddHttpClient<VinaFlash.Infrastructure.Server.Services.IHumanCheck, VinaFlash.Infrastructure.Server.Services.TurnstileHumanCheck>();
+        services.AddHttpClient<VinaFlash.Infrastructure.Server.Services.IServiceHealth, VinaFlash.Infrastructure.Server.Services.ServiceHealth>(c => c.Timeout = TimeSpan.FromSeconds(15));
 
         return services;
     }

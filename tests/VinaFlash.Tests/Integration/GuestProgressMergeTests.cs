@@ -100,33 +100,127 @@ public sealed class GuestProgressMergeTests : IClassFixture<VinaFlashApiFactory>
         (await learning.GetPendingPreferencesAsync()).Should().BeNull();
     }
 
-    [Fact]
-    public async Task GuestPlacement_UnlocksLessons_WithoutXpOrStreak()
+    [Theory]
+    [InlineData(0, true, 0)]
+    [InlineData(3, true, 1)]
+    [InlineData(5, true, 3)]
+    [InlineData(6, true, 3)]
+    [InlineData(0, false, 0)]
+    [InlineData(3, false, 0)]
+    [InlineData(5, false, 0)]
+    [InlineData(6, false, 0)]
+    public async Task Placement_SkipsLessons_WithoutCountingThemAsLearned(int correct, bool skipAhead, int skipped)
     {
-        var clock = new SystemDateTimeProvider();
-        var decks = new SqliteDeckRepository(_dbContext, clock);
-        var cards = new SqliteCardRepository(_dbContext, clock);
-        var logs = new SqliteReviewLogRepository(_dbContext);
-        var learning = new SqliteLearningRepository(_dbContext, decks, cards, new XpStreakCalculator(), clock);
+        var (learning, sync, account) = await SignInAsync(_dbContext, beforeSync: async guest =>
+        {
+            // Làm bài kiểm tra lúc còn là khách
+            var course = (await guest.GetCoursesAsync())[0];
+            await guest.ApplyPlacementAsync(new SubmitPlacementRequest(course.Id, 6, correct, skipAhead));
+            await AssertRoadAsync(guest, skipped);
+        });
+
+        // Đăng nhập sau
+        (await sync.SyncNowAsync()).IsSuccess.Should().BeTrue();
+        (await sync.SyncNowAsync()).IsSuccess.Should().BeTrue();
+        await AssertRoadAsync(learning, skipped);
+        (await learning.GetPendingPlacementAsync()).Should().BeNull();
+        var server = await _factory.WithDbAsync(async db => (
+            Attempts: await db.LessonAttempts.CountAsync(a => a.UserId == account.Id),
+            Skips: await db.PlacementSkips.CountAsync(a => a.UserId == account.Id)));
+        server.Should().Be((0, skipped));
+
+        // Máy thứ hai của cùng tài khoản, rồi đổi ý ở máy thứ hai
+        var path2 = _dbPath + ".2";
+        await using (var db2 = new LocalDbContext(new LocalDatabaseOptions(path2)))
+        {
+            var (second, sync2, _) = await SignInAsync(db2, account);
+            (await sync2.SyncNowAsync()).IsSuccess.Should().BeTrue();
+            await AssertRoadAsync(second, skipped);
+            await second.ApplyPlacementAsync(new SubmitPlacementRequest((await second.GetCoursesAsync())[0].Id, 6, correct, SkipAhead: false));
+            (await sync2.SyncNowAsync()).IsSuccess.Should().BeTrue();
+        }
+
+        File.Delete(path2);
+        (await sync.SyncNowAsync()).IsSuccess.Should().BeTrue();
+        await AssertRoadAsync(learning, 0);
+    }
+
+    [Fact]
+    public async Task FirstLesson_CompletesOnlyItself_AndSkippedLessonStillEarnsXp()
+    {
+        var (learning, _, _) = await SignInAsync(_dbContext);
+        var course = (await learning.GetCoursesAsync())[0];
+        var first = (await learning.GetCourseDetailAsync(course.Id))!.Units[0].Lessons[0];
+        await learning.ApplyPlacementAsync(new SubmitPlacementRequest(course.Id, 6, 6));
+        (await learning.RecordAttemptLocallyAsync(first.Id, 8, 8, 0, 60)).ProvisionalXpAwarded.Should().BeGreaterThan(0);
+
+        var road = (await learning.GetCourseDetailAsync(course.Id))!.Units.SelectMany(u => u.Lessons).ToList();
+        road.Where(l => l.IsCompleted).Should().ContainSingle().Which.Id.Should().Be(first.Id);
+        road.Count(l => l.IsSkipped).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task OldFakeAttempts_OnDevice_BecomeSkips_AndRealCappedAttemptsStay()
+    {
+        var (learning, _, _) = await SignInAsync(_dbContext);
         var course = (await learning.GetCoursesAsync())[0];
         var lessons = (await learning.GetCourseDetailAsync(course.Id))!.Units.SelectMany(u => u.Lessons).ToList();
+        var now = DateTime.UtcNow;
+        SyncLessonAttemptDto Row(Guid lesson, int xp, DateTime at) => new(Guid.NewGuid(), lesson, 6, 6, 0, 30, xp, true, at, at, at, false);
 
-        await learning.UnlockByPlacementAsync(new SubmitPlacementRequest(course.Id, 6, 6), lessons.Take(3).Select(l => l.Id).ToList());
+        // Hai bài giả từ máy chủ bản cũ; bài thứ ba học thật, lượt sau chạm trần XP trong ngày
+        await learning.ApplyRemoteAttemptsAsync([Row(lessons[0].Id, 0, now), Row(lessons[1].Id, 0, now), Row(lessons[2].Id, 40, now.AddHours(-1)), Row(lessons[2].Id, 0, now)]);
 
-        (await learning.GetProfileStatsAsync()).Should().Match<LocalProfileStatsDto>(s => s.TotalXp == 0 && s.CurrentStreak == 0);
-        (await learning.GetCourseDetailAsync(course.Id))!.Units.SelectMany(u => u.Lessons).Take(4).Should().OnlyContain(l => l.IsUnlocked);
+        var road = (await learning.GetCourseDetailAsync(course.Id))!.Units.SelectMany(u => u.Lessons).ToList();
+        road.Take(3).Select(l => (l.IsCompleted, l.IsSkipped)).Should().Equal((false, true), (false, true), (true, false));
+        (await learning.GetCoursesAsync())[0].CompletedLessons.Should().Be(1);
+    }
 
+    [Fact]
+    public async Task OldFakeAttempts_OnServer_AreMovedOnce()
+    {
         var account = await _factory.CreateAccountAsync();
-        var tokens = new MemoryTokenStorage(account.Auth);
-        var sync = new LocalSyncService(_dbContext, decks, cards, logs, learning, new VinaFlashApiClient(account.Client, tokens, clock), tokens);
-        (await sync.SyncNowAsync()).IsSuccess.Should().BeTrue();
-        (await sync.SyncNowAsync()).IsSuccess.Should().BeTrue();
+        await _factory.WithDbAsync(async db =>
+        {
+            if (!db.Database.IsNpgsql()) return 0; // câu lệnh chỉ viết cho PostgreSQL, CI chạy ở bước postgres-tests
+            var lessons = await db.Lessons.OrderBy(l => l.Unit!.SortOrder).ThenBy(l => l.SortOrder).Select(l => l.Id).Take(3).ToListAsync();
+            var now = DateTime.UtcNow;
+            void Add(Guid lesson, int xp, DateTime at) => db.LessonAttempts.Add(new() { UserId = account.Id, LessonId = lesson, TotalQuestions = 6, CorrectCount = 6, DurationSeconds = 30, XpAwarded = xp, IsPassed = true, CompletedAt = at, CreatedAt = at, UpdatedAt = at });
+            Add(lessons[0], 0, now);
+            Add(lessons[1], 0, now);
+            Add(lessons[2], 40, now.AddHours(-1));
+            Add(lessons[2], 0, now);
+            await db.SaveChangesAsync();
+            for (int i = 0; i < 2; i++) await db.Database.ExecuteSqlRawAsync(VinaFlash.Infrastructure.Server.Persistence.Migrations.SeparatePlacementSkips.MoveFakeAttemptsSql);
 
-        var server = await _factory.WithDbAsync(async db => (
-            Passed: await db.LessonAttempts.CountAsync(a => a.UserId == account.Id && a.IsPassed),
-            Xp: await db.UserProfileStats.Where(s => s.UserId == account.Id).SumAsync(s => s.TotalXp)));
-        server.Should().Be((3, 0));
-        (await learning.GetPendingPlacementAsync()).Should().BeNull();
+            (await db.LessonAttempts.CountAsync(a => a.UserId == account.Id)).Should().Be(2);
+            (await db.PlacementSkips.Where(s => s.UserId == account.Id).Select(s => s.LessonId).ToListAsync()).Should().BeEquivalentTo(lessons.Take(2));
+            return 0;
+        });
+    }
+
+    private static async Task AssertRoadAsync(ILocalLearningRepository learning, int skipped)
+    {
+        var course = (await learning.GetCoursesAsync())[0];
+        course.CompletedLessons.Should().Be(0);
+        var lessons = (await learning.GetCourseDetailAsync(course.Id))!.Units.SelectMany(u => u.Lessons).ToList();
+        lessons.Should().OnlyContain(l => !l.IsCompleted);
+        lessons.Select(l => l.IsSkipped).Should().Equal(lessons.Select((_, i) => i < skipped));
+        lessons.Select(l => l.IsUnlocked).Should().Equal(lessons.Select((_, i) => i <= skipped));
+        (await learning.GetProfileStatsAsync()).Should().Match<LocalProfileStatsDto>(s => s.TotalXp == 0 && s.CurrentStreak == 0);
+    }
+
+    private async Task<(SqliteLearningRepository Learning, LocalSyncService Sync, TestAccount Account)> SignInAsync(
+        LocalDbContext database, TestAccount? account = null, Func<ILocalLearningRepository, Task>? beforeSync = null)
+    {
+        var clock = new SystemDateTimeProvider();
+        var decks = new SqliteDeckRepository(database, clock);
+        var cards = new SqliteCardRepository(database, clock);
+        var learning = new SqliteLearningRepository(database, decks, cards, new XpStreakCalculator(), clock);
+        if (beforeSync is not null) await beforeSync(learning);
+        account ??= await _factory.CreateAccountAsync();
+        var tokens = new MemoryTokenStorage(account.Auth);
+        return (learning, new LocalSyncService(database, decks, cards, new SqliteReviewLogRepository(database), learning, new VinaFlashApiClient(account.Client, tokens, clock), tokens), account);
     }
 
     private sealed class MemoryTokenStorage(AuthResponse auth) : ITokenStorageService

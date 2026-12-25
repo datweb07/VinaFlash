@@ -31,10 +31,9 @@ public sealed class ProfilePage : VfPage
         if (Body.Count == 0 || Body[0] is EmptyState)
         {
             Body.Clear();
-            foreach (double height in new double[] { 120, 40, 72, 72, 72 })
-            {
-                Body.Add(new SkeletonBox { BoxHeight = height });
-            }
+            var bones = PageBones.For(PageShape.Profile);
+            bones.Margin = new Thickness(-DesignTokens.Space20, 0); // thân trang đã có lề sẵn
+            Body.Add(bones);
         }
 
         try

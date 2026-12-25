@@ -1,3 +1,4 @@
+.env
 node_modules
 .next
 out
@@ -5,3 +6,4 @@ out
 .env*.local
 *.tsbuildinfo
 next-env.d.ts
+!.env.example

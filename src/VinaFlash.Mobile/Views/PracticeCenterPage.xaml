@@ -223,7 +223,7 @@
             <components:VfProgressBar x:Name="SessionProgress" Grid.Row="0" Margin="16,10" Progress="{Binding QuestionProgressRatio}" Tone="Success" />
 
             <ScrollView x:Name="Scroller" Grid.Row="1">
-                <Grid x:Name="Exercise" RowDefinitions="Auto,*" RowSpacing="20" Padding="16,4,16,16">
+                <Grid x:Name="Exercise" RowDefinitions="Auto,*,Auto,3*" RowSpacing="8" Padding="16,4,16,16">
                     <VerticalStackLayout Spacing="16">
                         <Label Text="{Binding CurrentPrompt}" Style="{StaticResource VfTitle}" />
 
@@ -241,7 +241,7 @@
                                Style="{StaticResource VfCaption}" />
                     </VerticalStackLayout>
 
-                    <Grid Grid.Row="1" VerticalOptions="Center">
+                    <Grid Grid.Row="2">
                         <!-- Trắc nghiệm -->
                         <VerticalStackLayout IsVisible="{Binding IsChoiceQuestion}"
                                              BindableLayout.ItemsSource="{Binding ChoiceItems}"
@@ -281,12 +281,14 @@
                             </FlexLayout>
                         </VerticalStackLayout>
 
-                        <!-- Tự luận / Điền từ / Nghe gõ -->
+                        <components:FillBlankView x:Name="BlankBox" IsVisible="{Binding IsBlankQuestion}" Fill="{Binding Blank}" />
+
+                        <!-- Tự luận / Nghe gõ -->
                         <VerticalStackLayout IsVisible="{Binding IsTextQuestion}" Spacing="12">
                             <FlexLayout Wrap="Wrap" JustifyContent="Start" BindableLayout.ItemsSource="{Binding HintPhrases}">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
-                                        <components:OutlinedButton Margin="0,0,8,8" Text="{Binding .}" Tone="Accent" IsCompact="True"
+                                        <components:OutlinedButton Margin="0,0,8,8" Text="{Binding .}" IsContent="True" Tone="Accent" IsCompact="True"
                                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PracticeCenterViewModel}}, Path=PickHintCommand}"
                                                                    CommandParameter="{Binding .}" />
                                     </DataTemplate>

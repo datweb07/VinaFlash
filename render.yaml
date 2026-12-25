@@ -1,5 +1,5 @@
 # Blueprint tham khảo cho Render Web Service (Docker)
-# Toàn bộ bí mật (DB Neon, JWT, Cloudflare R2) để sync: false -> nhập trên Render Dashboard
+# Bí mật và giá trị riêng để sync: false -> nhập trên Render Dashboard. Giải thích từng biến: docs/BIEN_MOI_TRUONG.md
 services:
   - type: web
     name: vinaflash-api
@@ -40,4 +40,62 @@ services:
       - key: R2__BucketName
         sync: false
       - key: R2__PublicBaseUrl
+        sync: false
+      - key: ASPNETCORE_URLS
+        value: http://+:8080
+      - key: PORT
+        value: "8080"
+      - key: Jwt__AccessTokenMinutes
+        value: "15"
+      - key: Jwt__RefreshTokenDays
+        value: "14"
+      - key: Web__PublicUrl
+        sync: false
+      - key: Email__BrevoApiKey
+        sync: false
+      - key: Email__FromAddress
+        sync: false
+      - key: Email__FromName
+        value: VinaFlash
+      - key: Fcm__ServiceAccountJson
+        sync: false
+      - key: Payment__Enabled
+        value: "false"
+      - key: Payment__BankBin
+        sync: false
+      - key: Payment__BankCode
+        sync: false
+      - key: Payment__BankName
+        sync: false
+      - key: Payment__AccountNumber
+        sync: false
+      - key: Payment__AccountName
+        sync: false
+      - key: Payment__ContentPrefix
+        sync: false
+      - key: Payment__SupportContact
+        sync: false
+      - key: Sepay__WebhookSecret
+        sync: false
+      - key: Sepay__ApiToken
+        sync: false
+      - key: Sepay__ApiUrl
+        sync: false
+      - key: Media__Provider
+        sync: false
+      - key: Cloudinary__CloudName
+        sync: false
+      - key: Cloudinary__ApiKey
+        sync: false
+      - key: Cloudinary__ApiSecret
+        sync: false
+      - key: Turnstile__SecretKey
+        sync: false
+      - key: Sentry__Dsn
+        sync: false
+      - key: AiTutor__Provider
+        sync: false
+      - key: AiTutor__ApiKey
+        sync: false
+      - key: AiTutor__Model
         sync: false

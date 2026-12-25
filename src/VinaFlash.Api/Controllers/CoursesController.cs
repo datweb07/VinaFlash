@@ -126,7 +126,12 @@ public sealed class CoursesController : ControllerBase
                     BestScore: g.Max(x => x.TotalQuestions > 0 ? (int)Math.Round(100.0 * x.CorrectCount / x.TotalQuestions) : 0)
                 ));
 
-        // Bài đầu tiên luôn mở; các bài sau mở khi bài liền trước đã hoàn thành
+        var skipped = (await _db.PlacementSkips.AsNoTracking()
+            .Where(s => s.UserId == userId)
+            .Select(s => s.LessonId)
+            .ToListAsync(ct)).ToHashSet();
+
+        // Bài đầu tiên luôn mở; các bài sau mở khi bài liền trước đã xong hoặc được bỏ qua nhờ kiểm tra đầu vào
         bool previousCompleted = true;
         var unitDtos = new List<UnitDto>();
 
@@ -137,7 +142,8 @@ public sealed class CoursesController : ControllerBase
             {
                 bestByLesson.TryGetValue(lesson.Id, out var stat);
                 bool isCompleted = stat.IsPassed;
-                bool isUnlocked = previousCompleted || isCompleted;
+                bool isSkipped = !isCompleted && skipped.Contains(lesson.Id);
+                bool isUnlocked = previousCompleted || isCompleted || isSkipped;
 
                 lessonDtos.Add(new LessonSummaryDto(
                     lesson.Id,
@@ -150,9 +156,10 @@ public sealed class CoursesController : ControllerBase
                     IsCompleted: isCompleted,
                     IsUnlocked: isUnlocked,
                     BestScorePercent: stat.BestScore,
-                    UpdatedAt: lesson.UpdatedAt));
+                    UpdatedAt: lesson.UpdatedAt,
+                    IsSkipped: isSkipped));
 
-                previousCompleted = isCompleted;
+                previousCompleted = isCompleted || isSkipped;
             }
 
             unitDtos.Add(new UnitDto(
