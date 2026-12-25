@@ -52,7 +52,7 @@ Kết quả ở trang quản trị → **Tình trạng hoạt động**. GitHub 
 
 **UptimeRobot** ([miễn phí](https://uptimerobot.com/pricing/), 50 mục, 5 phút một lần): New monitor → HTTP(s) → `https://<api>/health`, thêm một mục cho `https://<web>/about`. Gọi 5 phút một lần cũng giữ Render không ngủ, app mở nhanh hơn; gói miễn phí của Render có 750 giờ mỗi tháng, đủ cho một dịch vụ.
 
-**Mỗi tuần, 10 phút:** Tình trạng hoạt động (có lỗi đỏ không), Nạp tiền (khoản chưa khớp), Sentry, cảnh báo Quét mã ở tab **Security**.
+**Mỗi tuần, 10 phút:** Tình trạng hoạt động (có lỗi đỏ không), Nạp tiền (khoản chưa khớp), Sentry.
 
 **Bật một lần trên GitHub:** Settings → **Advanced Security** → Secret scanning, Push protection.
 
