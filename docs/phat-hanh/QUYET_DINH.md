@@ -23,3 +23,4 @@ Những chỗ đề bài để ngỏ và lý do chọn. Muốn đổi thì xem c
 | Samsung Galaxy Store | Bỏ qua | Không nhận app phân phối ở Việt Nam từ 30/09/2026 | |
 | Tài liệu giữ thêm ngoài năm tài liệu chính | `PRODUCTION_PLAN.md`, `GD3_BANG_KIEM.md`, `INTERVIEW_AND_CV_GUIDE.md`, `ASSET_LICENSES.md` và các thư mục nhật ký | Có nội dung riêng, không trùng | `docs/` |
 | Sao lưu database định kỳ | Không làm, theo yêu cầu của bạn | Dùng thẳng Neon | |
+| Bot tự nâng cấp thư viện (Dependabot) | Không dùng, theo yêu cầu của bạn | Mở quá nhiều PR và lượt chạy | `.github/dependabot.yml` đã xóa |

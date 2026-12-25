@@ -31,7 +31,10 @@ WORKDIR /app
 
 # curl: để Docker healthcheck gọi /health
 # krb5-libs: Npgsql nạp thư viện này khi mở kết nối, thiếu thì mỗi lần khởi động log báo lỗi
-RUN apk add --no-cache curl krb5-libs
+# icu-*, tzdata: Alpine không có sẵn ngôn ngữ và múi giờ. Thiếu thì định dạng tiền Việt văng lỗi,
+# chuỗi ngày không theo giờ của người học, bộ lọc tên bỏ sót chữ có dấu
+RUN apk add --no-cache curl krb5-libs icu-libs icu-data-full tzdata
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080

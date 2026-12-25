@@ -43,6 +43,13 @@ jobs:
       - name: Verify Docker Image Build
         run: docker build -f src/VinaFlash.Api/Dockerfile -t vinaflash-api:ci .
 
+      - name: Image has Vietnamese culture data and time zones
+        run: |
+          docker run --rm --entrypoint sh vinaflash-api:ci -c '
+            [ "$DOTNET_SYSTEM_GLOBALIZATION_INVARIANT" = "false" ] &&
+            [ -f /usr/share/zoneinfo/Asia/Ho_Chi_Minh ] &&
+            ls /usr/lib/libicuuc.so.* /usr/share/icu/*/icudt*.dat'
+
   postgres-tests:
     name: Migrations & Tests on PostgreSQL 16
     runs-on: ubuntu-latest
