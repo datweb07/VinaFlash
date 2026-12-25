@@ -496,6 +496,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         IsQuestionChecked = false;
         IsChoiceQuestion = false;
         IsTextQuestion = false;
+        Blank = null;
         IsWordOrderQuestion = false;
         HasPickedWords = false;
         _selectedChoiceIndex = null;
@@ -549,8 +550,23 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
 
             case ExerciseType.FillBlank:
                 _fillBlankPayload = JsonSerializer.Deserialize<FillBlankPayload>(ex.PayloadJson, JsonOptions);
-                IsTextQuestion = true;
-                CurrentSourceText = _fillBlankPayload?.SentenceWithBlank ?? string.Empty;
+                if (_fillBlankPayload is not null)
+                {
+                    CurrentHintText = _fillBlankPayload.Hint ?? string.Empty;
+                    var blank = new BlankFill(_fillBlankPayload);
+                    blank.Changed += () =>
+                    {
+                        if (!blank.IsTyping)
+                        {
+                            _haptic.Play(HapticEffect.Select);
+                            _sound.Play(SoundEffect.WordSnap);
+                        }
+
+                        OnPropertyChanged(nameof(CanCheck));
+                    };
+                    Blank = blank;
+                }
+
                 break;
 
             case ExerciseType.ListenAndType:
@@ -611,7 +627,14 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     private readonly PhraseWheel _praise = PhraseWheel.Parse(AppStrings.LoiKhen);
     private readonly PhraseWheel _comfort = PhraseWheel.Parse(AppStrings.LoiDongVien);
 
-    public bool CanCheck => IsChoiceQuestion ? _selectedChoiceIndex is not null : IsWordOrderQuestion ? HasPickedWords : !string.IsNullOrWhiteSpace(UserAnswerText);
+    /// <summary>Câu điền từ đang làm; dạng khác thì trống.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBlankQuestion), nameof(CanCheck))]
+    private BlankFill? _blank;
+
+    public bool IsBlankQuestion => Blank is not null;
+
+    public bool CanCheck => IsChoiceQuestion ? _selectedChoiceIndex is not null : Blank is not null ? Blank.IsComplete : IsWordOrderQuestion ? HasPickedWords : !string.IsNullOrWhiteSpace(UserAnswerText);
 
     partial void OnUserAnswerTextChanged(string value) => OnPropertyChanged(nameof(CanCheck));
 
@@ -682,11 +705,11 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             ExerciseType.ListenChoose when _listenChoosePayload is not null =>
                 _gradingService.GradeMultipleChoice(_selectedChoiceIndex ?? -1, _listenChoosePayload.CorrectIndex, _listenChoosePayload.Options),
             ExerciseType.FillBlank when _fillBlankPayload is not null =>
-                _gradingService.GradeTextAnswer(UserAnswerText, _fillBlankPayload.AcceptedAnswers),
+                _gradingService.GradeTextAnswer(Blank?.Answer, _fillBlankPayload.AcceptedAnswers),
             ExerciseType.ListenAndType when _listenTypePayload is not null =>
                 _gradingService.GradeTextAnswer(UserAnswerText, _listenTypePayload.AcceptedAnswers),
             ExerciseType.WordOrder when _wordOrderPayload is not null =>
-                _gradingService.GradeWordOrder(PickedWords.Select(w => w.Word).ToList(), _wordOrderPayload.CorrectTokens),
+                _gradingService.GradeWordOrder(PickedWords.Select(w => w.Word).ToList(), _wordOrderPayload.CorrectTokens, _wordOrderPayload.AlternativeOrders),
             ExerciseType.TranslateEnToVi or ExerciseType.TranslateViToEn when _translatePayload is not null =>
                 _gradingService.GradeTextAnswer(UserAnswerText, _translatePayload.AcceptedAnswers),
             ExerciseType.ErrorCorrection when _errorPayload is not null =>
@@ -704,6 +727,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
 
         IsQuestionChecked = true;
         bool isCorrect = grade.IsAccepted;
+        Blank?.Grade(isCorrect);
         if (IsChoiceQuestion && (_mcPayload?.CorrectIndex ?? _listenChoosePayload?.CorrectIndex) is { } right)
         {
             foreach (var option in ChoiceItems)
@@ -733,7 +757,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         // Cầu nối SM-2: nếu trả lời sai câu từ vựng/dịch -> gom vào danh sách tự thêm vào bộ thẻ "Từ vựng đã học"
         if (!isCorrect && !string.IsNullOrWhiteSpace(grade.CanonicalAnswer))
         {
-            string front = !string.IsNullOrWhiteSpace(CurrentSourceText) ? CurrentSourceText : ex.Prompt;
+            string front = _fillBlankPayload?.SentenceWithBlank ?? (!string.IsNullOrWhiteSpace(CurrentSourceText) ? CurrentSourceText : ex.Prompt);
             if (front.Length <= 160 && grade.CanonicalAnswer.Length <= 200)
             {
                 _wrongVocabularyForSm2.Add(new VocabularyItemDto(front, grade.CanonicalAnswer));

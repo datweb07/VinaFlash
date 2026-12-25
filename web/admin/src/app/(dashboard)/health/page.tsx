@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { formatDateTime } from "@/lib/utils";
@@ -31,7 +31,12 @@ const JOB_STATUS: Record<string, { label: string; tone: "success" | "warning" | 
   Failed: { label: "Thất bại", tone: "error" },
 };
 
+interface ServiceStatus { key: string; name: string; purpose: string; configured: boolean; missing: string[] }
+interface ServiceTest { ok: boolean; message: string }
+
 const JOB_NAMES: Record<string, string> = {
+  reminders: "Nhắc học",
+  "payment-reconcile": "Đối soát tiền nạp",
   "league-settle": "Chốt giải đấu tuần",
   "daily-maintenance": "Bảo trì hằng ngày",
 };
@@ -96,6 +101,8 @@ export default function HealthPage() {
         </SurfaceCard>
       ) : null}
 
+      <ServicesSection />
+
       <SurfaceCard className="space-y-3">
         <div>
           <h2 className="text-base font-semibold">Việc định kỳ</h2>
@@ -129,5 +136,42 @@ export default function HealthPage() {
         )}
       </SurfaceCard>
     </div>
+  );
+}
+
+function ServicesSection() {
+  const { data, error, isLoading } = useQuery({ queryKey: ["admin-services"], queryFn: () => apiFetch<ServiceStatus[]>("/api/admin/services") });
+  return (
+    <SurfaceCard className="space-y-3">
+      <div>
+        <h2 className="text-base font-semibold">Dịch vụ kèm theo</h2>
+        <p className="text-xs text-[var(--text-secondary)]">
+          Chưa cấu hình thì tính năng đó tự tắt, phần còn lại vẫn chạy. Cách lấy từng khóa: docs/BIEN_MOI_TRUONG.md.
+        </p>
+      </div>
+      {error && <ErrorBanner message={(error as Error).message} />}
+      {isLoading ? <Skeleton className="h-40" /> : (
+        <ul className="divide-y divide-[var(--border-subtle)]">{(data ?? []).map((s) => <ServiceRow key={s.key} service={s} />)}</ul>
+      )}
+    </SurfaceCard>
+  );
+}
+
+function ServiceRow({ service }: { service: ServiceStatus }) {
+  const test = useMutation({ mutationFn: () => apiFetch<ServiceTest>(`/api/admin/services/${service.key}/test`, { method: "POST" }) });
+  const tone = test.data ? (test.data.ok ? "success" : "error") : service.configured ? "neutral" : "warning";
+  const label = test.data ? (test.data.ok ? "Đang chạy" : "Có lỗi") : service.configured ? "Đã cấu hình" : "Đang tắt";
+  const detail = test.isError ? (test.error as Error).message : test.data?.message ?? (service.configured ? null : `Chưa đặt: ${service.missing.join(", ")}`);
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
+      <div className="min-w-0">
+        <p className="font-medium">{service.name} <span className="font-normal text-[var(--text-secondary)]">· {service.purpose}</span></p>
+        {detail && <p className="break-words text-xs text-[var(--text-secondary)]" role="status">{detail}</p>}
+      </div>
+      <div className="flex items-center gap-2">
+        <Badge tone={tone}>{label}</Badge>
+        {service.configured && <Button variant="outlined" disabled={test.isPending} onClick={() => test.mutate()}>{test.isPending ? "Đang thử" : "Thử"}</Button>}
+      </div>
+    </li>
   );
 }

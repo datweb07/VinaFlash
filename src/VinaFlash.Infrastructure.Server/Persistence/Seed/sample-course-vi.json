@@ -399,7 +399,7 @@
               "sortOrder": 3,
               "prompt": "Dịch sang tiếng Anh",
               "explanation": "Dùng \"It is...\" để báo giờ.",
-              "payload": { "sourceText": "Bây giờ là tám giờ", "acceptedAnswers": ["It is eight o'clock", "It's eight o'clock", "It is 8 o'clock", "It is eight o'clock now"], "hint": "It is eight..." }
+              "payload": { "sourceText": "Bây giờ là tám giờ", "acceptedAnswers": ["It is eight o'clock", "It's eight o'clock", "It is 8 o'clock", "It is eight o'clock now", "It's 8 o'clock", "It is eight", "It's eight"], "hint": "o'clock = giờ (đúng)" }
             },
             {
               "id": "40000000-0000-0000-0005-000000000004",
@@ -422,7 +422,7 @@
               "type": "ListenChoose",
               "sortOrder": 6,
               "prompt": "Nghe và chọn đáp án đúng",
-              "explanation": "\"In the afternoon\" = vào buổi chiều.",
+              "explanation": "\"In the evening\" = vào buổi tối.",
               "payload": { "ttsText": "I study English in the evening", "options": ["I study English in the evening", "I study English in the morning", "I study English in the afternoon", "I work in the evening"], "correctIndex": 0 }
             },
             {
@@ -632,7 +632,7 @@
               "sortOrder": 3,
               "prompt": "Dịch sang tiếng Anh",
               "explanation": "Màu xanh dương là \"blue\", áo sơ mi là \"shirt\".",
-              "payload": { "sourceText": "Tôi thích chiếc áo xanh này", "acceptedAnswers": ["I like this blue shirt", "I love this blue shirt"], "hint": "I like this blue..." }
+              "payload": { "sourceText": "Tôi thích chiếc áo sơ mi xanh dương này", "acceptedAnswers": ["I like this blue shirt", "I love this blue shirt", "I like this blue shirt a lot"], "hint": "I like this blue..." }
             }
           ]
         }
@@ -751,7 +751,7 @@
               "type": "FillBlank",
               "sortOrder": 2,
               "prompt": "Điền từ vào chỗ trống",
-              "explanation": "Cấu trúc hỏi nghề nghiệp: \"What do you do?\"",
+              "explanation": "\"Work as\" + nghề nghiệp: làm nghề gì. \"I work as a software engineer\" = Tôi làm kỹ sư phần mềm.",
               "payload": { "sentenceWithBlank": "I ___ as a software engineer.", "acceptedAnswers": ["work"], "choices": ["work", "make", "play"], "hint": "Động từ làm việc" }
             },
             {
@@ -787,8 +787,8 @@
               "type": "TranslateEnToVi",
               "sortOrder": 1,
               "prompt": "Dịch sang tiếng Việt",
-              "explanation": "Lịch họp lúc 10 giờ sáng.",
-              "payload": { "sourceText": "We have a meeting at ten", "acceptedAnswers": ["Chúng tôi có cuộc họp lúc 10 giờ", "Chúng ta có cuộc họp lúc 10 giờ", "Chúng tôi họp lúc 10 giờ"], "hint": "Cuộc họp lúc 10 giờ" }
+              "explanation": "\"At\" đứng trước giờ: at ten = lúc 10 giờ. \"Meeting\" = cuộc họp.",
+              "payload": { "sourceText": "We have a meeting at ten", "acceptedAnswers": ["Chúng tôi có cuộc họp lúc 10 giờ", "Chúng ta có cuộc họp lúc 10 giờ", "Chúng tôi họp lúc 10 giờ"], "hint": "meeting = cuộc họp" }
             },
             {
               "id": "40000000-0000-0000-0012-000000000002",
@@ -834,7 +834,7 @@
               "sortOrder": 2,
               "prompt": "Sắp xếp thành câu hoàn chỉnh",
               "explanation": "Lời khuyên uống nhiều nước mỗi ngày.",
-              "payload": { "sourceText": "Bạn nên uống nhiều nước", "correctTokens": ["You", "should", "drink", "more", "water"], "distractorTokens": ["eat", "sleep"] }
+              "payload": { "sourceText": "Bạn nên uống nhiều nước hơn", "correctTokens": ["You", "should", "drink", "more", "water"], "distractorTokens": ["eat", "sleep"] }
             }
           ]
         }
@@ -909,7 +909,7 @@
               "type": "FillBlank",
               "sortOrder": 2,
               "prompt": "Điền từ vào chỗ trống",
-              "explanation": "\"Practice daily\" = luyện tập hằng ngày.",
+              "explanation": "\"Improve\" = cải thiện. \"Improve my English\" = cải thiện tiếng Anh của tôi.",
               "payload": { "sentenceWithBlank": "I am going to ___ my English this year.", "acceptedAnswers": ["improve"], "choices": ["improve", "forget", "stop"], "hint": "Động từ cải thiện" }
             },
             {

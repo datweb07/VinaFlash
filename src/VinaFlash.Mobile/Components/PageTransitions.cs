@@ -7,6 +7,9 @@ public static class PageTransitions
     {
         shell.DescendantAdded += (_, e) =>
         {
+#if ANDROID
+            if (e.Element is ContentPage { Content: { } content }) Platforms.Android.EarlyInsets.Attach(content);
+#endif
             // Trang con nằm thẳng trong mục của Shell; trang tab nằm trong ShellContent
             if (e.Element is ContentPage { Content: { } body, Parent: ShellSection }) SlideWhenShown(body);
         };

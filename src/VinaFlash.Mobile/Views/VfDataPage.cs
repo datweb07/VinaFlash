@@ -24,6 +24,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     private readonly TabHeader _header;
     // Đóng hộp thoại xác nhận làm trang tự tải lại, trùng lúc với lần tải sau khi mua, nhận quà...
     private readonly ReloadGate _reload = new();
+    private readonly long _made = Environment.TickCount64;
 
     protected VfDataPage(string title, AppTab? tab = null, bool back = false, View? trailing = null)
     {
@@ -46,6 +47,8 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             Grid.SetRowSpan(bar, 4);
         }
 
+        // Đặt ngay từ khung hình đầu: đọc phiên đăng nhập trên máy yếu đã mất hơn một giây
+        SetBody(Skeleton());
         Content = _root;
     }
 
@@ -54,7 +57,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     protected IVfDialogService Dialogs { get; } = Service<IVfDialogService>();
 
     /// <summary>Báo một việc đã xong mà không bắt người học bấm đóng.</summary>
-    protected static void Toast(string message) => Service<IVfOverlayService>().Toast(message);
+    protected static void Toast(string message, ToastTone tone = ToastTone.Success) => Service<IVfOverlayService>().Toast(message, tone);
 
     /// <summary>Tiếng và nhịp rung cho một việc vừa thành công.</summary>
     protected static void Cheer(SoundEffect sound)
@@ -118,8 +121,14 @@ public abstract class VfDataPage<T> : ContentPage where T : class
 
             string path = await CachePathAsync(tokens);
             var cached = ReadCache(path);
+            if (_list is null)
+            {
+                if (Waiting is null) SetBody(Skeleton());
+                // Dựng danh sách từ bản lưu cũng mất vài giây trên máy yếu: để khung xương kịp lên hình trước đã
+                if (cached is not null && Environment.TickCount64 - _made > PageBones.Patience) await Task.Delay(50);
+            }
+
             if (cached is not null) Show(cached);
-            else SetBody(Skeleton());
 
             var result = await FetchAsync();
             if (result.IsSuccess && result.Value is not null)
@@ -180,6 +189,8 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             _list = list = new CollectionView
             {
                 SelectionMode = SelectionMode.None,
+                RemainingItemsThreshold = 4,
+                RemainingItemsThresholdReachedCommand = Safely.Command(NearEndAsync),
                 ItemTemplate = new DataTemplate(() =>
                 {
                     var cell = new ContentView { Padding = new Thickness(20, 6) };
@@ -203,13 +214,15 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         Decorate(data, _root, list);
     }
 
+    private View? Waiting => _host.Children.OfType<View>().FirstOrDefault(v => v.StyleId == Bones);
+
     /// <summary>Đổi phần thân trang; khung xương tan dần để lộ nội dung chứ không biến mất đột ngột.</summary>
     private void SetBody(View view)
     {
-        var skeleton = _host.Children.OfType<View>().FirstOrDefault(v => v.StyleId == Bones);
+        var skeleton = Waiting;
         _host.Clear();
         _host.Add(view);
-        if (skeleton is null) return;
+        if (skeleton is null || skeleton.Opacity < 0.05) return; // chưa kịp hiện thì khỏi phải tan
         skeleton.InputTransparent = true;
         _host.Add(skeleton);
         _ = LeaveAsync();
@@ -252,15 +265,16 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         });
     }
 
-    private static View Skeleton()
-    {
-        var stack = new VerticalStackLayout { StyleId = Bones, Spacing = 12, Padding = new Thickness(20, 8) };
-        foreach (double height in new double[] { 120, 72, 72, 72, 72 })
-        {
-            stack.Add(new SkeletonBox { BoxHeight = height });
-        }
+    /// <summary>Khung xương giống bố cục thật của trang.</summary>
+    protected virtual PageShape Shape => PageShape.Cards;
 
-        SemanticProperties.SetDescription(stack, AppStrings.Loading);
+    /// <summary>Cuộn gần cuối danh sách thì gọi; chỉ trang tải theo từng phần mới cần.</summary>
+    protected virtual Task NearEndAsync() => Task.CompletedTask;
+
+    private View Skeleton()
+    {
+        var stack = (VerticalStackLayout)PageBones.For(Shape);
+        stack.StyleId = Bones;
         _ = ExplainSlowAsync(stack);
         return stack;
     }

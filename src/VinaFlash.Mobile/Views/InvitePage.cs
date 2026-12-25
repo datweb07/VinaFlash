@@ -1,5 +1,4 @@
 using VinaFlash.Mobile.Resources.Strings;
-using QRCoder;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Mobile.Components;
@@ -17,6 +16,8 @@ public sealed class InvitePage : VfDataPage<InviteData>
 
     protected override string CacheName => "invite";
 
+    protected override PageShape Shape => PageShape.Invite;
+
     protected override async Task<Result<InviteData>> FetchAsync()
     {
         var profile = await Api.GetMyCharacterProfileAsync();
@@ -30,7 +31,7 @@ public sealed class InvitePage : VfDataPage<InviteData>
         string link = $"{Service<ITokenStorageService>().GetApiBaseUrl().TrimEnd('/')}/invite/{Uri.EscapeDataString(data.Code)}";
         return
         [
-            () => Qr(link),
+            () => QrImage.Card(link, AppStrings.MaQrMoiKetBan),
             () => Centered(data.Code, "VfTitle"),
             () => Centered(string.Format(AppStrings.QuetBangCameraDienThoaiDeFormat, data.Username), "VfCaption"),
             () => Action(AppStrings.ChiaSeLienKet, () => Share.Default.RequestAsync(new ShareTextRequest
@@ -52,31 +53,5 @@ public sealed class InvitePage : VfDataPage<InviteData>
         label.HorizontalTextAlignment = TextAlignment.Center;
         label.HorizontalOptions = LayoutOptions.Center;
         return label;
-    }
-
-    private static View Qr(string link)
-    {
-        using var generator = new QRCodeGenerator();
-        using var data = generator.CreateQrCode(link, QRCodeGenerator.ECCLevel.M);
-        byte[] png = new PngByteQRCode(data).GetGraphic(12);
-        var image = new Image
-        {
-            Source = ImageSource.FromStream(() => new MemoryStream(png)),
-            WidthRequest = 240,
-            HeightRequest = 240,
-            HorizontalOptions = LayoutOptions.Center
-        };
-        SemanticProperties.SetDescription(image, AppStrings.MaQrMoiKetBan);
-
-        // Máy quét cần nền trắng cả khi đang ở chế độ tối
-        return new Border
-        {
-            Content = image,
-            BackgroundColor = Colors.White,
-            StrokeThickness = 0,
-            Padding = 8,
-            HorizontalOptions = LayoutOptions.Center,
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DesignTokens.RadiusCard }
-        };
     }
 }

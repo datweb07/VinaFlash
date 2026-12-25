@@ -69,8 +69,8 @@
         <!-- NỘI DUNG BÀI TẬP -->
         <ScrollView x:Name="Scroller" Grid.Row="1"
                     IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
-            <!-- Cao ít nhất bằng khung nhìn để phần trả lời nằm giữa chỗ trống, vừa tầm ngón cái -->
-            <Grid x:Name="Exercise" RowDefinitions="Auto,*" RowSpacing="20" Padding="16,8,16,16">
+            <!-- Cao ít nhất bằng khung nhìn; chỗ trống chia 1 phần trên, 3 phần dưới đáp án nên máy cao hay thấp câu hỏi vẫn gần đáp án -->
+            <Grid x:Name="Exercise" RowDefinitions="Auto,*,Auto,3*" RowSpacing="8" Padding="16,8,16,16">
             <VerticalStackLayout Spacing="16">
 
                 <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
@@ -105,7 +105,7 @@
                 </Grid>
             </VerticalStackLayout>
 
-            <Grid x:Name="Answers" Grid.Row="1" VerticalOptions="Center">
+            <Grid x:Name="Answers" Grid.Row="2">
 
                 <!-- 1. MULTIPLE CHOICE / LISTEN CHOOSE -->
                 <VerticalStackLayout IsVisible="{Binding IsChoiceMode}"
@@ -123,7 +123,10 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
 
-                <!-- 2. TRANSLATE / FILL BLANK / LISTEN & TYPE -->
+                <!-- Điền từ: chỗ trống nằm ngay trong câu -->
+                <components:FillBlankView x:Name="BlankBox" IsVisible="{Binding IsBlankMode}" Fill="{Binding Blank}" />
+
+                <!-- 2. TRANSLATE / LISTEN & TYPE -->
                 <VerticalStackLayout IsVisible="{Binding IsTextInputMode}" Spacing="12">
                     <FlexLayout Wrap="Wrap"
                                 JustifyContent="Start"
@@ -133,6 +136,7 @@
                                 <components:OutlinedButton
                                     Margin="0,0,8,8"
                                     Text="{Binding .}"
+                                    IsContent="True"
                                     Tone="Accent"
                                     IsCompact="True"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LessonPlayerViewModel}}, Path=PickQuickFillCommand}"

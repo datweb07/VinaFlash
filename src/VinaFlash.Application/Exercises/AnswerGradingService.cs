@@ -27,7 +27,7 @@ public interface IAnswerGradingService
     AnswerGradeResult GradeTextAnswer(string? userAnswer, IReadOnlyList<string> acceptedAnswers);
     AnswerGradeResult GradeErrorCorrection(string? userAnswer, ErrorCorrectionPayload payload);
     AnswerGradeResult GradeMultipleChoice(int selectedIndex, int correctIndex, IReadOnlyList<string> options);
-    AnswerGradeResult GradeWordOrder(IReadOnlyList<string> userTokens, IReadOnlyList<string> correctTokens);
+    AnswerGradeResult GradeWordOrder(IReadOnlyList<string> userTokens, IReadOnlyList<string> correctTokens, IReadOnlyList<IReadOnlyList<string>>? alternatives = null);
     AnswerGradeResult GradeMatchPairs(IReadOnlyDictionary<string, string> userPairs, IReadOnlyList<MatchPairItem> expectedPairs);
     string Normalize(string? input);
     int ComputeLevenshteinDistance(string source, string target);
@@ -84,6 +84,13 @@ public sealed partial class AnswerGradingService : IAnswerGradingService
                 bestDistance = distance;
                 bestMatch = candidate;
             }
+        }
+
+        // Không trùng từng chữ nhưng cùng một câu: "I'm" và "I am", "ten" và "10"
+        string meaning = AnswerEquivalence.Canonical(userAnswer);
+        if (acceptedAnswers.FirstOrDefault(a => AnswerEquivalence.Canonical(a) == meaning) is { } same)
+        {
+            return new AnswerGradeResult(AnswerGradeStatus.Correct, same, "Chính xác!");
         }
 
         var normalizedBest = Normalize(bestMatch);
@@ -153,12 +160,13 @@ public sealed partial class AnswerGradingService : IAnswerGradingService
             $"Chưa chính xác. Đáp án đúng: {canonical}");
     }
 
-    public AnswerGradeResult GradeWordOrder(IReadOnlyList<string> userTokens, IReadOnlyList<string> correctTokens)
+    public AnswerGradeResult GradeWordOrder(IReadOnlyList<string> userTokens, IReadOnlyList<string> correctTokens, IReadOnlyList<IReadOnlyList<string>>? alternatives = null)
     {
         var canonical = string.Join(" ", correctTokens);
         var userSentence = string.Join(" ", userTokens ?? Array.Empty<string>());
 
-        if (Normalize(userSentence) == Normalize(canonical))
+        string typed = Normalize(userSentence);
+        if (typed == Normalize(canonical) || alternatives?.Any(a => typed == Normalize(string.Join(' ', a))) == true)
         {
             return new AnswerGradeResult(AnswerGradeStatus.Correct, canonical, "Chính xác!");
         }

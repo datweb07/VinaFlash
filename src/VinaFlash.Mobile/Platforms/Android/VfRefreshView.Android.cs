@@ -37,7 +37,7 @@ public sealed partial class VfRefreshView
         e.Handled = true;
         if (_shown || _spinner is not { Visibility: ViewStates.Visible, Height: > 0 } circle)
         {
-            if (!_shown && _bubble.Opacity > 0 && !Motion.IsRunning(_bubble, "fade")) Follow(0);
+            if (!_shown && _open > 0 && !Motion.IsRunning(this, "gap")) Open(0);
             return;
         }
 

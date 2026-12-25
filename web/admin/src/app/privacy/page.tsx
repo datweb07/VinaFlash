@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PublicPage, Section } from "@/components/public-page";
 
 export const metadata: Metadata = {
   title: "Chính sách quyền riêng tư - VinaFlash",
@@ -9,26 +10,14 @@ export const metadata: Metadata = {
 /** Đọc biến môi trường lúc có người mở trang, không đóng cứng lúc build. */
 export const dynamic = "force-dynamic";
 
-const UPDATED = "24/12/2026";
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-2">
-      <h2 className="text-lg font-bold">{title}</h2>
-      {children}
-    </section>
-  );
-}
+const UPDATED = "25/12/2026";
 
 export default function PrivacyPage() {
   const contact = process.env.CONTACT_EMAIL?.trim();
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 px-5 py-10 text-[15px] leading-relaxed">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-extrabold">Chính sách quyền riêng tư của VinaFlash</h1>
-        <p className="text-sm text-[var(--text-secondary)]">Cập nhật ngày {UPDATED}. VinaFlash là ứng dụng học tiếng Anh.</p>
-      </header>
+    <PublicPage title="Chính sách quyền riêng tư của VinaFlash" updated={UPDATED}>
+      <p>VinaFlash là ứng dụng học tiếng Anh.</p>
 
       <Section title="1. Dữ liệu chúng tôi thu thập">
         <ul className="list-disc space-y-1 pl-5">
@@ -38,6 +27,7 @@ export default function PrivacyPage() {
           <li><b>Xã hội (nếu bạn dùng):</b> bạn bè, theo dõi, quà, cảm xúc, báo cáo vi phạm.</li>
           <li><b>Thiết bị và thông báo:</b> mã nhận thông báo đẩy, tên thiết bị, tùy chọn và lịch sử thông báo.</li>
           <li><b>Kỹ thuật:</b> địa chỉ IP trong nhật ký máy chủ và nhật ký bảo mật.</li>
+          <li><b>Nạp kim cương (nếu bạn dùng):</b> gói đã chọn, số tiền, mã đơn, thời điểm, mã giao dịch và nội dung chuyển khoản do ngân hàng báo. Chúng tôi không nhận mật khẩu ngân hàng hay số thẻ.</li>
           <li><b>AI Gia sư (nếu được bật và bạn đồng ý):</b> nội dung bạn nhắn và câu trả lời.</li>
         </ul>
         <p>Chưa đăng nhập thì tiến độ chỉ nằm trên máy của bạn.</p>
@@ -66,7 +56,12 @@ export default function PrivacyPage() {
       <Section title="5. Bên cung cấp dịch vụ xử lý dữ liệu thay chúng tôi">
         <ul className="list-disc space-y-1 pl-5">
           <li>Render (máy chủ), Neon (cơ sở dữ liệu), Vercel (trang web này), Cloudflare R2 (ảnh, âm thanh của bài học).</li>
-          <li>Brevo: gửi email mã đặt lại mật khẩu.</li>
+          <li>Cloudinary: ảnh minh họa của bài học.</li>
+          <li>Brevo: gửi email mã đặt lại mật khẩu, biên nhận nạp tiền và góp ý bạn gửi từ trang web.</li>
+          <li>SePay và ngân hàng nhận tiền: báo cho chúng tôi biết khoản chuyển đã tới. VietQR: danh sách ngân hàng và việc mở ứng dụng ngân hàng bạn chọn.</li>
+          <li>Sentry: báo lỗi kỹ thuật (loại lỗi, phiên bản, tên hàm). Đã lọc bỏ email, mã đăng nhập, nội dung học và thông tin nạp tiền.</li>
+          <li>Cloudflare Turnstile: phân biệt người thật với bot ở các trang web có form.</li>
+          <li>Cloudflare Web Analytics: đếm lượt xem trang web, không dùng cookie.</li>
           <li>Google Firebase Cloud Messaging: chuyển thông báo đẩy tới điện thoại.</li>
           <li>Nhà cung cấp AI (ví dụ Google Gemini): xử lý tin nhắn AI Gia sư, chỉ khi tính năng được bật và bạn đồng ý.</li>
         </ul>
@@ -76,6 +71,7 @@ export default function PrivacyPage() {
       <Section title="6. Lưu giữ và xóa">
         <ul className="list-disc space-y-1 pl-5">
           <li>Thông báo: 60 ngày. Bảng tin hoạt động: 90 ngày. Mã đặt lại mật khẩu: dùng được 15 phút, xóa sau khoảng 1 ngày.</li>
+          <li>Đơn nạp tiền: giữ để đối soát và xử lý khiếu nại. Khi tài khoản bị xóa, đơn không còn gắn với bạn và nội dung chuyển khoản bị xóa.</li>
           <li>Dữ liệu tài khoản: giữ tới khi bạn yêu cầu xóa.</li>
           <li>
             Yêu cầu xóa: chờ 14 ngày để bạn đổi ý, sau đó xóa email, tên, mật khẩu, thiết bị, thông báo, bạn bè và nội dung bạn tự viết.
@@ -108,6 +104,6 @@ export default function PrivacyPage() {
         )}
         <p>Khi chính sách thay đổi, ngày cập nhật ở đầu trang sẽ đổi theo.</p>
       </Section>
-    </main>
+    </PublicPage>
   );
 }

@@ -47,7 +47,8 @@ public sealed record LessonSummaryDto(
     bool IsCompleted,
     bool IsUnlocked,
     int BestScorePercent,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    bool IsSkipped = false);
 
 public sealed record LessonDetailDto(
     Guid Id,

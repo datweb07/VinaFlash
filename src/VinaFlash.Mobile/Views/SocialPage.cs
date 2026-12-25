@@ -30,6 +30,8 @@ public sealed class SocialPage : VfDataPage<SocialData>
 
     protected override string CacheName => "social";
 
+    protected override PageShape Shape => PageShape.Feed;
+
     private static View HeaderButtons() => new HorizontalStackLayout
     {
         Children =
@@ -88,7 +90,9 @@ public sealed class SocialPage : VfDataPage<SocialData>
         }
 
         foreach (var item in data.Feed) rows.Add(() => FeedRow(item));
-        if (data.NextCursor is not null) rows.Add(() => Action(AppStrings.XemThem, LoadMoreAsync, ComponentTone.Neutral));
+        // Còn trang sau: hàng chờ ở cuối; tải hỏng thì đổi thành nút thử lại; hết thì nói đã hết
+        if (data.NextCursor is not null) rows.Add(() => _moreFailed ? Action(AppStrings.ThuLai2, RetryMoreAsync, ComponentTone.Neutral) : PageBones.Tail());
+        else if (_paged) rows.Add(() => Styled(AppStrings.BanDaXemHet, "VfCaption"));
 
         if (data.Suggestions.Count > 0)
         {
@@ -252,6 +256,16 @@ public sealed class SocialPage : VfDataPage<SocialData>
         await ReloadAsync();
     }
 
+    private bool _moreFailed, _paged;
+
+    protected override Task NearEndAsync() => _moreFailed ? Task.CompletedTask : LoadMoreAsync();
+
+    private Task RetryMoreAsync()
+    {
+        _moreFailed = false;
+        return LoadMoreAsync();
+    }
+
     private async Task LoadMoreAsync()
     {
         if (_busy || _data?.NextCursor is not { } cursor) return;
@@ -261,10 +275,12 @@ public sealed class SocialPage : VfDataPage<SocialData>
             var page = await Api.GetFeedAsync(cursor);
             if (!page.IsSuccess || page.Value is null)
             {
-                await Dialogs.AlertAsync(AppStrings.ChuaTaiDuoc, AppStrings.KiemTraKetNoiRoiThu);
+                _moreFailed = true;
+                Append(_data);
                 return;
             }
 
+            _paged = true;
             Append(_data with
             {
                 Feed = [.. _data.Feed, .. page.Value.Items],

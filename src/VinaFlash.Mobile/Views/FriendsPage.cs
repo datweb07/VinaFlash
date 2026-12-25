@@ -29,6 +29,8 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
 
     protected override string CacheName => "friends";
 
+    protected override PageShape Shape => PageShape.Friends;
+
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
         if (query.TryGetValue("tab", out var tab) && tab?.ToString() == "privacy") _tab = "privacy";

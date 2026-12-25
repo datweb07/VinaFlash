@@ -59,10 +59,13 @@ public sealed class LocalDbContext : IAsyncDisposable
                 await _connection.CreateTableAsync<LessonRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<ExerciseRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<LessonAttemptRecord>().ConfigureAwait(false);
+                await _connection.CreateTableAsync<PlacementSkipRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<UserProfileStatsRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<PendingRewardRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<Services.HomeCacheRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<LocalWalletCacheRecord>().ConfigureAwait(false);
+
+                await MoveFakeAttemptsAsync(_connection).ConfigureAwait(false);
 
                 _initialized = true;
             }
@@ -73,6 +76,22 @@ public sealed class LocalDbContext : IAsyncDisposable
         {
             _initLock.Release();
         }
+    }
+
+    /// <summary>
+    /// Bản cũ (và máy chủ bản cũ) ghi bài được bỏ qua nhờ kiểm tra đầu vào thành lượt học giả. Chuyển chúng sang bảng riêng.
+    /// Lượt học thật chỉ có 0 XP khi cùng ngày đã có lượt được XP ở bài đó, nên không bị nhận nhầm.
+    /// </summary>
+    internal static async Task MoveFakeAttemptsAsync(SQLiteAsyncConnection connection)
+    {
+        const string Fake = """
+            IsPassed = 1 AND XpAwarded = 0 AND DurationSeconds = 30 AND IsSynced = 1
+            AND COALESCE(SpokenCount, 0) = 0 AND CompletedAt = CreatedAt
+            AND NOT EXISTS (SELECT 1 FROM LessonAttempts r WHERE r.LessonId = LessonAttempts.LessonId
+                            AND r.XpAwarded > 0 AND ABS(r.CompletedAt - LessonAttempts.CompletedAt) < 864000000000)
+            """;
+        await connection.ExecuteAsync($"INSERT OR IGNORE INTO PlacementSkips (LessonId) SELECT DISTINCT LessonId FROM LessonAttempts WHERE {Fake}").ConfigureAwait(false);
+        await connection.ExecuteAsync($"DELETE FROM LessonAttempts WHERE {Fake} AND LessonId IN (SELECT LessonId FROM PlacementSkips)").ConfigureAwait(false);
     }
 
     public async ValueTask DisposeAsync()

@@ -48,9 +48,13 @@ export default function MediaPage() {
         }),
       });
 
-      if (presign.storageProvider === "LocalDev") {
-        // Upload qua BFF proxy khi dev cục bộ
-        await apiFetch(`/api/admin/media/local-upload/${presign.assetId}`, {
+      if (presign.storageProvider !== "CloudflareR2") {
+        // Đi qua máy chủ: máy dev lưu tại chỗ, Cloudinary cần máy chủ ký. Vercel giới hạn mỗi lần gửi 4,5 MB.
+        if (presign.storageProvider === "Cloudinary" && file.size > 4.4 * 1024 * 1024) {
+          throw new ApiError("Tệp lớn hơn 4,4 MB cần lưu ở Cloudflare R2. Hãy thu nhỏ tệp hoặc đổi nơi lưu.", 413);
+        }
+        const route = presign.storageProvider === "Cloudinary" ? "upload" : "local-upload";
+        await apiFetch(`/api/admin/media/${route}/${presign.assetId}`, {
           method: "PUT",
           headers: { "Content-Type": file.type || "application/octet-stream" },
           body: await file.arrayBuffer(),
@@ -82,7 +86,7 @@ export default function MediaPage() {
         <div>
           <h1 className="text-2xl font-semibold">Thư viện Media</h1>
           <p className="text-sm text-[var(--text-secondary)]">
-            Upload hình ảnh (≤ 5 MB) và âm thanh (≤ 15 MB) qua Presigned URL (Cloudflare R2 / LocalDev).
+            Upload hình ảnh (≤ 5 MB) và âm thanh (≤ 15 MB).
           </p>
         </div>
 

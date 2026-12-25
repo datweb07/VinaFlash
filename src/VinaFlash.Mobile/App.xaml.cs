@@ -66,6 +66,7 @@ public partial class App : Microsoft.Maui.Controls.Application
             SetEffectsActive(true);
             _ = _autoSync.SyncNowSilentAsync();
             _ = RefreshHomeAsync();
+            Safely.Run(() => Services.Payments.PendingTopUp.ShowResultIfPaidAsync(IPlatformApplication.Current!.Services.GetRequiredService<IApiClient>()));
         };
         _ = WakeServerAsync();
         window.Stopped += (_, _) =>
@@ -104,6 +105,8 @@ public partial class App : Microsoft.Maui.Controls.Application
             var services = IPlatformApplication.Current!.Services;
             await services.GetRequiredService<IApiClient>().PingAsync();
             await RefreshHomeAsync();
+            await Services.Payments.PendingTopUp.ShowResultIfPaidAsync(services.GetRequiredService<IApiClient>());
+            await AppUpdate.OfferAsync(services.GetRequiredService<IVfDialogService>());
         }
         catch (Exception ex)
         {

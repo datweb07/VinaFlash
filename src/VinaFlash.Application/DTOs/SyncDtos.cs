@@ -54,7 +54,15 @@ public record SyncLessonAttemptDto(
     DateTime CreatedAt,
     DateTime UpdatedAt,
     bool IsDeleted,
-    int SpokenCount = 0);
+    int SpokenCount = 0,
+    string Source = LessonAttemptSource.Lesson);
+
+/// <summary>Nguồn gốc của một dòng đồng bộ. App cũ không đọc trường này và coi bài được bỏ qua là đã đạt, như trước.</summary>
+public static class LessonAttemptSource
+{
+    public const string Lesson = "Lesson";
+    public const string Placement = "Placement";
+}
 
 public record SyncUserProfileStatsDto(
     int TotalXp,

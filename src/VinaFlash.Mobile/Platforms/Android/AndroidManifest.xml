@@ -15,5 +15,15 @@
 		<intent>
 			<action android:name="android.speech.RecognitionService" />
 		</intent>
+		<!-- Từ Android 11 phải khai báo mới thấy bộ đọc của máy, thiếu thì nút nghe phát âm không kêu -->
+		<intent>
+			<action android:name="android.intent.action.TTS_SERVICE" />
+		</intent>
+		<!-- Thiếu thì máy trả lời "không app nào mở được" cho mọi liên kết, nút Mở ngân hàng luôn báo lỗi -->
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<category android:name="android.intent.category.BROWSABLE" />
+			<data android:scheme="https" />
+		</intent>
 	</queries>
 </manifest>

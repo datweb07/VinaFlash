@@ -1,7 +1,7 @@
 name: Scheduled jobs
 
 # Thay cho tác vụ nền trong API (gói Render Free ngủ sau 15 phút nên tác vụ nền không đáng tin).
-# Cần: secret JOBS_SECRET (trùng với biến Jobs__Secret trên Render) và API_BASE_URL (variable hoặc secret).
+# Cần: secret JOBS_SECRET (trùng với biến Jobs__Secret trên Render) và API_BASE_URL (mục Variables).
 # Lưu ý: GitHub tự tắt lịch của repo công khai sau 60 ngày không có hoạt động. Bật lại ở tab Actions.
 on:
   schedule:
@@ -9,12 +9,13 @@ on:
     - cron: "10 19 * * *"  # 02:10 mỗi đêm giờ Việt Nam
     - cron: "0 5 * * *"    # 12:00 giờ Việt Nam: reminders
     - cron: "0 12 * * *"   # 19:00 giờ Việt Nam: reminders
+    - cron: "30 0,6,14 * * *" # 07:30, 13:30, 21:30 giờ Việt Nam: đối soát tiền nạp
   workflow_dispatch:
     inputs:
       job:
         description: Việc cần chạy
         type: choice
-        options: [ daily-maintenance, league-settle, reminders ]
+        options: [ daily-maintenance, league-settle, reminders, payment-reconcile ]
         default: daily-maintenance
 
 permissions: {}
@@ -24,8 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      JOB: ${{ inputs.job || (github.event.schedule == '20 0 * * 1' && 'league-settle' || (github.event.schedule == '10 19 * * *' && 'daily-maintenance' || 'reminders')) }}
-      API: ${{ vars.API_BASE_URL || secrets.API_BASE_URL }}
+      JOB: ${{ inputs.job || (github.event.schedule == '20 0 * * 1' && 'league-settle' || (github.event.schedule == '10 19 * * *' && 'daily-maintenance' || (github.event.schedule == '30 0,6,14 * * *' && 'payment-reconcile' || 'reminders'))) }}
+      API: ${{ vars.API_BASE_URL }}
       JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
 
     steps:

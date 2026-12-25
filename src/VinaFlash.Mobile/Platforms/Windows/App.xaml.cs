@@ -5,6 +5,7 @@ public partial class App : MauiWinUIApplication
     public App()
     {
         this.InitializeComponent();
+        UnhandledException += (_, e) => VinaFlash.Mobile.Services.CrashReports.Save(e.Exception, "windows");
 #if DEBUG || VF_LAB
         UnhandledException += (_, e) =>
         {

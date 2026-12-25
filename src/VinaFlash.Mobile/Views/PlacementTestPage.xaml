@@ -63,7 +63,11 @@
                 <Label Text="{x:Static strings:AppStrings.KetQuaXepLop}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
                 <Label Text="{Binding ResultLevel}" Style="{StaticResource VfTitle}" HorizontalTextAlignment="Center" />
                 <Label Text="{Binding ResultMessage}" Style="{StaticResource VfCaption}" HorizontalTextAlignment="Center" />
-                <components:PrimaryButton Text="{x:Static strings:AppStrings.BatDauTheoLoTrinh}" Command="{Binding CloseCommand}" />
+                <components:PrimaryButton Text="{Binding SkipText}" IsVisible="{Binding CanSkip}" Command="{Binding SkipAheadCommand}" />
+                <components:OutlinedButton Text="{x:Static strings:AppStrings.HocTuDau}" IsVisible="{Binding CanSkip}" Command="{Binding StartFromBeginningCommand}" />
+                <components:PrimaryButton Text="{x:Static strings:AppStrings.BatDauTheoLoTrinh}"
+                                          IsVisible="{Binding CanSkip, Converter={StaticResource InvertedBoolConverter}}"
+                                          Command="{Binding StartFromBeginningCommand}" />
             </VerticalStackLayout>
         </components:SurfaceCard>
 

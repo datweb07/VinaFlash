@@ -7,6 +7,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using VinaFlash.Infrastructure.Server.Services;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -63,8 +64,12 @@ public sealed class AuthController : ControllerBase
     [EnableRateLimiting(RateLimitingSetup.AuthLogin)]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken ct)
+    public async Task<IActionResult> Login([FromBody] LoginRequest request, [FromServices] IHumanCheck human, CancellationToken ct)
     {
+        // Trang web gửi kèm mã chống bot, trình duyệt luôn gửi Origin. App gốc không có cả hai nên dựa vào giới hạn tần suất.
+        bool fromWeb = Request.Headers.ContainsKey(HumanCheckHeader.Name) || Request.Headers.ContainsKey("Origin");
+        if (fromWeb && human.IsConfigured && !await human.PassesAsync(Request.Headers[HumanCheckHeader.Name], ct)) return HumanCheckHeader.Rejected(this);
+
         var validation = await _loginValidator.ValidateAsync(request, ct);
         if (!validation.IsValid)
         {

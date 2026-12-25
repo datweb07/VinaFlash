@@ -49,7 +49,7 @@ public sealed class AdminMediaController : ControllerBase
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
-        var query = _db.MediaAssets.AsNoTracking();
+        var query = _db.MediaAssets.AsNoTracking().Where(m => m.Url != "");
         int totalCount = await query.CountAsync(ct);
 
         var items = await query
@@ -111,6 +111,39 @@ public sealed class AdminMediaController : ControllerBase
             "PUT",
             presigned.ExpiresAtUtc,
             presigned.Provider));
+    }
+
+    /// <summary>Kho cần chữ ký của máy chủ (Cloudinary): trình duyệt gửi tệp tới đây, máy chủ ký rồi chuyển tiếp.</summary>
+    [HttpPut("upload/{id:guid}")]
+    [RequestSizeLimit(PresignMediaRequestValidator.MaxAudioBytes)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Upload(Guid id, CancellationToken ct)
+    {
+        if (!_storage.UploadsThroughServer || !_storage.IsCloudConfigured) return StorageNotConfigured();
+
+        var asset = await _db.MediaAssets.FirstOrDefaultAsync(m => m.Id == id && m.Url == "", ct);
+        if (asset is null) return NotFound();
+
+        using var buffer = new MemoryStream();
+        await Request.Body.CopyToAsync(buffer, ct);
+        if (buffer.Length == 0 || buffer.Length > asset.SizeBytes)
+        {
+            return Problem(title: "MEDIA_SIZE", detail: "Tệp gửi lên không khớp dung lượng đã báo.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        buffer.Position = 0;
+        try
+        {
+            asset.Url = await _storage.UploadAsync(asset.StorageKey, asset.ContentType, buffer, ct);
+        }
+        catch (HttpRequestException)
+        {
+            return Problem(title: "MEDIA_REJECTED", detail: "Kho ảnh chưa nhận tệp này. Thử lại hoặc xem trang Tình trạng hoạt động.", statusCode: StatusCodes.Status502BadGateway);
+        }
+        asset.SizeBytes = buffer.Length;
+        asset.MarkUpdated(_clock.UtcNow);
+        await _db.SaveChangesAsync(ct);
+        return NoContent();
     }
 
     /// <summary>
@@ -183,7 +216,7 @@ public sealed class AdminMediaController : ControllerBase
 
     private ObjectResult StorageNotConfigured() => Problem(
         title: "MEDIA_STORAGE_NOT_CONFIGURED",
-        detail: "Chưa cấu hình nơi lưu ảnh và âm thanh (Cloudflare R2) nên không thể tải lên. Hãy đặt các biến R2__* trên Render rồi thử lại.",
+        detail: "Chưa cấu hình nơi lưu ảnh và âm thanh nên không thể tải lên. Hãy đặt các biến R2__* hoặc Cloudinary__* trên Render rồi thử lại.",
         statusCode: StatusCodes.Status503ServiceUnavailable);
 
     private static string GetLocalMediaDirectory() =>

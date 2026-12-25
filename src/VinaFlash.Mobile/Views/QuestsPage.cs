@@ -26,6 +26,8 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
 
     protected override string CacheName => "quests";
 
+    protected override PageShape Shape => PageShape.Quests;
+
     protected override async Task<Result<QuestsData>> FetchAsync()
     {
         var quests = await Api.GetQuestsAsync();

@@ -1,4 +1,7 @@
-name: Release Installers (Windows .exe & Android .apk)
+name: Release Installers (Android, Windows, Microsoft Store)
+
+# Bản phát hành chính thức. Phiên bản lấy từ ApplicationDisplayVersion trong VinaFlash.Mobile.csproj; thẻ git phải trùng.
+# Thiếu khóa ký thì DỪNG: bản ký khóa khác không cài đè được lên máy người dùng.
 
 on:
   push:
@@ -6,10 +9,6 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Phiên bản phát hành dạng X.Y.Z (để trống = 1.0.<run_number>)"
-        required: false
-        default: ""
-      prerelease:
         description: "Đánh dấu là pre-release"
         type: boolean
         default: false
@@ -30,16 +29,15 @@ jobs:
       build: ${{ steps.ver.outputs.build }}
       tag: ${{ steps.ver.outputs.tag }}
     steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
       - id: ver
-        env:
-          INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            VERSION="${GITHUB_REF_NAME#v}"
-          elif [ -n "$INPUT_VERSION" ]; then
-            VERSION="${INPUT_VERSION#v}"
-          else
-            VERSION="1.0.${GITHUB_RUN_NUMBER}"
+          VERSION=$(sed -n 's:.*<ApplicationDisplayVersion>\(.*\)</ApplicationDisplayVersion>.*:\1:p' src/VinaFlash.Mobile/VinaFlash.Mobile.csproj | head -n 1)
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME#v}" != "$VERSION" ]; then
+            echo "::error::Thẻ ${GITHUB_REF_NAME} khác phiên bản $VERSION trong VinaFlash.Mobile.csproj. Sửa ApplicationDisplayVersion rồi gắn thẻ lại."
+            exit 1
           fi
           if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
             echo "Phiên bản '$VERSION' không hợp lệ, cần dạng X.Y.Z" >&2
@@ -49,6 +47,25 @@ jobs:
           echo "build=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
           echo "Version: $VERSION (build ${GITHUB_RUN_NUMBER})"
+
+      - name: Require signing key and server address
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          API: ${{ vars.API_BASE_URL }}
+        run: |
+          missing=""
+          [ -n "$KEYSTORE" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -n "$STORE_PASS" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASS" ] || missing="$missing ANDROID_KEY_PASSWORD"
+          [ -n "$API" ] || missing="$missing API_BASE_URL(Variables)"
+          if [ -n "$missing" ]; then
+            echo "::error::Không phát hành vì thiếu:$missing. Xem docs/BIEN_MOI_TRUONG.md, mục GitHub Actions."
+            exit 1
+          fi
 
   build-android-apk:
     name: Build Android (.apk)
@@ -92,45 +109,42 @@ jobs:
 
       - name: Publish Android APK (Release)
         env:
-          API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL || '' }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          SIGNING_ARGS="-p:AndroidKeyStore=false"
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            # A fixed keystore keeps the signature stable so users can upgrade in place.
-            KEYSTORE_PATH="$RUNNER_TEMP/vinaflash-release.keystore"
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
-            SIGNING_ARGS="-p:AndroidKeyStore=true \
-              -p:AndroidSigningKeyStore=$KEYSTORE_PATH \
-              -p:AndroidSigningKeyAlias=$ANDROID_KEY_ALIAS \
-              -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD \
-              -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD"
-            echo "Ký APK bằng keystore release."
-          else
-            echo "::warning::Chưa cấu hình ANDROID_KEYSTORE_BASE64 - APK được ký bằng debug key, người dùng sẽ không cập nhật đè được giữa các bản build."
-          fi
-
-          dotnet publish src/VinaFlash.Mobile/VinaFlash.Mobile.csproj \
-            -p:MobileTargetFramework=net10.0-android \
-            -f net10.0-android \
-            -c Release \
-            -p:AndroidPackageFormat=apk \
-            -p:ApplicationDisplayVersion="$VERSION" \
-            -p:ApplicationVersion="$BUILD" \
-            $SIGNING_ARGS \
-            -o ./publish/android
-
+          # Khóa cố định giữ nguyên chữ ký nên người dùng cài đè được. Mật khẩu đi qua biến môi trường, không hiện trên dòng lệnh.
+          KEYSTORE_PATH="$RUNNER_TEMP/vinaflash-release.keystore"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
           mkdir -p ./dist/release
-          APK_FILE=$(ls ./publish/android/*-Signed.apk 2>/dev/null | head -n 1)
-          if [ -z "$APK_FILE" ]; then
-            echo "Không tìm thấy file *-Signed.apk sau khi publish!" >&2
-            ls -la ./publish/android >&2
-            exit 1
-          fi
-          cp "$APK_FILE" "./dist/release/VinaFlash-android-$VERSION.apk"
+
+          build_apk() { # arm64 | universal
+            # Dùng lại thư mục tạm của lượt trước từng cho ra APK mở lên là văng
+            rm -rf src/VinaFlash.Mobile/obj/Release
+            dotnet publish src/VinaFlash.Mobile/VinaFlash.Mobile.csproj \
+              -p:MobileTargetFramework=net10.0-android -f net10.0-android -c Release \
+              -p:VfAndroid="$1" \
+              -p:AndroidPackageFormat=apk \
+              -p:ApplicationVersion="$BUILD" \
+              -p:AndroidKeyStore=true \
+              -p:AndroidSigningKeyStore="$KEYSTORE_PATH" \
+              -p:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS" \
+              -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD \
+              -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD \
+              -o "./publish/$1"
+            APK_FILE=$(ls "./publish/$1"/*-Signed.apk 2>/dev/null | head -n 1)
+            if [ -z "$APK_FILE" ]; then echo "::error::Không tìm thấy tệp *-Signed.apk ($1)"; exit 1; fi
+            cp "$APK_FILE" "./dist/release/VinaFlash-android-$1-$VERSION.apk"
+          }
+
+          build_apk arm64
+          build_apk universal
+
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          for apk in ./dist/release/*.apk; do "$APKSIGNER" verify --print-certs "$apk" | grep "SHA-256 digest" ; done
           ls -lh ./dist/release/
 
       - name: Upload APK artifact
@@ -163,7 +177,8 @@ jobs:
       - name: Publish Windows x64 (unpackaged, self-contained)
         shell: pwsh
         env:
-          API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL || '' }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
         run: |
           $ErrorActionPreference = "Stop"
           dotnet publish src/VinaFlash.Mobile/VinaFlash.Mobile.csproj `
@@ -174,7 +189,6 @@ jobs:
             --self-contained true `
             -p:WindowsPackageType=None `
             -p:WindowsAppSDKSelfContained=true `
-            -p:ApplicationDisplayVersion=$env:VERSION `
             -p:ApplicationVersion=$env:BUILD `
             -o ./publish/windows
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -209,6 +223,42 @@ jobs:
           name: release-windows
           path: ./dist/release/*.exe
           retention-days: 7
+
+  build-windows-msix:
+    name: Build Microsoft Store package (.msix)
+    needs: resolve-version
+    # Tên và nhà phát hành do Partner Center cấp. Chưa đăng ký Store thì bỏ qua, các bản khác vẫn phát hành.
+    if: vars.MSIX_IDENTITY_NAME != '' && vars.MSIX_PUBLISHER != ''
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install MAUI Windows workload
+        run: dotnet workload install maui-windows
+
+      - name: Package MSIX (Store ký khi nộp)
+        shell: pwsh
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
+        run: ./build/windows/build-msix.ps1 -OutputDir ./dist/store
+
+      - name: Upload Store package
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-msix
+          path: ./dist/store/*.msix
+          retention-days: 30
 
   publish-release:
     name: Publish GitHub Release

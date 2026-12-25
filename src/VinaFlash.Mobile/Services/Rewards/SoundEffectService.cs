@@ -9,6 +9,9 @@ public interface ISoundEffectService
 
     /// <summary>Nạp sẵn mọi tiếng để lúc cần là kêu ngay.</summary>
     void Preload();
+
+    /// <summary>Máy đang để im lặng hoặc rung nên hiệu ứng không kêu.</summary>
+    bool IsDeviceSilent { get; }
 }
 
 /// <summary>
@@ -18,6 +21,8 @@ public interface ISoundEffectService
 public sealed class MauiSoundEffectService : ISoundEffectService
 {
     private readonly IAppPreferencesService _preferences;
+
+    public bool IsDeviceSilent => _player.IsSilentMode;
     private readonly SoundGate _gate;
     private readonly SoundMixer _mixer = new();
     private readonly SoundShuffle _shuffle = new(Random.Shared);

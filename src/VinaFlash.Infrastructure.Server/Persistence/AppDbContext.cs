@@ -24,6 +24,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<Lesson> Lessons => Set<Lesson>();
     public DbSet<Exercise> Exercises => Set<Exercise>();
     public DbSet<LessonAttempt> LessonAttempts => Set<LessonAttempt>();
+    public DbSet<PlacementSkip> PlacementSkips => Set<PlacementSkip>();
     public DbSet<UserProfileStats> UserProfileStats => Set<UserProfileStats>();
     public DbSet<DailyActivity> DailyActivities => Set<DailyActivity>();
     public DbSet<StreakFreezeUsage> StreakFreezeUsages => Set<StreakFreezeUsage>();
@@ -38,6 +39,11 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<WalletTransaction> WalletTransactions => Set<WalletTransaction>();
     public DbSet<ShopItem> ShopItems => Set<ShopItem>();
     public DbSet<UserInventoryItem> UserInventoryItems => Set<UserInventoryItem>();
+
+    // Nạp kim cương bằng chuyển khoản
+    public DbSet<TopUpPackage> TopUpPackages => Set<TopUpPackage>();
+    public DbSet<PaymentOrder> PaymentOrders => Set<PaymentOrder>();
+    public DbSet<PaymentEvent> PaymentEvents => Set<PaymentEvent>();
 
     // Practice Center & Mistake Notebook (Giai đoạn 4)
     public DbSet<ExerciseTag> ExerciseTags => Set<ExerciseTag>();
@@ -272,6 +278,16 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasQueryFilter(a => !a.IsDeleted);
         });
 
+        builder.Entity<PlacementSkip>(entity =>
+        {
+            entity.ToTable("placement_skips");
+            entity.HasKey(s => s.Id);
+            entity.HasIndex(s => new { s.UserId, s.LessonId }).IsUnique();
+            entity.HasIndex(s => new { s.UserId, s.UpdatedAt });
+            entity.HasOne(s => s.Lesson).WithMany().HasForeignKey(s => s.LessonId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasQueryFilter(s => !s.IsDeleted);
+        });
+
         builder.Entity<UserProfileStats>(entity =>
         {
             entity.ToTable("user_profile_stats");
@@ -418,6 +434,48 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasQueryFilter(u => !u.IsDeleted);
+        });
+
+        // --- Nạp kim cương bằng chuyển khoản ---
+
+        builder.Entity<TopUpPackage>(entity =>
+        {
+            entity.ToTable("top_up_packages");
+            entity.Property(p => p.Code).HasMaxLength(40).IsRequired();
+            entity.Property(p => p.Name).HasMaxLength(80).IsRequired();
+            entity.HasIndex(p => p.Code).IsUnique();
+            entity.HasQueryFilter(p => !p.IsDeleted);
+        });
+
+        // Không nối khóa ngoại tới tài khoản: xóa tài khoản vẫn phải giữ sổ tiền
+        builder.Entity<PaymentOrder>(entity =>
+        {
+            entity.ToTable("payment_orders");
+            entity.Property(o => o.Code).HasMaxLength(20).IsRequired();
+            entity.Property(o => o.PackageName).HasMaxLength(80).IsRequired();
+            entity.Property(o => o.IdempotencyKey).HasMaxLength(80).IsRequired();
+            entity.Property(o => o.AdminNote).HasMaxLength(300);
+            entity.HasIndex(o => o.Code).IsUnique();
+            entity.HasIndex(o => new { o.UserId, o.IdempotencyKey }).IsUnique();
+            entity.HasIndex(o => new { o.UserId, o.CreatedAt });
+            entity.HasIndex(o => new { o.Status, o.CreatedAt });
+            entity.HasQueryFilter(o => !o.IsDeleted);
+        });
+
+        builder.Entity<PaymentEvent>(entity =>
+        {
+            entity.ToTable("payment_events");
+            entity.Property(e => e.SepayId).HasMaxLength(80).IsRequired();
+            entity.Property(e => e.Fingerprint).HasMaxLength(64).IsRequired();
+            entity.Property(e => e.Gateway).HasMaxLength(60).IsRequired();
+            entity.Property(e => e.Content).HasMaxLength(500).IsRequired();
+            entity.Property(e => e.ReferenceCode).HasMaxLength(120).IsRequired();
+            entity.Property(e => e.ResolutionNote).HasMaxLength(300);
+            entity.HasIndex(e => e.SepayId).IsUnique();
+            entity.HasIndex(e => e.Fingerprint).IsUnique();
+            entity.HasIndex(e => new { e.NeedsAttention, e.CreatedAt });
+            entity.HasOne(e => e.Order).WithMany().HasForeignKey(e => e.OrderId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasQueryFilter(e => !e.IsDeleted);
         });
 
         // --- Practice Center & Mistake Notebook (Giai đoạn 4) ---

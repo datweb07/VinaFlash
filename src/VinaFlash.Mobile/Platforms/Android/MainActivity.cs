@@ -10,17 +10,43 @@ namespace VinaFlash.Mobile;
     LaunchMode = LaunchMode.SingleTop,
     ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
 [IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable],
-    DataScheme = "vinaflash", DataHost = "invite")]
+    DataScheme = LinkScheme, DataHosts = ["invite", "payment"])]
 public class MainActivity : MauiAppCompatActivity
 {
+    // Bản thử có đường liên kết riêng để không tranh với bản thật cài cùng máy
+#if VF_DEV
+    private const string LinkScheme = "vinaflashdev";
+#else
+    private const string LinkScheme = "vinaflash";
+#endif
+
     protected override void OnCreate(Android.OS.Bundle? savedInstanceState)
     {
+#if VF_LAB
+        ApplyLab();
+#endif
         base.OnCreate(savedInstanceState);
         MatchSystemBars();
         if (Microsoft.Maui.Controls.Application.Current is { } app) app.RequestedThemeChanged += OnThemeChanged;
         OpenInvite(Intent);
+        OpenPayment(Intent);
         OpenNotification(Intent);
     }
+
+#if VF_LAB
+    // Chỉ bản phòng thử: chạy kịch bản và thử cỡ chữ mà không đổi cài đặt của máy, ví dụ
+    // adb shell am start -S -n <gói>/<activity> --es vf_script "dark:0" --ef vf_font 1.3
+    private void ApplyLab()
+    {
+        System.Environment.SetEnvironmentVariable("VF_SCRIPT", Intent?.GetStringExtra("vf_script"));
+        float scale = Intent?.GetFloatExtra("vf_font", 0) ?? 0;
+        if (scale <= 0 || Resources is not { Configuration: { } now } resources) return;
+        var config = new Android.Content.Res.Configuration(now) { FontScale = scale };
+#pragma warning disable CA1422, CS0618
+        resources.UpdateConfiguration(config, resources.DisplayMetrics);
+#pragma warning restore CA1422, CS0618
+    }
+#endif
 
     protected override void OnDestroy()
     {
@@ -44,6 +70,7 @@ public class MainActivity : MauiAppCompatActivity
     {
         base.OnNewIntent(intent);
         OpenInvite(intent);
+        OpenPayment(intent);
         OpenNotification(intent);
     }
 
@@ -56,10 +83,19 @@ public class MainActivity : MauiAppCompatActivity
         App.OpenRoute(route);
     }
 
+    // App ngân hàng đưa người dùng quay lại sau khi chuyển tiền. Liên kết chỉ mở màn hình, không xác nhận gì cả
+    private static void OpenPayment(Intent? intent)
+    {
+        if (intent?.Data is not { Scheme: LinkScheme, Host: "payment" } data) return;
+        bool known = Guid.TryParse(data.GetQueryParameter("order"), out var id);
+        intent.SetData(null);
+        if (known && Views.PaymentPage.Showing != id) App.OpenRoute($"payment?order={id:N}");
+    }
+
     // Mở từ liên kết hoặc mã QR mời bạn
     private static void OpenInvite(Intent? intent)
     {
-        var code = intent?.Data is { Scheme: "vinaflash", Host: "invite" } data ? data.GetQueryParameter("code") : null;
+        var code = intent?.Data is { Scheme: LinkScheme, Host: "invite" } data ? data.GetQueryParameter("code") : null;
         if (string.IsNullOrWhiteSpace(code)) return;
         intent!.SetData(null);
         App.OpenInvite(code);

@@ -185,14 +185,22 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
     /// <summary>Chưa trả lời thì nút kiểm tra mờ đi. Ghép cặp tự chấm khi nối xong nên không có nút.</summary>
     public bool CanCheck => IsChoiceMode ? _selectedChoiceIndex is not null
+        : Blank is not null ? Blank.IsComplete
         : IsTextInputMode ? !string.IsNullOrWhiteSpace(UserTextAnswer)
         : IsWordOrderMode ? HasSelectedWords
         : !IsSpeakingMode || _lastSpeakingResult is not null;
 
-    public bool ShowCheckButton => !IsChecked && (IsChoiceMode || IsTextInputMode || IsWordOrderMode || IsSpeakingMode);
+    public bool ShowCheckButton => !IsChecked && (IsChoiceMode || IsBlankMode || IsTextInputMode || IsWordOrderMode || IsSpeakingMode);
 
     private readonly PhraseWheel _praise = PhraseWheel.Parse(AppStrings.LoiKhen);
     private readonly PhraseWheel _comfort = PhraseWheel.Parse(AppStrings.LoiDongVien);
+
+    /// <summary>Câu điền từ đang làm; dạng khác thì trống.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBlankMode), nameof(ShowCheckButton), nameof(CanCheck))]
+    private BlankFill? _blank;
+
+    public bool IsBlankMode => Blank is not null;
 
     // Exercise mode visibility flags
     [ObservableProperty]
@@ -429,6 +437,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         IsListening = ex.Type is ExerciseType.ListenChoose or ExerciseType.ListenAndType;
         IsChoiceMode = false;
         IsTextInputMode = false;
+        Blank = null;
         IsWordOrderMode = false;
         IsMatchPairsMode = false;
         IsSpeakingMode = false;
@@ -531,15 +540,16 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             case ExerciseType.FillBlank:
             {
                 _fillBlankPayload = JsonSerializer.Deserialize<FillBlankPayload>(ex.PayloadJson, JsonOptions);
-                IsTextInputMode = true;
                 if (_fillBlankPayload is not null)
                 {
-                    SourceText = _fillBlankPayload.SentenceWithBlank;
                     HintText = _fillBlankPayload.Hint ?? string.Empty;
-                    foreach (var c in _fillBlankPayload.Choices ?? [])
+                    var blank = new BlankFill(_fillBlankPayload);
+                    blank.Changed += () =>
                     {
-                        QuickFillChoices.Add(c);
-                    }
+                        if (!blank.IsTyping) SnapWord();
+                        OnPropertyChanged(nameof(CanCheck));
+                    };
+                    Blank = blank;
                 }
                 break;
             }
@@ -893,7 +903,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private void PickQuickFill(string? word)
     {
         if (string.IsNullOrWhiteSpace(word) || IsChecked) return;
-        UserTextAnswer = _guidedPayload is null ? word : GuidedTranslationPayload.Append(UserTextAnswer, word);
+        UserTextAnswer = GuidedTranslationPayload.Append(UserTextAnswer, word);
     }
 
     [RelayCommand]
@@ -1035,7 +1045,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 break;
 
             case ExerciseType.FillBlank when _fillBlankPayload is not null:
+                UserTextAnswer = Blank?.Answer ?? string.Empty;
                 grade = _gradingService.GradeTextAnswer(UserTextAnswer, _fillBlankPayload.AcceptedAnswers);
+                Blank?.Grade(grade.IsAccepted);
                 break;
 
             case ExerciseType.ListenAndType when _listenTypePayload is not null:
@@ -1053,7 +1065,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             case ExerciseType.WordOrder when _wordOrderPayload is not null:
                 grade = _gradingService.GradeWordOrder(
                     SelectedWordTokens.Select(t => t.Word).ToList(),
-                    _wordOrderPayload.CorrectTokens);
+                    _wordOrderPayload.CorrectTokens, _wordOrderPayload.AlternativeOrders);
                 break;
 
             case ExerciseType.MatchPairs when _matchPairsPayload is not null:
@@ -1112,7 +1124,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         string message = ex.Type == ExerciseType.Speaking ? grade.FeedbackMessage
             : outcome == AnswerOutcome.Correct || grade.CanonicalAnswer.Length == 0 ? string.Empty
             : string.Format(AppStrings.DapAnFormat, grade.CanonicalAnswer);
-        var marks = outcome == AnswerOutcome.Almost && IsTextInputMode ? AnswerDiff.Mark(UserTextAnswer, grade.CanonicalAnswer) : null;
+        var marks = outcome == AnswerOutcome.Almost && (IsTextInputMode || IsBlankMode) ? AnswerDiff.Mark(UserTextAnswer, grade.CanonicalAnswer) : null;
         AnswerChecked?.Invoke(new AnswerReport(outcome, combo, title, message, ExplanationText, marks));
     }
 

@@ -1,4 +1,5 @@
 using System.Text;
+using VinaFlash.Infrastructure.Server.Services;
 
 namespace VinaFlash.Api.Startup;
 
@@ -54,6 +55,16 @@ public static class StartupConfigurationGuard
         }
 
         return errors;
+    }
+
+    /// <summary>Mỗi tính năng đang tắt một dòng, để nhìn nhật ký là biết còn thiếu gì. Chỉ in tên biến.</summary>
+    public static void LogDisabledServices(IConfiguration configuration, ILogger logger)
+    {
+        foreach (var service in ServiceCatalog.Optional)
+        {
+            var missing = ServiceCatalog.Missing(service, configuration);
+            if (missing.Count > 0) logger.LogInformation("Tính năng {Service} đang tắt, chưa đặt: {Missing}", service.Name, string.Join(", ", missing));
+        }
     }
 
     private static bool ContainsSampleMarker(string value) =>

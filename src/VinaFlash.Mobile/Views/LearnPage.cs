@@ -38,6 +38,9 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private int _jumpSide; // -1: bài đang học ở phía trên, 1: ở phía dưới, 0: đang thấy
     private readonly View _error;
     private readonly List<RoadCell> _cells = [];
+    private readonly Grid _banner;
+    private readonly View _bones = PageBones.For(PageShape.Road);
+    private readonly List<View> _afterLoad = []; // số liệu và huy hiệu chỉ hiện khi đã có dữ liệu, không hiện số 0 giả
     private readonly Grid? _launch;
     private static bool _launched;
     private RoadNode? _visibleUnit;
@@ -66,6 +69,12 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         top.Add(Stat(new Image { Source = VfIcons.Coin, WidthRequest = 24, HeightRequest = 24 }, _coins, "shop"), 2);
         top.Add(Stat(new Image { Source = VfIcons.Gem, WidthRequest = 24, HeightRequest = 24 }, _gems, "shop"), 3);
 
+        foreach (var stat in top.Children.OfType<View>().Skip(1))
+        {
+            stat.Opacity = 0;
+            _afterLoad.Add(stat);
+        }
+
         // Banner chương 3D: mặt trên và bóng đổ cùng màu chương
         _bannerFace.StrokeShape = _bannerShadow.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DesignTokens.RadiusCard };
         var bannerText = new Grid { ColumnSpacing = 12, ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)] };
@@ -74,7 +83,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         _guide.Clicked += (_, _) => Safely.Run(() => ShowGuideAsync());
         bannerText.Add(_guide, 1);
         _bannerFace.Content = bannerText;
-        var banner = new Grid { Margin = new Thickness(16, 4, 16, 4), Children = { _bannerShadow, _bannerFace } };
+        _banner = new Grid { IsVisible = false, Margin = new Thickness(16, 4, 16, 4), Children = { _bannerShadow, _bannerFace } };
 
         _road = new CollectionView
         {
@@ -85,8 +94,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
                 _cells.Add(cell);
                 return cell;
             }),
-            Footer = new BoxView { HeightRequest = 120, Color = Colors.Transparent },
-            EmptyView = new FlashyView(120, FlashyMood.Fly) { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center }
+            Footer = new BoxView { HeightRequest = 120, Color = Colors.Transparent }
         };
         _road.SetBinding(ItemsView.ItemsSourceProperty, nameof(LearnViewModel.Items));
         _road.Scrolled += OnScrolled;
@@ -130,14 +138,18 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         var content = new Grid();
         content.Add(_road);
         content.Add(_error);
-        content.Add(new EventEntry { AsBadge = true, HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Start, Margin = new Thickness(4, 8) });
+        var badge = new EventEntry { Opacity = 0, AsBadge = true, HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Start, Margin = new Thickness(4, 8) };
+        content.Add(badge);
+        _afterLoad.Add(badge);
         content.Add(BottomFade()); // dưới nút nhảy, để nút không bị mờ
         content.Add(_jump);
 
         var root = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star)] };
         root.Add(top);
-        root.Add(banner, 0, 1);
+        root.Add(_banner, 0, 1);
         root.Add(content, 0, 2);
+        root.Add(_bones, 0, 1);
+        Grid.SetRowSpan(_bones, 2);
         var bar = new AppTabBar { ActiveTab = AppTab.Learn };
         root.Add(bar, 0, 2);
         if (!_launched)
@@ -232,6 +244,12 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         // Ngọn lửa xám khi hôm nay chưa học
         _flame.Source = _viewModel.StudiedToday ? VfIcons.Streak : VfIcons.StreakOff;
         _error.IsVisible = _viewModel.IsLoadError;
+        // Khung xương chỉ có ở lần đầu; lộ trình hiện rồi thì tải lại không che nữa
+        if (_bones.Parent is Grid parent && (_viewModel.IsLoadError || _viewModel.Items.Count > 0))
+        {
+            parent.Remove(_bones);
+            foreach (var view in _afterLoad) _ = Motion.Fade(view, 1);
+        }
     }
 
     private void OnScrolled(object? sender, ItemsViewScrolledEventArgs e)
@@ -272,6 +290,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     {
         if (node is null || node.UnitNumber == _visibleUnit?.UnitNumber) return;
         _visibleUnit = node;
+        _banner.IsVisible = true;
         _chapterNumber.Text = string.Format(AppStrings.ChuongFormat, node.UnitNumber);
         _chapter.Text = RoadmapBuilder.ShortTitle(node.UnitTitle);
 
@@ -309,7 +328,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         var (title, detail, action, go) = node.Kind switch
         {
             RoadNodeKind.Lesson => (node.Title,
-                $"{string.Format(AppStrings.ChuongBaiFormat, node.UnitNumber, node.Index, node.Count)}\n{string.Format(AppStrings.ThuongXpFormat, node.XpReward)}",
+                $"{string.Format(AppStrings.ChuongBaiFormat, node.UnitNumber, node.Index, node.Count)}\n{string.Format(AppStrings.ThuongXpFormat, node.XpReward)}{(node.IsSkipped ? "\n" + AppStrings.BaiBoQuaVanHocDuoc : "")}",
                 node.IsCompleted ? AppStrings.HocLai : AppStrings.BatDau, () => Shell.Current.GoToAsync($"lessonplayer?lessonId={node.LessonId}")),
             RoadNodeKind.Review => ($"{node.Title} {node.UnitNumber}", AppStrings.OnLaiCauHoiCuaRieng, AppStrings.OnNgay, () => Shell.Current.GoToAsync($"practice-center?unit={node.UnitId}")),
             _ when item.ChestOpened => ($"{node.Title} {node.UnitNumber}", AppStrings.BanDaNhanThuongRuongNay, null, null),

@@ -81,6 +81,14 @@ public sealed class LessonAttemptRecord
     public DateTime UpdatedAt { get; set; }
 }
 
+/// <summary>Bài được mở sẵn nhờ kiểm tra đầu vào, chưa hề học.</summary>
+[Table("PlacementSkips")]
+public sealed class PlacementSkipRecord
+{
+    [PrimaryKey]
+    public Guid LessonId { get; set; }
+}
+
 [Table("UserProfileStats")]
 public sealed class UserProfileStatsRecord
 {
@@ -96,6 +104,7 @@ public sealed class UserProfileStatsRecord
     public string? PendingPlacementCourseId { get; set; }
     public int PendingPlacementTotal { get; set; }
     public int PendingPlacementCorrect { get; set; }
+    public bool PendingPlacementRestart { get; set; }
     public string TimeZoneId { get; set; } = "Asia/Ho_Chi_Minh";
     public string? LastStudyDateLocalIso { get; set; }
     /// <summary>Số khiên giữ chuỗi theo lần đồng bộ gần nhất.</summary>

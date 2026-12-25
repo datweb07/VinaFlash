@@ -70,7 +70,7 @@
         </VerticalStackLayout>
 
         <!-- 3. Nội dung chính -->
-        <components:VfRefreshView Grid.Row="3" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+        <components:VfRefreshView Bones="Library" Grid.Row="3" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16,6,16,32" Spacing="14">
 
@@ -200,7 +200,7 @@
                                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Options}" Spacing="6">
                                                 <BindableLayout.ItemTemplate>
                                                     <DataTemplate x:DataType="vm:StoryQuestionOptionRow">
-                                                        <components:OutlinedButton Text="{Binding OptionText}" Tone="Neutral"
+                                                        <components:OutlinedButton Text="{Binding OptionText}" IsContent="True" Tone="Neutral"
                                                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=AnswerStoryQuestionCommand}"
                                                                                    CommandParameter="{Binding .}" />
                                                     </DataTemplate>

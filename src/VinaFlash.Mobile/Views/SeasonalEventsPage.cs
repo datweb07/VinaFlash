@@ -34,6 +34,8 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
 
     protected override string CacheName => "events";
 
+    protected override PageShape Shape => PageShape.Event;
+
     protected override bool HidesHeader => true;
 
     protected override double FooterHeight => 112;

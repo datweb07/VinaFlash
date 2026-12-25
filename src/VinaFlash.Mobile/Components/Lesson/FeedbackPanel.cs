@@ -111,17 +111,18 @@ public sealed class FeedbackPanel : ContentView
             return;
         }
 
+        // Android không truyền phông của nhãn xuống từng đoạn, phải ghi rõ
         var text = new FormattedString();
-        text.Spans.Add(new Span { Text = $"{AppStrings.DapAnChuan}: " });
+        text.Spans.Add(new Span { Text = $"{AppStrings.DapAnChuan}: ", FontFamily = "NunitoSemiBold" });
         foreach (var (word, differs) in marks)
         {
             text.Spans.Add(new Span
             {
                 Text = word,
-                FontFamily = differs ? "NunitoExtraBold" : null,
+                FontFamily = differs ? "NunitoExtraBold" : "NunitoSemiBold",
                 TextDecorations = differs ? TextDecorations.Underline : TextDecorations.None
             });
-            text.Spans.Add(new Span { Text = " " });
+            text.Spans.Add(new Span { Text = " ", FontFamily = "NunitoSemiBold" });
         }
 
         label.FormattedText = text;

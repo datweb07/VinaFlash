@@ -18,6 +18,7 @@ public partial class LessonPlayerPage : ContentPage
     public LessonPlayerPage(LessonPlayerViewModel viewModel)
     {
         InitializeComponent();
+        BlankBox.Stage = Root;
         BindingContext = _viewModel = viewModel;
         SpeakingWaveformView.Drawable = _viewModel.SpeakingWaveform;
         _viewModel.RequestSpeakingWaveformInvalidate += () => SpeakingWaveformView.Invalidate();
@@ -80,6 +81,7 @@ public partial class LessonPlayerPage : ContentPage
         {
             // Trắc nghiệm và ghép cặp tự lắc từng ô
             if (_viewModel.IsTextInputMode) _ = Motion.Shake(AnswerBox);
+            if (_viewModel.IsBlankMode) _ = BlankBox.ShakeAsync();
             if (_viewModel.IsWordOrderMode) _ = Motion.Shake(AnswerFlexLayout);
             if (_viewModel.IsHeartsEnabled) await CrackHeartAsync();
             return;

@@ -4,6 +4,7 @@ using SkiaSharp.Views.Maui.Controls.Hosting;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Speaking;
 using VinaFlash.Infrastructure.Local;
+using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.Services.Rewards;
 using VinaFlash.Mobile.Services.Speaking;
@@ -16,11 +17,17 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+        CrashReports.Start();
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
             .UseMauiCommunityToolkit()
             .UseSkiaSharp()
+            .ConfigureMauiHandlers(handlers =>
+            {
+                handlers.AddHandler<Label, RoomyLabelHandler>();
+                handlers.AddHandler<Button, RoomyButtonHandler>();
+            })
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("Nunito-Regular.ttf", "NunitoRegular");

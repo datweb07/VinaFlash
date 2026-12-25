@@ -128,7 +128,11 @@ public sealed class ComplianceService : IComplianceService
             Wallet: wallet is null ? null : new
             {
                 wallet.Coins,
-                wallet.Gems
+                wallet.Gems,
+                TopUps = await _db.PaymentOrders.AsNoTracking().Where(o => o.UserId == userId)
+                    .OrderByDescending(o => o.CreatedAt)
+                    .Select(o => new { o.Code, o.PackageName, o.AmountVnd, o.Gems, Status = o.Status.ToString(), o.CreatedAt, o.PaidAtUtc })
+                    .ToListAsync(ct)
             },
             Consents: MapStatus(compliance),
             RecentActivitiesCount: recentActivities,
@@ -258,11 +262,17 @@ public sealed class ComplianceService : IComplianceService
             await _db.PasswordResetCodes.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.RefreshTokens.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.UserAvatars.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            await _db.PlacementSkips.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.UserLearningGoals.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.UserClaims.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.UserLogins.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.UserTokens.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.UserRoles.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+
+            // Sổ tiền phải giữ, nhưng nội dung chuyển khoản thường kèm họ tên người gửi
+            await _db.PaymentEvents.IgnoreQueryFilters()
+                .Where(e => e.OrderId != null && _db.PaymentOrders.IgnoreQueryFilters().Any(o => o.Id == e.OrderId && o.UserId == userId))
+                .ExecuteUpdateAsync(s => s.SetProperty(e => e.Content, string.Empty), ct);
 
             // 4. Nhật ký quản trị là bằng chứng nên giữ, chỉ bỏ IP và nội dung có thể chứa tên, email của người này
             string userIdText = userId.ToString();

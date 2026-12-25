@@ -30,6 +30,8 @@ public sealed class FriendEngagementPage : VfDataPage<GiftsData>, IQueryAttribut
 
     protected override string CacheName => "gifts";
 
+    protected override PageShape Shape => PageShape.Gifts;
+
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
         if (query.TryGetValue("tab", out var tab) && tab?.ToString() is "Inbox" or "Send" or "Streaks" or "Quests")

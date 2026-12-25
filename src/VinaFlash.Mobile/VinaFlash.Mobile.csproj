@@ -19,14 +19,34 @@
 		<!-- App Identifier -->
 		<ApplicationId>com.vinaflash.mobile</ApplicationId>
 
-		<!-- Versions -->
-		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<!-- Nơi duy nhất ghi phiên bản. Thẻ git (vX.Y.Z), tên tệp cài, MSIX và mục báo bản mới đều lấy từ đây. ApplicationVersion do CI đặt theo số lần chạy. -->
+		<ApplicationDisplayVersion>1.2.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
-		<WindowsPackageType>None</WindowsPackageType>
+		<WindowsPackageType Condition="'$(VfMsix)' != 'true'">None</WindowsPackageType>
+		<WindowsPackageType Condition="'$(VfMsix)' == 'true'">MSIX</WindowsPackageType>
+		<DefaultLanguage>vi-VN</DefaultLanguage>
+	</PropertyGroup>
+
+	<!-- SDK từ 10.0.4xx tự lấy kiến trúc của máy đang build (win-x64, linux-x64) làm kiến trúc gói Android nếu không tắt -->
+	<PropertyGroup Condition="$(TargetFramework.Contains('-android'))">
+		<UseDefaultPublishRuntimeIdentifier>false</UseDefaultPublishRuntimeIdentifier>
+	</PropertyGroup>
+
+	<!-- Chọn kiến trúc của APK ở đây: truyền RuntimeIdentifiers qua dòng lệnh thì các dự án thư viện cũng nhận và lỗi khi tải gói -->
+	<PropertyGroup Condition="'$(VfAndroid)' != ''">
+		<RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+		<RuntimeIdentifiers Condition="'$(VfAndroid)' == 'universal'">android-arm;android-arm64;android-x64</RuntimeIdentifiers>
+	</PropertyGroup>
+
+	<!-- Bản thử cài song song với bản thật, nối máy chủ ở laptop qua adb reverse: -p:VfDev=true -p:API_BASE_URL=http://localhost:8080 -->
+	<PropertyGroup Condition="'$(VfDev)' == 'true'">
+		<ApplicationId>com.vinaflash.mobile.dev</ApplicationId>
+		<ApplicationTitle>VinaFlash Dev</ApplicationTitle>
+		<DefineConstants>$(DefineConstants);VF_DEV</DefineConstants>
 	</PropertyGroup>
 
 	<!-- Phòng thử trong bản Release để đo hiệu năng thật: thêm -p:VfLab=true. Bản phát hành không có. -->
@@ -67,8 +87,10 @@
 	<!-- Ghim bản đã vá GHSA-2m69-gcr7-jv3q cho thư viện SQLite đóng gói trong APK -->
 	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
 		<PackageReference Include="Xamarin.Firebase.Messaging" Version="124.1.2" />
-		<!-- Chỉ có khi bạn tải file từ Firebase (xem docs/SETUP_THONG_BAO.md); không có thì app bỏ qua FCM -->
-		<GoogleServicesJson Include="Platforms\Android\google-services.json" Condition="Exists('Platforms\Android\google-services.json')" />
+		<!-- Chỉ có khi bạn tải file từ Firebase (xem docs/BAN_GIAO.md); không có thì app bỏ qua FCM -->
+		<GoogleServicesJson Include="Platforms\Android\google-services.json" Condition="'$(VfDev)' != 'true' And Exists('Platforms\Android\google-services.json')" />
+		<AndroidManifestOverlay Include="Platforms\Android\Dev\AndroidManifest.dev.xml" Condition="'$(VfDev)' == 'true'" />
+		<AndroidResource Include="Platforms\Android\Dev\network_dev.xml" Link="Resources\xml\network_dev.xml" Condition="'$(VfDev)' == 'true'" />
 		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="2.1.14" />
 		<!-- Chặn bản SQLite cho Linux (kéo theo từ Infrastructure.Local): lọt vào APK thì app không mở được dữ liệu -->
 		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" ExcludeAssets="all" PrivateAssets="all" />
@@ -84,6 +106,7 @@
 		<PropertyGroup>
 			<_RootEnvFile>$(MSBuildThisFileDirectory)..\..\.env</_RootEnvFile>
 			<_ResolvedApiBaseUrl>$(API_BASE_URL)</_ResolvedApiBaseUrl>
+			<_SentryDsn Condition="'$(VfDev)' != 'true'">$(SENTRY_DSN)</_SentryDsn>
 		</PropertyGroup>
 		<PropertyGroup Condition="'$(_ResolvedApiBaseUrl)' == '' And Exists('$(_RootEnvFile)')">
 			<_EnvContent>$([System.IO.File]::ReadAllText('$(_RootEnvFile)'))</_EnvContent>
@@ -94,6 +117,13 @@
 			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 				<_Parameter1>ApiBaseUrl</_Parameter1>
 				<_Parameter2>$(_ResolvedApiBaseUrl)</_Parameter2>
+			</AssemblyAttribute>
+		</ItemGroup>
+		<!-- Tùy chọn: địa chỉ nhận báo lỗi của Sentry. Bỏ trống thì app không gửi gì. -->
+		<ItemGroup Condition="'$(_SentryDsn)' != ''">
+			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+				<_Parameter1>SentryDsn</_Parameter1>
+				<_Parameter2>$(_SentryDsn)</_Parameter2>
 			</AssemblyAttribute>
 		</ItemGroup>
 	</Target>

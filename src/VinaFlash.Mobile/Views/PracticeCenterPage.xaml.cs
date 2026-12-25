@@ -23,6 +23,7 @@ public partial class PracticeCenterPage : ContentPage, IQueryAttributable
     public PracticeCenterPage(PracticeCenterViewModel viewModel)
     {
         InitializeComponent();
+        BlankBox.Stage = Player;
         _viewModel = viewModel;
         BindingContext = _viewModel;
         _viewModel.AnswerChecked += OnAnswerChecked;
@@ -63,6 +64,7 @@ public partial class PracticeCenterPage : ContentPage, IQueryAttributable
         if (report.Outcome == AnswerOutcome.Wrong)
         {
             if (_viewModel.IsTextQuestion) await Motion.Shake(AnswerBox);
+            else if (_viewModel.IsBlankQuestion) await BlankBox.ShakeAsync();
             else if (_viewModel.IsWordOrderQuestion) await Motion.Shake(PickedLayout);
             return;
         }

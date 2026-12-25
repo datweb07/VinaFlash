@@ -1,3 +1,4 @@
+using VinaFlash.Application.Exercises;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -374,6 +375,12 @@ public sealed class AdminContentController : ControllerBase
     }
 
     // ==================== EXERCISES ====================
+
+    /// <summary>Soát lỗi biên tập trước khi lưu. Chỉ nhắc, người soạn vẫn có quyền lưu.</summary>
+    [HttpPost("exercises/check")]
+    [ProducesResponseType(typeof(IReadOnlyList<string>), StatusCodes.Status200OK)]
+    public IActionResult CheckExercise([FromBody] UpsertExerciseRequest request) =>
+        Ok(ContentChecker.Check(request.Type, request.Prompt, request.Explanation, request.PayloadJson));
 
     [HttpPost("exercises")]
     [ProducesResponseType(typeof(ExerciseDto), StatusCodes.Status201Created)]

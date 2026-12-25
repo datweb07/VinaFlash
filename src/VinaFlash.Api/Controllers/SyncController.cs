@@ -119,6 +119,19 @@ public sealed class SyncController : ControllerBase
                 a.CreatedAt, a.UpdatedAt, a.IsDeleted))
             .ToListAsync(ct);
 
+        var skipsQuery = _dbContext.PlacementSkips.IgnoreQueryFilters().AsNoTracking().Where(s => s.UserId == userId);
+        if (threshold.HasValue)
+        {
+            skipsQuery = skipsQuery.Where(s => s.UpdatedAt > threshold.Value);
+        }
+
+        // Đi chung đường với lượt học để app cũ vẫn mở được bài; bỏ lựa chọn thì IsPassed = false để app cũ khóa lại
+        lessonAttempts.AddRange(await skipsQuery
+            .Select(s => new SyncLessonAttemptDto(
+                s.Id, s.LessonId, 1, s.IsDeleted ? 0 : 1, s.IsDeleted ? 1 : 0, 30, 0, !s.IsDeleted,
+                s.CreatedAt, s.CreatedAt, s.UpdatedAt, s.IsDeleted, 0, LessonAttemptSource.Placement))
+            .ToListAsync(ct));
+
         // Gửi chuỗi còn hiệu lực để APK cũ (hiển thị thẳng số này) không khoe chuỗi đã đứt
         var statsEntity = await _dbContext.UserProfileStats
             .AsNoTracking()

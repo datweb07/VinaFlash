@@ -26,6 +26,8 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
 
     protected override string CacheName => "league";
 
+    protected override PageShape Shape => PageShape.League;
+
     protected override async Task<Result<LeagueOverviewDto>> FetchAsync()
     {
         var result = await Api.GetMyLeagueOverviewAsync();
@@ -63,6 +65,14 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
                                 (index + 1 >= data.Standings.Count || data.Standings[index + 1].Zone != "Promotion");
             if (lastPromoted) rows.Add(() => Divider(AppStrings.KhuVucThangHang, "PrimaryShadowLight"));
             previous = entry.Zone;
+        }
+
+        if (data.Standings.Count == 1)
+        {
+            rows.Add(() => Card(
+                Styled(AppStrings.BanLaNguoiDauTien, "VfHeading"),
+                Styled(AppStrings.BanLaNguoiDauTienGiaiThich, "VfCaption"),
+                Action(AppStrings.MoiBanCungHoc, () => Shell.Current.GoToAsync("invite"), ComponentTone.Accent)));
         }
 
         return rows;

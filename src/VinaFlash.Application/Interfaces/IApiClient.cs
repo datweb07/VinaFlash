@@ -40,6 +40,7 @@ public interface IApiClient
     Task<Result<WeeklyLeaderboardDto>> GetWeeklyLeaderboardAsync(CancellationToken ct = default);
     Task<Result<UserProgressSummaryDto>> UpdateLearningPreferencesAsync(UpdateLearningPreferencesRequest request, CancellationToken ct = default);
     Task<Result<PlacementResultDto>> SubmitPlacementAsync(SubmitPlacementRequest request, CancellationToken ct = default);
+    Task<Result<bool>> ResetPlacementAsync(Guid courseId, CancellationToken ct = default);
 
     // Economy & Shop (Giai đoạn 2)
     Task<Result<WalletDto>> GetWalletAsync(CancellationToken ct = default);
@@ -134,6 +135,13 @@ public interface IApiClient
 
     /// <summary>Đánh thức máy chủ đang ngủ. Không cần đăng nhập, không báo lỗi.</summary>
     Task PingAsync(CancellationToken ct = default);
+    Task<Result<Payments.TopUpCatalogDto>> GetTopUpCatalogAsync(CancellationToken ct = default);
+    Task<Result<Payments.PaymentOrderDto>> CreatePaymentOrderAsync(Payments.CreatePaymentOrderRequest request, CancellationToken ct = default);
+    Task<Result<Payments.PaymentOrderDto>> GetPaymentOrderAsync(Guid orderId, CancellationToken ct = default);
+    Task<Result<Payments.PaymentOrderDto>> CheckPaymentOrderAsync(Guid orderId, CancellationToken ct = default);
+    Task<Result<Payments.PaymentOrderDto>> CancelPaymentOrderAsync(Guid orderId, CancellationToken ct = default);
+    Task<Result<IReadOnlyList<Payments.PaymentOrderDto>>> GetPaymentHistoryAsync(CancellationToken ct = default);
+
     Task<Result<UnitChestDto>> OpenUnitChestAsync(Guid unitId, CancellationToken ct = default);
     Task<Result<HomeDto>> GetHomeAsync(CancellationToken ct = default);
     Task<Result<StreakCalendarDto>> GetStreakCalendarAsync(int year, int month, CancellationToken ct = default);

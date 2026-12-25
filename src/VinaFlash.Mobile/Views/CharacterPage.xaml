@@ -22,7 +22,7 @@
             </components:TabHeader.Trailing>
         </components:TabHeader>
 
-        <components:VfRefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+        <components:VfRefreshView Bones="Character" Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16,12,16,32" Spacing="16">
 

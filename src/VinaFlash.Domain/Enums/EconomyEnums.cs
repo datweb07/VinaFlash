@@ -44,5 +44,7 @@ public enum WalletTransactionReason
     GiftOpened = 11,
     FriendsQuestReward = 12,
     LeagueReward = 13,
-    UnitChest = 14
+    UnitChest = 14,
+    TopUp = 15,
+    TopUpRefund = 16
 }

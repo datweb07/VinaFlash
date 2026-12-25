@@ -1,3 +1,4 @@
+using VinaFlash.Application.Payments;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -152,6 +153,9 @@ public sealed class VinaFlashApiClient : IApiClient
     public Task<Result<PlacementResultDto>> SubmitPlacementAsync(SubmitPlacementRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<PlacementResultDto>(HttpMethod.Post, "/api/progress/placement", request, expectBody: true, ct);
 
+    public async Task<Result<bool>> ResetPlacementAsync(Guid courseId, CancellationToken ct = default) =>
+        Done(await SendAuthorizedAsync<object>(HttpMethod.Delete, $"/api/progress/placement/{courseId}", body: null, expectBody: false, ct).ConfigureAwait(false));
+
     public Task<Result<WalletDto>> GetWalletAsync(CancellationToken ct = default) =>
         SendAuthorizedAsync<WalletDto>(HttpMethod.Get, "/api/wallet", body: null, expectBody: true, ct);
 
@@ -163,6 +167,24 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<PurchaseShopItemResponse>> PurchaseShopItemAsync(PurchaseShopItemRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<PurchaseShopItemResponse>(HttpMethod.Post, "/api/shop/purchase", request, expectBody: true, ct);
+
+    public Task<Result<TopUpCatalogDto>> GetTopUpCatalogAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<TopUpCatalogDto>(HttpMethod.Get, "/api/payments/packages", body: null, expectBody: true, ct);
+
+    public Task<Result<PaymentOrderDto>> CreatePaymentOrderAsync(CreatePaymentOrderRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PaymentOrderDto>(HttpMethod.Post, "/api/payments/orders", request, expectBody: true, ct);
+
+    public Task<Result<PaymentOrderDto>> GetPaymentOrderAsync(Guid orderId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PaymentOrderDto>(HttpMethod.Get, $"/api/payments/orders/{orderId}", body: null, expectBody: true, ct);
+
+    public Task<Result<PaymentOrderDto>> CheckPaymentOrderAsync(Guid orderId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PaymentOrderDto>(HttpMethod.Post, $"/api/payments/orders/{orderId}/check", body: null, expectBody: true, ct);
+
+    public Task<Result<PaymentOrderDto>> CancelPaymentOrderAsync(Guid orderId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<PaymentOrderDto>(HttpMethod.Post, $"/api/payments/orders/{orderId}/cancel", body: null, expectBody: true, ct);
+
+    public Task<Result<IReadOnlyList<PaymentOrderDto>>> GetPaymentHistoryAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<IReadOnlyList<PaymentOrderDto>>(HttpMethod.Get, "/api/payments/orders", body: null, expectBody: true, ct);
 
     public Task<Result<PracticeOverviewDto>> GetPracticeOverviewAsync(CancellationToken ct = default) =>
         SendAuthorizedAsync<PracticeOverviewDto>(HttpMethod.Get, "/api/practice/overview", body: null, expectBody: true, ct);

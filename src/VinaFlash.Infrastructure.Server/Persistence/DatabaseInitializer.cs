@@ -12,8 +12,9 @@ namespace VinaFlash.Infrastructure.Server.Persistence;
 /// </summary>
 public static class DatabaseInitializer
 {
-    /// <summary>Tăng số này mỗi khi sửa nội dung trong bất kỳ seeder nào, nếu không dữ liệu mới sẽ không được nạp.</summary>
-    public const int SeedVersion = 2;
+    /// <summary>Tăng số này mỗi khi sửa nội dung trong bất kỳ seeder nào, nếu không dữ liệu mới sẽ không được nạp.
+    /// Sửa câu hỏi đã phát hành thì thêm dấu vân tay của bản cũ vào superseded-questions.json (xem QuestionFingerprint).</summary>
+    public const int SeedVersion = 4;
 
     public const string SeedVersionKey = "system.seed.version";
 
@@ -59,7 +60,7 @@ public static class DatabaseInitializer
         {
             throw new InvalidOperationException(
                 $"Database còn {pending.Count} migration chưa chạy ({string.Join(", ", pending)}). " +
-                "Hãy chạy lệnh \"migrate\" (xem docs/PRODUCTION_DEPLOYMENT.md) rồi triển khai lại.");
+                "Hãy chạy lệnh \"migrate\" (xem docs/BAN_GIAO.md) rồi triển khai lại.");
         }
     }
 
@@ -71,6 +72,7 @@ public static class DatabaseInitializer
         await RoleSeeder.SeedRolesAsync(services);
         await SampleCourseSeeder.SeedAsync(services, ct);
         await ShopSeeder.SeedAsync(services, ct);
+        await TopUpSeeder.SeedAsync(services, ct);
         await RichContentSeeder.SeedAsync(services, ct);
         await PracticeTagSeeder.SeedAsync(services, ct);
         await AvatarSeeder.SeedAsync(services, ct);

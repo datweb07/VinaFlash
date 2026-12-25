@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Turnstile } from "@/components/turnstile";
 import { Button, ErrorBanner, Input, SurfaceCard } from "@/components/ui/primitives";
 
 /** Phải khớp cụm từ máy chủ yêu cầu (PrivacyAndModerationPolicy.RequiredDeletionConfirmPhrase). */
@@ -10,18 +11,20 @@ const PHRASE = "XOA TAI KHOAN";
  * Gọi thẳng API từ trình duyệt (không qua máy chủ web) để mật khẩu chỉ đi tới API,
  * và giới hạn số lần thử tính theo địa chỉ thật của người dùng.
  */
-export function DeleteAccountForm({ apiUrl }: { apiUrl: string }) {
+export function DeleteAccountForm({ apiUrl, siteKey }: { apiUrl: string; siteKey: string | null }) {
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [phrase, setPhrase] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
   const [done, setDone] = React.useState("");
+  const [human, setHuman] = React.useState("");
+  const [round, setRound] = React.useState(0);
 
   async function call(path: string, body: unknown, token?: string) {
     const response = await fetch(`${apiUrl}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: { "Content-Type": "application/json", ...(siteKey ? { "X-Turnstile-Token": human } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(body),
     });
     if (!response.ok) {
@@ -52,11 +55,12 @@ export function DeleteAccountForm({ apiUrl }: { apiUrl: string }) {
     } catch (e) {
       setError(e instanceof TypeError ? "Không kết nối được máy chủ. Máy chủ có thể đang khởi động, đợi một phút rồi thử lại." : (e as Error).message);
     } finally {
+      setRound((r) => r + 1);
       setBusy(false);
     }
   }
 
-  const ready = email.trim().length > 0 && password.length > 0;
+  const ready = email.trim().length > 0 && password.length > 0 && (!siteKey || human.length > 0);
 
   return (
     <SurfaceCard className="space-y-3">
@@ -74,6 +78,7 @@ export function DeleteAccountForm({ apiUrl }: { apiUrl: string }) {
           <Input value={phrase} onChange={(e) => setPhrase(e.target.value)} />
         </label>
       </form>
+      {siteKey && <Turnstile siteKey={siteKey} round={round} onToken={setHuman} />}
       {error && <ErrorBanner message={error} />}
       {done && <p role="status" className="font-bold">{done}</p>}
       <div className="flex flex-wrap gap-3">

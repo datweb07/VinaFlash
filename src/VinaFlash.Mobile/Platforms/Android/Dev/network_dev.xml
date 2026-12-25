@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chỉ có trong bản VinaFlash Dev: cho phép HTTP tới đúng máy đang cắm cáp, mọi nơi khác vẫn bắt buộc HTTPS -->
+<network-security-config>
+	<domain-config cleartextTrafficPermitted="true">
+		<domain includeSubdomains="false">localhost</domain>
+	</domain-config>
+</network-security-config>

@@ -50,6 +50,7 @@ public sealed class PolishGuardTests
     private static readonly (string File, int Count, string Reason)[] BareTaps =
     [
         ("Components/FlashyView.cs", 1, "Flashy tự nhảy khi bị chạm"),
+        ("Components/Lesson/FillBlankView.cs", 1, "từ trong chỗ trống còn phải kéo thả; chạm thì bay về, có tiếng và rung"),
         ("Components/Lesson/WordTile.cs", 1, "thẻ từ còn phải kéo thả; chạm thì bay, có tiếng và rung"),
         ("Components/Overlays/VfOverlayPage.cs", 1, "chạm nền tối để đóng"),
         ("Components/Rewards/LessonResultView.cs", 1, "chạm bất kỳ đâu để tua nhanh"),
