@@ -384,7 +384,7 @@ internal sealed class QuestSlide : ResultSlide
         _screen = screen;
         var title = Text(AppStrings.NhiemVuTienThem, "VfDisplay");
         SemanticProperties.SetHeadingLevel(title, SemanticHeadingLevel.Level1);
-        var column = Column(new FlashyView(120) { HorizontalOptions = LayoutOptions.Center }, title);
+        var column = Column(new FlashyView(120, FlashyMood.Gift) { HorizontalOptions = LayoutOptions.Center }, title);
         foreach (var step in screen.Steps)
         {
             var row = new ProgressWithChest

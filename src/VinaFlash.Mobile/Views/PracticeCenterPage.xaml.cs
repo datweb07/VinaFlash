@@ -58,11 +58,21 @@ public partial class PracticeCenterPage : ContentPage, IQueryAttributable
         if (report.Outcome == AnswerOutcome.Wrong)
         {
             if (_viewModel.IsTextQuestion) await Motion.Shake(AnswerBox);
+            else if (_viewModel.IsWordOrderQuestion) await Motion.Shake(PickedLayout);
             return;
         }
 
         await Motion.Delay(150);
         await SessionProgress.ShineAsync();
+    }
+
+    /// <summary>Một chạm cho cả hai chiều: từ trong kho bay lên câu, từ trên câu bay về kho.</summary>
+    private void OnWordTapped(object? sender, EventArgs e)
+    {
+        if (sender is not WordTile { BindingContext: WordTokenItem token } tile || !_viewModel.CanMove(token, tile.IsPicked)) return;
+        var target = tile.IsPicked ? BankLayout : PickedLayout;
+        _ = WordFlight.PlayAsync(Player, tile, token.Word, () => _viewModel.MoveWord(token),
+            () => target.Children.OfType<WordTile>().FirstOrDefault(t => t.BindingContext == token));
     }
 
     private void OnToggleFilters(object? sender, EventArgs e) => FilterSheet.IsVisible = !FilterSheet.IsVisible;

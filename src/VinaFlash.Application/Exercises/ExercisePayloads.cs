@@ -26,7 +26,12 @@ public sealed record TranslatePayload(
 public sealed record WordOrderPayload(
     string SourceText,
     IReadOnlyList<string> CorrectTokens,
-    IReadOnlyList<string>? DistractorTokens = null);
+    IReadOnlyList<string>? DistractorTokens = null)
+{
+    /// <summary>Kho từ cho người học: từ đúng lẫn từ gây nhiễu, đã xáo.</summary>
+    public IReadOnlyList<string> ShuffledTokens() =>
+        CorrectTokens.Concat(DistractorTokens ?? []).OrderBy(_ => Random.Shared.Next()).ToList();
+}
 
 public sealed record FillBlankPayload(
     string SentenceWithBlank,

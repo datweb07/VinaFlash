@@ -361,8 +361,6 @@
   <data name="CoAyLamViecTaiMot" xml:space="preserve"><value>Cô ấy làm việc tại một quán cà phê.</value></data>
   <data name="LuyenTapTrenMayPhutFormat" xml:space="preserve"><value>Luyện tập trên máy ({0} phút)</value></data>
   <data name="NgheVaGoLaiCauTieng" xml:space="preserve"><value>Nghe và gõ lại câu tiếng Anh bạn nghe được.</value></data>
-  <data name="TuGoiYFormat" xml:space="preserve"><value>{0}
-Từ gợi ý: {1}</value></data>
   <data name="ChuaChinhXacDaLuuVao" xml:space="preserve"><value>Chưa chính xác (đã lưu vào Sổ lỗi sai)</value></data>
   <data name="CauDungFormat" xml:space="preserve"><value>{0:0.#}% ({1}/{2} câu đúng)</value></data>
   <data name="DangTinhPhanThuong" xml:space="preserve"><value>Đang tính phần thưởng...</value></data>
@@ -804,6 +802,7 @@ Từ gợi ý: {1}</value></data>
   <data name="CungCo" xml:space="preserve"><value>Củng cố</value></data>
   <data name="Noi" xml:space="preserve"><value>Nói</value></data>
   <data name="PhatAm" xml:space="preserve"><value>Nghe từ</value></data>
+  <data name="ChoThemChut" xml:space="preserve"><value>Mạng hơi chậm. Bạn chờ thêm chút nhé.</value></data>
   <data name="TruyenNgan" xml:space="preserve"><value>Truyện ngắn</value></data>
   <data name="TuDien" xml:space="preserve"><value>Từ điển</value></data>
   <data name="TraLoiDungHetDeNhan" xml:space="preserve"><value>Trả lời đúng hết để nhận đủ</value></data>
@@ -846,7 +845,7 @@ Từ gợi ý: {1}</value></data>
   <data name="BaiLuyenNhanhTuLoiVua" xml:space="preserve"><value>Luyện nhanh lỗi vừa gặp</value></data>
   <data name="TaoBaiLuyenTuLoiPhien" xml:space="preserve"><value>Luyện lỗi này</value></data>
   <data name="Micro" xml:space="preserve"><value>Micro</value></data>
-  <data name="NhapCauTiengAnhCuaBan" xml:space="preserve"><value>Nhập câu tiếng Anh của bạn...</value></data>
+  <data name="NhapCauTiengAnhCuaBan" xml:space="preserve"><value>Nhập tiếng Anh...</value></data>
   <data name="Gui" xml:space="preserve"><value>Gửi</value></data>
   <data name="TuVungTiengAnh" xml:space="preserve"><value>Từ vựng tiếng Anh *</value></data>
   <data name="ViDuResilient" xml:space="preserve"><value>Ví dụ: resilient</value></data>
@@ -1015,15 +1014,15 @@ Từ gợi ý: {1}</value></data>
   <data name="ThanhNguHomNay" xml:space="preserve"><value>Thành ngữ hôm nay</value></data>
   <data name="LuuThanhNguVaoThe" xml:space="preserve"><value>Lưu thành ngữ</value></data>
   <data name="BaiHoiThoaiCauChuyenNgan" xml:space="preserve"><value>Hội thoại và truyện ngắn</value></data>
-  <data name="ChuDePhutDocNgheFormat" xml:space="preserve"><value>Chủ đề · ~{0} phút đọc &amp; nghe</value></data>
+  <data name="ChuDePhutDocNgheFormat" xml:space="preserve"><value>Khoảng {0} phút đọc và nghe</value></data>
   <data name="DocNgheBaiNay" xml:space="preserve"><value>Đọc và nghe</value></data>
-  <data name="ChamVaoTungTuMauXanh" xml:space="preserve"><value>Chạm vào từng từ màu xanh để xem phiên âm, nghĩa tiếng Việt và thêm vào thẻ ôn tập.</value></data>
+  <data name="ChamVaoTungTuMauXanh" xml:space="preserve"><value>Chạm vào từng từ để xem phiên âm, nghĩa tiếng Việt và thêm vào thẻ ôn tập.</value></data>
   <data name="TocDoThuong" xml:space="preserve"><value>Tốc độ Thường</value></data>
   <data name="TocDoCham" xml:space="preserve"><value>Tốc độ Chậm</value></data>
   <data name="NgheCau" xml:space="preserve"><value>Nghe câu</value></data>
   <data name="CauHoiDocHieu" xml:space="preserve"><value>Câu hỏi đọc hiểu</value></data>
   <data name="TraTuDienAnhVietPhien" xml:space="preserve"><value>Từ điển Anh - Việt</value></data>
-  <data name="NhapTuTiengAnhVdCoffee" xml:space="preserve"><value>Nhập từ tiếng Anh (vd: coffee, reservation, tickets...)</value></data>
+  <data name="NhapTuTiengAnhVdCoffee" xml:space="preserve"><value>Ví dụ: coffee</value></data>
   <data name="TraTu" xml:space="preserve"><value>Tra từ</value></data>
   <data name="TaiTruocBaiDocTuDien" xml:space="preserve"><value>Tải trước bài đọc &amp; từ điển dùng khi không có mạng</value></data>
   <data name="TaiGoiVeMay" xml:space="preserve"><value>Tải gói</value></data>

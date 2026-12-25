@@ -9,6 +9,7 @@ Mọi hình, âm thanh, hoạt họa và thư viện đi kèm app hoặc dùng �
 | 53 hiệu ứng âm thanh | `src/VinaFlash.Mobile/Resources/Raw/sfx/*.ogg` | Tổng hợp bằng `tools/audio/build.py`, không dùng mẫu thu sẵn của ai |
 | Hoạt họa rương | `src/VinaFlash.Mobile/Resources/Raw/anim/chest.json` | Hình `tools/animation/rigs/chest.svg`, chuyển động `tools/animation/motions/chest.py` |
 | Hoạt họa Flashy | `src/VinaFlash.Mobile/Resources/Raw/anim/flashy.json`, `flashy_more.json` | Hình `tools/animation/rigs/flashy.svg` (dáng A), chuyển động `tools/animation/motions/flashy.py`, `flashy_more.py` |
+| Dáng Flashy có đồ vật (sách, tai nghe, quà, cúp, túi mua sắm, dây cắm) | `src/VinaFlash.Mobile/Resources/Raw/anim/flashy_props.json`, `flashy_outing.json` | Hình `tools/animation/rigs/flashy_props.svg`, chuyển động `tools/animation/motions/flashy_props.py`, `flashy_outing.py` |
 | Hoạt họa ngọn lửa chuỗi ngày | `src/VinaFlash.Mobile/Resources/Raw/anim/flame.json` | Hình `tools/animation/rigs/flame.svg`, chuyển động `tools/animation/motions/flame.py` |
 | Hoạt họa cúp giải đấu | `src/VinaFlash.Mobile/Resources/Raw/anim/cup.json` | Hình `tools/animation/rigs/cup.svg`, chuyển động `tools/animation/motions/cup.py` |
 | Hoạt họa huy hiệu | `src/VinaFlash.Mobile/Resources/Raw/anim/medal.json` | Hình `tools/animation/rigs/medal.svg`, chuyển động `tools/animation/motions/medal.py` |

@@ -53,9 +53,10 @@ public sealed class EmptyState : ContentView
     {
         _title.Text = Title;
         _description.Text = Description;
-        _description.IsVisible = Description.Length > 0;
+        // Ràng buộc với ErrorMessage thì lúc chưa có lỗi là null
+        _description.IsVisible = !string.IsNullOrEmpty(Description);
         _action.Text = ActionText;
-        _action.IsVisible = ActionText.Length > 0;
+        _action.IsVisible = !string.IsNullOrEmpty(ActionText);
     }
 
     /// <summary>Nằm sẵn trong trang mà chưa hiện thì chưa nạp hoạt họa. Dáng lặp được thì lặp, còn lại diễn một lần rồi nghỉ.</summary>
@@ -68,7 +69,7 @@ public sealed class EmptyState : ContentView
         }
 
         if (_stage.Content is not null) return;
-        bool rests = Mood is FlashyMood.Idle or FlashyMood.Think or FlashyMood.Sleep or FlashyMood.Fly;
+        bool rests = FlashyView.Rests(Mood);
         var flashy = new FlashyView(150, rests ? Mood : FlashyMood.Idle, canTap: true);
         _stage.Content = flashy;
         if (!rests) await flashy.PlayAsync(Mood);

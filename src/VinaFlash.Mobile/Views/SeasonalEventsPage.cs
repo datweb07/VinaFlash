@@ -30,7 +30,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
     {
     }
 
-    protected override (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachSuKien, AppStrings.KhachSuKien2, GuestPeek.Shop());
+    protected override (string Title, string Text, IEnumerable<View> Peek, FlashyMood Mood) Guest => (AppStrings.KhachSuKien, AppStrings.KhachSuKien2, GuestPeek.Shop(), FlashyMood.Fly);
 
     protected override string CacheName => "events";
 

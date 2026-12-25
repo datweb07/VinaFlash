@@ -179,40 +179,15 @@
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="vm:WordTokenItem">
                                         <!-- Nút từ sát nhau trên dòng căn lề -->
-                                        <Grid Margin="0,0,6,8" HeightRequest="50" MinimumWidthRequest="52" FlexLayout.Shrink="0" BackgroundColor="Transparent">
-                                            <Grid.GestureRecognizers>
-                                                <TapGestureRecognizer Tapped="OnSelectedWordTapped" />
+                                        <components:WordTile IsPicked="True" Margin="0,0,6,8" Tapped="OnSelectedWordTapped">
+                                            <components:WordTile.GestureRecognizers>
                                                 <DragGestureRecognizer CanDrag="True" DragStarting="OnSelectedWordDragStarting" DropCompleted="OnWordDragEnded" />
                                                 <DropGestureRecognizer AllowDrop="True"
                                                                        DragOver="OnWordDragOverWord"
                                                                        DragLeave="OnWordDragLeave"
                                                                        Drop="OnSelectedWordDropped" />
-                                            </Grid.GestureRecognizers>
-
-                                            <Border HeightRequest="48"
-                                                    VerticalOptions="End"
-                                                    BackgroundColor="{StaticResource SecondaryLight}"
-                                                    StrokeThickness="0"
-                                                    StrokeShape="RoundRectangle 12"
-                                                    InputTransparent="True" />
-                                            <Border HeightRequest="48"
-                                                    VerticalOptions="Start"
-                                                    BackgroundColor="{AppThemeBinding Light={StaticResource SecondarySoftLight}, Dark={StaticResource SecondarySoftDark}}"
-                                                    Stroke="{StaticResource SecondaryLight}"
-                                                    StrokeThickness="2"
-                                                    StrokeShape="RoundRectangle 12"
-                                                    Padding="12,0"
-                                                    InputTransparent="True">
-                                                <Label Text="{Binding Word}"
-                                                       LineBreakMode="NoWrap"
-                                                       HorizontalTextAlignment="Center"
-                                                       FontFamily="NunitoExtraBold"
-                                                       FontSize="{StaticResource FontBody}"
-                                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"
-                                                       VerticalTextAlignment="Center"
-                                                       InputTransparent="True" />
-                                            </Border>
-                                        </Grid>
+                                            </components:WordTile.GestureRecognizers>
+                                        </components:WordTile>
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </FlexLayout>
@@ -235,41 +210,13 @@
                                     BindableLayout.ItemsSource="{Binding WordBank}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:WordTokenItem">
-                                    <Grid Margin="0,0,8,10" HeightRequest="50" MinimumWidthRequest="52" FlexLayout.Shrink="0" BackgroundColor="Transparent">
-                                        <Grid.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnBankWordTapped" />
+                                    <components:WordTile Margin="0,0,8,10" Tapped="OnBankWordTapped">
+                                        <components:WordTile.GestureRecognizers>
                                             <DropGestureRecognizer AllowDrop="True"
                                                                    DragOver="OnWordDragOver"
                                                                    Drop="OnWordBankDropped" />
-                                        </Grid.GestureRecognizers>
-
-                                        <!-- Bóng 3D 2dp (ẩn khi đã chọn -> thành ô xám chìm) -->
-                                        <Border HeightRequest="48"
-                                                VerticalOptions="End"
-                                                IsVisible="{Binding BankShadowVisible}"
-                                                BackgroundColor="{Binding BankBorder}"
-                                                StrokeThickness="0"
-                                                StrokeShape="RoundRectangle 12"
-                                                InputTransparent="True" />
-
-                                        <Border HeightRequest="48"
-                                                VerticalOptions="Start"
-                                                BackgroundColor="{Binding BankBackground}"
-                                                Stroke="{Binding BankBorder}"
-                                                StrokeThickness="2"
-                                                StrokeShape="RoundRectangle 12"
-                                                Padding="14,0"
-                                                InputTransparent="True">
-                                            <Label Text="{Binding Word}"
-                                                   LineBreakMode="NoWrap"
-                                                   HorizontalTextAlignment="Center"
-                                                   FontFamily="NunitoExtraBold"
-                                                   FontSize="{StaticResource FontBody}"
-                                                   TextColor="{Binding BankTextColor}"
-                                                   VerticalTextAlignment="Center"
-                                                   InputTransparent="True" />
-                                        </Border>
-                                    </Grid>
+                                        </components:WordTile.GestureRecognizers>
+                                    </components:WordTile>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </FlexLayout>

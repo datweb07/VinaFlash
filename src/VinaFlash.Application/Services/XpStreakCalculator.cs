@@ -62,7 +62,8 @@ public sealed class XpStreakCalculator : IXpStreakCalculator
 
     public DateOnly ResolveLocalDate(DateTime utcNow, string? timeZoneId)
     {
-        var utc = utcNow.Kind == DateTimeKind.Utc ? utcNow : utcNow.ToUniversalTime();
+        // Database có thể trả giờ UTC mà không ghi Kind; coi là giờ máy thì lệch sang ngày hôm trước
+        var utc = utcNow.Kind == DateTimeKind.Local ? utcNow.ToUniversalTime() : DateTime.SpecifyKind(utcNow, DateTimeKind.Utc);
 
         if (!string.IsNullOrWhiteSpace(timeZoneId))
         {

@@ -207,7 +207,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
     {
         if (data.Privacy is not { } privacy)
         {
-            return [() => Note(AppStrings.ChuaTaiDuocCaiDat, AppStrings.KiemTraKetNoiRoiMo)];
+            return [() => Note(AppStrings.ChuaTaiDuocCaiDat, AppStrings.KiemTraKetNoiRoiMo, FlashyMood.Unplugged)];
         }
 
         return

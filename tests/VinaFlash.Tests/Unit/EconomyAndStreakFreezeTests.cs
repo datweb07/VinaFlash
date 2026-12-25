@@ -117,6 +117,16 @@ public sealed class EconomyAndStreakFreezeTests
         result.LongestStreak.Should().Be(15);
     }
 
+    [Theory]
+    [InlineData(DateTimeKind.Utc)]
+    [InlineData(DateTimeKind.Unspecified)]
+    public void ResolveLocalDate_TreatsDatabaseTimeAsUtc_OnAnyMachine(DateTimeKind kind)
+    {
+        // 20:00 UTC đã là 03:00 sáng hôm sau ở Việt Nam; SQLite trả giờ này mà không ghi Kind
+        var stored = new DateTime(2026, 12, 24, 20, 0, 0, kind);
+        _streakCalculator.ResolveLocalDate(stored, "Asia/Ho_Chi_Minh").Should().Be(new DateOnly(2026, 12, 25));
+    }
+
     [Fact]
     public void UpdateStreakWithFreeze_AcrossTimeZones_ShouldRespectUserLocalMidnight()
     {

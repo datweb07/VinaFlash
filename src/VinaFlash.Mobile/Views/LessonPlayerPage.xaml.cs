@@ -108,7 +108,7 @@ public partial class LessonPlayerPage : ContentPage
 
     // ---------------------------------------------------------------- Sắp xếp từ
 
-    private void OnBankWordTapped(object? sender, TappedEventArgs e)
+    private void OnBankWordTapped(object? sender, EventArgs e)
     {
         if (sender is not VisualElement element) return;
         if (element.BindingContext is not WordTokenItem token) return;
@@ -118,7 +118,7 @@ public partial class LessonPlayerPage : ContentPage
             () => AnswerFlexLayout.Children.OfType<VisualElement>().FirstOrDefault(v => v.BindingContext == token));
     }
 
-    private void OnSelectedWordTapped(object? sender, TappedEventArgs e)
+    private void OnSelectedWordTapped(object? sender, EventArgs e)
     {
         if (sender is not VisualElement element) return;
         if (element.BindingContext is not WordTokenItem token) return;

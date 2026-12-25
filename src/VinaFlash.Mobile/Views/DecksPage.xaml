@@ -131,6 +131,7 @@
 
                     <components:EmptyState
                         IsVisible="{Binding IsEmpty}"
+                        Mood="Read"
                         Title="{x:Static strings:AppStrings.ChuaCoTuDeOn}"
                         Description="{x:Static strings:AppStrings.HocMotBaiHoacTaoBo}"
                         ActionText="{x:Static strings:AppStrings.TaoBoThe}"

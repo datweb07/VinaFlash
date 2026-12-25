@@ -57,8 +57,12 @@ public sealed class StoryQuestionOptionRow
     }
 }
 
-public sealed class StoryQuestionRowViewModel
+public sealed partial class StoryQuestionRowViewModel : ObservableObject
 {
+    /// <summary>Đúng hay sai và vì sao, hiện ngay dưới câu vừa trả lời.</summary>
+    [ObservableProperty]
+    private string _feedback = string.Empty;
+
     public StoryQuestionDto Model { get; }
     public string Prompt => Model.Prompt;
     public IReadOnlyList<StoryQuestionOptionRow> Options { get; }
@@ -138,9 +142,6 @@ public partial class RichContentLibraryViewModel : BaseViewModel
     private DictionaryLookupDto? _selectedWordPopup;
 
     [ObservableProperty]
-    private string _quizFeedback = string.Empty;
-
-    [ObservableProperty]
     private string _dictionaryQuery = string.Empty;
 
     public ObservableCollection<StoryReadingSummaryDto> Stories { get; } = new();
@@ -212,7 +213,6 @@ public partial class RichContentLibraryViewModel : BaseViewModel
     {
         IsReadingStory = false;
         SelectedWordPopup = null;
-        QuizFeedback = string.Empty;
     }
 
     [RelayCommand]
@@ -287,7 +287,6 @@ public partial class RichContentLibraryViewModel : BaseViewModel
         if (summary is null || IsBusy) return;
         ErrorMessage = null;
         SelectedWordPopup = null;
-        QuizFeedback = string.Empty;
 
         try
         {
@@ -341,6 +340,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
     private async Task TapWordAsync(string? word)
     {
         if (string.IsNullOrWhiteSpace(word)) return;
+        StatusMessage = string.Empty;
 
         // Ưu tiên 0ms từ InlineDictionary (hoạt động cả offline)
         var localHit = TapToTranslateTokenizer.LookupWord(word, _activeInlineDict);
@@ -358,6 +358,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
         }
         else
         {
+            SelectedWordPopup = null;
             StatusMessage = string.Format(AppStrings.ChuaCoMucTuDienChoFormat, word);
         }
     }
@@ -374,6 +375,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
     {
         if (entry is null) return;
         await AddExpressionToSm2DeckAsync(entry.Word, entry.MeaningVi, entry.Ipa, entry.ExampleEn);
+        SelectedWordPopup = null;
     }
 
     [RelayCommand]
@@ -421,7 +423,9 @@ public partial class RichContentLibraryViewModel : BaseViewModel
     {
         if (choice is null) return;
         bool correct = choice.OptionIndex == choice.Question.CorrectIndex;
-        QuizFeedback = correct
+        var row = CurrentQuestions.FirstOrDefault(q => ReferenceEquals(q.Model, choice.Question));
+        if (row is null) return;
+        row.Feedback = correct
             ? string.Format(AppStrings.ChinhXacFormat, choice.Question.ExplanationVi)
             : string.Format(AppStrings.ChuaDungFormat, choice.Question.ExplanationVi);
     }

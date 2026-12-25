@@ -35,6 +35,9 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     public ObservableCollection<AiTutorMessageItem> Messages { get; } = new();
     public ObservableCollection<string> DrillOptions { get; } = new();
 
+    /// <summary>Vừa có tin hoặc bài luyện mới ở cuối trang.</summary>
+    public event Action? Updated;
+
     [ObservableProperty]
     private bool _isLoading;
 
@@ -53,6 +56,10 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     [ObservableProperty]
     private bool _hasActiveSession;
 
+    /// <summary>Phiên đã có câu được góp ý thì mới có lỗi để luyện.</summary>
+    [ObservableProperty]
+    private bool _hasCorrections;
+
     [ObservableProperty]
     private string _activePersonaHeader = string.Empty;
 
@@ -63,7 +70,10 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     private bool _usedVoiceForDraft;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MicText))]
     private bool _isListeningVoice;
+
+    public string MicText => IsListeningVoice ? AppStrings.DungNghe : AppStrings.Micro;
 
     [ObservableProperty]
     private bool _isSending;
@@ -345,7 +355,8 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         ActivePersonaHeader = $"{session.PersonaName} · {session.ScenarioTitle} ({session.CefrLevel})";
 
         Messages.Clear();
-        foreach (var msg in session.Messages)
+        // Máy chủ bản cũ trả mỗi tin hai lần sau khi gửi
+        foreach (var msg in session.Messages.DistinctBy(m => m.Id))
         {
             bool isUser = msg.Role == AiTutorRole.User;
             Messages.Add(new AiTutorMessageItem
@@ -359,6 +370,9 @@ public sealed partial class AiTutorViewModel : BaseViewModel
                 TimeText = msg.CreatedAtUtc.ToLocalTime().ToString("HH:mm")
             });
         }
+
+        HasCorrections = Messages.Any(m => m.HasCorrection);
+        Updated?.Invoke();
     }
 
     private void BindDrill(AiTutorPracticeDrillDto drill)
@@ -371,5 +385,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         {
             DrillOptions.Add(opt);
         }
+
+        Updated?.Invoke();
     }
 }

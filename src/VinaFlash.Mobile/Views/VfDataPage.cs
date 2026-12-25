@@ -150,7 +150,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             }
             else
             {
-                ShowState(offline ? FlashyMood.Sleep : FlashyMood.Encourage, offline ? AppStrings.MatMang : AppStrings.ChuaTaiDuoc,
+                ShowState(offline ? FlashyMood.Unplugged : FlashyMood.Encourage, offline ? AppStrings.MatMang : AppStrings.ChuaTaiDuoc,
                     offline ? AppStrings.KiemTraKetNoiRoiThu : message, AppStrings.ThuLai2, ReloadAsync);
             }
         }
@@ -225,15 +225,15 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     }
 
     /// <summary>Lời mời và khung mờ dành cho khách, mỗi trang một kiểu.</summary>
-    protected virtual (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachBanHoc, AppStrings.KhachBanHoc2, GuestPeek.Friends());
+    protected virtual (string Title, string Text, IEnumerable<View> Peek, FlashyMood Mood) Guest => (AppStrings.KhachBanHoc, AppStrings.KhachBanHoc2, GuestPeek.Friends(), FlashyMood.Wave);
 
     private void ShowGuest()
     {
         _top.IsVisible = false;
         _header.IsVisible = true;
         _list = null;
-        var (title, text, peek) = Guest;
-        SetBody(new GuestGate(title, text, peek, () => Shell.Current.GoToAsync("auth"), () => Shell.Current.GoToAsync("auth?mode=register"))
+        var (title, text, peek, mood) = Guest;
+        SetBody(new GuestGate(title, text, peek, mood, () => Shell.Current.GoToAsync("auth"), () => Shell.Current.GoToAsync("auth?mode=register"))
         {
             Padding = new Thickness(0, 0, 0, _bottom > 32 ? 104 : 0)
         });
@@ -264,7 +264,20 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         }
 
         SemanticProperties.SetDescription(stack, AppStrings.Loading);
+        _ = ExplainSlowAsync(stack);
         return stack;
+    }
+
+    /// <summary>Máy chủ ngủ có thể mất cả phút mới dậy: chờ lâu thì nói một câu để không tưởng app treo.</summary>
+    private static async Task ExplainSlowAsync(VerticalStackLayout stack)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(6));
+        if (stack.Parent is null) return;
+        var note = Styled(AppStrings.ChoThemChut, "VfCaption");
+        note.HorizontalTextAlignment = TextAlignment.Center;
+        note.Opacity = 0;
+        stack.Add(note);
+        await Motion.Fade(note, 1);
     }
 
     // Tách theo tài khoản để đăng nhập tài khoản khác không thấy dữ liệu cũ
@@ -316,9 +329,9 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         return grid;
     }
 
-    protected static View Note(string title, string description) => new SurfaceCard
+    protected static View Note(string title, string description, FlashyMood mood = FlashyMood.Think) => new SurfaceCard
     {
-        Content = Line(new FlashyView(64, FlashyMood.Think), Column(Styled(title, "VfHeading"), Styled(description, "VfCaption")))
+        Content = Line(new FlashyView(64, mood), Column(Styled(title, "VfHeading"), Styled(description, "VfCaption")))
     };
 
     /// <summary>Gọi một thao tác; lỗi thì báo, thành công thì tải lại.</summary>

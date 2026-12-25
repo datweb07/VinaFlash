@@ -22,7 +22,7 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
     {
     }
 
-    protected override (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachGiaiDau, AppStrings.KhachGiaiDau2, GuestPeek.League());
+    protected override (string Title, string Text, IEnumerable<View> Peek, FlashyMood Mood) Guest => (AppStrings.KhachGiaiDau, AppStrings.KhachGiaiDau2, GuestPeek.League(), FlashyMood.Cup);
 
     protected override string CacheName => "league";
 

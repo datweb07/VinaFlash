@@ -3,7 +3,7 @@ using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Components;
 
-public enum FlashyMood { Idle, Wave, Cheer, Celebrate, Encourage, Think, Sleep, Fly }
+public enum FlashyMood { Idle, Wave, Cheer, Celebrate, Encourage, Think, Sleep, Fly, Read, Listen, Gift, Cup, Shop, Unplugged }
 
 /// <summary>
 /// Flashy có khung xương, dùng chung cho mọi màn hình. Phản ứng xong thì tự về dáng nghỉ;
@@ -20,8 +20,7 @@ public sealed class FlashyView : ContentView
     private readonly string _palette;
     private readonly string _hat;
     private readonly double _size;
-    private VfLottieView? _main;
-    private VfLottieView? _rare;
+    private readonly Dictionary<string, VfLottieView> _layers = [];
     private FlashyMood _rest = FlashyMood.Idle;
     private int _taps;
     private int _run;
@@ -106,21 +105,26 @@ public sealed class FlashyView : ContentView
         _ = PlayAsync(Reactions[_taps++ % Reactions.Length]);
     }
 
-    private static string Segment(FlashyMood mood) => mood switch
+    /// <summary>Dáng lặp được mãi, khác với phản ứng diễn một lần.</summary>
+    public static bool Rests(FlashyMood mood) => mood is not (FlashyMood.Wave or FlashyMood.Cheer or FlashyMood.Celebrate or FlashyMood.Encourage);
+
+    private static string Segment(FlashyMood mood) =>
+        Rests(mood) && mood != FlashyMood.Idle ? $"idle_{mood.ToString().ToLowerInvariant()}" : mood.ToString().ToLowerInvariant();
+
+    private static string FileOf(FlashyMood mood) => mood switch
     {
-        FlashyMood.Think => "idle_think",
-        FlashyMood.Sleep => "idle_sleep",
-        FlashyMood.Fly => "idle_fly",
-        _ => mood.ToString().ToLowerInvariant()
+        FlashyMood.Think or FlashyMood.Sleep or FlashyMood.Fly => "flashy_more",
+        FlashyMood.Read or FlashyMood.Listen or FlashyMood.Gift => "flashy_props",
+        FlashyMood.Cup or FlashyMood.Shop or FlashyMood.Unplugged => "flashy_outing",
+        _ => "flashy"
     };
 
-    /// <summary>Hai file hoạt họa chồng nhau; file ít dùng chỉ nạp khi cần, đổi qua lại thì mờ chéo.</summary>
+    /// <summary>Các file hoạt họa chồng nhau; file nào cần mới nạp, đổi qua lại thì mờ chéo.</summary>
     private VfLottieView Layer(FlashyMood mood)
     {
-        bool rare = mood is FlashyMood.Think or FlashyMood.Sleep or FlashyMood.Fly;
-        var other = rare ? _main : _rare;
-        var layer = rare ? _rare ??= Create("flashy_more") : _main ??= Create("flashy");
-        if (other is { Opacity: > 0 })
+        string wanted = FileOf(mood);
+        if (!_layers.TryGetValue(wanted, out var layer)) layer = _layers[wanted] = Create(wanted);
+        foreach (var other in _layers.Values.Where(l => l != layer && l.Opacity > 0))
         {
             layer.Opacity = 0;
             _ = Motion.Fade(layer, 1);

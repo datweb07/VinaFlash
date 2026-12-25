@@ -252,6 +252,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         {
             StopCountdown();
             IsListening = false;
+            CountdownText = ShowManualFallback ? AppStrings.NgheGiongMauRoiNhapCau : AppStrings.Buoc1NgheCauMauBuoc;
             Waveform.Reset();
             RequestWaveformInvalidate?.Invoke();
         }
@@ -356,6 +357,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
             {
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
+                    if (token.IsCancellationRequested) return;
                     CountdownText = string.Format(AppStrings.DangNgheConGiayFormat, remaining);
                     Waveform.Advance(0.28);
                     RequestWaveformInvalidate?.Invoke();

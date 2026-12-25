@@ -83,7 +83,7 @@ public sealed class FriendEngagementPage : VfDataPage<GiftsData>, IQueryAttribut
 
     private IReadOnlyList<Func<View>> InboxRows(GiftsData data)
     {
-        if (data.Inbox.Count == 0) return [() => Note(AppStrings.HopQuaDangTrong, AppStrings.QuaBanBeGuiSeHien)];
+        if (data.Inbox.Count == 0) return [() => Note(AppStrings.HopQuaDangTrong, AppStrings.QuaBanBeGuiSeHien, FlashyMood.Gift)];
 
         return data.Inbox.Select(gift => (Func<View>)(() =>
         {
@@ -235,6 +235,8 @@ public sealed class FriendEngagementPage : VfDataPage<GiftsData>, IQueryAttribut
 
             Cheer(SoundEffect.GiftSend);
             Toast(string.Format(AppStrings.SeThayQuaTrongHopCuaFormat, friend.DisplayName));
+            // Vừa trừ xu: ví nhớ trên máy phải theo, nếu không màn mở quà sau đó hiện số cũ
+            if ((await Api.GetWalletAsync()).Value is { } wallet) await Service<ILocalWalletRepository>().SaveSnapshotAsync(wallet);
             await ReloadAsync();
         }
         finally

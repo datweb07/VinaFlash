@@ -47,27 +47,42 @@ Phần lớn các mục B1–B29 trong prompt. Các mục chưa trọn nằm ở
 | Dòng bảng tin bị ép thành cột chữ hẹp | Chữ rộng hết thẻ, cảm xúc ở dòng dưới |
 | Khách thấy "Mã kết bạn: ----" và tủ đồ rỗng | Ẩn đi |
 
-## 5. Chưa đạt, chưa kiểm chứng
+Đợt kiểm thử tiếp theo, bấm từng trang bằng tài khoản thử trên máy chủ ở máy:
 
-- **Âm thanh chưa ai nghe.** Tôi chỉ đo độ dài, đỉnh và khoảng lặng.
-- **Rung, micro, nhận giọng nói** chưa thử vì máy ảo không làm được.
-- **Chưa chạy trên máy thật.** Trên máy ảo khung hình còn nặng: 59% khung bị trễ khi mở bài (bản Release, đang quay màn hình). Tôi không có số đo của bản cũ để so, nên chưa biết có chậm đi không. Hãy thử trên điện thoại tầm trung.
-- **Luyện nói theo mẫu, trợ giảng AI, thư viện truyện, gửi quà, mua hàng**: compile và test qua, chưa bấm hết trên máy ảo.
-- **Flashy (B29)**: có thêm dáng trên đường học và sau khi ăn mừng, nhưng nhiều trang vẫn dùng dáng chào. Chưa vẽ dáng mới.
-- **Bảng tin mới**: đã sửa bố cục nhưng chưa thấy với dữ liệu thật, vì tài khoản thử không có tin.
-- **Câu xếp từ trong Trung tâm luyện tập** vẫn phải gõ, chưa có ô từ như trong bài học.
-- **1 test hỏng có từ trước**: `EconomyAndShopIntegrationTests.CompleteLesson_ShouldAwardCoinsAndGemsIntoImmutableLedger` (chờ 30 xu, nhận 0). Tôi không sửa vì đụng luật thưởng.
+| Trước | Sau |
+|---|---|
+| Bấm "Truyện ngắn" hoặc "Từ điển" không có gì xảy ra, trang không mở được | Mở được, đủ truyện, từ của ngày, từ điển và gói tải |
+| Trò chuyện AI hiện mỗi tin hai lần, không cuộn tới tin mới | Mỗi tin một lần (sửa cả máy chủ và app), tự cuộn xuống |
+| Câu báo lỗi và "đang nghe" của AI nằm khuất trên đầu trang | Ghim dưới thanh hạn mức; nút Micro đổi thành "Dừng nghe" |
+| Chạm từ trong truyện thì nghĩa hiện tận đầu trang | Thẻ nghĩa ghim phía trên, lưu thẻ xong tự đóng |
+| Trả lời câu hỏi đọc hiểu không thấy đúng hay sai | Hiện ngay dưới câu hỏi |
+| Dừng nói rồi vẫn ghi "Đang nghe... còn 7 giây" | Trở về câu hướng dẫn |
+| Gửi quà xong, màn mở quà hiện số xu cũ | Ví được làm mới ngay |
+| Câu xếp từ trong luyện tập phải gõ | Chạm vào ô từ như trong bài học |
+| Nhiều trang cùng một dáng Flashy vẫy tay | 6 dáng mới: đọc sách, nghe nhạc, ôm quà, cầm cúp, đi mua sắm, rút phích cắm |
+| Hoàn thành bài lúc 0–7 giờ sáng có thể bị tính sang ngày khác (test hỏng có từ trước) | Giờ không ghi rõ múi luôn hiểu là UTC, test đã đạt |
+| Máy chủ chậm thì khung chờ nhấp nháy mãi, không nói gì | Sau 6 giây có một dòng nhắc |
+
+## 5. Chưa kiểm chứng được
+
+- **Chưa ai nghe âm thanh bằng tai.** App phát đúng tệp, đúng mức và không ngắt quãng. Tôi giảm tiếng chạm và tiếng sai cho nhỏ hơn tiếng khen, nhưng hay hay dở thì cần bạn nghe.
+- **Rung**: máy ảo ghi nhận đúng nhịp (chạm một nhịp nhẹ, đúng là nhẹ rồi mạnh, sai là hai nhịp). Cảm giác trên tay phải thử máy thật.
+- **Micro**: mở, dừng và báo "chưa nghe rõ" đều đúng. Chưa thử nhận giọng nói thật vì máy ảo không thu tiếng.
+- **AI** thử với bộ trả lời giả lập, chưa thử với dịch vụ AI thật.
+- **Độ mượt trên máy thật** chưa đo. Trên máy ảo, bản cũ và bản mới trễ ngang nhau, và chính ứng dụng Cài đặt của Android cũng trễ tương tự.
 
 ## 6. Số đo
 
 | | Trước | Sau |
 |---|---|---|
-| Test | 445 đạt / 446 | 464 đạt / 465 |
+| Test | 445 đạt / 446 | 469 đạt / 469 |
 | Âm thanh | 223 KB | 399 KB |
 | Hình | 153 KB | 180 KB |
 | APK Release (x64) | chưa đo | 31,3 MB |
 | Mở app nguội, máy ảo, Release | chưa đo | khoảng 3 giây |
 | Bấm "Bắt đầu" tới câu đầu, máy ảo, Release | chưa đo | khoảng 1,5 giây |
+| Khung hình trễ khi mở bài, máy ảo lúc chậm, Release | 96% | 89–94% |
+| Khung hình trễ khi cuộn đường học, cùng lúc đó | 81–85% | 80–88% |
 
 ## 7. Quyết định tôi đã tự chọn
 
@@ -76,7 +91,7 @@ Xem [QUYET_DINH.md](QUYET_DINH.md). Đáng xem nhất: hình trên nút bài the
 ## 8. Việc cần bạn
 
 1. Mở [NGHE_THU.html](NGHE_THU.html) bằng trình duyệt, nghe và đánh dấu tiếng chưa ưng.
-2. Triển khai lại máy chủ để có món đồ mới cho nhân vật (tự thêm khi khởi động) và ảnh đại diện trong bảng hạng. App vẫn chạy với máy chủ cũ, chỉ thiếu hai phần đó.
+2. Triển khai lại máy chủ để có món đồ mới cho nhân vật (tự thêm khi khởi động), ảnh đại diện trong bảng hạng và bản sửa tin AI bị lặp. App vẫn chạy với máy chủ cũ.
 3. Chạy thử trên máy thật: `run-android.ps1`.
 4. Không có APK kèm theo. Tôi không commit và không push.
 

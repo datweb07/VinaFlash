@@ -20,6 +20,9 @@ public enum SoundEffect
 /// <param name="Variants">Số bản khác nhau của cùng một tiếng; các bản sau tên là file_b, file_c…</param>
 public sealed record SoundInfo(string File, int Priority, double Milliseconds, int Variants = 1)
 {
+    /// <summary>File nào cũng chuẩn hóa cùng một đỉnh, nên tiếng chạm gặp hàng trăm lần phải tự nhỏ lại so với tiếng thưởng.</summary>
+    public double Level { get; init; } = Priority switch { 0 => 0.45, 1 => 0.7, _ => 1 };
+
     public IEnumerable<string> Files => Enumerable.Range(0, Variants).Select(FileOf);
 
     public string FileOf(int variant) => variant == 0 ? File : $"{File}_{(char)('a' + variant)}";
@@ -56,7 +59,7 @@ public static class SoundCatalog
         [SoundEffect.Correct4] = new("correct_4", 2, 450),
         [SoundEffect.Correct5] = new("correct_5", 2, 450),
         [SoundEffect.Almost] = new("almost", 2, 400),
-        [SoundEffect.Wrong] = new("wrong", 2, 400),
+        [SoundEffect.Wrong] = new("wrong", 2, 400) { Level = 0.7 },
         [SoundEffect.ChestShake] = new("chest_shake", 2, 1200),
         [SoundEffect.Combo5] = new("combo_5", 3, 900),
         [SoundEffect.Combo10] = new("combo_10", 3, 900),
@@ -73,8 +76,8 @@ public static class SoundCatalog
         [SoundEffect.Toggle] = new("toggle", 0, 90),
         [SoundEffect.Locked] = new("locked", 1, 300),
         [SoundEffect.Reaction] = new("reaction", 1, 220),
-        [SoundEffect.RecordStart] = new("record_start", 2, 240),
-        [SoundEffect.RecordStop] = new("record_stop", 2, 240),
+        [SoundEffect.RecordStart] = new("record_start", 2, 240) { Level = 0.6 },
+        [SoundEffect.RecordStop] = new("record_stop", 2, 240) { Level = 0.6 },
         [SoundEffect.Message] = new("message", 2, 450),
         [SoundEffect.Good] = new("good", 2, 700),
         [SoundEffect.Purchase] = new("purchase", 3, 700),
@@ -96,7 +99,7 @@ public sealed class SoundMixer(int maxVoices = 3)
 {
     public const double DuckedVolume = 0.35;
 
-    private readonly List<(int Id, int Priority, double EndsAt)> _voices = [];
+    private readonly List<(int Id, int Priority, double Level, double EndsAt)> _voices = [];
     private int _lastId;
 
     /// <summary>Trả null nếu cả ba chỗ đang dành cho tiếng quan trọng hơn.</summary>
@@ -113,9 +116,9 @@ public sealed class SoundMixer(int maxVoices = 3)
             stopped = weakest.Id;
         }
 
-        _voices.Add((++_lastId, info.Priority, nowMilliseconds + info.Milliseconds));
+        _voices.Add((++_lastId, info.Priority, info.Level, nowMilliseconds + info.Milliseconds));
         int top = _voices.Max(v => v.Priority);
-        return new SoundMix(_lastId, stopped, _voices.ToDictionary(v => v.Id, v => v.Priority == top ? 1.0 : DuckedVolume));
+        return new SoundMix(_lastId, stopped, _voices.ToDictionary(v => v.Id, v => v.Priority == top ? v.Level : v.Level * DuckedVolume));
     }
 
     public void Clear() => _voices.Clear();

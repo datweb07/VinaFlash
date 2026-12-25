@@ -39,7 +39,7 @@ public sealed class PracticePage : VfPage
                 Spacing = 12,
                 Children =
                 {
-                    new Image { Source = "flashy_cheer.png", HeightRequest = 96, HorizontalOptions = LayoutOptions.Center },
+                    new FlashyView(96, FlashyMood.Listen) { HorizontalOptions = LayoutOptions.Center },
                     Styled(AppStrings.OnTapHomNay, "VfTitle"),
                     _start,
                     _xpHint
@@ -56,7 +56,7 @@ public sealed class PracticePage : VfPage
         Body.Add(new SectionHeader { Title = AppStrings.PracticeSkills });
         Body.Add(Row(VfIcons.Listening, AppStrings.Nghe, "practice-center?skill=Listening"));
         Body.Add(Row(VfIcons.Speaking, AppStrings.Noi, "practice-center?skill=Speaking"));
-        Body.Add(Row(VfIcons.Pronunciation, AppStrings.PhatAm, "shadowing"));
+        Body.Add(Row(VfIcons.Pronunciation, AppStrings.PracticeSpeak, "shadowing"));
 
         Body.Add(new SectionHeader { Title = AppStrings.PracticeExplore });
         Body.Add(Row(VfIcons.Story, AppStrings.TruyenNgan, "rich-content?tab=Stories"));

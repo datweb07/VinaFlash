@@ -145,6 +145,12 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     private bool _isTextQuestion;
 
     [ObservableProperty]
+    private bool _isWordOrderQuestion;
+
+    [ObservableProperty]
+    private bool _hasPickedWords;
+
+    [ObservableProperty]
     private string _userAnswerText = string.Empty;
 
     [ObservableProperty]
@@ -172,6 +178,8 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     public ObservableCollection<string> TopicOptions { get; } = new();
     public ObservableCollection<MistakeItemDto> RecentMistakes { get; } = new();
     public ObservableCollection<ChoiceOptionItem> ChoiceItems { get; } = new();
+    public ObservableCollection<WordTokenItem> WordBank { get; } = new();
+    public ObservableCollection<WordTokenItem> PickedWords { get; } = new();
 
     public PracticeCenterViewModel(
         IApiClient apiClient,
@@ -484,8 +492,12 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         IsQuestionChecked = false;
         IsChoiceQuestion = false;
         IsTextQuestion = false;
+        IsWordOrderQuestion = false;
+        HasPickedWords = false;
         _selectedChoiceIndex = null;
         ChoiceItems.Clear();
+        PickedWords.Clear();
+        WordBank.Clear();
 
         _mcPayload = null;
         _translatePayload = null;
@@ -543,10 +555,12 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
 
             case ExerciseType.WordOrder:
                 _wordOrderPayload = JsonSerializer.Deserialize<WordOrderPayload>(ex.PayloadJson, JsonOptions);
-                IsTextQuestion = true;
-                CurrentSourceText = _wordOrderPayload is not null
-                    ? string.Format(AppStrings.TuGoiYFormat, _wordOrderPayload.SourceText, string.Join(" / ", _wordOrderPayload.CorrectTokens.OrderBy(_ => Random.Shared.Next())))
-                    : string.Empty;
+                IsWordOrderQuestion = true;
+                CurrentSourceText = _wordOrderPayload?.SourceText ?? string.Empty;
+                foreach (var (word, i) in (_wordOrderPayload?.ShuffledTokens() ?? []).Select((w, i) => (w, i)))
+                {
+                    WordBank.Add(new WordTokenItem { Id = i, Word = word });
+                }
                 break;
 
             default:
@@ -574,7 +588,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     private readonly PhraseWheel _praise = PhraseWheel.Parse(AppStrings.LoiKhen);
     private readonly PhraseWheel _comfort = PhraseWheel.Parse(AppStrings.LoiDongVien);
 
-    public bool CanCheck => IsChoiceQuestion ? _selectedChoiceIndex is not null : !string.IsNullOrWhiteSpace(UserAnswerText);
+    public bool CanCheck => IsChoiceQuestion ? _selectedChoiceIndex is not null : IsWordOrderQuestion ? HasPickedWords : !string.IsNullOrWhiteSpace(UserAnswerText);
 
     partial void OnUserAnswerTextChanged(string value) => OnPropertyChanged(nameof(CanCheck));
 
@@ -589,6 +603,21 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     {
         if (string.IsNullOrWhiteSpace(CurrentAudioText)) return;
         try { await _tts.SpeakAsync(CurrentAudioText); } catch { }
+    }
+
+    /// <summary>Chặn chạm hai lần liên tiếp vào cùng một ô khi từ còn đang bay.</summary>
+    public bool CanMove(WordTokenItem token, bool fromAnswer) => !IsQuestionChecked && token.IsSelected == fromAnswer;
+
+    public void MoveWord(WordTokenItem token)
+    {
+        if (IsQuestionChecked) return;
+        token.IsSelected = !token.IsSelected;
+        if (token.IsSelected) PickedWords.Add(token);
+        else PickedWords.Remove(token);
+        HasPickedWords = PickedWords.Count > 0;
+        _haptic.Play(HapticEffect.Select);
+        _sound.Play(SoundEffect.WordSnap);
+        OnPropertyChanged(nameof(CanCheck));
     }
 
     [RelayCommand]
@@ -621,7 +650,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             ExerciseType.ListenAndType when _listenTypePayload is not null =>
                 _gradingService.GradeTextAnswer(UserAnswerText, _listenTypePayload.AcceptedAnswers),
             ExerciseType.WordOrder when _wordOrderPayload is not null =>
-                _gradingService.GradeTextAnswer(UserAnswerText, [string.Join(" ", _wordOrderPayload.CorrectTokens)]),
+                _gradingService.GradeWordOrder(PickedWords.Select(w => w.Word).ToList(), _wordOrderPayload.CorrectTokens),
             _ when _translatePayload is not null =>
                 _gradingService.GradeTextAnswer(UserAnswerText, _translatePayload.AcceptedAnswers),
             _ => new AnswerGradeResult(AnswerGradeStatus.Correct, string.Empty, AppStrings.DaGhiNhan)

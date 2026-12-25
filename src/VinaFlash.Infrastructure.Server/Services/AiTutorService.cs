@@ -284,10 +284,9 @@ public sealed class AiTutorService : IAiTutorService
             UpdatedAt = now.AddMilliseconds(10)
         };
 
+        // EF tự nối hai tin vào session.Messages; thêm tay nữa là câu trả về bị lặp đôi
         _db.AiTutorMessages.Add(userMsg);
         _db.AiTutorMessages.Add(assistantMsg);
-        session.Messages.Add(userMsg);
-        session.Messages.Add(assistantMsg);
         session.TurnCount += 1;
         session.EstimatedCostUsd += costUsd;
         session.MarkUpdated(now);

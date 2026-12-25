@@ -14,7 +14,7 @@ namespace VinaFlash.Mobile.Components;
 public sealed class RoadCell : ContentView
 {
     // Mỗi chương gặp Flashy ở một dáng khác
-    private static readonly FlashyMood[] RoadMoods = [FlashyMood.Idle, FlashyMood.Think, FlashyMood.Fly, FlashyMood.Sleep];
+    private static readonly FlashyMood[] RoadMoods = [FlashyMood.Idle, FlashyMood.Read, FlashyMood.Listen, FlashyMood.Think, FlashyMood.Fly, FlashyMood.Sleep];
     private const double NodeSize = 96;
 
 

@@ -9,7 +9,7 @@ namespace VinaFlash.Mobile.Components;
 /// </summary>
 public sealed class GuestGate : Grid
 {
-    public GuestGate(string title, string text, IEnumerable<View> peek, Func<Task> signIn, Func<Task> signUp)
+    public GuestGate(string title, string text, IEnumerable<View> peek, FlashyMood mood, Func<Task> signIn, Func<Task> signUp)
     {
         var rows = new VerticalStackLayout { Spacing = DesignTokens.Space12, Padding = new Thickness(DesignTokens.Space20, DesignTokens.Space8), InputTransparent = true, CascadeInputTransparent = true, Opacity = 0.55 };
         foreach (var row in peek) rows.Add(row);
@@ -19,8 +19,8 @@ public sealed class GuestGate : Grid
         // Bọc trong khung cuộn khóa để nội dung dài bị cắt chứ không bị ép dẹt
         Add(new ScrollView { Content = rows, InputTransparent = true, CascadeInputTransparent = true, VerticalScrollBarVisibility = ScrollBarVisibility.Never });
 
-        var flashy = new FlashyView(120, canTap: true) { HorizontalOptions = LayoutOptions.Center };
-        flashy.Loaded += (_, _) => _ = flashy.PlayAsync(FlashyMood.Wave);
+        var flashy = new FlashyView(120, FlashyView.Rests(mood) ? mood : FlashyMood.Idle, canTap: true) { HorizontalOptions = LayoutOptions.Center };
+        if (!FlashyView.Rests(mood)) flashy.Loaded += (_, _) => _ = flashy.PlayAsync(mood);
         var actions = new VerticalStackLayout
         {
             Spacing = DesignTokens.Space8,

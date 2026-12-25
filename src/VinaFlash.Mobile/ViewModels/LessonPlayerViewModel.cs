@@ -556,10 +556,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 if (_wordOrderPayload is not null)
                 {
                     SourceText = _wordOrderPayload.SourceText;
-                    var allTokens = _wordOrderPayload.CorrectTokens
-                        .Concat(_wordOrderPayload.DistractorTokens ?? [])
-                        .OrderBy(_ => Random.Shared.Next())
-                        .ToList();
+                    var allTokens = _wordOrderPayload.ShuffledTokens();
                     for (int i = 0; i < allTokens.Count; i++)
                     {
                         WordBank.Add(new WordTokenItem { Id = i, Word = allTokens[i] });
@@ -596,9 +593,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                     SpeakingTranslationVi = _speakingPayload.TranslationVi ?? string.Empty;
                     AudioTtsText = _speakingPayload.TargetSentence;
                     HasAudio = true;
-                    SpeakingCountdownText = ShowSpeakingManualFallback
-                        ? AppStrings.NhapCauBanDocVaoO
-                        : string.Format(AppStrings.NhanMicroVaDocRoCauFormat, _speakingPayload.MaxDurationSeconds);
+                    ShowSpeakingHint();
                     SpeakingWaveform.ReduceMotion = _reduceMotion.IsReduceMotionEnabled;
                     SpeakingWaveform.Reset();
                     RequestSpeakingWaveformInvalidate?.Invoke();
@@ -675,6 +670,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         finally
         {
             StopSpeakingCountdown();
+            ShowSpeakingHint();
             IsSpeakingListening = false;
             _sound.Play(SoundEffect.RecordStop);
             SpeakingWaveform.Reset();
@@ -778,6 +774,10 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         }
     }
 
+    private void ShowSpeakingHint() => SpeakingCountdownText = ShowSpeakingManualFallback
+        ? AppStrings.NhapCauBanDocVaoO
+        : string.Format(AppStrings.NhanMicroVaDocRoCauFormat, _speakingPayload?.MaxDurationSeconds ?? 10);
+
     private void StartSpeakingCountdown(int seconds)
     {
         StopSpeakingCountdown();
@@ -790,6 +790,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             {
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
+                    if (token.IsCancellationRequested) return;
                     SpeakingCountdownText = string.Format(AppStrings.DangNgheConSFormat, remaining);
                     SpeakingWaveform.Advance(0.28);
                     RequestSpeakingWaveformInvalidate?.Invoke();

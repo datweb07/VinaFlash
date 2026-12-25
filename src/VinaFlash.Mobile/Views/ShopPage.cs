@@ -37,7 +37,7 @@ public sealed class ShopPage : VfDataPage<ShopData>
     {
     }
 
-    protected override (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachCuaHang, AppStrings.KhachCuaHang2, GuestPeek.Shop());
+    protected override (string Title, string Text, IEnumerable<View> Peek, FlashyMood Mood) Guest => (AppStrings.KhachCuaHang, AppStrings.KhachCuaHang2, GuestPeek.Shop(), FlashyMood.Shop);
 
     protected override string CacheName => "shop";
 
@@ -65,10 +65,7 @@ public sealed class ShopPage : VfDataPage<ShopData>
         var rows = new List<Func<View>>();
         if (data.Items.Count == 0) return rows;
 
-        rows.Add(() => Line(
-            Picture(VfIcons.Coin, 28),
-            Styled(string.Format(AppStrings.XuKimCuongFormat2, data.Wallet.Coins, data.Wallet.Gems), "VfHeading"),
-            Picture(VfIcons.Gem, 28)));
+        rows.Add(() => Balance(data.Wallet));
 
         foreach (var (title, categories) in Groups)
         {
@@ -79,6 +76,23 @@ public sealed class ShopPage : VfDataPage<ShopData>
         }
 
         return rows;
+    }
+
+    private static View Balance(WalletDto wallet)
+    {
+        var row = new HorizontalStackLayout
+        {
+            Spacing = 8,
+            Children =
+            {
+                Picture(VfIcons.Coin, 28), Styled(wallet.Coins.ToString(), "VfHeading"),
+                Picture(VfIcons.Gem, 28), Styled(wallet.Gems.ToString(), "VfHeading")
+            }
+        };
+        ((View)row[1]).VerticalOptions = ((View)row[3]).VerticalOptions = LayoutOptions.Center;
+        ((View)row[2]).Margin = new Thickness(12, 0, 0, 0);
+        SemanticProperties.SetDescription(row, string.Format(AppStrings.XuKimCuongFormat2, wallet.Coins, wallet.Gems));
+        return row;
     }
 
     private View ItemCard(ShopData data, ShopItemDto item)

@@ -80,6 +80,15 @@ def build(name):
     motion = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(motion)
     size, parts = svgrig.load(HERE / "rigs" / f"{motion.RIG}.svg")
+    # EXTRA = hình đồ vật ghép thêm, để file không dùng tới khỏi phải mang theo
+    if hasattr(motion, "EXTRA"):
+        for part in svgrig.load(HERE / "rigs" / f"{motion.EXTRA}.svg")[1]:
+            if not any(part["id"] in scene["tracks"] for scene in motion.SCENES):
+                continue
+            at = next((i for i, p in enumerate(parts) if p["id"] == part["after"]), len(parts) - 1)
+            parts.insert(at + 1, part)
+    # DROP = bộ phận không bao giờ hiện trong file này
+    parts = [p for p in parts if p["id"] not in getattr(motion, "DROP", ())]
     # PAD = (trái, trên, phải, dưới): chừa chỗ quanh hình để nhảy, giơ tay không bị khung cắt
     left, top, right, bottom = getattr(motion, "PAD", (0, 0, 0, 0))
     size = [size[0] + left + right, size[1] + top + bottom]

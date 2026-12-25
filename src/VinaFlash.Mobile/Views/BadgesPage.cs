@@ -19,7 +19,7 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
     {
     }
 
-    protected override (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachHuyHieu, AppStrings.KhachHuyHieu2, GuestPeek.Badges());
+    protected override (string Title, string Text, IEnumerable<View> Peek, FlashyMood Mood) Guest => (AppStrings.KhachHuyHieu, AppStrings.KhachHuyHieu2, GuestPeek.Badges(), FlashyMood.Cup);
 
     protected override string CacheName => "badges";
 

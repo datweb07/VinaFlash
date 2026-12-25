@@ -256,6 +256,29 @@
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
 
+                        <!-- Xếp từ: chạm để đưa lên câu, chạm lại để trả về kho -->
+                        <VerticalStackLayout x:Name="WordBox" IsVisible="{Binding IsWordOrderQuestion}" Spacing="16">
+                            <Grid MinimumHeightRequest="116">
+                                <Label Text="{x:Static strings:AppStrings.ChamVaoCacTuBenDuoi}" Style="{StaticResource VfCaption}" VerticalOptions="Center"
+                                       IsVisible="{Binding HasPickedWords, Converter={StaticResource InvertedBoolConverter}}" InputTransparent="True" />
+                                <FlexLayout x:Name="PickedLayout" Wrap="Wrap" JustifyContent="Start" AlignItems="Center" BindableLayout.ItemsSource="{Binding PickedWords}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:WordTokenItem">
+                                            <components:WordTile IsPicked="True" Margin="0,0,6,8" Tapped="OnWordTapped" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </FlexLayout>
+                            </Grid>
+                            <BoxView HeightRequest="{StaticResource SizeBorder}" BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+                            <FlexLayout x:Name="BankLayout" Wrap="Wrap" JustifyContent="Center" BindableLayout.ItemsSource="{Binding WordBank}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:WordTokenItem">
+                                        <components:WordTile Margin="0,0,8,10" Tapped="OnWordTapped" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+                        </VerticalStackLayout>
+
                         <!-- Tự luận / Điền từ / Nghe gõ -->
                         <Border x:Name="AnswerBox" IsVisible="{Binding IsTextQuestion}" Style="{StaticResource InputWrapperStyle}">
                             <Entry Style="{StaticResource FormEntryStyle}"

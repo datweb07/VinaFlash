@@ -106,6 +106,8 @@ public sealed class AiTutorIntegrationTests : IClassFixture<VinaFlashApiFactory>
         turn1!.Correction.Should().NotBeNull();
         turn1.GeneratedPracticeDrill.Should().NotBeNull();
         turn1.Quota.TurnsUsedToday.Should().Be(1);
+        turn1.Session.Messages.Should().HaveCount(3, "câu chào, câu của tôi, câu trả lời; không tin nào lặp");
+        turn1.Session.Messages.Select(m => m.Id).Should().OnlyHaveUniqueItems();
 
         // 5. Gửi lại cùng ClientIdempotencyKey -> idempotent, KHÔNG trừ lượt lần 2
         var turn1DupRes = await userClient.PostAsJsonAsync($"/api/ai-tutor/sessions/{session.Id}/messages",

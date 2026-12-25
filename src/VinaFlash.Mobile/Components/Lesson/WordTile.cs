@@ -1,0 +1,71 @@
+using Microsoft.Maui.Controls.Shapes;
+using VinaFlash.Mobile.ViewModels;
+
+namespace VinaFlash.Mobile.Components;
+
+/// <summary>Một ô từ, dùng chung cho bài học và luyện tập. Ô trong kho đã chọn thì chìm xuống thành chỗ trống.</summary>
+public sealed class WordTile : Grid
+{
+    private const double Face = 48;
+
+    public static readonly BindableProperty IsPickedProperty = BindableProperty.Create(nameof(IsPicked), typeof(bool), typeof(WordTile), false,
+        propertyChanged: (b, _, _) => ((WordTile)b).Build());
+
+    public WordTile()
+    {
+        HeightRequest = Face + DesignTokens.SizeBorder;
+        MinimumWidthRequest = 52;
+        BackgroundColor = Colors.Transparent;
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += (_, _) => Tapped?.Invoke(this, EventArgs.Empty);
+        GestureRecognizers.Add(tap);
+        this.SetBinding(SemanticProperties.DescriptionProperty, static (WordTokenItem w) => w.Word);
+        FlexLayout.SetShrink(this, 0); // chữ luôn nằm trọn một dòng, hết chỗ thì cả ô xuống dòng
+        Build();
+    }
+
+    /// <summary>Trang lo phần bay; tiếng và rung phát khi từ đổi chỗ.</summary>
+    public event EventHandler? Tapped;
+
+    /// <summary>Ô nằm trên dòng câu trả lời; còn lại là ô trong kho.</summary>
+    public bool IsPicked { get => (bool)GetValue(IsPickedProperty); set => SetValue(IsPickedProperty, value); }
+
+    private void Build()
+    {
+        Clear();
+        var word = new Label
+        {
+            LineBreakMode = LineBreakMode.NoWrap, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center,
+            FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontBody, InputTransparent = true
+        };
+        word.SetBinding(Label.TextProperty, static (WordTokenItem w) => w.Word);
+        var edge = Plate(LayoutOptions.End, 0);
+        var face = Plate(LayoutOptions.Start, DesignTokens.SizeBorder);
+        face.Padding = new Thickness(IsPicked ? 12 : 14, 0);
+        face.Content = word;
+        if (IsPicked)
+        {
+            edge.BackgroundColor = ThemeTokenHelper.Get("SecondaryLight");
+            face.Stroke = new SolidColorBrush(ThemeTokenHelper.Get("SecondaryLight"));
+            face.SetAppThemeColor(BackgroundColorProperty, ThemeTokenHelper.Get("SecondarySoftLight"), ThemeTokenHelper.Get("SecondarySoftDark"));
+            word.SetAppThemeColor(Label.TextColorProperty, ThemeTokenHelper.Get("SecondaryTextLight"), ThemeTokenHelper.Get("SecondaryTextDark"));
+        }
+        else
+        {
+            edge.SetBinding(IsVisibleProperty, static (WordTokenItem w) => w.BankShadowVisible);
+            edge.SetBinding(BackgroundColorProperty, static (WordTokenItem w) => w.BankBorder);
+            face.SetBinding(BackgroundColorProperty, static (WordTokenItem w) => w.BankBackground);
+            face.SetBinding(Border.StrokeProperty, static (WordTokenItem w) => w.BankBorder);
+            word.SetBinding(Label.TextColorProperty, static (WordTokenItem w) => w.BankTextColor);
+        }
+
+        Add(edge);
+        Add(face);
+    }
+
+    private static Border Plate(LayoutOptions at, double stroke) => new()
+    {
+        HeightRequest = Face, VerticalOptions = at, StrokeThickness = stroke, InputTransparent = true,
+        StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusSmall }
+    };
+}

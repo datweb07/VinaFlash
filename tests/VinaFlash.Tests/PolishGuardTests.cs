@@ -50,11 +50,11 @@ public sealed class PolishGuardTests
     private static readonly (string File, int Count, string Reason)[] BareTaps =
     [
         ("Components/FlashyView.cs", 1, "Flashy tự nhảy khi bị chạm"),
+        ("Components/Lesson/WordTile.cs", 1, "thẻ từ còn phải kéo thả; chạm thì bay, có tiếng và rung"),
         ("Components/Overlays/VfOverlayPage.cs", 1, "chạm nền tối để đóng"),
         ("Components/Rewards/LessonResultView.cs", 1, "chạm bất kỳ đâu để tua nhanh"),
         ("Components/Rewards/RewardCeremonyPage.cs", 1, "chạm bất kỳ đâu để tua nhanh"),
         ("Components/VfToggleSwitch.xaml", 1, "nút gạt tự trượt, có tiếng và rung"),
-        ("Views/LessonPlayerPage.xaml", 2, "thẻ từ còn phải kéo thả; chạm thì bay, có tiếng và rung"),
         ("Views/PracticeCenterPage.xaml", 1, "chạm nền tối để đóng bảng lọc"),
         ("Views/StudyPage.xaml", 2, "thẻ học lật và kéo; có tiếng lật")
     ];
@@ -75,6 +75,28 @@ public sealed class PolishGuardTests
     [InlineData(null, false)]
     public void ChoiceAudio_ThatIsTheAnswer_IsHeldBack(string? audio, bool reveals) =>
         Assert.Equal(reveals, new VinaFlash.Application.Exercises.MultipleChoicePayload(["Breakfast", "Lunch"], 0, AudioText: audio).AudioRevealsAnswer());
+
+    [Fact]
+    public void WordOrder_BankHasEveryWord_IncludingRepeatsAndDistractors()
+    {
+        var bank = new VinaFlash.Application.Exercises.WordOrderPayload("Tôi rất rất vui", ["I", "am", "very", "very", "happy"], ["sad"]).ShuffledTokens();
+        Assert.Equal(["I", "am", "happy", "sad", "very", "very"], bank.Order(StringComparer.Ordinal));
+    }
+
+    // ----- Flashy -----
+
+    [Fact]
+    public void EveryFlashyMood_HasItsOwnClip()
+    {
+        // Thiếu đoạn thì app không báo lỗi, Flashy chỉ đứng im
+        string view = File.ReadAllText(Path.Combine(Mobile, "Components", "FlashyView.cs"));
+        var moods = Regex.Match(view, @"enum FlashyMood \{([^}]*)\}").Groups[1].Value.Split(',', StringSplitOptions.TrimEntries).Select(m => m.ToLowerInvariant()).ToList();
+        string clips = string.Concat(Directory.EnumerateFiles(Path.Combine(Mobile, "Resources", "Raw", "anim"), "flashy*.json").Select(File.ReadAllText));
+        var names = Regex.Matches(clips, @"""cm"":""(\w+)""").Select(m => m.Groups[1].Value.Replace("idle_", "")).ToList();
+        Assert.True(moods.Count >= 14);
+        Assert.Empty(moods.Except(names));
+        Assert.Equal(names.Count, names.Distinct().Count());
+    }
 
     // ----- Màu -----
 

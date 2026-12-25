@@ -16,16 +16,29 @@
 
     <Grid RowDefinitions="Auto,*,Auto" Grid.Row="1">
         <!-- Thanh trạng thái hạn mức / feature flag -->
-        <Border Grid.Row="0" Margin="16,12,16,4" Style="{StaticResource CardContainerStyle}" Padding="12">
-            <VerticalStackLayout Spacing="4">
-                <Label Text="{Binding QuotaBannerText}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
-                <Label Text="{x:Static strings:AppStrings.AnToanDuLieuKhongNhap}"
-                       Style="{StaticResource VfCaption}" />
-            </VerticalStackLayout>
-        </Border>
+        <VerticalStackLayout Grid.Row="0" Margin="16,12,16,4" Spacing="8">
+            <Border Style="{StaticResource CardContainerStyle}" Padding="12">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding QuotaBannerText}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                    <Label Text="{x:Static strings:AppStrings.AnToanDuLieuKhongNhap}"
+                           Style="{StaticResource VfCaption}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Lỗi và thông báo nằm ngoài vùng cuộn: hội thoại dài vẫn thấy ngay -->
+            <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+            </Border>
+
+            <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                    Style="{StaticResource SuccessBannerStyle}">
+                <Label Text="{Binding StatusMessage}" FontFamily="NunitoBold" />
+            </Border>
+        </VerticalStackLayout>
 
         <!-- Nội dung chính -->
-        <ScrollView Grid.Row="1">
+        <ScrollView x:Name="Chat" Grid.Row="1">
             <VerticalStackLayout Padding="16,8,16,24" Spacing="14">
 
                 <!-- Loading -->
@@ -33,17 +46,6 @@
                     <components:SkeletonBox BoxHeight="72" />
                     <components:SkeletonBox BoxHeight="120" />
                 </VerticalStackLayout>
-
-                <!-- Lỗi & Thông báo -->
-                <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
-                    <Label Text="{Binding ErrorMessage}"
-                           TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
-                </Border>
-
-                <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
-                        Style="{StaticResource SuccessBannerStyle}">
-                    <Label Text="{Binding StatusMessage}" FontFamily="NunitoBold" />
-                </Border>
 
                 <!-- 1. CHỌN TÌNH HUỐNG NHẬP VAI (khi chưa vào phiên) -->
                 <VerticalStackLayout Spacing="12" IsVisible="{Binding HasActiveSession, Converter={StaticResource InvertedBoolConverter}}">
@@ -146,6 +148,7 @@
                     <components:OutlinedButton
                         Text="{x:Static strings:AppStrings.TaoBaiLuyenTuLoiPhien}"
                         Tone="Accent"
+                        IsVisible="{Binding HasCorrections}"
                         Command="{Binding RequestPracticeDrillCommand}" />
                 </VerticalStackLayout>
             </VerticalStackLayout>
@@ -159,7 +162,7 @@
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                 <components:OutlinedButton
                     Grid.Column="0"
-                    Text="{x:Static strings:AppStrings.Micro}"
+                    Text="{Binding MicText}"
                     IsCompact="True"
                     Command="{Binding SpeakVoiceInputCommand}" />
 

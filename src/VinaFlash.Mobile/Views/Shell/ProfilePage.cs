@@ -80,7 +80,7 @@ public sealed class ProfilePage : VfPage
         if (profile is not null) await Service<MyAvatar>().SaveAsync(profile.Avatar);
         View avatar = signedIn
             ? new AvatarView(profile?.Avatar ?? Service<MyAvatar>().Current ?? AvatarDefaults.For(user!.Id), 136, alive: true)
-            : new FlashyView(136);
+            : new FlashyView(136, FlashyMood.Read);
         var frame = VfComponent.Touchable(avatar, AppStrings.ChangeOutfit, () => character.Execute(null));
         frame.HorizontalOptions = LayoutOptions.Center;
         Body.Add(frame);

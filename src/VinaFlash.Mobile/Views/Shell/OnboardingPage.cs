@@ -107,7 +107,7 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
                 break;
 
             case Step.Level:
-                Heading(FlashyMood.Encourage, AppStrings.LevelTitle);
+                Heading(FlashyMood.Read, AppStrings.LevelTitle);
                 Primary(AppStrings.LevelNew, async () => await StartLearningAsync(placement: false));
                 Choice(AppStrings.LevelSome, async () => await StartLearningAsync(placement: true));
                 break;
@@ -161,7 +161,7 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
     /// <summary>Flashy đứng yên một chỗ suốt các bước, chỉ đổi phản ứng theo câu hỏi.</summary>
     private void Heading(FlashyMood mood, string title, string? body = null)
     {
-        if (mood == FlashyMood.Think)
+        if (FlashyView.Rests(mood))
         {
             _flashy.Rest(mood);
         }

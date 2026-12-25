@@ -22,7 +22,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
     {
     }
 
-    protected override (string Title, string Text, IEnumerable<View> Peek) Guest => (AppStrings.KhachNhiemVu, AppStrings.KhachNhiemVu2, GuestPeek.Quests());
+    protected override (string Title, string Text, IEnumerable<View> Peek, FlashyMood Mood) Guest => (AppStrings.KhachNhiemVu, AppStrings.KhachNhiemVu2, GuestPeek.Quests(), FlashyMood.Gift);
 
     protected override string CacheName => "quests";
 

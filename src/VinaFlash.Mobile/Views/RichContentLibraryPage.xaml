@@ -12,7 +12,7 @@
     Shell.TabBarIsVisible="False"
     Title="{x:Static strings:AppStrings.ThuVienDocNghe}">
 
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
 
         <!-- 1. Thanh tiêu đề -->
         <components:TabHeader Grid.Row="0" Title="{x:Static strings:AppStrings.ThuVienDocNghe}" ShowBack="True" BackCommand="{Binding GoBackCommand}" />
@@ -33,47 +33,49 @@
                                        Command="{Binding SelectTabCommand}" CommandParameter="Packs" />
         </Grid>
 
+        <VerticalStackLayout Grid.Row="2" Padding="16,0,16,6" Spacing="8">
+            <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                    Style="{StaticResource SuccessBannerStyle}">
+                <Label Text="{Binding StatusMessage}"
+                       FontFamily="NunitoBold"
+                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+            </Border>
+
+            <!-- Nghĩa của từ vừa chạm: nằm ngoài vùng cuộn để đọc tới đâu cũng thấy -->
+            <components:SurfaceCard IsVisible="{Binding HasSelectedWordPopup}" IsElevated="True">
+                <VerticalStackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text="{Binding SelectedWordPopup.Word}"
+                               Style="{StaticResource VfTitle}" />
+                        <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.Dong}" IsCompact="True" Tone="Neutral"
+                                                   Command="{Binding CloseWordPopupCommand}" />
+                    </Grid>
+                    <Label Text="{Binding SelectedWordPopup.Ipa}"
+                           FontFamily="NunitoBold"
+                           TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
+                    <Label Text="{Binding SelectedWordPopup.MeaningVi}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
+                    <Label Text="{Binding SelectedWordPopup.ExampleEn}" Style="{StaticResource VfCaption}" />
+                    <Label Text="{Binding SelectedWordPopup.ExampleVi}" Style="{StaticResource VfCaption}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
+                        <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.PhatAm}" IsCompact="True" Tone="Accent"
+                                                   Command="{Binding SpeakLineCommand}"
+                                                   CommandParameter="{Binding SelectedWordPopup.Word}" />
+                        <components:PrimaryButton Grid.Column="1" Text="{x:Static strings:AppStrings.ThemVaoThe}"
+                                                  Command="{Binding AddWordToFlashcardsCommand}"
+                                                  CommandParameter="{Binding SelectedWordPopup}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </components:SurfaceCard>
+        </VerticalStackLayout>
+
         <!-- 3. Nội dung chính -->
-        <components:VfRefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
+        <components:VfRefreshView Grid.Row="3" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16,6,16,32" Spacing="14">
 
-                    <components:EmptyState IsVisible="{Binding HasError}" Mood="Sleep" Title="{x:Static strings:AppStrings.ChuaTaiDuocBaiDoc}"
+                    <components:EmptyState IsVisible="{Binding HasError}" Mood="Read" Title="{x:Static strings:AppStrings.ChuaTaiDuocBaiDoc}"
                                            Description="{Binding ErrorMessage}" ActionText="{x:Static strings:AppStrings.ThuLai2}" ActionCommand="{Binding LoadCommand}" />
-
-                    <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
-                            Style="{StaticResource SuccessBannerStyle}">
-                        <Label Text="{Binding StatusMessage}"
-                               FontFamily="NunitoBold"
-                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                    </Border>
-
-                    <!-- POPUP TỪ ĐIỂN CHẠM-ĐỂ-DỊCH (IPA + TTS + THÊM VÀO THẺ SM-2) -->
-                    <components:SurfaceCard IsVisible="{Binding HasSelectedWordPopup}" IsElevated="True">
-                        <VerticalStackLayout Spacing="6">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Label Grid.Column="0"
-                                       Text="{Binding SelectedWordPopup.Word}"
-                                       Style="{StaticResource VfTitle}" />
-                                <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.Dong}" IsCompact="True" Tone="Neutral"
-                                                           Command="{Binding CloseWordPopupCommand}" />
-                            </Grid>
-                            <Label Text="{Binding SelectedWordPopup.Ipa}"
-                                   FontFamily="NunitoBold"
-                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
-                            <Label Text="{Binding SelectedWordPopup.MeaningVi}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
-                            <Label Text="{Binding SelectedWordPopup.ExampleEn}" Style="{StaticResource VfCaption}" />
-                            <Label Text="{Binding SelectedWordPopup.ExampleVi}" Style="{StaticResource VfCaption}" />
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
-                                <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.NghePhatAm}" IsCompact="True" Tone="Accent"
-                                                           Command="{Binding SpeakLineCommand}"
-                                                           CommandParameter="{Binding SelectedWordPopup.Word}" />
-                                <components:PrimaryButton Grid.Column="1" Text="{x:Static strings:AppStrings.ThemVaoThe}"
-                                                          Command="{Binding AddWordToFlashcardsCommand}"
-                                                          CommandParameter="{Binding SelectedWordPopup}" />
-                            </Grid>
-                        </VerticalStackLayout>
-                    </components:SurfaceCard>
 
                     <!-- ==================== TAB 1A: DANH SÁCH HỘI THOẠI & TỪ CỦA NGÀY ==================== -->
                     <VerticalStackLayout IsVisible="{Binding IsStoriesListVisible}" Spacing="14">
@@ -189,10 +191,6 @@
                         <!-- Câu hỏi đọc hiểu -->
                         <Label Text="{x:Static strings:AppStrings.CauHoiDocHieu}" Style="{StaticResource VfHeading}" />
 
-                        <Label IsVisible="{Binding QuizFeedback, Converter={StaticResource StringNotNullOrEmptyConverter}}"
-                               Text="{Binding QuizFeedback}"
-                               FontFamily="NunitoBold" />
-
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding CurrentQuestions}" Spacing="10">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:StoryQuestionRowViewModel">
@@ -208,6 +206,9 @@
                                                     </DataTemplate>
                                                 </BindableLayout.ItemTemplate>
                                             </VerticalStackLayout>
+                                            <Label IsVisible="{Binding Feedback, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                                                   Text="{Binding Feedback}"
+                                                   FontFamily="NunitoBold" />
                                         </VerticalStackLayout>
                                     </components:SurfaceCard>
                                 </DataTemplate>

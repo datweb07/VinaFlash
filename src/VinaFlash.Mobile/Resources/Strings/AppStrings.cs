@@ -363,7 +363,6 @@ public static class AppStrings
     public static string CoAyLamViecTaiMot => Get(nameof(CoAyLamViecTaiMot));
     public static string LuyenTapTrenMayPhutFormat => Get(nameof(LuyenTapTrenMayPhutFormat));
     public static string NgheVaGoLaiCauTieng => Get(nameof(NgheVaGoLaiCauTieng));
-    public static string TuGoiYFormat => Get(nameof(TuGoiYFormat));
     public static string ChuaChinhXacDaLuuVao => Get(nameof(ChuaChinhXacDaLuuVao));
     public static string CauDungFormat => Get(nameof(CauDungFormat));
     public static string DangTinhPhanThuong => Get(nameof(DangTinhPhanThuong));
@@ -803,6 +802,7 @@ public static class AppStrings
     public static string CungCo => Get(nameof(CungCo));
     public static string Noi => Get(nameof(Noi));
     public static string PhatAm => Get(nameof(PhatAm));
+    public static string ChoThemChut => Get(nameof(ChoThemChut));
     public static string TruyenNgan => Get(nameof(TruyenNgan));
     public static string TuDien => Get(nameof(TuDien));
     public static string TraLoiDungHetDeNhan => Get(nameof(TraLoiDungHetDeNhan));
