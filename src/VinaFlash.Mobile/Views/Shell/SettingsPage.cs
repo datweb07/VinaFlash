@@ -100,6 +100,7 @@ public sealed class SettingsPage : VfPage
             app.UserAppTheme = v ? AppTheme.Dark : AppTheme.Light;
         });
         Toggle(AppStrings.ReduceMotion, preferences.ReduceMotionEnabled, v => preferences.ReduceMotionEnabled = v);
+        Toggle(AppStrings.ManSuKienSauBai, preferences.ShowEventResults, v => preferences.ShowEventResults = v);
         Toggle(AppStrings.HighContrast, preferences.HighContrastEnabled, v =>
         {
             preferences.HighContrastEnabled = v;
@@ -194,6 +195,8 @@ public sealed class SettingsPage : VfPage
 
         await Service<ITokenStorageService>().ClearSessionAsync();
         await Service<IHomeSnapshotService>().ClearAsync();
+        await Service<VinaFlash.Application.Energy.IEnergyClient>().SignOutAsync();
+        Service<Services.Plans.PlanStore>().SignOut();
         await BuildAsync();
     }
 
@@ -218,6 +221,8 @@ public sealed class SettingsPage : VfPage
 
         await tokens.ClearSessionAsync();
         await Service<IHomeSnapshotService>().ClearAsync();
+        await Service<VinaFlash.Application.Energy.IEnergyClient>().SignOutAsync();
+        Service<Services.Plans.PlanStore>().SignOut();
         await BuildAsync();
     }
 }

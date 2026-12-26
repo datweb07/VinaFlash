@@ -72,6 +72,11 @@ public sealed class StreakService : IStreakService
             _db.StreakFreezeUsages.Add(new StreakFreezeUsage { UserId = stats.UserId, DateLocal = covered, CreatedAt = now, UpdatedAt = now });
         }
 
+        if (before > 1 && update.CurrentStreak == 1 && stats.LastStudyDateLocal is { } lastDay && lastDay < todayLocal.AddDays(-1))
+        {
+            (stats.LostStreak, stats.LostStreakLastDay, stats.LostStreakOn) = (before, lastDay, todayLocal);
+        }
+
         stats.CurrentStreak = update.CurrentStreak;
         stats.LongestStreak = update.LongestStreak;
         stats.LastStudyDateLocal = update.LastStudyDateLocal;

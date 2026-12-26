@@ -30,6 +30,12 @@ VinaFlash helps Vietnamese speakers learn English with short lessons, a few minu
 - Flashy, a small blue bird, cheers you on.
 
 **Price**
-Lessons, reviews and leagues are free, with no ads. The app sells gems for outfits and small extras, from 19,000 to 99,000 VND per pack, paid by Vietnamese bank transfer (VietQR). There are no auto-renewing subscriptions.
+All lesson content, reviews and leagues are free, with no ads. Each new lesson uses some energy; it refills every morning, and reviewing costs nothing and earns some back. The app sells gems for outfits and small extras, from 19,000 to 99,000 VND per pack, paid by Vietnamese bank transfer (VietQR). There are no auto-renewing subscriptions.
 
 Requires Android 5.0 or later, or Windows 10 version 1809 or later.
+
+## Once Pro and Max are on sale
+
+Add this only after turning sales on in the admin site, and put in the prices shown there:
+
+> Pro: unlimited energy, mistake review by topic, streak repair. Max: adds AI chat, voice calls and explanations, up to 20 turns a day. One-time payment for a fixed period, no auto-renewal.

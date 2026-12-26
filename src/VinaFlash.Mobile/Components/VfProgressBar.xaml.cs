@@ -34,6 +34,9 @@ public partial class VfProgressBar : ContentView
         set => SetValue(BarHeightProperty, value);
     }
 
+    /// <summary>Thanh trong bài học chạy nhanh và vượt đà nhẹ, vì người học bấm tiếp rất sớm.</summary>
+    public bool IsSnappy { get; set; }
+
     public VfProgressBar()
     {
         InitializeComponent();
@@ -94,7 +97,8 @@ public partial class VfProgressBar : ContentView
             return;
         }
 
-        _ = Motion.Value(this, "progress", _shown, target, MotionTokens.Progress, Show, Easing.CubicInOut);
+        bool snap = IsSnappy && target > _shown;
+        _ = Motion.Value(this, "progress", _shown, target, snap ? MotionTokens.LessonBar : MotionTokens.Progress, Show, snap ? Motion.Overshoot : Easing.CubicInOut);
     }
 
     private void Show(double value)

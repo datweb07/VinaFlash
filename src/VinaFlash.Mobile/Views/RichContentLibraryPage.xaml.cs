@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Views;
@@ -19,6 +20,14 @@ public partial class RichContentLibraryPage : ContentPage, IQueryAttributable
         InitializeComponent();
         _viewModel = viewModel;
         BindingContext = _viewModel;
+        _viewModel.LineTold += () => Safely.Run(ShowLatestAsync);
+    }
+
+    /// <summary>Đợi câu mới xếp xong chỗ rồi mới biết cuộn tới đâu.</summary>
+    private async Task ShowLatestAsync()
+    {
+        await Task.Delay(120);
+        if (Reader.ContentSize.Height > Reader.Height) await Reader.ScrollToAsync(0, Reader.ContentSize.Height - Reader.Height, !Motion.Reduced);
     }
 
     protected override void OnAppearing()

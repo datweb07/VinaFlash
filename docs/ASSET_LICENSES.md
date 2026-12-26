@@ -6,7 +6,7 @@ Mọi hình, âm thanh, hoạt họa và thư viện đi kèm app hoặc dùng �
 
 | Tài nguyên | File trong app | Nguồn dựng |
 |---|---|---|
-| 62 hiệu ứng âm thanh | `src/VinaFlash.Mobile/Resources/Raw/sfx/*.ogg` | Tổng hợp bằng `tools/audio/build.py`, không dùng mẫu thu sẵn của ai |
+| 65 hiệu ứng âm thanh | `src/VinaFlash.Mobile/Resources/Raw/sfx/*.ogg` | Tổng hợp bằng `tools/audio/build.py`, không dùng mẫu thu sẵn của ai |
 | Hoạt họa rương | `src/VinaFlash.Mobile/Resources/Raw/anim/chest.json` | Hình `tools/animation/rigs/chest.svg`, chuyển động `tools/animation/motions/chest.py` |
 | Hoạt họa Flashy | `src/VinaFlash.Mobile/Resources/Raw/anim/flashy.json`, `flashy_more.json` | Hình `tools/animation/rigs/flashy.svg` (dáng A), chuyển động `tools/animation/motions/flashy.py`, `flashy_more.py` |
 | Dáng Flashy có đồ vật (sách, tai nghe, quà, cúp, túi mua sắm, dây cắm) | `src/VinaFlash.Mobile/Resources/Raw/anim/flashy_props.json`, `flashy_outing.json` | Hình `tools/animation/rigs/flashy_props.svg`, chuyển động `tools/animation/motions/flashy_props.py`, `flashy_outing.py` |
@@ -81,3 +81,15 @@ Ghi công trong app: Cài đặt → Giấy phép nguồn mở (`Views/Shell/Lic
 | Danh sách và biểu trưng ngân hàng | `Resources/Raw/bank-apps.json` giữ tên và địa chỉ ảnh; ảnh tải từ VietQR lúc hiện, không đóng gói | Biểu trưng thuộc về từng ngân hàng, chỉ dùng để người mua nhận ra ngân hàng của mình |
 
 Thư viện web (Next.js, React, TanStack Query, Recharts, lucide-react, sonner, zod) đều là MIT hoặc ISC. Repo chưa có tệp `LICENSE`: mặc định người khác được xem nhưng không được dùng lại mã.
+
+## Thêm ở đợt nâng cấp (27/12/2026)
+
+| Tên | Tệp | Nguồn |
+|---|---|---|
+| Ba bạn đồng hành Nghé, Cốm, Bác Cò | `src/VinaFlash.Mobile/Components/Cast/CastArt.cs` | Tự nghĩ và vẽ bằng mã, không dựa trên nhân vật của ứng dụng nào |
+| Bình năng lượng, giọt nắng | `src/VinaFlash.Mobile/Components/Energy/JarArt.cs` | Vẽ bằng mã trong dự án |
+| Biểu tượng gói học | `src/VinaFlash.Mobile/Resources/Images/ic_plan.svg` | Vẽ bằng mã SVG trong dự án |
+| Hai bộ áo Sen hồng, Ngọc bích của Flashy | `tools/animation/outfits.py`, nằm trong các tệp `flashy*.json` | Đổi màu hình Flashy của dự án |
+| Âm trừ năng lượng, rót đầy bình, làm lại câu sai | `Resources/Raw/sfx/energy_spend.ogg`, `energy_fill.ogg`, `redo.ogg` | Tổng hợp bằng `tools/audio/build.py` |
+
+Đợt này không thêm thư viện, phông chữ hay hình lấy từ ngoài. Không tệp nào của Duolingo nằm trong kho mã.

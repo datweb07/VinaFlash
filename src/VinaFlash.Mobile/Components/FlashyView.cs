@@ -14,6 +14,9 @@ public sealed class FlashyView : ContentView
     // Khung vẽ rộng hơn hình để nhảy, giơ tay không bị cắt (PAD trong tools/animation/motions/flashy.py)
     private const double Art = 320, Side = 50, Top = 90, Bottom = 10;
 
+    /// <summary>Tên không có trong bảng màu nên hiện đúng màu gốc.</summary>
+    public const string PlainOutfit = "goc";
+
     private static readonly FlashyMood[] Reactions = [FlashyMood.Wave, FlashyMood.Cheer];
 
     private readonly Grid _host = new();
@@ -29,7 +32,7 @@ public sealed class FlashyView : ContentView
     {
         _hat = HatPart(hat) ?? string.Empty;
         _size = size;
-        _palette = palette;
+        _palette = palette.Length > 0 ? palette : Services.Plans.FlashyOutfit.Current;
         WidthRequest = HeightRequest = size;
         Content = _host;
         Rest(rest);
@@ -61,7 +64,7 @@ public sealed class FlashyView : ContentView
     {
         _run++;
         _rest = mood;
-        Layer(mood).Loop(Segment(mood));
+        Layer(mood).Loop(Segment(mood), rests: true);
     }
 
     /// <summary>Chờ nạp xong, để tiếng và hạt khớp với động tác.</summary>
@@ -95,7 +98,7 @@ public sealed class FlashyView : ContentView
             if (run != _run || !IsLoaded) return;
             await Layer(FlashyMood.Cheer).PlayAsync(Segment(FlashyMood.Cheer));
             if (run != _run) return;
-            Layer(_rest).Loop(Segment(_rest));
+            Layer(_rest).Loop(Segment(_rest), rests: true);
         }
     }
 

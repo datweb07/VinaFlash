@@ -13,6 +13,9 @@ public interface ITextToSpeechService
     /// <summary>Đọc chậm từng tiếng. Máy không chỉnh được tốc độ thì đọc như thường.</summary>
     Task SpeakSlowlyAsync(string text, CancellationToken ct = default) => SpeakAsync(text, ct: ct);
 
+    /// <summary>Đọc bằng giọng của một bạn đồng hành. Máy không chỉnh được giọng thì đọc như thường.</summary>
+    Task SpeakAsAsync(string text, Characters.CastMember who, CancellationToken ct = default) => SpeakAsync(text, ct: ct);
+
     void Stop();
 
     /// <summary>Báo lúc bắt đầu đọc, mỗi khi sang từ mới (nếu máy cho biết), và null khi im. Có thể gọi từ luồng nền.</summary>

@@ -135,6 +135,19 @@ public interface IApiClient
 
     /// <summary>Đánh thức máy chủ đang ngủ. Không cần đăng nhập, không báo lỗi.</summary>
     Task PingAsync(CancellationToken ct = default);
+    // Năng lượng và gói
+    Task<Result<Energy.EnergyDto>> GetEnergyAsync(CancellationToken ct = default);
+    Task<Result<Energy.StartLessonResult>> StartEnergyLessonAsync(Energy.StartLessonRequest request, CancellationToken ct = default);
+    Task<Result<Energy.EnergyDto>> RefundEnergyLessonAsync(Energy.RefundLessonRequest request, CancellationToken ct = default);
+    Task<Result<Energy.EnergyDto>> BuyEnergyAsync(Energy.BuyEnergyRequest request, CancellationToken ct = default);
+    Task<Result<Energy.EnergyDto>> SyncEnergyAsync(Energy.SyncEnergyRequest request, CancellationToken ct = default);
+    Task<Result<Plans.PlanCatalogDto>> GetPlansAsync(CancellationToken ct = default);
+    Task<Result<Plans.Entitlements>> GetMyPlanAsync(CancellationToken ct = default);
+    Task<Result<Plans.PlanQuoteDto>> GetPlanQuoteAsync(Guid productId, CancellationToken ct = default);
+    Task<Result<Plans.Entitlements>> StartPlanTrialAsync(CancellationToken ct = default);
+    Task<Result<Plans.StreakRepairDto>> GetStreakRepairAsync(CancellationToken ct = default);
+    Task<Result<Plans.StreakRepairDto>> RepairStreakAsync(CancellationToken ct = default);
+
     Task<Result<Payments.TopUpCatalogDto>> GetTopUpCatalogAsync(CancellationToken ct = default);
     Task<Result<Payments.PaymentOrderDto>> CreatePaymentOrderAsync(Payments.CreatePaymentOrderRequest request, CancellationToken ct = default);
     Task<Result<Payments.PaymentOrderDto>> GetPaymentOrderAsync(Guid orderId, CancellationToken ct = default);
@@ -148,6 +161,7 @@ public interface IApiClient
     Task<Result<IReadOnlyList<AiTutorScenarioDto>>> GetAiTutorScenariosAsync(CancellationToken ct = default);
     Task<Result<AiTutorSessionDto>> StartAiTutorSessionAsync(StartAiTutorSessionRequest request, CancellationToken ct = default);
     Task<Result<AiTutorTurnResponse>> SendAiTutorMessageAsync(Guid sessionId, SendAiTutorMessageRequest request, CancellationToken ct = default);
+    Task<Result<AiExplanationDto>> ExplainExerciseAsync(AiExplainRequest request, CancellationToken ct = default);
     Task<Result<AiTutorPracticeDrillDto>> GenerateAiTutorPracticeDrillAsync(Guid sessionId, CancellationToken ct = default);
 
     // Privacy & Compliance (Giai đoạn 17)

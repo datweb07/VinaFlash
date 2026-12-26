@@ -51,6 +51,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDailyReminderService, MauiDailyReminderService>();
         builder.Services.AddSingleton<IAutoSyncCoordinator, AutoSyncCoordinator>();
         builder.Services.AddSingleton<MyAvatar>();
+        builder.Services.AddSingleton<VinaFlash.Application.Energy.IBootClock, Services.Energy.BootClock>();
+        builder.Services.AddSingleton<Services.Energy.LessonGate>();
+        builder.Services.AddSingleton<Services.Plans.PlanStore>();
         builder.Services.AddSingleton<IVfOverlayService, VfOverlayService>();
         builder.Services.AddSingleton<IVfDialogService, VfDialogService>();
         builder.Services.AddSingleton<IReduceMotionService, MauiReduceMotionService>();

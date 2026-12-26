@@ -302,6 +302,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
                 IsFlipped = false;
                 IsCompleted = true;
                 UpdateProgress();
+                _ = Services.Energy.GuestPractice.RewardAsync();
                 return;
             }
 

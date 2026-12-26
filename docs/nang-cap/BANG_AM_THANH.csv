@@ -1,0 +1,34 @@
+﻿mã,màn,sự kiện,lệch so với hình ms,độ dài ms,đỉnh dBFS,cao độ chính Hz (đầu → đuôi),trọng tâm phổ Hz,số lớp ước lượng,đuôi,biến thể,số lần đo,độ tin cậy
+A01,Bài học,chạm từ,+0 đến +20,30–40,−30 đến −33,≈740,≈3500–4100,1,không,lệch nhẹ ±20 Hz,trên 60,cao
+A02,Bài học,gỡ từ,≈0,30–40,≈−33,≈550,≈2900,1,không,không thấy,3,vừa
+A03,Bài học,"đúng, chuỗi 1","+137 sau khi thanh nhúc nhích, cùng từ đầu tiên nhún",1220–1250,−6 đến −7,1870 → 185,2110–2160,2,"dài khoảng 0,9 s",giống nhau mọi lần,6,cao
+A04,Bài học,"đúng, chuỗi 2",+125,1160–1170,−6 đến −7,1870 → 368,2240–2340,2,như trên,không,4,cao
+A05,Bài học,"đúng, chuỗi 3",+90,1080,−7,1870 → 740/1480,2450,2,như trên,không,3,cao
+A06,Bài học,"đúng, chuỗi 4",+120,1070,−7,1870 → 1480 → 934,2615,2,như trên,không,2,cao
+A07,Bài học,"đúng, chuỗi 5 (thanh vàng)",≈0,1460–1470,−8 đến −9,1870 → 1108 → 737,3420–3440,3,dài nhất,không,2,cao
+A08,Bài học,đúng câu cuối bài,–,1040–1060,−6 đến −7,1483 → 934,2640–3010,2,như trên,không,3,cao
+A09,Bài học,sai,+20,310–320,−22 đến −23,740 hoặc 1523 → 554,1810–1930,1–2,ngắn,âm đầu có 2 kiểu,9,cao
+A10,Bài học,thử lại (tả hình chưa ổn),–,không tách được khỏi nền,–,–,–,–,–,–,1,thấp
+A11,Cảnh khen giữa bài,linh vật nhô lên,≈0,130,−24,"xoẹt, không rõ cao độ",3940–4070,1,không,–,1,vừa
+A12,Cảnh khen giữa bài,dòng khen,≈0,1090,−8,748 → 374 → 745,2245,2–3,"0,7 s",–,1,vừa
+A13,Kết quả,"dải sáng, linh vật hiện","không chắc, máy nặng làm tiếng ngắt quãng",1170,−10,1658 → 931,2470,2,"0,3 s",–,2,vừa
+A14,Kết quả,thẻ 1,như A13,290–380,−9 đến −13,742 (→ 950),1470–2340,1,ngắn,–,4,vừa
+A15,Kết quả,thẻ 2,như A13,280–500,−10,950 → 939,1830–2340,1,ngắn,–,4,vừa
+A16,Kết quả,thẻ 3,như A13,260–450,−8,1500,1880–2350,1,ngắn,–,4,vừa
+A17,Nút xanh dương sau bài,bấm,≈0,40,−26 đến −27,không rõ cao độ,2030–2200,1,không,không,7,cao
+A18,Màn cột mốc,số vàng hiện,–,2050,−8,829 → 987 → 1967,2450,3,dài,–,1,vừa
+A19,Màn huy hiệu,bấm tiếp,≈0,30,−24,"tiếng gõ, 91–341",2920,1,không,giống nhau,2,cao
+A20,Màn huy hiệu tiến độ,thanh chạy,–,1450,−11,468 → 368 → 1108,942,1–2,"0,9 s",–,1,vừa
+A21,Ghép cặp tính giờ,đúng một cặp,+20,860–870,−5,522 không đổi,2470,1,có,"không, không lên bậc",trên 10,cao
+A22,Ghép cặp tính giờ,hết giờ,–,2100,−9,1410 → 936,2240,1,dài,–,1,vừa
+A23,Truyện,chọn đúng,–,1020,−6,1870 → 368/1480,3015,2,dài,–,2,cao
+A24,Truyện,chọn sai,–,310–320,−22,1523 hoặc 740 → 554,1850–1930,1–2,ngắn,như A09,3,cao
+A25,Gọi thoại,chuông gọi,–,980–1190,−25 đến −26,780 → 522/261 → 1044,1650–1870,1,có,"lặp mỗi 1,5 s",4,cao
+A26,Gọi thoại,bắt máy,–,500,−20,522 → 1044,1830,1,có,–,1,vừa
+A27,Phát âm,chạm ô âm,≈0,40,−26,gõ nhẹ,2090,1,không,–,1,vừa
+A28,Phát âm,chọn đáp án,≈0,30,−31,≈750,3240–3490,1,không,như A01,4,cao
+I01,Đường học,"mở thẻ, đóng thẻ, chạm bài khóa",–,0,im lặng,–,–,–,–,cố ý im,6,cao
+I02,Thanh tab,đổi tab,–,0,im lặng,–,–,–,–,cố ý im,5,cao
+I03,"Trang chuỗi, cửa hàng, hồ sơ","mở trang, cuộn",–,0,im lặng,–,–,–,–,cố ý im,8,cao
+I04,Rương miễn phí ở cửa hàng,"mở rương, nhận nhân đôi điểm",–,0,không thu được tiếng nào,–,–,–,–,"có thể cố ý, có thể bản thu thiếu",1,thấp
+I05,Từ bay lên hàng,lúc đáp xuống,–,0,"im lặng, chỉ kêu lúc nhấc",–,–,–,–,cố ý im,trên 60,cao

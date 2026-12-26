@@ -9,7 +9,6 @@ namespace VinaFlash.Mobile.Components;
 public sealed class VfDialogPage : VfOverlayPage
 {
     private const string WarningIcon = "M13,14H11V9H13M13,18H11V16H13M1,21H23L12,2L1,21Z";
-    private const string InfoIcon = "M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z";
 
     private readonly Border _card;
     private readonly VerticalStackLayout _body;
@@ -32,7 +31,7 @@ public sealed class VfDialogPage : VfOverlayPage
             Spacing = DesignTokens.Space12,
             Children =
             {
-                Badge(isDanger),
+                isDanger ? Badge() : Friend(title),
                 new VerticalStackLayout { Spacing = DesignTokens.Space8, Children = { Heading, text } },
                 _buttons
             }
@@ -102,21 +101,28 @@ public sealed class VfDialogPage : VfOverlayPage
         return stack;
     }
 
-    private static Border Badge(bool isDanger)
+    /// <summary>Hỏi han bình thường thì một bạn đồng hành đứng ra hỏi; việc nguy hiểm vẫn là dấu cảnh báo.</summary>
+    private static CastView Friend(string title)
     {
-        string tone = isDanger ? "Error" : "Secondary";
+        var view = new CastView(VinaFlash.Application.Characters.Cast.For(title), 96) { HorizontalOptions = LayoutOptions.Center };
+        view.Rest(VinaFlash.Application.Characters.CastMood.Listen);
+        return view;
+    }
+
+    private static Border Badge()
+    {
         var badge = new Border
         {
             WidthRequest = 56,
             HeightRequest = 56,
             StrokeThickness = 0,
             StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusRound },
-            BackgroundColor = ThemeTokenHelper.Themed(tone + "Soft"),
+            BackgroundColor = ThemeTokenHelper.Themed("ErrorSoft"),
             HorizontalOptions = LayoutOptions.Center,
             Content = new Microsoft.Maui.Controls.Shapes.Path
             {
-                Data = (Geometry?)new PathGeometryConverter().ConvertFromInvariantString(isDanger ? WarningIcon : InfoIcon),
-                Fill = new SolidColorBrush(ThemeTokenHelper.Themed(tone)),
+                Data = (Geometry?)new PathGeometryConverter().ConvertFromInvariantString(WarningIcon),
+                Fill = new SolidColorBrush(ThemeTokenHelper.Themed("Error")),
                 Aspect = Stretch.Uniform,
                 WidthRequest = 26,
                 HeightRequest = 26,

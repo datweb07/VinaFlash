@@ -131,6 +131,8 @@ Không hẳn bí mật nhưng đừng đăng công khai. Báo lỗi máy chủ. 
 ### `AiTutor__Provider`, `AiTutor__ApiKey`, `AiTutor__Model`
 Khóa là bí mật. AI Gia sư. `Gemini`, khóa từ aistudio.google.com, mô hình `gemini-3.6-flash` ([gemini-2.0-flash đã dừng từ 01/06/2026](https://ai.google.dev/gemini-api/docs/deprecations)). Bật thêm `ai.tutor.enabled` trong trang quản trị. Lưu ý: ở gói miễn phí, [Google được dùng nội dung để cải thiện sản phẩm](https://ai.google.dev/gemini-api/docs/pricing).
 
+`AiTutor__ThinkingLevel` không bắt buộc, mặc định `low`; phần "nghĩ" cũng tính tiền. Ước tính chi phí: [CHI_PHI_AI.md](nang-cap/CHI_PHI_AI.md).
+
 ### `Jwt__AccessTokenMinutes`, `Jwt__RefreshTokenDays`
 Không bí mật. Mặc định 15 phút và 14 ngày.
 

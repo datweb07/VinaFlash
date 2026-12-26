@@ -416,6 +416,39 @@ public sealed class VinaFlashApiClient : IApiClient
     public Task<Result<UnitChestDto>> OpenUnitChestAsync(Guid unitId, CancellationToken ct = default) =>
         SendAuthorizedAsync<UnitChestDto>(HttpMethod.Post, $"/api/progress/units/{unitId}/chest", body: null, expectBody: true, ct);
 
+    public Task<Result<VinaFlash.Application.Energy.EnergyDto>> GetEnergyAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Energy.EnergyDto>(HttpMethod.Get, "/api/energy", null, expectBody: true, ct);
+
+    public Task<Result<VinaFlash.Application.Energy.StartLessonResult>> StartEnergyLessonAsync(VinaFlash.Application.Energy.StartLessonRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Energy.StartLessonResult>(HttpMethod.Post, "/api/energy/start", request, expectBody: true, ct);
+
+    public Task<Result<VinaFlash.Application.Energy.EnergyDto>> RefundEnergyLessonAsync(VinaFlash.Application.Energy.RefundLessonRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Energy.EnergyDto>(HttpMethod.Post, "/api/energy/refund", request, expectBody: true, ct);
+
+    public Task<Result<VinaFlash.Application.Energy.EnergyDto>> BuyEnergyAsync(VinaFlash.Application.Energy.BuyEnergyRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Energy.EnergyDto>(HttpMethod.Post, "/api/energy/buy", request, expectBody: true, ct);
+
+    public Task<Result<VinaFlash.Application.Energy.EnergyDto>> SyncEnergyAsync(VinaFlash.Application.Energy.SyncEnergyRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Energy.EnergyDto>(HttpMethod.Post, "/api/energy/sync", request, expectBody: true, ct);
+
+    public Task<Result<VinaFlash.Application.Plans.PlanCatalogDto>> GetPlansAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Plans.PlanCatalogDto>(HttpMethod.Get, "/api/plans", null, expectBody: true, ct);
+
+    public Task<Result<VinaFlash.Application.Plans.Entitlements>> GetMyPlanAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Plans.Entitlements>(HttpMethod.Get, "/api/plans/mine", null, expectBody: true, ct);
+
+    public Task<Result<VinaFlash.Application.Plans.PlanQuoteDto>> GetPlanQuoteAsync(Guid productId, CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Plans.PlanQuoteDto>(HttpMethod.Get, $"/api/plans/{productId}/quote", null, expectBody: true, ct);
+
+    public Task<Result<VinaFlash.Application.Plans.Entitlements>> StartPlanTrialAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Plans.Entitlements>(HttpMethod.Post, "/api/plans/trial", null, expectBody: true, ct);
+
+    public Task<Result<VinaFlash.Application.Plans.StreakRepairDto>> GetStreakRepairAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Plans.StreakRepairDto>(HttpMethod.Get, "/api/plans/streak-repair", null, expectBody: true, ct);
+
+    public Task<Result<VinaFlash.Application.Plans.StreakRepairDto>> RepairStreakAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Plans.StreakRepairDto>(HttpMethod.Post, "/api/plans/streak-repair", null, expectBody: true, ct);
+
     public Task<Result<HomeDto>> GetHomeAsync(CancellationToken ct = default) =>
         SendAuthorizedAsync<HomeDto>(HttpMethod.Get, "/api/home", body: null, expectBody: true, ct);
 
@@ -433,6 +466,9 @@ public sealed class VinaFlashApiClient : IApiClient
 
     public Task<Result<AiTutorTurnResponse>> SendAiTutorMessageAsync(Guid sessionId, SendAiTutorMessageRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<AiTutorTurnResponse>(HttpMethod.Post, $"/api/ai-tutor/sessions/{sessionId}/messages", request, expectBody: true, ct);
+
+    public Task<Result<AiExplanationDto>> ExplainExerciseAsync(AiExplainRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<AiExplanationDto>(HttpMethod.Post, "/api/ai-tutor/explain", request, expectBody: true, ct);
 
     public Task<Result<AiTutorPracticeDrillDto>> GenerateAiTutorPracticeDrillAsync(Guid sessionId, CancellationToken ct = default) =>
         SendAuthorizedAsync<AiTutorPracticeDrillDto>(HttpMethod.Post, $"/api/ai-tutor/sessions/{sessionId}/practice-drill", body: null, expectBody: true, ct);

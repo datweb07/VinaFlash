@@ -53,7 +53,7 @@ public sealed class PrivacyAndModerationPolicyTests
         var doc = PrivacyAndModerationPolicy.GetPolicyDocument();
 
         doc.Version.Should().Be(PrivacyAndModerationPolicy.CurrentPolicyVersion);
-        doc.MonetizationNote.Should().Contain("Chưa làm");
+        doc.MonetizationNote.Should().Contain("không tự gia hạn").And.Contain("Không quảng cáo");
         doc.Sections.Should().HaveCountGreaterThanOrEqualTo(5);
     }
 }

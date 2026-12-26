@@ -132,6 +132,10 @@ public sealed class ComplianceService : IComplianceService
                 TopUps = await _db.PaymentOrders.AsNoTracking().Where(o => o.UserId == userId)
                     .OrderByDescending(o => o.CreatedAt)
                     .Select(o => new { o.Code, o.PackageName, o.AmountVnd, o.Gems, Status = o.Status.ToString(), o.CreatedAt, o.PaidAtUtc })
+                    .ToListAsync(ct),
+                Energy = await _db.EnergyAccounts.AsNoTracking().Where(a => a.UserId == userId).Select(a => (int?)a.Balance).FirstOrDefaultAsync(ct),
+                Plans = await _db.PlanPeriods.AsNoTracking().Where(p => p.UserId == userId).OrderByDescending(p => p.StartsAtUtc)
+                    .Select(p => new { Tier = p.Tier.ToString(), Source = p.Source.ToString(), p.StartsAtUtc, p.EndsAtUtc, p.RevokedAtUtc })
                     .ToListAsync(ct)
             },
             Consents: MapStatus(compliance),
@@ -263,6 +267,9 @@ public sealed class ComplianceService : IComplianceService
             await _db.RefreshTokens.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.UserAvatars.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.PlacementSkips.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            await _db.EnergyTransactions.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            await _db.EnergyAccounts.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            await _db.PlanUsages.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.UserLearningGoals.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.UserClaims.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.UserLogins.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);

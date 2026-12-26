@@ -25,6 +25,9 @@ public sealed class AiTutorOptions
     public string Model { get; set => field = string.IsNullOrWhiteSpace(value) ? field : value.Trim(); } = "gemini-3.6-flash";
     public string? BaseUrl { get; set; }
     public int TimeoutSeconds { get; set; } = 20;
+
+    /// <summary>Chỉ gửi cho dòng Gemini 3: hội thoại ngắn không cần nghĩ lâu, mà phần nghĩ cũng tính tiền.</summary>
+    public string ThinkingLevel { get; set => field = string.IsNullOrWhiteSpace(value) ? field : value.Trim(); } = "low";
 }
 
 /// <summary>
@@ -34,6 +37,9 @@ public sealed class AiTutorOptions
 public sealed class HttpAiTutorProvider : IAiTutor
 {
     private static readonly JsonSerializerOptions JsonOpts = new(JsonSerializerDefaults.Web);
+    /// <summary>Gồm cả phần mô hình tự nghĩ, để câu trả lời không bị cụt.</summary>
+    private const int MaxOutputTokens = 1200;
+
     private readonly HttpClient _httpClient;
     private readonly AiTutorOptions _options;
     private readonly FakeAiTutorProvider _fakeFallback;
@@ -69,15 +75,16 @@ public sealed class HttpAiTutorProvider : IAiTutor
 
         try
         {
-            if (string.Equals(_options.Provider, "OpenAICompatible", StringComparison.OrdinalIgnoreCase))
-            {
-                return await CallOpenAiCompatibleAsync(request, timeoutCts.Token);
-            }
-
-            return await CallGeminiRestAsync(request, timeoutCts.Token);
+            var reply = string.Equals(_options.Provider, "OpenAICompatible", StringComparison.OrdinalIgnoreCase)
+                ? await CallOpenAiCompatibleAsync(request, timeoutCts.Token)
+                : await CallGeminiRestAsync(request, timeoutCts.Token);
+            AiHealth.Record(reply.IsSuccess);
+            return reply;
         }
         catch (OperationCanceledException)
         {
+            // Người học tự rời đi thì không phải lỗi của AI
+            if (!ct.IsCancellationRequested) AiHealth.Record(false);
             _logger.LogWarning("AI Tutor HTTP request timed out for provider {Provider}.", ProviderName);
             return new AiTutorProviderResponse(
                 false, string.Empty, null, 0, 0, ProviderName,
@@ -85,6 +92,7 @@ public sealed class HttpAiTutorProvider : IAiTutor
         }
         catch (Exception ex)
         {
+            AiHealth.Record(false);
             // Tuyệt đối không log ApiKey hoặc nội dung nhạy cảm
             _logger.LogWarning(ex, "AI Tutor HTTP call failed for provider {Provider}.", ProviderName);
             return new AiTutorProviderResponse(
@@ -119,7 +127,9 @@ public sealed class HttpAiTutorProvider : IAiTutor
         {
             systemInstruction = new { parts = new[] { new { text = request.SystemPrompt } } },
             contents,
-            generationConfig = new { temperature = 0.6, maxOutputTokens = 260 }
+            generationConfig = _options.Model.StartsWith("gemini-3", StringComparison.OrdinalIgnoreCase)
+                ? (object)new { temperature = 0.6, maxOutputTokens = MaxOutputTokens, thinkingConfig = new { thinkingLevel = _options.ThinkingLevel } }
+                : new { temperature = 0.6, maxOutputTokens = MaxOutputTokens }
         };
 
         using var httpReq = new HttpRequestMessage(HttpMethod.Post, endpoint)
@@ -133,16 +143,16 @@ public sealed class HttpAiTutorProvider : IAiTutor
         {
             return new AiTutorProviderResponse(
                 false, string.Empty, null, 0, 0, ProviderName,
-                $"AI_HTTP_{(int)res.StatusCode}", "Dịch vụ AI tạm thời không sẵn sàng.");
+                "AI_PROVIDER_ERROR", Sorry(res.StatusCode));
         }
 
         using var doc = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
-        string replyText = doc.RootElement
+        string replyText = string.Concat(doc.RootElement
             .GetProperty("candidates")[0]
             .GetProperty("content")
-            .GetProperty("parts")[0]
-            .GetProperty("text")
-            .GetString() ?? string.Empty;
+            .GetProperty("parts").EnumerateArray()
+            .Where(p => !(p.TryGetProperty("thought", out var thought) && thought.ValueKind == JsonValueKind.True))
+            .Select(p => p.TryGetProperty("text", out var text) ? text.GetString() : null));
 
         int promptTokens = 120;
         int completionTokens = 60;
@@ -150,6 +160,7 @@ public sealed class HttpAiTutorProvider : IAiTutor
         {
             if (usage.TryGetProperty("promptTokenCount", out var pt)) promptTokens = pt.GetInt32();
             if (usage.TryGetProperty("candidatesTokenCount", out var ctCount)) completionTokens = ctCount.GetInt32();
+            if (usage.TryGetProperty("thoughtsTokenCount", out var thoughts)) completionTokens += thoughts.GetInt32();
         }
 
         return new AiTutorProviderResponse(true, replyText.Trim(), null, promptTokens, completionTokens, ProviderName);
@@ -181,7 +192,7 @@ public sealed class HttpAiTutorProvider : IAiTutor
             model = _options.Model,
             messages,
             temperature = 0.6,
-            max_tokens = 260
+            max_tokens = MaxOutputTokens
         };
 
         using var httpReq = new HttpRequestMessage(HttpMethod.Post, endpoint)
@@ -195,7 +206,7 @@ public sealed class HttpAiTutorProvider : IAiTutor
         {
             return new AiTutorProviderResponse(
                 false, string.Empty, null, 0, 0, ProviderName,
-                $"AI_HTTP_{(int)res.StatusCode}", "Dịch vụ AI tạm thời không sẵn sàng.");
+                "AI_PROVIDER_ERROR", Sorry(res.StatusCode));
         }
 
         using var doc = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
@@ -214,5 +225,13 @@ public sealed class HttpAiTutorProvider : IAiTutor
         }
 
         return new AiTutorProviderResponse(true, replyText.Trim(), null, promptTokens, completionTokens, ProviderName);
+    }
+
+    private string Sorry(System.Net.HttpStatusCode status)
+    {
+        _logger.LogWarning("AI provider {Provider} answered {Status}.", ProviderName, (int)status);
+        return status == System.Net.HttpStatusCode.TooManyRequests
+            ? "AI đang có quá nhiều người dùng. Bạn thử lại sau ít phút nhé, lượt này chưa bị trừ."
+            : "AI đang nghỉ một lát. Bạn thử lại sau nhé, lượt này chưa bị trừ.";
     }
 }

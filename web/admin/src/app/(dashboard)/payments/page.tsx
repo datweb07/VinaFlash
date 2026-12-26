@@ -44,7 +44,7 @@ interface OrderRow {
 interface OrderPage { items: OrderRow[]; total: number; page: number; pageSize: number }
 interface OrderDetail { order: OrderRow; currentGems: number; timeline: { atUtc: string; title: string; detail?: string | null }[] }
 interface EventRow { id: string; transferredAtUtc: string; amountVnd: number; content: string; gateway: string; outcome: string; outcomeText: string; orderCode?: string | null; note?: string | null }
-interface PackageRow { id: string; code: string; name: string; priceVnd: number; gems: number; sortOrder: number; isActive: boolean; adminOnly: boolean }
+interface PackageRow { id: string; kind?: number; code: string; name: string; priceVnd: number; gems: number; sortOrder: number; isActive: boolean; adminOnly: boolean }
 
 const STATUS: Record<string, { label: string; tone: Tone }> = {
   Pending: { label: "Chờ tiền", tone: "neutral" },
@@ -317,11 +317,11 @@ function PackagesSection({ busy, run }: SectionProps) {
         <h2 className="text-base font-semibold">Gói nạp</h2>
         <Button variant="outlined" onClick={() => setDraft(NEW_PACKAGE)}>Thêm gói</Button>
       </div>
-      <p className="text-xs text-[var(--text-secondary)]">Đổi giá chỉ áp dụng cho đơn mới. Đơn đã tạo giữ nguyên giá cũ.</p>
+      <p className="text-xs text-[var(--text-secondary)]">Đổi giá chỉ áp dụng cho đơn mới. Đơn đã tạo giữ nguyên giá cũ. Gói Pro và Max nằm ở trang Gói và năng lượng.</p>
       {error && <ErrorBanner message={(error as Error).message} />}
       {isLoading ? <Skeleton className="h-24" /> : (
         <ul className="divide-y divide-[var(--border-subtle)]">
-          {(data ?? []).map((p) => (
+          {(data ?? []).filter((p) => p.kind !== 1).map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
               <span>
                 <b>{p.name}</b> · {money(p.priceVnd)} · {p.gems} kim cương

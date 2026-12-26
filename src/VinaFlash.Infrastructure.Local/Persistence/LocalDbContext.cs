@@ -64,6 +64,7 @@ public sealed class LocalDbContext : IAsyncDisposable
                 await _connection.CreateTableAsync<PendingRewardRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<Services.HomeCacheRecord>().ConfigureAwait(false);
                 await _connection.CreateTableAsync<LocalWalletCacheRecord>().ConfigureAwait(false);
+                await _connection.CreateTableAsync<Services.EnergyStateRecord>().ConfigureAwait(false);
 
                 await MoveFakeAttemptsAsync(_connection).ConfigureAwait(false);
 

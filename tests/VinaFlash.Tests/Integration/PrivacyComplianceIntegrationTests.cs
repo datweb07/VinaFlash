@@ -41,7 +41,7 @@ public sealed class PrivacyComplianceIntegrationTests : IClassFixture<VinaFlashA
         var anon = _factory.CreateClient();
         var policy = await anon.GetFromJsonAsync<PrivacyPolicyDocumentDto>("/api/privacy/policy");
         policy!.Version.Should().Be(PrivacyAndModerationPolicy.CurrentPolicyVersion);
-        policy.MonetizationNote.Should().Contain("Chưa làm");
+        policy.MonetizationNote.Should().Contain("không tự gia hạn").And.Contain("Không quảng cáo");
 
         var (client, userId) = await CreateUserAsync();
 

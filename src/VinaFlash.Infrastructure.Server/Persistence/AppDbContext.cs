@@ -116,6 +116,13 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<UserPrivacyCompliance> UserPrivacyCompliances => Set<UserPrivacyCompliance>();
 
     // Nhật ký việc định kỳ
+    // Năng lượng và gói Pro, Max
+    public DbSet<EnergyAccount> EnergyAccounts => Set<EnergyAccount>();
+    public DbSet<EnergyTransaction> EnergyTransactions => Set<EnergyTransaction>();
+    public DbSet<PlanPeriod> PlanPeriods => Set<PlanPeriod>();
+    public DbSet<PlanUsage> PlanUsages => Set<PlanUsage>();
+    public DbSet<AiExplanation> AiExplanations => Set<AiExplanation>();
+
     public DbSet<JobRun> JobRuns => Set<JobRun>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -475,6 +482,60 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasIndex(e => e.Fingerprint).IsUnique();
             entity.HasIndex(e => new { e.NeedsAttention, e.CreatedAt });
             entity.HasOne(e => e.Order).WithMany().HasForeignKey(e => e.OrderId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // --- Năng lượng và gói Pro, Max ---
+
+        builder.Entity<EnergyAccount>(entity =>
+        {
+            entity.ToTable("energy_accounts");
+            entity.Property(a => a.RowVersion).IsConcurrencyToken();
+            entity.HasIndex(a => a.UserId).IsUnique();
+            entity.HasQueryFilter(a => !a.IsDeleted);
+        });
+
+        builder.Entity<EnergyTransaction>(entity =>
+        {
+            entity.ToTable("energy_transactions");
+            entity.Property(t => t.IdempotencyKey).HasMaxLength(160).IsRequired();
+            entity.Property(t => t.Note).HasMaxLength(300);
+            entity.HasIndex(t => t.IdempotencyKey).IsUnique();
+            entity.HasIndex(t => new { t.UserId, t.Reason, t.DateLocal });
+            entity.HasIndex(t => new { t.UserId, t.LessonId });
+            entity.HasIndex(t => new { t.Reason, t.CreatedAt });
+            entity.HasQueryFilter(t => !t.IsDeleted);
+        });
+
+        builder.Entity<PlanPeriod>(entity =>
+        {
+            entity.ToTable("plan_periods");
+            entity.Property(p => p.IdempotencyKey).HasMaxLength(160).IsRequired();
+            entity.Property(p => p.Note).HasMaxLength(300);
+            entity.HasIndex(p => p.IdempotencyKey).IsUnique();
+            entity.HasIndex(p => new { p.UserId, p.EndsAtUtc });
+            entity.HasIndex(p => p.EndsAtUtc);
+            entity.HasQueryFilter(p => !p.IsDeleted);
+        });
+
+        builder.Entity<PlanUsage>(entity =>
+        {
+            entity.ToTable("plan_usages");
+            entity.Property(u => u.Kind).HasMaxLength(40).IsRequired();
+            entity.Property(u => u.UniqueKey).HasMaxLength(160).IsRequired();
+            entity.Property(u => u.Detail).HasMaxLength(300);
+            entity.HasIndex(u => u.UniqueKey).IsUnique();
+            entity.HasIndex(u => new { u.UserId, u.Kind, u.CreatedAt });
+            entity.HasQueryFilter(u => !u.IsDeleted);
+        });
+
+        builder.Entity<AiExplanation>(entity =>
+        {
+            entity.ToTable("ai_explanations");
+            entity.Property(e => e.ContentKey).HasMaxLength(64).IsRequired();
+            entity.Property(e => e.TextVi).HasMaxLength(2000).IsRequired();
+            entity.Property(e => e.ProviderName).HasMaxLength(60).IsRequired();
+            entity.HasIndex(e => new { e.ExerciseId, e.ContentKey }).IsUnique();
             entity.HasQueryFilter(e => !e.IsDeleted);
         });
 

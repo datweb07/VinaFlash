@@ -14,11 +14,14 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
 
     public event Action<SpokenPart?>? Speaking;
 
-    public Task SpeakAsync(string text, string languageCode = "en-US", CancellationToken ct = default) => SpeakAsync(text, languageCode, 1f, ct);
+    public Task SpeakAsync(string text, string languageCode = "en-US", CancellationToken ct = default) => SpeakAsync(text, languageCode, 1f, 1f, ct);
 
-    public Task SpeakSlowlyAsync(string text, CancellationToken ct = default) => SpeakAsync(text, "en-US", 0.55f, ct);
+    public Task SpeakSlowlyAsync(string text, CancellationToken ct = default) => SpeakAsync(text, "en-US", 0.55f, 1f, ct);
 
-    private async Task SpeakAsync(string text, string languageCode, float rate, CancellationToken ct)
+    public Task SpeakAsAsync(string text, VinaFlash.Application.Characters.CastMember who, CancellationToken ct = default) =>
+        SpeakAsync(text, "en-US", (float)who.Rate, (float)who.Pitch, ct);
+
+    private async Task SpeakAsync(string text, string languageCode, float rate, float pitch, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -37,17 +40,17 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
         try
         {
             text = text.Trim();
-            bool slow = rate < 1;
+            bool slow = rate < 0.7f;
             using var quiet = gate.Hold();
             Speaking?.Invoke(new SpokenPart(text, slow));
 #if ANDROID
             if (await _android.Value.ReadyAsync(linkedCts.Token).ConfigureAwait(false)
-                && await _android.Value.SpeakAsync(text, languageCode, rate, (at, length) => Speaking?.Invoke(new SpokenPart(text, slow, at, length)), linkedCts.Token).ConfigureAwait(false)) return;
+                && await _android.Value.SpeakAsync(text, languageCode, rate, pitch, (at, length) => Speaking?.Invoke(new SpokenPart(text, slow, at, length)), linkedCts.Token).ConfigureAwait(false)) return;
 #endif
             var locale = await ResolveLocaleAsync(languageCode).ConfigureAwait(false);
             var options = new SpeechOptions
             {
-                Pitch = 1.0f,
+                Pitch = pitch,
                 Volume = 1.0f,
                 Rate = rate,
                 Locale = locale

@@ -1,5 +1,8 @@
 """Flashy, các trạng thái ít gặp. Tách file để mỗi file dưới 60 KB và chỉ nạp khi cần."""
+from outfits import OUTFITS
+
 RIG = "flashy"
+PALETTES = OUTFITS
 PAD = (50, 90, 50, 10)
 
 _FLAP = [(0, 70), (7, -8), (15, 70), (22, -8), (30, 70), (37, -8), (45, 70), (52, -8), (60, 70)]

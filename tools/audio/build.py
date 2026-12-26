@@ -30,6 +30,7 @@ LIMIT = {
     "message": .45, "good": .7, "purchase": .7, "dress_up": .7, "gift_send": .8, "all_done": 1.5,
     "recall_1": .42, "recall_2": .42, "recall_3": .42, "recall_4": .42, "recall_5": .42, "forget": .36,
     "stat_1": .62, "stat_2": .62, "stat_3": .62,
+    "energy_spend": .5, "energy_fill": 1.0, "redo": .5,
 }
 NOTE = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
 rng = np.random.default_rng(20261224)
@@ -253,6 +254,27 @@ SOUNDS |= {
     "stat_1": lambda: stat("G5", "B5"),
     "stat_2": lambda: stat("A5", "D6"),
     "stat_3": lambda: stat("D6", "G6"),
+}
+
+
+def pluck(note, seconds):
+    # Dây tơ gảy kiểu đàn tranh: nhiều bồi âm sáng, tắt nhanh, cuối tiếng hơi nhấn lên
+    f = hz(note) * (1 + .006 * np.exp(-time(seconds) * 9))
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(a * np.sin(n * phase) * np.exp(-time(seconds) * d) for n, a, d in ((1, 1, 5), (2, .55, 7), (3, .4, 9), (4, .22, 12), (5, .14, 15), (7, .07, 20)))
+    return x * np.minimum(1, time(seconds) / .0012)
+
+
+def pour(seconds):
+    # Nước rót vào chum: bọt nổi lên, chum càng đầy tiếng càng cao
+    drops = [(i * seconds / 9, .5 - .02 * i, modal(210 + 46 * i, .13, ((1, 1, .045), (1.52, .35, .028)), .006)) for i in range(8)]
+    return mix(seconds, *drops)
+
+
+SOUNDS |= {
+    "energy_spend": lambda: mix(.49, *[(i * .05, .75 - .08 * i, pluck(n, .3)) for i, n in enumerate(("D6", "B5", "A5", "F#5"))]),
+    "energy_fill": lambda: mix(.98, (0, .7, pour(.72)), *[(.28 + .075 * i, .5 + .06 * i, pluck(n, .45)) for i, n in enumerate(("D5", "F#5", "A5", "B5", "D6"))]),
+    "redo": lambda: mix(.49, (0, .8, pluck("A5", .35)), (.11, .7, pluck("F#5", .35)), (.22, .8, pluck("A5", .26))),
 }
 
 

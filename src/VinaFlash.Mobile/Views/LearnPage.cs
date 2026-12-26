@@ -3,7 +3,11 @@ using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Effects;
+using VinaFlash.Application.Energy;
 using VinaFlash.Mobile.Services;
+using VinaFlash.Mobile.Services.Energy;
+using VinaFlash.Mobile.Services.Plans;
 using VinaFlash.Mobile.Services.Rewards;
 using VinaFlash.Mobile.ViewModels;
 
@@ -27,6 +31,12 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private readonly Label _streak = new() { VerticalOptions = LayoutOptions.Center };
     private readonly Label _coins = new() { VerticalOptions = LayoutOptions.Center };
     private readonly Label _gems = new() { VerticalOptions = LayoutOptions.Center };
+    private readonly EnergyJar _jar = new(28);
+    private readonly Label _energy = new() { VerticalOptions = LayoutOptions.Center };
+    private readonly View _energyStat;
+    private readonly Button _energyTouch;
+    private readonly Grid _stage;
+    private EnergyDto? _energyNow;
     private readonly Label _chapter = new() { LineBreakMode = LineBreakMode.WordWrap, MaxLines = 2 };
     private readonly Label _chapterNumber = new();
     private readonly Border _bannerFace = new() { StrokeThickness = 0, Margin = new Thickness(0, 0, 0, 4), Padding = new Thickness(16, 12) };
@@ -52,7 +62,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         Title = AppStrings.TabLearn;
         Shell.SetNavBarIsVisible(this, false);
         Shell.SetTabBarIsVisible(this, false);
-        foreach (var label in new[] { _streak, _coins, _gems }) label.SetDynamicResource(StyleProperty, "VfHeading");
+        foreach (var label in new[] { _streak, _coins, _gems, _energy }) label.SetDynamicResource(StyleProperty, "VfHeading");
         _chapterNumber.FontFamily = "NunitoExtraBold";
         _chapterNumber.FontSize = DesignTokens.FontCaption;
         _chapter.FontFamily = "NunitoExtraBold";
@@ -65,9 +75,15 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Star), new(GridLength.Star)]
         };
         top.Add(new ProfileButton());
-        top.Add(Stat(_flame, _streak, "streak"), 1);
-        top.Add(Stat(new Image { Source = VfIcons.Coin, WidthRequest = 24, HeightRequest = 24 }, _coins, "shop"), 2);
-        top.Add(Stat(new Image { Source = VfIcons.Gem, WidthRequest = 24, HeightRequest = 24 }, _gems, "shop"), 3);
+        // Bình năng lượng chỉ có chỗ khi máy chủ đã bật; xu và kim cương chung một ô vì cùng dẫn tới cửa hàng
+        var jar = new HorizontalStackLayout { Spacing = 4, HorizontalOptions = LayoutOptions.Center, MinimumHeightRequest = 48, Children = { _jar, _energy } };
+        _jar.VerticalOptions = LayoutOptions.Center;
+        _energyStat = VfComponent.Touchable(jar, AppStrings.NangLuong, () => Safely.Run(() => EnergySheet.ShowAsync()));
+        _energyTouch = ((Grid)_energyStat).Children.OfType<Button>().First();
+        _energyStat.IsVisible = false;
+        top.Add(_energyStat, 1);
+        top.Add(Stat(AppStrings.ChuoiNgayHoc, "streak", _flame, _streak), 2);
+        top.Add(Stat(AppStrings.CuaHang, "shop", Money(VfIcons.Coin), _coins, Money(VfIcons.Gem), _gems), 3);
 
         foreach (var stat in top.Children.OfType<View>().Skip(1))
         {
@@ -145,6 +161,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         content.Add(_jump);
 
         var root = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star)] };
+        _stage = root;
         root.Add(top);
         root.Add(_banner, 0, 1);
         root.Add(content, 0, 2);
@@ -168,7 +185,41 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
 
         Content = root;
         viewModel.PropertyChanged += OnViewModelChanged;
+        Service<IEnergyClient>().Changed += (_, energy) => MainThread.BeginInvokeOnMainThread(() => ShowEnergy(energy));
     }
+
+    private static Image Money(string icon) => new() { Source = icon, WidthRequest = 22, HeightRequest = 22 };
+
+    private void ShowEnergy(EnergyDto energy)
+    {
+        _energyNow = energy;
+        _energyStat.IsVisible = energy.Enabled;
+        _jar.Show(energy);
+        _energy.Text = energy.IsUnlimited ? string.Empty : energy.Balance.ToString();
+        SemanticProperties.SetDescription(_energyTouch, energy.IsUnlimited
+            ? $"{AppStrings.NangLuong}. {AppStrings.HocKhongGioiHan}"
+            : string.Format(AppStrings.NangLuongDocFormat, energy.Balance, energy.Max));
+    }
+
+    /// <summary>Số trên máy hiện ngay, số của máy chủ tới sau; không ai phải chờ mạng để thấy lộ trình.</summary>
+    private async Task RefreshEnergyAsync()
+    {
+        var client = Service<IEnergyClient>();
+        ShowEnergy(await client.GetAsync());
+        ShowEnergy(await client.RefreshAsync());
+        await Service<PlanStore>().RefreshAsync();
+    }
+
+    /// <summary>Bài này lúc này tốn bao nhiêu; 0 thì nút không nhắc gì tới năng lượng.</summary>
+    private int CostOf(RoadNode node) => _energyNow is not { Enabled: true } energy ? 0
+        : EnergyMath.CostOf(energy.Rules, energy.IsUnlimited, node.IsCompleted, node.LessonId is { } lesson && energy.OpenLessonIds.Contains(lesson),
+            _viewModel.Items.All(i => !i.Node.IsCompleted));
+
+    private Task EnterAsync(Guid lessonId, VisualElement? button = null) => Service<LessonGate>().EnterAsync(lessonId, async _ =>
+    {
+        Service<ISoundEffectService>().Play(SoundEffect.EnergySpend);
+        if (button is not null) await EnergyFlight.PlayAsync(_stage, _jar, button);
+    });
 
     protected override void OnAppearing()
     {
@@ -182,10 +233,16 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         await _viewModel.LoadCommand.ExecuteAsync(null);
         Render();
         _ = PlayUnlockAsync();
-        if (!_startCurrent) return;
+        Safely.Run(RefreshEnergyAsync);
+        if (!_startCurrent)
+        {
+            if (_viewModel.Items.Any(i => i.Node.IsCompleted) && Shell.Current?.CurrentPage == this) await EnergySheet.IntroduceAsync();
+            return;
+        }
+
         _startCurrent = false;
         var node = _viewModel.Items.FirstOrDefault(i => i.Node.IsCurrent && i.Node.Kind == RoadNodeKind.Lesson)?.Node;
-        if (node is not null) await Shell.Current.GoToAsync($"lessonplayer?lessonId={node.LessonId}");
+        if (node?.LessonId is { } lesson) await EnterAsync(lesson);
     }
 
     /// <summary>Lộ trình tan dần vào nền trước khi tới thanh tab, để nút "Học" nổi không cắt ngang chữ dưới nút bài.</summary>
@@ -312,47 +369,45 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         ShowJump(0);
     }
 
-    private async Task ShowGuideAsync()
-    {
-        if (_visibleUnit is not { } unit) return;
-        var body = string.IsNullOrWhiteSpace(unit.UnitDescription)
-            ? AppStrings.HocLanLuotTungBaiDe
-            : unit.UnitDescription;
-        await Service<IVfDialogService>().AlertAsync(unit.UnitTitle, body);
-    }
+    private Task ShowGuideAsync() => _visibleUnit is { } unit ? Shell.Current.GoToAsync($"unit-guide?unit={unit.UnitId}") : Task.CompletedTask;
 
     /// <summary>Ruột khung nhỏ khi chạm một nút đã mở: bài học, ôn chương hoặc rương.</summary>
     private View Popup(RoadItem item)
     {
         var node = item.Node;
-        var (title, detail, action, go) = node.Kind switch
+        var (title, detail, action, go) = ((string, string, string?, Func<Task>?))(node.Kind switch
         {
             RoadNodeKind.Lesson => (node.Title,
                 $"{string.Format(AppStrings.ChuongBaiFormat, node.UnitNumber, node.Index, node.Count)}\n{string.Format(AppStrings.ThuongXpFormat, node.XpReward)}{(node.IsSkipped ? "\n" + AppStrings.BaiBoQuaVanHocDuoc : "")}",
-                node.IsCompleted ? AppStrings.HocLai : AppStrings.BatDau, () => Shell.Current.GoToAsync($"lessonplayer?lessonId={node.LessonId}")),
+                Priced(node.IsCompleted ? AppStrings.HocLai : AppStrings.BatDau, CostOf(node)), null),
             RoadNodeKind.Review => ($"{node.Title} {node.UnitNumber}", AppStrings.OnLaiCauHoiCuaRieng, AppStrings.OnNgay, () => Shell.Current.GoToAsync($"practice-center?unit={node.UnitId}")),
             _ when item.ChestOpened => ($"{node.Title} {node.UnitNumber}", AppStrings.BanDaNhanThuongRuongNay, null, null),
             _ => ($"{node.Title} {node.UnitNumber}", AppStrings.BanDaHocXongChuongMo, AppStrings.MoRuong, (Func<Task>?)(() => OpenChestAsync(node.UnitId)))
-        };
+        });
 
         var content = new VerticalStackLayout { Spacing = 8, Children = { Line(title, "VfHeading"), Line(detail, "VfCaption") } };
-        if (action is not null && go is not null)
+        if (action is not null)
         {
-            content.Add(new PrimaryButton
+            var button = new PrimaryButton
             {
                 Text = action,
                 IsShiny = true,
                 Margin = new Thickness(0, 4, 0, 0),
-                Tone = node.UnitNumber % 2 == 1 ? ComponentTone.Success : ComponentTone.Accent,
-                Command = Safely.Command(async () =>
-                {
-                    foreach (var cell in _cells) cell.ClosePopover();
-                    await go();
-                })
+                Tone = node.UnitNumber % 2 == 1 ? ComponentTone.Success : ComponentTone.Accent
+            };
+            button.Command = Safely.Command(async () =>
+            {
+                // Bài học thì khung còn mở để hạt nắng có chỗ đáp, vào bài rồi mới đóng
+                if (go is null && node.LessonId is { } lesson) await EnterAsync(lesson, button);
+                foreach (var cell in _cells) cell.ClosePopover();
+                if (go is not null) await go();
             });
+            content.Add(button);
         }
 
         return content;
+
+        static string Priced(string text, int cost) => cost > 0 ? string.Format(AppStrings.NutHocTonFormat, text, cost) : text;
 
         static Label Line(string text, string style)
         {
@@ -400,11 +455,16 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
 
     private static Command Go(string route) => new(() => _ = Shell.Current.GoToAsync(route));
 
-    private static View Stat(Image icon, Label value, string route)
+    private static View Stat(string description, string route, params View[] parts)
     {
-        var stat = new HorizontalStackLayout { Spacing = 4, HorizontalOptions = LayoutOptions.Center, MinimumHeightRequest = 48, Children = { icon, value } };
-        icon.VerticalOptions = LayoutOptions.Center;
-        return VfComponent.Touchable(stat, route == "streak" ? AppStrings.ChuoiNgayHoc : AppStrings.CuaHang, () => Go(route).Execute(null));
+        var stat = new HorizontalStackLayout { Spacing = 4, HorizontalOptions = LayoutOptions.Center, MinimumHeightRequest = 48 };
+        foreach (var part in parts)
+        {
+            part.VerticalOptions = LayoutOptions.Center;
+            stat.Add(part);
+        }
+
+        return VfComponent.Touchable(stat, description, () => Go(route).Execute(null));
     }
 
     /// <summary>Mở phần chào mừng cho người mới, và lời mời lưu tiến độ sau bài đầu tiên.</summary>

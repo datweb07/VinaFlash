@@ -10,7 +10,8 @@ public sealed record SubmitLessonAttemptRequest(
     int WrongCount,
     int DurationSeconds,
     DateTime? CompletedAtUtc = null,
-    int SpokenCount = 0);
+    int SpokenCount = 0,
+    int EnergyWon = 0);
 
 public sealed record LessonAttemptResultDto(
     Guid AttemptId,
@@ -30,7 +31,8 @@ public sealed record LessonAttemptResultDto(
     int GemsAwarded = 0,
     bool StreakFreezeUsed = false,
     int EventCurrencyGained = 0,
-    string? EventCurrencyName = null);
+    string? EventCurrencyName = null,
+    int EnergyAwarded = 0);
 
 public sealed record UnlockedAchievementDto(
     Guid AchievementId,

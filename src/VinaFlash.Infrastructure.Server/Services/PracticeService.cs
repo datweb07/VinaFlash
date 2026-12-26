@@ -2,6 +2,7 @@ using VinaFlash.Application.Events;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Economy;
+using VinaFlash.Application.Energy;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Services;
@@ -13,6 +14,8 @@ namespace VinaFlash.Infrastructure.Server.Services;
 
 public sealed class PracticeService : IPracticeService
 {
+    private const int MinQuestionsForEnergy = 3;
+
     private readonly AppDbContext _db;
     private readonly IXpStreakCalculator _xpCalculator;
     private readonly IEconomyService _economyService;
@@ -20,6 +23,9 @@ public sealed class PracticeService : IPracticeService
     private readonly IStreakService _streakService;
     private readonly ISeasonalEventService _seasonalEventService;
     private readonly IDateTimeProvider _clock;
+    private readonly IEnergyService _energy;
+
+    private readonly VinaFlash.Application.Plans.IEntitlementService _entitlements;
 
     public PracticeService(
         AppDbContext db,
@@ -28,7 +34,9 @@ public sealed class PracticeService : IPracticeService
         ILessonProgressService progressService,
         IStreakService streakService,
         ISeasonalEventService seasonalEventService,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        IEnergyService energy,
+        VinaFlash.Application.Plans.IEntitlementService entitlements)
     {
         _db = db;
         _xpCalculator = xpCalculator;
@@ -37,6 +45,8 @@ public sealed class PracticeService : IPracticeService
         _streakService = streakService;
         _seasonalEventService = seasonalEventService;
         _clock = clock;
+        _energy = energy;
+        _entitlements = entitlements;
     }
 
     public async Task<PracticeOverviewDto> GetOverviewAsync(Guid userId, CancellationToken ct = default)
@@ -100,6 +110,8 @@ public sealed class PracticeService : IPracticeService
         CancellationToken ct = default)
     {
         var now = _clock.UtcNow;
+        // Không có quyền chọn chủ đề thì vẫn ôn trọn sổ lỗi như trước giờ
+        if (request is { Mode: PracticeMode.MistakeNotebook, Topic: not null } && !(await _entitlements.GetAsync(userId, ct)).MistakesByTopic) request = request with { Topic = null };
         var strengths = await ComputeSkillStrengthsAsync(userId, ct);
 
         var mistakesMap = await _db.UserMistakes
@@ -404,6 +416,11 @@ public sealed class PracticeService : IPracticeService
             .AsNoTracking()
             .CountAsync(m => m.UserId == userId && !m.IsResolved, ct);
 
+        // Gọi sau cùng vì bên đó mở giao dịch riêng. Một lượt quá ngắn thì không tính là ôn tập
+        int energy = totalQuestions >= MinQuestionsForEnergy && correctCount > 0
+            ? await _energy.RewardPracticeAsync(userId, request.SessionId, ct)
+            : 0;
+
         return Result<SubmitPracticeResultDto>.Success(new SubmitPracticeResultDto(
             SessionId: request.SessionId,
             IsDuplicate: false,
@@ -414,7 +431,8 @@ public sealed class PracticeService : IPracticeService
             CoinsAwarded: coinsCredited,
             HitDailyPracticeCap: reward.HitDailyPracticeCap,
             NewlyResolvedMistakesCount: newlyResolved,
-            RemainingMistakesCount: remainingMistakes));
+            RemainingMistakesCount: remainingMistakes,
+            EnergyAwarded: energy));
     }
 
     private async Task<(int XpToday, int CoinsToday)> GetTodayPracticeEarningsAsync(

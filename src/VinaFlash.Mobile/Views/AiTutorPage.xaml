@@ -11,7 +11,7 @@
     Shell.NavBarIsVisible="False"
     Title="{x:Static strings:AppStrings.AiGiaSuNhapVai}">
 
-    <Grid SafeAreaEdges="All" RowDefinitions="Auto,*">
+    <Grid x:Name="Root" SafeAreaEdges="All" RowDefinitions="Auto,*">
     <components:TabHeader Title="{x:Static strings:AppStrings.AiGiaSuNhapVai}" ShowBack="True" />
 
     <Grid RowDefinitions="Auto,*,Auto" Grid.Row="1">
@@ -52,6 +52,11 @@
                     <Label Text="{x:Static strings:AppStrings.ChonTinhHuongNhapVai}" Style="{StaticResource VfHeading}" />
                     <Label Text="{x:Static strings:AppStrings.LuyenHoiThoaiTheoTinhHuong}"
                            Style="{StaticResource VfCaption}" />
+                    <components:CastPicker Picked="{Binding Partner}" />
+                    <components:PrimaryButton Text="{x:Static strings:AppStrings.XemGoiKhongGioiHan}"
+                                              Tone="Accent"
+                                              IsVisible="{Binding ShowPlans}"
+                                              Command="{Binding OpenPlansCommand}" />
 
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Scenarios}" Spacing="10">
                         <BindableLayout.ItemTemplate>
@@ -63,7 +68,6 @@
                                             <Label Grid.Column="1" Text="{Binding DefaultCefrLevel}" FontFamily="NunitoExtraBold"
                                                    TextColor="{StaticResource PrimaryLight}" />
                                         </Grid>
-                                        <Label Text="{Binding PersonaName, StringFormat={x:Static strings:AppStrings.NhanVatFormat}}" FontFamily="NunitoBold" FontSize="13" />
                                         <Label Text="{Binding DescriptionVi}" Style="{StaticResource VfCaption}" />
                                         <components:PrimaryButton
                                             Text="{x:Static strings:AppStrings.BatDauNhapVai}"
@@ -78,23 +82,28 @@
 
                 <!-- 2. KHUNG HỘI THOẠI ĐANG DIỄN RA -->
                 <VerticalStackLayout Spacing="12" IsVisible="{Binding HasActiveSession}">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Label Grid.Column="0" Text="{Binding ActivePersonaHeader}" Style="{StaticResource VfHeading}" VerticalOptions="Center" />
-                        <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.DoiTinhHuong}" IsCompact="True"
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <components:CastView Member="{Binding Partner}" WidthRequest="64" HeightRequest="76" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding ActivePersonaHeader}" Style="{StaticResource VfLabel}" VerticalOptions="Center" />
+                        <components:OutlinedButton Grid.Column="2" Text="{x:Static strings:AppStrings.KetThuc}" IsCompact="True"
+                                                   VerticalOptions="Center"
                                                    Command="{Binding LeaveSessionCommand}" />
                     </Grid>
+                    <components:PrimaryButton Text="{x:Static strings:AppStrings.GoiThoai}" Tone="Success"
+                                              IsVisible="{Binding CanCall}"
+                                              Command="{Binding CallCommand}" />
 
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Messages}" Spacing="10">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:AiTutorMessageItem">
-                                <components:SurfaceCard IsElevated="True">
+                                <components:SurfaceCard IsElevated="True" Margin="{Binding Inset}">
                                     <VerticalStackLayout Spacing="6">
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                             <Label Grid.Column="0" Text="{Binding SenderLabel}" FontFamily="NunitoExtraBold" FontSize="13" />
                                             <Label Grid.Column="1" Text="{Binding TimeText}" Style="{StaticResource VfCaption}" />
                                         </Grid>
 
-                                        <Label Text="{Binding Content}" FontSize="{StaticResource FontBody}" />
+                                        <components:SpokenLabel Sentence="{Binding Content}" FontSize="{StaticResource FontBody}" />
 
                                         <!-- Nút nghe giọng mẫu TTS cho câu của AI Gia sư -->
                                         <components:OutlinedButton
@@ -104,6 +113,27 @@
                                             HorizontalOptions="Start"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AiTutorViewModel}}, Path=PlayAssistantTtsCommand}"
                                             CommandParameter="{Binding Content}" />
+
+                                        <!-- Từ mới trong câu, chạm để cất vào bộ thẻ -->
+                                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Words}" Spacing="6">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="ai:AiTutorWordDto">
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                        <Label VerticalOptions="Center" Style="{StaticResource VfCaption}">
+                                                            <Label.Text>
+                                                                <MultiBinding StringFormat="{}{0}: {1}">
+                                                                    <Binding Path="Word" />
+                                                                    <Binding Path="MeaningVi" />
+                                                                </MultiBinding>
+                                                            </Label.Text>
+                                                        </Label>
+                                                        <components:OutlinedButton Grid.Column="1" IsCompact="True" Text="{x:Static strings:AppStrings.LuuThe}"
+                                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AiTutorViewModel}}, Path=SaveWordCommand}"
+                                                            CommandParameter="{Binding .}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </VerticalStackLayout>
 
                                         <!-- Thẻ sửa lỗi nhẹ nhàng cuối lượt -->
                                         <Border IsVisible="{Binding HasCorrection}"
@@ -159,6 +189,16 @@
                 IsVisible="{Binding HasActiveSession}"
                 Padding="12"
                 BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+            <VerticalStackLayout Spacing="8">
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Hints}" Spacing="6">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <components:OutlinedButton IsCompact="True" Tone="Accent" Text="{Binding .}"
+                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AiTutorViewModel}}, Path=UseHintCommand}"
+                            CommandParameter="{Binding .}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                 <components:OutlinedButton
                     Grid.Column="0"
@@ -178,6 +218,7 @@
                     IsLoading="{Binding IsSending}"
                     Command="{Binding SendMessageCommand}" />
             </Grid>
+            </VerticalStackLayout>
         </Border>
     </Grid>
     </Grid>

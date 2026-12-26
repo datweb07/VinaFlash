@@ -33,8 +33,8 @@ public sealed class GlossLayer : Grid
     public Task SweepAsync(double milliseconds = MotionTokens.Progress) =>
         Motion.RunAsync(this, "gloss", milliseconds, Show, Easing.CubicInOut);
 
-    /// <summary>Cứ một lúc lại lướt một lần, mời gọi chạm vào nút chính.</summary>
-    public void Repeat(double every = 2600) => Motion.Loop(this, "gloss", every, t => Show(Math.Min(1, t * every / 700)));
+    /// <summary>Lướt vài lần khi nút vừa hiện để mời chạm, rồi thôi: nhấp nháy mãi vừa rối vừa tốn pin.</summary>
+    public void Repeat(double every = 2600, int laps = 2) => Motion.Loop(this, "gloss", every, t => Show(Math.Min(1, t * every / 700)), laps: laps);
 
     private void Show(double t)
     {

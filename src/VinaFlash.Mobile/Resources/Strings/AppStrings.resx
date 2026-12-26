@@ -1167,7 +1167,7 @@
   <data name="NapTamDongMoTa" xml:space="preserve"><value>Hiện chưa nạp được. Bạn vẫn kiếm xu và kim cương khi học nhé.</value></data>
   <data name="NhoPhuHuynh" xml:space="preserve"><value>Nhờ phụ huynh nhé</value></data>
   <data name="NhoPhuHuynhMoTa" xml:space="preserve"><value>Bạn chưa đủ 16 tuổi nên chưa tự nạp được. Hãy nhờ bố mẹ hoặc người giám hộ. Mọi bài học vẫn miễn phí.</value></data>
-  <data name="NapLoiGioiThieu" xml:space="preserve"><value>Kim cương dùng để mua trang phục và tiện ích. Bài học, ôn tập và giải đấu luôn miễn phí.</value></data>
+  <data name="NapLoiGioiThieu" xml:space="preserve"><value>Kim cương dùng để mua trang phục và tiện ích. Nội dung bài học, ôn tập và giải đấu đều miễn phí.</value></data>
   <data name="HoanTien" xml:space="preserve"><value>Hoàn tiền</value></data>
   <data name="HoanTienMoTa" xml:space="preserve"><value>Nạp nhầm hoặc chưa dùng số kim cương vừa nạp thì nhắn hỗ trợ trong 7 ngày để được hoàn tiền.</value></data>
   <data name="LichSuNap" xml:space="preserve"><value>Lịch sử nạp</value></data>
@@ -1264,4 +1264,124 @@
   <data name="TuanTronVen" xml:space="preserve"><value>Tuần trọn vẹn</value></data>
   <data name="MocDaQuaFormat" xml:space="preserve"><value>Mốc {0} ngày, đã đạt</value></data>
   <data name="MocChuaQuaFormat" xml:space="preserve"><value>Mốc {0} ngày, chưa đạt</value></data>
+  <data name="KhongNoiDuocLucNay" xml:space="preserve"><value>Không nói được lúc này</value></data>
+  <data name="DaBoCauNoi" xml:space="preserve"><value>Đã bỏ các câu nói trong bài này. Điểm không bị ảnh hưởng.</value></data>
+  <data name="LamLai" xml:space="preserve"><value>Làm lại</value></data>
+  <data name="DaTraLaiNangLuongFormat" xml:space="preserve"><value>Đã trả lại {0} năng lượng</value></data>
+  <data name="ThoatDuocTraLaiFormat" xml:space="preserve"><value>Bạn chưa trả lời câu nào nên {0} năng lượng sẽ được trả lại.</value></data>
+  <data name="ThoatQuayLaiKhongTonThem" xml:space="preserve"><value>Lần sau vào lại bài này bạn không tốn thêm năng lượng. Các câu sẽ bắt đầu lại từ đầu.</value></data>
+  <data name="NghiMotLat" xml:space="preserve"><value>Nghỉ một lát nhé?</value></data>
+  <data name="ThoatBai" xml:space="preserve"><value>Thoát bài</value></data>
+  <data name="NangLuong" xml:space="preserve"><value>Năng lượng</value></data>
+  <data name="NangLuongFormat" xml:space="preserve"><value>{0} năng lượng</value></data>
+  <data name="NutHocTonFormat" xml:space="preserve"><value>{0} · {1} năng lượng</value></data>
+  <data name="HocKhongGioiHan" xml:space="preserve"><value>Học không giới hạn</value></data>
+  <data name="HetNangLuong" xml:space="preserve"><value>Bình cạn rồi</value></data>
+  <data name="HetNangLuongMoTa" xml:space="preserve"><value>Hôm nay bạn học được nhiều đấy. Ôn tập lúc nào cũng miễn phí và vẫn giữ được chuỗi ngày.</value></data>
+  <data name="OnTapNhanFormat" xml:space="preserve"><value>Ôn tập, nhận {0} năng lượng</value></data>
+  <data name="OnTapMienPhi" xml:space="preserve"><value>Ôn tập miễn phí</value></data>
+  <data name="OnTapConLuotFormat" xml:space="preserve"><value>Hôm nay còn {0} lượt ôn có thưởng</value></data>
+  <data name="OnTapVanGiuChuoi" xml:space="preserve"><value>Ôn một lượt là giữ được chuỗi ngày</value></data>
+  <data name="LamDayBangXuFormat" xml:space="preserve"><value>Làm đầy bằng {0} xu</value></data>
+  <data name="LamDayBangKimCuongFormat" xml:space="preserve"><value>Làm đầy bằng {0} kim cương</value></data>
+  <data name="XemGoiKhongGioiHan" xml:space="preserve"><value>Xem gói học</value></data>
+  <data name="NangLuongGioiThieu" xml:space="preserve"><value>Bình năng lượng mới</value></data>
+  <data name="NangLuongLaGiFormat" xml:space="preserve"><value>Mỗi bài mới tốn {0} năng lượng. Bình có {1}, sáng nào cũng đầy lại. Học lại bài cũ và ôn tập thì không tốn gì.</value></data>
+  <data name="HocThoaiMaiDenFormat" xml:space="preserve"><value>Bạn học thoải mái đến hết ngày {0}</value></data>
+  <data name="NangLuongLoiHua" xml:space="preserve"><value>Đang học dở thì bình cạn cũng không bao giờ bị ngắt giữa chừng.</value></data>
+  <data name="DenHetNgayFormat" xml:space="preserve"><value>Đến hết ngày {0}.</value></data>
+  <data name="GoiChoHocThoaiMai" xml:space="preserve"><value>Gói của bạn cho học thoải mái.</value></data>
+  <data name="TuanLamQuen" xml:space="preserve"><value>Những ngày đầu bạn học không tốn năng lượng.</value></data>
+  <data name="MoiBaiMoiTonFormat" xml:space="preserve"><value>Mỗi bài mới tốn {0}.</value></data>
+  <data name="BinhDangDay" xml:space="preserve"><value>Bình đang đầy.</value></data>
+  <data name="GioNgayMaiFormat" xml:space="preserve"><value>{0} ngày mai</value></data>
+  <data name="DayLaiLucFormat" xml:space="preserve"><value>Bình đầy lại lúc {0}.</value></data>
+  <data name="NangLuongDocFormat" xml:space="preserve"><value>Năng lượng, còn {0} trên {1}</value></data>
+  <data name="DaSuaCauSaiFormat" xml:space="preserve"><value>Bạn đã sửa được {0} câu sai</value></data>
+  <data name="ChacTay" xml:space="preserve"><value>Chắc tay lắm</value></data>
+  <data name="QuaBaiRoi" xml:space="preserve"><value>Qua bài rồi</value></data>
+  <data name="KienTriLam" xml:space="preserve"><value>Kiên trì lắm</value></data>
+  <data name="ThemNangLuongFormat" xml:space="preserve"><value>Đúng liên tiếp, thêm {0} năng lượng</value></data>
+  <data name="ManSuKienSauBai" xml:space="preserve"><value>Màn sự kiện sau bài học</value></data>
+  <data name="CongNangLuongFormat" xml:space="preserve"><value>+{0} năng lượng</value></data>
+  <data name="TrongChuongNay" xml:space="preserve"><value>Trong chương này</value></data>
+  <data name="TuMoi" xml:space="preserve"><value>Từ mới</value></data>
+  <data name="CauMau" xml:space="preserve"><value>Câu mẫu</value></data>
+  <data name="ChamDeNghe" xml:space="preserve"><value>Chạm vào từ hoặc câu để nghe</value></data>
+  <data name="HocChuongNay" xml:space="preserve"><value>Vào học thôi</value></data>
+  <data name="CungLamLaiCauSai" xml:space="preserve"><value>Cùng làm lại câu sai nhé</value></data>
+  <data name="CungLamLaiCauSaiMoTa" xml:space="preserve"><value>Phần này không tính điểm, chỉ để nhớ lâu hơn.</value></data>
+  <data name="GoiHoc" xml:space="preserve"><value>Gói học</value></data>
+  <data name="SuaLoiTheoChuDe" xml:space="preserve"><value>Sửa lỗi theo chủ đề</value></data>
+  <data name="KhongTuDongTruTien" xml:space="preserve"><value>Hết hạn thì gói tự dừng, không tự động trừ tiền.</value></data>
+  <data name="GoiDaMoFormat" xml:space="preserve"><value>Đã mở {0}</value></data>
+  <data name="SuaChuoiFormat" xml:space="preserve"><value>Nối lại chuỗi {0} ngày</value></data>
+  <data name="SuaChuoiConFormat" xml:space="preserve"><value>Tháng này bạn còn {0} lần nối chuỗi.</value></data>
+  <data name="SuaChuoi" xml:space="preserve"><value>Nối lại chuỗi</value></data>
+  <data name="AoCuaFlashy" xml:space="preserve"><value>Áo của Flashy</value></data>
+  <data name="AoThuong" xml:space="preserve"><value>Áo xanh quen thuộc</value></data>
+  <data name="AoSenHong" xml:space="preserve"><value>Sen hồng</value></data>
+  <data name="AoNgocBich" xml:space="preserve"><value>Ngọc bích</value></data>
+  <data name="MacAoNay" xml:space="preserve"><value>Mặc áo này</value></data>
+  <data name="CanGoiMax" xml:space="preserve"><value>Có trong gói Max</value></data>
+  <data name="GoiLoiMo" xml:space="preserve"><value>Học thoải mái, không lo cạn bình</value></data>
+  <data name="GoiLoiMoMoTa" xml:space="preserve"><value>Mọi bài học vẫn miễn phí như trước. Gói chỉ thêm tiện nghi cho ai muốn học nhiều hơn mỗi ngày.</value></data>
+  <data name="GoiDangDungFormat" xml:space="preserve"><value>Bạn đang dùng {0}, đến hết ngày {1}</value></data>
+  <data name="DungThuPro" xml:space="preserve"><value>Dùng thử Pro</value></data>
+  <data name="DungThuMoTaFormat" xml:space="preserve"><value>Miễn phí {0} ngày. Không cần thẻ, hết hạn tự dừng.</value></data>
+  <data name="DungThuXong" xml:space="preserve"><value>Đã mở dùng thử. Học thoải mái nhé!</value></data>
+  <data name="MoiThangFormat" xml:space="preserve"><value>khoảng {0} mỗi tháng</value></data>
+  <data name="TongTraFormat" xml:space="preserve"><value>Trả một lần {0} cho {1} ngày</value></data>
+  <data name="MuaFormat" xml:space="preserve"><value>Mua · {0}</value></data>
+  <data name="SoSanhGoi" xml:space="preserve"><value>So sánh các gói</value></data>
+  <data name="MienPhi" xml:space="preserve"><value>Miễn phí</value></data>
+  <data name="QlMoiBaiHoc" xml:space="preserve"><value>Mọi bài học, truyện, bộ thẻ</value></data>
+  <data name="QlNangLuong" xml:space="preserve"><value>Năng lượng</value></data>
+  <data name="QlCoDay" xml:space="preserve"><value>Đầy mỗi sáng</value></data>
+  <data name="QlKhongGioiHan" xml:space="preserve"><value>Không giới hạn</value></data>
+  <data name="QlLoiTheoChuDe" xml:space="preserve"><value>Sửa lỗi theo chủ đề</value></data>
+  <data name="QlNoiChuoi" xml:space="preserve"><value>Nối lại chuỗi mỗi tháng</value></data>
+  <data name="QlAoFlashy" xml:space="preserve"><value>Áo mới cho Flashy</value></data>
+  <data name="QlAiGiaiThich" xml:space="preserve"><value>Hỏi vì sao mình sai</value></data>
+  <data name="QlAiTroChuyen" xml:space="preserve"><value>Trò chuyện, gọi điện tiếng Anh</value></data>
+  <data name="QlLuotNgayFormat" xml:space="preserve"><value>{0} lượt mỗi ngày</value></data>
+  <data name="HoiDap" xml:space="preserve"><value>Hỏi đáp</value></data>
+  <data name="HdTuDong" xml:space="preserve"><value>Có tự động gia hạn không?</value></data>
+  <data name="HdTuDongTraLoi" xml:space="preserve"><value>Không. Bạn chuyển khoản một lần, hết hạn thì gói dừng. Muốn học tiếp thì mua thêm.</value></data>
+  <data name="HdHetHan" xml:space="preserve"><value>Hết hạn thì mất gì?</value></data>
+  <data name="HdHetHanTraLoi" xml:space="preserve"><value>Không mất tiến độ, chuỗi ngày hay phần thưởng nào. Bạn trở lại bản miễn phí với bình đầy mỗi sáng.</value></data>
+  <data name="HdHoanTien" xml:space="preserve"><value>Đổi ý thì sao?</value></data>
+  <data name="HdHoanTienTraLoi" xml:space="preserve"><value>Nhắn hỗ trợ trong 7 ngày đầu, phần chưa dùng được hoàn lại.</value></data>
+  <data name="NangCapHoi" xml:space="preserve"><value>Nâng lên Max?</value></data>
+  <data name="NangCapMoTaFormat" xml:space="preserve"><value>{0} ngày Pro còn lại đổi thành {1} ngày Max, cộng vào sau thời gian bạn mua. Gói Max dùng đến hết ngày {2}.</value></data>
+  <data name="NangCap" xml:space="preserve"><value>Nâng cấp</value></data>
+  <data name="GoiChuaBan" xml:space="preserve"><value>Hiện chưa có gói nào</value></data>
+  <data name="GoiChuaBanMoTa" xml:space="preserve"><value>Mọi thứ trong app đang miễn phí. Bạn cứ học thôi.</value></data>
+  <data name="DangNhapXemGoi" xml:space="preserve"><value>Đăng nhập để xem các gói.</value></data>
+  <data name="ChuaMoDuocDungThu" xml:space="preserve"><value>Chưa mở được dùng thử</value></data>
+  <data name="NgatLoi" xml:space="preserve"><value>Ngắt lời</value></data>
+  <data name="GacMay" xml:space="preserve"><value>Gác máy</value></data>
+  <data name="DangNgheBan" xml:space="preserve"><value>Đang nghe bạn nói</value></data>
+  <data name="DangNghe" xml:space="preserve"><value>Đang nghe…</value></data>
+  <data name="DangNghi" xml:space="preserve"><value>Đang nghĩ…</value></data>
+  <data name="DangNoi" xml:space="preserve"><value>Đang nói</value></data>
+  <data name="GacMayVimLang" xml:space="preserve"><value>Không nghe thấy bạn nên mình gác máy. Gọi lại lúc nào cũng được nhé.</value></data>
+  <data name="KetThuc" xml:space="preserve"><value>Kết thúc</value></data>
+  <data name="GoiThoai" xml:space="preserve"><value>Gọi thoại</value></data>
+  <data name="ViSaoSai" xml:space="preserve"><value>Vì sao mình sai?</value></data>
+  <data name="HoiThemVeCau" xml:space="preserve"><value>Hỏi thêm về câu này</value></data>
+  <data name="ConLuotHomNayFormat" xml:space="preserve"><value>Còn {0}/{1} lượt hỏi hôm nay</value></data>
+  <data name="DaNoiCauFormat" xml:space="preserve"><value>Bạn đã nói {0} câu tiếng Anh</value></data>
+  <data name="KhongCoLoiNao" xml:space="preserve"><value>Không câu nào cần sửa. Nói tự nhiên lắm!</value></data>
+  <data name="LuuTuFormat" xml:space="preserve"><value>Lưu {0} từ</value></data>
+  <data name="DaLuuVaoBoThe" xml:space="preserve"><value>Đã cất vào bộ thẻ đã học</value></data>
+  <data name="TongKetTroChuyen" xml:space="preserve"><value>Nhìn lại cuộc trò chuyện</value></data>
+  <data name="XemBanDich" xml:space="preserve"><value>Bản dịch</value></data>
+  <data name="KeTiep" xml:space="preserve"><value>Kể tiếp</value></data>
+  <data name="DongYAi" xml:space="preserve"><value>Cho Flashy hỏi AI nhé?</value></data>
+  <data name="DongYAiMoTa" xml:space="preserve"><value>Câu bạn viết hoặc nói thành chữ sẽ được gửi tới dịch vụ AI bên ngoài để trả lời. Đừng kể thông tin riêng. Tắt lại được trong Cài đặt, mục Quyền riêng tư.</value></data>
+  <data name="DongYAiNut" xml:space="preserve"><value>Đồng ý</value></data>
+  <data name="QlCo" xml:space="preserve"><value>Có</value></data>
+  <data name="QlKhong" xml:space="preserve"><value>Không</value></data>
+  <data name="MoiLuotOnFormat" xml:space="preserve"><value>Mỗi lượt ôn được {0} năng lượng, hôm nay còn {1} lượt</value></data>
 </root>

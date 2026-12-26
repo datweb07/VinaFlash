@@ -52,24 +52,7 @@ public sealed class TopUpPage : VfDataPage<TopUpCatalogDto>
         _busy = true;
         try
         {
-            if (!_keys.TryGetValue(package.Id, out var key)) _keys[package.Id] = key = Guid.NewGuid().ToString("N");
-            var order = await Api.CreatePaymentOrderAsync(new CreatePaymentOrderRequest(package.Id, key));
-            bool unknown = order.ErrorCode == "NETWORK_ERROR" || order.ErrorCode?.StartsWith("HTTP_5", StringComparison.Ordinal) == true;
-            if (!unknown) _keys.Remove(package.Id);
-            if (order.Value is { } created)
-            {
-                PendingTopUp.Remember(created.Id);
-                await Shell.Current.GoToAsync($"payment?order={created.Id:N}");
-                return;
-            }
-
-            if (order.ErrorCode == "TOO_MANY_PENDING" || order.ErrorMessage?.Contains('3') == true && order.ErrorCode == "HTTP_409")
-            {
-                if (await Dialogs.ConfirmAsync(AppStrings.DonConCho, AppStrings.DonConChoMoTa, AppStrings.XemDon, AppStrings.Later)) await Shell.Current.GoToAsync("topup-history");
-                return;
-            }
-
-            await Dialogs.AlertAsync(AppStrings.ChuaTaoDuocDon, order.UserMessage(AppStrings.BanThuLaiSau));
+            await OrderFlow.CreateAsync(Api, Dialogs, package.Id, _keys);
         }
         finally
         {
@@ -106,10 +89,10 @@ public sealed class TopUpHistoryPage : VfDataPage<TopUpHistory>
     private View OrderCard(PaymentOrderDto order)
     {
         var text = Column(
-            Styled(string.Format(AppStrings.SoKimCuongFormat, order.Gems), "VfHeading"),
+            Styled(PaymentPage.NameOf(order), "VfHeading"),
             Styled($"{Vnd.Format(order.AmountVnd)} · {order.CreatedAtUtc.ToLocalTime():HH:mm dd/MM/yyyy}", "VfCaption"),
             Styled(string.Format(AppStrings.MaDonFormat, order.Code), "VfCaption"));
-        var views = new List<View> { Line(Picture(VfIcons.Gem, 36), text), Styled(PaymentPage.StatusText(order.Status), "VfLabel") };
+        var views = new List<View> { Line(PaymentPage.Goods(order, 36), text), Styled(PaymentPage.StatusText(order.Status), "VfLabel") };
         if (order.Status is PaymentOrderStatus.Pending or PaymentOrderStatus.Underpaid)
         {
             views.Add(Action(AppStrings.TiepTucNap, () => Shell.Current.GoToAsync($"payment?order={order.Id:N}"), ComponentTone.Accent));

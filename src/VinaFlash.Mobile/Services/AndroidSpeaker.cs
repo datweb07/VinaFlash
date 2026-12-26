@@ -36,13 +36,13 @@ internal sealed class AndroidSpeaker : UtteranceProgressListener, Android.Speech
     }
 
     /// <summary>Đọc và báo vị trí từng từ. Trả false nếu máy không có giọng cho ngôn ngữ này.</summary>
-    public async Task<bool> SpeakAsync(string text, string languageCode, float rate, Action<int, int> word, CancellationToken ct)
+    public async Task<bool> SpeakAsync(string text, string languageCode, float rate, float pitch, Action<int, int> word, CancellationToken ct)
     {
         using var locale = Java.Util.Locale.ForLanguageTag(languageCode);
         if (_engine.SetLanguage(locale) is LanguageAvailableResult.MissingData or LanguageAvailableResult.NotSupported) return false;
         _engine.SetOnUtteranceProgressListener(this);
         _engine.SetSpeechRate(rate);
-        _engine.SetPitch(1);
+        _engine.SetPitch(pitch);
 
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         string id = $"vf{Interlocked.Increment(ref _lastId)}";

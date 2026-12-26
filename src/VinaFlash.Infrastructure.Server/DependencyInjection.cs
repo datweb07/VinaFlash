@@ -120,6 +120,9 @@ public static class DependencyInjection
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.ILessonProgressService, VinaFlash.Infrastructure.Server.Services.LessonProgressService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IStreakService, VinaFlash.Infrastructure.Server.Services.StreakService>();
         services.AddScoped<IEconomyService, VinaFlash.Infrastructure.Server.Services.EconomyService>();
+        services.AddScoped<VinaFlash.Application.Plans.IEntitlementService, VinaFlash.Infrastructure.Server.Services.EntitlementService>();
+        services.AddScoped<VinaFlash.Application.Plans.IPlanService, VinaFlash.Infrastructure.Server.Services.PlanService>();
+        services.AddScoped<VinaFlash.Application.Energy.IEnergyService, VinaFlash.Infrastructure.Server.Services.EnergyService>();
         services.AddScoped<IPracticeService, VinaFlash.Infrastructure.Server.Services.PracticeService>();
         services.AddScoped<IAvatarProfileService, VinaFlash.Infrastructure.Server.Services.AvatarProfileService>();
         services.AddScoped<IAchievementAndQuestService, VinaFlash.Infrastructure.Server.Services.AchievementAndQuestService>();

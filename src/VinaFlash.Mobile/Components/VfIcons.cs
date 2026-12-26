@@ -65,6 +65,7 @@ public static class VfIcons
 
     // Tài khoản và trang phục
     public const string Password = "ic_key.png";
+    public const string Plan = "ic_plan.png";
     public const string Privacy = "ic_privacy.png";
     public const string ProfileVisibility = "ic_profile_card.png";
     public const string Outfit = "ic_shirt.png";

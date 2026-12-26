@@ -17,6 +17,8 @@ public sealed class DesignTokenTests
     [
         ("Components/FestivalScene.cs", "tranh cảnh lễ hội"),
         ("Components/Avatar/AvatarCanvasDrawable.cs", "tranh nhân vật"),
+        ("Components/Cast/CastArt.cs", "tranh ba bạn đồng hành"),
+        ("Components/Energy/JarArt.cs", "tranh bình năng lượng"),
         ("Components/Rewards/CelebrationCanvasDrawable.cs", "màu pháo giấy, dùng chung cho mọi màn ăn mừng"),
         ("Components/Rewards/SparkBurst.cs", "màu tia lửa và tia sáng, phải sáng hơn màu giao diện")
     ];

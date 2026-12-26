@@ -4,6 +4,8 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.AiTutor;
+using VinaFlash.Application.Characters;
+using VinaFlash.Application.Exercises;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Speaking;
 using VinaFlash.Domain.Enums;
@@ -21,6 +23,10 @@ public sealed class AiTutorMessageItem
     public bool UsedVoiceInput { get; init; }
     public bool HasCorrection => Correction is not null;
     public AiTutorCorrectionDto? Correction { get; init; }
+    public IReadOnlyList<AiTutorWordDto> Words { get; init; } = [];
+
+    /// <summary>Tin của mình lùi vào bên trái, của bạn kia lùi vào bên phải: liếc là biết ai nói.</summary>
+    public Thickness Inset => IsUser ? new Thickness(40, 0, 0, 0) : new Thickness(0, 0, 40, 0);
     public string TimeText { get; init; } = string.Empty;
 }
 
@@ -30,10 +36,36 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     private readonly ITextToSpeechService _tts;
     private readonly ISpeechRecognizer _speechRecognizer;
     private readonly IHapticFeedbackService _haptic;
+    private readonly ILocalLearningRepository _learning;
 
     public ObservableCollection<AiTutorScenarioDto> Scenarios { get; } = new();
     public ObservableCollection<AiTutorMessageItem> Messages { get; } = new();
     public ObservableCollection<string> DrillOptions { get; } = new();
+
+    /// <summary>Câu có thể nói tiếp, chạm là điền vào ô nhập.</summary>
+    public ObservableCollection<string> Hints { get; } = new();
+
+    /// <summary>Bạn đồng hành đang nói chuyện cùng.</summary>
+    [ObservableProperty]
+    private CastMember _partner = Cast.Com;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPlans))]
+    private bool _canChat = true;
+
+    [ObservableProperty]
+    private bool _canCall;
+
+    /// <summary>Hết cuộc thử của tuần: chỉ đường tới trang gói, không chặn gì khác.</summary>
+    public bool ShowPlans => !CanChat && Plans.Sells;
+
+    private static Services.Plans.PlanStore Plans => IPlatformApplication.Current!.Services.GetRequiredService<Services.Plans.PlanStore>();
+
+    /// <summary>Người học muốn gọi; trang mở màn gọi thoại.</summary>
+    public event Action? CallRequested;
+
+    /// <summary>Vừa rời một cuộc trò chuyện đã nói ít nhất một câu.</summary>
+    public event Action<AiTutorSessionDto>? Finished;
 
     /// <summary>Vừa có tin hoặc bài luyện mới ở cuối trang.</summary>
     public event Action? Updated;
@@ -94,12 +126,14 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         IApiClient apiClient,
         ITextToSpeechService tts,
         ISpeechRecognizer speechRecognizer,
-        IHapticFeedbackService haptic)
+        IHapticFeedbackService haptic,
+        ILocalLearningRepository learning)
     {
         _apiClient = apiClient;
         _tts = tts;
         _speechRecognizer = speechRecognizer;
         _haptic = haptic;
+        _learning = learning;
         Title = AppStrings.AiGiaSuNhapVai;
     }
 
@@ -157,7 +191,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         ErrorMessage = null;
         StatusMessage = string.Empty;
 
-        if (!IsFeatureAvailable)
+        if (!IsFeatureAvailable || !CanChat)
         {
             ErrorMessage = QuotaBannerText;
             return;
@@ -168,8 +202,8 @@ public sealed partial class AiTutorViewModel : BaseViewModel
             IsBusy = true;
             _haptic.Play(HapticEffect.Tap);
 
-            var res = await _apiClient.StartAiTutorSessionAsync(
-                new StartAiTutorSessionRequest(scenario.Code, scenario.DefaultCefrLevel));
+            var res = await Services.AiConsent.WithAsync(() => _apiClient.StartAiTutorSessionAsync(
+                new StartAiTutorSessionRequest(scenario.Code, scenario.DefaultCefrLevel, Partner.Code)));
             if (!res.IsSuccess || res.Value is null)
             {
                 ErrorMessage = res.UserMessage(AppStrings.KhongTheBatDauPhienHoi);
@@ -190,6 +224,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     [RelayCommand]
     private void LeaveSession()
     {
+        var done = ActiveSession;
         ActiveSession = null;
         HasActiveSession = false;
         Messages.Clear();
@@ -197,7 +232,35 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         HasActiveDrill = false;
         DrillFeedbackText = string.Empty;
         DraftMessage = string.Empty;
+        Hints.Clear();
+        if (done is { TurnCount: > 0 }) Finished?.Invoke(done);
     }
+
+    [RelayCommand]
+    private void Call() => CallRequested?.Invoke();
+
+    [RelayCommand]
+    private void UseHint(string? hint)
+    {
+        if (string.IsNullOrWhiteSpace(hint)) return;
+        DraftMessage = hint;
+        UsedVoiceForDraft = false;
+    }
+
+    [RelayCommand]
+    private Task OpenPlansAsync() => Shell.Current.GoToAsync("plans");
+
+    [RelayCommand]
+    private async Task SaveWordAsync(AiTutorWordDto? word)
+    {
+        if (word is null) return;
+        int added = await SaveWordsAsync([word]);
+        StatusMessage = string.Format(added > 0 ? AppStrings.DaThemVaoBoTheTuFormat : AppStrings.DaCoSanTrongBoTheFormat, word.Word);
+    }
+
+    /// <summary>Lưu từ vào bộ thẻ đã học, từ nào có rồi thì thôi. Trả về số từ mới.</summary>
+    public Task<int> SaveWordsAsync(IReadOnlyList<AiTutorWordDto> words) =>
+        _learning.AddVocabularyToLearnedDeckAsync(words.Select(w => new VocabularyItemDto(w.Word, w.MeaningVi, string.Empty, string.Empty)));
 
     [RelayCommand]
     private async Task SpeakVoiceInputAsync()
@@ -242,44 +305,47 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     [RelayCommand]
     private async Task SendMessageAsync()
     {
-        if (ActiveSession is null || IsSending || string.IsNullOrWhiteSpace(DraftMessage)) return;
+        if (await SayAsync(DraftMessage, UsedVoiceForDraft) is null) return;
+        DraftMessage = string.Empty;
+        UsedVoiceForDraft = false;
+    }
+
+    // Mất mạng giữa chừng rồi gửi lại đúng câu đó thì dùng lại mã cũ, không bị trừ hai lượt
+    private (string Text, string Key) _pending = (string.Empty, string.Empty);
+
+    /// <summary>Gửi một câu, trả về câu đáp; null là không gửi được và lý do đã hiện trên trang.</summary>
+    public async Task<AiTutorMessageDto?> SayAsync(string text, bool spoken)
+    {
+        text = text.Trim();
+        if (ActiveSession is null || IsSending || text.Length == 0) return null;
         ErrorMessage = null;
         StatusMessage = string.Empty;
 
         // Kiểm duyệt nhanh phía client trước khi gửi để phản hồi tức thì (Server vẫn là nguồn kiểm duyệt cuối)
-        var localCheck = AiTutorPolicyAndGuardEngine.ModerateInput(DraftMessage);
+        var localCheck = AiTutorPolicyAndGuardEngine.ModerateInput(text);
         if (localCheck.Outcome != AiModerationOutcome.Allowed)
         {
             ErrorMessage = localCheck.ReasonVi ?? AppStrings.NoiDungChuaPhuHop;
-            return;
+            return null;
         }
 
         try
         {
             IsSending = true;
             _haptic.Play(HapticEffect.Tap);
-            string idemKey = Guid.NewGuid().ToString("N");
-
-            var res = await _apiClient.SendAiTutorMessageAsync(
-                ActiveSession.Id,
-                new SendAiTutorMessageRequest(DraftMessage.Trim(), UsedVoiceForDraft, idemKey));
-
+            if (_pending.Text != text) _pending = (text, Guid.NewGuid().ToString("N"));
+            var res = await _apiClient.SendAiTutorMessageAsync(ActiveSession.Id, new SendAiTutorMessageRequest(text, spoken, _pending.Key));
             if (!res.IsSuccess || res.Value is null)
             {
                 ErrorMessage = res.UserMessage(AppStrings.KhongTheGuiTinNhanLuc);
-                return;
+                return null;
             }
 
-            DraftMessage = string.Empty;
-            UsedVoiceForDraft = false;
-
+            _pending = (string.Empty, string.Empty);
             BindSession(res.Value.Session);
             ApplyQuota(res.Value.Quota);
-
-            if (res.Value.GeneratedPracticeDrill is not null)
-            {
-                BindDrill(res.Value.GeneratedPracticeDrill);
-            }
+            if (res.Value.GeneratedPracticeDrill is not null) BindDrill(res.Value.GeneratedPracticeDrill);
+            return res.Value.AssistantMessage;
         }
         finally
         {
@@ -293,7 +359,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         if (string.IsNullOrWhiteSpace(text)) return;
         try
         {
-            await _tts.SpeakAsync(text);
+            await _tts.SpeakAsAsync(text, Partner);
         }
         catch
         {
@@ -346,6 +412,8 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     {
         IsFeatureAvailable = AiTutorPolicyAndGuardEngine.IsTutorAvailable(quota.IsFeatureEnabled, quota.IsEmergencyDisabled);
         QuotaBannerText = quota.NoticeVi;
+        CanChat = quota.CanChat;
+        CanCall = quota.CanCall && _speechRecognizer.IsNativeSpeechSupported;
     }
 
     private void BindSession(AiTutorSessionDto session)
@@ -367,9 +435,14 @@ public sealed partial class AiTutorViewModel : BaseViewModel
                 Content = msg.Content,
                 UsedVoiceInput = msg.UsedVoiceInput,
                 Correction = msg.Correction,
+                Words = msg.Words ?? [],
                 TimeText = msg.CreatedAtUtc.ToLocalTime().ToString("HH:mm")
             });
         }
+
+        Partner = Cast.All.FirstOrDefault(c => c.Name == session.PersonaName) ?? Partner;
+        Hints.Clear();
+        foreach (string hint in session.Messages.LastOrDefault(m => m.Role == AiTutorRole.Assistant)?.Hints ?? []) Hints.Add(hint);
 
         HasCorrections = Messages.Any(m => m.HasCorrection);
         Updated?.Invoke();

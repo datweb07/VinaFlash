@@ -24,6 +24,7 @@
 
             <components:VfProgressBar
                 x:Name="LessonProgress"
+                IsSnappy="True"
                 Grid.Column="1"
                 Progress="{Binding ProgressRatio}"
                 Tone="Success"
@@ -86,14 +87,18 @@
                     <components:RoundButton Size="64" IsQuiet="True" Icon="{x:Static components:VfIcons.SpeakerSlow}" Description="{x:Static strings:AppStrings.NgheCham}" SpokenText="{Binding AudioTtsText}" Command="{Binding PlaySlowCommand}" />
                 </HorizontalStackLayout>
 
-                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasSourceRow}">
-                    <HorizontalStackLayout Spacing="12" Margin="0,0,12,0" IsVisible="{Binding HasSideAudio}">
+                <Grid ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding HasSourceRow}">
+                    <!-- Bạn đồng hành nói câu gốc, nhép miệng theo tiếng đọc -->
+                    <components:CastView x:Name="Talker" Member="{Binding Talker}" Line="{Binding SourceText}"
+                                         IsVisible="{Binding HasTalker}"
+                                         WidthRequest="80" HeightRequest="96" Margin="0,0,12,0" VerticalOptions="End" />
+                    <HorizontalStackLayout Grid.Column="1" Spacing="12" Margin="0,0,12,0" IsVisible="{Binding HasSideAudio}">
                     <components:RoundButton Size="52" Icon="{x:Static components:VfIcons.SpeakerOnColor}"
                                             Description="{x:Static strings:AppStrings.NgheLaiCau}" SpokenText="{Binding AudioTtsText}" Command="{Binding PlayAudioCommand}" />
                     <components:RoundButton Size="44" IsQuiet="True" Icon="{x:Static components:VfIcons.SpeakerSlow}"
                                             Description="{x:Static strings:AppStrings.NgheCham}" SpokenText="{Binding AudioTtsText}" Command="{Binding PlaySlowCommand}" />
                     </HorizontalStackLayout>
-                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                    <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
                         <components:SpokenLabel Sentence="{Binding SourceText}"
                                IsVisible="{Binding SourceText, Converter={StaticResource StringNotNullOrEmptyConverter}}"
                                FontFamily="NunitoExtraBold"

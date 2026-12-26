@@ -118,7 +118,7 @@ public partial class App : Microsoft.Maui.Controls.Application
     {
         try
         {
-            await IPlatformApplication.Current!.Services.GetRequiredService<IHomeSnapshotService>().RefreshAsync();
+            if (await IPlatformApplication.Current!.Services.GetRequiredService<IHomeSnapshotService>().RefreshAsync() is { } home) Services.Plans.PlanStore.HearAi(home.AiTutorEnabled);
         }
         catch (Exception ex)
         {

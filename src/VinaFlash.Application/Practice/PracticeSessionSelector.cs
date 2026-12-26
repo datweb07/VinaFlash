@@ -179,6 +179,7 @@ public static class PracticeSessionSelector
             case PracticeMode.MistakeNotebook:
                 chosen = pool
                     .Where(x => x.IsUnresolvedMistake)
+                    .Where(x => string.IsNullOrWhiteSpace(request.Topic) || string.Equals(x.Topic, request.Topic.Trim(), StringComparison.OrdinalIgnoreCase))
                     .OrderByDescending(x => x.MistakeWrongCount)
                     .ThenBy(x => x.MistakeConsecutiveCorrect)
                     .Take(targetCount)

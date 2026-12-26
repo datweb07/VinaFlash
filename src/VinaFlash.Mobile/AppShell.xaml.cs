@@ -20,8 +20,10 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("topup", typeof(TopUpPage));
         Routing.RegisterRoute("topup-history", typeof(TopUpHistoryPage));
         Routing.RegisterRoute("payment", typeof(PaymentPage));
+        Routing.RegisterRoute("plans", typeof(PlansPage));
         Routing.RegisterRoute("shadowing", typeof(ShadowingPage));
         Routing.RegisterRoute("sounds", typeof(SoundsPage));
+        Routing.RegisterRoute("unit-guide", typeof(UnitGuidePage));
         Routing.RegisterRoute("sound-quiz", typeof(SoundQuizPage));
         Routing.RegisterRoute("practice-center", typeof(PracticeCenterPage));
         Routing.RegisterRoute("character", typeof(CharacterPage));

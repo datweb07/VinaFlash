@@ -85,7 +85,7 @@ public sealed partial class LearnViewModel : BaseViewModel
             Show(nodes
                 .Select((n, i) => new RoadItem(n,
                     n.Kind == RoadNodeKind.Chest && opened.Contains(n.UnitId),
-                    n.Kind == RoadNodeKind.Lesson && (n.IsCurrent || (n.Index == 1 && n.UnitNumber % 2 == 1)),
+                    n.Kind == RoadNodeKind.Lesson && (n.IsCurrent || n.Index == 1),
                     i > 0 && n.Kind != RoadNodeKind.Unit && nodes[i - 1].Kind != RoadNodeKind.Unit ? nodes[i - 1].Offset : null))
                 .ToList());
 

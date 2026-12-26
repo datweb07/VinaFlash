@@ -92,12 +92,13 @@ public sealed class RoadCell : ContentView
         if (item.ShowMascot)
         {
             // Linh vật đứng phía đối diện hướng lệch của nút
-            cell.Add(new FlashyView(100, RoadMoods[(item.Node.UnitNumber - 1) % RoadMoods.Length], canTap: true)
-            {
-                HorizontalOptions = node.Offset > 0 ? LayoutOptions.Start : LayoutOptions.End,
-                VerticalOptions = LayoutOptions.Center,
-                Margin = new Thickness(16, 0)
-            });
+            var side = node.Offset > 0 ? LayoutOptions.Start : LayoutOptions.End;
+            // Chương lẻ gặp Flashy, chương chẵn gặp một bạn đồng hành
+            View friend = node.UnitNumber % 2 == 1
+                ? new FlashyView(100, RoadMoods[(node.UnitNumber - 1) % RoadMoods.Length], canTap: true)
+                : CastView.Friendly(VinaFlash.Application.Characters.Cast.All[(node.UnitNumber / 2 - 1) % VinaFlash.Application.Characters.Cast.All.Count], 104);
+            (friend.HorizontalOptions, friend.VerticalOptions, friend.Margin) = (side, LayoutOptions.Center, new Thickness(16, 0));
+            cell.Add(friend);
         }
 
         if (item.From is { } from)
@@ -308,7 +309,7 @@ public sealed class RoadCell : ContentView
         {
             // Chỉ rương nhận được mới cử động: nắp hé, ánh sáng lọt ra
             var live = new VfLottieView("chest") { WidthRequest = 86, HeightRequest = 86 };
-            live.Loop("idle_ready");
+            live.Loop("idle_ready", rests: true);
             Motion.WiggleLoop(live, 4);
             image = live;
         }
@@ -412,7 +413,7 @@ public sealed class RoadCell : ContentView
         _popover = new VerticalStackLayout { Children = { arrow, card }, AnchorY = 0 };
         _stack.Add(_popover);
         _opened(this);
-        _ = Motion.PopIn(_popover, 0.7);
+        _ = Motion.PopIn(_popover, 0.85, milliseconds: MotionTokens.Popover);
     }
 
     /// <summary>Đang mở khung nhỏ của mục nào; null nếu không mở.</summary>

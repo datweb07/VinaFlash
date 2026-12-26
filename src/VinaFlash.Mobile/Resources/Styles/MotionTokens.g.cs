@@ -24,6 +24,22 @@ public static class MotionTokens
     public const double Stagger = 60;
     /// <summary>Lắc ngang khi sai (ms).</summary>
     public const double Shake = 280;
+    /// <summary>Câu cũ lùi ra (ms).</summary>
+    public const double QuestionOut = 70;
+    /// <summary>Câu mới trượt vào (ms).</summary>
+    public const double QuestionIn = 165;
+    /// <summary>Bảng phản hồi khi đúng (ms).</summary>
+    public const double PanelRight = 150;
+    /// <summary>Bảng phản hồi khi sai (ms).</summary>
+    public const double PanelWrong = 170;
+    /// <summary>Khung nhỏ mọc ra dưới nút bài (ms).</summary>
+    public const double Popover = 120;
+    /// <summary>Thanh tiến độ trong bài, vượt đà nhẹ (ms).</summary>
+    public const double LessonBar = 260;
+    /// <summary>Hạt năng lượng bay từ bình tới nút (ms).</summary>
+    public const double Flight = 620;
+    /// <summary>Hoạt họa chờ chạy tối đa chừng này rồi đứng yên cho đỡ pin (ms).</summary>
+    public const double IdleRest = 20000;
     /// <summary>Mờ dần khi bật Giảm chuyển động (ms).</summary>
     public const double ReducedFade = 80;
     /// <summary>Thời gian toast tự ẩn (ms).</summary>

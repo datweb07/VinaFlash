@@ -46,5 +46,6 @@ public enum WalletTransactionReason
     LeagueReward = 13,
     UnitChest = 14,
     TopUp = 15,
-    TopUpRefund = 16
+    TopUpRefund = 16,
+    EnergyRefill = 17
 }

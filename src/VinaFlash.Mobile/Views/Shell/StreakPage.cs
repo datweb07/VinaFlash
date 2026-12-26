@@ -1,4 +1,5 @@
 using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
 using VinaFlash.Application.Effects;
@@ -100,6 +101,40 @@ public sealed class StreakPage : VfPage
         if (!studiedToday)
         {
             Body.Add(new PrimaryButton { Text = AppStrings.HocNgay, Command = new Command(() => Go("//learn")) });
+        }
+
+        if (signedIn && Service<Services.Plans.PlanStore>().Mine.StreakRepairsPerMonth > 0
+            && (await api.GetStreakRepairAsync()).Value is { Repairable: > 0, RepairsLeft: > 0 } repair)
+        {
+            Body.Add(new SurfaceCard
+            {
+                Content = new VerticalStackLayout
+                {
+                    Spacing = DesignTokens.Space8,
+                    Children =
+                    {
+                        Styled(string.Format(AppStrings.SuaChuoiFormat, repair.Repairable), "VfHeading"),
+                        Styled(string.Format(AppStrings.SuaChuoiConFormat, repair.RepairsLeft), "VfCaption"),
+                        new PrimaryButton
+                        {
+                            Text = AppStrings.SuaChuoi, Tone = ComponentTone.Warning,
+                            Command = Safely.Command(async () =>
+                            {
+                                var done = await api.RepairStreakAsync();
+                                if (!done.IsSuccess)
+                                {
+                                    Toast(done.UserMessage(AppStrings.BanThuLaiSau), ToastTone.Error);
+                                    return;
+                                }
+
+                                Service<ISoundEffectService>().Play(SoundEffect.StreakIgnite);
+                                await Service<IHomeSnapshotService>().RefreshAsync(force: true);
+                                await SafeBuildAsync();
+                            })
+                        }
+                    }
+                }
+            });
         }
 
         Body.Add(new StreakCalendar

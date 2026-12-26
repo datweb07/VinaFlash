@@ -1,0 +1,69 @@
+﻿mã,màn,kích hoạt,vật thể,thuộc tính,bắt đầu ms,kéo dài ms,từ → đến,đường cong,độ vượt đích %,số lần nảy,trễ giữa các phần tử ms,lặp,bỏ qua được không,số khung thật,độ tin cậy
+D01,Bài học,bấm Tiếp tục,câu mới,vị trí ngang,0 (tính từ khung đầu thấy được),"235 (215–258, 10 mẫu)",+264dp → 0,"giảm tốc bậc hai (lệch 0,018–0,034)",0,0,–,không,không,11–14,cao
+D02,Bài học,bấm Tiếp tục,câu cũ,vị trí ngang,0,khoảng 215,"0 → −264dp, cùng nhịp câu mới",như D01,0,0,0 so với câu mới,không,không,11–14,cao
+D03,Bài học,bấm Tiếp tục,câu cũ và mới,độ mờ,0,khoảng 215,cũ 1 → 0; mới 0 → 1,không khớp được riêng,0,0,0,không,không,11–14,vừa
+D04,Bài học,đúng,thanh tiến độ,độ dài,0 (mốc),100–180 (9 mẫu),+25dp mỗi câu,"vào ra (lệch 0,025–0,047)",9–13,1,–,không,không,4–8,cao
+D05,Bài học,sai,thanh tiến độ,độ dài,0 (mốc),153,"+6dp, nhích rất ít","giảm tốc mạnh (0,037)",9,1,–,không,không,9,vừa
+D06,Bài học,đúng,nút Kiểm tra → Tiếp tục,màu và chữ,−180,một khung (≤17),"xám/xanh → xanh, đổi tức thì",bậc thang,0,0,–,không,không,2,cao
+D07,Bài học,đúng,từng từ đã xếp,vị trí dọc,+115 (từ đầu),khoảng 350 mỗi từ,"lên 23dp rồi về, đáy là khối đế xám",không khớp được trọn (từ đổi màu giữa chừng),0,1,"50 (47–67, 15 khoảng)",không,không,6–10,cao
+D08,Bài học,đúng,từng từ đã xếp,màu,+115,một khung,trắng/xám → xanh lục,bậc thang,0,0,50,không,không,1,cao
+D09,Bài học,đúng,vệt sáng quét chéo qua từ,vị trí ngang,+115,khoảng 100,trái → phải trong ô,chưa khớp,0,0,50,không,không,3–4,vừa
+D10,Bài học,đúng,bảng kết quả,vị trí dọc,+270,"150 (147–168, 7 mẫu)",+45dp → 0,"giảm tốc (0,2;1) (lệch 0,041)",0,0,–,không,không,7–10,cao
+D11,Bài học,đúng,3 gò mây viền xanh nhô trên bảng,vị trí dọc,+270,"khoảng 500 (lên 150, hạ 350)",0 → 28dp → 0,chưa khớp,–,1,–,không,không,20–30,vừa
+D12,Bài học,đúng,4 hạt vuông bay lên,vị trí,+270,khoảng 550,bay lên 55dp rồi rơi ra ngoài,chưa khớp,–,0,–,không,không,25,vừa
+D13,Bài học,đúng,nhân vật,tư thế,+300,"khoảng 450, rồi giữ",khoanh tay → giơ ngón cái,hoạt họa vẽ sẵn,–,–,–,không,không,14+,vừa
+D14,Bài học,sai,bảng kết quả,vị trí dọc,+110,"168 (164–172, 5 mẫu)",+87dp → 0,"giảm tốc (0,2;1) (lệch 0,027–0,042)",0,0,–,không,không,11,cao
+D15,Bài học,sai,từ sai,màu,0,một khung,"xám → đỏ, chỉ từ sai",bậc thang,0,0,–,không,không,1,cao
+D16,Bài học,sai,nhân vật,tư thế,+50,khoảng 400,"nhìn chỗ khác, nhướng mày",hoạt họa vẽ sẵn,–,–,–,không,không,10+,vừa
+D17,Bài học,chạm từ,từ bay lên hàng,vị trí,khoảng 35 sau khi ô đổi,"155 (147–194, 3 mẫu)",441dp → 0,"giảm tốc bậc ba (lệch 0,003–0,019)",0,0,–,không,"có, chạm tiếp",5–8,cao
+D18,Bài học,chạm từ,ô trống để lại,màu,0,một khung,từ → khối xám,bậc thang,0,0,–,không,–,1,cao
+D19,Bài học,xếp từ đầu tiên,nút Kiểm tra,màu,0,một khung,xám → xanh,bậc thang,0,0,–,không,–,1,cao
+D20,Bài học,đúng câu thứ 2 trở đi,chữ COMBO xN,"hiện dưới lên, trên thanh",0 (cùng D04),165–210 (4 mẫu),"ẩn → hiện, 8dp trên thanh",chưa khớp,–,0–1,–,không,không,3–7,vừa
+D21,Bài học,sang câu mới,chữ COMBO xN,độ mờ,0,43–113,hiện → ẩn,chưa khớp,0,0,–,không,không,1–2,thấp
+D22,Bài học,đúng câu thứ 5 liên tiếp,thanh tiến độ,màu,0,≤60,xanh → vàng,bậc thang,0,0,–,giữ tới khi sai,không,1–2,cao
+D23,Bài học,sai khi thanh vàng,thanh tiến độ,màu,0,≤60,vàng → xanh,bậc thang,0,0,–,không,không,1–2,cao
+D24,Cảnh khen giữa bài,đúng 5 liên tiếp (thấy 1/2 lần),linh vật nhô lên từ đáy,vị trí dọc,+450,"khoảng 740, đoạn cuối 303 đã khớp",đáy màn → giữa,"giảm tốc (0,2;1) (lệch 0,026)",0,0,–,không,không,17,vừa
+D25,Cảnh khen giữa bài,như trên,dòng khen,hiện,+950,≤100,"ẩn → hiện, xanh",chưa khớp,–,–,–,không,không,3,thấp
+D26,Cảnh khen giữa bài,như trên,cả cảnh,thời lượng,0,khoảng 2000 rồi tự qua,–,–,–,–,–,không,không,60+,cao
+D27,"Bài học, câu gõ",câu mới xong,bàn phím,vị trí dọc,+1200,166,+121dp → 0,"giảm tốc (0,2;1) (lệch 0,070)",0,0,–,không,không,7,vừa
+D28,"Bài học, câu gõ",bàn phím hiện,"nội dung dồn lên, tiêu đề ẩn",vị trí dọc,cùng D27,265,0 → −50dp,chưa khớp,0,0,–,không,không,11,vừa
+D29,"Bài học, bong bóng",đọc câu,từng từ trong bong bóng,độ mờ chữ,theo tiếng,–,xám → trắng đúng lúc đọc,bậc thang theo từ,0,0,theo nhịp đọc,không,có,–,cao
+D30,Bài học,không ai chạm,nhân vật,"chớp mắt, thở",ngẫu nhiên,100–200 mỗi cử động,–,–,–,–,650–1800,có,–,4–6,vừa
+D31,Đường học,chạm nút bài,thẻ bật ra,tỉ lệ từ mũi nhọn,0,84,khoảng 45% → 100%,"tuyến tính/vào ra không tách được, 4 khung",0,0,–,không,có,4,vừa
+D32,Đường học,chạm ra ngoài,thẻ thu lại,tỉ lệ về mũi nhọn,0,khoảng 100,100% → 45% rồi mất,chưa khớp,0,0,–,không,–,2–3,thấp
+D33,Đường học,thẻ đang mở,vệt sáng trên nút bắt đầu,vị trí ngang,+600,khoảng 500,"trái → phải, chéo",chưa khớp,–,–,–,"mỗi 1980 ms (1,93–2,03 s, 5 khoảng)",–,20,cao
+D34,Đường học,không ai chạm,vòng quanh bài hiện tại,đường kính,–,"lúc nhỏ nhất 74dp, lớn nhất 98dp",74dp ↔ 98dp,chưa khớp,–,–,–,"có, mỗi lần nở kéo dài hơn 1 s",–,100+,vừa
+D35,Đường học,không ai chạm,nhân vật cạnh đường,"cảnh nhỏ: mây tới, mưa, đuổi mây",–,khoảng 8 s mỗi vòng,–,hoạt họa vẽ sẵn,–,–,–,có,–,300+,vừa
+D36,Đường học,mùa lễ,tuyết rơi,vị trí,–,–,"rơi chéo chậm, 2 loại hạt",tuyến tính,–,–,ngẫu nhiên,"có, tắt được trong cài đặt",–,848 khung/20 s,cao
+D37,Đường học,chạm chuỗi ngày,trang chuỗi,vị trí dọc,+150,khoảng 80–230,toàn màn dưới → lên,"nhanh dần rồi dừng (lệch 0,054)",0,0,–,không,không,4–7,vừa
+D38,Trang chuỗi,mở trang,nội dung,độ mờ,+450,≤100,"ẩn → hiện, có lúc màn trống 250 ms",bậc thang,0,0,–,không,không,2,cao
+D39,Trang chuỗi,sau khi mở,đoạn tuần hoàn hảo trên lịch,vệt sáng chạy ngang,+1000,224,trái → phải,chưa khớp,–,–,–,mỗi khoảng 5 s,–,12,vừa
+D40,Thanh tab,chạm tab,cả trang,đổi trang,0,≤60,trang cũ → chấm tải → trang mới,"bậc thang, không trượt",0,0,–,không,không,1,cao
+D41,Trang đang tải,đổi trang,3 chấm,độ sáng,0,≈130 mỗi nhịp,đậm lần lượt,bậc thang,0,0,≈170,có,–,3–4,vừa
+D42,Kết quả,xong câu cuối,dải sáng quét ngang màn,chiều cao,0,khoảng 60,"0 → 33dp, đứng yên 200",chưa khớp,–,–,–,không,không,2,thấp
+D43,Kết quả,như trên,linh vật và dải mở to,tỉ lệ,+320,khoảng 200,→ 118% → 100%,chưa khớp,khoảng 18,1,–,không,không,4,vừa
+D44,Kết quả,như trên,"chữ ""xong bài"" và hạt vàng",tỉ lệ,+320,"khoảng 200, cùng D43",→ 112% → 100%,chưa khớp,khoảng 12,1,0,không,không,4,vừa
+D45,Kết quả,tự chuyển,"dải thu lại, linh vật nhỏ đi",tỉ lệ,+1250,khoảng 230,100% → 62%,chưa khớp,–,–,–,không,không,3,thấp
+D46,Kết quả,tự chuyển,chữ kết quả,vị trí dọc,+1250,khoảng 230,xuống → lên 40dp,chưa khớp,–,–,–,không,không,3,thấp
+D47,Kết quả,sau khi chữ yên,nút nhận,độ mờ,+1750,khoảng 200,0 → 1,tuyến tính,0,0,–,không,–,4–7,vừa
+D48,Kết quả,tự chạy,số trong thẻ,"đếm lên, tia sáng quanh số",+4600,khoảng 450,0 → giá trị,chưa khớp,–,–,–,không,có,6+,vừa
+D49,Kết quả,đếm xong,khung thẻ quanh số,tỉ lệ và viền sáng,+5060,"55 bật ra, 300 tắt sáng",nhỏ → 119% → 100%,"giảm tốc mạnh (lệch 0,105)",6–19,1,–,không,có,8–10,vừa
+D50,Kết quả,đếm xong,3 thẻ nối nhau,thời điểm,+5060,–,thẻ 1 → 2 → 3,–,–,–,740 rồi 520 (truyện); 700 rồi 750 (nghe),không,có,–,cao
+D51,Kết quả,thẻ hiện,2–3 tia nhỏ ở góc thẻ,độ mờ,cùng D49,khoảng 600,"hiện → mờ dần, bay ra 5dp",chưa khớp,–,–,–,không,–,8,thấp
+D52,Kết quả,không ai chạm,linh vật,"đung đưa, vẫy tay",–,≈1000 mỗi nhịp,±10°,hoạt họa vẽ sẵn,–,–,–,có,–,60+,vừa
+D53,Màn huy hiệu tiến độ,vào màn,thanh huy hiệu,độ dài,+130,247 (chạm đích ở 173),0 → 220dp,"giảm tốc bậc ba (lệch 0,053)",5,1,–,không,không,21,cao
+D54,Màn huy hiệu tiến độ,thanh tới đích,chùm sáng ở đầu thanh,"tỉ lệ, độ mờ",+430,khoảng 300,vòng nở rồi tan,chưa khớp,–,–,–,không,–,8,vừa
+D55,"Màn huy hiệu, cột mốc",vào màn,nút tiếp tục,độ mờ,+50,khoảng 300,0 → 1,tuyến tính (nhìn từng khung),0,0,–,không,–,5,vừa
+D56,Mở rương,chạm rương,bình thuốc nhân đôi,tỉ lệ,0,khoảng 280,0 → 100%,chưa khớp,–,–,–,không,không,5,thấp
+D57,Mở rương,như trên,bong bóng tím nở kín màn,tỉ lệ,+280,850,"chấm → kín màn, từng bong bóng lệch nhau","nhanh dần (lệch 0,099 theo diện tích)",0,0,≈100,không,không,25,vừa
+D58,Mở rương,kín màn,chữ và nút,độ mờ,+1150,khoảng 300,0 → 1,chưa khớp,0,0,–,không,không,6,vừa
+D59,Mở rương,không ai chạm,bong bóng nền trôi lên,vị trí,–,3–5 s mỗi bong bóng,đáy → đỉnh,gần tuyến tính,–,–,ngẫu nhiên,có,–,100+,vừa
+D60,Truyện,bấm tiếp,cuộn tới câu mới,vị trí dọc,+45,"130 (125–133, 2 mẫu)",171dp hoặc 95dp → 0,"sin vào ra (lệch 0,010)",0,0,–,không,có,7,cao
+D61,Truyện,cuộn xong,câu hỏi và lựa chọn,độ mờ,+250,khoảng 150,0 → 1,chưa khớp,0,0,–,không,–,4–6,vừa
+D62,Truyện,bấm tiếp,thanh tiến độ,độ dài,+15,≤60,+15dp,không đủ khung,–,–,–,không,–,2,thấp
+D63,Truyện,chọn sai,lựa chọn đó,màu,0,≤60,"trắng → mờ, chọn lại ngay",bậc thang,0,0,–,không,có,1,cao
+D64,Thẻ từ,đúng,thẻ,xoay lật + màu,0,khoảng 350,mặt từ → đáp án xanh,chưa khớp,–,–,–,không,không,7,vừa
+D65,Thẻ từ,đúng,vệt sáng và 2 tia góc,"vị trí, độ mờ",+180,khoảng 500,"quét chéo, tia lóe rồi tắt",chưa khớp,–,–,–,không,không,12,vừa
+D66,Thẻ từ,đúng,thẻ kế tiếp nhô lên thay,"vị trí, tỉ lệ",+850,khoảng 200,–,chưa khớp,–,–,–,không,không,6,thấp
+D67,Hồ sơ,mở trang,avatar trồi lên vào khung,vị trí dọc,+350,394,dưới → chỗ đứng,chưa khớp,–,–,–,không,–,13,vừa
+D68,Mọi nút 3D,nhấn giữ,mặt nút,vị trí dọc,0,một khung,"lún 4–5dp, đế biến mất",bậc thang,0,0,–,không,–,1–2,vừa

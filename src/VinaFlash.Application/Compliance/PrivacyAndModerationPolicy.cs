@@ -14,7 +14,7 @@ public static partial class PrivacyAndModerationPolicy
     public const int DefaultDeletionGraceDays = 14;
     public const int MinimumSocialAge = 16;
     public const string RequiredDeletionConfirmPhrase = "XOA TAI KHOAN";
-    public const string MonetizationStatusNote = "Chưa làm (không bán gói trả phí, không bán lợi thế ở giải đấu).";
+    public const string MonetizationStatusNote = "Có bán kim cương, và có thể bán gói Pro, Max theo thời hạn, trả một lần, không tự gia hạn. Không quảng cáo, không bán điểm hay thứ hạng ở giải đấu.";
 
     private static readonly string[] ProfanityTokens =
     [
@@ -159,7 +159,7 @@ public static partial class PrivacyAndModerationPolicy
                     "VinaFlash chỉ thu thập thông tin tối thiểu để phục vụ việc học: email đăng nhập, tên hiển thị, tiến độ học tập, điểm XP, lịch sử ôn thẻ và cài đặt ứng dụng. Mọi dữ liệu nhạy cảm như mật khẩu đều được băm an toàn và không bao giờ ghi nhật ký."),
                 new(
                     "2. Quyền đồng ý rõ ràng (Micro, AI Gia sư, Phân tích)",
-                    "Bạn có toàn quyền bật/tắt sự đồng ý đối với micro luyện nói, AI Gia sư (mặc định TẮT) và phân tích cải thiện trải nghiệm. Mặc định VinaFlash không lưu file ghi âm giọng nói ."),
+                    "Bạn có toàn quyền bật/tắt sự đồng ý đối với micro luyện nói, AI Gia sư (mặc định TẮT) và phân tích cải thiện trải nghiệm. Khi bạn đồng ý dùng AI, câu bạn nhắn hoặc nói thành chữ được gửi tới nhà cung cấp AI, không kèm tên hay email. VinaFlash không lưu bản ghi âm giọng nói."),
                 new(
                     "3. Bảo vệ người học dưới 16 tuổi",
                     "Tài khoản xác nhận dưới 16 tuổi vẫn học đầy đủ bài học và flashcard, nhưng hệ thống tự động đặt hồ sơ ở chế độ Riêng tư và tắt các tính năng xã hội (bạn bè, bảng tin, quà tặng) và AI Gia sư để đảm bảo an toàn."),

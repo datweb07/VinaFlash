@@ -130,4 +130,32 @@ public sealed class AiTutorPolicyAndFakeProviderTests
         var realCost = AiTutorPolicyAndGuardEngine.EstimateCostUsd(1000, 500, "GeminiHttpAiTutor");
         realCost.Should().BeGreaterThan(0m);
     }
+
+    [Fact]
+    public void Unpack_SplitsReplyFixHintsAndWords()
+    {
+        var (reply, notes) = AiTutorPolicyAndGuardEngine.Unpack("""
+            REPLY: Sure! Would you like it hot or iced?
+            FIX: I want buy => I'd like to buy | Sau want cần có to | want + to V
+            HINT: Iced, please.
+            HINT: Hot, please.
+            WORD: iced = có đá
+            """);
+
+        reply.Should().Be("Sure! Would you like it hot or iced?");
+        notes.Correction!.SuggestedPhrase.Should().Be("I'd like to buy");
+        notes.Hints.Should().Equal("Iced, please.", "Hot, please.");
+        notes.Words.Should().ContainSingle().Which.Should().Be(new AiTutorWordDto("iced", "có đá"));
+    }
+
+    [Theory]
+    [InlineData("Hello there!")]
+    [InlineData("Hello there!\nFIX: no arrow here\nWORD: nothing")]
+    public void Unpack_WhenFormatIsIgnored_KeepsTheReplyOnly(string raw)
+    {
+        var (reply, notes) = AiTutorPolicyAndGuardEngine.Unpack(raw);
+        reply.Should().Be("Hello there!");
+        notes.IsEmpty.Should().BeTrue();
+    }
 }
+

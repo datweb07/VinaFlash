@@ -21,7 +21,11 @@ export default function AboutPage() {
         </ul>
       </Section>
       <Section title="Chi phí">
-        <p>Mọi bài học đều miễn phí, không quảng cáo. Kim cương dùng cho vật phẩm trong cửa hàng, có thể kiếm khi học hoặc nạp thêm.</p>
+        <p>
+          Toàn bộ nội dung bài học miễn phí, không quảng cáo. Mỗi bài mới dùng một phần năng lượng, bình đầy lại mỗi sáng và ôn tập thì không tốn,
+          còn được cộng thêm. Kim cương dùng cho vật phẩm trong cửa hàng, có thể kiếm khi học hoặc nạp thêm.
+        </p>
+        <p>Nếu trong ứng dụng có bán gói Pro hoặc Max, đó là phần thêm cho ai muốn học không giới hạn năng lượng hay luyện nói cùng AI. Gói trả một lần theo thời hạn, hết hạn tự dừng.</p>
       </Section>
       <Section title="Nền tảng">
         <p>Android 5.0 trở lên và Windows 10, 11.</p>

@@ -5,7 +5,9 @@ using System.Diagnostics;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using VinaFlash.Application.Characters;
 using VinaFlash.Application.DTOs;
+using VinaFlash.Application.Energy;
 using VinaFlash.Application.Effects;
 using VinaFlash.Application.Exercises;
 using VinaFlash.Application.Interfaces;
@@ -16,6 +18,7 @@ using VinaFlash.Application.Speaking;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Components.Speaking;
+using VinaFlash.Mobile.Services.Energy;
 using VinaFlash.Mobile.Services.Rewards;
 using VinaFlash.Mobile.Services.Speaking;
 
@@ -91,6 +94,31 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private readonly Services.IAutoSyncCoordinator _autoSync;
     private readonly Services.IVfDialogService _dialogService;
     private readonly IHomeSnapshotService? _home = IPlatformApplication.Current?.Services.GetService<IHomeSnapshotService>();
+
+    private readonly IEnergyClient _energy = IPlatformApplication.Current!.Services.GetRequiredService<IEnergyClient>();
+    private readonly LessonGate _gate = IPlatformApplication.Current!.Services.GetRequiredService<LessonGate>();
+    private readonly RedoQueue<ExerciseDto> _redo = new();
+    private EnergyDto? _jar;
+    private int _charged;   // năng lượng đã trả cho lần vào này
+    private int _energyWon; // quà đúng liên tiếp trong bài
+    private int _answered;
+    private int _settled;   // câu đã qua ở lượt đầu, không kể câu sai còn chờ làm lại
+
+    /// <summary>Câu cũ lùi ra trước khi nạp câu mới.</summary>
+    public Func<Task>? LeaveExercise { get; set; }
+
+    /// <summary>Đang làm lại những câu sai ở cuối bài.</summary>
+    [ObservableProperty]
+    private bool _isRedo;
+
+    /// <summary>Bạn đồng hành nói câu gốc; null thì câu chỉ có chữ.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTalker))]
+    private CastMember? _talker;
+
+    public bool HasTalker => Talker is not null;
+
+    private ExerciseDto Now => _redo.Current ?? _lesson!.Exercises[_currentIndex];
 
     private Task<IReadOnlyList<QuestProgressDto>?>? _questsBefore;
     private readonly AnswerComboTracker _combo = new();
@@ -263,8 +291,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
     public string SpeakingMicButtonText => IsSpeakingListening ? AppStrings.DungNghe : AppStrings.NhanDeNoi;
     public string SpeakingRecordButtonText => IsRecordingSpeakingSample ? AppStrings.DungGhiAm : AppStrings.GhiAmDeNgheLai;
-    public bool CanSkipSpeaking => _speakingSkipsUsed < SpeakingFeatureSettings.Default.MaxSkipSpeakingPerLesson;
-    public string SkipSpeakingButtonText => string.Format(AppStrings.KhongNoiDuocLucNayConFormat, Math.Max(0, SpeakingFeatureSettings.Default.MaxSkipSpeakingPerLesson - _speakingSkipsUsed));
+    public bool CanSkipSpeaking => _redo.Current is not null || WithoutSpeaking() is not null || _speakingSkipsUsed < SpeakingFeatureSettings.Default.MaxSkipSpeakingPerLesson;
+    public string SkipSpeakingButtonText => AppStrings.KhongNoiDuocLucNay;
 
     public ObservableCollection<WordScoreChipItem> SpeakingWordScores { get; } = new();
 
@@ -375,6 +403,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             // Thưởng còn chờ thì để tới lúc học xong, không chen ngang bài
             await _rewardQueue.PausePresentationAsync();
             _combo.Reset();
+            _redo.Clear();
+            IsRedo = false;
+            _charged = _energyWon = _answered = _settled = 0;
             _questsBefore = ReadQuestsAsync();
             _lesson = await _learningRepository.GetLessonDetailAsync(lessonId);
             // Câu app chưa biết làm hoặc dữ liệu hỏng thì bỏ ngay từ đầu, để tổng số câu và điểm vẫn công bằng
@@ -382,8 +413,20 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             if (_lesson is null || _lesson.Exercises.Count == 0)
             {
                 ErrorMessage = AppStrings.KhongTimThayNoiDungBai;
+                await GiveBackAsync(lessonId, _gate.Take(lessonId)?.Charged ?? 0);
                 return;
             }
+
+            // Vào từ lộ trình thì đã trả ở đó rồi; vào từ lối khác thì trả ở đây, đúng một lần
+            var pass = _gate.Take(lessonId) ?? await _energy.StartLessonAsync(lessonId);
+            if (!pass.Allowed)
+            {
+                await Shell.Current.GoToAsync("..");
+                _ = EnergySheet.ShowAsync(ranOut: true);
+                return;
+            }
+
+            (_jar, _charged) = (pass.Energy, pass.Charged);
 
             LessonTitle = _lesson.Title;
             Title = _lesson.Title;
@@ -409,6 +452,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         catch (Exception ex)
         {
             ErrorMessage = UserMessageMapper.FromException(ex, AppStrings.KhongTheMoBaiHocBan);
+            await GiveBackAsync(lessonId, _charged);
         }
         finally
         {
@@ -416,13 +460,26 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         }
     }
 
+    /// <summary>Bài hỏng hoặc chưa làm gì mà thoát: trả lại phần đã trừ ở lần vào này.</summary>
+    private async Task GiveBackAsync(Guid lessonId, int charged)
+    {
+        if (charged <= 0 || !await _energy.RefundAsync(lessonId)) return;
+        _charged = 0;
+        IPlatformApplication.Current?.Services.GetService<Services.IVfOverlayService>()?.Toast(string.Format(AppStrings.DaTraLaiNangLuongFormat, charged), Components.ToastTone.Info);
+    }
+
+    /// <summary>Thanh chỉ tiến khi một câu đã qua hẳn; câu sai phải làm lại xong mới tính.</summary>
+    private double Travelled() => Math.Min(1, (double)(_settled + _redo.Settled) / _lesson!.Exercises.Count);
+
     private void LoadCurrentExercise()
     {
-        if (_lesson is null || _currentIndex >= _lesson.Exercises.Count) return;
+        if (_lesson is null || (_redo.Current is null && _currentIndex >= _lesson.Exercises.Count)) return;
 
-        var ex = _lesson.Exercises[_currentIndex];
-        ProgressText = $"{_currentIndex + 1} / {_lesson.Exercises.Count}";
-        ProgressRatio = (double)_currentIndex / _lesson.Exercises.Count;
+        var ex = Now;
+        IsRedo = _redo.Current is not null;
+        ProgressText = IsRedo ? AppStrings.LamLai : $"{_currentIndex + 1} / {_lesson.Exercises.Count}";
+        ProgressRatio = Travelled();
+        Talker = ex.Type is ExerciseType.TranslateEnToVi or ExerciseType.TranslateViToEn or ExerciseType.GuidedTranslation ? Cast.All[_currentIndex % Cast.All.Count] : null;
 
         Prompt = ex.Prompt;
         ExplanationText = ex.Explanation ?? string.Empty;
@@ -641,6 +698,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         }
 
         OnPropertyChanged(nameof(CanCheck));
+        OnPropertyChanged(nameof(CanSkipSpeaking));
+        OnPropertyChanged(nameof(CanSkipListening));
         ExerciseLoaded?.Invoke();
     }
 
@@ -765,7 +824,16 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     {
         if (!IsSpeakingMode || IsChecked || !CanSkipSpeaking) return;
 
+        // Còn câu dạng khác thì bỏ luôn mọi câu nói của bài, khỏi phải bấm nhiều lần ở chỗ đông người
+        if (_redo.Current is not null || WithoutSpeaking() is not null)
+        {
+            CleanupSpeakingSession();
+            await DropAsync(e => e.Type == ExerciseType.Speaking, WithoutSpeaking(), AppStrings.DaBoCauNoi);
+            return;
+        }
+
         _speakingSkipsUsed++;
+        _settled++;
         OnPropertyChanged(nameof(CanSkipSpeaking));
         OnPropertyChanged(nameof(SkipSpeakingButtonText));
 
@@ -773,11 +841,55 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         IsChecked = true;
         AnswerChecked?.Invoke(new AnswerReport(AnswerOutcome.Almost, new ComboStep(_combo.Count, ComboMoment.None, SoundEffect.TapSoft, _combo.Count >= AnswerComboTracker.HotFrom),
             AppStrings.DaBoQuaCauNoiNay, AppStrings.BanCoTheTiepTucBai));
-        await Task.CompletedTask;
+    }
+
+    /// <summary>Câu vừa trả lời, dạng có chữ để hỏi vì sao sai. Câu nói và ghép cặp thì không có gì để giải thích.</summary>
+    public (ExerciseDto Exercise, string Answer)? AskableAnswer
+    {
+        get
+        {
+            if (_redo.Current is not { } ex)
+            {
+                if (_lesson is null || _currentIndex >= _lesson.Exercises.Count) return null;
+                ex = _lesson.Exercises[_currentIndex];
+            }
+
+            string? answer = ex.Type switch
+            {
+                ExerciseType.MultipleChoice => _mcPayload?.Options.ElementAtOrDefault(_selectedChoiceIndex ?? -1),
+                ExerciseType.ListenChoose => _listenChoosePayload?.Options.ElementAtOrDefault(_selectedChoiceIndex ?? -1),
+                ExerciseType.WordOrder => string.Join(" ", SelectedWordTokens.Select(t => t.Word)),
+                ExerciseType.Speaking or ExerciseType.MatchPairs => null,
+                _ => UserTextAnswer
+            };
+            return string.IsNullOrWhiteSpace(answer) ? null : (ex, answer);
+        }
+    }
+
+    private IReadOnlyList<ExerciseDto>? WithoutSpeaking() =>
+        _lesson is null ? null : ListeningOff.DropSpeaking(_lesson.Exercises, _currentIndex, e => e.Type);
+
+    /// <summary>Bỏ mọi câu không làm được lúc này, ở cả lượt đầu lẫn phần làm lại, rồi đi tiếp.</summary>
+    private async Task DropAsync(Func<ExerciseDto, bool> unwanted, IReadOnlyList<ExerciseDto>? left, string notice)
+    {
+        bool redoing = _redo.Current is not null;
+        _redo.Drop(unwanted);
+        IPlatformApplication.Current?.Services.GetService<Services.IVfOverlayService>()?.Toast(notice, Components.ToastTone.Info);
+        if (!redoing && left is not null)
+        {
+            _lesson = _lesson! with { Exercises = [.. left] };
+            if (_currentIndex < left.Count)
+            {
+                LoadCurrentExercise();
+                return;
+            }
+        }
+
+        await PastTheEndAsync();
     }
 
     /// <summary>Chỉ mời bỏ câu nghe khi bỏ xong bài vẫn còn câu để tính điểm.</summary>
-    public bool CanSkipListening => IsListening && !IsChecked && WithoutListening() is not null;
+    public bool CanSkipListening => IsListening && !IsChecked && (_redo.Current is not null || WithoutListening() is not null);
 
     private IReadOnlyList<ExerciseDto>? WithoutListening() =>
         _lesson is null ? null : ListeningOff.Drop(_lesson.Exercises, _currentIndex, e => e.Type);
@@ -786,17 +898,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     [RelayCommand]
     private async Task SkipListeningAsync()
     {
-        if (!CanSkipListening || WithoutListening() is not { } left) return;
+        if (!CanSkipListening) return;
         _tts.Stop();
-        _lesson = _lesson! with { Exercises = [.. left] };
-        IPlatformApplication.Current?.Services.GetService<Services.IVfOverlayService>()?.Toast(AppStrings.DaBoCauNghe, Components.ToastTone.Info);
-        if (_currentIndex >= left.Count)
-        {
-            await CompleteLessonAsync();
-            return;
-        }
-
-        LoadCurrentExercise();
+        await DropAsync(e => ListeningOff.NeedsEars(e.Type), WithoutListening(), AppStrings.DaBoCauNghe);
     }
 
     // Đợi tiếng đúng/sai xong rồi mới đọc từ vừa học
@@ -898,7 +1002,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         if (string.IsNullOrWhiteSpace(AudioTtsText)) return;
         try
         {
-            await _tts.SpeakAsync(AudioTtsText);
+            if (Talker is { } who) await _tts.SpeakAsAsync(AudioTtsText, who);
+            else await _tts.SpeakAsync(AudioTtsText);
         }
         catch
         {
@@ -1051,7 +1156,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private void CheckAnswer()
     {
         if (_lesson is null || IsChecked) return;
-        var ex = _lesson.Exercises[_currentIndex];
+        var ex = Now;
+        bool redoing = _redo.Current is not null;
         AnswerGradeResult grade;
 
         switch (ex.Type)
@@ -1129,29 +1235,51 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         _sound.Play(combo.Sound);
         if (_mcPayload is { } choice && choice.AudioRevealsAnswer()) _ = SpeakAnswerAsync(choice.AudioText!);
 
+        // Điểm chỉ tính ở lượt đầu; làm lại là để nhớ
+        _answered++;
+        int gift = 0;
+        if (redoing)
+        {
+            _redo.Record(outcome != AnswerOutcome.Wrong);
+        }
+        else if (outcome == AnswerOutcome.Wrong)
+        {
+            _wrongCount++;
+            // Câu nói sai thường do micro hay chỗ ồn, bắt nói lại chỉ thêm bực
+            if (ex.Type == ExerciseType.Speaking) _settled++;
+            else _redo.Miss(ex);
+        }
+        else
+        {
+            _correctCount++;
+            _settled++;
+            if (outcome == AnswerOutcome.Correct && _jar is { Enabled: true, IsUnlimited: false } jar)
+            {
+                _energyWon += gift = EnergyMath.RollCombo(jar.Rules, combo.Count, _energyWon, Random.Shared);
+            }
+        }
+
         string title;
         if (outcome == AnswerOutcome.Wrong)
         {
-            _wrongCount++;
             if (IsHeartsEnabled && HeartsRemaining > 0) HeartsRemaining--;
             title = IsHeartsEnabled && HeartsRemaining == 0 ? AppStrings.HetTimChoLuotHocNay : _comfort.Next();
             _haptic.Play(HapticEffect.Error);
         }
         else
         {
-            _correctCount++;
             title = outcome == AnswerOutcome.Correct ? Praise(ex.Type) : AppStrings.GanDungChuYChinhTa;
             _haptic.Play(outcome == AnswerOutcome.Correct ? HapticEffect.Success : HapticEffect.Warning);
         }
 
-        ProgressRatio = (double)(_currentIndex + 1) / _lesson.Exercises.Count;
+        ProgressRatio = Travelled();
 
         // Đúng thì tiêu đề đã nói đủ; bài nói luôn kèm điểm phát âm; còn lại chỉ cần đáp án
         string message = ex.Type == ExerciseType.Speaking ? grade.FeedbackMessage
             : outcome == AnswerOutcome.Correct || grade.CanonicalAnswer.Length == 0 ? string.Empty
             : string.Format(AppStrings.DapAnFormat, grade.CanonicalAnswer);
         var marks = outcome == AnswerOutcome.Almost && (IsTextInputMode || IsBlankMode) ? AnswerDiff.Mark(UserTextAnswer, grade.CanonicalAnswer) : null;
-        AnswerChecked?.Invoke(new AnswerReport(outcome, combo, title, message, ExplanationText, marks));
+        AnswerChecked?.Invoke(new AnswerReport(outcome, combo, title, message, ExplanationText, marks, gift));
     }
 
     /// <summary>Cứ hai câu đúng thì một câu được khen đúng việc vừa làm: nghe, viết hay nói.</summary>
@@ -1179,14 +1307,27 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     {
         if (_lesson is null) return;
 
-        if (_currentIndex + 1 < _lesson.Exercises.Count)
+        if (_redo.Current is null && _currentIndex + 1 < _lesson.Exercises.Count)
         {
             _currentIndex++;
-            LoadCurrentExercise();
+            await OpenExerciseAsync();
             return;
         }
 
-        await CompleteLessonAsync();
+        await PastTheEndAsync();
+    }
+
+    /// <summary>Hết lượt đầu: làm lại câu sai, hết câu sai mới xong bài.</summary>
+    private async Task PastTheEndAsync()
+    {
+        if (_redo.Next() is null) await CompleteLessonAsync();
+        else await OpenExerciseAsync();
+    }
+
+    private async Task OpenExerciseAsync()
+    {
+        if (LeaveExercise is { } leave) await leave();
+        LoadCurrentExercise();
     }
 
     // Máy chủ chậm hơn mức này thì cho người học đi tiếp; phần tới muộn sẽ hiện ở hàng đợi thưởng
@@ -1216,7 +1357,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         // 1. Lưu trên máy trước: mất mạng vẫn có kết quả
         var local = await _learningRepository.RecordAttemptLocallyAsync(
-            lesson.Id, lesson.Exercises.Count, _correctCount, _wrongCount, seconds, spokenCount: _spokenCount);
+            lesson.Id, lesson.Exercises.Count, _correctCount, _wrongCount, seconds, spokenCount: _spokenCount, energyWon: _energyWon);
         var after = local.UpdatedStats;
         var today = after.LastStudyDateLocal ?? new XpStreakCalculator().ResolveLocalDate(DateTime.UtcNow, after.TimeZoneId);
         var outcome = new LessonOutcome
@@ -1231,7 +1372,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             StudyDays = await ReadWeekAsync(today),
             TodayXpBefore = before.TodayXp,
             TodayXpAfter = after.TodayXp,
-            DailyGoalXp = after.DailyGoalXp
+            DailyGoalXp = after.DailyGoalXp,
+            Fixed = _redo.Fixed
         };
 
         // 2. Hỏi máy chủ trong lúc màn tổng kết đang diễn
@@ -1264,8 +1406,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 CorrectCount: _correctCount,
                 WrongCount: _wrongCount,
                 DurationSeconds: local.Seconds,
-                SpokenCount: _spokenCount));
-            if (!result.IsSuccess || result.Value is not { } saved) return local;
+                SpokenCount: _spokenCount,
+                EnergyWon: _energyWon));
+            if (!result.IsSuccess || result.Value is not { } saved) return await KeepGiftAsync();
 
             await _learningRepository.MarkAttemptsSyncedAsync([attemptId]);
             outcome = local with
@@ -1279,6 +1422,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 FreezeUsed = saved.StreakFreezeUsed,
                 Coins = saved.CoinsAwarded,
                 Gems = saved.GemsAwarded,
+                Energy = saved.EnergyAwarded,
                 Badges = saved.NewlyUnlockedAchievements,
                 Event = saved.EventCurrencyGained > 0 ? new ResultEvent(AppStrings.SuKienTheoMua, saved.EventCurrencyGained, saved.EventCurrencyName ?? string.Empty) : null
             };
@@ -1286,12 +1430,16 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         catch (Exception ex)
         {
             Debug.WriteLine(ex.Message);
-            return local;
+            return await KeepGiftAsync();
         }
 
         // Đã lưu xong: đọc thêm ví, nhiệm vụ, sự kiện. Thiếu phần nào cũng không làm mất phần thưởng ở trên
-        await Task.WhenAll(TryAsync(SaveWalletAsync), TryAsync(ReadHomeAsync), TryAsync(CompareQuestsAsync));
+        await Task.WhenAll(TryAsync(SaveWalletAsync), TryAsync(ReadHomeAsync), TryAsync(CompareQuestsAsync), TryAsync(() => _energy.RefreshAsync()));
+        if (!_appPreferences.ShowEventResults) outcome = outcome with { Event = null };
         return outcome;
+
+        // Lượt học chưa tới máy chủ: quà vào bình trên máy trước, đồng bộ sau
+        async Task<LessonOutcome> KeepGiftAsync() => local with { Energy = await _energy.AddComboAsync(_energyWon) };
 
         async Task SaveWalletAsync()
         {
@@ -1392,13 +1540,16 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     {
         if (!IsCompleted)
         {
-            bool confirm = await _dialogService.ConfirmAsync(
-                title: AppStrings.ThoatBaiHoc,
-                message: AppStrings.TienDoCuaBaiHocHien,
-                confirmText: AppStrings.Thoat,
-                cancelText: AppStrings.HocTiep,
-                isDanger: true);
-            if (!confirm) return;
+            bool untouched = _answered == 0;
+            if (!untouched || _charged > 0)
+            {
+                string note = untouched ? string.Format(AppStrings.ThoatDuocTraLaiFormat, _charged)
+                    : _jar is { Enabled: true, IsUnlimited: false } ? AppStrings.ThoatQuayLaiKhongTonThem
+                    : AppStrings.TienDoCuaBaiHocHien;
+                if (!await LeaveLessonSheet.AskAsync(note)) return;
+            }
+
+            if (untouched && Guid.TryParse(LessonIdString, out var id)) await GiveBackAsync(id, _charged);
         }
 
         CleanupSpeakingSession();
