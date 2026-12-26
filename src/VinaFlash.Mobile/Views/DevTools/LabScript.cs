@@ -107,6 +107,31 @@ internal static class LabScript
                 case "answer":
                     await AnswerAsync(arg);
                     break;
+                case "notlisten":
+                    await Lesson().SkipListeningCommand.ExecuteAsync(null);
+                    break;
+                case "speak":
+                    Lesson().PlayAudioCommand.Execute(null);
+                    break;
+                case "ear":
+                    // Trả lời câu luyện tai hiện tại: ear:right, ear:wrong, ear:next
+                    var ears = Shell.Current.CurrentPage;
+                    if (arg == "next") Field<FeedbackPanel>(ears, "_feedback")!.Command!.Execute(null);
+                    else
+                    {
+                        var asked = Field<IReadOnlyList<VinaFlash.Application.Practice.SoundQuestion>>(ears, "_round")![(int)Field<object>(ears, "_index")!];
+                        ((AnswerOption)Field<VerticalStackLayout>(ears, "_options")!.Children[arg == "right" ? asked.Answer : 1 - asked.Answer]).Command!.Execute(null);
+                    }
+
+                    break;
+                case "sound":
+                    // Mở một ô trong bảng âm theo thứ tự: sound:3
+                    object tile = Field<System.Collections.IList>(Shell.Current.CurrentPage, "_tiles")![int.Parse(arg)]!;
+                    ((Command)tile.GetType().GetProperty("Command")!.GetValue(tile)!).Execute(null);
+                    break;
+                case "rate":
+                    await ((StudyViewModel)Shell.Current.CurrentPage.BindingContext).RateCardCommand.ExecuteAsync(Enum.Parse<ReviewRating>(arg));
+                    break;
                 case "continue":
                     await Lesson().NextExerciseCommand.ExecuteAsync(null);
                     break;
@@ -361,8 +386,9 @@ internal static class LabScript
         switch (exercise.Type)
         {
             case ExerciseType.MultipleChoice or ExerciseType.ListenChoose:
-                int correct = Get("correctIndex").GetInt32();
-                vm.SelectChoiceCommand.Execute(vm.ChoiceItems[right ? correct : (correct + 1) % vm.ChoiceItems.Count]);
+                // Các lựa chọn đã bị xáo nên phải tìm theo chữ, không theo số thứ tự gốc
+                string key = Get("options")[Get("correctIndex").GetInt32()].GetString()!;
+                vm.SelectChoiceCommand.Execute(vm.ChoiceItems.First(c => (c.Text == key) == right));
                 break;
             case ExerciseType.WordOrder:
                 foreach (var word in Get("correctTokens").EnumerateArray().Select(t => t.GetString()).Skip(right ? 0 : 1).ToList())
@@ -371,6 +397,13 @@ internal static class LabScript
                     await Task.Delay(120);
                 }
 
+                break;
+            case ExerciseType.FillBlank when vm.Blank is { IsTyping: false } blank:
+                // Đi qua khung điền từ như khi người học chạm, để chỗ trống được vẽ lại
+                var box = Field<FillBlankView>(Shell.Current.CurrentPage, "BlankBox")!;
+                object slot = Field<System.Collections.IList>(box, "_slots")![blank.NextBlank]!;
+                typeof(FillBlankView).GetMethod("Put", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(box,
+                    [slot, blank.Bank.First(t => t.Word.Equals(Get("acceptedAnswers")[0].GetString(), StringComparison.OrdinalIgnoreCase) == right), null]);
                 break;
             case ExerciseType.MatchPairs:
                 foreach (var pair in Get("pairs").EnumerateArray())

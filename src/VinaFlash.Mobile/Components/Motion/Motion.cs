@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using VinaFlash.Application.Effects;
 using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Components;
@@ -245,6 +246,29 @@ public static class Motion
     public static Task Shake(VisualElement view, double amplitude = 6, int beats = 3, double milliseconds = MotionTokens.Shake) =>
         RunAsync(view, "shake", milliseconds,
             t => view.TranslationX = t >= 1 ? 0 : amplitude * (1 - t) * Math.Sin(t * beats * 2 * Math.PI), Easing.Linear);
+
+    /// <summary>
+    /// Mừng trả lời đúng: nhún xuống, bật lên, đứng lại một nhịp rồi rơi về chỗ. <paramref name="began"/> gọi đúng một lần lúc bắt đầu bật,
+    /// kể cả khi giảm chuyển động, để đổi màu; <paramref name="moved"/> nhận độ lệch cho những lớp đi cùng.
+    /// </summary>
+    public static Task Hop(VisualElement view, double height, double delay = 0, Action? began = null, Action<double>? moved = null)
+    {
+        double total = delay + HopWave.Hop;
+        bool started = false;
+        return RunAsync(view, "hop", total, t =>
+        {
+            double u = (t * total - delay) / HopWave.Hop;
+            if (!started && (u > 0.12 || t >= 1))
+            {
+                started = true;
+                began?.Invoke();
+            }
+
+            double y = t >= 1 || u <= 0 ? 0 : Keys(u, (0, 0), (0.16, 3), (0.42, -height), (0.62, -height), (0.86, 1.5), (1, 0));
+            view.TranslationY = y;
+            moved?.Invoke(y);
+        }, Easing.Linear);
+    }
 
     // ---------------------------------------------------------------- Xuất hiện, biến mất, đổi giá trị
 

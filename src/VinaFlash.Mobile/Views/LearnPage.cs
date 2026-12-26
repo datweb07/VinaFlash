@@ -341,6 +341,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             content.Add(new PrimaryButton
             {
                 Text = action,
+                IsShiny = true,
                 Margin = new Thickness(0, 4, 0, 0),
                 Tone = node.UnitNumber % 2 == 1 ? ComponentTone.Success : ComponentTone.Accent,
                 Command = Safely.Command(async () =>

@@ -6,7 +6,7 @@ Mọi hình, âm thanh, hoạt họa và thư viện đi kèm app hoặc dùng �
 
 | Tài nguyên | File trong app | Nguồn dựng |
 |---|---|---|
-| 53 hiệu ứng âm thanh | `src/VinaFlash.Mobile/Resources/Raw/sfx/*.ogg` | Tổng hợp bằng `tools/audio/build.py`, không dùng mẫu thu sẵn của ai |
+| 62 hiệu ứng âm thanh | `src/VinaFlash.Mobile/Resources/Raw/sfx/*.ogg` | Tổng hợp bằng `tools/audio/build.py`, không dùng mẫu thu sẵn của ai |
 | Hoạt họa rương | `src/VinaFlash.Mobile/Resources/Raw/anim/chest.json` | Hình `tools/animation/rigs/chest.svg`, chuyển động `tools/animation/motions/chest.py` |
 | Hoạt họa Flashy | `src/VinaFlash.Mobile/Resources/Raw/anim/flashy.json`, `flashy_more.json` | Hình `tools/animation/rigs/flashy.svg` (dáng A), chuyển động `tools/animation/motions/flashy.py`, `flashy_more.py` |
 | Dáng Flashy có đồ vật (sách, tai nghe, quà, cúp, túi mua sắm, dây cắm) | `src/VinaFlash.Mobile/Resources/Raw/anim/flashy_props.json`, `flashy_outing.json` | Hình `tools/animation/rigs/flashy_props.svg`, chuyển động `tools/animation/motions/flashy_props.py`, `flashy_outing.py` |

@@ -4,6 +4,18 @@ namespace VinaFlash.Application.Services;
 public static class StreakMonth
 {
     public static readonly IReadOnlyList<int> Milestones = [3, 7, 14, 30, 50, 100, 365];
+
+    /// <summary>Mốc kế tiếp phải với tới. Qua hết các mốc thì mục tiêu là tròn thêm một năm nữa.</summary>
+    public static int NextGoal(int streak)
+    {
+        foreach (int goal in Milestones)
+        {
+            if (goal > streak) return goal;
+        }
+
+        int year = Milestones[^1];
+        return (streak / year + 1) * year;
+    }
 }
 
 /// <summary>Chỉ tải lại trang chủ khi mở app hoặc khi số liệu đã cũ hơn 5 phút (mục 9.1).</summary>

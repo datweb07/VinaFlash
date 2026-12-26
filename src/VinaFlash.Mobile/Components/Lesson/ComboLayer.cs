@@ -17,6 +17,7 @@ public sealed class ComboLayer : Grid
     private readonly Border _chip;
     private readonly SparkBurst _burst = new();
     private readonly GraphicsView _sparks;
+    private readonly Label _count = new();
     private Border? _glow;
     private FlashyView? _flashy;
 
@@ -42,12 +43,22 @@ public sealed class ComboLayer : Grid
         // Dựng sẵn: khung vẽ mới thêm vào chưa kịp có kích thước thì lượt đầu không thấy tia lửa
         _burst.Halve();
         _sparks = new GraphicsView { Drawable = _burst, HeightRequest = 280, VerticalOptions = LayoutOptions.Start, Margin = new Thickness(0, -106, 0, 0) };
+        // Số câu liền nằm trong khe giữa mép trên và thanh tiến độ, còn đúng thì còn đứng đó
+        _count.SetDynamicResource(StyleProperty, "VfLabel");
+        _count.FontFamily = "NunitoExtraBold";
+        _count.HorizontalOptions = LayoutOptions.Center;
+        _count.VerticalOptions = LayoutOptions.Start;
+        _count.Margin = new Thickness(0, 3, 0, 0);
+        _count.Opacity = 0;
+        AutomationProperties.SetIsInAccessibleTree(_count, false);
+        Add(_count);
         Add(_sparks);
         Add(_chip);
     }
 
     public async Task ShowAsync(ComboStep step)
     {
+        _ = CountAsync(step.Count);
         if (step.Moment is ComboMoment.None or ComboMoment.Broken) return;
         _text.Text = string.Format(AppStrings.CauLienFormat, step.Count);
         SemanticScreenReader.Default.Announce(_text.Text);
@@ -60,6 +71,16 @@ public sealed class ComboLayer : Grid
         }
 
         await Task.WhenAll(all);
+    }
+
+    private Task CountAsync(int count)
+    {
+        if (count < 2) return _count.Opacity > 0 ? Motion.Fade(_count, 0) : Task.CompletedTask;
+        string text = string.Format(AppStrings.LienCauFormat, count);
+        if (_count.Text == text && _count.Opacity > 0) return Task.CompletedTask;
+        _count.Text = text;
+        _count.TextColor = ThemeTokenHelper.Themed(count >= AnswerComboTracker.HotFrom ? "WarningText" : "SecondaryText");
+        return Motion.PopIn(_count, 0.5);
     }
 
     private async Task ChipAsync()

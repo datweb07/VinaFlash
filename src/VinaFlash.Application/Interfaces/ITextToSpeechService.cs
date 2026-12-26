@@ -1,5 +1,8 @@
 namespace VinaFlash.Application.Interfaces;
 
+/// <summary>Chỗ máy đang đọc trong câu. <paramref name="Length"/> bằng 0 là vừa bắt đầu, chưa biết đang ở từ nào.</summary>
+public sealed record SpokenPart(string Text, bool Slow, int Start = 0, int Length = 0);
+
 /// <summary>
 /// Trừu tượng hóa phát âm Text-to-Speech (TTS) để ViewModel không phụ thuộc trực tiếp vào API nền tảng.
 /// </summary>
@@ -11,4 +14,7 @@ public interface ITextToSpeechService
     Task SpeakSlowlyAsync(string text, CancellationToken ct = default) => SpeakAsync(text, ct: ct);
 
     void Stop();
+
+    /// <summary>Báo lúc bắt đầu đọc, mỗi khi sang từ mới (nếu máy cho biết), và null khi im. Có thể gọi từ luồng nền.</summary>
+    event Action<SpokenPart?>? Speaking;
 }

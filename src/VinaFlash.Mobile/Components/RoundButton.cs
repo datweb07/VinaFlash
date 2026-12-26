@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using VinaFlash.Application.Interfaces;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace VinaFlash.Mobile.Components;
@@ -13,6 +14,10 @@ public sealed class RoundButton : ContentView
     public static readonly BindableProperty IsQuietProperty = BindableProperty.Create(nameof(IsQuiet), typeof(bool), typeof(RoundButton), false, propertyChanged: Refresh);
     public static readonly BindableProperty CommandProperty = BindableProperty.Create(nameof(Command), typeof(ICommand), typeof(RoundButton));
 
+    /// <summary>Câu mà nút này đọc: lúc máy đang đọc đúng câu đó, vòng sóng tỏa ra quanh nút.</summary>
+    public static readonly BindableProperty SpokenTextProperty = BindableProperty.Create(nameof(SpokenText), typeof(string), typeof(RoundButton), string.Empty);
+
+    private readonly Border _wave = new() { StrokeThickness = 3, InputTransparent = true, VerticalOptions = LayoutOptions.Start, BackgroundColor = Colors.Transparent, Opacity = 0 };
     private readonly Border _shadow = new() { StrokeThickness = 0, InputTransparent = true, VerticalOptions = LayoutOptions.End };
     private readonly Border _face = new() { StrokeThickness = DesignTokens.SizeBorder, VerticalOptions = LayoutOptions.Start };
     private readonly Image _icon = new() { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
@@ -28,7 +33,8 @@ public sealed class RoundButton : ContentView
             if (Command?.CanExecute(null) == true) Command.Execute(null);
         };
         PressBehavior.Attach(_touch, _face, shadow: _shadow);
-        Content = new Grid { Children = { _shadow, _face, _touch } };
+        Content = new Grid { Children = { _wave, _shadow, _face, _touch } };
+        this.OnSpeech(Wave);
         Paint();
         this.OnDesignThemeChanged(Paint);
     }
@@ -42,6 +48,25 @@ public sealed class RoundButton : ContentView
     public bool IsQuiet { get => (bool)GetValue(IsQuietProperty); set => SetValue(IsQuietProperty, value); }
     public ICommand? Command { get => (ICommand?)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
 
+    public string? SpokenText { get => (string?)GetValue(SpokenTextProperty); set => SetValue(SpokenTextProperty, value); }
+
+    private void Wave(SpokenPart? part)
+    {
+        bool mine = part is not null && part.Text == SpokenText?.Trim() && part.Slow == (Icon == VfIcons.SpeakerSlow);
+        if (!mine)
+        {
+            Motion.Stop(_wave, "wave");
+            return;
+        }
+
+        if (Motion.IsRunning(_wave, "wave")) return;
+        Motion.Loop(_wave, "wave", part!.Slow ? 1300 : 900, t =>
+        {
+            _wave.Scale = 1 + 0.38 * Easing.CubicOut.Ease(t);
+            _wave.Opacity = 0.75 * (1 - t);
+        }, rest: 1);
+    }
+
     private static void Refresh(BindableObject b, object _, object __) => ((RoundButton)b).Paint();
 
     private void Paint()
@@ -50,13 +75,14 @@ public sealed class RoundButton : ContentView
         var (fill, shadow, _) = ThemeTokenHelper.GetFilledButtonPalette(Tone);
         WidthRequest = Size;
         HeightRequest = Size + DesignTokens.SizePressDepth;
-        foreach (var disc in new[] { _shadow, _face })
+        foreach (var disc in new[] { _wave, _shadow, _face })
         {
             disc.WidthRequest = disc.HeightRequest = Size;
             disc.StrokeShape = new RoundRectangle { CornerRadius = Size / 2 };
         }
 
         _shadow.BackgroundColor = IsQuiet ? border : shadow;
+        _wave.Stroke = new SolidColorBrush(border);
         _face.BackgroundColor = IsQuiet ? soft : fill;
         _face.Stroke = new SolidColorBrush(IsQuiet ? border : fill);
         _icon.WidthRequest = _icon.HeightRequest = Size * 0.52;

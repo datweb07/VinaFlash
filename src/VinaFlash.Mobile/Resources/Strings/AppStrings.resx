@@ -1239,4 +1239,29 @@
   <data name="BanMoiFormat" xml:space="preserve"><value>VinaFlash {0} đã sẵn sàng. Bài học và tài khoản của bạn vẫn giữ nguyên khi cập nhật.</value></data>
   <data name="TaiBanMoi" xml:space="preserve"><value>Tải bản mới</value></data>
   <data name="DeLucKhac" xml:space="preserve"><value>Để lúc khác</value></data>
+  <data name="LienCauFormat" xml:space="preserve"><value>{0} câu liền</value></data>
+  <data name="HienKhongNgheDuoc" xml:space="preserve"><value>Không nghe được</value></data>
+  <data name="DaBoCauNghe" xml:space="preserve"><value>Đã bỏ các câu nghe trong bài này. Điểm không bị ảnh hưởng.</value></data>
+  <data name="LoiKhenNghe" xml:space="preserve"><value>Tai thính quá!|Nghe chuẩn luôn!|Không sót âm nào!|Bắt đúng âm rồi!|Nghe ra ngay!|Tai này nhạy thật!</value></data>
+  <data name="LoiKhenViet" xml:space="preserve"><value>Viết chuẩn quá!|Không sai một chữ!|Gõ gọn gàng lắm!|Câu này viết hay!|Chính tả tuyệt vời!|Viết như người bản xứ!</value></data>
+  <data name="LoiKhenNoi" xml:space="preserve"><value>Phát âm hay lắm!|Nói rõ từng từ!|Giọng chuẩn quá!|Nói tự nhiên ghê!|Nghe là hiểu ngay!|Tự tin lắm!</value></data>
+  <data name="BangAm" xml:space="preserve"><value>Bảng âm</value></data>
+  <data name="NgheRaTungAm" xml:space="preserve"><value>Nghe ra từng âm</value></data>
+  <data name="LuyenTai" xml:space="preserve"><value>Luyện tai</value></data>
+  <data name="NguyenAm" xml:space="preserve"><value>Nguyên âm</value></data>
+  <data name="NguyenAmDoi" xml:space="preserve"><value>Nguyên âm đôi</value></data>
+  <data name="PhuAm" xml:space="preserve"><value>Phụ âm</value></data>
+  <data name="AmDaVungFormat" xml:space="preserve"><value>Đã vững {0} trên {1} âm</value></data>
+  <data name="DeNgheLan" xml:space="preserve"><value>Dễ nghe lẫn, chạm để so sánh</value></data>
+  <data name="OAmFormat" xml:space="preserve"><value>Âm trong từ {0}, {1} trên {2} vạch</value></data>
+  <data name="BanNgheThayTuNao" xml:space="preserve"><value>Bạn nghe thấy từ nào?</value></data>
+  <data name="XongLuotLuyenTai" xml:space="preserve"><value>Xong một lượt!</value></data>
+  <data name="NgheDungFormat" xml:space="preserve"><value>Bạn nghe đúng {0} trên {1} từ.</value></data>
+  <data name="LuyenThemLuot" xml:space="preserve"><value>Luyện tiếp</value></data>
+  <data name="VeBangAm" xml:space="preserve"><value>Về bảng âm</value></data>
+  <data name="MucTieuNgayFormat" xml:space="preserve"><value>Mục tiêu {0} ngày</value></data>
+  <data name="ConNgayNuaFormat" xml:space="preserve"><value>Còn {0} ngày nữa là tới mốc.</value></data>
+  <data name="TuanTronVen" xml:space="preserve"><value>Tuần trọn vẹn</value></data>
+  <data name="MocDaQuaFormat" xml:space="preserve"><value>Mốc {0} ngày, đã đạt</value></data>
+  <data name="MocChuaQuaFormat" xml:space="preserve"><value>Mốc {0} ngày, chưa đạt</value></data>
 </root>

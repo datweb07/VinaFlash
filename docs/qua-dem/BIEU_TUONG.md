@@ -67,6 +67,7 @@ Cần nghĩa mới thì thêm hình mới, đừng mượn hình cũ.
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_mic.svg" width="32"> | Luyện nói | `VfIcons.Speaking` |
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_mic_light.svg" width="32"> | Luyện nói (trên nền màu) | `VfIcons.SpeakingOnColor` |
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_pronounce.svg" width="32"> | Phát âm | `VfIcons.Pronunciation` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_sounds.svg" width="32"> | Bảng âm | `VfIcons.SpeechSounds` |
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_tutor.svg" width="32"> | Trợ giảng AI | `VfIcons.Tutor` |
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_speaker.svg" width="32"> | Nghe | `VfIcons.Speaker` |
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_speaker_light.svg" width="32"> | Nghe (trên nền màu) | `VfIcons.SpeakerOnColor` |

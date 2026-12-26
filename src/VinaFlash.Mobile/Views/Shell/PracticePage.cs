@@ -28,7 +28,7 @@ public sealed class PracticePage : VfPage
         _cards = Row(VfIcons.Decks, AppStrings.PracticeDecks, "decks");
         _tutor = Row(VfIcons.Tutor, AppStrings.PracticeTutor, "ai-tutor");
         _tutor.IsVisible = false;
-        _start = new PrimaryButton { Text = AppStrings.BatDau, Command = new Command(() => Go("practice-center?start=daily")) };
+        _start = new PrimaryButton { Text = AppStrings.BatDau, IsShiny = true, Command = new Command(() => Go("practice-center?start=daily")) };
         _xpHint = Styled(string.Empty, "VfCaption");
         _xpHint.IsVisible = false;
 
@@ -57,6 +57,7 @@ public sealed class PracticePage : VfPage
         Body.Add(Row(VfIcons.Listening, AppStrings.Nghe, "practice-center?skill=Listening"));
         Body.Add(Row(VfIcons.Speaking, AppStrings.Noi, "practice-center?skill=Speaking"));
         Body.Add(Row(VfIcons.Pronunciation, AppStrings.PracticeSpeak, "shadowing"));
+        Body.Add(Row(VfIcons.SpeechSounds, AppStrings.BangAm, "sounds"));
 
         Body.Add(new SectionHeader { Title = AppStrings.PracticeExplore });
         Body.Add(Row(VfIcons.Story, AppStrings.TruyenNgan, "rich-content?tab=Stories"));

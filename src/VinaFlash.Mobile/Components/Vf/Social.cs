@@ -48,9 +48,10 @@ public sealed class StreakCalendar : VfComponent
             grid.Add(label, column, 0);
         }
 
+        var bands = StreakBands.Of(cells);
         for (int i = 0; i < cells.Count; i++)
         {
-            if (cells[i].Date is { } date) grid.Add(Day(date, cells[i]), i % 7, i / 7 + 1);
+            if (cells[i].Date is { } date) grid.Add(Day(date, cells[i], bands[i], i % 7), i % 7, i / 7 + 1);
         }
 
         return new VerticalStackLayout { Spacing = 8, Children = { header, grid } };
@@ -67,26 +68,52 @@ public sealed class StreakCalendar : VfComponent
         return button;
     }
 
-    private static View Day(DateOnly date, CalendarCell cell)
+    private const double Round = 18;
+
+    /// <summary>Những ngày giữ được chuỗi nối thành một dải; tuần học đủ bảy ngày thì cả dải ngả vàng rực; hôm nay là vòng tròn đặc.</summary>
+    private static View Day(DateOnly date, CalendarCell cell, StreakBand band, int column)
     {
-        var (background, textColor, status) = cell.Kind switch
+        bool kept = cell.Kind != CalendarDayKind.None;
+        bool solidToday = cell.IsToday && cell.Kind == CalendarDayKind.Studied;
+        string status = cell.Kind switch
         {
-            CalendarDayKind.Studied => (ThemeTokenHelper.Get("WarningLight"), ThemeTokenHelper.Get("OnGold"), AppStrings.DaHoc),
-            CalendarDayKind.Frozen => (ThemeTokenHelper.Get("StreakFrozen"), ThemeTokenHelper.Get("OnGold"), AppStrings.DungKhien),
-            _ => (Colors.Transparent, ThemeTokenHelper.Themed(cell.IsFuture ? "Disabled" : "TextPrimary"), cell.IsFuture ? AppStrings.ChuaToi : AppStrings.KhongHoc)
+            CalendarDayKind.Studied => AppStrings.DaHoc,
+            CalendarDayKind.Frozen => AppStrings.DungKhien,
+            _ => cell.IsFuture ? AppStrings.ChuaToi : AppStrings.KhongHoc
         };
+        var textColor = band.IsPerfectWeek || solidToday || cell.Kind == CalendarDayKind.Frozen ? ThemeTokenHelper.Get("OnGold")
+            : kept ? ThemeTokenHelper.Themed("WarningText")
+            : ThemeTokenHelper.Themed(cell.IsFuture ? "Disabled" : "TextPrimary");
+
+        var holder = new Grid { HeightRequest = 40 };
+        if (kept)
+        {
+            var strip = new Border
+            {
+                StrokeThickness = 0, HeightRequest = Round * 2, VerticalOptions = LayoutOptions.Center,
+                // Đầu dải bo tròn, chỗ nối với ngày bên cạnh thì để thẳng cho liền mạch
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle
+                {
+                    CornerRadius = new CornerRadius(band.JoinsLeft ? 0 : Round, band.JoinsRight ? 0 : Round, band.JoinsLeft ? 0 : Round, band.JoinsRight ? 0 : Round)
+                },
+                Margin = new Thickness(band.JoinsLeft ? 0 : 3, 0, band.JoinsRight ? 0 : 3, 0)
+            };
+            if (band.IsPerfectWeek) strip.Background = new LinearGradientBrush([new GradientStop(Blend(column), 0), new GradientStop(Blend(column + 1), 1)], new Point(0, 0), new Point(1, 0));
+            else strip.BackgroundColor = ThemeTokenHelper.Themed("WarningSoft");
+            holder.Add(strip);
+        }
 
         var number = Text(date.Day.ToString(CultureInfo.InvariantCulture), "VfCaption", textColor);
         number.HorizontalOptions = LayoutOptions.Center;
-        var content = new Grid { Children = { number } };
+        if (kept) number.FontFamily = "NunitoExtraBold";
 
-        var circle = Box(content, background,
-            cell.IsToday ? ThemeTokenHelper.Get("SecondaryLight") : Colors.Transparent, 999, 2);
-        circle.WidthRequest = 36;
-        circle.HeightRequest = 36;
-        circle.HorizontalOptions = LayoutOptions.Center;
+        var circle = Box(new Grid { Children = { number } },
+            cell.Kind == CalendarDayKind.Frozen ? ThemeTokenHelper.Get("StreakFrozen") : solidToday ? ThemeTokenHelper.Get(band.IsPerfectWeek ? "GoldLight" : "WarningLight") : Colors.Transparent,
+            cell.IsToday ? ThemeTokenHelper.Get(solidToday ? "OnColor" : "SecondaryLight") : Colors.Transparent, 999, 2);
+        circle.WidthRequest = circle.HeightRequest = cell.Kind == CalendarDayKind.Frozen ? 32 : 36;
+        circle.HorizontalOptions = circle.VerticalOptions = LayoutOptions.Center;
+        holder.Add(circle);
 
-        var holder = new Grid { HeightRequest = 40, Children = { circle } };
         if (cell.Kind == CalendarDayKind.Frozen)
         {
             var shield = Icon(VfIcons.StreakFreeze, 16);
@@ -95,8 +122,17 @@ public sealed class StreakCalendar : VfComponent
             holder.Add(shield);
         }
 
+        if (band.IsPerfectWeek) status = $"{status}, {AppStrings.TuanTronVen}";
         SemanticProperties.SetDescription(holder, string.Format(AppStrings.NgayFormat2, date.Day, status, ((cell.IsToday ? AppStrings.HomNay : string.Empty))));
         return holder;
+    }
+
+    /// <summary>Màu tại một điểm trên dải tuần trọn vẹn: vàng ở thứ Hai chuyển dần sang cam ở Chủ nhật.</summary>
+    private static Color Blend(int column)
+    {
+        Color from = ThemeTokenHelper.Get("GoldLight"), to = ThemeTokenHelper.Get("WarningLight");
+        float t = column / 7f;
+        return new Color(from.Red + (to.Red - from.Red) * t, from.Green + (to.Green - from.Green) * t, from.Blue + (to.Blue - from.Blue) * t);
     }
 
     protected override View BuildSkeleton() => Block(-1, 296, 16);

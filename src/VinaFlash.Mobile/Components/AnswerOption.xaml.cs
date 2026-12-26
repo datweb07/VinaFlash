@@ -22,7 +22,7 @@ public partial class AnswerOption : ContentView
 
     public static readonly BindableProperty StateProperty = BindableProperty.Create(
         nameof(State), typeof(AnswerOptionState), typeof(AnswerOption), AnswerOptionState.Default,
-        propertyChanged: (b, _, _) => ((AnswerOption)b).OnStateChanged());
+        propertyChanged: (b, old, _) => ((AnswerOption)b).OnStateChanged((AnswerOptionState)old));
 
     public static readonly BindableProperty CommandProperty = BindableProperty.Create(
         nameof(Command), typeof(ICommand), typeof(AnswerOption));
@@ -111,7 +111,7 @@ public partial class AnswerOption : ContentView
     // Vẽ xong vẫn giữ nét đứt này vì MAUI sập khi StrokeDashArray là null
     private const double TickLength = 7;
 
-    private void OnStateChanged()
+    private void OnStateChanged(AnswerOptionState before)
     {
         ApplyState();
         if (State == AnswerOptionState.Wrong)
@@ -120,9 +120,22 @@ public partial class AnswerOption : ContentView
         }
         else if (State == AnswerOptionState.Correct)
         {
-            _ = Motion.Pulse(this, 1.03);
+            // Chính ô mình chọn mới nhảy mừng; ô chỉ ra đáp án sau khi sai, hay cặp vừa nối, chỉ nhún nhẹ
+            if (before == AnswerOptionState.Selected && LeadingBadge.Length > 0) _ = CelebrateAsync();
+            else _ = Motion.Pulse(this, 1.03);
             _ = DrawTickAsync();
         }
+    }
+
+    private async Task CelebrateAsync()
+    {
+        await Motion.Hop(OptionBorder, 14, began: () =>
+        {
+            Slot.Opacity = Motion.Reduced ? 0 : 1;
+            _ = Gloss.SweepAsync();
+            _ = Twinkle.PlayAsync((Grid)Content, new Twinkle.Spot(0.98, 0.02, 18, 80), new Twinkle.Spot(0.03, 0.8, 13, 180));
+        }, moved: y => Gloss.TranslationY = y);
+        Slot.Opacity = 0;
     }
 
     /// <summary>Dấu tích tự vẽ từ đầu tới cuối nét, sau khi ô đã đổi màu một nhịp.</summary>

@@ -87,8 +87,28 @@ public partial class LessonPlayerPage : ContentPage
             return;
         }
 
+        if (report.Outcome == AnswerOutcome.Correct)
+        {
+            if (_viewModel.IsWordOrderMode) CelebrateWords();
+            if (_viewModel.IsBlankMode) _ = BlankBox.CelebrateAsync();
+            if (_viewModel.IsTextInputMode) _ = Motion.Hop(AnswerBox, 10);
+        }
+
         await Motion.Delay(150);
         await LessonProgress.ShineAsync();
+    }
+
+    /// <summary>Làn sóng chạy dọc câu vừa ghép: từng ô nhảy lên, đổi xanh, sao lóe ở đầu và cuối câu.</summary>
+    private void CelebrateWords()
+    {
+        var tiles = AnswerFlexLayout.Children.OfType<WordTile>().ToList();
+        for (int i = 0; i < tiles.Count; i++) _ = tiles[i].CelebrateAsync(HopWave.DelayOf(i, tiles.Count));
+        if (tiles.Count == 0 || AnswerFlexLayout.Parent is not Grid { Width: > 0, Height: > 0 } line) return;
+
+        // Sao bám theo ô đầu và ô cuối, vì câu ngắn không chạy hết bề ngang
+        Twinkle.Spot At(WordTile tile, double x, double y, double size, double delay) =>
+            new((AnswerFlexLayout.X + tile.X + tile.Width * x) / line.Width, (AnswerFlexLayout.Y + tile.Y + tile.Height * y) / line.Height, size, delay);
+        _ = Twinkle.PlayAsync(line, At(tiles[0], 0.06, 0.08, 18, 60), At(tiles[tiles.Count / 2], 0.9, 0.05, 14, 260), At(tiles[^1], 0.96, 0.85, 16, 420));
     }
 
     private async Task CrackHeartAsync()
