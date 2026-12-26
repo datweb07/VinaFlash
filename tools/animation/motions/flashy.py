@@ -2,6 +2,8 @@
 
 Đoạn tên idle_* là vòng lặp. Tay trái buông: xoay dương thì giơ lên. Tay phải giơ sẵn: xoay dương thì hạ xuống.
 """
+from outfits import OUTFITS
+
 RIG = "flashy"
 PAD = (50, 90, 50, 10)
 
@@ -17,6 +19,7 @@ PALETTES = {
     "phoenix": {**_SCARF, **_WING, "#1CB0F6": "#FF7A1A", "#1490CF": "#E0481C", "#6FD2FF": "#FFC27A", "#D9F1FF": "#FFE3B0", "#CDEBFC": "#FFD08A"},
     "gold": {"#FF4B4B": "#CE82FF", "#D42F2F": "#A25BD6", "#FF8080": "#E3B8FF", "#1CB0F5": "#FFD02E", "#1490CE": "#E5A800", "#6FD2FE": "#FFF3C4",
              "#1CB0F6": "#FFC800", "#1490CF": "#E09A00", "#6FD2FF": "#FFE98F", "#D9F1FF": "#FFF0C2", "#CDEBFC": "#FFE08A"},
+    **OUTFITS,
 }
 
 

@@ -18,5 +18,13 @@ public class UserProfileStats : BaseEntity
     public int DailyGoalXp { get; set; } = DefaultDailyGoalXp;
     public string TimeZoneId { get; set; } = DefaultTimeZoneId;
     public DateOnly? LastStudyDateLocal { get; set; }
+
+    // Chuỗi vừa mất, để người có gói sửa lại được trong vài ngày
+    public int LostStreak { get; set; }
+    /// <summary>Ngày học cuối cùng của chuỗi đã mất.</summary>
+    public DateOnly? LostStreakLastDay { get; set; }
+    /// <summary>Ngày chuỗi bắt đầu lại từ đầu.</summary>
+    public DateOnly? LostStreakOn { get; set; }
+
     public int HeartsCurrent { get; set; } = DefaultMaxHearts;
 }

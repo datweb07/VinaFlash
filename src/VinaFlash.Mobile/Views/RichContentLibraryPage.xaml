@@ -71,7 +71,7 @@
 
         <!-- 3. Nội dung chính -->
         <components:VfRefreshView Bones="Library" Grid.Row="3" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadCommand}">
-            <ScrollView>
+            <ScrollView x:Name="Reader">
                 <VerticalStackLayout Padding="16,6,16,32" Spacing="14">
 
                     <components:EmptyState IsVisible="{Binding HasError}" Mood="Read" Title="{x:Static strings:AppStrings.ChuaTaiDuocBaiDoc}"
@@ -156,12 +156,12 @@
                                 <DataTemplate x:DataType="vm:StoryLineRowViewModel">
                                     <components:SurfaceCard IsElevated="True" CardPadding="14">
                                         <VerticalStackLayout Spacing="8">
-                                            <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
-                                                <Label Grid.Column="0" Text="{Binding Speaker}" FontFamily="NunitoExtraBold" FontSize="13"
-                                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
-                                                <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.NgheCau}" IsCompact="True" Tone="Accent"
-                                                                           Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=SpeakLineCommand}"
-                                                                           CommandParameter="{Binding TextEn}" />
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                                <components:CastView Member="{Binding Actor}" Line="{Binding TextEn}" WidthRequest="64" HeightRequest="76" />
+                                                <Label Grid.Column="1" Text="{Binding Speaker}" Style="{StaticResource VfLabel}" VerticalOptions="Center" />
+                                                <components:OutlinedButton Grid.Column="2" Text="{x:Static strings:AppStrings.NgheCau}" IsCompact="True" Tone="Accent" VerticalOptions="Center"
+                                                                           Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=PlayLineCommand}"
+                                                                           CommandParameter="{Binding .}" />
                                             </Grid>
 
                                             <!-- Từng từ bấm được (Tap-to-Translate) -->
@@ -181,17 +181,22 @@
                                                 </BindableLayout.ItemTemplate>
                                             </FlexLayout>
 
-                                            <Label Text="{Binding TranslationVi}" Style="{StaticResource VfCaption}" FontSize="13" />
+                                            <Label Text="{Binding TranslationVi}" Style="{StaticResource VfCaption}" IsVisible="{Binding IsTranslated}" />
+                                            <components:OutlinedButton Text="{x:Static strings:AppStrings.XemBanDich}" IsCompact="True" IsTextOnly="True" HorizontalOptions="Start"
+                                                                       Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RichContentLibraryViewModel}}, Path=ToggleTranslationCommand}"
+                                                                       CommandParameter="{Binding .}" />
                                         </VerticalStackLayout>
                                     </components:SurfaceCard>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
 
-                        <!-- Câu hỏi đọc hiểu -->
-                        <Label Text="{x:Static strings:AppStrings.CauHoiDocHieu}" Style="{StaticResource VfHeading}" />
+                        <components:PrimaryButton Text="{x:Static strings:AppStrings.KeTiep}" IsVisible="{Binding HasMoreLines}" Command="{Binding NextLineCommand}" />
 
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding CurrentQuestions}" Spacing="10">
+                        <!-- Câu hỏi đọc hiểu -->
+                        <Label Text="{x:Static strings:AppStrings.CauHoiDocHieu}" Style="{StaticResource VfHeading}" IsVisible="{Binding IsStoryTold}" />
+
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding CurrentQuestions}" Spacing="10" IsVisible="{Binding IsStoryTold}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:StoryQuestionRowViewModel">
                                     <components:SurfaceCard IsElevated="True" CardPadding="14">

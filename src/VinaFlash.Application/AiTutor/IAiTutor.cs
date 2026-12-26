@@ -22,6 +22,8 @@ public interface IAiTutorService
     Task<Result<AiTutorSessionDto>> GetSessionAsync(Guid userId, Guid sessionId, CancellationToken ct = default);
     Task<Result<AiTutorTurnResponse>> SendMessageAsync(Guid userId, Guid sessionId, SendAiTutorMessageRequest request, CancellationToken ct = default);
     Task<Result<AiTutorPracticeDrillDto>> GeneratePracticeFromSessionAsync(Guid userId, Guid sessionId, CancellationToken ct = default);
+    /// <summary>Lời giải cho một câu làm sai, dùng chung giữa mọi người; hỏi thêm thì trả lời riêng.</summary>
+    Task<Result<AiExplanationDto>> ExplainAsync(Guid userId, AiExplainRequest request, CancellationToken ct = default);
     Task<AiTutorAdminCostSummaryDto> GetAdminCostSummaryAsync(CancellationToken ct = default);
     Task<Result<bool>> SetEmergencyKillSwitchAsync(Guid adminUserId, bool emergencyDisabled, string reason, CancellationToken ct = default);
 }

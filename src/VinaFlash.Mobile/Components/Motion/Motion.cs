@@ -71,7 +71,8 @@ public static class Motion
     /// Lặp đều cho tới khi gọi <see cref="Stop"/>. View chưa hiện hoặc bị gỡ thì đứng yên ở <paramref name="rest"/>,
     /// hiện lại thì chạy tiếp; app xuống nền thì tạm dừng. Giảm chuyển động: không bao giờ lặp.
     /// </summary>
-    public static void Loop(VisualElement view, string name, double milliseconds, Action<double> step, double rest = 0)
+    /// <remarks><paramref name="laps"/> lớn hơn 0 thì chạy đủ số vòng rồi nghỉ ở <paramref name="rest"/>; lần sau view hiện lại sẽ chạy tiếp.</remarks>
+    public static void Loop(VisualElement view, string name, double milliseconds, Action<double> step, double rest = 0, int laps = 0)
     {
         Stop(view, name, settle: false);
         if (!Loops.TryGetValue(view, out var loops))
@@ -101,8 +102,8 @@ public static class Motion
 
             var run = new Run { Step = step, Rest = rest, IsLoop = true };
             Track(view, name, run);
-            int frame = 0;
-            bool visible = true;
+            int frame = 0, done = 0;
+            bool visible = true, rested = false;
             new Animation(t =>
             {
                 // Cuộn khỏi màn hình thì thôi vẽ, cuộn lại thì chạy tiếp
@@ -115,7 +116,12 @@ public static class Motion
 
                 if (visible) step(t);
             }).Commit(view, name, 16, Length(milliseconds), Easing.Linear,
-                (_, cancelled) => { if (cancelled) Finish(view, name, run, true); }, () => !run.Replaced);
+                (_, cancelled) => { if (cancelled || rested) Finish(view, name, run, true); },
+                () =>
+                {
+                    rested = laps > 0 && ++done >= laps;
+                    return !run.Replaced && !rested;
+                });
         }
     }
 
@@ -232,7 +238,10 @@ public static class Motion
             double k = (1 - Math.Cos(t * 2 * Math.PI)) / 2;
             view.Scale = Lerp(from, to, k);
             view.Opacity = Lerp(1, fade, k);
-        });
+        }, laps: Laps(milliseconds));
+
+    /// <summary>Số vòng để hoạt họa chờ nghỉ sau <see cref="MotionTokens.IdleRest"/>.</summary>
+    public static int Laps(double milliseconds) => Math.Max(1, (int)Math.Ceiling(MotionTokens.IdleRest / Math.Max(1, milliseconds)));
 
     /// <summary>Rương sẵn sàng: lắc hai nhịp ngắn rồi nghỉ, lặp lại.</summary>
     public static void WiggleLoop(VisualElement view, double degrees = 7, double milliseconds = 1600) =>
@@ -281,7 +290,7 @@ public static class Motion
     }
 
     /// <summary>Bật ra với vượt đà nhẹ.</summary>
-    public static Task PopIn(VisualElement view, double from = 0.6, CancellationToken skip = default)
+    public static Task PopIn(VisualElement view, double from = 0.6, CancellationToken skip = default, double milliseconds = MotionTokens.Emphasis)
     {
         if (Reduced)
         {
@@ -290,7 +299,7 @@ public static class Motion
             return Fade(view, 1);
         }
 
-        return RunAsync(view, "pop", MotionTokens.Emphasis, t =>
+        return RunAsync(view, "pop", milliseconds, t =>
         {
             view.Scale = Lerp(from, 1, Overshoot.Ease(t));
             view.Opacity = Math.Min(1, t * 3);
@@ -362,12 +371,20 @@ public static class Motion
     }
 
     /// <summary>Thẻ mới trượt vào từ bên phải.</summary>
-    public static Task SlideIn(VisualElement view, double distance = 40) =>
-        RunAsync(view, "slide-in", MotionTokens.Standard, t =>
+    public static Task SlideIn(VisualElement view, double distance = 40, double milliseconds = MotionTokens.Standard) =>
+        RunAsync(view, "slide-in", milliseconds, t =>
         {
             view.TranslationX = distance * (1 - t);
             view.Opacity = t;
         });
+
+    /// <summary>Thẻ cũ lùi sang trái và mờ đi. Cùng tên với <see cref="SlideIn"/> nên thẻ mới luôn thắng.</summary>
+    public static Task SlideOut(VisualElement view, double distance = 40, double milliseconds = MotionTokens.QuestionOut) =>
+        RunAsync(view, "slide-in", milliseconds, t =>
+        {
+            view.TranslationX = -distance * t;
+            view.Opacity = 1 - t;
+        }, Easing.CubicIn);
 
     /// <summary>Giá trị theo các mốc (thời điểm 0..1, giá trị), êm ở giữa hai mốc. Dùng cho kịch bản nhiều nhịp.</summary>
     public static double Keys(double t, params ReadOnlySpan<(double At, double Value)> keys)

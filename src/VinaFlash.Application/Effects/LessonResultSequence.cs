@@ -8,7 +8,7 @@ namespace VinaFlash.Application.Effects;
 public abstract record ResultScreen;
 
 /// <summary>Màn 1: XP, độ chính xác, thời gian; xu và kim cương của bài nằm luôn ở đây.</summary>
-public sealed record SummaryScreen(int Xp, double AccuracyPercent, int Seconds, int Coins = 0, int Gems = 0, bool IsProvisional = true) : ResultScreen
+public sealed record SummaryScreen(int Xp, double AccuracyPercent, int Seconds, int Coins = 0, int Gems = 0, bool IsProvisional = true, int Energy = 0, int Fixed = 0) : ResultScreen
 {
     public bool IsPerfect => AccuracyPercent >= 100;
 }
@@ -41,6 +41,10 @@ public sealed record LessonOutcome
     public required int Seconds { get; init; }
     public int Coins { get; init; }
     public int Gems { get; init; }
+    public int Energy { get; init; }
+
+    /// <summary>Số câu sai đã sửa được ở phần làm lại.</summary>
+    public int Fixed { get; init; }
     public bool IsProvisional { get; init; } = true;
 
     public DateOnly Today { get; init; }
@@ -82,7 +86,7 @@ public static class LessonResultPlanner
         var badges = o.Badges.DistinctBy(b => b.Code).Select(b => new ResultBadge(b.Code, b.Title, b.Description)).ToList();
         if (badges.Count > 0 || o.Event is not null) more.Add(new HonorScreen(badges, o.Event));
 
-        return new(new SummaryScreen(o.Xp, o.AccuracyPercent, o.Seconds, o.Coins, o.Gems, o.IsProvisional), more);
+        return new(new SummaryScreen(o.Xp, o.AccuracyPercent, o.Seconds, o.Coins, o.Gems, o.IsProvisional, o.Energy, o.Fixed), more);
     }
 
     /// <summary>Bảy ngày của tuần này, thứ Hai trước.</summary>

@@ -1,4 +1,5 @@
 using VinaFlash.Application.Notifications;
+using VinaFlash.Application.Plans;
 using VinaFlash.Infrastructure.Server.Services;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Compliance;
@@ -127,9 +128,11 @@ public sealed class RemindersJob : IScheduledJob
     private readonly ICampaignSender _campaigns;
     private readonly INotificationService _notifications;
     private readonly IDateTimeProvider _clock;
+    private readonly IPlanService _plans;
 
-    public RemindersJob(AppDbContext db, ICampaignSender campaigns, INotificationService notifications, IDateTimeProvider clock)
+    public RemindersJob(AppDbContext db, ICampaignSender campaigns, INotificationService notifications, IDateTimeProvider clock, IPlanService plans)
     {
+        _plans = plans;
         _db = db;
         _campaigns = campaigns;
         _notifications = notifications;
@@ -142,6 +145,7 @@ public sealed class RemindersJob : IScheduledJob
     {
         var now = _clock.UtcNow;
         int campaigns = await _campaigns.SendDueAsync(ct);
+        int plans = await _plans.SendExpiryRemindersAsync(ct);
 
         var flag = await _db.AppSettings.AsNoTracking()
             .Where(s => s.Key == NotificationPolicyEngine.FcmFeatureFlagKey)
@@ -169,6 +173,6 @@ public sealed class RemindersJob : IScheduledJob
             }
         }
 
-        return new JobResult(campaigns + pushed, 0, $"Xử lý {campaigns} chiến dịch, đẩy {pushed} tin sự kiện.");
+        return new JobResult(campaigns + pushed + plans, 0, $"Xử lý {campaigns} chiến dịch, đẩy {pushed} tin sự kiện, báo {plans} gói sắp hết hạn.");
     }
 }

@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VinaFlash.Application.AiTutor;
 using VinaFlash.Application.Common;
+using VinaFlash.Application.Compliance;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Infrastructure.Server.Identity;
@@ -23,7 +24,7 @@ public sealed class AiTutorIntegrationTests : IClassFixture<VinaFlashApiFactory>
         _factory = factory;
     }
 
-    private async Task<(HttpClient Client, Guid UserId)> CreateUserAsync(bool isAdmin = false)
+    private async Task<(HttpClient Client, Guid UserId)> CreateUserAsync(bool isAdmin = false, bool consent = true)
     {
         var client = _factory.CreateClient();
         string email = $"aitutor_{Guid.NewGuid():N}@vinaflash.vn";
@@ -45,6 +46,12 @@ public sealed class AiTutorIntegrationTests : IClassFixture<VinaFlashApiFactory>
         }
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth!.AccessToken);
+        if (consent)
+        {
+            var agreed = await client.PutAsJsonAsync("/api/privacy/consents", new UpdateConsentsRequest(null, false, false, true, false));
+            agreed.IsSuccessStatusCode.Should().BeTrue();
+        }
+
         return (client, auth.User.Id);
     }
 
@@ -156,4 +163,64 @@ public sealed class AiTutorIntegrationTests : IClassFixture<VinaFlashApiFactory>
         await UpsertSettingAsync(AiTutorPolicyAndGuardEngine.FeatureFlagEnabledKey, "false");
         await UpsertSettingAsync(AiTutorPolicyAndGuardEngine.EmergencyDisabledKey, "false");
     }
+
+    /// <summary>Bán Max rồi thì người chưa mua chỉ được thử một cuộc mỗi tuần; chưa bán thì AI mở cho mọi người.</summary>
+    [Fact]
+    public async Task AiRights_FollowTheMaxPlan_AndExplanationsAreShared()
+    {
+        var (free, _) = await CreateUserAsync();
+        var (max, maxId) = await CreateUserAsync();
+        await UpsertSettingAsync(AiTutorPolicyAndGuardEngine.FeatureFlagEnabledKey, "true");
+        await UpsertSettingAsync(AiTutorPolicyAndGuardEngine.EmergencyDisabledKey, "false");
+        await UpsertSettingAsync(AiTutorPolicyAndGuardEngine.DailyTurnLimitKey, "15");
+        Guid exercise;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            exercise = await db.Exercises.Where(e => e.Lesson!.Status == VinaFlash.Domain.Enums.ContentStatus.Published).Select(e => e.Id).FirstAsync();
+            db.PlanPeriods.Add(new PlanPeriod
+            {
+                UserId = maxId, Tier = VinaFlash.Domain.Enums.PlanTier.Max, Source = VinaFlash.Domain.Enums.PlanSource.AdminGrant,
+                IdempotencyKey = $"test:{maxId:N}", StartsAtUtc = DateTime.UtcNow.AddDays(-1), EndsAtUtc = DateTime.UtcNow.AddDays(30)
+            });
+            await db.SaveChangesAsync();
+        }
+
+        try
+        {
+            var ask = new AiExplainRequest(exercise, "a wrong answer");
+            (await free.PostAsJsonAsync("/api/ai-tutor/explain", ask)).StatusCode.Should().Be(HttpStatusCode.OK, "chưa bán Max thì ai cũng hỏi được");
+
+            var (silent, _) = await CreateUserAsync(consent: false);
+            (await silent.PostAsJsonAsync("/api/ai-tutor/explain", ask)).StatusCode.Should().Be(HttpStatusCode.Forbidden, "chưa đồng ý thì không gửi gì cho AI");
+
+            await UpsertSettingAsync("planRules", """{"sellMax":true,"freeAiSessionsPerWeek":1}""");
+            (await free.PostAsJsonAsync("/api/ai-tutor/explain", ask)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+
+            var again = await (await max.PostAsJsonAsync("/api/ai-tutor/explain", ask)).Content.ReadFromJsonAsync<AiExplanationDto>();
+            again!.Quota.TurnsUsedToday.Should().Be(0, "lời giải đã có sẵn thì không trừ lượt");
+            again.Quota.DailyTurnLimit.Should().Be(20);
+            var more = await (await max.PostAsJsonAsync("/api/ai-tutor/explain", ask with { Question = "Cho mình thêm ví dụ" })).Content.ReadFromJsonAsync<AiExplanationDto>();
+            more!.Quota.TurnsUsedToday.Should().Be(1);
+
+            var start = new StartAiTutorSessionRequest("free_talk", null, "com");
+            var trial = await (await free.PostAsJsonAsync("/api/ai-tutor/sessions", start)).Content.ReadFromJsonAsync<AiTutorSessionDto>();
+            trial!.PersonaName.Should().Be("Cốm");
+            trial.Messages[0].Content.Should().Contain("I'm Cốm");
+            for (int i = 0; i < 2; i++)
+            {
+                (await free.PostAsJsonAsync($"/api/ai-tutor/sessions/{trial.Id}/messages", new SendAiTutorMessageRequest("I am fine, thanks"))).StatusCode
+                    .Should().Be(HttpStatusCode.OK, "cuộc thử đã mở thì được nói tiếp");
+            }
+
+            (await free.PostAsJsonAsync("/api/ai-tutor/sessions", start)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            (await max.PostAsJsonAsync("/api/ai-tutor/sessions", start)).StatusCode.Should().Be(HttpStatusCode.Created);
+        }
+        finally
+        {
+            await UpsertSettingAsync("planRules", "{}");
+            await UpsertSettingAsync(AiTutorPolicyAndGuardEngine.FeatureFlagEnabledKey, "false");
+        }
+    }
 }
+

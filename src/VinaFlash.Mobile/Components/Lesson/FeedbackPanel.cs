@@ -12,11 +12,13 @@ public sealed record AnswerReport(
     string Title,
     string Message = "",
     string Explanation = "",
-    IReadOnlyList<(string Word, bool Differs)>? Marks = null);
+    IReadOnlyList<(string Word, bool Differs)>? Marks = null,
+    int EnergyWon = 0);
 
 /// <summary>Bảng phản hồi ở đáy bài học: tràn hai mép, một màu theo kết quả, nút đi tiếp cùng màu.</summary>
 public sealed class FeedbackPanel : ContentView
 {
+    private const double OneFrame = 17;
     private const string TickShape = "M4,13 L10,19 L20,6";
     private const string CrossShape = "M6,6 L18,18 M18,6 L6,18";
     private const string AlmostShape = "M4,14 C8,8 12,8 12,12 C12,16 16,16 20,10";
@@ -31,6 +33,7 @@ public sealed class FeedbackPanel : ContentView
     private readonly Label _explanation;
     private readonly PrimaryButton _continue;
     private readonly ContentView _mascotSlot = new() { VerticalOptions = LayoutOptions.End, InputTransparent = true };
+    private readonly OutlinedButton _why = new() { Text = AppStrings.ViSaoSai, IsVisible = false };
     private FlashyView? _flashy;
     private AnswerOutcome _outcome;
 
@@ -65,7 +68,7 @@ public sealed class FeedbackPanel : ContentView
         {
             StrokeThickness = 0,
             Padding = new Thickness(DesignTokens.Space16, DesignTokens.Space16, DesignTokens.Space16, DesignTokens.Space16),
-            Content = new VerticalStackLayout { Spacing = DesignTokens.Space16, Children = { top, _continue } }
+            Content = new VerticalStackLayout { Spacing = DesignTokens.Space16, Children = { top, _why, _continue } }
         };
         // Dải vẽ nằm phía trên bảng, đè lên phần bài tập chứ không đẩy nó lên
         _crest = new GraphicsView { Drawable = _petals, HeightRequest = PetalCrest.Room, Margin = new Thickness(0, -PetalCrest.Room, 0, 0), VerticalOptions = LayoutOptions.Start, InputTransparent = true };
@@ -74,8 +77,13 @@ public sealed class FeedbackPanel : ContentView
         this.OnDesignThemeChanged(Paint);
     }
 
+    /// <summary>Có thì câu sai có thêm nút hỏi vì sao; không có quyền thì nút không hiện, không mời mua giữa bài.</summary>
+    public Func<Task>? AskWhy { get; set; }
+
     public async Task ShowAsync(AnswerReport report)
     {
+        _why.IsVisible = AskWhy is not null && report.Outcome == AnswerOutcome.Wrong;
+        _why.Command = AskWhy is null ? null : Safely.Command(AskWhy);
         _outcome = report.Outcome;
         _icon.Data = (Geometry?)new PathGeometryConverter().ConvertFromInvariantString(report.Outcome switch
         {
@@ -85,8 +93,9 @@ public sealed class FeedbackPanel : ContentView
         });
         _title.Text = report.Title;
         Fill(_message, report.Message, report.Marks);
-        _explanation.Text = report.Explanation;
-        _explanation.IsVisible = report.Explanation.Length > 0;
+        string gift = report.EnergyWon > 0 ? string.Format(AppStrings.ThemNangLuongFormat, report.EnergyWon) : string.Empty;
+        _explanation.Text = string.Join("\n", new[] { gift, report.Explanation }.Where(t => t.Length > 0));
+        _explanation.IsVisible = _explanation.Text.Length > 0;
         Paint();
 
         // Chỉ khi sai Flashy mới ló ra động viên, để câu đúng đi thật nhanh
@@ -96,13 +105,13 @@ public sealed class FeedbackPanel : ContentView
 
         Opacity = 0;
         IsVisible = true;
-        await Motion.Delay(100);
+        await Motion.Delay(OneFrame); // khung hình đầu để chữ mới xếp xong chỗ
         if (!IsVisible) return;
         Opacity = 1;
         if (cheerUp) _ = _flashy!.PlayAsync(FlashyMood.Encourage);
         _ = Motion.PopIn(_badge);
         if (report.Outcome == AnswerOutcome.Correct) _ = BloomAsync();
-        await Motion.SlideUp(this, 160);
+        await Motion.SlideUp(this, 160, cheerUp ? MotionTokens.PanelWrong : MotionTokens.PanelRight);
     }
 
     public void Hide()
@@ -154,7 +163,7 @@ public sealed class FeedbackPanel : ContentView
         (_petals.Fill, _petals.Edge) = (soft, border);
         _title.TextColor = strong;
         _message.TextColor = _explanation.TextColor = ThemeTokenHelper.Themed("TextPrimary");
-        _continue.Tone = tone;
+        _continue.Tone = _why.Tone = tone;
     }
 
     private static Label Line(string style)

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 /** Đọc biến môi trường lúc có người mở trang, không đóng cứng lúc build. */
 export const dynamic = "force-dynamic";
 
-const UPDATED = "25/12/2026";
+const UPDATED = "27/12/2026";
 
 export default function PrivacyPage() {
   const contact = process.env.CONTACT_EMAIL?.trim();
@@ -27,15 +27,19 @@ export default function PrivacyPage() {
           <li><b>Xã hội (nếu bạn dùng):</b> bạn bè, theo dõi, quà, cảm xúc, báo cáo vi phạm.</li>
           <li><b>Thiết bị và thông báo:</b> mã nhận thông báo đẩy, tên thiết bị, tùy chọn và lịch sử thông báo.</li>
           <li><b>Kỹ thuật:</b> địa chỉ IP trong nhật ký máy chủ và nhật ký bảo mật.</li>
-          <li><b>Nạp kim cương (nếu bạn dùng):</b> gói đã chọn, số tiền, mã đơn, thời điểm, mã giao dịch và nội dung chuyển khoản do ngân hàng báo. Chúng tôi không nhận mật khẩu ngân hàng hay số thẻ.</li>
-          <li><b>AI Gia sư (nếu được bật và bạn đồng ý):</b> nội dung bạn nhắn và câu trả lời.</li>
+          <li><b>Năng lượng và gói học:</b> số năng lượng đã dùng, đã cộng, và gói đang dùng (loại, ngày bắt đầu, ngày hết hạn).</li>
+          <li><b>Mua kim cương hoặc gói học (nếu bạn dùng):</b> gói đã chọn, số tiền, mã đơn, thời điểm, mã giao dịch và nội dung chuyển khoản do ngân hàng báo. Chúng tôi không nhận mật khẩu ngân hàng hay số thẻ.</li>
+          <li>
+            <b>AI (nếu được bật và bạn đồng ý):</b> câu bạn nhắn hoặc nói thành chữ, câu trả lời làm sai mà bạn hỏi vì sao, và lời đáp của AI.
+            Lời giải thích cho một câu bài tập được lưu dùng chung cho người khác, không kèm thông tin về người hỏi.
+          </li>
         </ul>
         <p>Chưa đăng nhập thì tiến độ chỉ nằm trên máy của bạn.</p>
       </Section>
 
       <Section title="2. Micro và giọng nói">
         <p>
-          Micro chỉ dùng cho bài luyện nói khi bạn cho phép. Việc nhận dạng giọng nói do dịch vụ có sẵn trên điện thoại thực hiện
+          Micro chỉ dùng cho bài luyện nói, nói với AI và gọi thoại với nhân vật, khi bạn cho phép. Việc nhận dạng giọng nói do dịch vụ có sẵn trên điện thoại thực hiện
           (trên Android thường là của Google, có thể gửi âm thanh về hệ thống của họ). VinaFlash không lưu bản ghi âm;
           máy chủ có thể nhận phần chữ đã nhận dạng để chấm điểm.
         </p>
@@ -63,7 +67,10 @@ export default function PrivacyPage() {
           <li>Cloudflare Turnstile: phân biệt người thật với bot ở các trang web có form.</li>
           <li>Cloudflare Web Analytics: đếm lượt xem trang web, không dùng cookie.</li>
           <li>Google Firebase Cloud Messaging: chuyển thông báo đẩy tới điện thoại.</li>
-          <li>Nhà cung cấp AI (ví dụ Google Gemini): xử lý tin nhắn AI Gia sư, chỉ khi tính năng được bật và bạn đồng ý.</li>
+          <li>
+            Nhà cung cấp AI (ví dụ Google Gemini): xử lý các câu nói ở mục 1, chỉ khi tính năng được bật và bạn đồng ý. Không gửi kèm tên, email hay mã tài khoản.
+            Tùy gói dịch vụ chúng tôi dùng, nhà cung cấp có thể dùng nội dung đó để cải thiện sản phẩm của họ, nên đừng kể thông tin riêng.
+          </li>
         </ul>
         <p>Máy chủ của các bên này có thể đặt ngoài Việt Nam.</p>
       </Section>

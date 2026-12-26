@@ -1,3 +1,4 @@
+using VinaFlash.Application.Characters;
 using VinaFlash.Application.Effects;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Components.Rewards;
@@ -24,6 +25,7 @@ public partial class LessonPlayerPage : ContentPage
         _viewModel.RequestSpeakingWaveformInvalidate += () => SpeakingWaveformView.Invalidate();
         _viewModel.AnswerChecked += OnAnswerChecked;
         _viewModel.ExerciseLoaded += OnExerciseLoaded;
+        _viewModel.LeaveExercise = LeaveExerciseAsync;
         // Khung kết quả bật lên làm khung nhìn thấp đi: giữ nguyên chiều cao để đáp án không giật chỗ
         Scroller.SizeChanged += (_, _) =>
         {
@@ -53,6 +55,14 @@ public partial class LessonPlayerPage : ContentPage
     }
 
     private bool _entered;
+    private bool _redoTold;
+
+    /// <summary>Câu cũ lùi sang trái trước, câu mới theo sau: hai nhịp rời nhau nên mắt không phải đuổi theo.</summary>
+    private Task LeaveExerciseAsync()
+    {
+        Feedback.Hide();
+        return Motion.SlideOut(Exercise);
+    }
 
     /// <summary>Câu mới trượt vào từ phải; câu đầu tiên hiện sẵn vì cả trang vừa chuyển cảnh.</summary>
     private void OnExerciseLoaded()
@@ -61,9 +71,15 @@ public partial class LessonPlayerPage : ContentPage
         if (_entered) Dispatcher.Dispatch(() =>
         {
             _ = Scroller.ScrollToAsync(0, 0, false);
-            _ = Motion.SlideIn(Exercise);
+            _ = Motion.SlideIn(Exercise, 64, MotionTokens.QuestionIn);
         });
         _entered = true;
+        Talker.Rest(CastMood.Idle);
+        if (!_viewModel.IsRedo || _redoTold) return;
+        _redoTold = true;
+        var services = IPlatformApplication.Current!.Services;
+        services.GetRequiredService<ISoundEffectService>().Play(SoundEffect.Redo);
+        services.GetRequiredService<Services.IVfOverlayService>().Toast($"{AppStrings.CungLamLaiCauSai}. {AppStrings.CungLamLaiCauSaiMoTa}", ToastTone.Info);
     }
 
     // ---------------------------------------------------------------- Chấm một câu
@@ -73,9 +89,11 @@ public partial class LessonPlayerPage : ContentPage
     private async Task OnAnswerCheckedAsync(AnswerReport report)
     {
         SemanticScreenReader.Default.Announce($"{report.Title}. {report.Message}");
+        Feedback.AskWhy = Services.Plans.PlanStore.MayAskAi && _viewModel.AskableAnswer is { } asked ? () => AskFlashySheet.ShowAsync(asked.Exercise, asked.Answer) : null;
         _ = Feedback.ShowAsync(report);
         LessonProgress.Tone = report.Combo.IsHot ? ComponentTone.Warning : ComponentTone.Success;
         _ = _combo.ShowAsync(report.Combo);
+        if (Talker.IsVisible) _ = Talker.ReactAsync(report.Outcome == AnswerOutcome.Wrong ? CastMood.Sad : CastMood.Happy);
 
         if (report.Outcome == AnswerOutcome.Wrong)
         {

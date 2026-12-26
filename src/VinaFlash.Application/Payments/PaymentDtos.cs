@@ -33,4 +33,7 @@ public sealed record PaymentOrderDto(
     DateTime ExpiresAtUtc,
     DateTime? PaidAtUtc,
     int SecondsLeft,
-    PaymentTransferDto? Transfer);
+    PaymentTransferDto? Transfer,
+    ProductKind Kind = ProductKind.Gems,
+    PlanTier Tier = PlanTier.Free,
+    int DurationDays = 0);

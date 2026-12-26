@@ -14,9 +14,60 @@ import {
   Button,
   EmptyState,
   ErrorBanner,
+  Input,
+  Select,
   Skeleton,
   SurfaceCard,
 } from "@/components/ui/primitives";
+
+/** Tặng gói hoặc chỉnh năng lượng. Mã chống trùng chỉ đổi sau khi thành công, bấm lại khi mất mạng không tặng hai lần. */
+function GrantCard({ userId }: { userId: string }) {
+  const [tier, setTier] = React.useState("1");
+  const [days, setDays] = React.useState(30);
+  const [energy, setEnergy] = React.useState(15);
+  const [reason, setReason] = React.useState("");
+  const key = React.useRef("");
+  const grant = useMutation({
+    mutationFn: (kind: "grant" | "energy") => {
+      key.current ||= crypto.randomUUID();
+      const body = kind === "grant" ? { tier: Number(tier), days } : { amount: energy };
+      return apiFetch(`/api/admin/plans/users/${userId}/${kind}`, { method: "POST", body: JSON.stringify({ ...body, reason: reason.trim(), idempotencyKey: key.current }) });
+    },
+    onSuccess: () => {
+      key.current = "";
+      setReason("");
+      toast.success("Đã xong.");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const blocked = grant.isPending || reason.trim().length < 5;
+  const edit = (set: () => void) => {
+    key.current = "";
+    set();
+  };
+  return (
+    <SurfaceCard className="space-y-3">
+      <h2 className="text-sm font-semibold">Tặng gói, chỉnh năng lượng</h2>
+      <Input placeholder="Lý do, tối thiểu 5 ký tự, sẽ được ghi vào nhật ký" value={reason} onChange={(e) => edit(() => setReason(e.target.value))} />
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="space-y-1 text-xs font-bold">Gói
+          <Select value={tier} onChange={(e) => edit(() => setTier(e.target.value))}>
+            <option value="1">Pro</option>
+            <option value="2">Max</option>
+          </Select>
+        </label>
+        <label className="space-y-1 text-xs font-bold">Số ngày
+          <Input type="number" min={1} max={3650} value={days} onChange={(e) => edit(() => setDays(Number(e.target.value)))} />
+        </label>
+        <Button disabled={blocked} onClick={() => grant.mutate("grant")}>Tặng gói</Button>
+        <label className="space-y-1 text-xs font-bold">Năng lượng (âm là trừ)
+          <Input type="number" min={-1000} max={1000} value={energy} onChange={(e) => edit(() => setEnergy(Number(e.target.value)))} />
+        </label>
+        <Button variant="outlined" disabled={blocked} onClick={() => grant.mutate("energy")}>Chỉnh năng lượng</Button>
+      </div>
+    </SurfaceCard>
+  );
+}
 
 export default function UserDetailPage() {
   const params = useParams<{ id: string }>();
@@ -103,6 +154,8 @@ export default function UserDetailPage() {
           </p>
         </SurfaceCard>
       </div>
+
+      <GrantCard userId={params.id} />
 
       <SurfaceCard>
         <h2 className="mb-3 text-sm font-semibold">Lịch sử hoàn thành bài học gần nhất</h2>

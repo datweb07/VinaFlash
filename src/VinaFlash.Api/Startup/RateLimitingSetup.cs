@@ -24,6 +24,7 @@ public static class RateLimitingSetup
     public const string InternalJobs = "internal-jobs";
     public const string PaymentCreate = "payment-create";
     public const string PaymentCheck = "payment-check";
+    public const string EnergyChange = "energy-change";
     public const string PaymentWebhook = "payment-webhook";
 
     public static IServiceCollection AddVinaFlashRateLimiting(this IServiceCollection services, bool disabled)
@@ -53,6 +54,7 @@ public static class RateLimitingSetup
             AddFixedWindow(InternalJobs, 10, minute, perIp: true);
             AddFixedWindow(PaymentCreate, 10, minute, perIp: false);
             AddFixedWindow(PaymentCheck, 12, minute, perIp: false);
+            AddFixedWindow(EnergyChange, 60, minute, perIp: false);
             AddFixedWindow(PaymentWebhook, 300, minute, perIp: true);
             AddFixedWindow(AttemptSubmit, 30, minute, perIp: false);
             AddFixedWindow(ShopPurchase, 20, minute, perIp: false);

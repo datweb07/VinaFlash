@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VinaFlash.Domain.Entities;
+using VinaFlash.Domain.Enums;
 
 namespace VinaFlash.Infrastructure.Server.Persistence.Seed;
 
@@ -18,7 +19,12 @@ public static class TopUpSeeder
             new() { Code = "small", Name = "Túi nhỏ", PriceVnd = 19_000, Gems = 100, SortOrder = 1 },
             new() { Code = "medium", Name = "Túi vừa", PriceVnd = 49_000, Gems = 280, SortOrder = 2 },
             new() { Code = "large", Name = "Rương lớn", PriceVnd = 99_000, Gems = 600, SortOrder = 3 },
-            new() { Code = "test", Name = "Gói thử của quản trị", PriceVnd = 2_000, Gems = 1, SortOrder = 99, AdminOnly = true }
+            new() { Code = "test", Name = "Gói thử của quản trị", PriceVnd = 2_000, Gems = 1, SortOrder = 99, AdminOnly = true },
+            // Chỉ hiện khi quản trị viên bật bán gói trong cấu hình planRules
+            new() { Code = "pro-30", Name = "Pro 1 tháng", Kind = ProductKind.Plan, Tier = PlanTier.Pro, DurationDays = 30, PriceVnd = 49_000, SortOrder = 11 },
+            new() { Code = "pro-365", Name = "Pro 1 năm", Kind = ProductKind.Plan, Tier = PlanTier.Pro, DurationDays = 365, PriceVnd = 399_000, SortOrder = 12 },
+            new() { Code = "max-30", Name = "Max 1 tháng", Kind = ProductKind.Plan, Tier = PlanTier.Max, DurationDays = 30, PriceVnd = 99_000, SortOrder = 21 },
+            new() { Code = "max-365", Name = "Max 1 năm", Kind = ProductKind.Plan, Tier = PlanTier.Max, DurationDays = 365, PriceVnd = 799_000, SortOrder = 22 }
         ];
 
         var existing = await db.TopUpPackages.IgnoreQueryFilters().Select(p => p.Code).ToListAsync(ct);

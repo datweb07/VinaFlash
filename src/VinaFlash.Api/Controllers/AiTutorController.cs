@@ -42,9 +42,7 @@ public sealed class AiTutorController : ControllerBase
         var result = await _aiTutorService.StartSessionAsync(User.GetUserId(), request, ct);
         if (!result.IsSuccess)
         {
-            int status = result.ErrorCode == "AI_TUTOR_DISABLED"
-                ? StatusCodes.Status503ServiceUnavailable
-                : StatusCodes.Status400BadRequest;
+            int status = StatusOf(result.ErrorCode);
             return Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: status);
         }
 
@@ -80,18 +78,32 @@ public sealed class AiTutorController : ControllerBase
         var result = await _aiTutorService.SendMessageAsync(User.GetUserId(), sessionId, request, ct);
         if (!result.IsSuccess)
         {
-            int status = result.ErrorCode switch
-            {
-                "AI_TUTOR_DISABLED" or "AI_NETWORK_ERROR" or "AI_TIMEOUT" or "AI_PROVIDER_ERROR" or "AI_GLOBAL_BUDGET_CAP"
-                    => StatusCodes.Status503ServiceUnavailable,
-                "AI_DAILY_QUOTA_EXCEEDED" => StatusCodes.Status429TooManyRequests,
-                "SESSION_NOT_FOUND" => StatusCodes.Status404NotFound,
-                _ => StatusCodes.Status400BadRequest
-            };
+            int status = StatusOf(result.ErrorCode);
             return Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: status);
         }
 
         return Ok(result.Value);
+    }
+
+    private static int StatusOf(string? code) => code switch
+    {
+        "AI_TUTOR_DISABLED" or "AI_NETWORK_ERROR" or "AI_TIMEOUT" or "AI_PROVIDER_ERROR" or "AI_GLOBAL_BUDGET_CAP" => StatusCodes.Status503ServiceUnavailable,
+        "AI_DAILY_QUOTA_EXCEEDED" => StatusCodes.Status429TooManyRequests,
+        "AI_PLAN_REQUIRED" or "AI_CONSENT_REQUIRED" => StatusCodes.Status403Forbidden,
+        "SESSION_NOT_FOUND" or "EXERCISE_NOT_FOUND" => StatusCodes.Status404NotFound,
+        _ => StatusCodes.Status400BadRequest
+    };
+
+    /// <summary>Vì sao mình sai câu này, hoặc hỏi thêm về câu đó.</summary>
+    [HttpPost("explain")]
+    [RequiresSocialAge]
+    [ProducesResponseType(typeof(AiExplanationDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Explain([FromBody] AiExplainRequest request, CancellationToken ct)
+    {
+        var result = await _aiTutorService.ExplainAsync(User.GetUserId(), request, ct);
+        return result.IsSuccess
+            ? Ok(result.Value)
+            : Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: StatusOf(result.ErrorCode));
     }
 
     [HttpPost("sessions/{sessionId:guid}/practice-drill")]

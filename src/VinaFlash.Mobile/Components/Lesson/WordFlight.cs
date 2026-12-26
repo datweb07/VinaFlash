@@ -50,7 +50,7 @@ public static class WordFlight
         }
     }
 
-    private static Point Place(VisualElement view, VisualElement root)
+    internal static Point Place(VisualElement view, VisualElement root)
     {
         double x = 0, y = 0;
         for (Element? at = view; at is VisualElement here && here != root; at = here.Parent)

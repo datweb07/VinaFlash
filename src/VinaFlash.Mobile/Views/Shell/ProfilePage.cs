@@ -134,6 +134,13 @@ public sealed class ProfilePage : VfPage
             Body.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = row });
         }
 
+        var plans = Service<Services.Plans.PlanStore>();
+        if (plans.Sells || plans.Mine.Tier != VinaFlash.Domain.Enums.PlanTier.Free) Body.Add(Row(VfIcons.Plan, AppStrings.GoiHoc, "plans"));
+        if (plans.Mine.ProCosmetics)
+        {
+            Body.Add(new ListRow { IconSource = VfIcons.Outfit, Title = AppStrings.AoCuaFlashy, Command = Safely.Command(Services.Plans.FlashyOutfit.ChooseAsync) });
+        }
+
         Body.Add(Row(VfIcons.Badges, AppStrings.SeeAllBadges, "badges"));
         Body.Add(Row(VfIcons.Skills, AppStrings.ProfileSkills, "personalization"));
 

@@ -1,9 +1,13 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.AiTutor;
+using VinaFlash.Application.Characters;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Plans;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Infrastructure.Server.Persistence;
@@ -19,23 +23,60 @@ public sealed class AiTutorService : IAiTutorService
     private readonly IDateTimeProvider _clock;
     private readonly IAuditLogService _audit;
     private readonly IAgeGuard _ageGuard;
+    private readonly IEntitlementService _entitlements;
 
     public AiTutorService(
         AppDbContext db,
         IAiTutor provider,
         IDateTimeProvider clock,
         IAuditLogService audit,
-        IAgeGuard ageGuard)
+        IAgeGuard ageGuard,
+        IEntitlementService entitlements)
     {
         _db = db;
         _provider = provider;
         _clock = clock;
         _audit = audit;
         _ageGuard = ageGuard;
+        _entitlements = entitlements;
     }
 
     public IReadOnlyList<AiTutorScenarioDto> GetScenarios()
         => AiTutorPolicyAndGuardEngine.GetScenarios();
+
+    /// <param name="Limit">Số lượt mỗi ngày.</param>
+    /// <param name="Everything">Được gọi thoại, hỏi giải thích và mở bao nhiêu cuộc trò chuyện cũng được.</param>
+    /// <param name="FreeSessions">Khi không có trọn quyền: số cuộc trò chuyện thử trong 7 ngày.</param>
+    private sealed record Access(int Limit, bool Everything, int FreeSessions);
+
+    /// <summary>Chưa bán Max thì AI mở cho mọi người như trước giờ. Bán rồi thì người chưa mua được thử vài cuộc mỗi tuần.</summary>
+    private async Task<Access> AccessAsync(Guid userId, AiTutorFlags flags, CancellationToken ct)
+    {
+        var rights = await _entitlements.GetAsync(userId, ct);
+        if (rights.AiChat) return new Access(Math.Max(rights.AiTurnsPerDay, flags.DailyTurnLimit), true, 0);
+        var rules = await _entitlements.GetRulesAsync(ct);
+        return new Access(flags.DailyTurnLimit, !rules.SellMax, rules.FreeAiSessionsPerWeek);
+    }
+
+    /// <param name="current">Cuộc đang nói. Cuộc thử đã bắt đầu thì được nói tiếp trong ngày.</param>
+    private async Task<bool> CanChatAsync(Guid userId, Access access, AiTutorSession? current, CancellationToken ct)
+    {
+        if (access.Everything) return true;
+        var now = _clock.UtcNow;
+        if (current is { TurnCount: > 0 }) return current.CreatedAt > now.AddDays(-1);
+        var since = now.AddDays(-7);
+        return await _db.AiTutorSessions.CountAsync(s => s.UserId == userId && s.CreatedAt > since && s.TurnCount > 0, ct) < access.FreeSessions;
+    }
+
+    private const string ConsentRequired = "AI_CONSENT_REQUIRED";
+    private const string ConsentMessage = "Cần bạn đồng ý trước khi gửi câu chữ cho dịch vụ AI. Bật trong Cài đặt, mục Quyền riêng tư.";
+
+    /// <summary>Chính sách quyền riêng tư hứa chỉ gửi cho nhà cung cấp AI khi người học đã đồng ý.</summary>
+    private Task<bool> HasConsentAsync(Guid userId, CancellationToken ct) =>
+        _db.UserPrivacyCompliances.AsNoTracking().AnyAsync(c => c.UserId == userId && c.AiTutorConsentGranted, ct);
+
+    private const string PlanRequired = "AI_PLAN_REQUIRED";
+    private const string PlanMessage = "Bạn đã dùng cuộc trò chuyện thử của tuần này. Tuần sau lại có, hoặc xem gói Max để nói chuyện mỗi ngày.";
 
     public async Task<AiTutorQuotaDto> GetQuotaAsync(Guid userId, CancellationToken ct = default)
     {
@@ -44,8 +85,10 @@ public sealed class AiTutorService : IAiTutorService
         var usage = await _db.AiTutorUsageLogs.AsNoTracking()
             .FirstOrDefaultAsync(u => u.UserId == userId && u.UsageDateUtc == today, ct);
 
+        var access = await AccessAsync(userId, flags, ct);
+        bool canChat = await CanChatAsync(userId, access, null, ct);
         int used = usage?.TurnsUsed ?? 0;
-        int remaining = Math.Max(0, flags.DailyTurnLimit - used);
+        int remaining = Math.Max(0, access.Limit - used);
         bool restricted = await _ageGuard.IsRestrictedAsync(userId, ct);
         bool available = AiTutorPolicyAndGuardEngine.IsTutorAvailable(flags.IsEnabled, flags.IsEmergencyDisabled);
 
@@ -57,17 +100,20 @@ public sealed class AiTutorService : IAiTutorService
                 : "AI Gia sư hiện đang TẮT.")
             : remaining == 0
                 ? "Bạn đã dùng hết lượt AI Gia sư hôm nay. Quay lại vào ngày mai nhé!"
-                : $"Còn {remaining}/{flags.DailyTurnLimit} lượt hội thoại AI hôm nay.";
+                : !canChat ? PlanMessage : $"Còn {remaining}/{access.Limit} lượt hội thoại AI hôm nay.";
 
         return new AiTutorQuotaDto(
             IsFeatureEnabled: flags.IsEnabled && !restricted,
             IsEmergencyDisabled: flags.IsEmergencyDisabled,
-            DailyTurnLimit: flags.DailyTurnLimit,
+            DailyTurnLimit: access.Limit,
             TurnsUsedToday: used,
             TurnsRemainingToday: remaining,
             EstimatedCostTodayUsd: usage?.TotalEstimatedCostUsd ?? 0m,
             ProviderName: _provider.ProviderName,
-            NoticeVi: notice);
+            NoticeVi: notice,
+            CanChat: canChat,
+            CanCall: access.Everything,
+            CanExplain: access.Everything);
     }
 
     public async Task<Result<AiTutorSessionDto>> StartSessionAsync(
@@ -85,12 +131,20 @@ public sealed class AiTutorService : IAiTutorService
                     : "Tính năng AI Gia sư hiện chưa được bật.");
         }
 
+        if (!await HasConsentAsync(userId, ct)) return Result<AiTutorSessionDto>.Failure(ConsentRequired, ConsentMessage);
+
         var scenario = AiTutorPolicyAndGuardEngine.FindScenario(request.ScenarioCode);
         if (scenario is null)
         {
             return Result<AiTutorSessionDto>.Failure("INVALID_SCENARIO", "Không tìm thấy tình huống hội thoại.");
         }
 
+        if (!await CanChatAsync(userId, await AccessAsync(userId, flags, ct), null, ct))
+        {
+            return Result<AiTutorSessionDto>.Failure(PlanRequired, PlanMessage);
+        }
+
+        scenario = AiTutorPolicyAndGuardEngine.WithCharacter(scenario, Cast.Find(request.Character));
         var now = _clock.UtcNow;
         var level = AiTutorPolicyAndGuardEngine.NormalizeCefrLevel(request.CefrLevel, scenario.DefaultCefrLevel);
 
@@ -157,6 +211,8 @@ public sealed class AiTutorService : IAiTutorService
                     : "Tính năng AI Gia sư hiện chưa được bật.");
         }
 
+        if (!await HasConsentAsync(userId, ct)) return Result<AiTutorTurnResponse>.Failure(ConsentRequired, ConsentMessage);
+
         var session = await _db.AiTutorSessions
             .Include(s => s.Messages.OrderBy(m => m.CreatedAt))
             .FirstOrDefaultAsync(s => s.Id == sessionId && s.UserId == userId, ct);
@@ -178,7 +234,7 @@ public sealed class AiTutorService : IAiTutorService
                     .FirstOrDefault(m => m.Role == AiTutorRole.Assistant && m.CreatedAt >= existingUserMsg.CreatedAt);
                 if (existingReply is not null)
                 {
-                    var existingCorrection = DeserializeCorrection(existingReply.GentleCorrectionJson);
+                    var existingCorrection = ReadNotes(existingReply.GentleCorrectionJson)?.Correction;
                     var existingDrill = existingCorrection is not null
                         ? AiTutorPolicyAndGuardEngine.BuildPracticeDrillFromCorrection(existingCorrection)
                         : null;
@@ -208,30 +264,22 @@ public sealed class AiTutorService : IAiTutorService
         var userUsage = await _db.AiTutorUsageLogs
             .FirstOrDefaultAsync(u => u.UserId == userId && u.UsageDateUtc == today, ct);
 
-        if (userUsage is not null && userUsage.TurnsUsed >= flags.DailyTurnLimit)
+        var access = await AccessAsync(userId, flags, ct);
+        if (!await CanChatAsync(userId, access, session, ct))
         {
-            return Result<AiTutorTurnResponse>.Failure(
-                "AI_DAILY_QUOTA_EXCEEDED",
-                $"Bạn đã dùng hết {flags.DailyTurnLimit} lượt AI Gia sư hôm nay. Hãy quay lại vào ngày mai nhé!");
+            return Result<AiTutorTurnResponse>.Failure(PlanRequired, PlanMessage);
         }
 
-        var todayCosts = await _db.AiTutorUsageLogs.AsNoTracking()
-            .Where(u => u.UsageDateUtc == today)
-            .Select(u => u.TotalEstimatedCostUsd)
-            .ToListAsync(ct);
-        var globalCostToday = todayCosts.Sum();
-
-        if (globalCostToday >= flags.DailyGlobalCostCapUsd)
+        if (await OverLimitAsync(userUsage, access, flags, today, ct) is { } over)
         {
-            return Result<AiTutorTurnResponse>.Failure(
-                "AI_GLOBAL_BUDGET_CAP",
-                "Hệ thống AI Gia sư đã chạm ngân sách an toàn trong ngày. Vui lòng thử lại vào ngày mai.");
+            return Result<AiTutorTurnResponse>.Failure(over.Code, over.Message);
         }
 
-        var scenario = AiTutorPolicyAndGuardEngine.FindScenario(session.ScenarioCode)
-            ?? AiTutorPolicyAndGuardEngine.GetScenarios()[0];
+        var member = Cast.All.FirstOrDefault(c => c.Name == session.PersonaName);
+        var scenario = AiTutorPolicyAndGuardEngine.WithCharacter(
+            AiTutorPolicyAndGuardEngine.FindScenario(session.ScenarioCode) ?? AiTutorPolicyAndGuardEngine.GetScenarios()[0], member);
 
-        var systemPrompt = AiTutorPolicyAndGuardEngine.BuildSafeSystemPrompt(scenario, session.CefrLevel);
+        var systemPrompt = AiTutorPolicyAndGuardEngine.BuildSafeSystemPrompt(scenario, session.CefrLevel, member);
         var history = session.Messages
             .OrderBy(m => m.CreatedAt)
             .TakeLast(10)
@@ -251,7 +299,13 @@ public sealed class AiTutorService : IAiTutorService
         }
 
         // 5. Kiểm duyệt đầu ra trước khi lưu & hiển thị
-        var outputCheck = AiTutorPolicyAndGuardEngine.ModerateOutput(providerRes.ReplyEn);
+        var (spoken, notes) = AiTutorPolicyAndGuardEngine.Unpack(providerRes.ReplyEn);
+        if (providerRes.GentleCorrection is { } fix)
+        {
+            notes = notes with { OriginalPhrase = fix.OriginalPhrase, SuggestedPhrase = fix.SuggestedPhrase, ExplanationVi = fix.ExplanationVi, GrammarTipVi = fix.GrammarTipVi };
+        }
+
+        var outputCheck = AiTutorPolicyAndGuardEngine.ModerateOutput(spoken);
         var costUsd = AiTutorPolicyAndGuardEngine.EstimateCostUsd(
             providerRes.PromptTokens, providerRes.CompletionTokens, providerRes.ProviderName);
 
@@ -272,10 +326,8 @@ public sealed class AiTutorService : IAiTutorService
         {
             SessionId = session.Id,
             Role = AiTutorRole.Assistant,
-            Content = outputCheck.SanitizedText,
-            GentleCorrectionJson = providerRes.GentleCorrection is null
-                ? null
-                : JsonSerializer.Serialize(providerRes.GentleCorrection, JsonOpts),
+            Content = outputCheck.SanitizedText.Length > 2000 ? outputCheck.SanitizedText[..2000] : outputCheck.SanitizedText,
+            GentleCorrectionJson = notes.IsEmpty ? null : JsonSerializer.Serialize(notes, JsonOpts),
             PromptTokens = providerRes.PromptTokens,
             CompletionTokens = providerRes.CompletionTokens,
             EstimatedCostUsd = costUsd,
@@ -291,44 +343,113 @@ public sealed class AiTutorService : IAiTutorService
         session.EstimatedCostUsd += costUsd;
         session.MarkUpdated(now);
 
-        if (userUsage is null)
-        {
-            userUsage = new AiTutorUsageLog
-            {
-                UserId = userId,
-                UsageDateUtc = today,
-                TurnsUsed = 1,
-                TotalPromptTokens = providerRes.PromptTokens,
-                TotalCompletionTokens = providerRes.CompletionTokens,
-                TotalEstimatedCostUsd = costUsd,
-                CreatedAt = now,
-                UpdatedAt = now
-            };
-            _db.AiTutorUsageLogs.Add(userUsage);
-        }
-        else
-        {
-            userUsage.TurnsUsed += 1;
-            userUsage.TotalPromptTokens += providerRes.PromptTokens;
-            userUsage.TotalCompletionTokens += providerRes.CompletionTokens;
-            userUsage.TotalEstimatedCostUsd += costUsd;
-            userUsage.MarkUpdated(now);
-        }
-
+        Charge(userId, userUsage, today, providerRes, costUsd, now);
         await _db.SaveChangesAsync(ct);
 
-        var drill = providerRes.GentleCorrection is not null
-            ? AiTutorPolicyAndGuardEngine.BuildPracticeDrillFromCorrection(providerRes.GentleCorrection)
-            : null;
+        var drill = notes.Correction is { } correction ? AiTutorPolicyAndGuardEngine.BuildPracticeDrillFromCorrection(correction) : null;
         var quota = await GetQuotaAsync(userId, ct);
 
         return Result<AiTutorTurnResponse>.Success(new AiTutorTurnResponse(
             MapSession(session),
             MapMessage(userMsg),
             MapMessage(assistantMsg),
-            providerRes.GentleCorrection,
+            notes.Correction,
             drill,
             quota));
+    }
+
+    /// <summary>Hết lượt của người này, hoặc cả hệ thống đã chạm ngân sách trong ngày.</summary>
+    private async Task<(string Code, string Message)?> OverLimitAsync(AiTutorUsageLog? usage, Access access, AiTutorFlags flags, DateOnly today, CancellationToken ct)
+    {
+        if (usage is not null && usage.TurnsUsed >= access.Limit)
+        {
+            return ("AI_DAILY_QUOTA_EXCEEDED", $"Bạn đã dùng hết {access.Limit} lượt AI hôm nay. Mai lại có lượt mới nhé!");
+        }
+
+        var costs = await _db.AiTutorUsageLogs.AsNoTracking().Where(u => u.UsageDateUtc == today).Select(u => u.TotalEstimatedCostUsd).ToListAsync(ct);
+        return costs.Sum() >= flags.DailyGlobalCostCapUsd ? ("AI_GLOBAL_BUDGET_CAP", "Hôm nay AI đã phục vụ hết khả năng. Bạn quay lại vào ngày mai nhé.") : null;
+    }
+
+    private void Charge(Guid userId, AiTutorUsageLog? usage, DateOnly today, AiTutorProviderResponse reply, decimal cost, DateTime now)
+    {
+        if (usage is null)
+        {
+            _db.AiTutorUsageLogs.Add(usage = new AiTutorUsageLog { UserId = userId, UsageDateUtc = today, CreatedAt = now });
+        }
+
+        usage.TurnsUsed += 1;
+        usage.TotalPromptTokens += reply.PromptTokens;
+        usage.TotalCompletionTokens += reply.CompletionTokens;
+        usage.TotalEstimatedCostUsd += cost;
+        usage.MarkUpdated(now);
+    }
+
+    public async Task<Result<AiExplanationDto>> ExplainAsync(Guid userId, AiExplainRequest request, CancellationToken ct = default)
+    {
+        static Result<AiExplanationDto> Fail(string code, string message) => Result<AiExplanationDto>.Failure(code, message);
+
+        var flags = await ReadFlagsAsync(ct);
+        if (!AiTutorPolicyAndGuardEngine.IsTutorAvailable(flags.IsEnabled, flags.IsEmergencyDisabled)) return Fail("AI_TUTOR_DISABLED", "AI đang nghỉ. Bạn thử lại sau nhé.");
+        if (!await HasConsentAsync(userId, ct)) return Fail(ConsentRequired, ConsentMessage);
+        var access = await AccessAsync(userId, flags, ct);
+        if (!access.Everything) return Fail(PlanRequired, "Giải thích cặn kẽ từng câu sai là quyền lợi của gói Max.");
+
+        var exercise = await _db.Exercises.AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == request.ExerciseId && e.Lesson!.Status == ContentStatus.Published, ct);
+        if (exercise is null) return Fail("EXERCISE_NOT_FOUND", "Không tìm thấy câu này.");
+
+        string answer = (request.Answer ?? string.Empty).Trim(), question = (request.Question ?? string.Empty).Trim();
+        foreach (string text in new[] { answer, question }.Where(t => t.Length > 0))
+        {
+            var check = AiTutorPolicyAndGuardEngine.ModerateInput(text);
+            if (check.Outcome != AiModerationOutcome.Allowed) return Fail("MODERATION_INPUT_BLOCKED", check.ReasonVi ?? "Nội dung không phù hợp.");
+        }
+
+        // Cùng một câu, cùng một kiểu sai thì cùng một lời giải: không gọi AI lại, không trừ lượt
+        string key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{exercise.Prompt}\n{exercise.PayloadJson}\n{answer.ToLowerInvariant()}")));
+        var shared = await _db.AiExplanations.FirstOrDefaultAsync(e => e.ExerciseId == exercise.Id && e.ContentKey == key, ct);
+        if (question.Length == 0 && shared is not null)
+        {
+            shared.Uses++;
+            await _db.SaveChangesAsync(ct);
+            return Result<AiExplanationDto>.Success(new AiExplanationDto(shared.TextVi, await GetQuotaAsync(userId, ct)));
+        }
+
+        var today = DateOnly.FromDateTime(_clock.UtcNow);
+        var usage = await _db.AiTutorUsageLogs.FirstOrDefaultAsync(u => u.UserId == userId && u.UsageDateUtc == today, ct);
+        if (await OverLimitAsync(usage, access, flags, today, ct) is { } over) return Fail(over.Code, over.Message);
+
+        string payload = exercise.PayloadJson.Length > 1500 ? exercise.PayloadJson[..1500] : exercise.PayloadJson;
+        string about = $"Exercise: {exercise.Prompt}\nExercise data: {payload}\nEditor's note: {exercise.Explanation}\nLearner's answer: {(answer.Length == 0 ? "(none)" : answer)}";
+        AiTutorConversationTurn[] history = question.Length == 0 ? [] :
+            [new(AiTutorRole.User, about), new(AiTutorRole.Assistant, shared?.TextVi ?? exercise.Explanation ?? "Bạn muốn hỏi thêm chỗ nào?")];
+        var reply = await _provider.GenerateReplyAsync(new AiTutorProviderRequest(
+            AiTutorPolicyAndGuardEngine.BuildExplainPrompt(), AiTutorPolicyAndGuardEngine.Explaining, "A2", history, question.Length == 0 ? about : question), ct);
+        if (!reply.IsSuccess) return Fail(reply.ErrorCode ?? "AI_PROVIDER_ERROR", reply.ErrorMessage ?? "AI đang nghỉ một lát. Bạn thử lại sau nhé.");
+
+        var now = _clock.UtcNow;
+        Charge(userId, usage, today, reply, AiTutorPolicyAndGuardEngine.EstimateCostUsd(reply.PromptTokens, reply.CompletionTokens, reply.ProviderName), now);
+        var output = AiTutorPolicyAndGuardEngine.ModerateOutput(reply.ReplyEn);
+        string textVi = output.SanitizedText.Length > 2000 ? output.SanitizedText[..2000] : output.SanitizedText;
+        await _db.SaveChangesAsync(ct);
+        if (output.Outcome != AiModerationOutcome.Allowed) return Fail("AI_PROVIDER_ERROR", "AI chưa giải thích được câu này. Bạn xem lại đáp án nhé.");
+
+        if (question.Length == 0)
+        {
+            var saved = new AiExplanation { ExerciseId = exercise.Id, ContentKey = key, TextVi = textVi, ProviderName = reply.ProviderName, Uses = 1, CreatedAt = now, UpdatedAt = now };
+            _db.AiExplanations.Add(saved);
+            try
+            {
+                await _db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException)
+            {
+                // Người khác vừa hỏi đúng câu này: giữ bản của họ, người này vẫn đọc bản vừa soạn
+                _db.Entry(saved).State = EntityState.Detached;
+            }
+        }
+
+        return Result<AiExplanationDto>.Success(new AiExplanationDto(textVi, await GetQuotaAsync(userId, ct)));
     }
 
     public async Task<Result<AiTutorPracticeDrillDto>> GeneratePracticeFromSessionAsync(
@@ -346,12 +467,7 @@ public sealed class AiTutorService : IAiTutorService
             return Result<AiTutorPracticeDrillDto>.Failure("SESSION_NOT_FOUND", "Không tìm thấy phiên hội thoại.");
         }
 
-        var latestCorrectionMsg = session.Messages
-            .FirstOrDefault(m => !string.IsNullOrWhiteSpace(m.GentleCorrectionJson));
-
-        var correction = latestCorrectionMsg is not null
-            ? DeserializeCorrection(latestCorrectionMsg.GentleCorrectionJson)
-            : null;
+        var correction = session.Messages.Select(m => ReadNotes(m.GentleCorrectionJson)?.Correction).FirstOrDefault(c => c is not null);
 
         if (correction is null)
         {
@@ -488,21 +604,18 @@ public sealed class AiTutorService : IAiTutorService
             s.CreatedAt,
             s.Messages.OrderBy(m => m.CreatedAt).Select(MapMessage).ToList());
 
-    private static AiTutorMessageDto MapMessage(AiTutorMessage m) =>
-        new(
-            m.Id,
-            m.Role,
-            m.Content,
-            DeserializeCorrection(m.GentleCorrectionJson),
-            m.UsedVoiceInput,
-            m.CreatedAt);
+    private static AiTutorMessageDto MapMessage(AiTutorMessage m)
+    {
+        var notes = ReadNotes(m.GentleCorrectionJson);
+        return new(m.Id, m.Role, m.Content, notes?.Correction, m.UsedVoiceInput, m.CreatedAt, notes?.Hints, notes?.Words);
+    }
 
-    private static AiTutorCorrectionDto? DeserializeCorrection(string? json)
+    private static AiTutorNotes? ReadNotes(string? json)
     {
         if (string.IsNullOrWhiteSpace(json)) return null;
         try
         {
-            return JsonSerializer.Deserialize<AiTutorCorrectionDto>(json, JsonOpts);
+            return JsonSerializer.Deserialize<AiTutorNotes>(json, JsonOpts);
         }
         catch
         {

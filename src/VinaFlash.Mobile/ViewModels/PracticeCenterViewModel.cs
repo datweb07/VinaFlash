@@ -343,8 +343,20 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         StartSessionAsync(new PracticeSessionRequest(PracticeMode.SmartDaily, DurationMinutes: SelectedDurationMinutes));
 
     [RelayCommand]
-    private Task StartMistakeNotebookSessionAsync() =>
-        StartSessionAsync(new PracticeSessionRequest(PracticeMode.MistakeNotebook, DurationMinutes: SelectedDurationMinutes));
+    private async Task StartMistakeNotebookSessionAsync() =>
+        await StartSessionAsync(new PracticeSessionRequest(PracticeMode.MistakeNotebook, Topic: await PickMistakeTopicAsync(), DurationMinutes: SelectedDurationMinutes));
+
+    /// <summary>Người có quyền thì được chọn sửa lỗi của một chủ đề; bỏ qua hay không có quyền thì ôn tất cả như trước giờ.</summary>
+    private async Task<string?> PickMistakeTopicAsync()
+    {
+        var services = IPlatformApplication.Current!.Services;
+        if (IsOfflineMode || !services.GetRequiredService<Services.Plans.PlanStore>().Mine.MistakesByTopic) return null;
+        var topics = (await _apiClient.GetPracticeMistakesAsync(100)).Value?.GroupBy(m => m.Topic).OrderByDescending(g => g.Count()).Take(12).ToList();
+        if (topics is not { Count: > 1 }) return null;
+        var labels = topics.Select(g => $"{g.Key} ({g.Count()})").ToList();
+        string? picked = await services.GetRequiredService<Services.IVfDialogService>().ChooseAsync(AppStrings.SuaLoiTheoChuDe, labels, AppStrings.TatCaChuDe);
+        return picked is null ? null : topics[labels.IndexOf(picked)].Key;
+    }
 
     [RelayCommand]
     private Task StartUnitReviewAsync(Guid unitId) =>
@@ -817,10 +829,13 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             {
                 var dto = submitRes.Value;
                 SummaryRewardText = $"+{dto.XpAwarded} XP · +{dto.CoinsAwarded} Xu" +
+                    (dto.EnergyAwarded > 0 ? $" · {string.Format(AppStrings.CongNangLuongFormat, dto.EnergyAwarded)}" : string.Empty) +
                     (dto.HitDailyPracticeCap ? AppStrings.DaChamTranLuyenTapHom : string.Empty);
                 SummaryMistakeText = dto.NewlyResolvedMistakesCount > 0
                     ? string.Format(AppStrings.TuyetVoiBanDaKhacPhucFormat, dto.NewlyResolvedMistakesCount, dto.RemainingMistakesCount)
                     : string.Format(AppStrings.SoLoiSaiHienConCauFormat, dto.RemainingMistakesCount);
+
+                if (dto.EnergyAwarded > 0) _ = IPlatformApplication.Current?.Services.GetRequiredService<VinaFlash.Application.Energy.IEnergyClient>().RefreshAsync();
 
                 // Phát hiệu ứng thưởng GĐ1 & làm mới cache ví
                 var rewards = new List<RewardEvent>();

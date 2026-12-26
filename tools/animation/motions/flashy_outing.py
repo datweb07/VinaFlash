@@ -1,5 +1,8 @@
 """Flashy cầm cúp, đi mua đồ, cầm dây mạng bị rút. Đồ vật nằm ở rigs/flashy_props.svg."""
+from outfits import OUTFITS
+
 RIG = "flashy"
+PALETTES = OUTFITS
 EXTRA = "flashy_props"
 DROP = ("hat_santa", "hat_khan", "hat_conical")  # các dáng này không đội mũ sự kiện
 PAD = (50, 90, 50, 10)

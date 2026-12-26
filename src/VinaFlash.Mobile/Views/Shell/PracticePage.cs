@@ -1,3 +1,4 @@
+using VinaFlash.Application.Energy;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Practice;
 using VinaFlash.Application.Services;
@@ -18,6 +19,7 @@ public sealed class PracticePage : VfPage
     private readonly ListRow _tutor;
     private readonly PrimaryButton _start;
     private readonly Label _xpHint;
+    private readonly Label _energy = Styled(string.Empty, "VfLabel");
     private readonly SurfaceCard _word = new() { IsVisible = false };
 
     public PracticePage(DecksViewModel decks, IApiClient api, IHomeSnapshotService home)
@@ -31,6 +33,7 @@ public sealed class PracticePage : VfPage
         _start = new PrimaryButton { Text = AppStrings.BatDau, IsShiny = true, Command = new Command(() => Go("practice-center?start=daily")) };
         _xpHint = Styled(string.Empty, "VfCaption");
         _xpHint.IsVisible = false;
+        _energy.IsVisible = false;
 
         Body.Add(new SurfaceCard
         {
@@ -41,6 +44,7 @@ public sealed class PracticePage : VfPage
                 {
                     new FlashyView(96, FlashyMood.Listen) { HorizontalOptions = LayoutOptions.Center },
                     Styled(AppStrings.OnTapHomNay, "VfTitle"),
+                    _energy,
                     _start,
                     _xpHint
                 }
@@ -76,12 +80,14 @@ public sealed class PracticePage : VfPage
     {
         try
         {
+            await ShowEnergyAsync();
             await _decks.LoadDecksCommand.ExecuteAsync(null);
             _cards.BadgeCount = _decks.Decks.Sum(d => d.DueCards);
             await ShowWordOfDayAsync();
 
             // Gia sư chỉ hiện khi máy chủ bật
             _tutor.IsVisible = (await _home.RefreshAsync() ?? await _home.GetCachedAsync())?.AiTutorEnabled == true;
+            Services.Plans.PlanStore.HearAi(_tutor.IsVisible);
 
             var overview = await _api.GetPracticeOverviewAsync();
             _mistakes.BadgeCount = overview.IsSuccess ? overview.Value?.UnresolvedMistakesCount ?? 0 : 0;
@@ -91,6 +97,14 @@ public sealed class PracticePage : VfPage
         {
             System.Diagnostics.Debug.WriteLine(ex.Message);
         }
+    }
+
+    /// <summary>Người hết năng lượng thấy ngay ở đây có lối nhận thêm miễn phí.</summary>
+    private async Task ShowEnergyAsync()
+    {
+        var energy = await IPlatformApplication.Current!.Services.GetRequiredService<IEnergyClient>().GetAsync();
+        _energy.IsVisible = energy is { Enabled: true, IsUnlimited: false, PracticeRewardsLeft: > 0 };
+        _energy.Text = string.Format(AppStrings.MoiLuotOnFormat, energy.PracticeReward, energy.PracticeRewardsLeft);
     }
 
     /// <summary>Số XP tối đa phiên này còn nhận được. Khách hay mất mạng không được cộng nên không ghi.</summary>

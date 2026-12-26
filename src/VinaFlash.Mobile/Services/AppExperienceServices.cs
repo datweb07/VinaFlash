@@ -19,6 +19,9 @@ public interface IAppPreferencesService
     /// <summary>Tắt thì bài luyện nói chuyển sang gõ tay và không nhận nhiệm vụ nói.</summary>
     bool SpeakingEnabled { get; set; }
 
+    /// <summary>Tắt thì sau bài học không hiện màn của sự kiện theo mùa; phần thưởng vẫn nhận đủ.</summary>
+    bool ShowEventResults { get; set; }
+
     /// <summary>Ngày dùng khiên gần nhất đã được báo cho người học.</summary>
     DateOnly? LastFreezeShown { get; set; }
 }
@@ -51,6 +54,12 @@ public sealed class MauiAppPreferencesService : IAppPreferencesService
             if (value is { } dark) Preferences.Default.Set("vf_dark_mode", dark);
             else Preferences.Default.Remove("vf_dark_mode");
         }
+    }
+
+    public bool ShowEventResults
+    {
+        get => Preferences.Default.Get("vf_event_results", true);
+        set => Preferences.Default.Set("vf_event_results", value);
     }
 
     public bool OnboardingCompleted

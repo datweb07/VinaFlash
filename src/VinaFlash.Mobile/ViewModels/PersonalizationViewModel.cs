@@ -354,7 +354,7 @@ public partial class PersonalizationViewModel : BaseViewModel
     private async Task OpenDecayLessonAsync(LessonDecayReminderDto? reminder)
     {
         if (reminder is null) return;
-        await Shell.Current.GoToAsync($"lessonplayer?lessonId={reminder.LessonId}");
+        await IPlatformApplication.Current!.Services.GetRequiredService<Services.Energy.LessonGate>().EnterAsync(reminder.LessonId);
     }
 
     [RelayCommand]

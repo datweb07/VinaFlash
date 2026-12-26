@@ -44,7 +44,8 @@ public sealed class AdminPaymentsController : ControllerBase
     public sealed record PackageRevenue(string Name, long AmountVnd, int Orders);
     public sealed record ReconcileInfo(DateTime StartedAtUtc, string Status, string? Summary, string? Error);
     public sealed record PaymentOverview(bool Enabled, IReadOnlyList<string> ConfigProblems, bool CanReconcile, PeriodRevenue Today, PeriodRevenue Week,
-        PeriodRevenue Month, IReadOnlyList<PackageRevenue> ByPackage, double SuccessRate, int NeedsAttention, int MissedWebhooks, string? Warning, ReconcileInfo? LastReconcile);
+        PeriodRevenue Month, IReadOnlyList<PackageRevenue> ByPackage, double SuccessRate, int NeedsAttention, int MissedWebhooks, string? Warning, ReconcileInfo? LastReconcile,
+        PeriodRevenue GemsMonth, PeriodRevenue ProMonth, PeriodRevenue MaxMonth);
 
     [HttpGet("overview")]
     [ProducesResponseType(typeof(PaymentOverview), StatusCodes.Status200OK)]
@@ -61,8 +62,14 @@ public sealed class AdminPaymentsController : ControllerBase
         // Doanh thu tính theo giá đơn đã trả, không tính đơn đã hoàn tiền
         var paid = await _db.PaymentOrders.AsNoTracking()
             .Where(o => o.Status == PaymentOrderStatus.Paid && o.PaidAtUtc >= earliest)
-            .Select(o => new { o.PackageName, o.AmountVnd, At = o.PaidAtUtc!.Value }).ToListAsync(ct);
+            .Select(o => new { o.PackageName, o.AmountVnd, At = o.PaidAtUtc!.Value, o.Kind, o.Tier }).ToListAsync(ct);
         PeriodRevenue Since(DateTime start) => new(paid.Where(p => p.At >= start).Sum(p => (long)p.AmountVnd), paid.Count(p => p.At >= start));
+        PeriodRevenue OfKind(ProductKind kind, PlanTier tier)
+        {
+            var rows = paid.Where(p => p.At >= monthStart && p.Kind == kind && p.Tier == tier).ToList();
+            return new PeriodRevenue(rows.Sum(p => (long)p.AmountVnd), rows.Count);
+        }
+
 
         var closed = await _db.PaymentOrders.AsNoTracking()
             .Where(o => o.CreatedAt >= monthStart && o.Status != PaymentOrderStatus.Pending)
@@ -91,11 +98,13 @@ public sealed class AdminPaymentsController : ControllerBase
                 .Select(g => new PackageRevenue(g.Key, g.Sum(p => (long)p.AmountVnd), g.Count())).OrderByDescending(p => p.AmountVnd).ToList(),
             all == 0 ? 0 : Math.Round((double)closed.Where(c => c.Success).Sum(c => c.Count) / all, 3),
             await _db.PaymentEvents.CountAsync(e => e.NeedsAttention, ct) + await _db.PaymentOrders.CountAsync(o => o.Status == PaymentOrderStatus.NeedsReview, ct),
-            missed, warning, last));
+            missed, warning, last,
+            OfKind(ProductKind.Gems, PlanTier.Free), OfKind(ProductKind.Plan, PlanTier.Pro), OfKind(ProductKind.Plan, PlanTier.Max)));
     }
 
     public sealed record AdminOrderRow(Guid Id, string Code, Guid UserId, string? Email, string PackageName, int AmountVnd, long ReceivedVnd, int Gems,
-        string Status, DateTime CreatedAtUtc, DateTime? PaidAtUtc, DateTime? RefundedAtUtc, int GemsRevoked, string? AdminNote);
+        string Status, DateTime CreatedAtUtc, DateTime? PaidAtUtc, DateTime? RefundedAtUtc, int GemsRevoked, string? AdminNote,
+        ProductKind Kind, PlanTier Tier, int DurationDays);
     public sealed record AdminOrderPage(IReadOnlyList<AdminOrderRow> Items, int Total, int Page, int PageSize);
 
     [HttpGet("orders")]
@@ -121,7 +130,7 @@ public sealed class AdminPaymentsController : ControllerBase
                    select new { o, Email = u == null ? null : u.Email, Normal = u == null ? null : u.NormalizedEmail };
         if (search?.Trim().ToUpperInvariant() is { Length: > 0 } text) rows = rows.Where(r => r.o.Code.Contains(text) || (r.Normal != null && r.Normal.Contains(text)));
         return rows.OrderByDescending(r => r.o.CreatedAt).Select(r => new AdminOrderRow(r.o.Id, r.o.Code, r.o.UserId, r.Email, r.o.PackageName, r.o.AmountVnd, r.o.ReceivedVnd, r.o.Gems,
-            r.o.Status.ToString(), r.o.CreatedAt, r.o.PaidAtUtc, r.o.RefundedAtUtc, r.o.GemsRevoked, r.o.AdminNote));
+            r.o.Status.ToString(), r.o.CreatedAt, r.o.PaidAtUtc, r.o.RefundedAtUtc, r.o.GemsRevoked, r.o.AdminNote, r.o.Kind, r.o.Tier, r.o.DurationDays));
     }
 
     public sealed record TimelineEntry(DateTime AtUtc, string Title, string? Detail);
@@ -138,7 +147,7 @@ public sealed class AdminPaymentsController : ControllerBase
         var events = await _db.PaymentEvents.AsNoTracking().Where(e => e.OrderId == id).ToListAsync(ct);
         timeline.AddRange(events.Select(e => new TimelineEntry(e.TransferredAtUtc, $"Tiền vào {Money(e.AmountVnd)}",
             $"{OutcomeText(e.Outcome)}. {(e.Source == PaymentEventSource.Webhook ? "Webhook" : "Đối soát")}, {e.Gateway}. {e.ResolutionNote}".Trim())));
-        if (row.PaidAtUtc is { } paidAt) timeline.Add(new(paidAt, $"Cộng {row.Gems} kim cương", null));
+        if (row.PaidAtUtc is { } paidAt) timeline.Add(new(paidAt, row.Kind == ProductKind.Plan ? $"Mở {row.PackageName}, {row.DurationDays} ngày" : $"Cộng {row.Gems} kim cương", null));
         string key = id.ToString();
         timeline.AddRange(await _db.AuditLogs.AsNoTracking().Where(a => a.EntityType == "PaymentOrder" && a.EntityId == key)
             .Select(a => new TimelineEntry(a.CreatedAt, a.Action, a.MetadataJson)).ToListAsync(ct));
@@ -219,14 +228,16 @@ public sealed class AdminPaymentsController : ControllerBase
         return Ok(new ReconcileInfo(run.StartedAtUtc, run.Status.ToString(), run.Summary, run.Error));
     }
 
-    public sealed record AdminPackage(Guid Id, string Code, string Name, int PriceVnd, int Gems, int SortOrder, bool IsActive, bool AdminOnly);
-    public sealed record SavePackageRequest(string Code, string Name, int PriceVnd, int Gems, int SortOrder, bool IsActive, bool AdminOnly);
+    public sealed record AdminPackage(Guid Id, string Code, string Name, int PriceVnd, int Gems, int SortOrder, bool IsActive, bool AdminOnly,
+        ProductKind Kind, PlanTier Tier, int DurationDays);
+    public sealed record SavePackageRequest(string Code, string Name, int PriceVnd, int Gems, int SortOrder, bool IsActive, bool AdminOnly,
+        ProductKind Kind = ProductKind.Gems, PlanTier Tier = PlanTier.Free, int DurationDays = 0);
 
     [HttpGet("packages")]
     [ProducesResponseType(typeof(IReadOnlyList<AdminPackage>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Packages(CancellationToken ct) => Ok(await _db.TopUpPackages.AsNoTracking()
         .OrderBy(p => p.SortOrder).ThenBy(p => p.PriceVnd)
-        .Select(p => new AdminPackage(p.Id, p.Code, p.Name, p.PriceVnd, p.Gems, p.SortOrder, p.IsActive, p.AdminOnly)).ToListAsync(ct));
+        .Select(p => new AdminPackage(p.Id, p.Code, p.Name, p.PriceVnd, p.Gems, p.SortOrder, p.IsActive, p.AdminOnly, p.Kind, p.Tier, p.DurationDays)).ToListAsync(ct));
 
     [HttpPost("packages")]
     public Task<IActionResult> CreatePackage([FromBody] SavePackageRequest request, CancellationToken ct) => SavePackageAsync(null, request, ct);
@@ -238,23 +249,28 @@ public sealed class AdminPaymentsController : ControllerBase
     {
         string code = request.Code?.Trim() ?? "", name = request.Name?.Trim() ?? "";
         if (code.Length is 0 or > 40 || name.Length is 0 or > 80) return Failure("INVALID_PACKAGE", "Mã và tên gói không được trống hoặc quá dài.", StatusCodes.Status400BadRequest);
-        if (request.PriceVnd is < 1_000 or > 10_000_000 || request.Gems is < 1 or > 100_000)
+        if (request.PriceVnd is < 1_000 or > 10_000_000) return Failure("INVALID_PACKAGE", "Giá phải từ 1.000 đến 10.000.000 đồng.", StatusCodes.Status400BadRequest);
+        bool plan = request.Kind == ProductKind.Plan;
+        if (!plan && request.Gems is < 1 or > 100_000) return Failure("INVALID_PACKAGE", "Kim cương phải từ 1 đến 100.000.", StatusCodes.Status400BadRequest);
+        if (plan && (request.Tier is not (PlanTier.Pro or PlanTier.Max) || request.DurationDays is < 1 or > 3650))
         {
-            return Failure("INVALID_PACKAGE", "Giá phải từ 1.000 đến 10.000.000 đồng, kim cương từ 1 đến 100.000.", StatusCodes.Status400BadRequest);
+            return Failure("INVALID_PACKAGE", "Gói phải là Pro hoặc Max, thời hạn từ 1 đến 3650 ngày.", StatusCodes.Status400BadRequest);
         }
 
         if (await _db.TopUpPackages.IgnoreQueryFilters().AnyAsync(p => p.Code == code && p.Id != id, ct)) return Failure("PACKAGE_CODE_TAKEN", "Mã gói này đã có.");
         var now = _clock.UtcNow;
         var package = id is null ? new TopUpPackage { CreatedAt = now } : await _db.TopUpPackages.FirstOrDefaultAsync(p => p.Id == id, ct);
         if (package is null) return NotFound();
+        if (id is not null && package.Kind != request.Kind) return Failure("INVALID_PACKAGE", "Không đổi được loại hàng của gói đã có. Hãy tạo gói mới.", StatusCodes.Status400BadRequest);
         var before = new { package.Name, package.PriceVnd, package.Gems, package.IsActive, package.AdminOnly };
-        (package.Code, package.Name, package.PriceVnd, package.Gems) = (code, name, request.PriceVnd, request.Gems);
+        (package.Code, package.Name, package.PriceVnd, package.Gems) = (code, name, request.PriceVnd, plan ? 0 : request.Gems);
+        (package.Kind, package.Tier, package.DurationDays) = (request.Kind, plan ? request.Tier : PlanTier.Free, plan ? request.DurationDays : 0);
         (package.SortOrder, package.IsActive, package.AdminOnly) = (request.SortOrder, request.IsActive, request.AdminOnly);
         package.MarkUpdated(now);
         if (id is null) _db.TopUpPackages.Add(package);
         await _db.SaveChangesAsync(ct);
         await AuditAsync(id is null ? "TOPUP_PACKAGE_CREATE" : "TOPUP_PACKAGE_UPDATE", "TopUpPackage", package.Id, new { before = id is null ? null : before, after = request }, ct);
-        return Ok(new AdminPackage(package.Id, package.Code, package.Name, package.PriceVnd, package.Gems, package.SortOrder, package.IsActive, package.AdminOnly));
+        return Ok(new AdminPackage(package.Id, package.Code, package.Name, package.PriceVnd, package.Gems, package.SortOrder, package.IsActive, package.AdminOnly, package.Kind, package.Tier, package.DurationDays));
     }
 
     [HttpGet("orders.csv")]

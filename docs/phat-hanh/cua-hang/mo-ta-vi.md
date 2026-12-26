@@ -32,6 +32,12 @@ VinaFlash giúp người Việt học tiếng Anh bằng những bài ngắn, v�
 - Flashy, chú chim xanh cổ vũ bạn suốt đường học.
 
 **Giá**
-Bài học, ôn tập và giải đấu miễn phí, không quảng cáo. App có bán kim cương để đổi trang phục và tiện ích, từ 19.000 đ đến 99.000 đ mỗi gói, trả bằng chuyển khoản VietQR. Không có gói tự gia hạn.
+Toàn bộ nội dung bài học, ôn tập và giải đấu miễn phí, không quảng cáo. Mỗi bài mới dùng một phần năng lượng, bình đầy lại mỗi sáng; ôn tập không tốn và còn được cộng thêm. App có bán kim cương để đổi trang phục và tiện ích, từ 19.000 đ đến 99.000 đ mỗi gói, trả bằng chuyển khoản VietQR. Không có gói tự gia hạn.
 
 Cần Android 5.0 trở lên hoặc Windows 10 bản 1809 trở lên.
+
+## Khi bật bán gói Pro, Max
+
+Chỉ thêm đoạn này sau khi đã bật bán trong trang quản trị, thay giá cho đúng với trang Gói và năng lượng:
+
+> Gói Pro: năng lượng không giới hạn, sửa lỗi theo chủ đề, nối lại chuỗi ngày. Gói Max: thêm trò chuyện, gọi thoại và lời giải thích bằng AI, tối đa 20 lượt mỗi ngày. Trả một lần theo thời hạn, không tự gia hạn.

@@ -63,7 +63,7 @@ internal sealed class SummarySlide : ResultSlide
     public SummarySlide(SummaryScreen screen, string lessonTitle, View? extra)
     {
         _screen = screen;
-        _title = Text(screen.IsPerfect ? AppStrings.HoanHao : AppStrings.XongBai, "VfDisplay");
+        _title = Text(TitleOf(screen), "VfDisplay");
         SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.Level1);
 
         var tiles = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = DesignTokens.Space8 };
@@ -72,7 +72,7 @@ internal sealed class SummarySlide : ResultSlide
         tiles.Add(_time, 2);
 
         var hero = new Grid { HorizontalOptions = LayoutOptions.Center, Children = { _rays, _flashy } };
-        var column = Column(hero, _title, Text(lessonTitle, "VfBody", "TextSecondary"), tiles, _loot, _status);
+        var column = Column(hero, _title, Text(screen.Fixed > 0 ? string.Format(AppStrings.DaSuaCauSaiFormat, screen.Fixed) : lessonTitle, "VfBody", "TextSecondary"), tiles, _loot, _status);
         if (extra is not null) column.Add(extra);
         Content = new Grid
         {
@@ -132,7 +132,6 @@ internal sealed class SummarySlide : ResultSlide
                 }, skip));
             // Ô sau bắt đầu khi khung ô trước vừa đóng, để mắt theo từng con số một
             await Task.WhenAny(framed.Task, tiles[^1]);
-            await Motion.Delay(MotionTokens.Quick, skip);
         }
 
         await Task.WhenAll(tiles);
@@ -150,12 +149,12 @@ internal sealed class SummarySlide : ResultSlide
         _screen = screen;
         ShowStatus();
         if (old != screen.Xp) _ = Motion.CountUp(_xp.Value, old, screen.Xp, v => $"+{v}", skip: skip);
-        if (screen.Coins + screen.Gems == 0) return;
+        if (screen.Coins + screen.Gems + screen.Energy == 0) return;
 
         SemanticScreenReader.Default.Announce(string.Format(AppStrings.XuKimCuongFormat, screen.Coins, screen.Gems));
-        Play(screen.Coins > 0 ? SoundEffect.Coin : SoundEffect.Gem, skip);
+        Play(screen.Coins > 0 ? SoundEffect.Coin : screen.Gems > 0 ? SoundEffect.Gem : SoundEffect.EnergySpend, skip);
         var pops = new List<Task>();
-        foreach (var (icon, amount) in new[] { (VfIcons.Coin, screen.Coins), (VfIcons.Gem, screen.Gems) })
+        foreach (var (icon, amount) in new (Func<View>, int)[] { (() => Coin(VfIcons.Coin), screen.Coins), (() => Coin(VfIcons.Gem), screen.Gems), (() => new GraphicsView { Drawable = new JarArt { Level = 1 }, WidthRequest = 32, HeightRequest = 32 }, screen.Energy) })
         {
             if (amount <= 0) continue;
             var label = Text($"+{amount}", "VfHeading");
@@ -163,14 +162,26 @@ internal sealed class SummarySlide : ResultSlide
             var item = new HorizontalStackLayout
             {
                 Spacing = DesignTokens.Space8,
-                Children = { new Image { Source = icon, WidthRequest = 32, HeightRequest = 32 }, label }
+                Children = { icon(), label }
             };
             _loot.Add(item);
             pops.Add(Motion.PopIn(item, skip: skip));
         }
 
         await Task.WhenAll(pops);
+
+        static View Coin(string source) => new Image { Source = source, WidthRequest = 32, HeightRequest = 32 };
     }
+
+    /// <summary>Lời khen nói đúng chuyện vừa xảy ra, không khen "tuyệt vời" cho mọi kết quả.</summary>
+    private static string TitleOf(SummaryScreen screen) => screen switch
+    {
+        { IsPerfect: true } => AppStrings.HoanHao,
+        { AccuracyPercent: >= 85 } => AppStrings.ChacTay,
+        { Fixed: >= 2 } => AppStrings.KienTriLam,
+        { AccuracyPercent: >= 60 } => AppStrings.XongBai,
+        _ => AppStrings.QuaBaiRoi
+    };
 
     private void ShowStatus() => _status.Text = _screen.IsProvisional ? AppStrings.DaLuuTrenMaySeDong : AppStrings.DaDongBo;
 

@@ -1,4 +1,5 @@
 using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Application.Characters;
 using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -26,7 +27,7 @@ public sealed class StoryTokenChipViewModel
     }
 }
 
-public sealed class StoryLineRowViewModel
+public sealed partial class StoryLineRowViewModel : ObservableObject
 {
     public StoryLineDto Model { get; }
     public string Speaker => Model.Speaker;
@@ -34,9 +35,17 @@ public sealed class StoryLineRowViewModel
     public string TranslationVi => Model.TranslationVi;
     public IReadOnlyList<StoryTokenChipViewModel> WordChips { get; }
 
-    public StoryLineRowViewModel(StoryLineDto model)
+    /// <summary>Bạn đồng hành đóng vai người nói câu này.</summary>
+    public CastMember Actor { get; }
+
+    /// <summary>Bản dịch chỉ hiện khi người đọc chạm: tự đoán trước rồi mới xem.</summary>
+    [ObservableProperty]
+    private bool _isTranslated;
+
+    public StoryLineRowViewModel(StoryLineDto model, CastMember actor)
     {
         Model = model;
+        Actor = actor;
         WordChips = TapToTranslateTokenizer.TokenizeSentence(model.TextEn)
             .Where(t => t.IsWord)
             .Select(t => new StoryTokenChipViewModel(t))
@@ -147,6 +156,17 @@ public partial class RichContentLibraryViewModel : BaseViewModel
 
     public ObservableCollection<StoryReadingSummaryDto> Stories { get; } = new();
     public ObservableCollection<StoryLineRowViewModel> CurrentLines { get; } = new();
+    private readonly Queue<StoryLineRowViewModel> _coming = new();
+
+    /// <summary>Còn câu chưa kể; hết rồi mới hỏi đọc hiểu.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsStoryTold))]
+    private bool _hasMoreLines;
+
+    public bool IsStoryTold => !HasMoreLines && CurrentQuestions.Count > 0;
+
+    /// <summary>Vừa kể thêm một câu, trang cuộn tới đó.</summary>
+    public event Action? LineTold;
     public ObservableCollection<StoryQuestionRowViewModel> CurrentQuestions { get; } = new();
     public ObservableCollection<OfflinePackRowViewModel> OfflinePacks { get; } = new();
 
@@ -214,6 +234,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
     {
         IsReadingStory = false;
         SelectedWordPopup = null;
+        _tts.Stop();
     }
 
     [RelayCommand]
@@ -314,7 +335,9 @@ public partial class RichContentLibraryViewModel : BaseViewModel
             foreach (var d in detail.InlineDictionary) _activeInlineDict[d.Word] = d;
 
             CurrentLines.Clear();
-            foreach (var l in detail.Lines) CurrentLines.Add(new StoryLineRowViewModel(l));
+            _coming.Clear();
+            var cast = Cast.Assign(detail.Lines.Select(l => l.Speaker));
+            foreach (var l in detail.Lines) _coming.Enqueue(new StoryLineRowViewModel(l, cast[l.Speaker]));
 
             CurrentQuestions.Clear();
             foreach (var q in detail.Questions)
@@ -323,13 +346,37 @@ public partial class RichContentLibraryViewModel : BaseViewModel
                 CurrentQuestions.Add(new StoryQuestionRowViewModel(q with { Options = options, CorrectIndex = correct }));
             }
 
-
             IsReadingStory = true;
         }
         finally
         {
             IsBusy = false;
         }
+
+        if (IsReadingStory) await NextLineAsync();
+    }
+
+    /// <summary>Kể thêm một câu và đọc luôn câu đó.</summary>
+    [RelayCommand]
+    private async Task NextLineAsync()
+    {
+        if (!_coming.TryDequeue(out var line)) return;
+        CurrentLines.Add(line);
+        HasMoreLines = _coming.Count > 0;
+        OnPropertyChanged(nameof(IsStoryTold));
+        LineTold?.Invoke();
+        await PlayLineAsync(line);
+    }
+
+    [RelayCommand]
+    private Task PlayLineAsync(StoryLineRowViewModel? line) => line is null
+        ? Task.CompletedTask
+        : _tts.SpeakAsAsync(line.TextEn, IsSlowSpeed ? line.Actor with { Rate = line.Actor.Rate * 0.65 } : line.Actor);
+
+    [RelayCommand]
+    private static void ToggleTranslation(StoryLineRowViewModel? line)
+    {
+        if (line is not null) line.IsTranslated = !line.IsTranslated;
     }
 
     [RelayCommand]

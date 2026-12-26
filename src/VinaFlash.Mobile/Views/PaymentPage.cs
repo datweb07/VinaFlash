@@ -167,8 +167,8 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
             rows.Add(() => Note(AppStrings.ConThieuTien, string.Format(AppStrings.ConThieuTienMoTaFormat, Vnd.Format(order.ReceivedVnd), Vnd.Format(transfer.AmountVnd))));
         }
 
-        rows.Add(() => Line(Picture(VfIcons.Gem, 36), Column(
-            Styled(string.Format(AppStrings.SoKimCuongFormat, order.Gems), "VfHeading"), Clock(order)), Styled(Vnd.Format(transfer.AmountVnd), "VfTitle")));
+        rows.Add(() => Line(Goods(order, 36), Column(
+            Styled(NameOf(order), "VfHeading"), Clock(order)), Styled(Vnd.Format(transfer.AmountVnd), "VfTitle")));
         rows.Add(() => QrImage.Card(transfer.QrPayload, AppStrings.MaQrChuyenTien, phone ? 208 : 340));
         if (phone) rows.Add(() => Action(AppStrings.MoAppNganHang, () => PickBankAsync(order, transfer), ComponentTone.Accent));
         else rows.Add(() => Styled(AppStrings.QuetBangDienThoai, "VfCaption"));
@@ -319,7 +319,17 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
 
     // ----- Kết quả -----
 
-    private IReadOnlyList<Func<View>> Paid(PaymentOrderDto order) =>
+    /// <summary>Tên thứ đang mua: số kim cương, hoặc gói kèm thời hạn.</summary>
+    public static string NameOf(PaymentOrderDto order) =>
+        order.Kind == ProductKind.Plan ? order.PackageName : string.Format(AppStrings.SoKimCuongFormat, order.Gems);
+
+    public static View Goods(PaymentOrderDto order, double size)
+    {
+        if (order.Kind != ProductKind.Plan) return Picture(VfIcons.Gem, size);
+        return new GraphicsView { Drawable = new JarArt { IsUnlimited = true }, WidthRequest = size, HeightRequest = size, VerticalOptions = LayoutOptions.Center };
+    }
+
+    private IReadOnlyList<Func<View>> Paid(PaymentOrderDto order) => order.Kind == ProductKind.Plan ? PlanPaid(order) :
     [
         () => Success(order),
         () => Card(
@@ -330,6 +340,39 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
         () => Action(AppStrings.DenCuaHang, () => Shell.Current.GoToAsync("//learn/shop"), ComponentTone.Success),
         () => Action(AppStrings.ToiCanHoTro, () => TopUpSupport.AskAsync(Api, Service<IVfOverlayService>(), order.Code), ComponentTone.Neutral)
     ];
+
+    private IReadOnlyList<Func<View>> PlanPaid(PaymentOrderDto order) =>
+    [
+        () => PlanSuccess(order),
+        () => Card(
+            Styled(AppStrings.BienNhan, "VfHeading"),
+            Fact(AppStrings.MaDon, order.Code),
+            Fact(AppStrings.SoTien, Vnd.Format(order.AmountVnd)),
+            Fact(AppStrings.ThoiGian, $"{(order.PaidAtUtc ?? order.CreatedAtUtc).ToLocalTime():HH:mm dd/MM/yyyy}"),
+            Styled(AppStrings.KhongTuDongTruTien, "VfCaption")),
+        () => Action(AppStrings.HocNgay, () => Shell.Current.GoToAsync("//learn"), ComponentTone.Success),
+        () => Action(AppStrings.ToiCanHoTro, () => TopUpSupport.AskAsync(Api, Service<IVfOverlayService>(), order.Code), ComponentTone.Neutral)
+    ];
+
+    private View PlanSuccess(PaymentOrderDto order)
+    {
+        var jar = Goods(order, 132);
+        jar.HorizontalOptions = LayoutOptions.Center;
+        var title = Styled(string.Format(AppStrings.GoiDaMoFormat, order.PackageName), "VfTitle");
+        title.HorizontalTextAlignment = TextAlignment.Center;
+        var view = new VerticalStackLayout { Spacing = DesignTokens.Space12, Children = { jar, title } };
+        if (_celebrated) return view;
+        _celebrated = true;
+        view.Loaded += (_, _) => Safely.Run(async () =>
+        {
+            Cheer(SoundEffect.EnergyFill);
+            await Motion.PopIn(jar, 0.4);
+            // Quyền có ngay: bình đổi sang không giới hạn mà không cần mở lại app
+            await Service<Services.Plans.PlanStore>().RefreshAsync();
+            await Service<VinaFlash.Application.Energy.IEnergyClient>().RefreshAsync();
+        });
+        return view;
+    }
 
     /// <summary>Kim cương bay từ rương vào ô số dư, số chạy lên tới số mới.</summary>
     private View Success(PaymentOrderDto order)

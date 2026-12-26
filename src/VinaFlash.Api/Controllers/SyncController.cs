@@ -350,7 +350,8 @@ public sealed class SyncController : ControllerBase
                     WrongCount: incoming.WrongCount,
                     DurationSeconds: Math.Max(3, incoming.DurationSeconds),
                     CompletedAtUtc: incoming.CompletedAt,
-                    SpokenCount: incoming.SpokenCount),
+                    SpokenCount: incoming.SpokenCount,
+                    EnergyWon: incoming.EnergyWon),
                 ct);
 
             if (!submitResult.IsSuccess)

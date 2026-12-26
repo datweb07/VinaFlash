@@ -55,7 +55,8 @@ public record SyncLessonAttemptDto(
     DateTime UpdatedAt,
     bool IsDeleted,
     int SpokenCount = 0,
-    string Source = LessonAttemptSource.Lesson);
+    string Source = LessonAttemptSource.Lesson,
+    int EnergyWon = 0);
 
 /// <summary>Nguồn gốc của một dòng đồng bộ. App cũ không đọc trường này và coi bài được bỏ qua là đã đạt, như trước.</summary>
 public static class LessonAttemptSource

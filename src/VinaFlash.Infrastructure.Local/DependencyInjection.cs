@@ -39,6 +39,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IApiClient, VinaFlashApiClient>();
         services.AddSingleton<ISyncService, LocalSyncService>();
+        services.AddSingleton<VinaFlash.Application.Energy.IEnergyClient, LocalEnergyService>();
 
         return services;
     }

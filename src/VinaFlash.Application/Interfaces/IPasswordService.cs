@@ -4,7 +4,7 @@ using VinaFlash.Application.DTOs;
 namespace VinaFlash.Application.Interfaces;
 
 /// <param name="WebUrl">Địa chỉ trang web công khai (chính sách, xóa tài khoản); null khi chưa cấu hình.</param>
-public sealed record AuthFeaturesDto(bool PasswordReset, string? WebUrl = null);
+public sealed record AuthFeaturesDto(bool PasswordReset, string? WebUrl = null, VinaFlash.Application.Energy.EnergyRules? Energy = null);
 public sealed record ForgotPasswordRequest(string Email);
 public sealed record ResetPasswordRequest(string Email, string Code, string NewPassword);
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);

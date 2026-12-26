@@ -138,6 +138,7 @@ public sealed class SoundQuizPage : VfPage
     {
         _feedback.Hide();
         _sound.Play(SoundEffect.AllDone);
+        _ = Services.Energy.GuestPractice.RewardAsync();
         _haptic.Play(HapticEffect.Milestone);
         var flashy = new FlashyView(150, FlashyMood.Cheer) { HorizontalOptions = LayoutOptions.Center };
         var title = Styled(AppStrings.XongLuotLuyenTai, "VfDisplay");

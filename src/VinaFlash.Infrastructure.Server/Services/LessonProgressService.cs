@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Economy;
+using VinaFlash.Application.Energy;
 using VinaFlash.Application.Events;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.League;
@@ -39,6 +40,7 @@ public sealed class LessonProgressService : ILessonProgressService
     private readonly ISeasonalEventService _seasonalEventService;
     private readonly ILeagueService _leagueService;
     private readonly IStreakService _streakService;
+    private readonly IEnergyService _energy;
 
     public LessonProgressService(
         AppDbContext db,
@@ -48,7 +50,8 @@ public sealed class LessonProgressService : ILessonProgressService
         IFriendEngagementService friendEngagementService,
         ISeasonalEventService seasonalEventService,
         ILeagueService leagueService,
-        IStreakService streakService)
+        IStreakService streakService,
+        IEnergyService energy)
     {
         _db = db;
         _xpCalculator = xpCalculator;
@@ -58,6 +61,7 @@ public sealed class LessonProgressService : ILessonProgressService
         _seasonalEventService = seasonalEventService;
         _leagueService = leagueService;
         _streakService = streakService;
+        _energy = energy;
     }
 
     public async Task<Result<LessonAttemptResultDto>> SubmitAttemptAsync(
@@ -265,7 +269,7 @@ public sealed class LessonProgressService : ILessonProgressService
             newlyUnlocked,
             ct);
 
-        return Result<LessonAttemptResultDto>.Success(new LessonAttemptResultDto(
+        var result = new LessonAttemptResultDto(
             AttemptId: attempt.Id,
             LessonId: attempt.LessonId,
             IsDuplicate: false,
@@ -287,7 +291,11 @@ public sealed class LessonProgressService : ILessonProgressService
             GemsAwarded: gemsAwarded,
             StreakFreezeUsed: streak.FreezeUsed,
             EventCurrencyGained: eventDrop,
-            EventCurrencyName: eventDrop > 0 ? await TopEventCurrencyNameAsync(now, ct) : null));
+            EventCurrencyName: eventDrop > 0 ? await TopEventCurrencyNameAsync(now, ct) : null);
+
+        // Gọi sau cùng vì bên đó mở giao dịch riêng
+        int energy = await _energy.RewardComboAsync(userId, attempt.Id, attempt.LessonId, request.EnergyWon, attempt.CorrectCount, ct);
+        return Result<LessonAttemptResultDto>.Success(result with { EnergyAwarded = energy });
     }
 
     private Task<string?> TopEventCurrencyNameAsync(DateTime now, CancellationToken ct) =>

@@ -11,7 +11,8 @@ public enum SoundEffect
     Badge, LeagueUp, EventLight,
     CardFlip, CardThrow, SheetOpen, SheetClose, Toggle, RecordStart, RecordStop,
     Purchase, DressUp, GiftSend, Message, Locked, Reaction, Good, AllDone,
-    Recall1, Recall2, Recall3, Recall4, Recall5, Forget, Stat1, Stat2, Stat3
+    Recall1, Recall2, Recall3, Recall4, Recall5, Forget, Stat1, Stat2, Stat3,
+    EnergySpend, EnergyFill, Redo
 }
 
 /// <summary>Mức ưu tiên càng cao thì càng ít bị cắt; tiếng thấp hơn tự nhỏ lại khi có tiếng quan trọng hơn.</summary>
@@ -60,7 +61,7 @@ public static class SoundCatalog
         [SoundEffect.Correct4] = new("correct_4", 2, 450),
         [SoundEffect.Correct5] = new("correct_5", 2, 450),
         [SoundEffect.Almost] = new("almost", 2, 400),
-        [SoundEffect.Wrong] = new("wrong", 2, 400) { Level = 0.7 },
+        [SoundEffect.Wrong] = new("wrong", 2, 400) { Level = 0.35 },
         [SoundEffect.ChestShake] = new("chest_shake", 2, 1200),
         [SoundEffect.Combo5] = new("combo_5", 3, 900),
         [SoundEffect.Combo10] = new("combo_10", 3, 900),
@@ -70,10 +71,13 @@ public static class SoundCatalog
         [SoundEffect.Badge] = new("badge", 4, 1800),
         [SoundEffect.LeagueUp] = new("league_up", 4, 1800),
         [SoundEffect.EventLight] = new("event_light", 4, 1800),
+        [SoundEffect.EnergySpend] = new("energy_spend", 1, 500),
+        [SoundEffect.EnergyFill] = new("energy_fill", 3, 1000),
+        [SoundEffect.Redo] = new("redo", 1, 500),
         [SoundEffect.CardFlip] = new("card_flip", 0, 180, 3),
         [SoundEffect.CardThrow] = new("card_throw", 0, 260, 2),
-        [SoundEffect.SheetOpen] = new("sheet_open", 0, 240),
-        [SoundEffect.SheetClose] = new("sheet_close", 0, 200),
+        [SoundEffect.SheetOpen] = new("sheet_open", 0, 240) { Level = 0.25 },
+        [SoundEffect.SheetClose] = new("sheet_close", 0, 200) { Level = 0.25 },
         [SoundEffect.Toggle] = new("toggle", 0, 90),
         [SoundEffect.Locked] = new("locked", 1, 300),
         [SoundEffect.Reaction] = new("reaction", 1, 220),

@@ -6,7 +6,9 @@ namespace VinaFlash.Application.AiTutor;
 /// </summary>
 public sealed class FakeAiTutorProvider : IAiTutor
 {
-    public string ProviderName => "FakeAiTutor";
+    public const string Name = "FakeAiTutor";
+
+    public string ProviderName => Name;
 
     /// <summary>
     /// Cho phép test cấu hình mô phỏng lỗi mạng hoặc timeout từ nhà cung cấp AI.
@@ -52,6 +54,7 @@ public sealed class FakeAiTutorProvider : IAiTutor
             "asking_directions" => "Sure! Walk straight for two blocks, then turn left at the traffic light. Would you like me to repeat that?",
             "job_interview" => "That's a solid background! Could you tell me about a challenge you solved recently?",
             "travel_hotel" => "Thank you! I have found your booking. Would you like breakfast included tomorrow morning?",
+            "explain" => "Câu này sai ở cách dùng từ. Bạn xem lại đáp án rồi đọc to cả câu một lần nhé.",
             _ => "Nice! Tell me a little more about that in English."
         };
 

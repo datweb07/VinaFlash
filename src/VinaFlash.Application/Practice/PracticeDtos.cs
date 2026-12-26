@@ -96,7 +96,8 @@ public sealed record SubmitPracticeResultDto(
     int CoinsAwarded,
     bool HitDailyPracticeCap,
     int NewlyResolvedMistakesCount,
-    int RemainingMistakesCount);
+    int RemainingMistakesCount,
+    int EnergyAwarded = 0);
 
 public interface IPracticeService
 {

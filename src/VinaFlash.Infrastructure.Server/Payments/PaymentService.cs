@@ -5,6 +5,7 @@ using VinaFlash.Application.Common;
 using VinaFlash.Application.Economy;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Payments;
+using VinaFlash.Application.Plans;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Infrastructure.Server.Persistence;
@@ -50,10 +51,11 @@ public sealed class PaymentService : IPaymentService
     private readonly IEmailSender _email;
     private readonly IDateTimeProvider _clock;
     private readonly PaymentOptions _options;
+    private readonly IPlanService _plans;
     private readonly ILogger<PaymentService> _logger;
 
     public PaymentService(AppDbContext db, IEconomyService economy, IAgeGuard age, ISepayClient sepay, IEmailSender email,
-        IDateTimeProvider clock, IOptions<PaymentOptions> options, ILogger<PaymentService> logger)
+        IDateTimeProvider clock, IOptions<PaymentOptions> options, ILogger<PaymentService> logger, IPlanService plans)
     {
         _db = db;
         _economy = economy;
@@ -63,6 +65,7 @@ public sealed class PaymentService : IPaymentService
         _clock = clock;
         _options = options.Value;
         _logger = logger;
+        _plans = plans;
     }
 
     public async Task<TopUpCatalogDto> GetCatalogAsync(Guid userId, bool isAdmin, CancellationToken ct)
@@ -72,7 +75,7 @@ public sealed class PaymentService : IPaymentService
         if (await _age.IsRestrictedAsync(userId, ct)) return new TopUpCatalogDto(true, true, support, []);
 
         var packages = await _db.TopUpPackages.AsNoTracking()
-            .Where(p => p.IsActive && (isAdmin || !p.AdminOnly))
+            .Where(p => p.Kind == ProductKind.Gems && p.IsActive && (isAdmin || !p.AdminOnly))
             .OrderBy(p => p.SortOrder).ThenBy(p => p.PriceVnd)
             .Select(p => new TopUpPackageDto(p.Id, p.Name, p.PriceVnd, p.Gems))
             .ToListAsync(ct);
@@ -81,12 +84,13 @@ public sealed class PaymentService : IPaymentService
 
     public async Task<Result<PaymentOrderDto>> CreateOrderAsync(Guid userId, bool isAdmin, CreatePaymentOrderRequest request, string returnBase, CancellationToken ct)
     {
-        if (!_options.CanSell) return Fail("PAYMENT_DISABLED", "Nạp kim cương đang tạm đóng. Bạn quay lại sau nhé.");
-        if (await _age.IsRestrictedAsync(userId, ct)) return Fail(AgeGuard.ErrorCode, "Bạn chưa đủ 16 tuổi nên chưa nạp được. Hãy nhờ bố mẹ hoặc người giám hộ giúp nhé.");
+        if (!_options.CanSell) return Fail("PAYMENT_DISABLED", "Thanh toán đang tạm đóng. Bạn quay lại sau nhé.");
+        if (await _age.IsRestrictedAsync(userId, ct)) return Fail(AgeGuard.ErrorCode, "Bạn chưa đủ 16 tuổi nên chưa mua được. Hãy nhờ bố mẹ hoặc người giám hộ giúp nhé.");
 
         string key = request.IdempotencyKey.Trim();
         var package = await _db.TopUpPackages.AsNoTracking()
             .FirstOrDefaultAsync(p => p.Id == request.PackageId && p.IsActive && (isAdmin || !p.AdminOnly), ct);
+        if (package is { Kind: ProductKind.Plan } && !await _plans.IsSellableAsync(package.Tier, ct)) package = null;
 
         for (int attempt = 1; ; attempt++)
         {
@@ -118,6 +122,9 @@ public sealed class PaymentService : IPaymentService
                         PackageName = package.Name,
                         AmountVnd = package.PriceVnd,
                         Gems = package.Gems,
+                        Kind = package.Kind,
+                        Tier = package.Tier,
+                        DurationDays = package.DurationDays,
                         Status = PaymentOrderStatus.Pending,
                         ExpiresAtUtc = now + PaymentRules.OrderLifetime,
                         IdempotencyKey = key,
@@ -311,12 +318,20 @@ public sealed class PaymentService : IPaymentService
         return true;
     }
 
-    /// <summary>Cộng đúng số kim cương của đơn. Khóa chống lặp theo đơn nên gọi lại bao nhiêu lần cũng chỉ cộng một lần.</summary>
+    /// <summary>Giao đúng món của đơn: kim cương hoặc thời gian dùng gói. Khóa chống lặp theo đơn nên gọi lại bao nhiêu lần cũng chỉ cộng một lần.</summary>
     private async Task<bool> CreditAsync(PaymentOrder order, DateTime now, CancellationToken ct)
     {
         bool exists = await _db.Users.AnyAsync(u => u.Id == order.UserId, ct)
             && !await _db.UserPrivacyCompliances.AnyAsync(c => c.UserId == order.UserId && c.AnonymizedAtUtc != null, ct);
         if (!exists) return false;
+
+        if (order.Kind == ProductKind.Plan)
+        {
+            await _plans.ApplyOrderAsync(order, now, ct);
+            PaymentRules.Move(order, PaymentOrderStatus.Paid, now);
+            order.PaidAtUtc = now;
+            return true;
+        }
 
         var credit = await _economy.CreditAsync(order.UserId, CurrencyType.Gem, order.Gems, WalletTransactionReason.TopUp,
             $"topup:{order.Id:N}", order.Id.ToString(), "Nạp kim cương", enforceDailyCoinCap: false, ct: ct);
@@ -394,7 +409,12 @@ public sealed class PaymentService : IPaymentService
             if (!PaymentRules.CanMove(order.Status, PaymentOrderStatus.Refunded)) return Result<int>.Failure("ORDER_CLOSED", "Chỉ hoàn được đơn đã nhận tiền và chưa hoàn.");
             var now = _clock.UtcNow;
             bool credited = order.Status == PaymentOrderStatus.Paid;
-            if (credited && revokeGems)
+            if (credited && revokeGems && order.Kind == ProductKind.Plan)
+            {
+                double unused = await _plans.RevokeOrderAsync(order, now, ct);
+                reason = $"{reason.Trim()} (thu hồi {unused:P0} thời gian chưa dùng)";
+            }
+            else if (credited && revokeGems)
             {
                 // Đã tiêu bớt thì chỉ thu hồi phần còn lại, ví không bao giờ âm
                 int left = await _db.Wallets.Where(w => w.UserId == order.UserId).Select(w => w.Gems).FirstOrDefaultAsync(ct);
@@ -446,18 +466,21 @@ public sealed class PaymentService : IPaymentService
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
             limit.CancelAfter(TimeSpan.FromSeconds(8)); // SePay chờ phản hồi webhook tối đa 30 giây
             var vietnam = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+            string received = order.Kind == ProductKind.Plan
+                ? $"Thời gian dùng: {order.DurationDays} ngày, trả trước, không tự động gia hạn"
+                : $"Kim cương nhận được: {order.Gems}";
             string body = $"""
                 Cảm ơn bạn đã ủng hộ VinaFlash!
 
                 Mã đơn: {order.Code}
                 Gói: {order.PackageName}
                 Số tiền: {order.AmountVnd.ToString("N0", vietnam)} đ
-                Kim cương nhận được: {order.Gems}
+                {received}
                 Thời gian: {PaymentRules.ToVietnamTime(order.PaidAtUtc ?? order.UpdatedAt):HH:mm dd/MM/yyyy} (giờ Việt Nam)
 
                 Nếu có gì chưa đúng, mở VinaFlash, vào Lịch sử nạp và bấm "Tôi cần hỗ trợ".
                 """;
-            if (!await _email.SendAsync(address, $"Biên nhận nạp kim cương {order.Code}", body, limit.Token)) return false;
+            if (!await _email.SendAsync(address, $"Biên nhận {(order.Kind == ProductKind.Plan ? $"gói {order.PackageName}" : "nạp kim cương")} {order.Code}", body, limit.Token)) return false;
             var now = _clock.UtcNow;
             await _db.PaymentOrders.Where(o => o.Id == orderId).ExecuteUpdateAsync(s => s.SetProperty(o => o.ReceiptSentAtUtc, now), ct);
             return true;
@@ -530,7 +553,7 @@ public sealed class PaymentService : IPaymentService
                 due, content, $"{returnBase}/payment/return/{o.Id:N}");
         }
 
-        return new PaymentOrderDto(o.Id, o.Code, o.PackageName, o.AmountVnd, o.Gems, o.Status, o.ReceivedVnd, o.CreatedAt, o.ExpiresAtUtc, o.PaidAtUtc, left, transfer);
+        return new PaymentOrderDto(o.Id, o.Code, o.PackageName, o.AmountVnd, o.Gems, o.Status, o.ReceivedVnd, o.CreatedAt, o.ExpiresAtUtc, o.PaidAtUtc, left, transfer, o.Kind, o.Tier, o.DurationDays);
     }
 
     private static string Cut(string value, int length) => value.Length <= length ? value : value[..length];

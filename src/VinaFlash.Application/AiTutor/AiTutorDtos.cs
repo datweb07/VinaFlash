@@ -34,7 +34,35 @@ public sealed record AiTutorMessageDto(
     string Content,
     AiTutorCorrectionDto? Correction,
     bool UsedVoiceInput,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    IReadOnlyList<string>? Hints = null,
+    IReadOnlyList<AiTutorWordDto>? Words = null);
+
+/// <summary>Từ mới gặp trong hội thoại, lưu thành thẻ được.</summary>
+public sealed record AiTutorWordDto(string Word, string MeaningVi);
+
+/// <summary>Những gì kèm theo một câu trả lời. Lưu chung cột với góp ý cũ: tên trường giữ nguyên nên tin cũ vẫn đọc được.</summary>
+public sealed record AiTutorNotes(
+    string? OriginalPhrase = null,
+    string? SuggestedPhrase = null,
+    string? ExplanationVi = null,
+    string? GrammarTipVi = null,
+    IReadOnlyList<string>? Hints = null,
+    IReadOnlyList<AiTutorWordDto>? Words = null)
+{
+    public AiTutorCorrectionDto? Correction => string.IsNullOrWhiteSpace(SuggestedPhrase)
+        ? null
+        : new AiTutorCorrectionDto(OriginalPhrase ?? string.Empty, SuggestedPhrase, ExplanationVi ?? string.Empty, GrammarTipVi ?? string.Empty);
+
+    public bool IsEmpty => Correction is null && Hints is not { Count: > 0 } && Words is not { Count: > 0 };
+}
+
+/// <param name="ExerciseId">Câu đang hỏi.</param>
+/// <param name="Answer">Câu trả lời của người học, để nói đúng chỗ sai.</param>
+/// <param name="Question">Hỏi thêm sau khi đã đọc lời giải; để trống là xin lời giải.</param>
+public sealed record AiExplainRequest(Guid ExerciseId, string? Answer = null, string? Question = null);
+
+public sealed record AiExplanationDto(string TextVi, AiTutorQuotaDto Quota);
 
 public sealed record AiTutorSessionDto(
     Guid Id,
@@ -56,11 +84,15 @@ public sealed record AiTutorQuotaDto(
     int TurnsRemainingToday,
     decimal EstimatedCostTodayUsd,
     string ProviderName,
-    string NoticeVi);
+    string NoticeVi,
+    bool CanChat = true,
+    bool CanCall = true,
+    bool CanExplain = true);
 
 public sealed record StartAiTutorSessionRequest(
     string ScenarioCode,
-    string? CefrLevel = null);
+    string? CefrLevel = null,
+    string? Character = null);
 
 public sealed record SendAiTutorMessageRequest(
     string Message,

@@ -3,7 +3,7 @@ using VinaFlash.Domain.Enums;
 
 namespace VinaFlash.Domain.Entities;
 
-/// <summary>Đơn nạp kim cương. Trạng thái chỉ đổi qua PaymentRules.Move để không có đường tắt nào tới Paid.</summary>
+/// <summary>Đơn mua kim cương hoặc gói Pro, Max. Trạng thái chỉ đổi qua PaymentRules.Move để không có đường tắt nào tới Paid.</summary>
 public sealed class PaymentOrder : BaseEntity
 {
     /// <summary>Nội dung chuyển khoản để nhận ra đơn, ví dụ VF7K2M9QXH4T.</summary>
@@ -15,6 +15,9 @@ public sealed class PaymentOrder : BaseEntity
     public string PackageName { get; set; } = string.Empty;
     public int AmountVnd { get; set; }
     public int Gems { get; set; }
+    public ProductKind Kind { get; set; }
+    public PlanTier Tier { get; set; }
+    public int DurationDays { get; set; }
 
     public PaymentOrderStatus Status { get; set; }
     public DateTime ExpiresAtUtc { get; set; }

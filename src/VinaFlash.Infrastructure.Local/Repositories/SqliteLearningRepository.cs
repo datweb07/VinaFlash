@@ -303,7 +303,7 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
         int correctCount,
         int wrongCount,
         int durationSeconds,
-        CancellationToken ct = default, int spokenCount = 0)
+        CancellationToken ct = default, int spokenCount = 0, int energyWon = 0)
     {
         var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
         var lesson = await conn.FindAsync<LessonRecord>(lessonId).ConfigureAwait(false);
@@ -334,6 +334,7 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
             WrongCount = wrongCount,
             DurationSeconds = Math.Max(1, durationSeconds),
             SpokenCount = spokenCount,
+            EnergyWon = energyWon,
             XpAwarded = xpCalc.XpAwarded,
             IsPassed = xpCalc.IsPassed,
             IsSynced = false,
@@ -490,7 +491,7 @@ public sealed class SqliteLearningRepository : ILocalLearningRepository
             DateTime.SpecifyKind(r.CompletedAt, DateTimeKind.Utc),
             DateTime.SpecifyKind(r.CreatedAt, DateTimeKind.Utc),
             DateTime.SpecifyKind(r.UpdatedAt, DateTimeKind.Utc),
-            false, r.SpokenCount)).ToList();
+            false, r.SpokenCount, EnergyWon: r.EnergyWon)).ToList();
     }
 
     public async Task MarkAttemptsSyncedAsync(IEnumerable<Guid> attemptIds, CancellationToken ct = default)
