@@ -29,6 +29,9 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
     public event Func<Task>? RequestFlipAnimation;
     public event Func<Task>? RequestNextCardAnimation;
 
+    /// <summary>Đã lưu kết quả, thẻ vừa trả lời vẫn còn trên màn hình để diễn cảnh đi khỏi.</summary>
+    public event Func<ReviewRating, Task>? RequestRatedAnimation;
+
     [ObservableProperty]
     private Card? _currentCard;
 
@@ -286,6 +289,11 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
                 case ReviewRating.Easy:
                     EasyCount++;
                     break;
+            }
+
+            if (RequestRatedAnimation is not null)
+            {
+                await RequestRatedAnimation.Invoke(rating);
             }
 
             if (_queue.Count == 0)

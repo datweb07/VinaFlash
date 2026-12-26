@@ -1,6 +1,7 @@
 """Dựng bộ âm thanh của VinaFlash: gõ gỗ (marimba) và chuông nhỏ, cùng một chất âm cho cả app.
 
     python tools/audio/build.py            cần numpy và ffmpeg
+    python tools/audio/build.py recall_1   chỉ dựng những tiếng nêu tên
     python tools/audio/build.py --check    kiểm độ dài, đỉnh âm, khoảng lặng đầu, tổng dung lượng
 
 Muốn thay bằng file khác (ví dụ Kenney CC0): đặt file .ogg cùng tên vào Resources/Raw/sfx rồi ghi vào docs/ASSET_LICENSES.md.
@@ -27,6 +28,8 @@ LIMIT = {
     "card_flip": .18, "card_flip_b": .18, "card_flip_c": .18, "card_throw": .26, "card_throw_b": .26,
     "sheet_open": .24, "sheet_close": .2, "toggle": .09, "locked": .3, "reaction": .22, "record_start": .24, "record_stop": .24,
     "message": .45, "good": .7, "purchase": .7, "dress_up": .7, "gift_send": .8, "all_done": 1.5,
+    "recall_1": .42, "recall_2": .42, "recall_3": .42, "recall_4": .42, "recall_5": .42, "forget": .36,
+    "stat_1": .62, "stat_2": .62, "stat_3": .62,
 }
 NOTE = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
 rng = np.random.default_rng(20261224)
@@ -228,6 +231,31 @@ SOUNDS |= {
 }
 
 
+def recall(note):
+    # Gảy một nốt gỗ trầm kèm quãng tám: nhớ liên tiếp thì đi lên thang năm cung
+    f = hz(note)
+    return mix(.41, (0, 1, wood(f, .4, 1.2, .35)), (.012, .5, wood(f * 2, .32, .8, .1)), (.03, .22, bell(f * 4, .3, .5)))
+
+
+def stat(note, third):
+    # Con số đóng vào khung: tiếng dập khẽ rồi chuông mở ra
+    f = hz(note)
+    return mix(.6, (0, .55, wood(f / 2, .16, .5, .9)), (.02, .8, bell(f, .56, .7)), (.02, .45, wood(f, .3)), (.085, .45, bell(hz(third), .48, .6)))
+
+
+SOUNDS |= {
+    "recall_1": lambda: recall("D4"),
+    "recall_2": lambda: recall("E4"),
+    "recall_3": lambda: recall("G4"),
+    "recall_4": lambda: recall("A4"),
+    "recall_5": lambda: recall("D5"),
+    "forget": lambda: mix(.35, (0, 1, wood("A3", .3, .9, .2)), (.09, .8, wood("F3", .25, .9, .15))),
+    "stat_1": lambda: stat("G5", "B5"),
+    "stat_2": lambda: stat("A5", "D6"),
+    "stat_3": lambda: stat("D6", "G6"),
+}
+
+
 def finish(x, seconds):
     x = room(x)
     fade = min(int(.012 * SR), len(x) // 4)
@@ -263,7 +291,10 @@ def main():
         check()
     OUT.mkdir(parents=True, exist_ok=True)
     assert SOUNDS.keys() == LIMIT.keys()
+    wanted = sys.argv[1:] or list(SOUNDS)
     for name, render in SOUNDS.items():
+        if name not in wanted:
+            continue
         data = (finish(render(), LIMIT[name]) * 32767).astype(np.int16)
         with tempfile.TemporaryDirectory() as tmp:
             wav = Path(tmp) / "x.wav"

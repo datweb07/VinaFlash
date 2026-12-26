@@ -177,7 +177,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
     /// <summary>Bài nghe: loa to nằm giữa. Bài khác có tiếng thì loa nhỏ đứng cạnh câu gốc.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSideAudio), nameof(HasSourceRow))]
+    [NotifyPropertyChangedFor(nameof(HasSideAudio), nameof(HasSourceRow), nameof(CanSkipListening))]
     private bool _isListening;
 
     public bool HasSideAudio => HasAudio && !IsListening;
@@ -193,6 +193,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     public bool ShowCheckButton => !IsChecked && (IsChoiceMode || IsBlankMode || IsTextInputMode || IsWordOrderMode || IsSpeakingMode);
 
     private readonly PhraseWheel _praise = PhraseWheel.Parse(AppStrings.LoiKhen);
+    private readonly PhraseWheel _praiseEars = PhraseWheel.Parse(AppStrings.LoiKhenNghe);
+    private readonly PhraseWheel _praiseWriting = PhraseWheel.Parse(AppStrings.LoiKhenViet);
+    private readonly PhraseWheel _praiseVoice = PhraseWheel.Parse(AppStrings.LoiKhenNoi);
     private readonly PhraseWheel _comfort = PhraseWheel.Parse(AppStrings.LoiDongVien);
 
     /// <summary>Câu điền từ đang làm; dạng khác thì trống.</summary>
@@ -281,7 +284,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
     // Feedback state
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowCheckButton))]
+    [NotifyPropertyChangedFor(nameof(ShowCheckButton), nameof(CanSkipListening))]
     private bool _isChecked;
 
     [ObservableProperty]
@@ -773,6 +776,29 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         await Task.CompletedTask;
     }
 
+    /// <summary>Chỉ mời bỏ câu nghe khi bỏ xong bài vẫn còn câu để tính điểm.</summary>
+    public bool CanSkipListening => IsListening && !IsChecked && WithoutListening() is not null;
+
+    private IReadOnlyList<ExerciseDto>? WithoutListening() =>
+        _lesson is null ? null : ListeningOff.Drop(_lesson.Exercises, _currentIndex, e => e.Type);
+
+    /// <summary>Hiện không nghe được: bỏ các câu nghe còn lại, không tính đúng cũng không tính sai.</summary>
+    [RelayCommand]
+    private async Task SkipListeningAsync()
+    {
+        if (!CanSkipListening || WithoutListening() is not { } left) return;
+        _tts.Stop();
+        _lesson = _lesson! with { Exercises = [.. left] };
+        IPlatformApplication.Current?.Services.GetService<Services.IVfOverlayService>()?.Toast(AppStrings.DaBoCauNghe, Components.ToastTone.Info);
+        if (_currentIndex >= left.Count)
+        {
+            await CompleteLessonAsync();
+            return;
+        }
+
+        LoadCurrentExercise();
+    }
+
     // Đợi tiếng đúng/sai xong rồi mới đọc từ vừa học
     private async Task SpeakAnswerAsync(string text)
     {
@@ -1114,7 +1140,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         else
         {
             _correctCount++;
-            title = outcome == AnswerOutcome.Correct ? _praise.Next() : AppStrings.GanDungChuYChinhTa;
+            title = outcome == AnswerOutcome.Correct ? Praise(ex.Type) : AppStrings.GanDungChuYChinhTa;
             _haptic.Play(outcome == AnswerOutcome.Correct ? HapticEffect.Success : HapticEffect.Warning);
         }
 
@@ -1126,6 +1152,13 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             : string.Format(AppStrings.DapAnFormat, grade.CanonicalAnswer);
         var marks = outcome == AnswerOutcome.Almost && (IsTextInputMode || IsBlankMode) ? AnswerDiff.Mark(UserTextAnswer, grade.CanonicalAnswer) : null;
         AnswerChecked?.Invoke(new AnswerReport(outcome, combo, title, message, ExplanationText, marks));
+    }
+
+    /// <summary>Cứ hai câu đúng thì một câu được khen đúng việc vừa làm: nghe, viết hay nói.</summary>
+    private string Praise(ExerciseType type)
+    {
+        var special = ListeningOff.NeedsEars(type) ? _praiseEars : type == ExerciseType.Speaking ? _praiseVoice : IsTextInputMode ? _praiseWriting : _praise;
+        return (_correctCount % 2 == 1 ? special : _praise).Next();
     }
 
     private void MarkChoiceStates(int correctIndex)

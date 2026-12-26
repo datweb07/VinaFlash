@@ -34,3 +34,30 @@ public static class StreakCalendarGrid
         return cells;
     }
 }
+
+/// <summary>Hình dáng dải màu nối các ngày liền nhau của một ô lịch.</summary>
+/// <param name="JoinsLeft">Ngày ngay trước, cùng hàng, cũng giữ được chuỗi.</param>
+/// <param name="JoinsRight">Ngày ngay sau, cùng hàng, cũng giữ được chuỗi.</param>
+/// <param name="IsPerfectWeek">Cả bảy ngày trong hàng đều đã học, không ngày nào phải dùng khiên.</param>
+public readonly record struct StreakBand(bool JoinsLeft, bool JoinsRight, bool IsPerfectWeek);
+
+public static class StreakBands
+{
+    public static IReadOnlyList<StreakBand> Of(IReadOnlyList<CalendarCell> cells)
+    {
+        var bands = new StreakBand[cells.Count];
+        for (int i = 0; i < cells.Count; i++)
+        {
+            if (!Kept(i)) continue;
+            int row = i / 7 * 7;
+            bands[i] = new StreakBand(
+                i > row && Kept(i - 1),
+                i < row + 6 && i + 1 < cells.Count && Kept(i + 1),
+                row + 7 <= cells.Count && Enumerable.Range(row, 7).All(j => cells[j].Kind == CalendarDayKind.Studied));
+        }
+
+        return bands;
+
+        bool Kept(int i) => cells[i].Kind != CalendarDayKind.None;
+    }
+}

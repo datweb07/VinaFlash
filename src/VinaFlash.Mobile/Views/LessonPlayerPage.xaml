@@ -82,19 +82,19 @@
 
                 <!-- Bài nghe: loa là thứ chính trên màn hình -->
                 <HorizontalStackLayout IsVisible="{Binding IsListening}" Spacing="20" HorizontalOptions="Center" Margin="0,8">
-                    <components:RoundButton Size="104" Icon="{x:Static components:VfIcons.SpeakerOnColor}" Description="{x:Static strings:AppStrings.NgheLaiCau}" Command="{Binding PlayAudioCommand}" />
-                    <components:RoundButton Size="64" IsQuiet="True" Icon="{x:Static components:VfIcons.SpeakerSlow}" Description="{x:Static strings:AppStrings.NgheCham}" Command="{Binding PlaySlowCommand}" />
+                    <components:RoundButton Size="104" Icon="{x:Static components:VfIcons.SpeakerOnColor}" Description="{x:Static strings:AppStrings.NgheLaiCau}" SpokenText="{Binding AudioTtsText}" Command="{Binding PlayAudioCommand}" />
+                    <components:RoundButton Size="64" IsQuiet="True" Icon="{x:Static components:VfIcons.SpeakerSlow}" Description="{x:Static strings:AppStrings.NgheCham}" SpokenText="{Binding AudioTtsText}" Command="{Binding PlaySlowCommand}" />
                 </HorizontalStackLayout>
 
                 <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasSourceRow}">
                     <HorizontalStackLayout Spacing="12" Margin="0,0,12,0" IsVisible="{Binding HasSideAudio}">
                     <components:RoundButton Size="52" Icon="{x:Static components:VfIcons.SpeakerOnColor}"
-                                            Description="{x:Static strings:AppStrings.NgheLaiCau}" Command="{Binding PlayAudioCommand}" />
+                                            Description="{x:Static strings:AppStrings.NgheLaiCau}" SpokenText="{Binding AudioTtsText}" Command="{Binding PlayAudioCommand}" />
                     <components:RoundButton Size="44" IsQuiet="True" Icon="{x:Static components:VfIcons.SpeakerSlow}"
-                                            Description="{x:Static strings:AppStrings.NgheCham}" Command="{Binding PlaySlowCommand}" />
+                                            Description="{x:Static strings:AppStrings.NgheCham}" SpokenText="{Binding AudioTtsText}" Command="{Binding PlaySlowCommand}" />
                     </HorizontalStackLayout>
                     <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
-                        <Label Text="{Binding SourceText}"
+                        <components:SpokenLabel Sentence="{Binding SourceText}"
                                IsVisible="{Binding SourceText, Converter={StaticResource StringNotNullOrEmptyConverter}}"
                                FontFamily="NunitoExtraBold"
                                FontSize="{StaticResource FontTitle}" />
@@ -266,7 +266,7 @@
 
                     <components:SurfaceCard IsElevated="True">
                         <VerticalStackLayout Spacing="8">
-                            <Label Text="{Binding SpeakingTargetSentence}"
+                            <components:SpokenLabel Sentence="{Binding SpeakingTargetSentence}"
                                    FontFamily="NunitoExtraBold"
                                    FontSize="{StaticResource FontTitle}" />
                             <Label Text="{Binding SpeakingPhonetic}"
@@ -369,6 +369,16 @@
                 </VerticalStackLayout>
 
             </Grid>
+
+            <!-- Đang ở chỗ ồn hoặc không mang tai nghe: bỏ các câu nghe còn lại của bài -->
+            <components:OutlinedButton Grid.Row="3"
+                                       IsVisible="{Binding CanSkipListening}"
+                                       Text="{x:Static strings:AppStrings.HienKhongNgheDuoc}"
+                                       Tone="Neutral"
+                                       IsTextOnly="True"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Start"
+                                       Command="{Binding SkipListeningCommand}" />
             </Grid>
         </ScrollView>
 

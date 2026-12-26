@@ -115,11 +115,15 @@ public sealed class StreakPage : VfPage
         });
 
         Body.Add(new SectionHeader { Title = AppStrings.MocChuoi });
+        int next = StreakMonth.NextGoal(streak);
+        Body.Add(new ProgressWithChest { Title = string.Format(AppStrings.MucTieuNgayFormat, next), Current = streak, Target = next, HasChest = false });
+        Body.Add(Styled(string.Format(AppStrings.ConNgayNuaFormat, next - streak), "VfCaption"));
+
         var milestones = new HorizontalStackLayout { Spacing = 8 };
         int longest = Math.Max(stats.LongestStreak, server?.LongestStreak ?? 0);
         foreach (var goal in StreakMonth.Milestones)
         {
-            milestones.Add(new Components.Chip { Text = goal.ToString(), Tone = longest >= goal ? ComponentTone.Warning : ComponentTone.Neutral });
+            milestones.Add(Milestone(goal, reached: longest >= goal, isNext: goal == next));
         }
 
         Body.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = milestones });
@@ -127,6 +131,28 @@ public sealed class StreakPage : VfPage
         int freezes = server?.StreakFreezes ?? (await Service<ILocalWalletRepository>().GetCachedWalletAsync()).StreakFreezeCount;
         Body.Add(Row(VfIcons.StreakFreeze, string.Format(AppStrings.KhienDangCoFormat, freezes), "shop"));
         Body.Add(new OutlinedButton { Text = AppStrings.LayThemKhien, Tone = ComponentTone.Accent, Command = new Command(() => Go("shop")) });
+    }
+
+    /// <summary>Một mốc trên đường: ngọn lửa đã cháy hoặc còn tắt, mốc sắp tới có viền nổi.</summary>
+    private static View Milestone(int goal, bool reached, bool isNext)
+    {
+        var (soft, strong, border) = ThemeTokenHelper.GetTonePalette(reached ? ComponentTone.Warning : isNext ? ComponentTone.Accent : ComponentTone.Neutral);
+        var number = Styled(goal.ToString(), "VfHeading");
+        number.TextColor = strong;
+        number.HorizontalOptions = LayoutOptions.Center;
+        var card = new Border
+        {
+            WidthRequest = 72, Padding = new Thickness(DesignTokens.Space4, DesignTokens.Space8),
+            BackgroundColor = soft, Stroke = new SolidColorBrush(border), StrokeThickness = DesignTokens.SizeBorder,
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DesignTokens.RadiusCard },
+            Content = new VerticalStackLayout
+            {
+                Spacing = 2,
+                Children = { new Image { Source = reached ? VfIcons.Streak : VfIcons.StreakOff, WidthRequest = 36, HeightRequest = 36 }, number }
+            }
+        };
+        SemanticProperties.SetDescription(card, string.Format(reached ? AppStrings.MocDaQuaFormat : AppStrings.MocChuaQuaFormat, goal));
+        return card;
     }
 
     private static void Rest(VfLottieView flame, bool lit)

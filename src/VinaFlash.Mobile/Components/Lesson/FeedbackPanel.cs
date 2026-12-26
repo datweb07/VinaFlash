@@ -22,6 +22,8 @@ public sealed class FeedbackPanel : ContentView
     private const string AlmostShape = "M4,14 C8,8 12,8 12,12 C12,16 16,16 20,10";
 
     private readonly Border _box;
+    private readonly PetalCrest _petals = new();
+    private readonly GraphicsView _crest;
     private readonly Border _badge;
     private readonly Microsoft.Maui.Controls.Shapes.Path _icon;
     private readonly Label _title;
@@ -65,7 +67,10 @@ public sealed class FeedbackPanel : ContentView
             Padding = new Thickness(DesignTokens.Space16, DesignTokens.Space16, DesignTokens.Space16, DesignTokens.Space16),
             Content = new VerticalStackLayout { Spacing = DesignTokens.Space16, Children = { top, _continue } }
         };
-        Content = _box;
+        // Dải vẽ nằm phía trên bảng, đè lên phần bài tập chứ không đẩy nó lên
+        _crest = new GraphicsView { Drawable = _petals, HeightRequest = PetalCrest.Room, Margin = new Thickness(0, -PetalCrest.Room, 0, 0), VerticalOptions = LayoutOptions.Start, InputTransparent = true };
+        AutomationProperties.SetIsInAccessibleTree(_crest, false);
+        Content = new Grid { Children = { _box, _crest } };
         this.OnDesignThemeChanged(Paint);
     }
 
@@ -96,10 +101,22 @@ public sealed class FeedbackPanel : ContentView
         Opacity = 1;
         if (cheerUp) _ = _flashy!.PlayAsync(FlashyMood.Encourage);
         _ = Motion.PopIn(_badge);
+        if (report.Outcome == AnswerOutcome.Correct) _ = BloomAsync();
         await Motion.SlideUp(this, 160);
     }
 
-    public void Hide() => IsVisible = false;
+    public void Hide()
+    {
+        IsVisible = false;
+        Motion.Stop(_crest, "bloom");
+    }
+
+    /// <summary>Trả lời đúng: mép bảng nở thành hàng cánh sen rồi thu lại.</summary>
+    private Task BloomAsync() => Motion.RunAsync(_crest, "bloom", 760, t =>
+    {
+        _petals.Progress = t;
+        _crest.Invalidate();
+    }, Easing.Linear);
 
     private static void Fill(Label label, string message, IReadOnlyList<(string Word, bool Differs)>? marks)
     {
@@ -134,6 +151,7 @@ public sealed class FeedbackPanel : ContentView
         var (soft, strong, border) = ThemeTokenHelper.GetTonePalette(tone);
         _box.BackgroundColor = soft;
         _badge.BackgroundColor = border;
+        (_petals.Fill, _petals.Edge) = (soft, border);
         _title.TextColor = strong;
         _message.TextColor = _explanation.TextColor = ThemeTokenHelper.Themed("TextPrimary");
         _continue.Tone = tone;

@@ -10,7 +10,8 @@ public enum SoundEffect
     ChestShake, ChestOpen, Coin, Gem,
     Badge, LeagueUp, EventLight,
     CardFlip, CardThrow, SheetOpen, SheetClose, Toggle, RecordStart, RecordStop,
-    Purchase, DressUp, GiftSend, Message, Locked, Reaction, Good, AllDone
+    Purchase, DressUp, GiftSend, Message, Locked, Reaction, Good, AllDone,
+    Recall1, Recall2, Recall3, Recall4, Recall5, Forget, Stat1, Stat2, Stat3
 }
 
 /// <summary>Mức ưu tiên càng cao thì càng ít bị cắt; tiếng thấp hơn tự nhỏ lại khi có tiếng quan trọng hơn.</summary>
@@ -83,6 +84,15 @@ public static class SoundCatalog
         [SoundEffect.Purchase] = new("purchase", 3, 700),
         [SoundEffect.DressUp] = new("dress_up", 3, 700),
         [SoundEffect.GiftSend] = new("gift_send", 3, 800),
+        [SoundEffect.Recall1] = new("recall_1", 1, 420) { Level = 0.85 },
+        [SoundEffect.Recall2] = new("recall_2", 1, 420) { Level = 0.85 },
+        [SoundEffect.Recall3] = new("recall_3", 1, 420) { Level = 0.85 },
+        [SoundEffect.Recall4] = new("recall_4", 1, 420) { Level = 0.85 },
+        [SoundEffect.Recall5] = new("recall_5", 1, 420) { Level = 0.85 },
+        [SoundEffect.Forget] = new("forget", 1, 360),
+        [SoundEffect.Stat1] = new("stat_1", 5, 620) { Level = 0.6 },
+        [SoundEffect.Stat2] = new("stat_2", 5, 620) { Level = 0.6 },
+        [SoundEffect.Stat3] = new("stat_3", 5, 620) { Level = 0.6 },
         [SoundEffect.AllDone] = new("all_done", 4, 1500),
         [SoundEffect.LessonDone] = new("lesson_done", 5, 2200),
         [SoundEffect.LessonPerfect] = new("lesson_perfect", 5, 2200)

@@ -20,6 +20,10 @@ public sealed class FillBlankView : ContentView
     /// <summary>Lớp nền để từ bay qua, thường là lưới gốc của trang.</summary>
     public Grid? Stage { get; set; }
 
+    /// <summary>Điền đúng: từng từ vừa điền nhảy lên lần lượt.</summary>
+    public Task CelebrateAsync() =>
+        Task.WhenAll(_slots.Select((slot, i) => Motion.Hop(slot, 16, VinaFlash.Application.Effects.HopWave.DelayOf(i, _slots.Count))));
+
     public Task ShakeAsync() => _sentence is { } sentence ? Motion.Shake(sentence) : Task.CompletedTask;
 
     private void Swap(BlankFill? old, BlankFill? now)

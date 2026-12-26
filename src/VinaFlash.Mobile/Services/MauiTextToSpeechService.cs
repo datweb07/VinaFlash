@@ -8,6 +8,11 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
     private readonly object _sync = new();
     private CancellationTokenSource? _activeCts;
     private Locale? _cachedEnglishLocale;
+#if ANDROID
+    private readonly Lazy<AndroidSpeaker> _android = new();
+#endif
+
+    public event Action<SpokenPart?>? Speaking;
 
     public Task SpeakAsync(string text, string languageCode = "en-US", CancellationToken ct = default) => SpeakAsync(text, languageCode, 1f, ct);
 
@@ -31,6 +36,14 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
 
         try
         {
+            text = text.Trim();
+            bool slow = rate < 1;
+            using var quiet = gate.Hold();
+            Speaking?.Invoke(new SpokenPart(text, slow));
+#if ANDROID
+            if (await _android.Value.ReadyAsync(linkedCts.Token).ConfigureAwait(false)
+                && await _android.Value.SpeakAsync(text, languageCode, rate, (at, length) => Speaking?.Invoke(new SpokenPart(text, slow, at, length)), linkedCts.Token).ConfigureAwait(false)) return;
+#endif
             var locale = await ResolveLocaleAsync(languageCode).ConfigureAwait(false);
             var options = new SpeechOptions
             {
@@ -40,8 +53,7 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
                 Locale = locale
             };
 
-            using var quiet = gate.Hold();
-            await TextToSpeech.Default.SpeakAsync(text.Trim(), options, linkedCts.Token).ConfigureAwait(false);
+            await TextToSpeech.Default.SpeakAsync(text, options, linkedCts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -50,6 +62,13 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
         catch (Exception)
         {
             // Thiết bị / Emulator không có TTS engine -> không làm crash app
+        }
+        finally
+        {
+            // Câu khác đã chen vào thì câu đó mới là câu đang đọc
+            bool last;
+            lock (_sync) last = _activeCts is null || _activeCts == linkedCts;
+            if (last) Speaking?.Invoke(null);
         }
     }
 

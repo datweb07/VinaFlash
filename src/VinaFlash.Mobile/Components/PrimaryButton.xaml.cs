@@ -27,6 +27,33 @@ public partial class PrimaryButton : ContentView
         nameof(Tone), typeof(ComponentTone), typeof(PrimaryButton), ComponentTone.Success,
         propertyChanged: (b, _, _) => ((PrimaryButton)b).UpdateVisualState());
 
+    /// <summary>Nút quan trọng nhất trên màn hình: thỉnh thoảng có vệt sáng lướt qua.</summary>
+    public static readonly BindableProperty IsShinyProperty = BindableProperty.Create(
+        nameof(IsShiny), typeof(bool), typeof(PrimaryButton), false,
+        propertyChanged: (b, _, _) => ((PrimaryButton)b).UpdateVisualState());
+
+    public bool IsShiny
+    {
+        get => (bool)GetValue(IsShinyProperty);
+        set => SetValue(IsShinyProperty, value);
+    }
+
+    private GlossLayer? _gloss;
+
+    private void ShowGloss()
+    {
+        bool shine = IsShiny && EffectiveIsEnabled;
+        if (_gloss is null)
+        {
+            if (!shine) return;
+            _gloss = new GlossLayer { HeightRequest = 52, VerticalOptions = LayoutOptions.Start };
+            ((Grid)Content).Add(_gloss);
+            _gloss.Repeat();
+        }
+
+        _gloss.IsVisible = shine;
+    }
+
     public string Text
     {
         get => (string)GetValue(TextProperty);
@@ -78,6 +105,7 @@ public partial class PrimaryButton : ContentView
     private void UpdateVisualState()
     {
         OnPropertyChanged(nameof(EffectiveIsEnabled));
+        ShowGloss();
 
         var (face, shadow, text) = ThemeTokenHelper.GetFilledButtonPalette(Tone);
         bool disabled = !ButtonEnabled;

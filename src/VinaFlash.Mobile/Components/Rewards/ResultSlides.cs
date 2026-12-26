@@ -54,9 +54,9 @@ internal sealed class SummarySlide : ResultSlide
     private readonly ParticleView _confetti = new(new ConfettiCannon());
     private readonly Label _title;
     private readonly Label _status = Text(string.Empty, "VfCaption", "TextSecondary");
-    private readonly (Border Card, Label Value) _xp = Tile(AppStrings.XpNhanDuoc, ComponentTone.Warning);
-    private readonly (Border Card, Label Value) _accuracy = Tile(AppStrings.DoChinhXac, ComponentTone.Success);
-    private readonly (Border Card, Label Value) _time = Tile(AppStrings.ThoiGian, ComponentTone.Accent);
+    private readonly StatCard _xp = new(AppStrings.XpNhanDuoc, ComponentTone.Warning, v => $"+{v}");
+    private readonly StatCard _accuracy = new(AppStrings.DoChinhXac, ComponentTone.Success, v => $"{v}%");
+    private readonly StatCard _time = new(AppStrings.ThoiGian, ComponentTone.Accent, Clock);
     private readonly HorizontalStackLayout _loot = new() { Spacing = DesignTokens.Space24, HorizontalOptions = LayoutOptions.Center, MinimumHeightRequest = 32 };
     private SummaryScreen _screen;
 
@@ -67,9 +67,9 @@ internal sealed class SummarySlide : ResultSlide
         SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.Level1);
 
         var tiles = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = DesignTokens.Space8 };
-        tiles.Add(_xp.Card);
-        tiles.Add(_accuracy.Card, 1);
-        tiles.Add(_time.Card, 2);
+        tiles.Add(_xp);
+        tiles.Add(_accuracy, 1);
+        tiles.Add(_time, 2);
 
         var hero = new Grid { HorizontalOptions = LayoutOptions.Center, Children = { _rays, _flashy } };
         var column = Column(hero, _title, Text(lessonTitle, "VfBody", "TextSecondary"), tiles, _loot, _status);
@@ -91,7 +91,7 @@ internal sealed class SummarySlide : ResultSlide
     public override async Task PlayAsync(CancellationToken skip)
     {
         _title.Opacity = 0;
-        foreach (var tile in new[] { _xp, _accuracy, _time }) tile.Card.Opacity = 0;
+        foreach (var tile in new[] { _xp, _accuracy, _time }) tile.Opacity = 0;
 
         _flashy.Opacity = 0;
         await _flashy.ReadyAsync();
@@ -114,22 +114,32 @@ internal sealed class SummarySlide : ResultSlide
 
         await Motion.Delay(180, skip);
         var tiles = new List<Task>();
-        foreach (var (tile, value, format) in new (Border, (Label Label, int Target), Func<int, string>)[]
+        int ticks = 0;
+        foreach (var (card, target, chime) in new[]
         {
-            (_xp.Card, (_xp.Value, _screen.Xp), v => $"+{v}"),
-            (_accuracy.Card, (_accuracy.Value, (int)Math.Round(_screen.AccuracyPercent)), v => $"{v}%"),
-            (_time.Card, (_time.Value, _screen.Seconds), Clock)
+            (_xp, _screen.Xp, SoundEffect.Stat1),
+            (_accuracy, (int)Math.Round(_screen.AccuracyPercent), SoundEffect.Stat2),
+            (_time, _screen.Seconds, SoundEffect.Stat3)
         })
         {
-            tiles.Add(FlipInAsync(tile, value.Label, value.Target, format, skip));
-            await Motion.Delay(140, skip);
+            var framed = new TaskCompletionSource();
+            tiles.Add(card.PlayAsync(target,
+                () => { if (ticks++ % 3 == 0) Play(SoundEffect.CountTick, skip); },
+                () =>
+                {
+                    Play(chime, skip);
+                    framed.TrySetResult();
+                }, skip));
+            // Ô sau bắt đầu khi khung ô trước vừa đóng, để mắt theo từng con số một
+            await Task.WhenAny(framed.Task, tiles[^1]);
+            await Motion.Delay(MotionTokens.Quick, skip);
         }
 
         await Task.WhenAll(tiles);
         if (_screen.IsPerfect)
         {
             Play(SoundEffect.LessonPerfect, skip);
-            _ = Motion.Pulse(_accuracy.Card, 1.1);
+            _ = Motion.Pulse(_accuracy, 1.1);
         }
     }
 
@@ -164,44 +174,7 @@ internal sealed class SummarySlide : ResultSlide
 
     private void ShowStatus() => _status.Text = _screen.IsProvisional ? AppStrings.DaLuuTrenMaySeDong : AppStrings.DaDongBo;
 
-    private static async Task FlipInAsync(Border tile, Label value, int target, Func<int, string> format, CancellationToken skip)
-    {
-        value.Text = format(0);
-        if (Motion.Reduced || skip.IsCancellationRequested)
-        {
-            value.Text = format(target);
-            await Motion.Fade(tile, 1);
-            return;
-        }
-
-        await Motion.RunAsync(tile, "flip", MotionTokens.Standard, t =>
-        {
-            tile.Opacity = Math.Min(1, t * 2);
-            tile.RotationY = -90 * (1 - Motion.Overshoot.Ease(t));
-        }, Easing.Linear, skip);
-        int ticks = 0;
-        await Motion.CountUp(value, 0, target, format, tick: () => { if (ticks++ % 3 == 0) Play(SoundEffect.CountTick, skip); }, skip: skip);
-    }
-
     private static string Clock(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
-
-    private static (Border Card, Label Value) Tile(string title, ComponentTone tone)
-    {
-        var (soft, strong, border) = ThemeTokenHelper.GetTonePalette(tone);
-        var value = Text(string.Empty, "VfTitle");
-        value.TextColor = strong;
-        var caption = Text(title, "VfCaption");
-        var card = new Border
-        {
-            BackgroundColor = soft,
-            Stroke = new SolidColorBrush(border),
-            StrokeThickness = DesignTokens.SizeBorder,
-            StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusCard },
-            Padding = new Thickness(DesignTokens.Space4, DesignTokens.Space12),
-            Content = new VerticalStackLayout { Spacing = DesignTokens.Space4, Children = { value, caption } }
-        };
-        return (card, value);
-    }
 }
 
 /// <summary>Màn 2: lửa xám bùng cháy, số cũ trượt lên, số mới đập xuống, ô hôm nay đóng dấu lửa.</summary>

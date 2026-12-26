@@ -46,7 +46,12 @@
         </Border>
 
         <!-- Khu vực thẻ Flashcard chính -->
-        <Grid Grid.Row="2">
+        <Grid x:Name="Deck" Grid.Row="2">
+
+            <!-- Mép các thẻ còn lại trong chồng, càng sâu càng hẹp -->
+            <Border x:Name="Stack3" Style="{StaticResource CardContainerStyle}" Opacity="0" InputTransparent="True" VerticalOptions="End" HeightRequest="64" Margin="36,0" />
+            <Border x:Name="Stack2" Style="{StaticResource CardContainerStyle}" Opacity="0" InputTransparent="True" VerticalOptions="End" HeightRequest="64" Margin="24,0,24,8" />
+            <Border x:Name="Stack1" Style="{StaticResource CardContainerStyle}" Opacity="0" InputTransparent="True" VerticalOptions="End" HeightRequest="64" Margin="12,0,12,16" />
 
             <!-- Thẻ đang học -->
             <Border x:Name="FlashcardContainer"
@@ -54,6 +59,7 @@
                     Style="{StaticResource CardContainerStyle}"
                     StrokeShape="RoundRectangle 16"
                     Padding="24"
+                    Margin="0,0,0,24"
                     VerticalOptions="Fill"
                     HorizontalOptions="Fill">
 
@@ -118,7 +124,7 @@
                                     Padding="16">
                                 <VerticalStackLayout Spacing="8">
                                     <Label Text="{x:Static strings:AppStrings.ViDu}" Style="{StaticResource VfCaption}" />
-                                    <Label Text="{Binding CurrentCard.ExampleSentence}"
+                                    <components:SpokenLabel Sentence="{Binding CurrentCard.ExampleSentence}"
                                            FontSize="{StaticResource FontBody}"
                                            FontAttributes="Italic" />
                                     <components:OutlinedButton
@@ -147,6 +153,9 @@
                                    HorizontalTextAlignment="Center" />
                         </VerticalStackLayout>
                     </ScrollView>
+
+                    <!-- Lề âm để vệt sáng chạy tới tận mép thẻ -->
+                    <components:GlossLayer x:Name="Gloss" Margin="-24" />
 
                     <!-- Nhãn hiện dần theo độ kéo -->
                     <components:Chip x:Name="RememberedStamp" Text="{x:Static strings:AppStrings.Nho}" Tone="Success"

@@ -12,6 +12,10 @@ public sealed class WordTile : Grid
         propertyChanged: (b, _, _) => ((WordTile)b).Build());
 
     private readonly TapGestureRecognizer _tap = new TapGestureRecognizer();
+    private Grid? _body;
+    private Action? _turnGreen;
+    private GlossLayer? _gloss;
+    private Border? _slot;
 
     public WordTile()
     {
@@ -59,8 +63,29 @@ public sealed class WordTile : Grid
             word.SetBinding(Label.TextColorProperty, static (WordTokenItem w) => w.BankTextColor);
         }
 
-        Add(edge);
-        Add(face);
+        // Mặt và chân ô đi cùng nhau khi nhảy; chỗ trống nằm lại phía dưới
+        _body = new Grid { InputTransparent = true, CascadeInputTransparent = true, Children = { edge, face } };
+        _slot = null;
+        _gloss = null;
+        if (IsPicked)
+        {
+            _slot = Plate(LayoutOptions.End, 0);
+            _slot.BackgroundColor = ThemeTokenHelper.Themed("DisabledBg");
+            _slot.Opacity = 0;
+            _gloss = new GlossLayer(DesignTokens.RadiusSmall) { HeightRequest = Face, VerticalOptions = LayoutOptions.Start };
+            _body.Add(_gloss);
+            _turnGreen = () =>
+            {
+                var (soft, strong, border) = ThemeTokenHelper.GetTonePalette(ComponentTone.Success);
+                edge.BackgroundColor = border;
+                face.Stroke = new SolidColorBrush(border);
+                face.BackgroundColor = soft;
+                word.TextColor = strong;
+            };
+            Add(_slot);
+        }
+
+        Add(_body);
 
         // Trên Windows chỉ nút thật mới nhận bàn phím và trình đọc màn hình.
         // Ô trên dòng trả lời giữ cử chỉ chạm vì nút sẽ chặn thao tác kéo
@@ -75,6 +100,19 @@ public sealed class WordTile : Grid
         press.SetBinding(SemanticProperties.DescriptionProperty, static (WordTokenItem w) => w.Word);
         press.Clicked += (_, _) => Tapped?.Invoke(this, EventArgs.Empty);
         Add(press);
+    }
+
+    /// <summary>Câu ghép đúng: ô nhảy khỏi chỗ, đổi xanh, vệt sáng lướt qua rồi rơi về.</summary>
+    public async Task CelebrateAsync(double delay)
+    {
+        if (_body is not { } body || _slot is not { } slot) return;
+        await Motion.Hop(body, Face * 0.42, delay, () =>
+        {
+            _turnGreen?.Invoke();
+            slot.Opacity = Motion.Reduced ? 0 : 1;
+            _ = _gloss?.SweepAsync();
+        });
+        slot.Opacity = 0;
     }
 
     private static Border Plate(LayoutOptions at, double stroke) => new()

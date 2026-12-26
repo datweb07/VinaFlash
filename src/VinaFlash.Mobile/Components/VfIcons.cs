@@ -56,6 +56,7 @@ public static class VfIcons
     public const string Speaking = "ic_mic.png";
     public const string SpeakingOnColor = "ic_mic_light.png";
     public const string Pronunciation = "ic_pronounce.png";
+    public const string SpeechSounds = "ic_sounds.png";
     public const string Tutor = "ic_tutor.png";
     public const string Speaker = "ic_speaker.png";
     public const string SpeakerOnColor = "ic_speaker_light.png";
