@@ -3,6 +3,9 @@
 [Dd]ebugPublic/
 [Rr]elease/
 [Rr]eleases/
+
+!src/VinaFlash.Infrastructure.Server/Releases/
+!web/admin/src/app/**/releases/
 x64/
 x86/
 [Ww][Ii][Nn]32/
