@@ -160,7 +160,7 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
 
     private IReadOnlyList<Func<View>> Waiting(PaymentOrderDto order, PaymentTransferDto transfer)
     {
-        bool phone = DeviceInfo.Current.Platform == Microsoft.Maui.Devices.DevicePlatform.Android;
+        bool phone = ThisDevice.IsPhone;
         var rows = new List<Func<View>>();
         if (order.Status == PaymentOrderStatus.Underpaid)
         {

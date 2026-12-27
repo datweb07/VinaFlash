@@ -8,7 +8,7 @@ namespace VinaFlash.Mobile.Services;
 /// </summary>
 public sealed class OfflineContentPackStore
 {
-    private readonly string _packDir = Path.Combine(FileSystem.AppDataDirectory, "offline_packs");
+    private readonly string _packDir = Path.Combine(AppFolders.Data, "offline_packs");
 
     public async Task<long> SavePackAsync(OfflineContentPackPayloadDto payload, CancellationToken ct = default)
     {

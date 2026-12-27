@@ -43,7 +43,7 @@ public sealed class MauiTempAudioPlaybackService(SoundGate gate) : ITempAudioPla
             }
 
             ClearTempRecording();
-            _tempFilePath = Path.Combine(FileSystem.CacheDirectory, $"vf_speaking_tmp_{Guid.NewGuid():N}.wav");
+            _tempFilePath = Path.Combine(AppFolders.Cache, $"vf_speaking_tmp_{Guid.NewGuid():N}.wav");
             _recorder = AudioManager.Current.CreateRecorder();
             _quiet = gate.Hold();
             await _recorder.StartAsync(_tempFilePath);

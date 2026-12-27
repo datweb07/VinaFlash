@@ -17,10 +17,14 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("lessonplayer", typeof(LessonPlayerPage));
         Routing.RegisterRoute("placement", typeof(PlacementTestPage));
         Routing.RegisterRoute("shop", typeof(ShopPage));
-        Routing.RegisterRoute("topup", typeof(TopUpPage));
-        Routing.RegisterRoute("topup-history", typeof(TopUpHistoryPage));
-        Routing.RegisterRoute("payment", typeof(PaymentPage));
-        Routing.RegisterRoute("plans", typeof(PlansPage));
+        if (Services.ThisDevice.MaySell)
+        {
+            Routing.RegisterRoute("topup", typeof(TopUpPage));
+            Routing.RegisterRoute("topup-history", typeof(TopUpHistoryPage));
+            Routing.RegisterRoute("payment", typeof(PaymentPage));
+            Routing.RegisterRoute("plans", typeof(PlansPage));
+        }
+
         Routing.RegisterRoute("shadowing", typeof(ShadowingPage));
         Routing.RegisterRoute("sounds", typeof(SoundsPage));
         Routing.RegisterRoute("unit-guide", typeof(UnitGuidePage));

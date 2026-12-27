@@ -98,8 +98,13 @@ public sealed class VfSheetPage : VfOverlayPage
         {
             return insets.GetInsets(Android.Views.WindowInsets.Type.NavigationBars()).Bottom / (view.Resources?.DisplayMetrics?.Density ?? 1);
         }
-#endif
+
         return 0;
+#elif VF_APPLE
+        return Platforms.Apple.Screen.SafeArea.Bottom;
+#else
+        return 0;
+#endif
     }
 
     private void OnPan(object? sender, PanUpdatedEventArgs e)

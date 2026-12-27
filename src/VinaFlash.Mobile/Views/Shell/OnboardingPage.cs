@@ -29,6 +29,9 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
         ITokenStorageService tokens,
         IDailyReminderService reminder)
     {
+#if VF_APPLE
+        Platforms.Apple.EdgeBack.Guard(this);
+#endif
         _preferences = preferences;
         _learning = learning;
         _tokens = tokens;

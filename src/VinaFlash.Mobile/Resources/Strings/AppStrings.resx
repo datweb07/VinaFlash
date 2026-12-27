@@ -166,9 +166,9 @@
   <data name="MucTieuHomNayXpFormat" xml:space="preserve"><value>Mục tiêu hôm nay: {0}/{1} XP</value></data>
   <data name="GioNhacPhaiCoDangHh" xml:space="preserve"><value>Giờ nhắc phải có dạng HH:mm, ví dụ 20:00.</value></data>
   <data name="DaTatNhacHocHangNgay" xml:space="preserve"><value>Đã tắt nhắc học hằng ngày.</value></data>
-  <data name="BanChuaCapQuyenThongBao" xml:space="preserve"><value>Bạn chưa cấp quyền thông báo (Android 13+). Hãy bật quyền Thông báo trong Cài đặt ứng dụng.</value></data>
+  <data name="BanChuaCapQuyenThongBao" xml:space="preserve"><value>Bạn chưa cho phép thông báo. Hãy bật Thông báo của VinaFlash trong Cài đặt của máy.</value></data>
   <data name="DaHenNhacHocLucMoiFormat" xml:space="preserve"><value>Đã hẹn nhắc học lúc {0} mỗi ngày (giờ trên máy).</value></data>
-  <data name="NhacHocTrenMayHienChi" xml:space="preserve"><value>Nhắc học trên máy hiện chỉ có ở bản Android.</value></data>
+  <data name="NhacHocTrenMayHienChi" xml:space="preserve"><value>Bản Windows chưa tự nhắc được. Điện thoại và máy Mac cài VinaFlash thì nhắc được.</value></data>
   <data name="GioHocTiengAnhNheNhang" xml:space="preserve"><value>Giờ học tiếng Anh nhẹ nhàng</value></data>
   <data name="VaiPhutHomNayLaBan" xml:space="preserve"><value>Vài phút hôm nay là bạn tiến thêm một bước nhỏ rồi.</value></data>
   <data name="ChuoiNgayCuaBanFormat" xml:space="preserve"><value>Chuỗi {0} ngày của bạn</value></data>
@@ -178,9 +178,9 @@
   <data name="XacNhan" xml:space="preserve"><value>Xác nhận</value></data>
   <data name="DaHieu" xml:space="preserve"><value>Đã hiểu</value></data>
   <data name="Luu" xml:space="preserve"><value>Lưu</value></data>
-  <data name="ThietBiChuaBatDichVu" xml:space="preserve"><value>Thiết bị chưa bật dịch vụ nhận dạng giọng nói của Android. Bạn có thể nhập câu để tự chấm tạm.</value></data>
+  <data name="ThietBiChuaBatDichVu" xml:space="preserve"><value>Máy chưa bật nhận dạng giọng nói tiếng Anh. Bạn có thể nhập câu để tự chấm tạm.</value></data>
   <data name="HetThoiGianNgheHayThu" xml:space="preserve"><value>Hết thời gian nghe. Hãy thử nói lại rõ hơn nhé!</value></data>
-  <data name="NhanDangGiongNoiTrucTiep" xml:space="preserve"><value>Nhận dạng giọng nói trực tiếp dùng Android SpeechRecognizer. Trên Windows, hãy nhập câu nói vào ô bên dưới để chấm phát âm.</value></data>
+  <data name="NhanDangGiongNoiTrucTiep" xml:space="preserve"><value>Bản Windows chưa nghe được giọng nói. Hãy nhập câu bạn vừa nói vào ô bên dưới để chấm phát âm.</value></data>
   <data name="CapQuyenMicroDeLuyenNoi" xml:space="preserve"><value>Cho phép dùng Micro</value></data>
   <data name="VinaflashCanQuyenMicroDeNghe" xml:space="preserve"><value>VinaFlash cần quyền Micro để nghe và chấm phát âm trực tiếp trên thiết bị. Bản ghi âm KHÔNG được lưu trữ hay gửi lên nơi khác mặc định.</value></data>
   <data name="BanDaHuyCapQuyenMicro" xml:space="preserve"><value>Bạn đã hủy cấp quyền Micro. Bạn có thể bấm "Không nói được lúc này" để tiếp tục bài học.</value></data>
@@ -906,7 +906,7 @@
   <data name="HopThongBao" xml:space="preserve"><value>Hộp thông báo</value></data>
   <data name="ThongBaoCucBoNhacHoc" xml:space="preserve"><value>Nhắc học</value></data>
   <data name="NhacHocHangNgay" xml:space="preserve"><value>Nhắc học hằng ngày</value></data>
-  <data name="MayNayTuNhacDungGio" xml:space="preserve"><value>Máy này tự nhắc đúng giờ, kể cả khi đã đóng app (bản Android)</value></data>
+  <data name="MayNayTuNhacDungGio" xml:space="preserve"><value>Máy này tự nhắc đúng giờ, kể cả khi đã đóng app</value></data>
   <data name="GioNhacHhMmVd20" xml:space="preserve"><value>Giờ nhắc (HH:mm, vd: 20:00)</value></data>
   <data name="CongTacBatFormat" xml:space="preserve"><value>{0}, đang bật</value></data>
   <data name="CongTacTatFormat" xml:space="preserve"><value>{0}, đang tắt</value></data>

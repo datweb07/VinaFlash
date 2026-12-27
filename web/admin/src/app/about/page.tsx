@@ -28,7 +28,7 @@ export default function AboutPage() {
         <p>Nếu trong ứng dụng có bán gói Pro hoặc Max, đó là phần thêm cho ai muốn học không giới hạn năng lượng hay luyện nói cùng AI. Gói trả một lần theo thời hạn, hết hạn tự dừng.</p>
       </Section>
       <Section title="Nền tảng">
-        <p>Android 5.0 trở lên và Windows 10, 11.</p>
+        <p>Android 5.0 trở lên, Windows 10 và 11. Bản cho máy Mac (macOS 12 trở lên) và bản thử nghiệm cho iPhone, iPad (iOS 15 trở lên) hiện ở trang tải khi có tệp.</p>
       </Section>
     </PublicPage>
   );

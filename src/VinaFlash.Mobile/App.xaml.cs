@@ -51,12 +51,18 @@ public partial class App : Microsoft.Maui.Controls.Application
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var window = new Window(_shell);
+#if MACCATALYST
+        Platforms.MacCatalyst.MacWindow.Attach(window);
+#endif
 
         // Tự động đồng bộ & khởi động lớp overlay ăn mừng toàn ứng dụng
         window.Created += (_, _) =>
         {
             _autoSync.StartMonitoring();
             _rewardHost.Start();
+#if WINDOWS
+            Platforms.Windows.WindowsKeys.Attach(window);
+#endif
 #if DEBUG || VF_LAB
             Views.DevTools.LabScript.Start();
 #endif
@@ -85,6 +91,10 @@ public partial class App : Microsoft.Maui.Controls.Application
             {
                 // Không chặn tiến trình đóng ứng dụng nếu mạng chậm
             }
+#if MACCATALYST
+            // App chỉ có một cửa sổ: đóng cửa sổ là thoát, không nằm lại dưới Dock mà không mở lên được
+            Environment.Exit(0);
+#endif
         };
 
         return window;

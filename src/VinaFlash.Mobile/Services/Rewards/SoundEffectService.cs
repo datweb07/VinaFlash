@@ -1,5 +1,8 @@
 using System.Diagnostics;
 using VinaFlash.Application.Effects;
+#if VF_APPLE
+using VinaFlash.Mobile.Platforms.Apple;
+#endif
 
 namespace VinaFlash.Mobile.Services.Rewards;
 
@@ -15,7 +18,7 @@ public interface ISoundEffectService
 }
 
 /// <summary>
-/// Phát các file trong Resources/Raw/sfx. Không xin quyền phát của hệ thống nên nhạc người dùng đang nghe không bị dừng;
+/// Phát các file trong Resources/Raw/sfx (iPhone và Mac dùng bản .caf, trình phát nằm ở Platforms/Apple). Không xin quyền phát của hệ thống nên nhạc người dùng đang nghe không bị dừng;
 /// im lặng khi máy để im lặng hoặc rung, khi đang đọc mẫu, thu âm, hoặc app ở nền.
 /// </summary>
 public sealed class MauiSoundEffectService : ISoundEffectService
@@ -190,48 +193,6 @@ internal sealed class SoundPlayer : ISoundPlayer
         player.CommandManager.IsEnabled = false;
         player.MediaEnded += (_, _) => Stop(voice);
         player.Source = Windows.Media.Core.MediaSource.CreateFromStream(new MemoryStream(data, writable: false).AsRandomAccessStream(), "audio/ogg");
-        _players[voice] = player;
-        player.Play();
-    }
-
-    public void SetVolume(int voice, double volume)
-    {
-        if (_players.TryGetValue(voice, out var player)) player.Volume = volume;
-    }
-
-    public void Stop(int voice)
-    {
-        if (_players.TryRemove(voice, out var player)) player.Dispose();
-    }
-
-    public void StopAll()
-    {
-        foreach (int voice in _players.Keys) Stop(voice);
-    }
-}
-#else
-internal sealed class SoundPlayer : ISoundPlayer
-{
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> _sounds = new();
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<int, Plugin.Maui.Audio.IAudioPlayer> _players = new();
-
-    public bool IsSilentMode => false;
-
-    public void Load(string file)
-    {
-        if (_sounds.ContainsKey(file)) return;
-        using var source = FileSystem.OpenAppPackageFileAsync($"sfx/{file}.ogg").GetAwaiter().GetResult();
-        using var copy = new MemoryStream();
-        source.CopyTo(copy);
-        _sounds[file] = copy.ToArray();
-    }
-
-    public void Play(int voice, string file, double volume)
-    {
-        if (!_sounds.TryGetValue(file, out var data)) return;
-        var player = Plugin.Maui.Audio.AudioManager.Current.CreatePlayer(new MemoryStream(data, writable: false));
-        player.Volume = volume;
-        player.PlaybackEnded += (_, _) => Stop(voice);
         _players[voice] = player;
         player.Play();
     }

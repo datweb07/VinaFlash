@@ -126,7 +126,7 @@ public interface IDailyReminderService
 }
 
 /// <summary>
-/// Quản lý nhắc học hằng ngày và xin quyền POST_NOTIFICATIONS đúng chuẩn Android 13+ (API 33+).
+/// Quản lý nhắc học hằng ngày và xin quyền thông báo (Android 13+, iPhone, Mac).
 /// </summary>
 public sealed class MauiDailyReminderService : IDailyReminderService
 {
@@ -159,7 +159,11 @@ public sealed class MauiDailyReminderService : IDailyReminderService
         }
 #endif
 
-#if ANDROID
+#if VF_APPLE
+        if (!await Platforms.Apple.AppleReminders.AskAsync()) return (false, AppStrings.BanChuaCapQuyenThongBao);
+#endif
+
+#if ANDROID || VF_APPLE
         Reminders.SetDaily(true, hhMm);
         return (true, string.Format(AppStrings.DaHenNhacHocLucMoiFormat, hhMm));
 #else

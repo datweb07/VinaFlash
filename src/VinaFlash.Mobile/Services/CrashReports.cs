@@ -13,7 +13,7 @@ public static class CrashReports
         typeof(CrashReports).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "SentryDsn")?.Value,
         $"vinaflash@{AppInfo.Current.VersionString}+{AppInfo.Current.BuildString}", "production", DeviceInfo.Current.Platform.ToString().ToLowerInvariant());
 
-    private static string Pending => Path.Combine(FileSystem.CacheDirectory, "last-crash.txt");
+    private static string Pending => Path.Combine(AppFolders.Cache, "last-crash.txt");
 
     public static void Start()
     {
@@ -22,6 +22,8 @@ public static class CrashReports
         TaskScheduler.UnobservedTaskException += (_, e) => Save(e.Exception.GetBaseException(), "task");
 #if ANDROID
         Android.Runtime.AndroidEnvironment.UnhandledExceptionRaiser += (_, e) => Save(e.Exception, "android");
+#elif VF_APPLE
+        ObjCRuntime.Runtime.MarshalManagedException += (_, e) => Save(e.Exception, "apple");
 #endif
         _ = SendPendingAsync();
     }

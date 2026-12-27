@@ -70,6 +70,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
             return result;
         });
 
+        this.CoverScreen();
         BackgroundColor = Colors.Transparent;
         _root.BackgroundColor = ThemeTokenHelper.Get("CelebrationScrimColor");
         _root.Opacity = 0;

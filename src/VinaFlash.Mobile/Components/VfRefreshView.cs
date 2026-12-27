@@ -21,6 +21,7 @@ public sealed partial class VfRefreshView : Grid
     private readonly ContentView _bird;
     private FlashyView? _flashy;
     private bool _shown;
+    private bool _pulled;
 
     public VfRefreshView()
     {
@@ -67,6 +68,7 @@ public sealed partial class VfRefreshView : Grid
 
     private async Task OnPulledAsync(object? sender, EventArgs e)
     {
+        _pulled = true;
         Update();
         try
         {
@@ -104,7 +106,9 @@ public sealed partial class VfRefreshView : Grid
     private async Task LeaveAsync()
     {
         await Slide(0, MotionTokens.Standard);
-        if (_shown || _flashy is null) return;
+        if (_shown) return;
+        _pulled = false;
+        if (_flashy is null) return;
         // Bỏ hẳn hoạt họa khi không dùng để không vẽ ngầm
         Motion.Stop(_flashy, "lottie");
         _bird.Content = _flashy = null;
@@ -120,7 +124,8 @@ public sealed partial class VfRefreshView : Grid
         _open = progress;
         _bird.TranslationY = -Size - Parked + Gap * progress;
         _bird.Opacity = progress;
-        if (Body is { } body) body.TranslationY = Gap * progress;
+        // Kéo tay trên iPhone và Mac thì hệ thống đã tự chừa chỗ, dời thêm nữa là hở hai lần
+        if (Body is { } body) body.TranslationY = _pulled && ThisDevice.IsApple ? 0 : Gap * progress;
     }
 
     /// <summary>Lần tải đầu của trang: khung xương thay cho Flashy, xong thì tan để lộ nội dung.</summary>

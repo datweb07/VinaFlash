@@ -165,6 +165,18 @@ public sealed class EffectsTests
         Assert.True(Directory.GetFiles(folder).Sum(f => new FileInfo(f).Length) < 600 * 1024);
     }
 
+    /// <summary>iPhone và Mac không đọc được .ogg. Sửa .ogg thì chạy lại: python tools/audio/build.py --apple</summary>
+    [Fact]
+    public void EverySound_HasAnAppleCopy()
+    {
+        var resources = Path.Combine(RepoRoot(), "src", "VinaFlash.Mobile", "Resources");
+        var ogg = Directory.GetFiles(Path.Combine(resources, "Raw", "sfx")).Select(f => Path.GetFileNameWithoutExtension(f)!).Order();
+        var caf = Directory.GetFiles(Path.Combine(resources, "RawApple", "sfx"));
+        Assert.Equal(ogg, caf.Select(f => Path.GetFileNameWithoutExtension(f)!).Order());
+        Assert.All(caf, f => Assert.Equal("caff"u8.ToArray(), File.ReadAllBytes(f)[..4]));
+        Assert.True(caf.Sum(f => new FileInfo(f).Length) < 2048 * 1024);
+    }
+
     [Fact]
     public void Shuffle_NeverRepeatsTheVariantJustHeard()
     {

@@ -11,6 +11,7 @@ public sealed record BankApp(string Id, string Name, string Bank, string? Logo, 
 public static class BankApps
 {
     public const string ListUrl = "https://api.vietqr.io/v2/android-app-deeplinks";
+    public const string AppleListUrl = "https://api.vietqr.io/v2/ios-app-deeplinks";
     private const string PayUrl = "https://dl.vietqr.io/pay";
 
     /// <summary>Đọc danh sách; dữ liệu hỏng hoặc rỗng thì trả về danh sách rỗng để bên gọi dùng bản có sẵn trong app.</summary>

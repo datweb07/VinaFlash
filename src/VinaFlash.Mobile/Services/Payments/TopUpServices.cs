@@ -22,6 +22,7 @@ public static class PendingTopUp
     /// <summary>Gọi khi mở hoặc quay lại app. Đơn đã trả thì mở màn kết quả, trừ khi màn đó đang mở sẵn.</summary>
     public static async Task ShowResultIfPaidAsync(IApiClient api)
     {
+        if (!ThisDevice.MaySell) return;
         string[] saved = Preferences.Default.Get(Key, "").Split('|');
         if (saved.Length != 2 || !Guid.TryParse(saved[0], out var id) || !long.TryParse(saved[1], out long ticks)) return;
         if (Views.PaymentPage.Showing == id) return;
@@ -53,11 +54,11 @@ public static class BankAppStore
 
     public static async Task<IReadOnlyList<BankApp>> GetAsync()
     {
-        string cache = Path.Combine(FileSystem.CacheDirectory, BundledFile);
+        string cache = Path.Combine(AppFolders.Cache, BundledFile);
         try
         {
             if (File.Exists(cache) && DateTime.UtcNow - File.GetLastWriteTimeUtc(cache) < Fresh && BankApps.Parse(await File.ReadAllTextAsync(cache)) is { Count: > 0 } saved) return saved;
-            string json = await Http.GetStringAsync(BankApps.ListUrl);
+            string json = await Http.GetStringAsync(ThisDevice.IsApple ? BankApps.AppleListUrl : BankApps.ListUrl);
             if (BankApps.Parse(json) is { Count: > 0 } latest)
             {
                 await File.WriteAllTextAsync(cache, json);
@@ -98,6 +99,8 @@ public static class QrFiles
             if (stream is null) return false;
             await stream.WriteAsync(png);
             return true;
+#elif IOS
+            return await Platforms.Apple.PhotoSaver.SaveAsync(png);
 #else
             string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "VinaFlash");
             Directory.CreateDirectory(folder);
@@ -114,7 +117,7 @@ public static class QrFiles
 
     public static async Task ShareAsync(string payload, string code)
     {
-        string path = Path.Combine(FileSystem.CacheDirectory, $"VinaFlash-{code}.png");
+        string path = Path.Combine(AppFolders.Cache, $"VinaFlash-{code}.png");
         await File.WriteAllBytesAsync(path, QrImage.Png(payload, 20));
         await Share.Default.RequestAsync(new ShareFileRequest { Title = AppStrings.NhoTraHo, File = new ShareFile(path, "image/png") });
     }

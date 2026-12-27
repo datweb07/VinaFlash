@@ -34,6 +34,8 @@ public static class KeyboardLanguage
         {
             native.ImeHintLocales = new Android.OS.LocaleList(Java.Util.Locale.ForLanguageTag(english ? "en-US" : "vi-VN"));
         }
+#elif VF_APPLE
+        Platforms.Apple.AppleTyping.Apply(box.Handler?.PlatformView, english);
 #endif
     }
 }

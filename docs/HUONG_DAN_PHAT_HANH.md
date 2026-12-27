@@ -7,6 +7,8 @@ Một thẻ phiên bản trên GitHub tạo ra mọi tệp cài. Các cửa hàn
 | `VinaFlash-android-arm64-X.Y.Z.apk` | Hầu hết điện thoại. Trang tải, APKPure, Uptodown, Aptoide |
 | `VinaFlash-android-universal-X.Y.Z.apk` | Máy cũ 32 bit, máy ảo |
 | `VinaFlash-Setup-x64-X.Y.Z.exe` | Windows, trang tải, Uptodown, winget |
+| `VinaFlash-macos-universal-X.Y.Z.dmg` | Máy Mac chip Apple và Intel, macOS 12 trở lên. Trang tải |
+| `VinaFlash-ios-unsigned-X.Y.Z.ipa` | iPhone, iPad. Chưa ký, chỉ dành cho người biết tự cài |
 | `SHA256SUMS.txt` | Kiểm tra tệp |
 | `VinaFlash-store-X.Y.Z.msix` | Microsoft Store. Nằm ở mục Artifacts của lần chạy, không ở trang phát hành, vì chưa ký |
 
@@ -35,7 +37,8 @@ git push origin v1.2.0
 ```
 4. Tab **Actions → Release Installers**, khoảng 20 đến 40 phút. Báo đỏ ngay bước đầu nghĩa là thiếu khóa ký hoặc thẻ lệch phiên bản, đọc dòng lỗi.
 5. Mở **Releases**, sửa phần mô tả thành vài câu tiếng Việt dễ hiểu.
-6. Mở `https://<web>/download`, tải thử cả hai tệp. App cũ sẽ báo có bản mới trong vòng một giờ.
+   Phần macOS hoặc iOS đỏ mà Android, Windows xanh thì bản phát hành vẫn ra, chỉ thiếu tệp đó và trang tải tự ẩn nút. Sửa xong thì ra bản mới, đừng chạy lại thẻ cũ.
+6. Mở `https://<web>/download`, tải thử từng tệp. App cũ sẽ báo có bản mới trong vòng một giờ.
 
 `versionCode` là số lần chạy của workflow nên luôn tăng. Chỉ phát hành từ workflow này để mọi kênh dùng chung một dãy số.
 Workflow **Bản thử mỗi lần đẩy code** dùng khóa tạm: đừng gửi tệp của nó cho người dùng.
@@ -63,7 +66,7 @@ Workflow **Bản thử mỗi lần đẩy code** dùng khóa tạm: đừng gử
 
 ## 4. GitHub Releases và trang tải riêng
 
-Nguồn gốc của mọi bản, đã tự động. Chỉ cần đưa cho mọi người địa chỉ `https://<web>/download`. Trang tự nhận Android hay Windows, có mã QR, mã SHA-256 và cách cài.
+Nguồn gốc của mọi bản, đã tự động. Chỉ cần đưa cho mọi người địa chỉ `https://<web>/download`. Trang tự nhận Android, Windows, Mac, iPhone, iPad, có mã QR, mã SHA-256 và cách cài.
 
 ## 5. Microsoft Store (Windows)
 
@@ -149,7 +152,14 @@ Google yêu cầu app cài trên máy Android chính hãng phải do nhà phát 
 3. Dán dấu vân tay SHA-256 của khóa ký (lệnh ở mục 0).
 4. Chứng minh quyền sở hữu: Google đưa một đoạn chữ để đặt vào thư mục `assets` của APK, ký bằng đúng khóa đó rồi tải lên. Trong dự án, đặt tệp đó vào `src/VinaFlash.Mobile/Platforms/Android/Assets/`, build, tải lên, xong xóa đi.
 
-## 11. Bị từ chối thì làm gì
+## 11. macOS và iOS
+
+- Thử trước khi gắn thẻ: workflow **Thử macOS và iOS** chạy khi đẩy lên nhánh `da-nen-tang`, hoặc bấm chạy tay sau khi tệp đó đã nằm trên `main`. Nó dựng bản Release, mở app trên máy ảo và để lại ảnh ở mục Artifacts. Không phát hành gì, không cần khóa.
+- **Trước lần phát hành đầu tiên có bản Mac, iPhone**: phải thấy workflow đó xanh, tự mở từng ảnh, và nhờ người có máy thật thử theo mục 4 của [BAO_CAO.md](da-nen-tang/BAO_CAO.md).
+- Đổi phiên bản Xcode hoặc .NET: sửa một chỗ ở `.github/actions/apple-setup/action.yml`. Đọc [QUYET_DINH.md](da-nen-tang/QUYET_DINH.md) trước khi lên Xcode 27.
+- Hướng dẫn cho người dùng: [CAI_DAT.md](da-nen-tang/CAI_DAT.md). Có tài khoản Apple Developer: [APP_STORE.md](da-nen-tang/APP_STORE.md).
+
+## 12. Bị từ chối thì làm gì
 
 1. Đọc đúng điều họ trích dẫn, chụp lại.
 2. Sửa hồ sơ nếu là mô tả, ảnh, chính sách. Sửa code nếu là lỗi khi chạy, rồi ra phiên bản mới, **không** thay tệp dưới cùng số phiên bản.

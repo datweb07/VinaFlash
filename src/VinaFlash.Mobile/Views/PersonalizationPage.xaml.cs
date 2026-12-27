@@ -46,7 +46,7 @@ public partial class PersonalizationPage : ContentPage
             var screenshot = await ProficiencyShareCard.CaptureAsync();
             if (screenshot is null) return;
 
-            string tempPath = Path.Combine(FileSystem.CacheDirectory, $"vinaflash_proficiency_{DateTime.UtcNow:yyyyMMddHHmmss}.png");
+            string tempPath = Path.Combine(AppFolders.Cache, $"vinaflash_proficiency_{DateTime.UtcNow:yyyyMMddHHmmss}.png");
             await using (var source = await screenshot.OpenReadAsync(ScreenshotFormat.Png))
             await using (var dest = File.Create(tempPath))
             {

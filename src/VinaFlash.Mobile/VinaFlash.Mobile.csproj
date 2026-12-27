@@ -4,6 +4,7 @@
 		<MauiVersion>10.0.110</MauiVersion>
 		<TargetFrameworks Condition="'$(MobileTargetFramework)' == ''">net10.0-android</TargetFrameworks>
 		<TargetFrameworks Condition="'$(MobileTargetFramework)' == '' And $([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+		<!-- macOS và iOS cần máy Mac nên chỉ dựng khi gọi đích danh: -p:MobileTargetFramework=net10.0-maccatalyst hoặc net10.0-ios -->
 		<TargetFrameworks Condition="'$(MobileTargetFramework)' != ''">$(MobileTargetFramework)</TargetFrameworks>
 
 		<OutputType>Exe</OutputType>
@@ -29,6 +30,34 @@
 		<WindowsPackageType Condition="'$(VfMsix)' != 'true'">None</WindowsPackageType>
 		<WindowsPackageType Condition="'$(VfMsix)' == 'true'">MSIX</WindowsPackageType>
 		<DefaultLanguage>vi-VN</DefaultLanguage>
+	</PropertyGroup>
+
+	<!-- Phần chung của macOS và iOS. Mã dùng chung nằm ở Platforms\Apple, phần riêng ở Platforms\iOS và Platforms\MacCatalyst -->
+	<PropertyGroup Condition="$(TargetFramework.Contains('-ios')) Or $(TargetFramework.Contains('-maccatalyst'))">
+		<VfApple>true</VfApple>
+		<DefineConstants>$(DefineConstants);VF_APPLE</DefineConstants>
+		<!-- iOS 15 và macOS 12: mức thấp nhất mà CommunityToolkit.Maui 13 nhận -->
+		<SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+		<!-- Chỉ cắt mã thừa của thư viện đã khai là cắt được. Mã của app và phần đọc JSON giữ nguyên, nếu không lỗi chỉ hiện ở bản Release -->
+		<TrimMode>partial</TrimMode>
+		<JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+		<SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+		<!-- Không cho app sập vì một đoạn mã sinh lúc chạy mà bản dịch trước không có -->
+		<UseInterpreter Condition="'$(Configuration)' == 'Release'">true</UseInterpreter>
+		<MtouchInterpreter Condition="'$(Configuration)' == 'Release'">-all</MtouchInterpreter>
+	</PropertyGroup>
+	<PropertyGroup Condition="$(TargetFramework.Contains('-ios'))">
+		<CodesignEntitlements>Platforms\iOS\Entitlements.plist</CodesignEntitlements>
+	</PropertyGroup>
+	<PropertyGroup Condition="$(TargetFramework.Contains('-maccatalyst'))">
+		<CodesignEntitlements>Platforms\MacCatalyst\Entitlements.plist</CodesignEntitlements>
+		<!-- -p:VfUniversal=true: một app chạy cả chip Apple và chip Intel -->
+		<RuntimeIdentifiers Condition="'$(VfUniversal)' == 'true'">maccatalyst-arm64;maccatalyst-x64</RuntimeIdentifiers>
+	</PropertyGroup>
+
+	<!-- Bản gửi App Store: -p:VfAppStore=true ẩn mọi lối nạp tiền và mua gói bằng VietQR, và không tự báo bản mới -->
+	<PropertyGroup Condition="'$(VfAppStore)' == 'true'">
+		<DefineConstants>$(DefineConstants);VF_APPSTORE</DefineConstants>
 	</PropertyGroup>
 
 	<!-- SDK từ 10.0.4xx tự lấy kiến trúc của máy đang build (win-x64, linux-x64) làm kiến trúc gói Android nếu không tắt -->
@@ -69,6 +98,17 @@
 
 		<!-- Raw Assets -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<!-- iPhone và Mac không đọc được .ogg: dùng bản .caf cùng tên, dựng từ chính các tệp .ogg bằng tools/audio/build.py -->
+	<ItemGroup Condition="'$(VfApple)' == 'true'">
+		<MauiAsset Remove="Resources\Raw\sfx\**" />
+		<MauiAsset Include="Resources\RawApple\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+		<BundleResource Include="Platforms\Apple\PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" />
+		<TrimmerRootAssembly Include="VinaFlash.Application;VinaFlash.Domain;VinaFlash.Infrastructure.Local" RootMode="All" />
+	</ItemGroup>
+	<ItemGroup>
+		<MauiPlatformSpecificFolder Include="Platforms\Apple\" TargetPlatformIdentifiers="ios;maccatalyst" />
 	</ItemGroup>
 
 	<ItemGroup>

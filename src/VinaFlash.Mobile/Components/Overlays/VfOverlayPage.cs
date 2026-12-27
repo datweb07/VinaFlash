@@ -1,4 +1,14 @@
+using Microsoft.Maui.Controls.PlatformConfiguration;
+using Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;
+using Page = Microsoft.Maui.Controls.Page;
+
 namespace VinaFlash.Mobile.Components;
+
+internal static class OverlayLook
+{
+    /// <summary>iPhone và Mac gỡ trang bên dưới khi mở lớp phủ thường; kiểu này giữ lại để nền mờ nhìn xuyên được.</summary>
+    public static void CoverScreen(this Page page) => page.On<iOS>().SetModalPresentationStyle(UIModalPresentationStyle.OverFullScreen);
+}
 
 /// <summary>
 /// Khung chung của hộp thoại và bảng đáy: nền mờ, mở và đóng có chuyển động, phím quay lại, chạm ra ngoài,
@@ -13,6 +23,7 @@ public abstract class VfOverlayPage : ContentPage
 
     protected VfOverlayPage()
     {
+        this.CoverScreen();
         BackgroundColor = Colors.Transparent;
         Shell.SetNavBarIsVisible(this, false);
         Shell.SetTabBarIsVisible(this, false);

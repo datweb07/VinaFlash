@@ -293,7 +293,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
 
     // Tách theo tài khoản để đăng nhập tài khoản khác không thấy dữ liệu cũ
     private async Task<string> CachePathAsync(ITokenStorageService tokens) =>
-        Path.Combine(FileSystem.CacheDirectory, $"screen_{CacheName}_{(await tokens.GetCachedUserAsync())?.Id:N}.json");
+        Path.Combine(AppFolders.Cache, $"screen_{CacheName}_{(await tokens.GetCachedUserAsync())?.Id:N}.json");
 
     private static T? ReadCache(string path)
     {

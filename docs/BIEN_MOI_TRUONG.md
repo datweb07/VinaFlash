@@ -182,6 +182,15 @@ Tùy chọn, Variable. Project Sentry kiểu .NET MAUI cho app.
 ### `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_NAME`
 Tùy chọn, Variable. Cho gói Microsoft Store. Lấy ở Partner Center → app → **Product management → Product identity**. Chưa có thì workflow bỏ qua gói này.
 
+### `MAC_CERTIFICATE_P12_BASE64`, `MAC_CERTIFICATE_PASSWORD`
+Tùy chọn, Secret. Chứng thư **Developer ID Application** để ký bản Mac, cần tài khoản Apple Developer (99 USD mỗi năm). Chưa có thì bản Mac được ký tạm và người dùng phải bấm Open Anyway ở lần mở đầu. Cách lấy cả nhóm khóa Apple: [APP_STORE.md](da-nen-tang/APP_STORE.md).
+
+### `APPLE_API_KEY_P8_BASE64`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID`
+Tùy chọn, Secret. Khóa App Store Connect API, dùng để xin Apple xác nhận bản Mac và gửi bản iOS lên TestFlight. Phải điền đủ cả ba.
+
+### `IOS_CERTIFICATE_P12_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISION_PROFILE_BASE64`
+Tùy chọn, Secret. Chứng thư **Apple Distribution** và hồ sơ App Store cho `com.vinaflash.mobile`. Thiếu thì workflow bỏ qua bản App Store, bản iOS chưa ký vẫn ra bình thường.
+
 ---
 
 ## Đổi khóa bị lộ

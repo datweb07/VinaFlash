@@ -1,0 +1,113 @@
+name: Thử macOS và iOS (KHÔNG phát hành)
+
+# Dựng và chạy thử bản macOS, iOS trên máy ảo của GitHub, chụp ảnh từng màn. Không dùng khóa ký nào, không phát hành gì,
+# không nối máy chủ thật. Máy ảo không thay được máy thật: rung, micro, âm thanh, cài đặt vẫn phải thử tay.
+
+on:
+  push:
+    branches: [ da-nen-tang ]
+  workflow_dispatch:
+
+concurrency:
+  group: platform-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PROJECT: src/VinaFlash.Mobile/VinaFlash.Mobile.csproj
+  API_BASE_URL: http://localhost:1
+
+jobs:
+  tests:
+    name: Test trên macOS
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.4xx
+      - run: dotnet test tests/VinaFlash.Tests/VinaFlash.Tests.csproj -c Release
+
+  ios-simulator:
+    name: iOS máy ảo (${{ matrix.device }}, ${{ matrix.looks }})
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: "iPhone 16e", looks: "light" }
+          - { device: "iPhone 17", looks: "light dark big" }
+          - { device: "iPhone 17 Pro Max", looks: "light" }
+          - { device: "iPad Pro 13-inch (M5)", looks: "light dark" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/apple-setup
+
+      - name: Dựng bản thử cho máy ảo
+        run: dotnet build "$PROJECT" -c Debug -p:MobileTargetFramework=net10.0-ios -f net10.0-ios -r iossimulator-arm64 -p:VfLab=true
+
+      - name: Mở app, đi qua các màn và chụp ảnh
+        run: |
+          APP="$(find "$PWD/src/VinaFlash.Mobile/bin/Debug/net10.0-ios/iossimulator-arm64" -maxdepth 1 -name '*.app' | head -n 1)"
+          failed=0
+          for look in ${{ matrix.looks }}; do
+            bash build/ios/simulator-shots.sh "${{ matrix.device }}" "$APP" shots "$look" || failed=1
+          done
+          exit $failed
+
+      - name: Giữ ảnh
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-${{ matrix.device }}
+          path: shots
+          retention-days: 14
+
+  ios-release:
+    name: iOS bản Release chưa ký
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/apple-setup
+      - name: Dựng và gói
+        run: |
+          VERSION=$(sed -n 's:.*<ApplicationDisplayVersion>\(.*\)</ApplicationDisplayVersion>.*:\1:p' "$PROJECT" | head -n 1)
+          dotnet build "$PROJECT" -c Release -p:MobileTargetFramework=net10.0-ios -f net10.0-ios -r ios-arm64 -p:EnableCodeSigning=false -p:BuildIpa=false
+          bash build/ios/package-unsigned.sh "$VERSION" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thu-ios-chua-ky
+          path: dist
+          retention-days: 14
+
+  macos-release:
+    name: macOS bản Release
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/apple-setup
+      - name: Dựng và gói
+        run: |
+          VERSION=$(sed -n 's:.*<ApplicationDisplayVersion>\(.*\)</ApplicationDisplayVersion>.*:\1:p' "$PROJECT" | head -n 1)
+          # Có phòng thử để đi được qua các màn. Bản phát hành trong release-clients.yml không có.
+          dotnet build "$PROJECT" -c Release -p:MobileTargetFramework=net10.0-maccatalyst -f net10.0-maccatalyst -p:VfUniversal=true -p:EnableCodeSigning=false -p:VfLab=true
+          bash build/macos/package.sh "$VERSION" dist
+
+      - name: Cài từ .dmg, mở app và chụp ảnh
+        run: bash build/macos/smoke.sh dist/*.dmg shots
+
+      - name: Giữ bản thử và ảnh
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thu-macos
+          path: |
+            dist
+            shots
+          retention-days: 14

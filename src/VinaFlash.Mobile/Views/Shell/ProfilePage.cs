@@ -135,7 +135,7 @@ public sealed class ProfilePage : VfPage
         }
 
         var plans = Service<Services.Plans.PlanStore>();
-        if (plans.Sells || plans.Mine.Tier != VinaFlash.Domain.Enums.PlanTier.Free) Body.Add(Row(VfIcons.Plan, AppStrings.GoiHoc, "plans"));
+        if (plans.Sells || (ThisDevice.MaySell && plans.Mine.Tier != VinaFlash.Domain.Enums.PlanTier.Free)) Body.Add(Row(VfIcons.Plan, AppStrings.GoiHoc, "plans"));
         if (plans.Mine.ProCosmetics)
         {
             Body.Add(new ListRow { IconSource = VfIcons.Outfit, Title = AppStrings.AoCuaFlashy, Command = Safely.Command(Services.Plans.FlashyOutfit.ChooseAsync) });

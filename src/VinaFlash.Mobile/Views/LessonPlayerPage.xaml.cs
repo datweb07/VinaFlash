@@ -1,5 +1,6 @@
 using VinaFlash.Application.Characters;
 using VinaFlash.Application.Effects;
+using VinaFlash.Application.Exercises;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Components.Rewards;
 using VinaFlash.Mobile.Resources.Strings;
@@ -7,7 +8,7 @@ using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Views;
 
-public partial class LessonPlayerPage : ContentPage
+public partial class LessonPlayerPage : ContentPage, IKeyTarget
 {
     private const string DragTokenKey = "WordToken";
     private readonly LessonPlayerViewModel _viewModel;
@@ -34,6 +35,39 @@ public partial class LessonPlayerPage : ContentPage
         _viewModel.LessonFinished += OnLessonFinished;
         Root.Add(_combo);
         Grid.SetRowSpan(_combo, 3);
+#if VF_APPLE
+        Platforms.Apple.EdgeBack.Guard(this);
+        // Ô nhập của iPhone và Mac giữ phím Enter cho riêng mình
+        AnswerEntry.Completed += (_, _) => OnKey(LessonKey.Enter, true);
+        BlankBox.Submitted += () => OnKey(LessonKey.Enter, true);
+#endif
+    }
+
+    /// <summary>Phím tắt trong bài. Lệnh nào cũng là lệnh của nút có sẵn trên trang.</summary>
+    public bool OnKey(LessonKey key, bool typing)
+    {
+        var now = new LessonMoment(typing, _result is not null, _viewModel.IsChecked, _viewModel.ShowCheckButton && _viewModel.CanCheck,
+            _viewModel.HasAudio, _viewModel.IsChoiceMode ? _viewModel.ChoiceItems.Count : 0);
+        var (action, choice) = LessonKeys.Resolve(key, now);
+        if (_result is { } result && action == LessonAction.Next)
+        {
+            result.Back();
+            return true;
+        }
+
+        System.Windows.Input.ICommand? command = action switch
+        {
+            LessonAction.Pick => _viewModel.SelectChoiceCommand,
+            LessonAction.Check => _viewModel.CheckAnswerCommand,
+            LessonAction.Next => _viewModel.NextExerciseCommand,
+            LessonAction.Replay => _viewModel.PlayAudioCommand,
+            LessonAction.Leave => _viewModel.ExitLessonCommand,
+            _ => null
+        };
+        object? parameter = action == LessonAction.Pick ? _viewModel.ChoiceItems[choice] : null;
+        if (command?.CanExecute(parameter) != true) return false;
+        command.Execute(parameter);
+        return true;
     }
 
     protected override void OnDisappearing()

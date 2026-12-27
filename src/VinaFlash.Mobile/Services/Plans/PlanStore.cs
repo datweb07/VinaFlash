@@ -19,7 +19,7 @@ public sealed class PlanStore(IApiClient api, ITokenStorageService tokens)
         : Entitlements.For(PlanTier.Free, PlanRules.Default, DateTime.UtcNow);
 
     /// <summary>Máy chủ có đang bán gói nào cho người này không; không thì app không nhắc tới gói ở đâu cả.</summary>
-    public bool Sells => Preferences.Default.Get(SellsKey, false);
+    public bool Sells => ThisDevice.MaySell && Preferences.Default.Get(SellsKey, false);
 
     /// <summary>AI đang mở, và người này có quyền hỏi: đã có Max, hoặc máy chủ chưa bán Max cho ai.</summary>
     public static bool MayAskAi =>

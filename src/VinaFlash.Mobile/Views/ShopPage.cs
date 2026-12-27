@@ -70,7 +70,7 @@ public sealed class ShopPage : VfDataPage<ShopData>
         if (data.Items.Count == 0) return rows;
 
         rows.Add(() => Balance(data.Wallet));
-        if (data.CanTopUp) rows.Add(() => Action(AppStrings.NapKimCuong, () => Shell.Current.GoToAsync("topup"), ComponentTone.Accent));
+        if (data.CanTopUp && ThisDevice.MaySell) rows.Add(() => Action(AppStrings.NapKimCuong, () => Shell.Current.GoToAsync("topup"), ComponentTone.Accent));
 
         foreach (var (title, categories) in Groups)
         {

@@ -25,19 +25,24 @@ public sealed class MauiHapticFeedbackService(IAppPreferencesService preferences
 {
     public void Play(HapticEffect effect)
     {
-        if (!preferences.HapticEnabled) return;
+        if (!preferences.HapticEnabled || !ThisDevice.CanVibrate) return;
 
         try
         {
 #if ANDROID
             if (OperatingSystem.IsAndroidVersionAtLeast(29) && Vibrate(effect)) return;
+#elif IOS
+            MainThread.BeginInvokeOnMainThread(() => Tap(effect));
+            return;
 #endif
+#if !IOS
             if (HapticFeedback.Default.IsSupported)
             {
                 HapticFeedback.Default.Perform(effect is HapticEffect.Tap or HapticEffect.Select or HapticEffect.Success
                     ? HapticFeedbackType.Click
                     : HapticFeedbackType.LongPress);
             }
+#endif
         }
         catch (Exception ex)
         {
@@ -45,6 +50,35 @@ public sealed class MauiHapticFeedbackService(IAppPreferencesService preferences
             System.Diagnostics.Debug.WriteLine(ex.Message);
         }
     }
+
+#if IOS
+    private static void Tap(HapticEffect effect)
+    {
+        switch (effect)
+        {
+            case HapticEffect.Select:
+                using (var select = new UIKit.UISelectionFeedbackGenerator()) select.SelectionChanged();
+                break;
+            case HapticEffect.Success or HapticEffect.Warning or HapticEffect.Error or HapticEffect.Milestone:
+                using (var note = new UIKit.UINotificationFeedbackGenerator())
+                {
+                    note.NotificationOccurred(effect switch
+                    {
+                        HapticEffect.Warning => UIKit.UINotificationFeedbackType.Warning,
+                        HapticEffect.Error => UIKit.UINotificationFeedbackType.Error,
+                        _ => UIKit.UINotificationFeedbackType.Success
+                    });
+                }
+
+                break;
+            default:
+#pragma warning disable CA1422 // cách mới (17.5) đòi gắn vào một view, cách này vẫn chạy
+                using (var impact = new UIKit.UIImpactFeedbackGenerator(effect == HapticEffect.ChestOpen ? UIKit.UIImpactFeedbackStyle.Heavy : UIKit.UIImpactFeedbackStyle.Light)) impact.ImpactOccurred();
+#pragma warning restore CA1422
+                break;
+        }
+    }
+#endif
 
 #if ANDROID
     private Android.OS.Vibrator? _vibrator;

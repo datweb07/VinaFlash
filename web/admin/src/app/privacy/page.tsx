@@ -39,8 +39,8 @@ export default function PrivacyPage() {
 
       <Section title="2. Micro và giọng nói">
         <p>
-          Micro chỉ dùng cho bài luyện nói, nói với AI và gọi thoại với nhân vật, khi bạn cho phép. Việc nhận dạng giọng nói do dịch vụ có sẵn trên điện thoại thực hiện
-          (trên Android thường là của Google, có thể gửi âm thanh về hệ thống của họ). VinaFlash không lưu bản ghi âm;
+          Micro chỉ dùng cho bài luyện nói, nói với AI và gọi thoại với nhân vật, khi bạn cho phép. Việc nhận dạng giọng nói do dịch vụ có sẵn trên máy thực hiện
+          (trên Android thường là của Google; trên iPhone, iPad và máy Mac là của Apple; cả hai có thể gửi âm thanh về hệ thống của họ). VinaFlash không lưu bản ghi âm;
           máy chủ có thể nhận phần chữ đã nhận dạng để chấm điểm.
         </p>
       </Section>

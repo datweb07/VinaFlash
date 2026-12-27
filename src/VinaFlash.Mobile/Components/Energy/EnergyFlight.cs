@@ -49,6 +49,8 @@ public static class EnergyFlight
             double density = inner.Resources?.DisplayMetrics?.Density ?? 1;
             return new Point((a[0] - b[0]) / density + view.Width / 2, (a[1] - b[1]) / density + view.Height / 2);
         }
+#elif VF_APPLE
+        if (Platforms.Apple.Screen.Place(view) is { } from && Platforms.Apple.Screen.Place(root) is { } under) return new Point(from.Center.X - under.X, from.Center.Y - under.Y);
 #endif
         var at = WordFlight.Place(view, root);
         return new Point(at.X + view.Width / 2, at.Y + view.Height / 2);
