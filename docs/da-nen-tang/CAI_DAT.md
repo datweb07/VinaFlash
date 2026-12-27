@@ -8,16 +8,16 @@ Cần macOS 12 trở lên, chip Apple hay Intel đều được.
 
 1. Mở tệp `.dmg`, kéo VinaFlash vào **Applications**.
 
-   ![Kéo VinaFlash vào Applications](../../web/admin/public/install/mac-1.svg)
-2. Mở VinaFlash. Máy chặn vì ứng dụng chưa được Apple xác nhận. Bấm **Done**, đừng bấm Move to Trash.
+   ![Kéo VinaFlash vào Applications](../../web/admin/public/install/mac-1.png)
+2. Mở VinaFlash. Máy chặn vì ứng dụng chưa được Apple xác nhận. Bấm **Xong** (Done), đừng bấm Chuyển vào Thùng rác (Move to Trash).
 
-   ![Bấm Done](../../web/admin/public/install/mac-2.svg)
-3. Vào **System Settings → Privacy & Security**, kéo xuống **Security**, bấm **Open Anyway**.
+   ![Bấm Xong](../../web/admin/public/install/mac-2.png)
+3. Vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật** (System Settings → Privacy & Security), kéo xuống **Bảo mật**, bấm **Vẫn mở** (Open Anyway).
 
-   ![Bấm Open Anyway](../../web/admin/public/install/mac-3.svg)
-4. Bấm **Open Anyway** lần nữa, nhập mật khẩu máy hoặc Touch ID.
+   ![Bấm Vẫn mở](../../web/admin/public/install/mac-3.png)
+4. Bấm **Vẫn mở** lần nữa, nhập mật khẩu máy hoặc Touch ID.
 
-   ![Xác nhận lần cuối](../../web/admin/public/install/mac-4.svg)
+   ![Xác nhận lần cuối](../../web/admin/public/install/mac-4.png)
 
 Mỗi bản chỉ làm một lần. macOS 14 trở về trước còn cách khác: giữ Control, bấm vào ứng dụng, chọn **Open**. Hình là hình vẽ minh họa. Không cần tắt lớp bảo vệ nào của máy, ai bảo bạn làm vậy là sai.
 
