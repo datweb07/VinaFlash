@@ -9,12 +9,33 @@ import { getReleases, platformOf } from "@/lib/releases";
 export const metadata: Metadata = { title: "Tải VinaFlash", description: "Tải VinaFlash cho điện thoại và máy tính, kèm mã kiểm tra tệp và hướng dẫn cài." };
 export const dynamic = "force-dynamic";
 
+/** Hình ở public/install, đánh số từ 1 theo đúng thứ tự bước. */
+function Steps({ name, steps }: { name: "mac" | "iphone"; steps: React.ReactNode[] }) {
+  return (
+    <ol className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
+      {steps.map((text, i) => (
+        <li key={i} className="space-y-2">
+          <img src={`/install/${name}-${i + 1}.png`} alt="" width={1120} height={700} className="h-auto w-full rounded-2xl" loading="lazy" />
+          <p><b>Bước {i + 1}.</b> {text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 const MAC_STEPS = [
-  ["mac-1", "Kéo VinaFlash vào thư mục Applications"],
-  ["mac-2", "Máy chặn lần mở đầu: bấm Done"],
-  ["mac-3", "Trong System Settings, mục Privacy & Security, bấm Open Anyway"],
-  ["mac-4", "Bấm Open Anyway lần nữa rồi nhập mật khẩu máy"],
-] as const;
+  <>Mở tệp vừa tải, kéo VinaFlash vào thư mục <b>Applications</b>.</>,
+  <>Mở VinaFlash trong Applications. Lần đầu máy sẽ chặn vì ứng dụng chưa được Apple xác nhận. Bấm <b>Xong</b> (Done), đừng bấm <b>Chuyển vào Thùng rác</b> (Move to Trash).</>,
+  <>Vào <b>Cài đặt hệ thống → Quyền riêng tư &amp; Bảo mật</b> (System Settings → Privacy &amp; Security), kéo xuống mục Bảo mật, bấm <b>Vẫn mở</b> (Open Anyway). Nút này chỉ hiện khoảng một giờ, không thấy thì mở lại app.</>,
+  <>Bấm <b>Vẫn mở</b> lần nữa rồi nhập mật khẩu máy hoặc dùng Touch ID. Các lần sau mở bình thường.</>,
+];
+
+const IPHONE_STEPS = [
+  <>Trên máy tính, nối cáp với iPhone, mở <b>Sideloadly</b>, kéo tệp .ipa vào, nhập Apple ID rồi bấm <b>Start</b>. iPhone hỏi thì bấm <b>Tin cậy</b> máy tính.</>,
+  <>Trên iPhone, vào <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị</b>, bấm vào Apple ID vừa dùng, bấm <b>Tin cậy</b> (Trust).</>,
+  <>Từ iOS 16, vào <b>Cài đặt → Quyền riêng tư &amp; Bảo mật → Chế độ nhà phát triển</b> (Developer Mode) ở cuối trang, bật lên. Máy khởi động lại, bạn mở khóa rồi xác nhận.</>,
+  <>Mở VinaFlash. Trước khi hết 7 ngày, làm lại bước 1 với đúng Apple ID cũ. Đừng xóa app, để giữ bài học.</>,
+];
 
 export default async function DownloadPage() {
   const request = await headers();
@@ -65,22 +86,16 @@ export default async function DownloadPage() {
       {has("macos") && (
         <Section title="Cách cài trên máy Mac">
           <p>Cần macOS 12 trở lên. Chạy được trên cả máy chip Apple và máy chip Intel.</p>
-          <ol className="list-decimal space-y-1 pl-5">
-            <li>Mở tệp vừa tải, kéo biểu tượng VinaFlash vào thư mục <b>Applications</b>.</li>
-            <li>Mở VinaFlash trong Applications. Lần đầu máy sẽ chặn vì ứng dụng chưa được Apple xác nhận (việc này cần tài khoản trả phí hằng năm). Bấm <b>Done</b>, đừng bấm <b>Move to Trash</b>.</li>
-            <li>Vào <b>System Settings → Privacy &amp; Security</b>, kéo xuống mục <b>Security</b>, bấm <b>Open Anyway</b> ở dòng có tên VinaFlash.</li>
-            <li>Bấm <b>Open Anyway</b> lần nữa rồi nhập mật khẩu máy hoặc Touch ID. Các lần sau mở bình thường.</li>
-          </ol>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {MAC_STEPS.map(([file, text]) => <img key={file} src={`/install/${file}.svg`} alt={text} className="w-full rounded-2xl" loading="lazy" />)}
-          </div>
-          <p className="text-sm text-[var(--text-secondary)]">Hình vẽ minh họa, giao diện thật có thể khác một chút tùy phiên bản macOS.</p>
-          <p>Trên macOS 14 trở về trước, bạn cũng có thể giữ phím Control, bấm vào ứng dụng rồi chọn <b>Open</b>. Không cần và không nên tắt lớp bảo vệ của máy.</p>
+          <Steps name="mac" steps={MAC_STEPS} />
+          <p className="text-sm text-[var(--text-secondary)]">Hình vẽ minh họa, máy của bạn có thể khác một chút.</p>
+          <p>Trên macOS 14 trở về trước, bạn cũng có thể giữ phím Control, bấm vào ứng dụng rồi chọn <b>Mở</b> (Open). Không cần và không nên tắt lớp bảo vệ của máy.</p>
         </Section>
       )}
       {has("ios") && (
         <Section title="Cách cài trên iPhone và iPad">
           <p><b>Bản thử nghiệm, dành cho người biết tự cài.</b> VinaFlash chưa có trên App Store, nên bạn phải tự ký tệp bằng Apple ID của mình qua AltStore, SideStore hoặc Sideloadly.</p>
+          <Steps name="iphone" steps={IPHONE_STEPS} />
+          <p className="text-sm text-[var(--text-secondary)]">Hình vẽ minh họa, máy của bạn có thể khác một chút.</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>Cần iOS hoặc iPadOS 15 trở lên, và một máy tính để cài lần đầu.</li>
             <li>Với Apple ID miễn phí, ứng dụng hết hạn sau 7 ngày. Bạn phải làm mới trước khi hết hạn, nếu không ứng dụng sẽ không mở được. Dữ liệu vẫn còn khi làm mới đúng hạn.</li>
