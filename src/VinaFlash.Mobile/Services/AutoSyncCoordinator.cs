@@ -58,12 +58,14 @@ public sealed class AutoSyncCoordinator : IAutoSyncCoordinator, IDisposable
         _isMonitoring = true;
 
         Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
-        _ = Task.Run(() => SyncNowSilentAsync());
+        _ = SyncNowSilentAsync();
     }
 
     public void ScheduleSync(int debounceMs = 2000) => _runner.Schedule(TimeSpan.FromMilliseconds(debounceMs));
 
-    public Task SyncNowSilentAsync(CancellationToken ct = default) => _runner.RunNowAsync(ct);
+    // Không chạy trên luồng giao diện: hỏi trạng thái mạng trên Windows cho tin nhắn khác chen ngang. Đang giữa sự kiện
+    // Resumed mà cửa sổ mất tiêu điểm thì MAUI nhận Deactivated trước Activated và app sập.
+    public Task SyncNowSilentAsync(CancellationToken ct = default) => Task.Run(() => _runner.RunNowAsync(ct), ct);
 
     private async Task SyncAsync(CancellationToken ct)
     {
