@@ -27,7 +27,7 @@
                 <Label Text="{x:Static strings:AppStrings.TuVungTiengAnh}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}">
                     <Entry Style="{StaticResource FormEntryStyle}"
-                           Placeholder="{x:Static strings:AppStrings.ViDuResilient}"
+                           components:KeyboardLanguage.English="True" Placeholder="{x:Static strings:AppStrings.ViDuResilient}"
                            Text="{Binding FrontText}" />
                 </Border>
             </VerticalStackLayout>
@@ -45,7 +45,7 @@
                 <Label Text="{x:Static strings:AppStrings.PhienAm}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}">
                     <Entry Style="{StaticResource FormEntryStyle}"
-                           Placeholder="{x:Static strings:AppStrings.ViDuRZLJ}"
+                           components:KeyboardLanguage.English="True" Placeholder="{x:Static strings:AppStrings.ViDuRZLJ}"
                            Text="{Binding Phonetic}" />
                 </Border>
             </VerticalStackLayout>
@@ -54,7 +54,7 @@
                 <Label Text="{x:Static strings:AppStrings.CauViDu}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}" Padding="12,8">
                     <Editor Style="{StaticResource FormEditorStyle}"
-                            Placeholder="{x:Static strings:AppStrings.ViDuSmallBusinessesProvedResilient}"
+                            components:KeyboardLanguage.English="True" Placeholder="{x:Static strings:AppStrings.ViDuSmallBusinessesProvedResilient}"
                             Text="{Binding ExampleSentence}" />
                 </Border>
             </VerticalStackLayout>

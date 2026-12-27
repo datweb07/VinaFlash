@@ -20,7 +20,7 @@ public sealed class AuthPage : VfPage, IQueryAttributable
     private bool _register;
     private bool _canReset;
 
-    public AuthPage() : base(AppStrings.Profile, back: true)
+    public AuthPage() : base(AppStrings.SignIn, back: true)
     {
         _nameBox = Labeled(AppStrings.DisplayName, _name);
         _error = Styled(string.Empty, "VfBody");
@@ -50,7 +50,10 @@ public sealed class AuthPage : VfPage, IQueryAttributable
     private void SetMode(bool register)
     {
         _register = register;
+        Rename(register ? AppStrings.SignUp : AppStrings.SignIn);
         _nameBox.IsVisible = register;
+        // Điều kiện đặt mật khẩu chỉ cần khi tạo tài khoản
+        _password.Placeholder = register ? AppStrings.PasswordHint : AppStrings.Password;
         _submit.Text = register ? AppStrings.SignUp : AppStrings.SignIn;
         _switch.Text = register ? $"{AppStrings.HaveAccount} {AppStrings.SignIn}" : $"{AppStrings.NoAccount} {AppStrings.SignUp}";
         _error.IsVisible = false;

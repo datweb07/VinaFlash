@@ -18,6 +18,9 @@ public sealed class SettingsPage : VfPage
     {
     }
 
+    private readonly Label _syncTime = Styled(string.Empty, "VfCaption");
+    private (string? Email, bool SignedIn, int Goal, int Unread, bool Silent, bool Speaking)? _shown;
+
     protected override void OnAppearing()
     {
         base.OnAppearing();
@@ -34,13 +37,26 @@ public sealed class SettingsPage : VfPage
         bool signedIn = user is not null && !string.IsNullOrWhiteSpace(await tokens.GetAccessTokenAsync());
         var reminder = Service<IDailyReminderService>();
 
+        int unread = signedIn ? (await Service<IHomeSnapshotService>().GetCachedAsync())?.UnreadNotifications ?? 0 : 0;
+        bool silent = Service<ISoundEffectService>().IsDeviceSilent;
+
+        // Từ trang con quay lại mà không có gì đổi thì giữ nguyên trang, nếu không chỗ đang cuộn sẽ nhảy về đầu
+        var shown = (user?.Email, signedIn, stats.DailyGoalXp, unread, silent, preferences.SpeakingEnabled);
+        if (_shown == shown)
+        {
+            ShowSyncTime();
+            return;
+        }
+
+        _shown = null; // đang dựng dở thì chưa tính là đã hiện
         Body.Clear();
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionAccount });
         Body.Add(signedIn ? Styled(user!.Email, "VfBody") : Row(VfIcons.Guest, AppStrings.SignIn, "auth"));
-        if (signedIn && Service<ISyncService>().LastSyncedAtUtc is { } synced)
+        if (signedIn)
         {
-            Body.Add(Styled(string.Format(AppStrings.UpdatedAt, synced.ToLocalTime().ToString("HH:mm")), "VfCaption"));
+            Body.Add(_syncTime);
+            ShowSyncTime();
         }
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionLearning });
@@ -78,7 +94,6 @@ public sealed class SettingsPage : VfPage
         });
 
         Body.Add(new SectionHeader { Title = AppStrings.Notifications });
-        int unread = signedIn ? (await Service<IHomeSnapshotService>().GetCachedAsync())?.UnreadNotifications ?? 0 : 0;
         Body.Add(Row(VfIcons.Reminder, AppStrings.NotificationRow, "notifications", unread));
 
         Body.Add(new SectionHeader { Title = AppStrings.SectionSoundDisplay });
@@ -88,7 +103,7 @@ public sealed class SettingsPage : VfPage
             preferences.SoundEnabled = v;
             Service<ISoundEffectService>().Play(SoundEffect.Correct);
         });
-        if (Service<ISoundEffectService>().IsDeviceSilent) Body.Add(Styled(AppStrings.MayDangImLang, "VfCaption"));
+        if (silent) Body.Add(Styled(AppStrings.MayDangImLang, "VfCaption"));
         Toggle(AppStrings.Haptic, preferences.HapticEnabled, v =>
         {
             preferences.HapticEnabled = v;
@@ -139,6 +154,16 @@ public sealed class SettingsPage : VfPage
         {
             Body.Add(new PrimaryButton { Text = AppStrings.SignOut, Tone = ComponentTone.Error, Command = Safely.Command(async () => await SignOutAsync()) });
         }
+
+        // Chưa lấy được địa chỉ web thì lần sau dựng lại để có đủ liên kết
+        if (web is not null) _shown = shown;
+    }
+
+    private void ShowSyncTime()
+    {
+        var synced = Service<ISyncService>().LastSyncedAtUtc;
+        _syncTime.IsVisible = synced is not null;
+        if (synced is { } at) _syncTime.Text = string.Format(AppStrings.UpdatedAt, at.ToLocalTime().ToString("HH:mm"));
     }
 
     private void Toggle(string title, bool value, Action<bool> changed)

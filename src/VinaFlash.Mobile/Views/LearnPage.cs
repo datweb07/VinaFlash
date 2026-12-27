@@ -296,8 +296,8 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private void Render()
     {
         _streak.Text = _viewModel.Streak.ToString();
-        _coins.Text = _viewModel.Coins.ToString();
-        _gems.Text = _viewModel.Gems.ToString();
+        _coins.Text = CompactNumber.Format(_viewModel.Coins);
+        _gems.Text = CompactNumber.Format(_viewModel.Gems);
         // Ngọn lửa xám khi hôm nay chưa học
         _flame.Source = _viewModel.StudiedToday ? VfIcons.Streak : VfIcons.StreakOff;
         _error.IsVisible = _viewModel.IsLoadError;
@@ -415,6 +415,14 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             label.SetDynamicResource(StyleProperty, style);
             return label;
         }
+    }
+
+    /// <summary>Nút lùi của máy đóng khung đang mở trước, chưa thoát app.</summary>
+    protected override bool OnBackButtonPressed()
+    {
+        var open = _cells.Where(c => c.OpenItem is not null).ToList();
+        foreach (var cell in open) cell.ClosePopover();
+        return open.Count > 0 || base.OnBackButtonPressed();
     }
 
     private void OnPopupOpened(RoadCell opened)

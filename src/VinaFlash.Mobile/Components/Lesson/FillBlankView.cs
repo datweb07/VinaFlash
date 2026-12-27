@@ -201,6 +201,7 @@ public sealed class FillBlankView : ContentView
                     fill.Type(blank, e.NewTextValue);
                     Stretch(e.NewTextValue);
                 };
+                _entry.HandlerChanged += (_, _) => _entry.TypeEnglish();
                 Add(_entry);
             }
             else Add(Word);

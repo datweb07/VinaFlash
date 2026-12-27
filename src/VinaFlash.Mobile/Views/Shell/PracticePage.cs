@@ -59,7 +59,6 @@ public sealed class PracticePage : VfPage
 
         Body.Add(new SectionHeader { Title = AppStrings.PracticeSkills });
         Body.Add(Row(VfIcons.Listening, AppStrings.Nghe, "practice-center?skill=Listening"));
-        Body.Add(Row(VfIcons.Speaking, AppStrings.Noi, "practice-center?skill=Speaking"));
         Body.Add(Row(VfIcons.Pronunciation, AppStrings.PracticeSpeak, "shadowing"));
         Body.Add(Row(VfIcons.SpeechSounds, AppStrings.BangAm, "sounds"));
 

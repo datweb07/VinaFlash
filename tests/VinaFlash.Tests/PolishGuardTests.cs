@@ -144,8 +144,20 @@ public sealed class PolishGuardTests
     [InlineData("ÔN +20 XP", "Ôn +20 XP")]
     [InlineData("+20 XP", "+20 XP")]
     [InlineData("50 xu", "50 xu")]
+    [InlineData("IELTS", "IELTS")]
+    [InlineData("TOEIC", "TOEIC")]
     [InlineData("", "")]
     public void Buttons_ShareOneCasing(string typed, string shown) => Assert.Equal(shown, ButtonCase.Apply(typed));
+
+    [Theory]
+    [InlineData(0, "0")]
+    [InlineData(9999, "9999")]
+    [InlineData(10000, "10K")]
+    [InlineData(12599, "12,5K")]
+    [InlineData(100129, "100K")]
+    [InlineData(999999, "999K")]
+    [InlineData(1250000, "1,2M")]
+    public void HeaderNumbers_StayShort_AndNeverRoundUp(long value, string shown) => Assert.Equal(shown, CompactNumber.Format(value));
 
     [Fact]
     public void Strings_AreNotShouted()

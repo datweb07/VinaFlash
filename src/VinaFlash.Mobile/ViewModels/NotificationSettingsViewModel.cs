@@ -144,7 +144,8 @@ public partial class NotificationSettingsViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = AppStrings.DangKhongCoMangNhacHoc;
+                // Chưa đăng nhập không phải là mất mạng; nhắc học trên máy vẫn dùng được nên không cần báo gì
+                ErrorMessage = prefTask.Result.ErrorCode == "NOT_AUTHENTICATED" ? string.Empty : AppStrings.DangKhongCoMangNhacHoc;
             }
 
             History.Clear();

@@ -194,11 +194,11 @@
 
                                 <Label Text="{x:Static strings:AppStrings.TrinhDoMucTieu2}" Style="{StaticResource VfLabel}" />
                                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                                    <components:OutlinedButton Grid.Column="0" Text="A2" IsCompact="True" Tone="Neutral"
+                                    <components:OutlinedButton Grid.Column="0" Text="A2" IsCompact="True" Tone="{Binding TargetA2Tone}"
                                                                Command="{Binding SelectTargetCefrCommand}" CommandParameter="A2" />
-                                    <components:OutlinedButton Grid.Column="1" Text="B1" IsCompact="True" Tone="Neutral"
+                                    <components:OutlinedButton Grid.Column="1" Text="B1" IsCompact="True" Tone="{Binding TargetB1Tone}"
                                                                Command="{Binding SelectTargetCefrCommand}" CommandParameter="B1" />
-                                    <components:OutlinedButton Grid.Column="2" Text="B2" IsCompact="True" Tone="Neutral"
+                                    <components:OutlinedButton Grid.Column="2" Text="B2" IsCompact="True" Tone="{Binding TargetB2Tone}"
                                                                Command="{Binding SelectTargetCefrCommand}" CommandParameter="B2" />
                                 </Grid>
 

@@ -227,8 +227,25 @@ public static class SampleCourseSeeder
             row.MarkUpdated(now);
         }
 
+        // Chương 2 từng đánh số tiếp từ chương 1, trong khi mọi chương khác đếm lại từ đầu. Tên đã được quản trị viên sửa thì giữ nguyên.
+        var renamed = seed.Units.SelectMany(u => u.Lessons).Where(l => OldLessonTitles.ContainsKey(l.Title)).ToDictionary(l => l.Id);
+        var lessonIds = renamed.Keys.ToList();
+        foreach (var lesson in await db.Lessons.Where(l => lessonIds.Contains(l.Id)).ToListAsync(ct))
+        {
+            if (lesson.Title != OldLessonTitles[renamed[lesson.Id].Title]) continue;
+            lesson.Title = renamed[lesson.Id].Title;
+            lesson.MarkUpdated(now);
+        }
+
         await db.SaveChangesAsync(ct);
     }
+
+    private static readonly Dictionary<string, string> OldLessonTitles = new()
+    {
+        ["Bài 1: Đồ ăn & Thức uống"] = "Bài 4: Đồ ăn & Thức uống",
+        ["Bài 2: Thời gian & Lịch trình"] = "Bài 5: Thời gian & Lịch trình",
+        ["Bài 3: Nơi chốn & Chỉ đường"] = "Bài 6: Nơi chốn & Chỉ đường"
+    };
 
     private sealed record SeedCourseModel(
         Guid Id,

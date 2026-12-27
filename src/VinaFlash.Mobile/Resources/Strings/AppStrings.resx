@@ -308,7 +308,7 @@
   <data name="GanDungChuYChinhTa" xml:space="preserve"><value>Gần đúng (chú ý chính tả)</value></data>
   <data name="HetTimChoLuotHocNay" xml:space="preserve"><value>Hết tim cho lượt học này</value></data>
   <data name="ChuaChinhXac" xml:space="preserve"><value>Chưa chính xác</value></data>
-  <data name="DaLuuTrenMaySeDong" xml:space="preserve"><value>Đã lưu trên máy · Sẽ đồng bộ khi có mạng</value></data>
+  <data name="DaLuuTrenMaySeDong" xml:space="preserve"><value>Đã lưu trên máy</value></data>
   <data name="DaDongBoFormat" xml:space="preserve"><value>Đã đồng bộ · +{0} {1}</value></data>
   <data name="DaDongBo" xml:space="preserve"><value>Đã đồng bộ</value></data>
   <data name="XuFormat" xml:space="preserve"><value>+{0} Xu</value></data>
@@ -348,7 +348,7 @@
   <data name="HomNay030Xp0" xml:space="preserve"><value>Hôm nay: 0/30 XP · 0/20 Xu</value></data>
   <data name="TatCaChuDe" xml:space="preserve"><value>Tất cả chủ đề</value></data>
   <data name="TrungTamTuLuyenTap" xml:space="preserve"><value>Trung tâm tự luyện tập</value></data>
-  <data name="BanChuaDangNhapVanCo" xml:space="preserve"><value>Bạn chưa đăng nhập. Vẫn có thể luyện tập khi không có mạng với các câu hỏi đã tải sẵn!</value></data>
+  <data name="BanChuaDangNhapVanCo" xml:space="preserve"><value>Bạn chưa đăng nhập. Vẫn luyện được với câu hỏi có sẵn trên máy.</value></data>
   <data name="DangKhongCoMangBanLuyen" xml:space="preserve"><value>Đang không có mạng. Bạn luyện với câu hỏi đã lưu nhé.</value></data>
   <data name="HomNayXpXuFormat" xml:space="preserve"><value>Hôm nay: {0}/{1} XP · {2}/{3} Xu</value></data>
   <data name="KhongTheTaiTrungTamLuyen" xml:space="preserve"><value>Không thể tải Trung tâm luyện tập. Bạn thử lại nhé.</value></data>
@@ -800,7 +800,6 @@
   <data name="LoiSaiCanSua" xml:space="preserve"><value>Lỗi sai cần sửa</value></data>
   <data name="OnTapHomNay" xml:space="preserve"><value>Ôn tập hôm nay</value></data>
   <data name="CungCo" xml:space="preserve"><value>Củng cố</value></data>
-  <data name="Noi" xml:space="preserve"><value>Nói</value></data>
   <data name="PhatAm" xml:space="preserve"><value>Nghe từ</value></data>
   <data name="ChoThemChut" xml:space="preserve"><value>Mạng hơi chậm. Bạn chờ thêm chút nhé.</value></data>
   <data name="TruyenNgan" xml:space="preserve"><value>Truyện ngắn</value></data>
@@ -1122,7 +1121,7 @@
   <data name="LoiDongVien" xml:space="preserve"><value>Chưa đúng, thử lần sau nhé|Gần tới rồi, đừng nản|Sai một câu, nhớ một từ|Không sao, xem lại nhé|Câu này hơi khó đấy|Mình ôn lại câu này sau|Từ từ rồi sẽ quen|Hụt chút xíu thôi</value></data>
   <data name="NgheLaiCau" xml:space="preserve"><value>Nghe câu</value></data>
   <data name="NoiVaoMicro" xml:space="preserve"><value>Nói vào micro</value></data>
-  <data name="DaLuuVaoSoLoi" xml:space="preserve"><value>Đã cất vào sổ câu sai để ôn lại.</value></data>
+  <data name="DaLuuVaoSoLoi" xml:space="preserve"><value>Làm xong phiên này, câu sai sẽ vào sổ để ôn lại.</value></data>
   <data name="XongPhienLuyen" xml:space="preserve"><value>Xong phiên luyện!</value></data>
   <data name="TenMau" xml:space="preserve"><value>Minh|Linh|An|Hà|Khoa</value></data>
   <data name="KhachNhiemVu" xml:space="preserve"><value>Mỗi ngày một rương quà</value></data>
@@ -1287,9 +1286,9 @@
   <data name="XemGoiKhongGioiHan" xml:space="preserve"><value>Xem gói học</value></data>
   <data name="NangLuongGioiThieu" xml:space="preserve"><value>Bình năng lượng mới</value></data>
   <data name="NangLuongLaGiFormat" xml:space="preserve"><value>Mỗi bài mới tốn {0} năng lượng. Bình có {1}, sáng nào cũng đầy lại. Học lại bài cũ và ôn tập thì không tốn gì.</value></data>
-  <data name="HocThoaiMaiDenFormat" xml:space="preserve"><value>Bạn học thoải mái đến hết ngày {0}</value></data>
+  <data name="HocThoaiMaiDenFormat" xml:space="preserve"><value>Bạn học thoải mái đến {0}</value></data>
   <data name="NangLuongLoiHua" xml:space="preserve"><value>Đang học dở thì bình cạn cũng không bao giờ bị ngắt giữa chừng.</value></data>
-  <data name="DenHetNgayFormat" xml:space="preserve"><value>Đến hết ngày {0}.</value></data>
+  <data name="DenHetNgayFormat" xml:space="preserve"><value>Đến {0}.</value></data>
   <data name="GoiChoHocThoaiMai" xml:space="preserve"><value>Gói của bạn cho học thoải mái.</value></data>
   <data name="TuanLamQuen" xml:space="preserve"><value>Những ngày đầu bạn học không tốn năng lượng.</value></data>
   <data name="MoiBaiMoiTonFormat" xml:space="preserve"><value>Mỗi bài mới tốn {0}.</value></data>
@@ -1384,4 +1383,7 @@
   <data name="QlCo" xml:space="preserve"><value>Có</value></data>
   <data name="QlKhong" xml:space="preserve"><value>Không</value></data>
   <data name="MoiLuotOnFormat" xml:space="preserve"><value>Mỗi lượt ôn được {0} năng lượng, hôm nay còn {1} lượt</value></data>
+  <data name="KhachThuVien" xml:space="preserve"><value>Đọc truyện, tra từ</value></data>
+  <data name="KhachThuVienMoTa" xml:space="preserve"><value>Đăng nhập để đọc truyện ngắn, tra từ điển và tải gói về máy.</value></data>
+  <data name="DangNhapNhanXpXu" xml:space="preserve"><value>Đăng nhập để nhận XP và xu</value></data>
 </root>

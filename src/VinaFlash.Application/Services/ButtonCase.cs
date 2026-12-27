@@ -5,7 +5,7 @@ namespace VinaFlash.Application.Services;
 /// <summary>Một quy tắc cho mọi nút: chỉ viết hoa chữ đầu. Chuỗi gõ toàn chữ hoa cũng được hạ xuống, trừ tên riêng và viết tắt.</summary>
 public static class ButtonCase
 {
-    private static readonly HashSet<string> Kept = ["XP", "AI", "QR", "ID"];
+    private static readonly HashSet<string> Kept = ["XP", "AI", "QR", "ID", "IELTS", "TOEIC"];
 
     public static string Apply(string? text)
     {

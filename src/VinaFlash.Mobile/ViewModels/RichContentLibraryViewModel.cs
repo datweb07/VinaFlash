@@ -46,8 +46,7 @@ public sealed partial class StoryLineRowViewModel : ObservableObject
     {
         Model = model;
         Actor = actor;
-        WordChips = TapToTranslateTokenizer.TokenizeSentence(model.TextEn)
-            .Where(t => t.IsWord)
+        WordChips = TapToTranslateTokenizer.SplitForReading(model.TextEn)
             .Select(t => new StoryTokenChipViewModel(t))
             .ToList();
     }
@@ -202,6 +201,8 @@ public partial class RichContentLibraryViewModel : BaseViewModel
     partial void OnActiveTabChanged(string value)
     {
         if (value != "Stories") IsReadingStory = false;
+        StatusMessage = string.Empty; // câu báo và nghĩa từ của thẻ trước không nói về thẻ này
+        SelectedWordPopup = null;
         OnPropertyChanged(nameof(IsStoriesListVisible));
         OnPropertyChanged(nameof(IsDictionaryTab));
         OnPropertyChanged(nameof(IsPacksTab));
@@ -237,6 +238,17 @@ public partial class RichContentLibraryViewModel : BaseViewModel
         _tts.Stop();
     }
 
+    /// <summary>Chưa đăng nhập thì thử lại bao nhiêu lần cũng vậy: nút phải đưa tới trang đăng nhập.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ErrorTitle), nameof(ErrorAction))]
+    private bool _needsSignIn;
+
+    public string ErrorTitle => NeedsSignIn ? AppStrings.KhachThuVien : AppStrings.ChuaTaiDuocBaiDoc;
+    public string ErrorAction => NeedsSignIn ? AppStrings.DangNhap : AppStrings.ThuLai2;
+
+    [RelayCommand]
+    private Task FixErrorAsync() => NeedsSignIn ? Shell.Current.GoToAsync("auth") : LoadAsync();
+
     [RelayCommand]
     public async Task LoadAsync()
     {
@@ -246,6 +258,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
         {
             IsBusy = true;
             ErrorMessage = null;
+            NeedsSignIn = false;
 
             // Luôn nạp gói offline đã tải sẵn trên máy trước
             _offlineStoryCache.Clear();
@@ -273,7 +286,8 @@ public partial class RichContentLibraryViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = storiesTask.Result.UserMessage(AppStrings.CanCoMangBanTaiGoi);
+                NeedsSignIn = storiesTask.Result.ErrorCode is "NOT_AUTHENTICATED" or "SESSION_EXPIRED" or "UNAUTHORIZED" or "HTTP_401";
+                ErrorMessage = NeedsSignIn ? AppStrings.KhachThuVienMoTa : storiesTask.Result.UserMessage(AppStrings.CanCoMangBanTaiGoi);
             }
 
             if (spotlightTask.Result.IsSuccess && spotlightTask.Result.Value is not null)
@@ -308,6 +322,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
     {
         if (summary is null || IsBusy) return;
         ErrorMessage = null;
+        StatusMessage = string.Empty;
         SelectedWordPopup = null;
 
         try

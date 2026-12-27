@@ -64,6 +64,13 @@ public class MainActivity : MauiAppCompatActivity
         bool light = Microsoft.Maui.Controls.Application.Current?.RequestedTheme != AppTheme.Dark;
         bars.AppearanceLightStatusBars = light;
         bars.AppearanceLightNavigationBars = light;
+        // Từ Android 15 hai thanh luôn trong suốt. Máy cũ hơn giữ màu của chủ đề hệ thống, nên nền sáng thành chữ đen trên thanh xanh đậm
+        if (OperatingSystem.IsAndroidVersionAtLeast(35)) return;
+        var canvas = Microsoft.Maui.Platform.ColorExtensions.ToPlatform(Components.ThemeTokenHelper.Get(light ? "CanvasLight" : "CanvasDark"));
+#pragma warning disable CA1422, CS0618
+        Window.SetStatusBarColor(canvas);
+        Window.SetNavigationBarColor(canvas);
+#pragma warning restore CA1422, CS0618
     }
 
     protected override void OnNewIntent(Intent? intent)

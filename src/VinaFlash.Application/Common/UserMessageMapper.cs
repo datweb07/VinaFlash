@@ -11,6 +11,7 @@ public static partial class UserMessageMapper
     public const string Offline = "Không có kết nối mạng. Kiểm tra rồi thử lại nhé.";
     public const string Trouble = "Có chút trục trặc. Bạn thử lại sau ít phút nhé.";
     public const string SignInAgain = "Bạn đăng nhập lại để tiếp tục nhé.";
+    public const string SignIn = "Bạn đăng nhập để dùng phần này nhé.";
     public const string TooMany = "Bạn thử hơi nhiều lần. Đợi ít phút rồi thử lại.";
 
     /// <summary>
@@ -20,7 +21,8 @@ public static partial class UserMessageMapper
     public static string For(string? code, string? message, string? fallback = null) => code switch
     {
         "NETWORK_ERROR" => Offline,
-        "SESSION_EXPIRED" or "NOT_AUTHENTICATED" or "INVALID_REFRESH_TOKEN" or "REFRESH_TOKEN_EXPIRED" or "INVALID_TOKEN" => SignInAgain,
+        "NOT_AUTHENTICATED" => SignIn,
+        "SESSION_EXPIRED" or "INVALID_REFRESH_TOKEN" or "REFRESH_TOKEN_EXPIRED" or "INVALID_TOKEN" => SignInAgain,
         "HTTP_429" => TooMany,
         "HTTP_401" when !IsReadable(message) => SignInAgain,
         "EMPTY_RESPONSE" or "IDEMPOTENCY_CONFLICT" or "MISSING_IDEMPOTENCY_KEY" or "INVALID_IDEMPOTENCY_KEY" => Trouble,

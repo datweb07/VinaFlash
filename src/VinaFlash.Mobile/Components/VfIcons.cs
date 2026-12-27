@@ -37,6 +37,15 @@ public static class VfIcons
     public const string StreakFreeze = "shield.png";
     public const string Gift = "ev_gift.png";
     public const string EventToken = "ev_token.png";
+
+    /// <summary>Mỗi mùa gom một thứ khác nhau; mùa chưa có hình riêng thì dùng hình chung.</summary>
+    public static string EventTokenOf(string? currencyCode) => currencyCode switch
+    {
+        "snowflake" => "ev_snowflake.png",
+        "banh_chung" => "ev_banhchung.png",
+        _ => EventToken
+    };
+
     public const string Badges = "medal_gold.png";
     public const string BadgeLocked = "medal_silver.png";
     public const string Cup = "cup_gold.png";

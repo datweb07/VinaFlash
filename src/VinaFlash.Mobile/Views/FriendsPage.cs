@@ -23,7 +23,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
     private bool _searchRequested;
     private FriendsData? _data;
 
-    public FriendsPage() : base(AppStrings.AddFriend, back: true)
+    public FriendsPage() : base(AppStrings.TabSocial, back: true)
     {
     }
 
