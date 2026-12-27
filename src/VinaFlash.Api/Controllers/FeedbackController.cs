@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using VinaFlash.Api.Startup;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Infrastructure.Server.Services;
+using VinaFlash.Api.Extensions;
+using VinaFlash.Infrastructure.Server.Features;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -16,6 +18,7 @@ public sealed record FeedbackRequest(string? Message, string? ReplyTo);
 public sealed class FeedbackController : ControllerBase
 {
     [HttpPost]
+    [RequiresFeature(FeatureCodes.WebFeedback)]
     [EnableRateLimiting(RateLimitingSetup.AuthPassword)]
     public async Task<IActionResult> Send([FromBody] FeedbackRequest request, [FromServices] IHumanCheck human,
         [FromServices] IEmailSender email, [FromServices] IConfiguration configuration, CancellationToken ct)

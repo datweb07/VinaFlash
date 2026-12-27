@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { getBackendApiBaseUrl, setAuthCookies } from "@/lib/auth-cookies";
 import type { AuthResponse } from "@/lib/types";
 
+/** Máy chủ miễn phí cần tới gần một phút để thức dậy. */
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as { email?: string; password?: string; humanToken?: string };
@@ -18,7 +21,7 @@ export async function POST(request: Request) {
     if (!backendRes.ok) {
       const errBody = await backendRes.json().catch(() => null);
       return NextResponse.json(
-        { message: errBody?.detail ?? "Email hoặc mật khẩu không đúng." },
+        { title: errBody?.title ?? "", detail: errBody?.detail },
         { status: backendRes.status }
       );
     }
@@ -38,7 +41,7 @@ export async function POST(request: Request) {
       }).catch(() => {});
 
       return NextResponse.json(
-        { message: "Tài khoản này không có quyền Quản trị viên (Admin). Truy cập bị từ chối." },
+        { title: "NOT_ADMIN" },
         { status: 403 }
       );
     }
@@ -49,7 +52,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ user: auth.user });
   } catch {
     return NextResponse.json(
-      { message: "Không thể kết nối đến máy chủ API VinaFlash." },
+      { title: "SERVER_UNREACHABLE" },
       { status: 502 }
     );
   }

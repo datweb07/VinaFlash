@@ -20,8 +20,18 @@ export default defineConfig({ testDir: "./e2e", workers: 1, timeout: 90000,
 
 ROWS_OF = {
     "sai mật khẩu": ("N01", "Đăng nhập", "sai mật khẩu", "Ở lại trang, báo lỗi"),
-    "mọi trang": ("N02", "13 trang quản trị", "mở lần lượt", "Đều có tiêu đề, không lỗi JavaScript, không API nào trả lỗi"),
+    "mọi trang": ("N02", "19 trang quản trị", "mở lần lượt", "Đều có tiêu đề, không lỗi JavaScript, không API nào trả lỗi"),
     "soạn, sửa": ("N03", "Khóa, chương, bài, bài tập", "tạo, sửa, gửi duyệt, tự duyệt, người khác duyệt", "Tự duyệt bị chặn, người khác duyệt được"),
+    "đường dẫn cũ": ("N06", "Đường dẫn cũ", "mở /users, /en/payments, /about, /health", "Chuyển hẳn sang địa chỉ mới, giữ bộ lọc"),
+    "trang trở lại": ("N07", "Đăng nhập", "kèm địa chỉ trở lại của web lạ", "Bỏ địa chỉ lạ, về trang Tổng quan"),
+    "bấm lần lượt": ("N08", "Menu bên trái", "bấm từng mục", "Mở đúng trang, không tải lại, không lỗi"),
+    "đổi ngôn ngữ": ("N09", "Nút đổi ngôn ngữ", "đổi sang tiếng Anh rồi mở trang khác", "Ở đúng trang, lần sau vẫn tiếng Anh"),
+    "mọi trang quản trị bản tiếng Anh": ("N10", "19 trang quản trị bản tiếng Anh", "mở lần lượt", "Đều có tiêu đề, không lỗi JavaScript"),
+    "kéo thanh": ("N11", "Thanh chia hai phần", "kéo, tải lại, bàn phím, nháy đúp", "Đúng giới hạn, nhớ độ rộng, cookie hỏng thì về mặc định"),
+    "cuộn phần": ("N12", "Khung quản trị", "cuộn phần phải, sang trang khác, quay lại", "Phần trái đứng yên, trang mới về đầu, quay lại về chỗ cũ"),
+    "web mới gặp": ("N13", "Phiên bản và Tính năng", "máy chủ cũ trả 404", "Báo máy chủ đang cập nhật, không trắng trang"),
+    "tắt rồi bật": ("N14", "Tính năng", "tắt rồi bật Tặng quà", "Công tắc đổi theo, nhật ký có ghi"),
+    "trang công khai": ("N15", "Trang công khai", "học thử, trang tải, 404, thẻ tìm kiếm", "Đạt ở cả hai ngôn ngữ"),
     "redirects": ("N04", "Trang quản trị", "mở khi chưa đăng nhập", "Chuyển về trang đăng nhập"),
     "logs in": ("N05", "Đăng nhập và các module", "chạy bộ kiểm thử có sẵn", "Đạt"),
 }
@@ -43,7 +53,7 @@ if __name__ == "__main__":
 
     failed = 0
     for spec in (x for s in json.loads(out)["suites"] for x in specs(s)):
-        code, part, action, expect = next(v for k, v in ROWS_OF.items() if spec["title"].startswith(k))
+        code, part, action, expect = max((k, v) for k, v in ROWS_OF.items() if spec["title"].startswith(k))[1]
         run = spec["tests"][0]["results"][-1]
         ok = run["status"] == "passed"
         failed += not ok

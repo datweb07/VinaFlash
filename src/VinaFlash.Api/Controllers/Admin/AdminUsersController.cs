@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Common;
@@ -50,6 +51,7 @@ public sealed class AdminUsersController : ControllerBase
         [FromQuery] string? search,
         [FromQuery] string? role,
         [FromQuery] bool? isLocked,
+        [FromQuery] string? sort = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken ct = default)
@@ -94,8 +96,7 @@ public sealed class AdminUsersController : ControllerBase
         }
 
         int totalCount = await query.CountAsync(ct);
-        var users = await query
-            .OrderByDescending(u => u.CreatedAt)
+        var users = await Sorted(query, sort)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(ct);
@@ -137,6 +138,23 @@ public sealed class AdminUsersController : ControllerBase
         int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
         return Ok(new PagedResult<AdminUserListItemDto>(items, page, pageSize, totalCount, totalPages));
     }
+
+    /// <summary>Dấu trừ phía trước là xếp ngược. Người chưa có số liệu luôn đứng cuối. Mã tài khoản giữ cho trang sau không lặp người của trang trước.</summary>
+    private IQueryable<AppUser> Sorted(IQueryable<AppUser> users, string? sort) => sort switch
+    {
+        "name" => users.OrderBy(u => u.DisplayName).ThenBy(u => u.Id),
+        "-name" => users.OrderByDescending(u => u.DisplayName).ThenBy(u => u.Id),
+        "xp" => users.OrderBy(u => _db.UserProfileStats.Where(s => s.UserId == u.Id).Select(s => s.TotalXp).FirstOrDefault()).ThenBy(u => u.Id),
+        "-xp" => users.OrderByDescending(u => _db.UserProfileStats.Where(s => s.UserId == u.Id).Select(s => s.TotalXp).FirstOrDefault()).ThenBy(u => u.Id),
+        "active" => users.OrderBy(u => u.LastActiveAt == null).ThenBy(u => u.LastActiveAt).ThenBy(u => u.Id),
+        "-active" => users.OrderBy(u => u.LastActiveAt == null).ThenByDescending(u => u.LastActiveAt).ThenBy(u => u.Id),
+        _ => users.OrderByDescending(u => u.CreatedAt).ThenBy(u => u.Id)
+    };
+
+    private static string? Clean(string? reason) => reason?.Trim() is { Length: > 0 } text ? text[..Math.Min(text.Length, 300)] : null;
+
+    /// <summary>Ứng dụng quản trị cũ gọi không kèm nội dung nên thân yêu cầu được phép trống.</summary>
+    public sealed record ReasonRequest(string? Reason);
 
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(AdminUserDetailDto), StatusCodes.Status200OK)]
@@ -197,7 +215,7 @@ public sealed class AdminUsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> LockUser(Guid id, CancellationToken ct)
+    public async Task<IActionResult> LockUser(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ReasonRequest? request, CancellationToken ct)
     {
         var actorId = User.GetUserId();
         if (id == actorId)
@@ -232,7 +250,7 @@ public sealed class AdminUsersController : ControllerBase
 
         await _db.SaveChangesAsync(ct);
         _accountStatus.Invalidate(id);
-        await _audit.RecordAsync(actorId, "USER_LOCK", "User", id.ToString(), new { email = user.Email, revokedTokens = activeTokens.Count }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
+        await _audit.RecordAsync(actorId, "USER_LOCK", "User", id.ToString(), new { email = user.Email, revokedTokens = activeTokens.Count, reason = Clean(request?.Reason) }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
         return NoContent();
     }
 
@@ -294,7 +312,7 @@ public sealed class AdminUsersController : ControllerBase
         }
 
         await _userManager.AddToRoleAsync(user, request.Role);
-        await _audit.RecordAsync(actorId, "USER_ROLE_CHANGE", "User", id.ToString(), new { email = user.Email, previousRoles = currentRoles, newRole = request.Role }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
+        await _audit.RecordAsync(actorId, "USER_ROLE_CHANGE", "User", id.ToString(), new { email = user.Email, previousRoles = currentRoles, newRole = request.Role, reason = Clean(request.Reason) }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
         return NoContent();
     }
 

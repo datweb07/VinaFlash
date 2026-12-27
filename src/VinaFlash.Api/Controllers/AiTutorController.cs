@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.AiTutor;
+using VinaFlash.Infrastructure.Server.Features;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -89,7 +90,7 @@ public sealed class AiTutorController : ControllerBase
     {
         "AI_TUTOR_DISABLED" or "AI_NETWORK_ERROR" or "AI_TIMEOUT" or "AI_PROVIDER_ERROR" or "AI_GLOBAL_BUDGET_CAP" => StatusCodes.Status503ServiceUnavailable,
         "AI_DAILY_QUOTA_EXCEEDED" => StatusCodes.Status429TooManyRequests,
-        "AI_PLAN_REQUIRED" or "AI_CONSENT_REQUIRED" => StatusCodes.Status403Forbidden,
+        "AI_PLAN_REQUIRED" or "AI_CONSENT_REQUIRED" or FeatureService.ErrorCode => StatusCodes.Status403Forbidden,
         "SESSION_NOT_FOUND" or "EXERCISE_NOT_FOUND" => StatusCodes.Status404NotFound,
         _ => StatusCodes.Status400BadRequest
     };

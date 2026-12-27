@@ -157,6 +157,7 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
     [HttpGet("workflow/lessons")]
     public async Task<IActionResult> ListWorkflowLessons([FromQuery] ContentStatus? status = null, CancellationToken ct = default)
     {
+        var me = User.GetUserId();
         var query = _db.Lessons.AsNoTracking().AsQueryable();
         if (status.HasValue)
         {
@@ -174,7 +175,10 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
                 l.AuthorUserId,
                 l.ReviewedByUserId,
                 l.ReviewedAtUtc,
-                l.UpdatedAt
+                l.UpdatedAt,
+                authorName = _db.Users.Where(u => u.Id == l.AuthorUserId).Select(u => u.DisplayName != "" ? u.DisplayName : u.Email).FirstOrDefault(),
+                reviewerName = _db.Users.Where(u => u.Id == l.ReviewedByUserId).Select(u => u.DisplayName != "" ? u.DisplayName : u.Email).FirstOrDefault(),
+                isMine = l.AuthorUserId == me
             })
             .ToListAsync(ct);
 

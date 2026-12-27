@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using VinaFlash.Infrastructure.Server.Services;
+using VinaFlash.Infrastructure.Server.Features;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -33,6 +34,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
+    [RequiresFeature(FeatureCodes.SignUp)]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingSetup.AuthRegister)]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status201Created)]

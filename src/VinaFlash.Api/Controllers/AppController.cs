@@ -3,10 +3,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using VinaFlash.Application.Common;
+using VinaFlash.Infrastructure.Server.Releases;
 
 namespace VinaFlash.Api.Controllers;
 
-/// <summary>Cho app biết đã có bản mới chưa. Hỏi GitHub Releases mỗi giờ tối đa một lần.</summary>
+/// <summary>
+/// Cho app biết đã có bản mới chưa. Người quản trị quyết định bản nào được báo ở trang Phiên bản;
+/// GitHub được hỏi mỗi giờ tối đa một lần. App 1.4.1 trở về trước không gửi platform và version.
+/// </summary>
 [ApiController]
 [AllowAnonymous]
 [Route("api/app")]
@@ -16,16 +20,26 @@ public sealed class AppController : ControllerBase
 
     [HttpGet("latest")]
     public async Task<IActionResult> Latest([FromServices] IMemoryCache cache, [FromServices] IHttpClientFactory clients,
-        [FromServices] IConfiguration configuration, CancellationToken ct)
+        [FromServices] IConfiguration configuration, [FromServices] IReleaseService releases, CancellationToken ct,
+        [FromQuery] string? platform = null, [FromQuery] string? version = null)
     {
+        string? web = configuration["Web:PublicUrl"]?.Trim().TrimEnd('/');
+        string? download = string.IsNullOrEmpty(web) ? null : $"{web}/download";
+        if (await releases.HasDataAsync(ct))
+        {
+            await releases.SyncAsync(force: false, ct);
+            var latest = await releases.LatestAsync(platform?.Trim().ToLowerInvariant(), version, ct);
+            return Ok(new LatestAppDto(latest.Version, download, latest.Platforms, latest.Advice));
+        }
+
+        // Chưa ai mở trang Phiên bản lần nào: trả lời đúng như trước khi có trang đó
         var release = await cache.GetOrCreateAsync("latest-release-files", async entry =>
         {
             Release? found = await FetchAsync(clients.CreateClient(), ct);
             entry.AbsoluteExpirationRelativeToNow = found is null ? TimeSpan.FromMinutes(10) : TimeSpan.FromHours(1);
             return found;
         });
-        string? web = configuration["Web:PublicUrl"]?.Trim().TrimEnd('/');
-        return Ok(new LatestAppDto(release?.Version, string.IsNullOrEmpty(web) ? null : $"{web}/download", release?.Platforms));
+        return Ok(new LatestAppDto(release?.Version, download, release?.Platforms));
     }
 
     private sealed record Release(string Version, IReadOnlyList<string> Platforms);

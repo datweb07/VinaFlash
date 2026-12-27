@@ -8,6 +8,7 @@ using VinaFlash.Application.Plans;
 using VinaFlash.Application.Services;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Infrastructure.Server.Features;
 using VinaFlash.Infrastructure.Server.Payments;
 using VinaFlash.Infrastructure.Server.Persistence;
 
@@ -29,9 +30,10 @@ public sealed class PlanService : IPlanService
     private readonly INotificationService _notifications;
     private readonly IDateTimeProvider _clock;
     private readonly PaymentOptions _payment;
+    private readonly IFeatureService _features;
 
     public PlanService(AppDbContext db, IEntitlementService entitlements, IStreakService streaks, IXpStreakCalculator calculator, IAgeGuard age,
-        IAiTutor ai, INotificationService notifications, IDateTimeProvider clock, IOptions<PaymentOptions> payment)
+        IAiTutor ai, INotificationService notifications, IDateTimeProvider clock, IOptions<PaymentOptions> payment, IFeatureService features)
     {
         _db = db;
         _entitlements = entitlements;
@@ -42,6 +44,7 @@ public sealed class PlanService : IPlanService
         _notifications = notifications;
         _clock = clock;
         _payment = payment.Value;
+        _features = features;
     }
 
     public async Task<bool> IsSellableAsync(PlanTier tier, CancellationToken ct = default)
@@ -56,14 +59,15 @@ public sealed class PlanService : IPlanService
         };
     }
 
+    /// <summary>Đang bán, và trang Tính năng không tạm dừng bán với người này. Gói đang dùng không bị ảnh hưởng.</summary>
+    private async Task<bool> CanBuyAsync(Guid userId, PlanTier tier, CancellationToken ct) =>
+        await IsSellableAsync(tier, ct) && await _features.IsOnAsync(FeatureCodes.Plans, userId, ct);
+
     private async Task<bool> IsAiReadyAsync(CancellationToken ct)
     {
         if (_ai.ProviderName == FakeAiTutorProvider.Name || AiHealth.IsFailing) return false;
-        var flags = await _db.AppSettings.AsNoTracking()
-            .Where(s => s.Key == AiTutorPolicyAndGuardEngine.FeatureFlagEnabledKey || s.Key == AiTutorPolicyAndGuardEngine.EmergencyDisabledKey)
-            .ToDictionaryAsync(s => s.Key, s => s.ValueJson.Trim().Trim('"'), ct);
-        bool On(string key) => string.Equals(flags.GetValueOrDefault(key), "true", StringComparison.OrdinalIgnoreCase);
-        return AiTutorPolicyAndGuardEngine.IsTutorAvailable(On(AiTutorPolicyAndGuardEngine.FeatureFlagEnabledKey), On(AiTutorPolicyAndGuardEngine.EmergencyDisabledKey));
+        // Gia sư chỉ mở cho vài người thì chưa thể bán Max cho tất cả
+        return await _features.IsOnAsync(FeatureCodes.AiTutor, null, ct);
     }
 
     public async Task<PlanCatalogDto> GetCatalogAsync(Guid userId, bool isAdmin, CancellationToken ct = default)
@@ -71,11 +75,12 @@ public sealed class PlanService : IPlanService
         var rules = await _entitlements.GetRulesAsync(ct);
         var mine = await _entitlements.GetAsync(userId, ct);
         bool restricted = await _age.IsRestrictedAsync(userId, ct);
-        bool pro = await IsSellableAsync(PlanTier.Pro, ct), max = await IsSellableAsync(PlanTier.Max, ct);
+        bool pro = await CanBuyAsync(userId, PlanTier.Pro, ct), max = await CanBuyAsync(userId, PlanTier.Max, ct);
+        bool trial = pro && await _features.IsOnAsync(FeatureCodes.Trial, userId, ct);
         var products = restricted || !(pro || max) ? [] : await _db.TopUpPackages.AsNoTracking()
             .Where(p => p.Kind == ProductKind.Plan && p.IsActive && (isAdmin || !p.AdminOnly))
             .OrderBy(p => p.SortOrder).ThenBy(p => p.PriceVnd).ToListAsync(ct);
-        return new PlanCatalogDto(pro || max, restricted, pro && !restricted && await CanTryAsync(userId, rules, ct), rules.TrialDays, rules.MaxAiTurnsPerDay, mine,
+        return new PlanCatalogDto(pro || max, restricted, trial && !restricted && await CanTryAsync(userId, rules, ct), rules.TrialDays, rules.MaxAiTurnsPerDay, mine,
             products.Where(p => p.Tier == PlanTier.Max ? max : pro)
                 .Select(p => new PlanProductDto(p.Id, p.Tier, p.Name, p.DurationDays, p.PriceVnd, (int)Math.Round(p.PriceVnd * 30.0 / Math.Max(30, p.DurationDays)))).ToList());
     }
@@ -83,7 +88,7 @@ public sealed class PlanService : IPlanService
     public async Task<Result<PlanQuoteDto>> QuoteAsync(Guid userId, Guid productId, CancellationToken ct = default)
     {
         var product = await _db.TopUpPackages.AsNoTracking().FirstOrDefaultAsync(p => p.Id == productId && p.Kind == ProductKind.Plan && p.IsActive, ct);
-        if (product is null || !await IsSellableAsync(product.Tier, ct)) return Result<PlanQuoteDto>.Failure("PACKAGE_NOT_FOUND", "Gói này hiện không bán.");
+        if (product is null || !await CanBuyAsync(userId, product.Tier, ct)) return Result<PlanQuoteDto>.Failure("PACKAGE_NOT_FOUND", "Gói này hiện không bán.");
 
         // Tính trên bản không theo dõi nên không có gì bị lưu
         var now = _clock.UtcNow;
@@ -102,6 +107,10 @@ public sealed class PlanService : IPlanService
     public async Task<Result<Entitlements>> StartTrialAsync(Guid userId, CancellationToken ct = default)
     {
         if (!await IsSellableAsync(PlanTier.Pro, ct)) return Result<Entitlements>.Failure("TRIAL_CLOSED", "Hiện chưa mở dùng thử.");
+        if (!await _features.IsOnAsync(FeatureCodes.Plans, userId, ct) || !await _features.IsOnAsync(FeatureCodes.Trial, userId, ct))
+        {
+            return Result<Entitlements>.Failure(FeatureService.ErrorCode, FeatureService.OffMessage(FeatureCodes.Trial));
+        }
         if (await _age.IsRestrictedAsync(userId, ct)) return Result<Entitlements>.Failure(AgeGuard.ErrorCode, "Bạn chưa đủ 16 tuổi nên chưa dùng thử được.");
         var rules = await _entitlements.GetRulesAsync(ct);
         return await ChangeAsync(userId, async now =>

@@ -44,7 +44,7 @@ public sealed record AdminUserDetailDto(
     int TotalReviewsCount,
     IReadOnlyList<AdminUserRecentAttemptDto> RecentAttempts);
 
-public sealed record UpdateUserRoleRequest(string Role);
+public sealed record UpdateUserRoleRequest(string Role, string? Reason = null);
 
 // ==================== ADMIN CONTENT ====================
 
@@ -252,7 +252,9 @@ public sealed record AppSettingDto(
 
 public sealed record UpdateAppSettingRequest(
     string ValueJson,
-    string? Description = null);
+    string? Description = null,
+    string? Reason = null,
+    DateTime? UpdatedAtUtc = null);
 
 public sealed record AuditLogDto(
     Guid Id,

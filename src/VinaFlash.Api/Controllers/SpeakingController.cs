@@ -6,6 +6,7 @@ using Microsoft.Extensions.Caching.Memory;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Speaking;
+using VinaFlash.Infrastructure.Server.Features;
 using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Api.Controllers;
@@ -27,17 +28,20 @@ public sealed class SpeakingController : ControllerBase
     private readonly IPronunciationAssessor _assessor;
     private readonly IMemoryCache _cache;
     private readonly IDateTimeProvider _clock;
+    private readonly IFeatureService _features;
 
     public SpeakingController(
         AppDbContext db,
         IPronunciationAssessor assessor,
         IMemoryCache cache,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        IFeatureService features)
     {
         _db = db;
         _assessor = assessor;
         _cache = cache;
         _clock = clock;
+        _features = features;
     }
 
     [HttpGet("settings")]
@@ -67,6 +71,11 @@ public sealed class SpeakingController : ControllerBase
         if (request.UseCloudProvider)
         {
             var settings = await LoadSettingsAsync(ct);
+            if (!settings.CloudPronunciationEnabled && await _features.IsManagedAsync(FeatureCodes.AiSpeaking, ct))
+            {
+                return Problem(title: FeatureService.ErrorCode, detail: FeatureService.OffMessage(FeatureCodes.AiSpeaking), statusCode: StatusCodes.Status403Forbidden);
+            }
+
             if (!settings.CloudPronunciationEnabled)
             {
                 return Problem(
@@ -123,6 +132,9 @@ public sealed class SpeakingController : ControllerBase
             .Select(s => s.ValueJson)
             .FirstOrDefaultAsync(ct);
 
-        return SpeakingFeatureSettings.FromJsonOrDefault(raw);
+        return SpeakingFeatureSettings.FromJsonOrDefault(raw) with
+        {
+            CloudPronunciationEnabled = await _features.IsOnAsync(FeatureCodes.AiSpeaking, User.GetUserId(), ct)
+        };
     }
 }

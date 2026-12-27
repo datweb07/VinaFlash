@@ -9,33 +9,56 @@ import {
 } from "@/lib/auth-cookies";
 import type { AuthResponse } from "@/lib/types";
 
-async function tryRefresh(refreshToken: string): Promise<string | null> {
+/** Máy chủ miễn phí cần tới gần một phút để thức dậy. */
+export const maxDuration = 60;
+
+type Session = { access: string; refresh: string } | null;
+
+/**
+ * Một trang gọi nhiều API cùng lúc. Nếu mỗi yêu cầu tự đổi mã bằng cùng một mã làm mới, máy chủ coi là mã bị lộ
+ * và đăng xuất mọi thiết bị. Các yêu cầu cùng mã vì vậy dùng chung một lần đổi.
+ */
+const refreshing = new Map<string, Promise<Session>>();
+
+async function askForSession(refreshToken: string): Promise<Session> {
   const res = await fetch(`${getBackendApiBaseUrl()}/api/auth/refresh`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refreshToken }),
     cache: "no-store",
   });
-
-  if (!res.ok) {
-    await clearAuthCookies();
-    return null;
-  }
-
+  // Máy chủ trục trặc không có nghĩa là phiên hết hạn: báo lỗi để thử lại, đừng đăng xuất
+  if (res.status >= 500) throw new Error("refresh unavailable");
+  if (!res.ok) return null;
   const auth = (await res.json()) as AuthResponse;
-  if (!auth.user.roles?.includes("Admin")) {
-    await clearAuthCookies();
-    return null;
-  }
-
-  await setAuthCookies(auth.accessToken, auth.refreshToken);
-  return auth.accessToken;
+  return auth.user.roles?.includes("Admin") ? { access: auth.accessToken, refresh: auth.refreshToken } : null;
 }
 
-async function handleProxy(
-  request: Request,
-  context: { params: Promise<{ path: string[] }> }
-) {
+async function tryRefresh(refreshToken: string): Promise<string | null> {
+  let pending = refreshing.get(refreshToken);
+  if (!pending) {
+    pending = askForSession(refreshToken);
+    refreshing.set(refreshToken, pending);
+    pending.then(() => setTimeout(() => refreshing.delete(refreshToken), 30_000), () => refreshing.delete(refreshToken));
+  }
+  const session = await pending;
+  if (!session) await clearAuthCookies();
+  else await setAuthCookies(session.access, session.refresh);
+  return session?.access ?? null;
+}
+
+const unreachable = () => NextResponse.json({ title: "SERVER_UNREACHABLE" }, { status: 502 });
+
+async function handleProxy(request: Request, context: { params: Promise<{ path: string[] }> }) {
+  try {
+    return await forwardToApi(request, context);
+  } catch (error) {
+    console.error("proxy", error instanceof Error ? error.message : error);
+    return unreachable();
+  }
+}
+
+async function forwardToApi(request: Request, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
   const cookieStore = await cookies();
   let accessToken = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
@@ -85,6 +108,8 @@ async function handleProxy(
   const resHeaders = new Headers();
   const resContentType = backendRes.headers.get("content-type");
   if (resContentType) resHeaders.set("content-type", resContentType);
+  const attachment = backendRes.headers.get("content-disposition");
+  if (attachment) resHeaders.set("content-disposition", attachment);
 
   const responseBuffer = await backendRes.arrayBuffer();
   return new NextResponse(responseBuffer, {

@@ -114,6 +114,11 @@ public static class DependencyInjection
         services.AddSingleton<IPronunciationAssessor, LocalPronunciationAssessor>();
         services.AddSingleton<IXpStreakCalculator, XpStreakCalculator>();
         services.AddMemoryCache();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Features.SettingsSnapshot>();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Features.IFeatureService, VinaFlash.Infrastructure.Server.Features.FeatureService>();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Features.IFeatureAdminService, VinaFlash.Infrastructure.Server.Features.FeatureAdminService>();
+        services.AddHttpClient();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Releases.IReleaseService, VinaFlash.Infrastructure.Server.Releases.ReleaseService>();
         services.AddScoped<IAccountStatusService, AccountStatusService>();
         services.AddScoped<JwtTokenGenerator>();
         services.AddScoped<IAuthService, AuthService>();

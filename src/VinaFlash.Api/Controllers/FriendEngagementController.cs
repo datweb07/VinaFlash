@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Social;
+using VinaFlash.Infrastructure.Server.Features;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -37,6 +38,7 @@ public sealed class FriendEngagementController : ControllerBase
     }
 
     [HttpPost("gifts/send")]
+    [RequiresFeature(FeatureCodes.Gifts)]
     [ProducesResponseType(typeof(GiftInboxItemDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> SendGift([FromBody] SendGiftRequest request, CancellationToken ct)
@@ -79,6 +81,7 @@ public sealed class FriendEngagementController : ControllerBase
     }
 
     [HttpPost("streaks/{friendUserId:guid}/nudge")]
+    [RequiresFeature(FeatureCodes.Nudges)]
     [ProducesResponseType(typeof(NudgeFriendResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> NudgeFriend(Guid friendUserId, CancellationToken ct)

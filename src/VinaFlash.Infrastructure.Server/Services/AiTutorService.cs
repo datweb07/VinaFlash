@@ -10,6 +10,7 @@ using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Plans;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Infrastructure.Server.Features;
 using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Infrastructure.Server.Services;
@@ -24,6 +25,7 @@ public sealed class AiTutorService : IAiTutorService
     private readonly IAuditLogService _audit;
     private readonly IAgeGuard _ageGuard;
     private readonly IEntitlementService _entitlements;
+    private readonly IFeatureService _features;
 
     public AiTutorService(
         AppDbContext db,
@@ -31,7 +33,8 @@ public sealed class AiTutorService : IAiTutorService
         IDateTimeProvider clock,
         IAuditLogService audit,
         IAgeGuard ageGuard,
-        IEntitlementService entitlements)
+        IEntitlementService entitlements,
+        IFeatureService features)
     {
         _db = db;
         _provider = provider;
@@ -39,6 +42,7 @@ public sealed class AiTutorService : IAiTutorService
         _audit = audit;
         _ageGuard = ageGuard;
         _entitlements = entitlements;
+        _features = features;
     }
 
     public IReadOnlyList<AiTutorScenarioDto> GetScenarios()
@@ -75,6 +79,24 @@ public sealed class AiTutorService : IAiTutorService
     private Task<bool> HasConsentAsync(Guid userId, CancellationToken ct) =>
         _db.UserPrivacyCompliances.AsNoTracking().AnyAsync(c => c.UserId == userId && c.AiTutorConsentGranted, ct);
 
+    /// <summary>
+    /// Vì sao người này không dùng được AI lúc này, hoặc null. Dừng khẩn cấp và "chưa ai từng bật" giữ mã cũ,
+    /// vì app đang dùng tự ẩn gia sư ở hai trường hợp đó.
+    /// </summary>
+    private async Task<(string Code, string Message)?> BlockedAsync(Guid userId, AiTutorFlags flags, bool explaining, CancellationToken ct)
+    {
+        if (flags.IsEmergencyDisabled) return ("AI_TUTOR_DISABLED", "AI Gia sư đang tạm dừng khẩn cấp bởi quản trị viên.");
+        if (!await _features.IsOnAsync(FeatureCodes.AiTutor, userId, ct))
+        {
+            return await _features.IsManagedAsync(FeatureCodes.AiTutor, ct)
+                ? (FeatureService.ErrorCode, FeatureService.OffMessage(FeatureCodes.AiTutor))
+                : ("AI_TUTOR_DISABLED", "Tính năng AI Gia sư hiện chưa được bật.");
+        }
+        return explaining && !await _features.IsOnAsync(FeatureCodes.AiExplain, userId, ct)
+            ? (FeatureService.ErrorCode, FeatureService.OffMessage(FeatureCodes.AiExplain))
+            : null;
+    }
+
     private const string PlanRequired = "AI_PLAN_REQUIRED";
     private const string PlanMessage = "Bạn đã dùng cuộc trò chuyện thử của tuần này. Tuần sau lại có, hoặc xem gói Max để nói chuyện mỗi ngày.";
 
@@ -90,7 +112,8 @@ public sealed class AiTutorService : IAiTutorService
         int used = usage?.TurnsUsed ?? 0;
         int remaining = Math.Max(0, access.Limit - used);
         bool restricted = await _ageGuard.IsRestrictedAsync(userId, ct);
-        bool available = AiTutorPolicyAndGuardEngine.IsTutorAvailable(flags.IsEnabled, flags.IsEmergencyDisabled);
+        bool open = await _features.IsOnAsync(FeatureCodes.AiTutor, userId, ct);
+        bool available = open && !flags.IsEmergencyDisabled;
 
         string notice = restricted
             ? AgeGuard.Message
@@ -103,7 +126,7 @@ public sealed class AiTutorService : IAiTutorService
                 : !canChat ? PlanMessage : $"Còn {remaining}/{access.Limit} lượt hội thoại AI hôm nay.";
 
         return new AiTutorQuotaDto(
-            IsFeatureEnabled: flags.IsEnabled && !restricted,
+            IsFeatureEnabled: (open || flags.IsEmergencyDisabled && flags.IsEnabled) && !restricted,
             IsEmergencyDisabled: flags.IsEmergencyDisabled,
             DailyTurnLimit: access.Limit,
             TurnsUsedToday: used,
@@ -113,7 +136,7 @@ public sealed class AiTutorService : IAiTutorService
             NoticeVi: notice,
             CanChat: canChat,
             CanCall: access.Everything,
-            CanExplain: access.Everything);
+            CanExplain: access.Everything && available && await _features.IsOnAsync(FeatureCodes.AiExplain, userId, ct));
     }
 
     public async Task<Result<AiTutorSessionDto>> StartSessionAsync(
@@ -122,14 +145,7 @@ public sealed class AiTutorService : IAiTutorService
         CancellationToken ct = default)
     {
         var flags = await ReadFlagsAsync(ct);
-        if (!AiTutorPolicyAndGuardEngine.IsTutorAvailable(flags.IsEnabled, flags.IsEmergencyDisabled))
-        {
-            return Result<AiTutorSessionDto>.Failure(
-                "AI_TUTOR_DISABLED",
-                flags.IsEmergencyDisabled
-                    ? "AI Gia sư đang tạm dừng khẩn cấp bởi quản trị viên."
-                    : "Tính năng AI Gia sư hiện chưa được bật.");
-        }
+        if (await BlockedAsync(userId, flags, false, ct) is { } blocked) return Result<AiTutorSessionDto>.Failure(blocked.Code, blocked.Message);
 
         if (!await HasConsentAsync(userId, ct)) return Result<AiTutorSessionDto>.Failure(ConsentRequired, ConsentMessage);
 
@@ -202,14 +218,7 @@ public sealed class AiTutorService : IAiTutorService
         CancellationToken ct = default)
     {
         var flags = await ReadFlagsAsync(ct);
-        if (!AiTutorPolicyAndGuardEngine.IsTutorAvailable(flags.IsEnabled, flags.IsEmergencyDisabled))
-        {
-            return Result<AiTutorTurnResponse>.Failure(
-                "AI_TUTOR_DISABLED",
-                flags.IsEmergencyDisabled
-                    ? "AI Gia sư đang tạm dừng khẩn cấp bởi quản trị viên."
-                    : "Tính năng AI Gia sư hiện chưa được bật.");
-        }
+        if (await BlockedAsync(userId, flags, false, ct) is { } blocked) return Result<AiTutorTurnResponse>.Failure(blocked.Code, blocked.Message);
 
         if (!await HasConsentAsync(userId, ct)) return Result<AiTutorTurnResponse>.Failure(ConsentRequired, ConsentMessage);
 
@@ -389,7 +398,7 @@ public sealed class AiTutorService : IAiTutorService
         static Result<AiExplanationDto> Fail(string code, string message) => Result<AiExplanationDto>.Failure(code, message);
 
         var flags = await ReadFlagsAsync(ct);
-        if (!AiTutorPolicyAndGuardEngine.IsTutorAvailable(flags.IsEnabled, flags.IsEmergencyDisabled)) return Fail("AI_TUTOR_DISABLED", "AI đang nghỉ. Bạn thử lại sau nhé.");
+        if (await BlockedAsync(userId, flags, true, ct) is { } blocked) return Fail(blocked.Code, blocked.Message);
         if (!await HasConsentAsync(userId, ct)) return Fail(ConsentRequired, ConsentMessage);
         var access = await AccessAsync(userId, flags, ct);
         if (!access.Everything) return Fail(PlanRequired, "Giải thích cặn kẽ từng câu sai là quyền lợi của gói Max.");
@@ -506,9 +515,9 @@ public sealed class AiTutorService : IAiTutorService
         string reason,
         CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(reason))
+        if (reason is null || reason.Trim().Length < FeatureAdminService.MinReason)
         {
-            return Result<bool>.Failure("REASON_REQUIRED", "Bắt buộc nhập lý do khi bật/tắt công tắc khẩn cấp AI Gia sư.");
+            return Result<bool>.Failure("REASON_REQUIRED", $"Bắt buộc nhập lý do, tối thiểu {FeatureAdminService.MinReason} ký tự.");
         }
 
         var now = _clock.UtcNow;
@@ -556,7 +565,6 @@ public sealed class AiTutorService : IAiTutorService
     {
         var keys = new[]
         {
-            AiTutorPolicyAndGuardEngine.FeatureFlagEnabledKey,
             AiTutorPolicyAndGuardEngine.EmergencyDisabledKey,
             AiTutorPolicyAndGuardEngine.DailyTurnLimitKey,
             AiTutorPolicyAndGuardEngine.DailyGlobalCostCapUsdKey
@@ -566,8 +574,7 @@ public sealed class AiTutorService : IAiTutorService
             .Where(s => keys.Contains(s.Key))
             .ToDictionaryAsync(s => s.Key, s => s.ValueJson.Trim().Trim('"'), StringComparer.OrdinalIgnoreCase, ct);
 
-        bool enabled = settings.TryGetValue(AiTutorPolicyAndGuardEngine.FeatureFlagEnabledKey, out var enVal) &&
-                       string.Equals(enVal, "true", StringComparison.OrdinalIgnoreCase);
+        bool enabled = await _features.IsOnForAnyoneAsync(FeatureCodes.AiTutor, ct);
 
         bool emergencyDisabled = settings.TryGetValue(AiTutorPolicyAndGuardEngine.EmergencyDisabledKey, out var emVal) &&
                                  string.Equals(emVal, "true", StringComparison.OrdinalIgnoreCase);

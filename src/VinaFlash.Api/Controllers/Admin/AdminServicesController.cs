@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VinaFlash.Application.Common;
+using VinaFlash.Infrastructure.Server.Features;
 using VinaFlash.Infrastructure.Server.Services;
 
 namespace VinaFlash.Api.Controllers.Admin;
@@ -16,7 +17,12 @@ public sealed class AdminServicesController : ControllerBase
     public AdminServicesController(IServiceHealth health) => _health = health;
 
     [HttpGet]
-    public IActionResult List() => Ok(_health.List());
+    public async Task<IActionResult> List([FromServices] IFeatureAdminService features, CancellationToken ct)
+    {
+        // Giá trị hỏng không làm sập gì vì hệ thống dùng mặc định, nên phải có chỗ nói ra
+        var broken = await features.BrokenSettingsAsync(ct);
+        return Ok(_health.List().Append(new ServiceStatusDto("settings", "Cài đặt trong hệ thống", "Luật chơi và công tắc", broken.Count == 0, broken)));
+    }
 
     [HttpPost("{key}/test")]
     public async Task<IActionResult> Test(string key, CancellationToken ct) =>

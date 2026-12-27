@@ -8,6 +8,7 @@ using VinaFlash.Application.Plans;
 using VinaFlash.Application.Services;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Infrastructure.Server.Features;
 using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Infrastructure.Server.Services;
@@ -29,14 +30,17 @@ public sealed class EnergyService : IEnergyService
     private readonly IEntitlementService _entitlements;
     private readonly IXpStreakCalculator _calculator;
     private readonly IDateTimeProvider _clock;
+    private readonly IFeatureService _features;
 
-    public EnergyService(AppDbContext db, IEconomyService economy, IEntitlementService entitlements, IXpStreakCalculator calculator, IDateTimeProvider clock)
+    public EnergyService(AppDbContext db, IEconomyService economy, IEntitlementService entitlements, IXpStreakCalculator calculator, IDateTimeProvider clock,
+        IFeatureService features)
     {
         _db = db;
         _economy = economy;
         _entitlements = entitlements;
         _calculator = calculator;
         _clock = clock;
+        _features = features;
     }
 
     /// <summary>Mọi thứ cần biết về một người trong một lần xử lý.</summary>
@@ -47,7 +51,9 @@ public sealed class EnergyService : IEnergyService
     }
 
     public async Task<EnergyRules> GetRulesAsync(CancellationToken ct = default) =>
-        EnergyRules.Parse(await _db.AppSettings.AsNoTracking().Where(s => s.Key == EnergyRules.SettingKey).Select(s => s.ValueJson).FirstOrDefaultAsync(ct));
+        EnergyRules.Parse(await _db.AppSettings.AsNoTracking().Where(s => s.Key == EnergyRules.SettingKey).Select(s => s.ValueJson).FirstOrDefaultAsync(ct))
+            with
+        { Enabled = await _features.IsOnAsync(FeatureCodes.Energy, null, ct) };
 
     public async Task<EnergyDto> GetAsync(Guid userId, CancellationToken ct = default)
     {

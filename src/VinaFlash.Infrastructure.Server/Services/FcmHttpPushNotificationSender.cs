@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using VinaFlash.Application.Notifications;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Infrastructure.Server.Features;
 using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Infrastructure.Server.Services;
@@ -19,15 +20,18 @@ public sealed class FcmHttpPushNotificationSender : IPushNotificationSender
 
     private readonly AppDbContext _db;
     private readonly FcmAccessTokenProvider _tokens;
+    private readonly IFeatureService _features;
     private readonly ILogger<FcmHttpPushNotificationSender> _logger;
 
     public FcmHttpPushNotificationSender(
         AppDbContext db,
         FcmAccessTokenProvider tokens,
+        IFeatureService features,
         ILogger<FcmHttpPushNotificationSender> logger)
     {
         _db = db;
         _tokens = tokens;
+        _features = features;
         _logger = logger;
     }
 
@@ -41,16 +45,7 @@ public sealed class FcmHttpPushNotificationSender : IPushNotificationSender
         if (string.IsNullOrWhiteSpace(deviceToken)) return false;
 
         // 1. Kiểm tra Feature Flag (mặc định TẮT)
-        var flag = await _db.AppSettings.AsNoTracking()
-            .Where(s => s.Key == NotificationPolicyEngine.FcmFeatureFlagKey)
-            .Select(s => s.ValueJson)
-            .FirstOrDefaultAsync(ct);
-
-        bool enabled = string.Equals(flag?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
-        if (!enabled)
-        {
-            return false;
-        }
+        if (!await _features.IsOnAsync(FeatureCodes.Push, null, ct)) return false;
 
         // 2. Mã truy cập tự tạo từ tài khoản dịch vụ (biến môi trường, không nằm trong mã nguồn)
         try

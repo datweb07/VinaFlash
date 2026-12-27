@@ -15,20 +15,6 @@ export type ExerciseType =
   | 9 // ErrorCorrection
   | 10; // GuidedTranslation
 
-export const EXERCISE_TYPE_LABELS: Record<ExerciseType, string> = {
-  0: "Trắc nghiệm (Multiple Choice)",
-  1: "Dịch Anh → Việt",
-  2: "Dịch Việt → Anh",
-  3: "Sắp xếp từ (Word Order)",
-  4: "Điền vào chỗ trống (Fill Blank)",
-  5: "Nghe & Gõ lại (Listen & Type)",
-  6: "Nghe & Chọn (Listen & Choose)",
-  7: "Ghép cặp (Match Pairs)",
-  8: "Luyện nói (Speaking)",
-  9: "Sửa câu sai (Error Correction)",
-  10: "Dịch câu có gợi ý (Guided Translation)",
-};
-
 export interface PagedResult<T> {
   items: T[];
   page: number;
@@ -239,3 +225,71 @@ export interface AuditLogItem {
   ipAddress: string | null;
   createdAt: string;
 }
+
+/** Việc đang chờ quản trị viên, máy chủ trả chung một lần. */
+export interface AdminTodo {
+  lessonsInReview: number;
+  openReports: number;
+  unusualXp: number;
+  unmatchedPayments: number;
+  failingServices: string[];
+  featuresOff: string[];
+  releasesWaiting: number;
+}
+
+export type Audience = "all" | "admins" | "people" | "percent";
+export interface FeaturePerson { id: string; email: string; displayName: string }
+export interface FeatureState {
+  code: string;
+  group: string;
+  isOn: boolean;
+  /** Người học có dùng được thật không, sau khi tính cả hẹn giờ và cấu hình máy chủ. */
+  isEffective: boolean;
+  why: string | null;
+  missing: string[];
+  perPerson: boolean;
+  audience: Audience;
+  people: FeaturePerson[];
+  percent: number;
+  onAtUtc: string | null;
+  offAtUtc: string | null;
+  /** Gửi lại khi lưu để máy chủ biết có ai đổi trước mình không. */
+  revision: string;
+  updatedAtUtc: string | null;
+}
+export interface FeatureList { items: FeatureState[]; serverTimeUtc: string }
+export interface FeatureRule { on: boolean; audience: Audience; userIds: string[]; percent: number; onAt: string | null; offAt: string | null }
+export interface FeatureHistoryItem { id: string; atUtc: string; actorEmail: string | null; before: FeatureRule; after: FeatureRule; reason: string; people: FeaturePerson[] }
+
+export const PLATFORMS = ["android", "windows", "macos", "ios", "linux"] as const;
+export type Platform = (typeof PLATFORMS)[number];
+export interface ReleaseFile { name: string; url: string; size: number; sha256: string | null; downloads: number }
+export type ReleaseState = "new" | "announced" | "scheduled" | "held" | "recalled";
+export interface ReleaseRow {
+  id: string; version: string; platform: Platform; state: ReleaseState; isCurrent: boolean; publishedAtUtc: string; announceAtUtc: string | null; reason: string | null;
+  notesVi: string | null; notesEn: string | null; sourceNotes: string | null; files: ReleaseFile[]; pageUrl: string; updatedAtUtc: string;
+}
+export type Stage = "released" | "beta" | "paused" | "none";
+export interface PlatformSupport {
+  platform: Platform; minOs: string | null; testedOs: string | null; endsOn: string | null; noteVi: string | null; noteEn: string | null; isBeta: boolean;
+  minimumVersion: string | null; nudge: "gentle" | "recommended" | "required"; nudgeVi: string | null; nudgeEn: string | null; updatedAtUtc: string | null;
+}
+export interface PlatformCard { platform: Platform; stage: Stage; currentVersion: string | null; currentPublishedAtUtc: string | null; files: ReleaseFile[]; support: PlatformSupport }
+export interface StoreRow { id: string; name: string; platform: Platform; version: string | null; submittedOn: string | null; state: number; link: string | null; note: string | null; updatedAtUtc: string }
+export interface ReleaseBoard {
+  platforms: PlatformCard[]; releases: ReleaseRow[]; stores: StoreRow[]; settings: { autoAnnounce: boolean };
+  sync: { lastSuccessUtc: string | null; lastTryUtc: string | null; failed: boolean }; serverTimeUtc: string;
+}
+
+export interface PlanReport {
+  revenueThisMonth: { name: string; amountVnd: number; orders: number }[];
+  aiDays: { day: string; turns: number; users: number; costUsd: number }[];
+  aiUsers30Days: number;
+  aiCost30DaysUsd: number;
+  costPerUserUsd: number;
+  sharedExplanations: number;
+  reusedExplanations: number;
+  aiFailing: boolean;
+}
+
+export interface FirstSteps { registeredUsers: number; completedFirstLesson: number; firstLessonRatePercent: number; reachedStreak7Days: number; streak7RatePercent: number }

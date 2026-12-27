@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.ts\"",
     "gen:api": "openapi-typescript http://localhost:5292/swagger/v1/swagger.json -o src/lib/generated/openapi.d.ts"
   },
   "dependencies": {
@@ -21,6 +22,7 @@
     "clsx": "^2.1.1",
     "lucide-react": "^0.475.0",
     "next": "^15.2.4",
+    "next-intl": "^4.17.5",
     "next-themes": "^0.4.4",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",

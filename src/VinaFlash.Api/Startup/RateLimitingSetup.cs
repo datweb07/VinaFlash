@@ -26,6 +26,7 @@ public static class RateLimitingSetup
     public const string PaymentCheck = "payment-check";
     public const string EnergyChange = "energy-change";
     public const string PaymentWebhook = "payment-webhook";
+    public const string PublicSite = "public-site";
 
     public static IServiceCollection AddVinaFlashRateLimiting(this IServiceCollection services, bool disabled)
     {
@@ -56,6 +57,8 @@ public static class RateLimitingSetup
             AddFixedWindow(PaymentCheck, 12, minute, perIp: false);
             AddFixedWindow(EnergyChange, 60, minute, perIp: false);
             AddFixedWindow(PaymentWebhook, 300, minute, perIp: true);
+            // Trang web gọi từ máy chủ Vercel nên nhiều người xem chung một địa chỉ
+            AddFixedWindow(PublicSite, 120, minute, perIp: true);
             AddFixedWindow(AttemptSubmit, 30, minute, perIp: false);
             AddFixedWindow(ShopPurchase, 20, minute, perIp: false);
             AddFixedWindow(SpeakingAssess, 30, minute, perIp: false);

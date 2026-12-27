@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Domain.Entities;
+using VinaFlash.Infrastructure.Server.Features;
 using VinaFlash.Infrastructure.Server.Identity;
 
 namespace VinaFlash.Infrastructure.Server.Persistence;
@@ -124,6 +125,30 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<AiExplanation> AiExplanations => Set<AiExplanation>();
 
     public DbSet<JobRun> JobRuns => Set<JobRun>();
+
+    // Phiên bản app, hệ điều hành được hỗ trợ và sổ theo dõi cửa hàng
+    public DbSet<AppRelease> AppReleases => Set<AppRelease>();
+    public DbSet<AppPlatformSupport> AppPlatformSupports => Set<AppPlatformSupport>();
+    public DbSet<StoreListing> StoreListings => Set<StoreListing>();
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        bool settings = WritesSettings();
+        int written = base.SaveChanges(acceptAllChangesOnSuccess);
+        if (settings) SettingsStamp.Bump();
+        return written;
+    }
+
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        bool settings = WritesSettings();
+        int written = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        if (settings) SettingsStamp.Bump();
+        return written;
+    }
+
+    /// <summary>Ai ghi bảng cài đặt cũng làm mới bộ nhớ công tắc, không cần nhớ gọi riêng.</summary>
+    private bool WritesSettings() => ChangeTracker.Entries<AppSetting>().Any(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted);
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -938,6 +963,48 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasIndex(j => j.StartedAtUtc);
             // Khóa chống chạy trùng: mỗi việc chỉ có tối đa một dòng Running (0)
             entity.HasIndex(j => j.JobName).IsUnique().HasFilter("\"Status\" = 0");
+        });
+
+        builder.Entity<AppRelease>(entity =>
+        {
+            entity.ToTable("app_releases");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Version).HasMaxLength(32).IsRequired();
+            entity.Property(r => r.Platform).HasMaxLength(16).IsRequired();
+            entity.Property(r => r.SourceNotes).HasMaxLength(20000);
+            entity.Property(r => r.NotesVi).HasMaxLength(8000);
+            entity.Property(r => r.NotesEn).HasMaxLength(8000);
+            entity.Property(r => r.Reason).HasMaxLength(300);
+            entity.Property(r => r.FilesJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.Property(r => r.PageUrl).HasMaxLength(500);
+            entity.HasIndex(r => new { r.Version, r.Platform }).IsUnique();
+        });
+
+        builder.Entity<AppPlatformSupport>(entity =>
+        {
+            entity.ToTable("app_platform_supports");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.Platform).HasMaxLength(16).IsRequired();
+            entity.Property(s => s.MinOs).HasMaxLength(40);
+            entity.Property(s => s.TestedOs).HasMaxLength(40);
+            entity.Property(s => s.NoteVi).HasMaxLength(500);
+            entity.Property(s => s.NoteEn).HasMaxLength(500);
+            entity.Property(s => s.MinimumVersion).HasMaxLength(32);
+            entity.Property(s => s.NudgeVi).HasMaxLength(240);
+            entity.Property(s => s.NudgeEn).HasMaxLength(240);
+            entity.HasIndex(s => s.Platform).IsUnique();
+        });
+
+        builder.Entity<StoreListing>(entity =>
+        {
+            entity.ToTable("store_listings");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.Name).HasMaxLength(80).IsRequired();
+            entity.Property(s => s.Platform).HasMaxLength(16).IsRequired();
+            entity.Property(s => s.Version).HasMaxLength(32);
+            entity.Property(s => s.Link).HasMaxLength(500);
+            entity.Property(s => s.Note).HasMaxLength(500);
+            entity.HasQueryFilter(s => !s.IsDeleted);
         });
 
         builder.Entity<XpAnomalyFlag>(entity =>

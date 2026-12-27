@@ -54,7 +54,7 @@ public sealed class PlansController : ControllerBase
         : Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: result.ErrorCode switch
         {
             "PACKAGE_NOT_FOUND" => StatusCodes.Status404NotFound,
-            "AGE_RESTRICTED" or "PLAN_REQUIRED" => StatusCodes.Status403Forbidden,
+            "AGE_RESTRICTED" or "PLAN_REQUIRED" or VinaFlash.Infrastructure.Server.Features.FeatureService.ErrorCode => StatusCodes.Status403Forbidden,
             _ => StatusCodes.Status409Conflict
         });
 }

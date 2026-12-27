@@ -1,8 +1,18 @@
+using System.Text.Json.Serialization;
+
 namespace VinaFlash.Application.Common;
 
 /// <summary>Bản phát hành mới nhất. DownloadUrl null khi chưa có trang tải.</summary>
 /// <param name="Platforms">Nền tảng đã có tệp cài trong bản này (xem <see cref="AppPlatform"/>). Null khi máy chủ còn là bản cũ.</param>
-public sealed record LatestAppDto(string? Version, string? DownloadUrl, IReadOnlyList<string>? Platforms = null);
+/// <param name="Advice">Chỉ có khi người hỏi nói rõ hệ máy. Bản 1.4.1 trở về trước không hỏi như vậy và bỏ qua trường này.</param>
+public sealed record LatestAppDto(string? Version, string? DownloadUrl, IReadOnlyList<string>? Platforms = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AppUpdateAdvice? Advice = null);
+
+/// <summary>Lời nhắc cập nhật dành cho bản app sau 1.4.1.</summary>
+/// <param name="Level">none, gentle, recommended hoặc required.</param>
+/// <param name="MinimumVersion">Phiên bản thấp nhất còn được dùng, không bao giờ cao hơn bản đang được báo.</param>
+public sealed record AppUpdateAdvice(string Level, string? MinimumVersion = null, string? MessageVi = null, string? MessageEn = null,
+    string? NotesVi = null, string? NotesEn = null);
 
 /// <summary>Tên nền tảng dùng chung giữa app, máy chủ và trang tải.</summary>
 public static class AppPlatform
@@ -38,6 +48,8 @@ public static class AppVersion
     /// <summary>"v1.10.0" mới hơn "1.9.3". Chuỗi không đọc được thì coi như không mới hơn.</summary>
     public static bool IsNewer(string? candidate, string? current) =>
         Read(candidate) is { } a && Read(current) is { } b && a > b;
+
+    public static bool IsValid(string? text) => Read(text) is not null;
 
     private static Version? Read(string? text)
     {

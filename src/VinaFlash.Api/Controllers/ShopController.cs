@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Economy;
+using VinaFlash.Infrastructure.Server.Features;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -32,6 +33,7 @@ public sealed class ShopController : ControllerBase
     }
 
     [HttpPost("purchase")]
+    [RequiresFeature(FeatureCodes.ShopItems)]
     [EnableRateLimiting("shop-purchase")]
     [ProducesResponseType(typeof(PurchaseShopItemResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
