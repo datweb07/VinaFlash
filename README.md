@@ -6,21 +6,20 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![Tests](https://img.shields.io/badge/xUnit%20Tests-27%20Passed-10B981)](#chạy-kiểm-thử-unit--integration-tests)
 
-**VinaFlash** là ứng dụng học từ vựng tiếng Anh bằng flashcard theo thuật toán lặp lại ngắt quãng **SM-2 (Spaced Repetition)**, xây dựng theo **Clean Architecture** với lõi nghiệp vụ dùng chung giữa **Mobile App (.NET MAUI, Offline-First SQLite)** và **Backend REST API (ASP.NET Core, EF Core, PostgreSQL)**.
+**VinaFlash** is an English-learning app for Vietnamese speakers. It combines a guided lesson path (listening, speaking, translation, and sentence building) with vocabulary flashcards scheduled by the **SM-2 spaced repetition** algorithm. Built on **Clean Architecture**, it shares one core of business logic between the **.NET MAUI app** (Android and Windows, offline-first with SQLite) and the **REST API** (ASP.NET Core, EF Core, PostgreSQL), with a **Next.js** admin dashboard.
 
 ## Giao diện Mobile
 
 <p align="center">
-  <img src="Screenshot_1797906613.png" width="200" alt="Mobile screen 1" />
-  <img src="Screenshot_1797906795.png" width="200" alt="Mobile screen 2" />
-  <img src="Screenshot_1797906816.png" width="200" alt="Mobile screen 3" />
-  <img src="Screenshot_1797906832.png" width="200" alt="Mobile screen 4" />
+  <img src="1.jpg" width="200" alt="Mobile screen 1" />
+  <img src="2.jpg" width="200" alt="Mobile screen 2" />
+  <img src="3.jpg" width="200" alt="Mobile screen 3" />
+  <img src="4.jpg" width="200" alt="Mobile screen 4" />
 </p>
 
 ## Giao diện Admin
 
 ![alt text](image.png)
-![alt text](image-1.png)
 
 ## Cách thiết lập ở local
 

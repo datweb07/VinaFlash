@@ -280,7 +280,7 @@
       "lessons": [
         {
           "id": "30000000-0000-0000-0000-000000000004",
-          "title": "Bài 4: Đồ ăn & Thức uống",
+          "title": "Bài 1: Đồ ăn & Thức uống",
           "description": "Gọi món ăn, đồ uống và nói về sở thích ẩm thực.",
           "sortOrder": 1,
           "xpReward": 20,
@@ -366,7 +366,7 @@
         },
         {
           "id": "30000000-0000-0000-0000-000000000005",
-          "title": "Bài 5: Thời gian & Lịch trình",
+          "title": "Bài 2: Thời gian & Lịch trình",
           "description": "Hỏi giờ, nói các buổi trong ngày và thói quen hằng ngày.",
           "sortOrder": 2,
           "xpReward": 20,
@@ -452,7 +452,7 @@
         },
         {
           "id": "30000000-0000-0000-0000-000000000006",
-          "title": "Bài 6: Nơi chốn & Chỉ đường",
+          "title": "Bài 3: Nơi chốn & Chỉ đường",
           "description": "Gọi tên các địa điểm trong thành phố và hỏi đường đơn giản.",
           "sortOrder": 3,
           "xpReward": 20,

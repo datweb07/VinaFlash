@@ -28,7 +28,7 @@ public sealed record QuestStep(Guid? QuestId, string? Title, int From, int To, i
 public sealed record QuestScreen(IReadOnlyList<QuestStep> Steps) : ResultScreen;
 
 public sealed record ResultBadge(string Code, string Title, string Description);
-public sealed record ResultEvent(string Name, int Earned, string Currency);
+public sealed record ResultEvent(string Name, int Earned, string Currency, string? CurrencyCode = null);
 
 /// <summary>Màn 4: huy hiệu và vật phẩm sự kiện, gộp chung một màn.</summary>
 public sealed record HonorScreen(IReadOnlyList<ResultBadge> Badges, ResultEvent? Event) : ResultScreen;

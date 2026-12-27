@@ -58,12 +58,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         : e.Summary.CurrencyCode == "banh_chung" ? FestivalTheme.Tet
         : FestivalTheme.Generic;
 
-    private static string TokenIcon(SeasonalEventDetailDto e) => ThemeOf(e) switch
-    {
-        FestivalTheme.Winter => "ev_snowflake.png",
-        FestivalTheme.Tet => "ev_banhchung.png",
-        _ => VfIcons.EventToken
-    };
+    private static string TokenIcon(SeasonalEventDetailDto e) => VfIcons.EventTokenOf(e.Summary.CurrencyCode);
 
     private static string Left(DateTime untilUtc)
     {

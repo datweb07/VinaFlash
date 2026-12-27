@@ -110,6 +110,8 @@ public sealed partial class AnswerGradingService : IAnswerGradingService
                 bestDistance);
         }
 
+        // Sai gần thì cho xem cách nói gần nhất với câu đã gõ; sai hẳn thì cho xem đáp án chính
+        if (bestDistance * 2 > normalizedBest.Length) bestMatch = canonical;
         return new AnswerGradeResult(
             AnswerGradeStatus.Incorrect,
             bestMatch,

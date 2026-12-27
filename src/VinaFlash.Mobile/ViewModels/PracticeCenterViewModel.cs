@@ -146,6 +146,10 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
     [ObservableProperty]
     private bool _isTextQuestion;
 
+    /// <summary>Chỉ dịch sang tiếng Việt mới cần bàn phím tiếng Việt.</summary>
+    [ObservableProperty]
+    private bool _isEnglishAnswer = true;
+
     [ObservableProperty]
     private bool _isWordOrderQuestion;
 
@@ -228,7 +232,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             var token = await _tokenStorage.GetAccessTokenAsync();
             if (string.IsNullOrWhiteSpace(token))
             {
-                await LoadOfflineFallbackOverviewAsync(AppStrings.BanChuaDangNhapVanCo);
+                await LoadOfflineFallbackOverviewAsync(AppStrings.BanChuaDangNhapVanCo, AppStrings.DangNhapNhanXpXu);
                 return;
             }
 
@@ -239,7 +243,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             var overviewRes = overviewTask.Result;
             if (!overviewRes.IsSuccess || overviewRes.Value is null)
             {
-                await LoadOfflineFallbackOverviewAsync(AppStrings.DangKhongCoMangBanLuyen);
+                await LoadOfflineFallbackOverviewAsync(AppStrings.DangKhongCoMangBanLuyen, AppStrings.KhongCoMangThuongTinhSau);
                 return;
             }
 
@@ -249,7 +253,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             DailyPracticeCapText = string.Format(AppStrings.HomNayXpXuFormat, ov.PracticeXpEarnedToday, ov.PracticeDailyXpCap, ov.PracticeCoinsEarnedToday, ov.PracticeDailyCoinCap);
 
             SkillOptions.Clear();
-            foreach (var s in ov.SkillStrengths)
+            foreach (var s in ov.SkillStrengths.Where(Practicable))
             {
                 SkillOptions.Add(new SkillChipOption
                 {
@@ -288,15 +292,18 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         }
     }
 
-    private async Task LoadOfflineFallbackOverviewAsync(string notice)
+    // Câu nói cần micro, trang này không có; luyện nói nằm ở trang Nói theo mẫu
+    private static bool Practicable(SkillStrengthDto skill) => skill.Skill != SkillType.Speaking;
+
+    private async Task LoadOfflineFallbackOverviewAsync(string notice, string reward)
     {
         IsOfflineMode = true;
         OfflineBannerText = notice;
         UnresolvedMistakesCount = 0;
-        DailyPracticeCapText = AppStrings.KhongCoMangThuongTinhSau;
+        DailyPracticeCapText = reward;
 
         SkillOptions.Clear();
-        foreach (var s in PracticeSessionSelector.AnalyzeSkillStrengths(Array.Empty<SkillHistorySample>()))
+        foreach (var s in PracticeSessionSelector.AnalyzeSkillStrengths(Array.Empty<SkillHistorySample>()).Where(Practicable))
         {
             SkillOptions.Add(new SkillChipOption
             {
@@ -505,6 +512,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         CurrentAudioText = string.Empty;
         HasCurrentAudio = false;
         UserAnswerText = string.Empty;
+        IsEnglishAnswer = ex.Type != ExerciseType.TranslateEnToVi;
         IsQuestionChecked = false;
         IsChoiceQuestion = false;
         IsTextQuestion = false;
@@ -762,7 +770,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         string answer = outcome == AnswerOutcome.Correct || grade.CanonicalAnswer.Length == 0 ? string.Empty : string.Format(AppStrings.DapAnFormat, grade.CanonicalAnswer);
         AnswerChecked?.Invoke(new AnswerReport(outcome, combo,
             outcome switch { AnswerOutcome.Correct => _praise.Next(), AnswerOutcome.Almost => AppStrings.GanDungChuYChinhTa, _ => _comfort.Next() },
-            answer, isCorrect ? string.Empty : AppStrings.DaLuuVaoSoLoi));
+            answer, isCorrect || IsOfflineMode ? string.Empty : AppStrings.DaLuuVaoSoLoi));
 
         _submittedAnswers.Add(new PracticeAnswerItemDto(ex.ExerciseId, ex.Skill, ex.Topic, isCorrect));
 

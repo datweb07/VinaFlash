@@ -208,7 +208,7 @@
 
                 <Border Grid.Column="1" Style="{StaticResource InputWrapperStyle}">
                     <Entry Style="{StaticResource FormEntryStyle}"
-                           Placeholder="{x:Static strings:AppStrings.NhapCauTiengAnhCuaBan}"
+                           components:KeyboardLanguage.English="True" Placeholder="{x:Static strings:AppStrings.NhapCauTiengAnhCuaBan}"
                            Text="{Binding DraftMessage}" />
                 </Border>
 

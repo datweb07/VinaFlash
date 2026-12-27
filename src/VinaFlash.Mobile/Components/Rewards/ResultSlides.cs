@@ -453,7 +453,7 @@ internal sealed class HonorSlide : ResultSlide
         }
 
 
-        if (screen.Event is { } ev) Add(new Image { Source = VfIcons.EventToken, WidthRequest = 72, HeightRequest = 72, HorizontalOptions = LayoutOptions.Center }, $"+{ev.Earned} {ev.Currency}", screen.Badges.Count > 0 ? ev.Name : string.Empty);
+        if (screen.Event is { } ev) Add(new Image { Source = VfIcons.EventTokenOf(ev.CurrencyCode), WidthRequest = 72, HeightRequest = 72, HorizontalOptions = LayoutOptions.Center }, $"+{ev.Earned} {ev.Currency}", screen.Badges.Count > 0 ? ev.Name : string.Empty);
         Content = column;
 
         void Add(View art, string heading, string body)

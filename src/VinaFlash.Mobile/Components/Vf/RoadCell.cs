@@ -93,10 +93,11 @@ public sealed class RoadCell : ContentView
         {
             // Linh vật đứng phía đối diện hướng lệch của nút
             var side = node.Offset > 0 ? LayoutOptions.Start : LayoutOptions.End;
-            // Chương lẻ gặp Flashy, chương chẵn gặp một bạn đồng hành
-            View friend = node.UnitNumber % 2 == 1
+            // Chương lẻ mở đầu bằng Flashy, chương chẵn bằng một bạn đồng hành; bạn đứng cạnh bài đang học thì ngược lại để không gặp hai người giống nhau
+            var cast = VinaFlash.Application.Characters.Cast.All;
+            View friend = node.UnitNumber % 2 == 1 != (node.IsCurrent && node.Index > 1)
                 ? new FlashyView(100, RoadMoods[(node.UnitNumber - 1) % RoadMoods.Length], canTap: true)
-                : CastView.Friendly(VinaFlash.Application.Characters.Cast.All[(node.UnitNumber / 2 - 1) % VinaFlash.Application.Characters.Cast.All.Count], 104);
+                : CastView.Friendly(cast[(node.UnitNumber / 2 + cast.Count - 1) % cast.Count], 104);
             (friend.HorizontalOptions, friend.VerticalOptions, friend.Margin) = (side, LayoutOptions.Center, new Thickness(16, 0));
             cell.Add(friend);
         }

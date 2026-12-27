@@ -79,7 +79,7 @@
                                    Style="{StaticResource VfCaption}" />
                             <Border Style="{StaticResource InputWrapperStyle}">
                                 <Entry Style="{StaticResource FormEntryStyle}"
-                                       Placeholder="{x:Static strings:AppStrings.NhapCauBanVuaDocDe}"
+                                       components:KeyboardLanguage.English="True" Placeholder="{x:Static strings:AppStrings.NhapCauBanVuaDocDe}"
                                        Text="{Binding ManualTranscriptInput}" />
                             </Border>
                             <components:OutlinedButton Text="{x:Static strings:AppStrings.ChamCauVuaNhap}"

@@ -33,6 +33,20 @@ public static partial class TapToTranslateTokenizer
         return result;
     }
 
+    /// <summary>Câu để đọc: mỗi cụm giữa hai dấu cách là một ô chạm, giữ nguyên dấu câu và chữ số; khóa tra từ thì bỏ dấu câu.</summary>
+    public static IReadOnlyList<SentenceToken> SplitForReading(string? sentence) =>
+        (sentence ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Select(chunk =>
+            {
+                int start = 0, end = chunk.Length;
+                while (start < end && !char.IsLetterOrDigit(chunk[start])) start++;
+                while (end > start && !char.IsLetterOrDigit(chunk[end - 1])) end--;
+                string core = chunk[start..end];
+                bool isWord = core.Any(char.IsLetter);
+                return new SentenceToken(chunk, isWord ? core.ToLowerInvariant() : string.Empty, isWord);
+            })
+            .ToList();
+
     /// <summary>
     /// Tra cứu từ điển thông minh: khớp chính xác trước, sau đó thử gốc từ (-s, -es, -ies, -ed, -ing).
     /// </summary>

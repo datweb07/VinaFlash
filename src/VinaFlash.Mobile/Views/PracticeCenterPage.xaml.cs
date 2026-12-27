@@ -105,6 +105,13 @@ public partial class PracticeCenterPage : ContentPage, IQueryAttributable
 
     private void OnToggleFilters(object? sender, EventArgs e) => FilterSheet.IsVisible = !FilterSheet.IsVisible;
 
+    /// <summary>Nút Quay lại của máy làm đúng việc của mũi tên trên trang.</summary>
+    protected override bool OnBackButtonPressed()
+    {
+        _viewModel.GoBackCommand.Execute(null);
+        return true;
+    }
+
     protected override void OnAppearing()
     {
         base.OnAppearing();

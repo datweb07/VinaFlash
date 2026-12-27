@@ -291,6 +291,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
     public string SpeakingMicButtonText => IsSpeakingListening ? AppStrings.DungNghe : AppStrings.NhanDeNoi;
     public string SpeakingRecordButtonText => IsRecordingSpeakingSample ? AppStrings.DungGhiAm : AppStrings.GhiAmDeNgheLai;
+    /// <summary>Câu này trả lời bằng tiếng Việt; mọi kiểu gõ khác đều là tiếng Anh.</summary>
+    public bool IsAnswerVietnamese => Now.Type == ExerciseType.TranslateEnToVi;
+
     public bool CanSkipSpeaking => _redo.Current is not null || WithoutSpeaking() is not null || _speakingSkipsUsed < SpeakingFeatureSettings.Default.MaxSkipSpeakingPerLesson;
     public string SkipSpeakingButtonText => AppStrings.KhongNoiDuocLucNay;
 
@@ -1459,7 +1462,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             if (_home is null) return;
             var snapshot = await _home.RefreshAsync(force: true);
             var named = snapshot?.ActiveEvents.FirstOrDefault(e => e.CurrencyName == outcome.Event?.Currency);
-            if (named is not null && outcome.Event is { } earned) outcome = outcome with { Event = earned with { Name = named.Name } };
+            if (named is not null && outcome.Event is { } earned) outcome = outcome with { Event = earned with { Name = named.Name, CurrencyCode = named.CurrencyCode } };
         }
 
         static async Task TryAsync(Func<Task> work)

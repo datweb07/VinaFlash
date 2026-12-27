@@ -74,6 +74,7 @@ public partial class LessonPlayerPage : ContentPage
             _ = Motion.SlideIn(Exercise, 64, MotionTokens.QuestionIn);
         });
         _entered = true;
+        AnswerEntry.TypeEnglish(!_viewModel.IsAnswerVietnamese);
         Talker.Rest(CastMood.Idle);
         if (!_viewModel.IsRedo || _redoTold) return;
         _redoTold = true;

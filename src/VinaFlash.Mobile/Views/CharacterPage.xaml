@@ -154,7 +154,7 @@
                                 <Label Text="{x:Static strings:AppStrings.TenNguoiDungChuThuongSo}" Style="{StaticResource VfLabel}" />
                                 <Border Style="{StaticResource InputWrapperStyle}">
                                     <Entry Style="{StaticResource FormEntryStyle}"
-                                           Placeholder="minh_anh_2026"
+                                           components:KeyboardLanguage.English="True" Placeholder="minh_anh_2026"
                                            Text="{Binding UsernameInput}" />
                                 </Border>
                             </VerticalStackLayout>

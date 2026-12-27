@@ -296,7 +296,7 @@
                             </FlexLayout>
                             <Border x:Name="AnswerBox" Style="{StaticResource InputWrapperStyle}">
                                 <Entry Style="{StaticResource FormEntryStyle}"
-                                       Placeholder="{x:Static strings:AppStrings.NhapCauTraLoiCuaBan}"
+                                       components:KeyboardLanguage.English="{Binding IsEnglishAnswer}" Placeholder="{x:Static strings:AppStrings.NhapCauTraLoiCuaBan}"
                                        IsEnabled="{Binding IsQuestionChecked, Converter={StaticResource InvertedBoolConverter}}"
                                        Text="{Binding UserAnswerText}" />
                             </Border>

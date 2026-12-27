@@ -16,7 +16,7 @@ public abstract class VfPage : ContentPage
 
         // All: bàn phím bật lên thì trang co lại, nút ở đáy không bị che
         var root = new Grid { SafeAreaEdges = SafeAreaEdges.All, RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
-        root.Add(new TabHeader { Title = title, ShowBack = back, ShowProfile = profile, Trailing = trailing });
+        root.Add(_header = new TabHeader { Title = title, ShowBack = back, ShowProfile = profile, Trailing = trailing });
         root.Add(new ScrollView { Content = Body }, 0, 1);
 
         if (tab is { } active)
@@ -28,6 +28,11 @@ public abstract class VfPage : ContentPage
 
         Content = root;
     }
+
+    private readonly TabHeader _header;
+
+    /// <summary>Đổi tên trang khi trang đổi việc, ví dụ từ đăng nhập sang tạo tài khoản.</summary>
+    protected void Rename(string title) => Title = _header.Title = title;
 
     protected VerticalStackLayout Body { get; }
 

@@ -131,7 +131,19 @@ public partial class PersonalizationViewModel : BaseViewModel
         RefreshGoalTopics();
     }
 
-    partial void OnSelectedTargetCefrChanged(CefrLevel value) => OnPropertyChanged(nameof(GoalSummaryText));
+    public ComponentTone TargetA2Tone => TargetTone(CefrLevel.A2);
+    public ComponentTone TargetB1Tone => TargetTone(CefrLevel.B1);
+    public ComponentTone TargetB2Tone => TargetTone(CefrLevel.B2);
+
+    private ComponentTone TargetTone(CefrLevel level) => SelectedTargetCefr == level ? ComponentTone.Accent : ComponentTone.Neutral;
+
+    partial void OnSelectedTargetCefrChanged(CefrLevel value)
+    {
+        OnPropertyChanged(nameof(TargetA2Tone));
+        OnPropertyChanged(nameof(TargetB1Tone));
+        OnPropertyChanged(nameof(TargetB2Tone));
+        OnPropertyChanged(nameof(GoalSummaryText));
+    }
     partial void OnSelectedDailyMinutesChanged(int value) => OnPropertyChanged(nameof(GoalSummaryText));
     partial void OnIsPlacementRunningChanged(bool value) => OnPropertyChanged(nameof(IsPlacementIdle));
 
@@ -177,9 +189,11 @@ public partial class PersonalizationViewModel : BaseViewModel
 
             if (!dashTask.Result.IsSuccess || dashTask.Result.Value is null)
             {
-                ErrorMessage = dashTask.Result.ErrorCode switch
+                // Chưa đăng nhập là lời mời, không phải lỗi
+                bool guest = dashTask.Result.ErrorCode == "NOT_AUTHENTICATED";
+                if (guest) StatusMessage = AppStrings.DangNhapDeDongBoLich;
+                ErrorMessage = guest ? string.Empty : dashTask.Result.ErrorCode switch
                 {
-                    "NOT_AUTHENTICATED" => AppStrings.DangNhapDeDongBoLich,
                     "NETWORK_ERROR" => AppStrings.DangKhongCoMangBanVan,
                     _ => dashTask.Result.UserMessage(AppStrings.KhongTaiDuocBangCaNhan)
                 };

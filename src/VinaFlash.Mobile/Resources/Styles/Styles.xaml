@@ -34,7 +34,7 @@
     </Style>
 
     <!-- ===== Sáu kiểu chữ (mục 5.2). Trang mới chỉ dùng sáu key "Vf..."; các key cũ trỏ về đúng sáu kiểu này ===== -->
-    <Style TargetType="Label">
+    <Style TargetType="Label" ApplyToDerivedTypes="True">
         <Setter Property="FontFamily" Value="NunitoSemiBold" />
         <Setter Property="FontSize" Value="{StaticResource FontBody}" />
         <Setter Property="LineHeight" Value="1.3" />

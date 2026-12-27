@@ -173,6 +173,8 @@ public sealed partial class CharacterViewModel : BaseViewModel
             {
                 IsOfflineOrGuest = true;
                 StatusMessage = AppStrings.DangNhapOTabHoSo;
+                // Số thật của khách nằm ở trang Hồ sơ; ở đây chưa có gì để nói nên bỏ dòng toàn số 0
+                StatsSummaryText = string.Empty;
                 ApplyPreview(_savedAvatar);
                 return;
             }

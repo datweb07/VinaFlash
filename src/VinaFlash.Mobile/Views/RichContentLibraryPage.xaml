@@ -74,8 +74,8 @@
             <ScrollView x:Name="Reader">
                 <VerticalStackLayout Padding="16,6,16,32" Spacing="14">
 
-                    <components:EmptyState IsVisible="{Binding HasError}" Mood="Read" Title="{x:Static strings:AppStrings.ChuaTaiDuocBaiDoc}"
-                                           Description="{Binding ErrorMessage}" ActionText="{x:Static strings:AppStrings.ThuLai2}" ActionCommand="{Binding LoadCommand}" />
+                    <components:EmptyState IsVisible="{Binding HasError}" Mood="Read" Title="{Binding ErrorTitle}"
+                                           Description="{Binding ErrorMessage}" ActionText="{Binding ErrorAction}" ActionCommand="{Binding FixErrorCommand}" />
 
                     <!-- ==================== TAB 1A: DANH SÁCH HỘI THOẠI & TỪ CỦA NGÀY ==================== -->
                     <VerticalStackLayout IsVisible="{Binding IsStoriesListVisible}" Spacing="14">
@@ -227,8 +227,8 @@
                             <VerticalStackLayout Spacing="10">
                                 <Label Text="{x:Static strings:AppStrings.TraTuDienAnhVietPhien}" Style="{StaticResource VfHeading}" />
                                 <Border Style="{StaticResource InputWrapperStyle}">
-                                    <Entry Style="{StaticResource FormEntryStyle}"
-                                           Placeholder="{x:Static strings:AppStrings.NhapTuTiengAnhVdCoffee}"
+                                    <Entry x:Name="Lookup" Style="{StaticResource FormEntryStyle}"
+                                           components:KeyboardLanguage.English="True" Placeholder="{x:Static strings:AppStrings.NhapTuTiengAnhVdCoffee}"
                                            Text="{Binding DictionaryQuery}"
                                            ReturnType="Search"
                                            ReturnCommand="{Binding SearchDictionaryCommand}" />

@@ -19,6 +19,18 @@ public sealed class RichContentEngineTests
     }
 
     [Fact]
+    public void SplitForReading_KeepsPunctuationAndNumbers_ButLooksUpBareWords()
+    {
+        const string line = "Good morning! Don't be late: it's 7:30.";
+        var tokens = TapToTranslateTokenizer.SplitForReading(line);
+
+        string.Join(' ', tokens.Select(t => t.DisplayText)).Should().Be(line);
+        tokens.Where(t => t.IsWord).Select(t => t.LookupKey)
+            .Should().Equal("good", "morning", "don't", "be", "late", "it's");
+        TapToTranslateTokenizer.SplitForReading(null).Should().BeEmpty();
+    }
+
+    [Fact]
     public void LookupWord_ShouldResolveExactAndInflectedForms()
     {
         var dict = new Dictionary<string, DictionaryLookupDto>(StringComparer.OrdinalIgnoreCase)

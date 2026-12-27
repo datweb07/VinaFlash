@@ -800,7 +800,6 @@ public static class AppStrings
     public static string LoiSaiCanSua => Get(nameof(LoiSaiCanSua));
     public static string OnTapHomNay => Get(nameof(OnTapHomNay));
     public static string CungCo => Get(nameof(CungCo));
-    public static string Noi => Get(nameof(Noi));
     public static string PhatAm => Get(nameof(PhatAm));
     public static string ChoThemChut => Get(nameof(ChoThemChut));
     public static string TruyenNgan => Get(nameof(TruyenNgan));
@@ -1384,4 +1383,7 @@ public static class AppStrings
     public static string QlCo => Get(nameof(QlCo));
     public static string QlKhong => Get(nameof(QlKhong));
     public static string MoiLuotOnFormat => Get(nameof(MoiLuotOnFormat));
+    public static string KhachThuVien => Get(nameof(KhachThuVien));
+    public static string KhachThuVienMoTa => Get(nameof(KhachThuVienMoTa));
+    public static string DangNhapNhanXpXu => Get(nameof(DangNhapNhanXpXu));
 }

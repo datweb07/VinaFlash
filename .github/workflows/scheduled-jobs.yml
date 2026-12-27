@@ -42,7 +42,16 @@ jobs:
 
       - name: Wake the API
         if: steps.config.outputs.ready == 'true'
-        run: curl -fsS --retry 8 --retry-delay 15 --retry-all-errors --max-time 90 "${API%/}/health"
+        run: |
+          # Máy chủ miễn phí đang ngủ có lúc trả lỗi liên tục trong lúc dậy. Đợi tối đa khoảng 10 phút và in mã lỗi để biết vì sao.
+          for i in $(seq 1 20); do
+            status=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 90 "${API%/}/health") || true
+            echo "Lần $i: HTTP $status"
+            [ "$status" = "200" ] && exit 0
+            sleep 30
+          done
+          echo "::error::Máy chủ không dậy sau khoảng 10 phút, mã cuối $status."
+          exit 1
 
       - name: Run job
         if: steps.config.outputs.ready == 'true'

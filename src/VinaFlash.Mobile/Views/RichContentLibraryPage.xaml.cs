@@ -20,6 +20,10 @@ public partial class RichContentLibraryPage : ContentPage, IQueryAttributable
         InitializeComponent();
         _viewModel = viewModel;
         BindingContext = _viewModel;
+        _viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(_viewModel.ActiveTab)) Safely.Run(async () => await Lookup.HideSoftInputAsync(CancellationToken.None)); // rời thẻ từ điển thì cất bàn phím
+        };
         _viewModel.LineTold += () => Safely.Run(ShowLatestAsync);
     }
 
@@ -28,6 +32,13 @@ public partial class RichContentLibraryPage : ContentPage, IQueryAttributable
     {
         await Task.Delay(120);
         if (Reader.ContentSize.Height > Reader.Height) await Reader.ScrollToAsync(0, Reader.ContentSize.Height - Reader.Height, !Motion.Reduced);
+    }
+
+    /// <summary>Nút Quay lại của máy làm đúng việc của mũi tên trên trang: đang đọc truyện thì về danh sách.</summary>
+    protected override bool OnBackButtonPressed()
+    {
+        _viewModel.GoBackCommand.Execute(null);
+        return true;
     }
 
     protected override void OnAppearing()

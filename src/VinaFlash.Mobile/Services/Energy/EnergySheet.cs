@@ -118,7 +118,7 @@ public static class EnergySheet
         };
         if (energy is { IsUnlimited: true, UnlimitedUntilUtc: { } until })
         {
-            stack.Add(Line(string.Format(AppStrings.HocThoaiMaiDenFormat, until.ToLocalTime().ToString("dd/MM")), "VfHeading"));
+            stack.Add(Line(string.Format(AppStrings.HocThoaiMaiDenFormat, until.ToLocalTime().ToString("HH:mm, dd/MM")), "VfHeading"));
         }
 
         stack.Add(Line(AppStrings.NangLuongLoiHua, "VfCaption"));
@@ -131,7 +131,7 @@ public static class EnergySheet
     {
         if (energy.IsUnlimited)
         {
-            string until = energy.UnlimitedUntilUtc is { } end ? string.Format(AppStrings.DenHetNgayFormat, end.ToLocalTime().ToString("dd/MM/yyyy")) : string.Empty;
+            string until = energy.UnlimitedUntilUtc is { } end ? string.Format(AppStrings.DenHetNgayFormat, end.ToLocalTime().ToString("HH:mm, dd/MM/yyyy")) : string.Empty;
             return energy.Unlimited == UnlimitedReason.Plan ? $"{AppStrings.GoiChoHocThoaiMai} {until}".Trim() : $"{AppStrings.TuanLamQuen} {until}".Trim();
         }
 
