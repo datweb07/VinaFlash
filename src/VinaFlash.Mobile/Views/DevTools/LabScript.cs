@@ -349,7 +349,10 @@ internal static class LabScript
                 case "welcomed":
                     // Coi như đã qua phần chào mừng rồi về lộ trình, để chụp các trang như người đang học
                     IPlatformApplication.Current!.Services.GetRequiredService<Services.IAppPreferencesService>().OnboardingCompleted = arg == "1";
-                    if (Shell.Current.CurrentPage is OnboardingPage) await Shell.Current.GoToAsync("..", animate: false);
+                    if (arg != "1" || Shell.Current.CurrentPage is not OnboardingPage) break;
+                    // Lộ trình vừa mở trang này: lùi lại khi nó chưa vào xong thì điều hướng kẹt luôn
+                    await Task.Delay(1000);
+                    await Shell.Current.GoToAsync("..", animate: false);
                     break;
                 case "react":
                     // Bảng tin giả: bung dải cảm xúc của dòng đầu

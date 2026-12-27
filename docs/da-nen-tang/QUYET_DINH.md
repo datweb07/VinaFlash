@@ -16,7 +16,7 @@ Ngày 27/12/2026. Mỗi dòng là một lựa chọn đã tự quyết, kèm lý
 | Mã chung của Apple ở `Platforms/Apple`, phần riêng ở `Platforms/iOS`, `Platforms/MacCatalyst` | Một chỗ sửa cho cả hai. Khai bằng `MauiPlatformSpecificFolder` có sẵn của MAUI |
 | macOS và iOS chỉ dựng khi gọi đích danh bằng `MobileTargetFramework` | `dotnet build` trên Windows vẫn chỉ ra Android và Windows như cũ |
 | Thấp nhất iOS 15, macOS 12 | Mức thấp nhất mà CommunityToolkit.Maui 13 nhận |
-| macos-26, Xcode 26.6, bộ công cụ 10.0.401, ghi một chỗ ở `.github/actions/apple-setup` | Ba số phải khớp nhau. Cặp số này lấy từ [ghi chú phát hành của dotnet/macios](https://github.com/dotnet/macios/releases) và [danh sách phần mềm của máy macos-26](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md), **chưa chạy thử** |
+| macos-26, Xcode 26.6, bộ công cụ 10.0.401, ghi một chỗ ở `.github/actions/apple-setup` | Ba số phải khớp nhau. Cặp số này lấy từ [ghi chú phát hành của dotnet/macios](https://github.com/dotnet/macios/releases) và [danh sách phần mềm của máy macos-26](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md), đã dựng được trên GitHub ngày 27/12/2026 |
 | Chưa khai `UIScene` | Xcode 26.6 chưa bắt buộc. **Lên Xcode 27 thì phải làm trước**, nếu không app sập lúc mở |
 | Release: chỉ cắt mã của thư viện đã khai là cắt được, giữ nguyên mã của app, bật trình thông dịch dự phòng | D13: tránh lỗi "Debug chạy, Release văng". Đổi lại tệp to hơn |
 | 65 tiếng đổi sang `.caf` (ALAC, 1,3 MB), chỉ vào bản Apple | D1. ALAC không mất chất và không có khoảng lặng đầu tiếng như AAC |
@@ -40,6 +40,7 @@ Ngày 27/12/2026. Mỗi dòng là một lựa chọn đã tự quyết, kèm lý
 
 | Chọn | Lý do |
 |---|---|
+| Trình phát hiệu ứng trên Apple chỉ được hủy ở lượt sau, không hủy ngay trong lời báo "phát xong" | Lần chạy đầu trên máy ảo iOS sập ngay sau câu trả lời thứ hai; đây là nghi phạm khớp nhất, **chờ lần chạy sau xác nhận** |
 | Bản Mac ký tạm, không bật App Sandbox | Ký tạm đổi dấu nhận dạng mỗi phiên bản, bật sandbox thì macOS chặn dữ liệu của bản trước. Mac App Store thì phải bật |
 | macOS hoặc iOS hỏng thì Android và Windows vẫn phát hành | Yêu cầu. Trang tải tự ẩn nút không có tệp, `SHA256SUMS.txt` chỉ liệt kê tệp thật có |
 | Sửa ô "pre-release" khi chạy tay workflow phát hành | Ô tên `version` nhưng chỗ đọc tên `prerelease`, nên trước đây tích vào không có tác dụng |

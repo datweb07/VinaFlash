@@ -21,7 +21,8 @@ internal sealed class AppleSpeaker : AVSpeechSynthesizerDelegate
     public async Task<bool> SpeakAsync(string text, string languageCode, float rate, float pitch, Action<int, int> word, CancellationToken ct)
     {
         if (VoiceFor(languageCode) is not { } voice) return false;
-        using var utterance = new AVSpeechUtterance(text)
+        // Không tự hủy: bị ngắt thì bộ đọc còn báo về câu này một lúc sau
+        var utterance = new AVSpeechUtterance(text)
         {
             Voice = voice,
             Rate = Math.Clamp(AVSpeechUtterance.DefaultSpeechRate * rate, AVSpeechUtterance.MinimumSpeechRate, AVSpeechUtterance.MaximumSpeechRate),

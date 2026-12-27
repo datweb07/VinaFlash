@@ -49,7 +49,8 @@ internal static class AppleAudio
 internal sealed class SoundPlayer : ISoundPlayer
 {
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, NSData> _sounds = new();
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<int, AVAudioPlayer> _players = new();
+    // Chỉ đụng tới trên luồng giao diện
+    private readonly Dictionary<int, (AVAudioPlayer Player, Ending Ending)> _players = [];
 
     // Hệ thống không cho app biết công tắc im lặng đang bật; kiểu "góp tiếng" tự im theo công tắc
     public bool IsSilentMode => false;
@@ -63,28 +64,59 @@ internal sealed class SoundPlayer : ISoundPlayer
     public void Play(int voice, string file, double volume)
     {
         if (!_sounds.TryGetValue(file, out var data)) return;
-        AppleAudio.Quiet();
-        if (AVAudioPlayer.FromData(data, out _) is not { } player) return;
-        player.Volume = (float)volume;
-        player.FinishedPlaying += (_, _) => Stop(voice);
-        _players[voice] = player;
-        player.Play();
+        OnMain(() =>
+        {
+            AppleAudio.Quiet();
+            if (AVAudioPlayer.FromData(data, out _) is not { } player) return;
+            player.Volume = (float)volume;
+            var ending = new Ending(() => Stop(voice));
+            player.Delegate = ending;
+            _players[voice] = (player, ending);
+            player.Play();
+        });
     }
 
-    public void SetVolume(int voice, double volume)
+    public void SetVolume(int voice, double volume) => OnMain(() =>
     {
-        if (_players.TryGetValue(voice, out var player)) player.Volume = (float)volume;
+        if (_players.TryGetValue(voice, out var sound)) sound.Player.Volume = (float)volume;
+    });
+
+    public void Stop(int voice) => OnMain(() => Release(voice));
+
+    public void StopAll() => OnMain(() =>
+    {
+        foreach (int voice in _players.Keys.ToArray()) Release(voice);
+    });
+
+    private void Release(int voice)
+    {
+        if (!_players.Remove(voice, out var sound)) return;
+        // Gỡ người nghe trước: hệ thống không giữ nó lại, lời báo tới sau khi đã hủy sẽ làm sập app
+        sound.Player.Delegate = null;
+        sound.Player.Stop();
+        sound.Player.Dispose();
+        sound.Ending.Dispose();
     }
 
-    public void Stop(int voice)
+    /// <summary>Tiếng được gọi từ nhiều luồng, còn trình phát báo xong trên luồng giao diện: dồn về một luồng để không hủy lúc đang báo.</summary>
+    private static void OnMain(Action action) => MainThread.BeginInvokeOnMainThread(() =>
     {
-        if (!_players.TryRemove(voice, out var player)) return;
-        player.Stop();
-        player.Dispose();
-    }
+        try
+        {
+            action();
+        }
+        catch (Exception ex)
+        {
+            // Lỗi âm thanh không bao giờ được làm gián đoạn việc học
+            System.Diagnostics.Debug.WriteLine(ex.Message);
+        }
+    });
 
-    public void StopAll()
+    /// <summary>Đợi trình phát báo xong hẳn rồi mới hủy nó. Hủy ngay trong lời báo là hủy thứ hệ thống còn đang dùng.</summary>
+    private sealed class Ending(Action ended) : AVAudioPlayerDelegate
     {
-        foreach (int voice in _players.Keys) Stop(voice);
+        public override void FinishedPlaying(AVAudioPlayer player, bool flag) => CoreFoundation.DispatchQueue.MainQueue.DispatchAsync(ended);
+
+        public override void DecoderError(AVAudioPlayer player, NSError? error) => CoreFoundation.DispatchQueue.MainQueue.DispatchAsync(ended);
     }
 }

@@ -1,6 +1,6 @@
 # Báo cáo: VinaFlash trên macOS, iOS, Linux
 
-Ngày 27/12/2026. **Chưa nền tảng mới nào phát hành được.** Mã đã viết xong và biên dịch được, nhưng chưa chạy lần nào trên máy Mac, iPhone hay máy ảo. Muốn chạy phải đẩy code lên GitHub, việc này bạn đã dặn không làm.
+Ngày 27/12/2026. **Chưa nền tảng mới nào phát hành được.** Đã dựng được cả hai trên GitHub. Bản Mac chạy hết một bài học trên máy ảo; bản iOS sập giữa bài ở lần chạy đầu, đã sửa chỗ nghi ngờ nhưng **chưa chạy lại để xác nhận**.
 
 ## 1. Kết luận
 
@@ -8,8 +8,8 @@ Ngày 27/12/2026. **Chưa nền tảng mới nào phát hành được.** Mã đ
 |---|---|
 | Android | Vẫn biên dịch được. Không dựng APK, chưa cài thử lại |
 | Windows | Dựng được, đã chạy thử trọn một bài học và phím tắt mới |
-| macOS | **Chưa phát hành được.** Mã xong, chưa dựng thật |
-| iOS, iPadOS | **Chưa phát hành được.** Mã xong, chưa dựng thật |
+| macOS | **Chưa phát hành được.** Dựng được, học hết một bài trên máy ảo. Chưa xem ảnh, chưa thử máy thật |
+| iOS, iPadOS | **Chưa phát hành được.** Bản Release dựng được; bản thử mở được các trang chính nhưng sập giữa bài học, đang chờ chạy lại sau khi sửa |
 | Linux | **Dừng.** Thư viện cần dùng còn là bản thử, xem [LINUX.md](LINUX.md) |
 
 Đã kiểm trên máy này:
@@ -24,11 +24,11 @@ Ngày 27/12/2026. **Chưa nền tảng mới nào phát hành được.** Mã đ
 | Windows: phím 2, Enter, Enter, Esc bằng phím thật | Chọn đáp án, kiểm tra, sang câu, hỏi trước khi thoát |
 | Windows: học hết một bài 8 câu bằng kịch bản | Tới cuối bài, không lỗi |
 | Trang tải với dữ liệu giả, giả làm Mac, iPhone, Linux | Đúng nút đứng đầu; Linux báo chưa có bản |
-| Các workflow và script đóng gói | Đúng cú pháp. **Chưa chạy lần nào** |
+| Các workflow và script đóng gói | `platform-check.yml` và script đóng gói đã chạy. Phần Apple trong `release-clients.yml` **chưa chạy lần nào** |
 
 ## 2. Ảnh
 
-Chưa có ảnh macOS và iOS. Workflow **Thử macOS và iOS** sẽ tự chụp 11 màn trên iPhone và iPad, 7 màn trên Mac, và quay phim trọn một bài học trên iPhone, iPad.
+Ảnh nằm trong Artifacts của lần chạy, **chưa ai xem từng tấm**. Workflow **Thử macOS và iOS** tự chụp 11 màn trên iPhone và iPad, 7 màn trên Mac, và quay phim trọn một bài học trên iPhone, iPad.
 
 ## 3. Khác gì so với Android
 
@@ -63,8 +63,8 @@ Tất cả mọi thứ trên macOS và iOS. Chạy trên máy ảo cũng **khôn
 
 ## 5. Việc của bạn, đúng thứ tự
 
-1. Xem thay đổi, rồi tự tạo nhánh `da-nen-tang`, commit và đẩy lên. Nhánh này chỉ kích hoạt workflow thử, không triển khai, không phát hành.
-2. Mở tab **Actions → Thử macOS và iOS**. Lần đầu rất có thể đỏ, vì đây là lần dựng thật đầu tiên. Gửi lại dòng lỗi để sửa tiếp.
+1. Commit bản sửa và đẩy lên nhánh `da-nen-tang`. Nhánh này chỉ kích hoạt workflow thử, không triển khai, không phát hành.
+2. Mở tab **Actions → Thử macOS và iOS**. Còn đỏ thì chép lại nhật ký: từ bản này nhật ký tự in chỗ app sập.
 3. Khi xanh: tải ảnh ở mục Artifacts, xem từng ảnh.
 4. Nhờ người có Mac và iPhone thử danh sách ở mục 4, dùng tệp trong Artifacts.
 5. Gộp vào `main`. Triển khai máy chủ và trang web **trước** khi ra app.

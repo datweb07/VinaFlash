@@ -21,17 +21,30 @@ xcrun simctl install "$UDID" "$APP" || exit 1
 
 FAILED=0
 D=$([ "$LOOK" = dark ] && echo 1 || echo 0)
+# Đọc hết danh sách rồi mới tìm. Nối thẳng vào "grep -q" thì lệnh trước bị cắt ngang và bị tính là lỗi, báo nhầm app sập.
+alive() { local all; all="$(xcrun simctl spawn "$UDID" launchctl list 2>/dev/null)"; [[ "$all" == *"$BUNDLE"* ]]; }
+
 shot() { # tên màn, kịch bản đi tới màn đó, 0 nếu muốn thấy phần chào mừng
-  local log="/tmp/vf-$UDID-$1.log" i
-  rm -f "$log"
+  local log="/tmp/vf-$UDID-$1.log" out="/tmp/vf-$UDID-$1.out" since i
+  since=$(date +%s)
+  rm -f "$log" "$out"
   SIMCTL_CHILD_VF_SCRIPT="dark:$D;welcomed:$3;$2;wait:2500;where" SIMCTL_CHILD_VF_LOG="$log" \
-    xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" >/dev/null || FAILED=1
-  for i in $(seq 1 60); do grep -qE '[0-9]+ end$' "$log" 2>/dev/null && break; sleep 0.5; done
+    xcrun simctl launch --terminate-running-process --stdout="$out" --stderr="$out" "$UDID" "$BUNDLE" >/dev/null || FAILED=1
+  for i in $(seq 1 90); do
+    grep -qE '[0-9]+ end$' "$log" 2>/dev/null && break
+    [ $((i % 6)) -eq 0 ] && ! alive && break
+    sleep 0.5
+  done
   xcrun simctl io "$UDID" screenshot "$OUT/$NAME-$1.png" >/dev/null 2>&1
+  echo "== $1"; cat "$log" 2>/dev/null
   if ! grep -qE '[0-9]+ end$' "$log" 2>/dev/null; then echo "::error::$NAME $1: kịch bản không chạy hết"; FAILED=1; fi
   if grep -q 'Exception' "$log" 2>/dev/null; then echo "::error::$NAME $1: có lỗi trong nhật ký"; FAILED=1; fi
-  if ! xcrun simctl spawn "$UDID" launchctl list | grep -q "$BUNDLE"; then echo "::error::$NAME $1: app đã sập"; FAILED=1; fi
-  echo "== $1"; cat "$log" 2>/dev/null
+  if ! alive; then
+    echo "::error::$NAME $1: app đã sập"; FAILED=1
+    echo "-- App in ra trước khi sập:"; tail -n 60 "$out" 2>/dev/null
+    # Hệ thống ghi báo cáo chậm vài giây
+    for i in $(seq 1 10); do python3 build/apple/why-crashed.py ~/Library/Logs/DiagnosticReports "$since" "$OUT" && break; sleep 2; done
+  fi
 }
 
 shot 1-chao-mung "wait:500" 0
@@ -52,7 +65,5 @@ sleep 1
 shot 11-xong-bai "learn;wait:1500;finish;wait:3000" 1
 kill -INT $MOVIE; wait $MOVIE 2>/dev/null
 
-# Ảnh chụp lúc app sập nằm ở đây, giữ lại để đọc
-find ~/Library/Logs/DiagnosticReports -name 'VinaFlash*' -newer "$APP" -exec cp {} "$OUT/" \; 2>/dev/null
 xcrun simctl shutdown "$UDID"
 exit $FAILED
