@@ -1,5 +1,6 @@
 using VinaFlash.Application.Notifications;
 using VinaFlash.Application.Plans;
+using VinaFlash.Infrastructure.Server.Features;
 using VinaFlash.Infrastructure.Server.Services;
 using Microsoft.EntityFrameworkCore;
 using VinaFlash.Application.Compliance;
@@ -129,9 +130,11 @@ public sealed class RemindersJob : IScheduledJob
     private readonly INotificationService _notifications;
     private readonly IDateTimeProvider _clock;
     private readonly IPlanService _plans;
+    private readonly IFeatureService _features;
 
-    public RemindersJob(AppDbContext db, ICampaignSender campaigns, INotificationService notifications, IDateTimeProvider clock, IPlanService plans)
+    public RemindersJob(AppDbContext db, ICampaignSender campaigns, INotificationService notifications, IDateTimeProvider clock, IPlanService plans, IFeatureService features)
     {
+        _features = features;
         _plans = plans;
         _db = db;
         _campaigns = campaigns;
@@ -147,12 +150,8 @@ public sealed class RemindersJob : IScheduledJob
         int campaigns = await _campaigns.SendDueAsync(ct);
         int plans = await _plans.SendExpiryRemindersAsync(ct);
 
-        var flag = await _db.AppSettings.AsNoTracking()
-            .Where(s => s.Key == NotificationPolicyEngine.FcmFeatureFlagKey)
-            .Select(s => s.ValueJson)
-            .FirstOrDefaultAsync(ct);
         int pushed = 0;
-        if (string.Equals(flag?.Trim(), "true", StringComparison.OrdinalIgnoreCase))
+        if (await _features.IsOnAsync(FeatureCodes.Push, null, ct))
         {
             var events = await _db.SeasonalEvents.AsNoTracking()
                 .Where(e => !e.IsEmergencyDisabled && e.Status != SeasonalEventStatus.Draft

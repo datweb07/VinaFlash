@@ -10,6 +10,7 @@ using VinaFlash.Application.Payments;
 using VinaFlash.Application.Plans;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Infrastructure.Server.Features;
 using VinaFlash.Infrastructure.Server.Persistence;
 using VinaFlash.Infrastructure.Server.Services;
 
@@ -30,8 +31,10 @@ public sealed class AdminPlansController : ControllerBase
     private readonly IEntitlementService _entitlements;
     private readonly IAuditLogService _audit;
     private readonly IDateTimeProvider _clock;
+    private readonly IFeatureService _features;
 
-    public AdminPlansController(AppDbContext db, IPlanService plans, IEnergyService energy, IEntitlementService entitlements, IAuditLogService audit, IDateTimeProvider clock)
+    public AdminPlansController(AppDbContext db, IPlanService plans, IEnergyService energy, IEntitlementService entitlements, IAuditLogService audit, IDateTimeProvider clock,
+        IFeatureService features)
     {
         _db = db;
         _plans = plans;
@@ -39,6 +42,7 @@ public sealed class AdminPlansController : ControllerBase
         _entitlements = entitlements;
         _audit = audit;
         _clock = clock;
+        _features = features;
     }
 
     public sealed record PlanSettings(EnergyRules Energy, PlanRules Plans, bool ProOnSale, bool MaxOnSale, string? MaxBlockedReason);
@@ -65,6 +69,7 @@ public sealed class AdminPlansController : ControllerBase
         var before = await _energy.GetRulesAsync(ct);
         var safe = request.Rules.Safe();
         await SaveSettingAsync(EnergyRules.SettingKey, JsonSerializer.Serialize(safe, Json), "Luật năng lượng", ct);
+        if (before.Enabled != safe.Enabled) await _features.ForgetScheduleAsync(FeatureCodes.Energy, ct);
         await AuditAsync("ENERGY_RULES_UPDATE", "AppSetting", null, new { before, after = safe, request.Reason }, ct);
         return Ok(safe);
     }
@@ -150,7 +155,7 @@ public sealed class AdminPlansController : ControllerBase
     }
 
     public sealed record EnergyDay(DateOnly Day, int Charged, int Practice, int Combo, int Bought, int Refunded, int RanOut);
-    public sealed record EnergyInsight(int Learners7Days, int RanOut7Days, int LeftAfterRunningOut, double LeftShare, string Advice, IReadOnlyList<EnergyDay> Days);
+    public sealed record EnergyInsight(int Learners7Days, int RanOut7Days, int LeftAfterRunningOut, double LeftShare, string Advice, IReadOnlyList<EnergyDay> Days, string AdviceCode);
 
     /// <summary>
     /// Có ai bỏ đi ngay sau khi hết năng lượng không: người hết năng lượng từ 2 đến 9 ngày trước mà từ đó không học thêm gì.
@@ -184,7 +189,8 @@ public sealed class AdminPlansController : ControllerBase
         string advice = hits.Count < 20 ? "Chưa đủ số liệu để kết luận (cần ít nhất 20 người từng hết năng lượng)."
             : share >= 0.4 ? "Nhiều người bỏ đi sau khi hết năng lượng. Nên giảm giá mỗi bài hoặc tăng thưởng ôn tập."
             : "Đa số vẫn quay lại học sau khi hết năng lượng.";
-        return Ok(new EnergyInsight(learners, ranOut, left, share, advice, days));
+        return Ok(new EnergyInsight(learners, ranOut, left, share, advice, days,
+            hits.Count < 20 ? "unknown" : share >= 0.4 ? "strict" : "fine"));
     }
 
     public sealed record RevenueRow(string Name, int AmountVnd, int Orders);

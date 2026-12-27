@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Social;
+using VinaFlash.Infrastructure.Server.Features;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -63,6 +64,7 @@ public sealed class FriendsController : ControllerBase
     }
 
     [HttpPost("requests")]
+    [RequiresFeature(FeatureCodes.Invites)]
     [RequiresSocialAge]
     [ProducesResponseType(typeof(FriendRequestDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

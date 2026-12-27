@@ -6,39 +6,26 @@
  *   ADMIN2_EMAIL, ADMIN2_PASSWORD   người duyệt (bắt buộc khác người soạn)
  */
 import { test, expect, type Page } from "@playwright/test";
-
-const BASE_URL = process.env.ADMIN_BASE_URL ?? "http://localhost:3000";
-const author = { email: process.env.ADMIN_EMAIL ?? "", password: process.env.ADMIN_PASSWORD ?? "" };
-const reviewer = { email: process.env.ADMIN2_EMAIL ?? "", password: process.env.ADMIN2_PASSWORD ?? "" };
-
-async function login(page: Page, who: { email: string; password: string }) {
-  await page.goto(`${BASE_URL}/login`);
-  await page.getByLabel(/email/i).fill(who.email);
-  await page.getByLabel(/mật khẩu/i).fill(who.password);
-  await page.getByRole("button", { name: /đăng nhập/i }).click();
-  await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
-}
+import { ADMIN_PAGES, author, BASE_URL, collectErrors, login, reviewer } from "./dung-chung";
 
 test("sai mật khẩu thì ở lại trang đăng nhập và báo lỗi", async ({ page }) => {
   await page.goto(`${BASE_URL}/login`);
   await page.getByLabel(/email/i).fill("khong-co@example.test");
-  await page.getByLabel(/mật khẩu/i).fill("SaiMatKhau1");
-  await page.getByRole("button", { name: /đăng nhập/i }).click();
-  await expect(page.getByRole("button", { name: /đăng nhập/i })).toBeEnabled({ timeout: 30_000 });
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("SaiMatKhau1");
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible({ timeout: 30_000 });
   await expect(page).toHaveURL(/\/login/);
 });
 
 test("mọi trang quản trị mở được, không lỗi JavaScript", async ({ page }) => {
   test.skip(!author.email, "Cần ADMIN_EMAIL và ADMIN_PASSWORD.");
   test.setTimeout(240_000);
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
+  const errors = collectErrors(page);
   page.on("response", (r) => {
     if (r.status() >= 400 && r.url().includes("/api/")) errors.push(`${r.status()} ${new URL(r.url()).pathname}`);
   });
   await login(page, author);
-  for (const route of ["/", "/users", "/content", "/workflow", "/events", "/economy", "/moderation",
-    "/campaigns", "/support", "/media", "/achievements", "/audit-logs", "/health"]) {
+  for (const route of ADMIN_PAGES) {
     await page.goto(`${BASE_URL}${route}`);
     await expect(page.locator("h1").first(), route).toBeVisible({ timeout: 30_000 });
     await page.waitForLoadState("networkidle");
@@ -54,42 +41,56 @@ test("soạn, sửa, gửi duyệt, người khác duyệt", async ({ browser })
 
   const page = await (await browser.newContext()).newPage();
   await login(page, author);
-  await page.goto(`${BASE_URL}/content`);
-  // Tên chương và tên bài được hỏi bằng hộp thoại của trình duyệt
-  page.on("dialog", (d) => d.accept(d.message().includes("chương") ? `Chương ${slug}` : lessonTitle));
-  await page.getByRole("button", { name: "Khóa học mới" }).click();
-  await page.getByPlaceholder(/^Tên khóa học/).fill(`Khóa ${slug}`);
-  await page.getByPlaceholder(/^Slug/).fill(slug);
-  await page.getByRole("button", { name: "Tạo khóa học (bản nháp)" }).click();
-  await expect(page.locator("select option:checked")).toContainText(slug, { timeout: 15_000 });
+  await page.goto(`${BASE_URL}/admin/content`);
+  const create = async (button: string, field: string, value: string) => {
+    await page.getByRole("button", { name: button, exact: true }).first().click();
+    const box = page.getByRole("dialog");
+    await box.getByLabel(field).fill(value);
+    await box.getByRole("button", { name: button, exact: true }).click();
+    await expect(box).toBeHidden();
+  };
+  await create("Thêm khóa học", "Tên khóa học", `Khóa ${slug}`);
+  await expect(page.locator("select option:checked").first()).toContainText(slug, { timeout: 15_000 });
+  await create("Thêm chương", "Tên chương", `Chương ${slug}`);
+  await create("Thêm bài học", "Tên bài học", lessonTitle);
+  await expect(page.getByRole("heading", { name: lessonTitle })).toBeVisible();
 
-  await page.getByRole("button", { name: "+ Chương" }).click();
-  await page.getByRole("button", { name: /^\+ Bài/ }).click();
-  await page.getByText(lessonTitle).first().click();
+  await page.getByRole("button", { name: "Thêm câu hỏi", exact: true }).click();
+  await page.getByLabel("Lời yêu cầu").fill("Chọn nghĩa của Hello");
+  for (const [i, text] of ["Xin chào", "Tạm biệt", "Cảm ơn", "Xin lỗi"].entries()) {
+    const option = page.getByLabel(`Lựa chọn ${i + 1}`, { exact: true });
+    if (await option.count()) await option.fill(text);
+  }
+  await page.getByRole("button", { name: "Thêm vào bài học" }).click();
+  // Bộ soạn có thể hỏi lại khi thấy chỗ nên xem lại
+  await page.getByText("Đã lưu câu hỏi.").or(page.getByRole("button", { name: "Vẫn lưu" })).first().waitFor();
+  if (await page.getByRole("button", { name: "Vẫn lưu" }).isVisible()) await page.getByRole("button", { name: "Vẫn lưu" }).click();
+  await expect(page.getByText("Đã lưu câu hỏi.").first()).toBeVisible();
 
-  await page.getByRole("button", { name: /Thêm (câu|bài tập)|Bài tập mới/ }).first().click();
-  await page.getByPlaceholder(/Chọn nghĩa đúng của/).fill("Chọn nghĩa của Hello");
-  await page.getByRole("button", { name: "Thêm bài tập", exact: true }).last().click();
-  await expect(page.getByText("Đã lưu bài tập.")).toBeVisible();
+  await page.getByRole("button", { name: "Sửa câu", exact: true }).click();
+  await page.getByLabel("Lời yêu cầu").fill("Chọn nghĩa của Goodbye");
+  await page.getByRole("button", { name: "Lưu câu hỏi" }).click();
+  await page.getByRole("button", { name: "Vẫn lưu" }).click({ timeout: 2_000 }).catch(() => undefined);
+  await expect(page.getByRole("listitem").getByText("Chọn nghĩa của Goodbye")).toBeVisible();
 
-  await page.getByRole("button", { name: "Sửa", exact: true }).click();
-  await page.getByPlaceholder(/Chọn nghĩa đúng của/).fill("Chọn nghĩa của Goodbye");
-  await page.getByRole("button", { name: "Cập nhật bài tập" }).click();
-  await expect(page.getByText("Chọn nghĩa của Goodbye").first()).toBeVisible();
-
-  await page.goto(`${BASE_URL}/workflow`);
-  const row = (p: Page) => p.locator("div.rounded-xl", { hasText: lessonTitle });
+  await page.goto(`${BASE_URL}/admin/workflow?status=0`);
+  const row = (p: Page) => p.getByRole("row", { name: new RegExp(lessonTitle) });
+  const submitted = page.waitForResponse((r) => r.url().includes("submit-review"));
   await row(page).getByRole("button", { name: "Gửi duyệt" }).click();
+  const sent = await submitted;
+  await expect(page.getByText("Đã gửi bài đi duyệt.").first()).toBeVisible();
 
-  // Người soạn không được tự duyệt bài của mình
-  const denied = page.waitForResponse((r) => r.url().includes("approve-publish"));
-  await row(page).getByRole("button", { name: /Duyệt/ }).click();
-  expect((await denied).status()).toBeGreaterThanOrEqual(400);
+  // Người soạn không được tự duyệt bài của mình: trang không cho bấm, máy chủ cũng từ chối
+  await page.goto(`${BASE_URL}/admin/workflow`);
+  await expect(row(page).getByText("Bài của bạn, cần người khác duyệt")).toBeVisible();
+  const mine = await page.evaluate(async (url) => (await fetch(url, { method: "POST" })).status, sent.url().replace("submit-review", "approve-publish"));
+  expect(mine).toBeGreaterThanOrEqual(400);
 
   const other = await (await browser.newContext()).newPage();
   await login(other, reviewer);
-  await other.goto(`${BASE_URL}/workflow`);
+  await other.goto(`${BASE_URL}/admin/workflow`);
   const approved = other.waitForResponse((r) => r.url().includes("approve-publish"));
-  await row(other).getByRole("button", { name: /Duyệt/ }).click();
+  await row(other).getByRole("button", { name: "Duyệt bài" }).click();
+  await other.getByRole("dialog").getByRole("button", { name: "Duyệt bài" }).click();
   expect((await approved).status()).toBeLessThan(300);
 });

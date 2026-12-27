@@ -45,7 +45,7 @@ public sealed class AdminPaymentsController : ControllerBase
     public sealed record ReconcileInfo(DateTime StartedAtUtc, string Status, string? Summary, string? Error);
     public sealed record PaymentOverview(bool Enabled, IReadOnlyList<string> ConfigProblems, bool CanReconcile, PeriodRevenue Today, PeriodRevenue Week,
         PeriodRevenue Month, IReadOnlyList<PackageRevenue> ByPackage, double SuccessRate, int NeedsAttention, int MissedWebhooks, string? Warning, ReconcileInfo? LastReconcile,
-        PeriodRevenue GemsMonth, PeriodRevenue ProMonth, PeriodRevenue MaxMonth);
+        PeriodRevenue GemsMonth, PeriodRevenue ProMonth, PeriodRevenue MaxMonth, string? WarningCode);
 
     [HttpGet("overview")]
     [ProducesResponseType(typeof(PaymentOverview), StatusCodes.Status200OK)]
@@ -99,7 +99,8 @@ public sealed class AdminPaymentsController : ControllerBase
             all == 0 ? 0 : Math.Round((double)closed.Where(c => c.Success).Sum(c => c.Count) / all, 3),
             await _db.PaymentEvents.CountAsync(e => e.NeedsAttention, ct) + await _db.PaymentOrders.CountAsync(o => o.Status == PaymentOrderStatus.NeedsReview, ct),
             missed, warning, last,
-            OfKind(ProductKind.Gems, PlanTier.Free), OfKind(ProductKind.Plan, PlanTier.Pro), OfKind(ProductKind.Plan, PlanTier.Max)));
+            OfKind(ProductKind.Gems, PlanTier.Free), OfKind(ProductKind.Plan, PlanTier.Pro), OfKind(ProductKind.Plan, PlanTier.Max),
+            warning is null ? null : heard == 0 ? "silent" : "often"));
     }
 
     public sealed record AdminOrderRow(Guid Id, string Code, Guid UserId, string? Email, string PackageName, int AmountVnd, long ReceivedVnd, int Gems,
@@ -133,7 +134,8 @@ public sealed class AdminPaymentsController : ControllerBase
             r.o.Status.ToString(), r.o.CreatedAt, r.o.PaidAtUtc, r.o.RefundedAtUtc, r.o.GemsRevoked, r.o.AdminNote, r.o.Kind, r.o.Tier, r.o.DurationDays));
     }
 
-    public sealed record TimelineEntry(DateTime AtUtc, string Title, string? Detail);
+    /// <param name="Code">created, moneyIn, gemsAdded, planOpened; null khi là một dòng nhật ký, lúc đó Title là mã thao tác.</param>
+    public sealed record TimelineEntry(DateTime AtUtc, string Title, string? Detail, string? Code = null, long? AmountVnd = null, string? Outcome = null);
     public sealed record AdminOrderDetail(AdminOrderRow Order, int CurrentGems, IReadOnlyList<TimelineEntry> Timeline);
 
     [HttpGet("orders/{id:guid}")]
@@ -143,14 +145,16 @@ public sealed class AdminPaymentsController : ControllerBase
         var row = await Rows(null, null, id).FirstOrDefaultAsync(ct);
         if (row is null) return NotFound();
 
-        var timeline = new List<TimelineEntry> { new(row.CreatedAtUtc, "Tạo đơn", $"{row.PackageName}, {Money(row.AmountVnd)}") };
+        var timeline = new List<TimelineEntry> { new(row.CreatedAtUtc, "Tạo đơn", $"{row.PackageName}, {Money(row.AmountVnd)}", "created", row.AmountVnd) };
         var events = await _db.PaymentEvents.AsNoTracking().Where(e => e.OrderId == id).ToListAsync(ct);
         timeline.AddRange(events.Select(e => new TimelineEntry(e.TransferredAtUtc, $"Tiền vào {Money(e.AmountVnd)}",
-            $"{OutcomeText(e.Outcome)}. {(e.Source == PaymentEventSource.Webhook ? "Webhook" : "Đối soát")}, {e.Gateway}. {e.ResolutionNote}".Trim())));
-        if (row.PaidAtUtc is { } paidAt) timeline.Add(new(paidAt, row.Kind == ProductKind.Plan ? $"Mở {row.PackageName}, {row.DurationDays} ngày" : $"Cộng {row.Gems} kim cương", null));
+            $"{OutcomeText(e.Outcome)}. {(e.Source == PaymentEventSource.Webhook ? "Webhook" : "Đối soát")}, {e.Gateway}. {e.ResolutionNote}".Trim(),
+            "moneyIn", e.AmountVnd, e.Outcome.ToString())));
+        if (row.PaidAtUtc is { } paidAt) timeline.Add(new(paidAt, row.Kind == ProductKind.Plan ? $"Mở {row.PackageName}, {row.DurationDays} ngày" : $"Cộng {row.Gems} kim cương", null,
+            row.Kind == ProductKind.Plan ? "planOpened" : "gemsAdded"));
         string key = id.ToString();
         timeline.AddRange(await _db.AuditLogs.AsNoTracking().Where(a => a.EntityType == "PaymentOrder" && a.EntityId == key)
-            .Select(a => new TimelineEntry(a.CreatedAt, a.Action, a.MetadataJson)).ToListAsync(ct));
+            .Select(a => new TimelineEntry(a.CreatedAt, a.Action, a.MetadataJson, null, null, null)).ToListAsync(ct));
         int gems = await _db.Wallets.AsNoTracking().Where(w => w.UserId == row.UserId).Select(w => w.Gems).FirstOrDefaultAsync(ct);
         return Ok(new AdminOrderDetail(row, gems, timeline.OrderBy(t => t.AtUtc).ToList()));
     }

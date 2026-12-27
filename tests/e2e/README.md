@@ -25,7 +25,7 @@ Chỉ chạy với API và database Docker ở máy. Gói `com.vinaflash.mobile`
 | `python chay.py` | Chạy mọi nhóm trên Android |
 | `python chay.py cuahang banbe` | Chỉ chạy vài nhóm |
 | `python windows.py` | Luồng chính trên app Windows (lệnh build ở đầu tệp) |
-| `python web.py <thư mục có @playwright/test>` | Web quản trị, cần `npx next dev` với `VINAFLASH_API_URL=http://localhost:8080` |
+| `python web.py <thư mục có @playwright/test>` | Web quản trị, cần `npx next dev` với `VINAFLASH_API_URL=http://localhost:8080`; web chạy ở cổng khác 3000 thì đặt `ADMIN_BASE_URL` |
 | `python vf.py ls` | Xem chữ trên màn hình hiện tại |
 
 `khach` xóa dữ liệu app rồi đăng ký mới; `dangnhap` chuyển sang tài khoản `lau`; các nhóm sau dùng tài khoản đó.

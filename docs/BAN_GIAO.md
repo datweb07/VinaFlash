@@ -46,13 +46,13 @@ API từ chối khởi động nếu database còn migration chưa chạy hoặc
 | `reminders` | 12:00 và 19:00 | Gửi nhắc học, chiến dịch đã hẹn |
 | `payment-reconcile` | 07:30, 13:30, 21:30 | Tìm tiền bị lỡ, đóng đơn quá hạn, gửi lại biên nhận |
 
-Kết quả ở trang quản trị → **Tình trạng hoạt động**. GitHub tắt lịch của repo công khai sau 60 ngày không có hoạt động: vào tab Actions bật lại.
+Kết quả ở trang quản trị → **Tình trạng**. GitHub tắt lịch của repo công khai sau 60 ngày không có hoạt động: vào tab Actions bật lại.
 
 ## 4. Theo dõi
 
-**UptimeRobot** ([miễn phí](https://uptimerobot.com/pricing/), 50 mục, 5 phút một lần): New monitor → HTTP(s) → `https://<api>/health`, thêm một mục cho `https://<web>/about`. Gọi 5 phút một lần cũng giữ Render không ngủ, app mở nhanh hơn; gói miễn phí của Render có 750 giờ mỗi tháng, đủ cho một dịch vụ.
+**UptimeRobot** ([miễn phí](https://uptimerobot.com/pricing/), 50 mục, 5 phút một lần): New monitor → HTTP(s) → `https://<api>/health`, thêm một mục cho `https://<web>/`. Gọi 5 phút một lần cũng giữ Render không ngủ, app mở nhanh hơn; gói miễn phí của Render có 750 giờ mỗi tháng, đủ cho một dịch vụ.
 
-**Mỗi tuần, 10 phút:** Tình trạng hoạt động (có lỗi đỏ không), Nạp tiền (khoản chưa khớp), Sentry.
+**Mỗi tuần, 10 phút:** Tổng quan (mục Cần bạn xử lý), Tình trạng (có lỗi đỏ không), Sentry.
 
 **Bật một lần trên GitHub:** Settings → **Advanced Security** → Secret scanning, Push protection.
 
@@ -62,13 +62,17 @@ App dùng thẳng database Neon, không có bản chép riêng ở nơi khác. L
 
 ## 6. Sửa nội dung bài học
 
-- Sửa vài câu: trang quản trị → **Nội dung học**. Nút lưu tự kiểm lỗi (thiếu đáp án, trùng lựa chọn, đáp án lộ).
+- Sửa vài câu: trang quản trị → **Khóa học**. Nút lưu tự kiểm lỗi (thiếu đáp án, trùng lựa chọn, đáp án lộ).
 - Sửa trong tệp gốc `Persistence/Seed/*.json`: tăng `DatabaseInitializer.SeedVersion`, nếu không database cũ không nhận.
 - 48 bài của khóa **Tiếng Anh nền tảng** chỉ hiện khi đã duyệt và xuất bản. Ngay khi khóa này xuất bản, màn Học chuyển sang nó.
 
 ## 7. Công tắc tắt mở
 
-Trang quản trị → **Thành tích & Cấu hình**. Mặc định tắt: `ai.tutor.enabled`, `notifications.fcm.enabled`, `speaking.cloud.enabled`. Tắt khẩn cấp AI: `ai.tutor.emergency_disabled` = `true`. Giới hạn AI: `ai.tutor.daily_turn_limit`, `ai.tutor.daily_global_cost_cap_usd`. Nạp tiền dùng biến `Payment__Enabled` trên Render.
+Trang quản trị → **Tính năng**: tắt mở từng chức năng, cho một nhóm người dùng trước, hoặc hẹn giờ. Có hiệu lực trong một phút, không cần triển khai lại. Mặc định tắt: AI Gia sư, chấm phát âm trên mây, thông báo đẩy. Từng chức năng tắt thì app hiện gì: [web-admin/TINH_NANG.md](web-admin/TINH_NANG.md).
+
+Số lượt và chi phí AI mỗi ngày, xu thưởng, thanh báo trên web: **Cài đặt**. Nạp tiền còn cần biến `Payment__Enabled` trên Render: biến này tắt thì công tắc trên trang không mở được.
+
+Bản mới của app: trang **Phiên bản** tự lấy từ GitHub, bạn chọn báo cho người dùng hoặc giữ lại.
 
 ## 8. Khi có sự cố
 
@@ -78,7 +82,7 @@ Trang quản trị → **Thành tích & Cấu hình**. Mặc định tắt: `ai.
 | API không khởi động | Nhật ký Render, tìm dòng "Không thể khởi động VinaFlash API" |
 | Không vào được trang quản trị | Hai khóa Turnstile có cùng widget không. Gấp quá thì xóa `Turnstile__SecretKey` rồi triển khai lại |
 | Tiền vào mà chưa cộng | [HUONG_DAN_THANH_TOAN.md](HUONG_DAN_THANH_TOAN.md), mục 6 |
-| Không gửi được thư | Trang quản trị → Tình trạng hoạt động → Thử dòng Brevo; hạn mức ngày trong Brevo |
+| Không gửi được thư | Trang quản trị → Tình trạng → Thử kết nối ở dòng Brevo; hạn mức ngày trong Brevo |
 | Nghi lộ khóa | [BIEN_MOI_TRUONG.md](BIEN_MOI_TRUONG.md), mục Đổi khóa bị lộ |
 
 ## 9. Thông báo trên điện thoại

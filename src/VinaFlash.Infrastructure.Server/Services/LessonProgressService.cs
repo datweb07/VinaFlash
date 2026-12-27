@@ -11,6 +11,7 @@ using VinaFlash.Application.Services;
 using VinaFlash.Application.Social;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Infrastructure.Server.Features;
 using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Infrastructure.Server.Services;
@@ -41,6 +42,7 @@ public sealed class LessonProgressService : ILessonProgressService
     private readonly ILeagueService _leagueService;
     private readonly IStreakService _streakService;
     private readonly IEnergyService _energy;
+    private readonly IFeatureService _features;
 
     public LessonProgressService(
         AppDbContext db,
@@ -51,7 +53,8 @@ public sealed class LessonProgressService : ILessonProgressService
         ISeasonalEventService seasonalEventService,
         ILeagueService leagueService,
         IStreakService streakService,
-        IEnergyService energy)
+        IEnergyService energy,
+        IFeatureService features)
     {
         _db = db;
         _xpCalculator = xpCalculator;
@@ -62,6 +65,7 @@ public sealed class LessonProgressService : ILessonProgressService
         _leagueService = leagueService;
         _streakService = streakService;
         _energy = energy;
+        _features = features;
     }
 
     public async Task<Result<LessonAttemptResultDto>> SubmitAttemptAsync(
@@ -328,16 +332,7 @@ public sealed class LessonProgressService : ILessonProgressService
         return stats;
     }
 
-    public async Task<bool> IsHeartsEnabledAsync(CancellationToken ct = default)
-    {
-        var raw = await _db.AppSettings
-            .AsNoTracking()
-            .Where(s => s.Key == "heartsEnabled")
-            .Select(s => s.ValueJson)
-            .FirstOrDefaultAsync(ct);
-
-        return string.Equals(raw?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
-    }
+    public Task<bool> IsHeartsEnabledAsync(CancellationToken ct = default) => _features.IsOnAsync(FeatureCodes.Hearts, null, ct);
 
     private async Task<int> GetIntSettingAsync(string key, int fallback, CancellationToken ct)
     {

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Feed;
+using VinaFlash.Infrastructure.Server.Features;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -30,6 +31,7 @@ public sealed class FeedController : ControllerBase
     }
 
     [HttpPost("{eventId:guid}/reactions")]
+    [RequiresFeature(FeatureCodes.Reactions)]
     [ProducesResponseType(typeof(ToggleReactionResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ToggleReaction(

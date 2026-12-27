@@ -65,7 +65,7 @@ SePay gửi lại tối đa 7 lần trong khoảng 33 phút. Máy chủ Render n
 | `Sepay__ApiToken` | SePay → **Cấu hình Công ty → API Access → Thêm API** |
 | `Payment__Enabled` | `false` |
 
-Lưu, chờ triển khai xong, mở trang quản trị → **Tình trạng hoạt động**, bấm **Thử** ở dòng Nạp kim cương và SePay.
+Lưu, chờ triển khai xong, mở trang quản trị → **Tình trạng**, bấm **Thử kết nối** ở dòng Nạp kim cương và SePay.
 
 ## 5. Thử, theo đúng ba bước
 
@@ -82,7 +82,7 @@ Lưu, chờ triển khai xong, mở trang quản trị → **Tình trạng hoạ
 | Hiện tượng | Làm gì |
 |---|---|
 | Tiền đã vào, app chưa cộng | Người dùng bấm **Tôi đã chuyển** trong app. Chưa được thì trang quản trị → **Đối soát ngay** |
-| Đối soát xong vẫn chưa cộng | Xem **Giao dịch chưa khớp**. Có khoản đó: bấm **Gắn vào đơn**, nhập mã `VF...`. Không có: kiểm tài khoản có liên kết SePay không |
+| Đối soát xong vẫn chưa cộng | Xem Nạp tiền → **Khoản tiền chưa khớp**. Có khoản đó: bấm **Gắn vào đơn**, nhập mã `VF...`. Không có: kiểm tài khoản có liên kết SePay không |
 | Không khoản nào tới | Xem nhật ký webhook trên SePay. Mã 401: secret hai bên khác nhau. Mã 503: chưa đặt `Sepay__WebhookSecret`. Mã 404: sai URL |
 | Chữ ký sai dù secret đúng | Xem lại Kiểu chứng thực có phải HMAC-SHA256, Kiểu nội dung có phải JSON |
 | Chuyển thiếu | Đơn thành "Chuyển thiếu". Người dùng chuyển nốt phần còn lại với cùng nội dung, đủ thì tự cộng. Không thì hoàn tiền |

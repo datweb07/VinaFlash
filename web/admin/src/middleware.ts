@@ -1,39 +1,32 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import createMiddleware from "next-intl/middleware";
+import { NextResponse, type NextRequest } from "next/server";
+import { routing } from "@/i18n/routing";
+import { isAdminPath, LANGUAGE_COOKIE, movedTo, splitLocale, withLocale } from "@/lib/paths";
 
-const PUBLIC_PATHS = ["/about", "/download", "/terms", "/refund", "/contact", "/privacy", "/delete-account", "/feedback", "/login", "/api/auth/login", "/icon.png", "/apple-icon.png", "/logo.png"];
-const STATIC_ASSET_REGEX = /\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|otf|css|js|map)$/i;
+const intl = createMiddleware(routing);
 
+/** Thứ tự: đường dẫn cũ, đăng nhập cho trang quản trị, rồi mới tới ngôn ngữ. */
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  const go = (path: string, status: 307 | 308 = 307) => NextResponse.redirect(new URL(path + search, request.url), status);
 
-  if (
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/favicon") ||
-    STATIC_ASSET_REGEX.test(pathname) ||
-    PUBLIC_PATHS.some((p) => pathname.startsWith(p)) ||
-    pathname.startsWith("/api/")
-  ) {
-    return NextResponse.next();
+  const moved = movedTo(pathname);
+  if (moved) return go(moved, 308);
+
+  const { locale, path } = splitLocale(pathname);
+  const admin = isAdminPath(path);
+
+  // Lần trước chọn tiếng Anh thì địa chỉ không có /en vẫn mở bản tiếng Anh. Chỉ hai nơi này, trang công khai luôn theo địa chỉ.
+  const english = locale === "vi" && request.cookies.get(LANGUAGE_COOKIE)?.value === "en";
+  if (english && (admin || path === "/login")) return go(withLocale("en", path));
+
+  if (admin && !request.cookies.get("vf_admin_access")?.value && !request.cookies.get("vf_admin_refresh")?.value) {
+    const login = new URL(withLocale(locale, "/login"), request.url);
+    login.searchParams.set("next", pathname + search);
+    return NextResponse.redirect(login);
   }
 
-  const hasSession =
-    Boolean(request.cookies.get("vf_admin_access")?.value) ||
-    Boolean(request.cookies.get("vf_admin_refresh")?.value);
-
-  if (!hasSession) {
-    // Khách mở tên miền trống thì thấy trang giới thiệu, không phải màn đăng nhập quản trị
-    if (pathname === "/") return NextResponse.redirect(new URL("/about", request.url));
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  return NextResponse.next();
+  return intl(request);
 }
 
-export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|icon\\.png|apple-icon\\.png|logo\\.png|.*\\.(?:png|jpg|jpeg|svg|ico|webp|gif)$).*)",
-  ],
-};
+export const config = { matcher: ["/((?!api/|_next/|_vercel|.*\\..*).*)"] };

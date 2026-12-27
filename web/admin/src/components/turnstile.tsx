@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Script from "next/script";
+import { useLocale } from "next-intl";
 
 interface TurnstileApi {
   render: (el: HTMLElement, options: Record<string, unknown>) => string;
@@ -14,6 +15,7 @@ const api = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
 export function Turnstile({ siteKey, round, onToken }: { siteKey: string; round: number; onToken: (token: string) => void }) {
   const box = React.useRef<HTMLDivElement>(null);
   const [ready, setReady] = React.useState(false);
+  const locale = useLocale();
   const report = React.useRef(onToken);
   report.current = onToken;
 
@@ -23,13 +25,13 @@ export function Turnstile({ siteKey, round, onToken }: { siteKey: string; round:
     report.current("");
     const id = turnstile.render(box.current, {
       sitekey: siteKey,
-      language: "vi",
+      language: locale,
       callback: (token: string) => report.current(token),
       "expired-callback": () => report.current(""),
       "error-callback": () => report.current(""),
     });
     return () => turnstile.remove(id);
-  }, [ready, siteKey, round]);
+  }, [ready, siteKey, round, locale]);
 
   return (
     <>

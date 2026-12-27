@@ -38,7 +38,7 @@ git push origin v1.2.0
 4. Tab **Actions → Release Installers**, khoảng 20 đến 40 phút. Báo đỏ ngay bước đầu nghĩa là thiếu khóa ký hoặc thẻ lệch phiên bản, đọc dòng lỗi.
 5. Mở **Releases**, sửa phần mô tả thành vài câu tiếng Việt dễ hiểu.
    Phần macOS hoặc iOS đỏ mà Android, Windows xanh thì bản phát hành vẫn ra, chỉ thiếu tệp đó và trang tải tự ẩn nút. Sửa xong thì ra bản mới, đừng chạy lại thẻ cũ.
-6. Mở `https://<web>/download`, tải thử từng tệp. App cũ sẽ báo có bản mới trong vòng một giờ.
+6. Mở `https://<web>/download`, tải thử từng tệp. App cũ sẽ báo có bản mới trong vòng một giờ. Chọn hệ máy nào được báo, hẹn giờ hoặc giữ lại một bản lỗi ở trang quản trị → **Phiên bản**.
 
 `versionCode` là số lần chạy của workflow nên luôn tăng. Chỉ phát hành từ workflow này để mọi kênh dùng chung một dãy số.
 Workflow **Bản thử mỗi lần đẩy code** dùng khóa tạm: đừng gửi tệp của nó cho người dùng.
@@ -88,7 +88,7 @@ Cá nhân đăng ký [miễn phí](https://learn.microsoft.com/en-us/windows/app
 | Pricing | Free, mọi thị trường hoặc chỉ Việt Nam |
 | Category | Education → Language |
 | Privacy policy URL | `https://<web>/privacy` |
-| Website, Support contact | `https://<web>/about`, email liên hệ |
+| Website, Support contact | `https://<web>/`, email liên hệ |
 | Product declarations | Đánh dấu app có mua hàng trong app bằng **hệ thống thanh toán riêng** |
 | Age ratings | Trả lời bảng câu hỏi: có tương tác giữa người dùng, có mua hàng, không bạo lực |
 | Packages | Tệp `.msix` |
@@ -107,7 +107,7 @@ Trang của họ chặn đọc tự động nên các bước dưới đây **ch
 
 1. Mở https://developer.apkpure.com, đăng ký tài khoản nhà phát triển.
 2. Tạo app mới, tải `VinaFlash-android-arm64-X.Y.Z.apk`. Có chỗ cho nhiều tệp thì thêm bản universal.
-3. Chép tên, mô tả, ảnh từ `phat-hanh/cua-hang/`. Trang web: `https://<web>/about`. Chính sách: `/privacy`.
+3. Chép tên, mô tả, ảnh từ `phat-hanh/cua-hang/`. Trang web: `https://<web>/`. Chính sách: `/privacy`.
 4. Nếu app đã có sẵn do người khác đăng lại: chọn nhận quyền sở hữu và chứng minh bằng chữ ký hoặc email trên trang web.
 
 **Bị từ chối** thường do thiếu chính sách quyền riêng tư, ảnh không khớp app, hoặc chưa chứng minh được quyền sở hữu.

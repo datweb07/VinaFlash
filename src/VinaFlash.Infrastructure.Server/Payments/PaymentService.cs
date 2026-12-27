@@ -8,6 +8,7 @@ using VinaFlash.Application.Payments;
 using VinaFlash.Application.Plans;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Infrastructure.Server.Features;
 using VinaFlash.Infrastructure.Server.Persistence;
 using VinaFlash.Infrastructure.Server.Services;
 
@@ -52,10 +53,11 @@ public sealed class PaymentService : IPaymentService
     private readonly IDateTimeProvider _clock;
     private readonly PaymentOptions _options;
     private readonly IPlanService _plans;
+    private readonly IFeatureService _features;
     private readonly ILogger<PaymentService> _logger;
 
     public PaymentService(AppDbContext db, IEconomyService economy, IAgeGuard age, ISepayClient sepay, IEmailSender email,
-        IDateTimeProvider clock, IOptions<PaymentOptions> options, ILogger<PaymentService> logger, IPlanService plans)
+        IDateTimeProvider clock, IOptions<PaymentOptions> options, ILogger<PaymentService> logger, IPlanService plans, IFeatureService features)
     {
         _db = db;
         _economy = economy;
@@ -66,12 +68,13 @@ public sealed class PaymentService : IPaymentService
         _options = options.Value;
         _logger = logger;
         _plans = plans;
+        _features = features;
     }
 
     public async Task<TopUpCatalogDto> GetCatalogAsync(Guid userId, bool isAdmin, CancellationToken ct)
     {
         string? support = string.IsNullOrWhiteSpace(_options.SupportContact) ? null : _options.SupportContact.Trim();
-        if (!_options.CanSell) return new TopUpCatalogDto(false, false, support, []);
+        if (!_options.CanSell || !await _features.IsOnAsync(FeatureCodes.TopUp, userId, ct)) return new TopUpCatalogDto(false, false, support, []);
         if (await _age.IsRestrictedAsync(userId, ct)) return new TopUpCatalogDto(true, true, support, []);
 
         var packages = await _db.TopUpPackages.AsNoTracking()
@@ -92,11 +95,16 @@ public sealed class PaymentService : IPaymentService
             .FirstOrDefaultAsync(p => p.Id == request.PackageId && p.IsActive && (isAdmin || !p.AdminOnly), ct);
         if (package is { Kind: ProductKind.Plan } && !await _plans.IsSellableAsync(package.Tier, ct)) package = null;
 
+        string selling = package is { Kind: ProductKind.Plan } ? FeatureCodes.Plans : FeatureCodes.TopUp;
+        bool paused = !await _features.IsOnAsync(selling, userId, ct);
+
         for (int attempt = 1; ; attempt++)
         {
             _db.ChangeTracker.Clear();
             var existing = await _db.PaymentOrders.AsNoTracking().FirstOrDefaultAsync(o => o.UserId == userId && o.IdempotencyKey == key, ct);
             if (existing is not null) return Ok(existing, returnBase);
+            // Đơn đã tạo ở trên vẫn mở lại được; chỉ đơn mới bị dừng
+            if (paused) return Fail(FeatureService.ErrorCode, FeatureService.OffMessage(selling));
             if (package is null) return Fail("PACKAGE_NOT_FOUND", "Gói này không còn bán. Bạn chọn gói khác nhé.");
 
             try

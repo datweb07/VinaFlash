@@ -4,7 +4,7 @@
 
 **Cách đọc.** Mỗi biến ghi: đặt ở đâu, có bắt buộc không, có phải bí mật không, lấy ở đâu, kiểm thế nào. Tên có hai gạch dưới (`__`) phải gõ đúng hai gạch.
 
-**Thiếu thì sao.** Thiếu biến bắt buộc, API dừng ngay lúc khởi động và ghi tên biến thiếu vào nhật ký Render. Thiếu biến tùy chọn, chỉ tính năng đó tắt. Xem nhanh ở trang quản trị → **Tình trạng hoạt động** → **Dịch vụ kèm theo**, bấm **Thử** ở từng dòng.
+**Thiếu thì sao.** Thiếu biến bắt buộc, API dừng ngay lúc khởi động và ghi tên biến thiếu vào nhật ký Render. Thiếu biến tùy chọn, chỉ tính năng đó tắt. Xem nhanh ở trang quản trị → **Tình trạng**, bấm **Thử kết nối** ở từng dịch vụ.
 
 ## Điền ở đâu
 
@@ -75,7 +75,7 @@ Bí mật. Đẩy thông báo. Lấy: console.firebase.google.com → **Project 
 ```powershell
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("D:\key vinaflash\service-account.json")) | Set-Clipboard
 ```
-Dán vào Render. Sau đó trang quản trị → **Thành tích & Cấu hình** → `notifications.fcm.enabled` = `true`.
+Dán vào Render. Sau đó trang quản trị → **Tính năng** → bật **Thông báo đẩy**.
 
 Biến `Fcm__ProjectId` bạn đang có trên Render không còn ai đọc (mã dự án nằm sẵn trong tệp trên). Xóa đi được.
 
@@ -129,7 +129,7 @@ Bí mật. Chặn bot ở đăng nhập quản trị, xóa tài khoản và góp
 Không hẳn bí mật nhưng đừng đăng công khai. Báo lỗi máy chủ. Miễn phí [5.000 lỗi mỗi tháng, 1 người dùng](https://sentry.io/pricing/). Lấy: sentry.io → **Create project** → chọn .NET → chép dòng DSN.
 
 ### `AiTutor__Provider`, `AiTutor__ApiKey`, `AiTutor__Model`
-Khóa là bí mật. AI Gia sư. `Gemini`, khóa từ aistudio.google.com, mô hình `gemini-3.6-flash` ([gemini-2.0-flash đã dừng từ 01/06/2026](https://ai.google.dev/gemini-api/docs/deprecations)). Bật thêm `ai.tutor.enabled` trong trang quản trị. Lưu ý: ở gói miễn phí, [Google được dùng nội dung để cải thiện sản phẩm](https://ai.google.dev/gemini-api/docs/pricing).
+Khóa là bí mật. AI Gia sư. `Gemini`, khóa từ aistudio.google.com, mô hình `gemini-3.6-flash` ([gemini-2.0-flash đã dừng từ 01/06/2026](https://ai.google.dev/gemini-api/docs/deprecations)). Bật thêm **AI Gia sư** ở trang quản trị → **Tính năng**. Lưu ý: ở gói miễn phí, [Google được dùng nội dung để cải thiện sản phẩm](https://ai.google.dev/gemini-api/docs/pricing).
 
 `AiTutor__ThinkingLevel` không bắt buộc, mặc định `low`; phần "nghĩ" cũng tính tiền. Ước tính chi phí: [CHI_PHI_AI.md](nang-cap/CHI_PHI_AI.md).
 
@@ -143,6 +143,9 @@ Không bí mật. Chỉ đặt `true` khi chạy sau một proxy khác Render.
 
 ### `VINAFLASH_API_URL`
 Bắt buộc, không bí mật. Địa chỉ API, không có `/` cuối.
+
+### `VERCEL_PROJECT_PRODUCTION_URL`
+Không phải làm gì. Vercel tự đặt biến này bằng địa chỉ thật của web. Web dùng nó cho đường dẫn chuẩn, sơ đồ trang và ảnh khi chia sẻ. Nếu tắt **Automatically expose System Environment Variables** trong Vercel thì ba thứ đó trỏ sai địa chỉ.
 
 ### `CONTACT_EMAIL`
 Nên có. Email hiện ở trang liên hệ, hoàn tiền, chính sách. Các cửa hàng đòi có địa chỉ này.

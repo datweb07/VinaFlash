@@ -8,6 +8,7 @@ using VinaFlash.Application.Common;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Payments;
 using VinaFlash.Infrastructure.Server.Payments;
+using VinaFlash.Infrastructure.Server.Features;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -60,7 +61,7 @@ public sealed class PaymentsController : ControllerBase
         : Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: result.ErrorCode switch
         {
             "ORDER_NOT_FOUND" or "PACKAGE_NOT_FOUND" => StatusCodes.Status404NotFound,
-            "AGE_RESTRICTED" => StatusCodes.Status403Forbidden,
+            "AGE_RESTRICTED" or FeatureService.ErrorCode => StatusCodes.Status403Forbidden,
             "PAYMENT_DISABLED" => StatusCodes.Status503ServiceUnavailable,
             _ => StatusCodes.Status409Conflict
         });

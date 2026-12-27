@@ -21,7 +21,7 @@ npm --prefix web/admin ci
 ```powershell
 npm --prefix web/admin run dev
 ```
-Mở http://localhost:3000/login (quản trị) hoặc http://localhost:3000/about (trang công khai).
+Mở http://localhost:3000/login (quản trị) hoặc http://localhost:3000 (trang công khai), thêm `/en` để xem tiếng Anh.
 
 ## 3. App
 

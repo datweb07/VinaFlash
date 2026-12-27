@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Common;
+using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.League;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Infrastructure.Server.Persistence;
 using VinaFlash.Infrastructure.Server.Services;
 
 namespace VinaFlash.Api.Controllers.Admin;
@@ -55,10 +58,28 @@ public sealed class AdminLeagueController : ControllerBase
         return Ok(new { flagId, disqualified = result.Value });
     }
 
+    public sealed record SeasonRow(string WeekKey, DateTime StartsAtUtc, DateTime EndsAtUtc, bool IsFinalized, DateTime? FinalizedAtUtc, bool HasEnded, int Members);
+
+    /// <summary>12 tuần gần nhất. Việc định kỳ tự chốt; nút chốt tay chỉ để dùng khi việc đó không chạy.</summary>
+    [HttpGet("seasons")]
+    [ProducesResponseType(typeof(IReadOnlyList<SeasonRow>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Seasons([FromServices] AppDbContext db, [FromServices] IDateTimeProvider clock, CancellationToken ct)
+    {
+        var now = clock.UtcNow;
+        return Ok(await db.LeagueSeasons.AsNoTracking().OrderByDescending(s => s.StartsAtUtc).Take(12)
+            .Select(s => new SeasonRow(s.WeekKey, s.StartsAtUtc, s.EndsAtUtc, s.IsFinalized, s.FinalizedAtUtc, s.EndsAtUtc <= now, s.Groups.SelectMany(g => g.Members).Count()))
+            .ToListAsync(ct));
+    }
+
     [HttpPost("settle/{weekKey}")]
     [ProducesResponseType(typeof(LeagueSettlementSummaryDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> SettleWeek(string weekKey, CancellationToken ct)
+    public async Task<IActionResult> SettleWeek(string weekKey, [FromServices] AppDbContext db, [FromServices] IDateTimeProvider clock, CancellationToken ct)
     {
+        var season = await db.LeagueSeasons.AsNoTracking().Where(s => s.WeekKey == weekKey).Select(s => new { s.EndsAtUtc }).FirstOrDefaultAsync(ct);
+        if (season is null) return Problem(title: "SEASON_NOT_FOUND", detail: "Không tìm thấy tuần này.", statusCode: StatusCodes.Status404NotFound);
+        // Chốt sớm là trao thưởng theo thứ hạng chưa xong và không mở lại được
+        if (season.EndsAtUtc > clock.UtcNow) return Problem(title: "SEASON_RUNNING", detail: "Tuần này chưa kết thúc nên chưa chốt được.", statusCode: StatusCodes.Status409Conflict);
+
         var summary = await _leagueService.SettleWeekIdempotentAsync(weekKey, ct);
 
         await _audit.RecordAsync(
