@@ -55,10 +55,18 @@ public partial class App : Microsoft.Maui.Controls.Application
         Platforms.MacCatalyst.MacWindow.Attach(window);
 #endif
 
+#if VF_APPLE
+        window.Activated += (_, _) => Platforms.Apple.Screen.FollowTheme();
+        RequestedThemeChanged += (_, _) => Platforms.Apple.Screen.FollowTheme();
+#endif
+
         // Tự động đồng bộ & khởi động lớp overlay ăn mừng toàn ứng dụng
         window.Created += (_, _) =>
         {
             _autoSync.StartMonitoring();
+#if VF_APPLE
+            Platforms.Apple.Screen.FollowTheme();
+#endif
             _rewardHost.Start();
 #if WINDOWS
             Platforms.Windows.WindowsKeys.Attach(window);

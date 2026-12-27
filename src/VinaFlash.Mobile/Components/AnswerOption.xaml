@@ -38,6 +38,7 @@
                     Text="{Binding LeadingBadge, Source={x:Reference Root}}"
                     FontFamily="NunitoExtraBold"
                     FontSize="13"
+                    FontAutoScalingEnabled="False"
                     HorizontalTextAlignment="Center"
                     VerticalTextAlignment="Center" />
             </Border>

@@ -59,7 +59,10 @@ public sealed class FeedbackPanel : ContentView
         _explanation = Line("VfCaption");
         _continue = new PrimaryButton { Text = AppStrings.Continue };
 
-        var head = new HorizontalStackLayout { Spacing = DesignTokens.Space12, Children = { _badge, _title } };
+        // Lưới chứ không phải hàng ngang: chữ to thì tiêu đề xuống dòng thay vì tràn khỏi màn hình
+        var head = new Grid { ColumnSpacing = DesignTokens.Space12, ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
+        head.Add(_badge);
+        head.Add(_title, 1);
         var text = new VerticalStackLayout { Spacing = DesignTokens.Space8, VerticalOptions = LayoutOptions.Center, Children = { head, _message, _explanation } };
         var top = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = DesignTokens.Space8 };
         top.Add(text);
@@ -97,6 +100,7 @@ public sealed class FeedbackPanel : ContentView
         _explanation.Text = string.Join("\n", new[] { gift, report.Explanation }.Where(t => t.Length > 0));
         _explanation.IsVisible = _explanation.Text.Length > 0;
         Paint();
+        CoverBottomEdge();
 
         // Chỉ khi sai Flashy mới ló ra động viên, để câu đúng đi thật nhanh
         bool cheerUp = report.Outcome == AnswerOutcome.Wrong;
@@ -112,6 +116,16 @@ public sealed class FeedbackPanel : ContentView
         _ = Motion.PopIn(_badge);
         if (report.Outcome == AnswerOutcome.Correct) _ = BloomAsync();
         await Motion.SlideUp(this, 160, cheerUp ? MotionTokens.PanelWrong : MotionTokens.PanelRight);
+    }
+
+    /// <summary>iPhone và iPad chừa một dải ở đáy cho thanh cử chỉ: kéo màu của bảng xuống hết dải đó, chữ và nút giữ nguyên chỗ.</summary>
+    private void CoverBottomEdge()
+    {
+#if VF_APPLE
+        double edge = Platforms.Apple.Screen.SafeArea.Bottom;
+        _box.Margin = new Thickness(0, 0, 0, -edge);
+        _box.Padding = new Thickness(DesignTokens.Space16, DesignTokens.Space16, DesignTokens.Space16, DesignTokens.Space16 + edge);
+#endif
     }
 
     public void Hide()

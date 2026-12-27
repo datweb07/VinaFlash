@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using VinaFlash.Application.Interfaces;
 
 namespace VinaFlash.Mobile.Components;
@@ -7,21 +6,20 @@ namespace VinaFlash.Mobile.Components;
 internal static class SpeechWatch
 {
     // Khóa yếu, cùng cách với DesignTheme: bộ đọc sống suốt đời app nên không được trỏ thẳng tới trang
-    private static readonly ConditionalWeakTable<VisualElement, Action<SpokenPart?>> Listeners = new();
+    private static readonly LivingViews<List<Action<SpokenPart?>>> Listeners = new();
     private static bool _listening;
 
     /// <summary><paramref name="heard"/> nhận null khi đọc xong hoặc bị dừng; luôn chạy trên luồng giao diện.</summary>
     public static void OnSpeech(this VisualElement view, Action<SpokenPart?> heard)
     {
-        Listeners.AddOrUpdate(view, heard);
+        var ears = Listeners.Of(view);
+        ears.Clear();
+        ears.Add(heard);
         if (_listening || IPlatformApplication.Current?.Services.GetService<ITextToSpeechService>() is not { } speech) return;
         _listening = true;
         speech.Speaking += part => MainThread.BeginInvokeOnMainThread(() =>
         {
-            foreach (var (target, action) in Listeners.ToArray())
-            {
-                if (target.IsLoaded) action(part);
-            }
+            foreach (var shown in Listeners.Shown()) shown.ForEach(hear => hear(part));
         });
     }
 }

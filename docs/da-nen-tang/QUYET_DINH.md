@@ -40,7 +40,7 @@ Ngày 27/12/2026. Mỗi dòng là một lựa chọn đã tự quyết, kèm lý
 
 | Chọn | Lý do |
 |---|---|
-| Trình phát hiệu ứng trên Apple chỉ được hủy ở lượt sau, không hủy ngay trong lời báo "phát xong" | Lần chạy đầu trên máy ảo iOS sập ngay sau câu trả lời thứ hai; đây là nghi phạm khớp nhất, **chờ lần chạy sau xác nhận** |
+| Trình phát hiệu ứng trên Apple chỉ được hủy ở lượt sau, không hủy ngay trong lời báo "phát xong" | Lần chạy đầu trên máy ảo iOS sập ngay sau câu trả lời thứ hai; sửa xong thì lần chạy sau học trọn bài trên cả bốn loại máy ảo. Không có báo cáo sập nên đây là suy luận từ kết quả |
 | Bản Mac ký tạm, không bật App Sandbox | Ký tạm đổi dấu nhận dạng mỗi phiên bản, bật sandbox thì macOS chặn dữ liệu của bản trước. Mac App Store thì phải bật |
 | macOS hoặc iOS hỏng thì Android và Windows vẫn phát hành | Yêu cầu. Trang tải tự ẩn nút không có tệp, `SHA256SUMS.txt` chỉ liệt kê tệp thật có |
 | Sửa ô "pre-release" khi chạy tay workflow phát hành | Ô tên `version` nhưng chỗ đọc tên `prerelease`, nên trước đây tích vào không có tác dụng |

@@ -11,6 +11,18 @@ internal static class Screen
     /// <summary>Tai thỏ, Dynamic Island ở trên; thanh cử chỉ ở dưới.</summary>
     public static UIEdgeInsets SafeArea => Window?.SafeAreaInsets ?? UIEdgeInsets.Zero;
 
+    /// <summary>Đổi sáng tối cho cả cửa sổ. MAUI chỉ đổi phần trang, để lại thanh tiêu đề trên máy Mac chữ đen trên nền tối.</summary>
+    public static void FollowTheme()
+    {
+        if (Window is not { } window) return;
+        window.OverrideUserInterfaceStyle = Microsoft.Maui.Controls.Application.Current?.UserAppTheme switch
+        {
+            AppTheme.Dark => UIUserInterfaceStyle.Dark,
+            AppTheme.Light => UIUserInterfaceStyle.Light,
+            _ => UIUserInterfaceStyle.Unspecified
+        };
+    }
+
     /// <summary>Khung của <paramref name="view"/> trong cửa sổ, tính cả chỗ đã cuộn.</summary>
     public static Rect? Place(VisualElement view)
     {

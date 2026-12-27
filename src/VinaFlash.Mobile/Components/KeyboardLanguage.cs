@@ -32,7 +32,11 @@ public static class KeyboardLanguage
 #if ANDROID
         if (box.Handler?.PlatformView is Android.Widget.EditText native && OperatingSystem.IsAndroidVersionAtLeast(24))
         {
-            native.ImeHintLocales = new Android.OS.LocaleList(Java.Util.Locale.ForLanguageTag(english ? "en-US" : "vi-VN"));
+            string language = english ? "en-US" : "vi-VN";
+            if (native.ImeHintLocales?.ToLanguageTags() == language) return;
+            native.ImeHintLocales = new Android.OS.LocaleList(Java.Util.Locale.ForLanguageTag(language));
+            // Bàn phím đang nối sẵn với ô này thì không đọc lại lời báo: hai câu liền nhau dùng chung ô sẽ gõ nhầm tiếng của câu trước
+            (native.Context?.GetSystemService(Android.Content.Context.InputMethodService) as Android.Views.InputMethods.InputMethodManager)?.RestartInput(native);
         }
 #elif VF_APPLE
         Platforms.Apple.AppleTyping.Apply(box.Handler?.PlatformView, english);

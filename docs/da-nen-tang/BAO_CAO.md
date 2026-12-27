@@ -1,15 +1,15 @@
 # Báo cáo: VinaFlash trên macOS, iOS, Linux
 
-Ngày 27/12/2026. **Chưa nền tảng mới nào phát hành được.** Đã dựng được cả hai trên GitHub. Bản Mac chạy hết một bài học trên máy ảo; bản iOS sập giữa bài ở lần chạy đầu, đã sửa chỗ nghi ngờ nhưng **chưa chạy lại để xác nhận**.
+Ngày 27/12/2026. **Chưa nền tảng mới nào phát hành được.** Đã dựng được cả hai trên GitHub. Bản Mac chạy hết một bài học trên máy ảo; bản iOS sập giữa bài ở lần chạy đầu, sửa xong thì chạy hết. Cả hai **chưa thử trên máy thật**.
 
 ## 1. Kết luận
 
 | Nền tảng | Tình trạng |
 |---|---|
-| Android | Vẫn biên dịch được. Không dựng APK, chưa cài thử lại |
+| Android | APK Release bản thử chạy trên điện thoại thật (Android 14), học trọn một bài. Chưa thử cài đè lên 1.3.0 và chưa thử phần cần máy chủ |
 | Windows | Dựng được, đã chạy thử trọn một bài học và phím tắt mới |
-| macOS | **Chưa phát hành được.** Dựng được, học hết một bài trên máy ảo. Chưa xem ảnh, chưa thử máy thật |
-| iOS, iPadOS | **Chưa phát hành được.** Bản Release dựng được; bản thử mở được các trang chính nhưng sập giữa bài học, đang chờ chạy lại sau khi sửa |
+| macOS | **Chưa phát hành được.** Dựng được, học hết một bài trên máy ảo, đã xem ảnh. Chưa thử máy thật |
+| iOS, iPadOS | **Chưa phát hành được.** Bản Release dựng được; bản thử học hết một bài trên bốn loại máy ảo, đã xem ảnh. Chưa thử máy thật |
 | Linux | **Dừng.** Thư viện cần dùng còn là bản thử, xem [LINUX.md](LINUX.md) |
 
 Đã kiểm trên máy này:
@@ -28,7 +28,7 @@ Ngày 27/12/2026. **Chưa nền tảng mới nào phát hành được.** Đã d
 
 ## 2. Ảnh
 
-Ảnh nằm trong Artifacts của lần chạy, **chưa ai xem từng tấm**. Workflow **Thử macOS và iOS** tự chụp 11 màn trên iPhone và iPad, 7 màn trên Mac, và quay phim trọn một bài học trên iPhone, iPad.
+Ảnh nằm trong Artifacts của lần chạy. Đã xem 73 tấm ngày 27/12/2026 và sửa lỗi hiển thị; **chưa chụp lại sau khi sửa**. Workflow **Thử macOS và iOS** tự chụp 11 màn trên iPhone và iPad, 7 màn trên Mac, và quay phim trọn một bài học trên iPhone, iPad.
 
 ## 3. Khác gì so với Android
 

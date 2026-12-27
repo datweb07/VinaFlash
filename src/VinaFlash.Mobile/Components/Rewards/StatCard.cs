@@ -26,7 +26,8 @@ internal sealed class StatCard : Grid
         caption.FontFamily = "NunitoExtraBold";
         caption.TextColor = onFace;
 
-        Value = new Label { HorizontalTextAlignment = TextAlignment.Center, VerticalOptions = LayoutOptions.Center, LineBreakMode = LineBreakMode.NoWrap, Margin = new Thickness(0, DesignTokens.Space12), InputTransparent = true };
+        // Số đã to sẵn và ô thì hẹp: phóng thêm theo cỡ chữ của máy là chạm viền
+        Value = new Label { FontAutoScalingEnabled = false, HorizontalTextAlignment = TextAlignment.Center, VerticalOptions = LayoutOptions.Center, LineBreakMode = LineBreakMode.NoWrap, Margin = new Thickness(0, DesignTokens.Space12), InputTransparent = true };
         Value.SetDynamicResource(StyleProperty, "VfTitle");
         Value.TextColor = ThemeTokenHelper.GetTonePalette(tone).Foreground;
 

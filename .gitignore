@@ -72,5 +72,10 @@ signing.txt
 /PROMPT_*.md
 /Screenshot_*.png
 
+# Ảnh và bản thử tải từ workflow "Thử macOS và iOS"
+/anh-*
+/thu-ios-*
+/thu-macos*
+
 # Sinh ra khi đóng gói MSIX
 BundleArtifacts/
