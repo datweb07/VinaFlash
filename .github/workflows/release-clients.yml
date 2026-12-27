@@ -1,4 +1,4 @@
-name: Release Installers (Android, Windows, Microsoft Store)
+name: Release Installers (Android, Windows, macOS, iOS, stores)
 
 # Bản phát hành chính thức. Phiên bản lấy từ ApplicationDisplayVersion trong VinaFlash.Mobile.csproj; thẻ git phải trùng.
 # Thiếu khóa ký thì DỪNG: bản ký khóa khác không cài đè được lên máy người dùng.
@@ -8,7 +8,7 @@ on:
     tags: [ "v*.*.*" ]
   workflow_dispatch:
     inputs:
-      version:
+      prerelease:
         description: "Đánh dấu là pre-release"
         type: boolean
         default: false
@@ -28,6 +28,7 @@ jobs:
       version: ${{ steps.ver.outputs.version }}
       build: ${{ steps.ver.outputs.build }}
       tag: ${{ steps.ver.outputs.tag }}
+      appstore: ${{ steps.appstore.outputs.ready }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -66,6 +67,15 @@ jobs:
             echo "::error::Không phát hành vì thiếu:$missing. Xem docs/BIEN_MOI_TRUONG.md, mục GitHub Actions."
             exit 1
           fi
+
+      - id: appstore
+        name: Look for App Store keys
+        env:
+          CERT: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          PROFILE: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          KEY: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+        run: |
+          if [ -n "$CERT" ] && [ -n "$PROFILE" ] && [ -n "$KEY" ]; then echo "ready=true"; else echo "ready=false"; fi >> "$GITHUB_OUTPUT"
 
   build-android-apk:
     name: Build Android (.apk)
@@ -260,9 +270,145 @@ jobs:
           path: ./dist/store/*.msix
           retention-days: 30
 
+  # macOS và iOS: hỏng thì bản phát hành vẫn ra với Android và Windows, chỉ thiếu tệp của nền tảng hỏng.
+  build-macos-dmg:
+    name: Build macOS (.dmg)
+    needs: resolve-version
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      VERSION: ${{ needs.resolve-version.outputs.version }}
+      BUILD: ${{ needs.resolve-version.outputs.build }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Xcode, .NET and workloads
+        uses: ./.github/actions/apple-setup
+
+      - name: Build macOS universal (Apple + Intel)
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+        run: |
+          dotnet build src/VinaFlash.Mobile/VinaFlash.Mobile.csproj -c Release \
+            -p:MobileTargetFramework=net10.0-maccatalyst -f net10.0-maccatalyst \
+            -p:VfUniversal=true -p:EnableCodeSigning=false -p:ApplicationVersion="$BUILD"
+
+      # Chưa có tài khoản Apple Developer thì hai bước này tự bỏ qua và app được ký tạm
+      - name: Import Developer ID certificate
+        env:
+          CERT: ${{ secrets.MAC_CERTIFICATE_P12_BASE64 }}
+          CERT_PASS: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          KEY: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+        run: |
+          if [ -z "$CERT" ]; then echo "::notice::Chưa có chứng thư Developer ID, bản macOS được ký tạm."; exit 0; fi
+          IDENTITY=$(bash build/apple/import-certificate.sh "Developer ID Application")
+          echo "MAC_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/AuthKey.p8"
+            { echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/AuthKey.p8"; echo "APPLE_API_KEY_ID=$KEY_ID"; echo "APPLE_API_ISSUER_ID=$ISSUER_ID"; } >> "$GITHUB_ENV"
+          fi
+
+      - name: Sign and package .dmg
+        run: bash build/macos/package.sh "$VERSION" dist/release
+
+      - name: Remove signing files
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
+          security delete-keychain "$RUNNER_TEMP/vinaflash.keychain-db" 2>/dev/null || true
+
+      - name: Upload .dmg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: ./dist/release/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  build-ios-unsigned:
+    name: Build iOS (.ipa chưa ký, người dùng tự ký)
+    needs: resolve-version
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      VERSION: ${{ needs.resolve-version.outputs.version }}
+      BUILD: ${{ needs.resolve-version.outputs.build }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Xcode, .NET and workloads
+        uses: ./.github/actions/apple-setup
+
+      - name: Build and package
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+        run: |
+          dotnet build src/VinaFlash.Mobile/VinaFlash.Mobile.csproj -c Release \
+            -p:MobileTargetFramework=net10.0-ios -f net10.0-ios -r ios-arm64 \
+            -p:EnableCodeSigning=false -p:BuildIpa=false -p:ApplicationVersion="$BUILD"
+          bash build/ios/package-unsigned.sh "$VERSION" dist/release
+
+      - name: Upload .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-ios
+          path: ./dist/release/*.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+  build-ios-appstore:
+    name: Build App Store package (.ipa) and send to TestFlight
+    needs: resolve-version
+    # Chỉ chạy khi đã có đủ khóa của Apple. Gửi tới TestFlight, việc nộp duyệt vẫn làm tay trong App Store Connect.
+    if: needs.resolve-version.outputs.appstore == 'true'
+    runs-on: macos-26
+    timeout-minutes: 75
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Xcode, .NET and workloads
+        uses: ./.github/actions/apple-setup
+
+      - name: Build, sign and upload
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          BUILD: ${{ needs.resolve-version.outputs.build }}
+          CERT: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          CERT_PASS: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          KEY: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+        run: bash build/ios/appstore.sh "$BUILD" dist/appstore
+
+      - name: Remove signing files
+        if: always()
+        run: |
+          rm -rf ~/.appstoreconnect/private_keys
+          security delete-keychain "$RUNNER_TEMP/vinaflash.keychain-db" 2>/dev/null || true
+
+      - name: Upload App Store package
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-ios
+          path: ./dist/appstore/*.ipa
+          retention-days: 30
+
   publish-release:
     name: Publish GitHub Release
-    needs: [ resolve-version, build-android-apk, build-windows-exe ]
+    needs: [ resolve-version, build-android-apk, build-windows-exe, build-macos-dmg, build-ios-unsigned ]
+    if: ${{ !cancelled() && needs.build-android-apk.result == 'success' && needs.build-windows-exe.result == 'success' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -276,8 +422,11 @@ jobs:
       - name: Generate checksums
         working-directory: ./dist
         run: |
-          sha256sum *.exe *.apk > SHA256SUMS.txt
+          sha256sum VinaFlash-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
+          for kind in dmg ipa; do
+            ls *."$kind" >/dev/null 2>&1 || echo "::warning::Bản phát hành này không có tệp .$kind vì phần dựng tương ứng bị hỏng."
+          done
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -289,6 +438,5 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            dist/*.exe
-            dist/*.apk
+            dist/VinaFlash-*
             dist/SHA256SUMS.txt

@@ -23,6 +23,9 @@ public partial class PracticeCenterPage : ContentPage, IQueryAttributable
     public PracticeCenterPage(PracticeCenterViewModel viewModel)
     {
         InitializeComponent();
+#if VF_APPLE
+        Platforms.Apple.EdgeBack.Guard(this);
+#endif
         BlankBox.Stage = Player;
         _viewModel = viewModel;
         BindingContext = _viewModel;

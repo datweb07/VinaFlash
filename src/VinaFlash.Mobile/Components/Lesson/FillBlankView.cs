@@ -24,6 +24,9 @@ public sealed class FillBlankView : ContentView
     public Task CelebrateAsync() =>
         Task.WhenAll(_slots.Select((slot, i) => Motion.Hop(slot, 16, VinaFlash.Application.Effects.HopWave.DelayOf(i, _slots.Count))));
 
+    /// <summary>Bấm Enter (hoặc Xong trên bàn phím ảo) trong ô đang gõ.</summary>
+    public event Action? Submitted;
+
     public Task ShakeAsync() => _sentence is { } sentence ? Motion.Shake(sentence) : Task.CompletedTask;
 
     private void Swap(BlankFill? old, BlankFill? now)
@@ -82,6 +85,7 @@ public sealed class FillBlankView : ContentView
     private Slot AddSlot(BlankFill fill, int blank)
     {
         var slot = new Slot(fill, blank);
+        slot.Submitted += () => Submitted?.Invoke();
         _slots.Add(slot);
         if (fill.IsTyping) return slot;
 
@@ -196,6 +200,7 @@ public sealed class FillBlankView : ContentView
                 Word.IsVisible = false;
                 _entry = new Entry { Text = fill.Word(blank), FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontTitle, HorizontalTextAlignment = TextAlignment.Center, MaxLength = 40, BackgroundColor = Colors.Transparent, IsSpellCheckEnabled = false, IsTextPredictionEnabled = false };
                 SemanticProperties.SetDescription(_entry, AppStrings.ChoTrong);
+                _entry.Completed += (_, _) => Submitted?.Invoke();
                 _entry.TextChanged += (_, e) =>
                 {
                     fill.Type(blank, e.NewTextValue);
@@ -209,6 +214,8 @@ public sealed class FillBlankView : ContentView
             Describe();
             Loaded += (_, _) => Stretch(fill.Word(blank));
         }
+
+        public event Action? Submitted;
 
         public int Blank { get; }
         public Label Word { get; }

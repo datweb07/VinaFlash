@@ -10,6 +10,8 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
     private Locale? _cachedEnglishLocale;
 #if ANDROID
     private readonly Lazy<AndroidSpeaker> _android = new();
+#elif VF_APPLE
+    private readonly Lazy<Platforms.Apple.AppleSpeaker> _apple = new();
 #endif
 
     public event Action<SpokenPart?>? Speaking;
@@ -46,6 +48,8 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
 #if ANDROID
             if (await _android.Value.ReadyAsync(linkedCts.Token).ConfigureAwait(false)
                 && await _android.Value.SpeakAsync(text, languageCode, rate, pitch, (at, length) => Speaking?.Invoke(new SpokenPart(text, slow, at, length)), linkedCts.Token).ConfigureAwait(false)) return;
+#elif VF_APPLE
+            if (await _apple.Value.SpeakAsync(text, languageCode, rate, pitch, (at, length) => Speaking?.Invoke(new SpokenPart(text, slow, at, length)), linkedCts.Token).ConfigureAwait(false)) return;
 #endif
             var locale = await ResolveLocaleAsync(languageCode).ConfigureAwait(false);
             var options = new SpeechOptions

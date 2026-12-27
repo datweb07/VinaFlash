@@ -123,7 +123,7 @@ public sealed class BadgesPage : VfDataPage<BadgesData>
             var capture = await card.CaptureAsync();
             if (capture is null) return;
 
-            string path = Path.Combine(FileSystem.CacheDirectory, $"vinaflash_achievement_{Guid.NewGuid():N}.png");
+            string path = Path.Combine(AppFolders.Cache, $"vinaflash_achievement_{Guid.NewGuid():N}.png");
             await using (var file = File.Create(path))
             {
                 await capture.CopyToAsync(file, ScreenshotFormat.Png);

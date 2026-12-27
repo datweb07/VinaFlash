@@ -18,17 +18,19 @@ public sealed class AppController : ControllerBase
     public async Task<IActionResult> Latest([FromServices] IMemoryCache cache, [FromServices] IHttpClientFactory clients,
         [FromServices] IConfiguration configuration, CancellationToken ct)
     {
-        string? version = await cache.GetOrCreateAsync("latest-release", async entry =>
+        var release = await cache.GetOrCreateAsync("latest-release-files", async entry =>
         {
-            string? found = await FetchAsync(clients.CreateClient(), ct);
+            Release? found = await FetchAsync(clients.CreateClient(), ct);
             entry.AbsoluteExpirationRelativeToNow = found is null ? TimeSpan.FromMinutes(10) : TimeSpan.FromHours(1);
             return found;
         });
         string? web = configuration["Web:PublicUrl"]?.Trim().TrimEnd('/');
-        return Ok(new LatestAppDto(version, string.IsNullOrEmpty(web) ? null : $"{web}/download"));
+        return Ok(new LatestAppDto(release?.Version, string.IsNullOrEmpty(web) ? null : $"{web}/download", release?.Platforms));
     }
 
-    private static async Task<string?> FetchAsync(HttpClient http, CancellationToken ct)
+    private sealed record Release(string Version, IReadOnlyList<string> Platforms);
+
+    private static async Task<Release?> FetchAsync(HttpClient http, CancellationToken ct)
     {
         try
         {
@@ -38,7 +40,10 @@ public sealed class AppController : ControllerBase
             using var response = await http.SendAsync(request, ct);
             if (!response.IsSuccessStatusCode) return null;
             using var json = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
-            return json.RootElement.GetProperty("tag_name").GetString()?.TrimStart('v');
+            if (json.RootElement.GetProperty("tag_name").GetString()?.TrimStart('v') is not { Length: > 0 } version) return null;
+            // App chỉ báo bản mới khi có tệp cho đúng nền tảng của mình
+            var files = json.RootElement.GetProperty("assets").EnumerateArray().Select(a => a.GetProperty("name").GetString());
+            return new Release(version, AppPlatform.OfFiles(files));
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or KeyNotFoundException or TaskCanceledException && !ct.IsCancellationRequested)
         {

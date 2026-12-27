@@ -7,6 +7,7 @@
     xmlns:vm="clr-namespace:VinaFlash.Mobile.ViewModels"
     xmlns:notif="clr-namespace:VinaFlash.Application.Notifications;assembly=VinaFlash.Application"
     xmlns:components="clr-namespace:VinaFlash.Mobile.Components"
+    xmlns:services="clr-namespace:VinaFlash.Mobile.Services"
     x:DataType="vm:NotificationSettingsViewModel"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False"
@@ -53,7 +54,7 @@
                                 <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                                     <VerticalStackLayout Grid.Column="0">
                                         <Label Text="{x:Static strings:AppStrings.NhacHocHangNgay}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
-                                        <Label Text="{x:Static strings:AppStrings.MayNayTuNhacDungGio}" Style="{StaticResource VfCaption}" />
+                                        <Label Text="{x:Static services:ThisDevice.ReminderNote}" Style="{StaticResource VfCaption}" />
                                     </VerticalStackLayout>
                                     <components:VfToggleSwitch Grid.Column="1" Label="{x:Static strings:AppStrings.NhacHocHangNgay}" IsToggled="{Binding DailyReminderEnabled}" />
                                 </Grid>
@@ -148,7 +149,7 @@
                         </components:SurfaceCard>
 
                         <!-- Hướng dẫn Android Home Screen Widget -->
-                        <components:SurfaceCard>
+                        <components:SurfaceCard IsVisible="{x:Static services:ThisDevice.HasWidget}">
                             <VerticalStackLayout Spacing="6">
                                 <Label Text="{x:Static strings:AppStrings.TienIchManHinhChinh}" Style="{StaticResource VfHeading}" />
                                 <Label Text="{x:Static strings:AppStrings.NhanGiuManHinhChinhAndroid}"

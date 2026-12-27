@@ -1,6 +1,6 @@
 import { GITHUB_REPO } from "./public-config";
 
-export interface ReleaseFile { name: string; url: string; size: number; sha256: string | null; kind: "android" | "android-universal" | "windows" }
+export interface ReleaseFile { name: string; url: string; size: number; sha256: string | null; kind: "android" | "android-universal" | "windows" | "macos" | "ios" | "linux" }
 export interface Release { version: string; date: string; notes: string; url: string; files: ReleaseFile[] }
 
 interface GitHubRelease {
@@ -10,7 +10,19 @@ interface GitHubRelease {
 
 function kindOf(name: string): ReleaseFile["kind"] | null {
   if (/\.apk$/i.test(name)) return /universal/i.test(name) ? "android-universal" : "android";
+  if (/\.dmg$/i.test(name)) return "macos";
+  if (/\.ipa$/i.test(name)) return "ios";
+  if (/\.AppImage$/i.test(name)) return "linux";
   return /\.exe$/i.test(name) ? "windows" : null;
+}
+
+/** Máy đang xem trang. iPad tự nhận là Mac trong tên trình duyệt nên không phân biệt được ở đây, trang phải hỏi thêm số điểm chạm. */
+export function platformOf(agent: string): ReleaseFile["kind"] {
+  if (/iPhone|iPad|iPod/i.test(agent)) return "ios";
+  if (/Android/i.test(agent)) return "android";
+  if (/Windows/i.test(agent)) return "windows";
+  if (/Macintosh|Mac OS X/i.test(agent)) return "macos";
+  return /Linux|X11/i.test(agent) && !/CrOS/i.test(agent) ? "linux" : "android";
 }
 
 /** Bản phát hành chính thức, mới nhất trước. GitHub không trả lời thì trả null để trang vẫn mở được. */

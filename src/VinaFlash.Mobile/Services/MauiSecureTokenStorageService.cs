@@ -8,7 +8,8 @@ namespace VinaFlash.Mobile.Services;
 /// <summary>
 /// Lưu AccessToken và RefreshToken bằng SecureStorage (Keystore trên Android).
 /// Có fallback an toàn sang Preferences khi chạy Windows unpackaged (WindowsPackageType=None)
-/// không hỗ trợ WinRT SecureStorage.
+/// không hỗ trợ WinRT SecureStorage. iPhone và Mac dùng Keychain; bản chưa ký bị Keychain từ chối thì cất vào
+/// tệp mã hóa (<see cref="VinaFlash.Infrastructure.Local.Services.EncryptedFileStore"/>), không bao giờ ghi chữ thường.
 /// </summary>
 public sealed class MauiSecureTokenStorageService : ITokenStorageService
 {
@@ -91,6 +92,59 @@ public sealed class MauiSecureTokenStorageService : ITokenStorageService
         // URL Production được cố định qua ApiConfig.ProductionBaseUrl
     }
 
+#if VF_APPLE
+    private static readonly Lazy<VinaFlash.Infrastructure.Local.Services.EncryptedFileStore> Fallback = new(OpenFallback);
+
+    private static VinaFlash.Infrastructure.Local.Services.EncryptedFileStore OpenFallback()
+    {
+        string folder = Directory.CreateDirectory(Path.Combine(AppFolders.Data, "session")).FullName;
+        // Phiên đăng nhập không được theo bản sao lưu sang máy khác
+        Foundation.NSFileManager.SetSkipBackupAttribute(folder, true);
+        return new(folder);
+    }
+
+    private static async Task SetSecretAsync(string key, string value)
+    {
+        try
+        {
+            await SecureStorage.Default.SetAsync(key, value).ConfigureAwait(false);
+            // Keychain có thể nhận mà không giữ khi app chưa ký: đọc lại mới chắc
+            if (await SecureStorage.Default.GetAsync(key).ConfigureAwait(false) == value)
+            {
+                Fallback.Value.Remove(key);
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.GetType().Name);
+        }
+
+        Fallback.Value.Set(key, value);
+        // Giá trị cũ còn trong Keychain sẽ được đọc trước và làm phiên mới thành phiên cũ
+        try { SecureStorage.Default.Remove(key); } catch { }
+    }
+
+    private static async Task<string?> GetSecretAsync(string key)
+    {
+        // Có trong tệp nghĩa là lần ghi gần nhất Keychain đã từ chối, nên tệp mới là bản đúng
+        if (Fallback.Value.Get(key) is { Length: > 0 } saved) return saved;
+        try
+        {
+            return await SecureStorage.Default.GetAsync(key).ConfigureAwait(false) is { Length: > 0 } value ? value : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static void RemoveSecret(string key)
+    {
+        Fallback.Value.Remove(key);
+        try { SecureStorage.Default.Remove(key); } catch { }
+    }
+#else
     private static async Task SetSecretAsync(string key, string value)
     {
         try
@@ -134,4 +188,5 @@ public sealed class MauiSecureTokenStorageService : ITokenStorageService
 
         Preferences.Default.Remove(key);
     }
+#endif
 }

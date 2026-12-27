@@ -87,10 +87,10 @@ public sealed class WordTile : Grid
 
         Add(_body);
 
-        // Trên Windows chỉ nút thật mới nhận bàn phím và trình đọc màn hình.
+        // Trên máy tính chỉ nút thật mới nhận bàn phím và trình đọc màn hình.
         // Ô trên dòng trả lời giữ cử chỉ chạm vì nút sẽ chặn thao tác kéo
         GestureRecognizers.Remove(_tap);
-        if (IsPicked || !OperatingSystem.IsWindows())
+        if (IsPicked || !ThisDevice.IsDesktop)
         {
             GestureRecognizers.Add(_tap);
             return;

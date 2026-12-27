@@ -27,6 +27,9 @@ public static class MauiProgram
             {
                 handlers.AddHandler<Label, RoomyLabelHandler>();
                 handlers.AddHandler<Button, RoomyButtonHandler>();
+#if VF_APPLE
+                handlers.AddHandler<Entry, Platforms.Apple.EnglishEntryHandler>();
+#endif
             })
             .ConfigureFonts(fonts =>
             {
@@ -42,7 +45,7 @@ public static class MauiProgram
 #endif
 
         // 1. Đăng ký tầng Application + SQLite Local Infrastructure + Platform Services
-        var dbPath = Path.Combine(FileSystem.AppDataDirectory, "vinaflash.db3");
+        var dbPath = Path.Combine(AppFolders.Data, "vinaflash.db3");
         builder.Services.AddLocalInfrastructure(dbPath);
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(90) });
         builder.Services.AddSingleton<ITokenStorageService, MauiSecureTokenStorageService>();

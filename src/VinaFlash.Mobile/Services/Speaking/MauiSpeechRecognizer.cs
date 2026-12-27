@@ -7,7 +7,8 @@ namespace VinaFlash.Mobile.Services.Speaking;
 /// <summary>
 /// Triển khai <see cref="ISpeechRecognizer"/> theo Phương án (a):
 /// - Android: sử dụng Android.Speech.SpeechRecognizer sẵn có (miễn phí, xin quyền micro có giải thích trước).
-/// - Windows/Desktop: báo hỗ trợ fallback nhập tay/giả lập để dễ kiểm thử toàn bộ luồng Speaking.
+/// - iPhone, iPad, Mac: bộ nhận dạng của Apple, ưu tiên xử lý ngay trên máy.
+/// - Windows: báo hỗ trợ fallback nhập tay/giả lập để dễ kiểm thử toàn bộ luồng Speaking.
 /// </summary>
 public sealed class MauiSpeechRecognizer : ISpeechRecognizer
 {
@@ -31,6 +32,8 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
         {
 #if ANDROID
             return Android.Speech.SpeechRecognizer.IsRecognitionAvailable(Android.App.Application.Context);
+#elif VF_APPLE
+            return Platforms.Apple.AppleListener.IsSupported;
 #else
             return false;
 #endif
@@ -109,6 +112,28 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
         {
             await CleanupAndroidRecognizerAsync();
         }
+#elif VF_APPLE
+        // Hệ thống tự hiện lời giải thích (Info.plist) và chỉ hỏi một lần; đã từ chối thì phải vào Cài đặt
+        if (!await AllowedAsync<Permissions.Microphone>() || !await AllowedAsync<Permissions.Speech>())
+        {
+            return new SpeechRecognitionResult(false, string.Empty, "MICROPHONE_PERMISSION_DENIED", AppStrings.QuyenMicroDaBiTatVinh, PermissionDeniedPermanently: true);
+        }
+
+        if (!IsNativeSpeechSupported) return new SpeechRecognitionResult(false, string.Empty, "SPEECH_SERVICE_UNAVAILABLE", AppStrings.ThietBiChuaBatDichVu);
+
+        using var quiet = _gate.Hold();
+        await CancelAsync();
+        var limit = _activeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 3, 60)));
+        using var listener = new Platforms.Apple.AppleListener(locale);
+        string? heard = await listener.ListenAsync(onRmsLevelChanged, limit.Token);
+        onRmsLevelChanged?.Invoke(0.05);
+        return heard switch
+        {
+            null => new SpeechRecognitionResult(false, string.Empty, "NOT_RECOGNIZED", AppStrings.KhongTheNhanDangGiongNoi),
+            "" => new SpeechRecognitionResult(false, string.Empty, "NO_MATCH", AppStrings.KhongNgheThayGiongNoiHay),
+            _ => new SpeechRecognitionResult(true, heard)
+        };
 #else
         await Task.CompletedTask;
         return new SpeechRecognitionResult(
@@ -137,6 +162,11 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
         await Task.CompletedTask;
 #endif
     }
+
+#if VF_APPLE
+    private static async Task<bool> AllowedAsync<TPermission>() where TPermission : Permissions.BasePermission, new() =>
+        await MainThread.InvokeOnMainThreadAsync(Permissions.RequestAsync<TPermission>) == PermissionStatus.Granted;
+#endif
 
 #if ANDROID
     private async Task<(bool Granted, bool DeniedPermanently, string Message)> EnsureMicrophonePermissionAsync()

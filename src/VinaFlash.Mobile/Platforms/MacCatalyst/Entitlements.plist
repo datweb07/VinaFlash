@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Không bật App Sandbox cho bản tải từ trang web: bản tự ký đổi dấu vân tay sau mỗi lần cập nhật,
+	     macOS sẽ coi là app khác và chặn thư mục dữ liệu cũ. Bản gửi Mac App Store phải bật (xem docs/da-nen-tang/APP_STORE.md). -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+</dict>
+</plist>

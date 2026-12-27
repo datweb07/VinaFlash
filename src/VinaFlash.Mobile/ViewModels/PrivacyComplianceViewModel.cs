@@ -183,7 +183,7 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
             }
 
             string json = JsonSerializer.Serialize(res.Value, PrettyJson);
-            string filePath = Path.Combine(FileSystem.CacheDirectory, $"vinaflash_my_data_{DateTime.UtcNow:yyyyMMdd_HHmm}.json");
+            string filePath = Path.Combine(AppFolders.Cache, $"vinaflash_my_data_{DateTime.UtcNow:yyyyMMdd_HHmm}.json");
             await File.WriteAllTextAsync(filePath, json);
 
             await Share.Default.RequestAsync(new ShareFileRequest

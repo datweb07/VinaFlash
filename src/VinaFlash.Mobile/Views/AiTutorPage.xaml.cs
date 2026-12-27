@@ -18,6 +18,9 @@ public partial class AiTutorPage : ContentPage
     public AiTutorPage(AiTutorViewModel viewModel, ITextToSpeechService voice, ISpeechRecognizer ears)
     {
         InitializeComponent();
+#if VF_APPLE
+        Platforms.Apple.EdgeBack.Guard(this);
+#endif
         _viewModel = viewModel;
         BindingContext = _viewModel;
         _viewModel.Updated += ShowLatest;

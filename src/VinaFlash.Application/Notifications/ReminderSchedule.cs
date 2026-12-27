@@ -20,6 +20,16 @@ public static class ReminderSchedule
     }
 
     /// <summary>
+    /// Các lần nhắc học của nhiều ngày tới. Dùng cho máy không cho app chạy lúc tới giờ (iPhone, Mac) nên phải hẹn sẵn
+    /// từng ngày; mỗi lần mở app hoặc học xong thì hẹn lại từ đầu.
+    /// </summary>
+    public static IReadOnlyList<DateTimeOffset> DailyAhead(DateTimeOffset now, TimeOnly time, bool studiedToday, int days)
+    {
+        var first = NextDaily(now, time, studiedToday);
+        return Enumerable.Range(0, Math.Max(0, days)).Select(i => first.AddDays(i)).ToList();
+    }
+
+    /// <summary>
     /// Nhắc giữ chuỗi vào tối ngày ngay sau lần học cuối, khi chuỗi từ 2 ngày. Không lặp lại:
     /// qua ngày đó thì chuỗi đã đứt, nhắc "giữ chuỗi" nữa là sai.
     /// </summary>

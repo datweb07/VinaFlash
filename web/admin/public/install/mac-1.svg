@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" role="img" aria-label="Kéo VinaFlash vào thư mục Applications" font-family="-apple-system, Segoe UI, Roboto, sans-serif">
+  <title>Kéo VinaFlash vào thư mục Applications</title>
+  <rect width="560" height="250" rx="20" fill="#E8F1F8"/>
+  <rect x="60" y="30" width="440" height="190" rx="14" fill="#fff"/>
+  <circle cx="82" cy="50" r="6" fill="#FF5F57"/><circle cx="102" cy="50" r="6" fill="#FEBC2E"/><circle cx="122" cy="50" r="6" fill="#28C840"/>
+  <rect x="120" y="90" width="72" height="72" rx="18" fill="#58CC02"/><text x="156.0" y="140.4" font-size="40" font-weight="800" fill="#fff" text-anchor="middle">V</text>
+  <text x="156" y="190" font-size="15" fill="#3C3C3C" text-anchor="middle">VinaFlash</text>
+  <path d="M215 126h110m-18-16 20 16-20 16" fill="none" stroke="#FF4B4B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M352 98h28l10 12h46v52h-84z" fill="#4AA8E8"/><path d="M352 116h84v46h-84z" fill="#6FC0F5"/>
+  <text x="394" y="190" font-size="15" fill="#3C3C3C" text-anchor="middle">Applications</text>
+</svg>

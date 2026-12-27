@@ -18,6 +18,9 @@ public partial class RichContentLibraryPage : ContentPage, IQueryAttributable
     public RichContentLibraryPage(RichContentLibraryViewModel viewModel)
     {
         InitializeComponent();
+#if VF_APPLE
+        Platforms.Apple.EdgeBack.Guard(this);
+#endif
         _viewModel = viewModel;
         BindingContext = _viewModel;
         _viewModel.PropertyChanged += (_, e) =>

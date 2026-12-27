@@ -61,6 +61,7 @@ public sealed class RewardCeremonyPage : ContentPage, ICelebration<bool>
         _script = script;
         _sound = sound;
         _haptic = haptic;
+        this.CoverScreen();
         BackgroundColor = Colors.Transparent;
         _root.BackgroundColor = ThemeTokenHelper.Get("CelebrationScrimColor");
         _root.Opacity = 0;

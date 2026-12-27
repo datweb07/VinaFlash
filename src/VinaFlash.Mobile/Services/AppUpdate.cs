@@ -21,6 +21,7 @@ public static class AppUpdate
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
             var latest = await http.GetFromJsonAsync<LatestAppDto>($"{ApiConfig.BaseUrl}/api/app/latest");
             if (latest?.DownloadUrl is null || !AppVersion.IsNewer(latest.Version, AppInfo.Current.VersionString)) return;
+            if (!AppPlatform.HasFileFor(latest, ThisDevice.Platform)) return;
             if (Preferences.Default.Get(AskedKey, "") == latest.Version) return;
 
             await MainThread.InvokeOnMainThreadAsync(async () =>
@@ -42,7 +43,7 @@ public static class AppUpdate
 
     private static bool FromStore()
     {
-#if VF_DEV
+#if VF_DEV || VF_APPSTORE
         return true;
 #elif ANDROID
         var context = Android.App.Application.Context;
@@ -55,6 +56,8 @@ public static class AppUpdate
             or "com.sec.android.app.samsungapps" or "com.android.vending";
 #elif WINDOWS
         return AppInfo.Current.PackagingModel == AppPackagingModel.Packaged;
+#elif VF_APPLE
+        return false; // bản gửi App Store có cờ VF_APPSTORE riêng ở trên
 #else
         return true;
 #endif

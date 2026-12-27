@@ -3,6 +3,9 @@ namespace VinaFlash.Mobile.Components;
 /// <summary>Trang con trượt vào, đổi tab mờ chéo. Thay cho hiệu ứng có sẵn của hệ thống để mọi máy chuyển trang như nhau.</summary>
 public static class PageTransitions
 {
+    /// <summary>Bề ngang dễ đọc nhất của một trang trên máy tính bảng và máy Mac.</summary>
+    private const double Readable = 760;
+
     public static void Attach(Shell shell)
     {
         shell.DescendantAdded += (_, e) =>
@@ -10,6 +13,10 @@ public static class PageTransitions
 #if ANDROID
             if (e.Element is ContentPage { Content: { } content }) Platforms.Android.EarlyInsets.Attach(content);
 #endif
+            // Màn hình rộng: trang gom vào giữa, chữ không chạy dài hết màn hình. Lớp phủ thì vẫn che kín
+            if (ThisDevice.IsWide && e.Element is ContentPage { Content: { } wide } and not VfOverlayPage) wide.MaximumWidthRequest = Readable;
+            // iPhone và Mac đã có cảnh trượt trang của hệ thống, đi liền với cử chỉ vuốt từ mép
+            if (ThisDevice.IsApple) return;
             // Trang con nằm thẳng trong mục của Shell; trang tab nằm trong ShellContent
             if (e.Element is ContentPage { Content: { } body, Parent: ShellSection }) SlideWhenShown(body);
         };

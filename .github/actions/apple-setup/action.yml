@@ -1,0 +1,29 @@
+name: Chuẩn bị máy Mac
+description: Chọn đúng Xcode, .NET và bộ công cụ iOS, macOS. Ba phiên bản phải khớp nhau nên chỉ ghi ở đây.
+
+# Xcode 26.6 đi với bộ công cụ 10.0.401. Đổi một số thì đổi cả hai, xem bảng ở https://github.com/dotnet/macios/releases
+# Từ Xcode 27, app dựng ra phải khai UIScene, nếu không sẽ sập lúc mở. Đọc docs/da-nen-tang/QUYET_DINH.md trước khi nâng.
+runs:
+  using: composite
+  steps:
+    - name: Chọn Xcode
+      shell: bash
+      run: |
+        sudo xcode-select -s /Applications/Xcode_26.6.app
+        xcodebuild -version
+
+    - name: Cài .NET SDK
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.4xx
+
+    - name: Lưu gói NuGet giữa các lần chạy
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: nuget-apple-${{ hashFiles('src/**/*.csproj') }}
+        restore-keys: nuget-apple-
+
+    - name: Cài bộ công cụ iOS và macOS
+      shell: bash
+      run: dotnet workload install maui-ios maui-maccatalyst --version 10.0.401

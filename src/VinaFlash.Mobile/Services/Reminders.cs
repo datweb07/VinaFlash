@@ -9,7 +9,7 @@ namespace VinaFlash.Mobile.Services;
 public sealed record LocalAlarm(int Id, DateTimeOffset At, string Title, string Body, string Channel, string Route);
 
 /// <summary>
-/// Lời nhắc do chính máy hẹn (Android): nhắc học, giữ chuỗi, sự kiện sắp hết. Trạng thái nằm trong Preferences
+/// Lời nhắc do chính máy hẹn (Android, iPhone, Mac): nhắc học, giữ chuỗi, sự kiện sắp hết. Trạng thái nằm trong Preferences
 /// để sau khi khởi động lại máy có thể dựng lại toàn bộ mà không cần mở app.
 /// </summary>
 public static class Reminders
@@ -77,8 +77,26 @@ public static class Reminders
         {
             System.Diagnostics.Debug.WriteLine(ex.Message);
         }
+#elif VF_APPLE
+        try
+        {
+            Platforms.Apple.AppleReminders.Replace(Plan(DateTimeOffset.Now).SelectMany(Ahead));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message);
+        }
 #endif
     }
+
+#if VF_APPLE
+    // Máy Apple không cho app chạy lúc tới giờ để hẹn lần sau, nên hẹn sẵn hai tuần. Lâu hơn thế không mở app thì thôi nhắc
+    private const int DaysAhead = 14;
+
+    private static IEnumerable<LocalAlarm> Ahead(LocalAlarm alarm) => alarm.Id == DailyId
+        ? ReminderSchedule.DailyAhead(DateTimeOffset.Now, TimeOnly.FromDateTime(alarm.At.LocalDateTime), StudiedToday, DaysAhead).Select(at => alarm with { At = at })
+        : [alarm];
+#endif
 
     private static List<LocalAlarm> Plan(DateTimeOffset now)
     {

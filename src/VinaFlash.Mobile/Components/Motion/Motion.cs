@@ -171,6 +171,8 @@ public static class Motion
     {
 #if ANDROID
         return view.Handler?.PlatformView is not Android.Views.View native || native.GetGlobalVisibleRect(new Android.Graphics.Rect());
+#elif VF_APPLE
+        return Platforms.Apple.Screen.IsVisible(view);
 #else
         return true;
 #endif

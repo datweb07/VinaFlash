@@ -38,6 +38,8 @@ public sealed class MauiReduceMotionService : IReduceMotionService
 #elif WINDOWS
                 var uiSettings = new Windows.UI.ViewManagement.UISettings();
                 return !uiSettings.AnimationsEnabled;
+#elif VF_APPLE
+                return UIKit.UIAccessibility.IsReduceMotionEnabled;
 #endif
             }
             catch

@@ -49,7 +49,7 @@ public static class StreakShareCard
         if (!string.IsNullOrWhiteSpace(user?.DisplayName)) Write(user.DisplayName, 46, 1222, "OnColor");
         Write("VinaFlash", 38, 1304, "GoldLight");
 
-        string path = Path.Combine(FileSystem.CacheDirectory, $"vinaflash_streak_{days}.png");
+        string path = Path.Combine(AppFolders.Cache, $"vinaflash_streak_{days}.png");
         using var image = surface.Snapshot();
         using var png = image.Encode(SKEncodedImageFormat.Png, 95);
         await using var file = File.Create(path);

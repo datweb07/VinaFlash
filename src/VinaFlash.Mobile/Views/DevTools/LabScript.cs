@@ -107,6 +107,9 @@ internal static class LabScript
                 case "answer":
                     await AnswerAsync(arg);
                     break;
+                case "key":
+                    Mark($"key {Services.Keyboarding.Press(Enum.Parse<VinaFlash.Application.Exercises.LessonKey>(arg), false)}");
+                    break;
                 case "notlisten":
                     await Lesson().SkipListeningCommand.ExecuteAsync(null);
                     break;
@@ -342,6 +345,11 @@ internal static class LabScript
                     var welcome = Shell.Current.CurrentPage;
                     var show = welcome.GetType().GetMethod("Show", BindingFlags.Instance | BindingFlags.NonPublic)!;
                     show.Invoke(welcome, [Enum.ToObject(show.GetParameters()[0].ParameterType, int.Parse(arg))]);
+                    break;
+                case "welcomed":
+                    // Coi như đã qua phần chào mừng rồi về lộ trình, để chụp các trang như người đang học
+                    IPlatformApplication.Current!.Services.GetRequiredService<Services.IAppPreferencesService>().OnboardingCompleted = arg == "1";
+                    if (Shell.Current.CurrentPage is OnboardingPage) await Shell.Current.GoToAsync("..", animate: false);
                     break;
                 case "react":
                     // Bảng tin giả: bung dải cảm xúc của dòng đầu

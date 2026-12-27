@@ -104,7 +104,7 @@ public sealed class SettingsPage : VfPage
             Service<ISoundEffectService>().Play(SoundEffect.Correct);
         });
         if (silent) Body.Add(Styled(AppStrings.MayDangImLang, "VfCaption"));
-        Toggle(AppStrings.Haptic, preferences.HapticEnabled, v =>
+        if (ThisDevice.CanVibrate) Toggle(AppStrings.Haptic, preferences.HapticEnabled, v =>
         {
             preferences.HapticEnabled = v;
             Service<IHapticFeedbackService>().Play(HapticEffect.Milestone);

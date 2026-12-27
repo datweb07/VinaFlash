@@ -1,5 +1,6 @@
 using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Platform;
+using ContentView = Microsoft.Maui.Controls.ContentView;
 
 namespace VinaFlash.Mobile.Components;
 
@@ -89,6 +90,15 @@ internal sealed class VfToastView : ContentView
         native.VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Top;
         root.Children.Add(native);
         toast.Dismissed += () => root.Children.Remove(native);
+#elif VF_APPLE
+        if ((page.Handler.PlatformView as UIKit.UIView)?.Window is not { } root) return null;
+        var native = toast.ToPlatform(context);
+        double top = root.SafeAreaInsets.Top, width = root.Bounds.Width;
+        double height = ((IView)toast).Measure(width, double.PositiveInfinity).Height;
+        native.Frame = new CoreGraphics.CGRect(0, top, width, height);
+        native.AutoresizingMask = UIKit.UIViewAutoresizing.FlexibleWidth;
+        root.AddSubview(native);
+        toast.Dismissed += native.RemoveFromSuperview;
 #endif
         toast.Dismissed += () => page.RemoveLogicalChild(toast);
         toast.Loaded += (_, _) => Safely.Run(() => toast.RunAsync());
