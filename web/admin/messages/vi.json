@@ -2077,6 +2077,14 @@
           "a": "Chưa hợp. App dạy tiếng Anh cho người Việt, giao diện và lời giải thích đều bằng tiếng Việt."
         }
       },
+      "members": {
+        "title": "Thành viên VinaFlash",
+        "photo": "Ảnh chân dung nhà sáng lập VinaFlash",
+        "role": "Nhà sáng lập",
+        "name": "Nhà sáng lập VinaFlash",
+        "job": "Lập trình viên chính và bảo trì",
+        "text": "Định hướng và phát triển sản phẩm số về giáo dục của người Việt."
+      },
       "last": {
         "title": "Bài đầu tiên chỉ mất vài phút"
       }

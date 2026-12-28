@@ -170,6 +170,20 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section id="members" className="scroll-mt-20 border-t-2 border-[var(--border-subtle)] px-5 py-16 text-center sm:py-20">
+        <p className="text-sm font-bold uppercase tracking-[0.14em] text-[var(--web-link)]">VinaFlash</p>
+        <h2 className={cn(H2, "mt-2")}>{t("members.title")}</h2>
+        <figure className="mx-auto mt-8 max-w-sm">
+          <Image src="/members/founder.webp" alt={t("members.photo")} width={512} height={512} sizes="144px" className="mx-auto h-36 w-36 rounded-full object-cover ring-4 ring-[var(--border-subtle)]" />
+          <figcaption className="mt-5">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--web-link)]">{t("members.role")}</p>
+            <h3 className="mt-2 text-xl font-extrabold">{t("members.name")}</h3>
+            <p className="mt-1 font-bold">{t("members.job")}</p>
+            <p className="mt-2 text-balance leading-relaxed text-[var(--web-soft)]">{t("members.text")}</p>
+          </figcaption>
+        </figure>
+      </section>
+
       <section className="bg-[var(--web-primary)] text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-x-10 gap-y-6 px-5 pt-10 md:flex-row">
           <Image src="/flashy/celebrate.svg" alt="" width={200} height={200} unoptimized className="order-last h-auto w-40 md:order-first md:w-52" />

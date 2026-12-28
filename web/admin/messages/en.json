@@ -2077,6 +2077,14 @@
           "a": "Probably not. The app teaches English to Vietnamese speakers, and its interface and explanations are all in Vietnamese."
         }
       },
+      "members": {
+        "title": "The people behind VinaFlash",
+        "photo": "Portrait of the founder of VinaFlash",
+        "role": "Founder",
+        "name": "Founder of VinaFlash",
+        "job": "Lead developer and maintainer",
+        "text": "Shaping and building digital education products made by Vietnamese people."
+      },
       "last": {
         "title": "The first lesson takes a few minutes"
       }
