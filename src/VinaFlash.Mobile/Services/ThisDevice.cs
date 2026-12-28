@@ -26,8 +26,8 @@ public static class ThisDevice
     /// <summary>Có tiện ích chuỗi ngày ngoài màn hình chính.</summary>
     public static bool HasWidget { get; } = OperatingSystem.IsAndroid();
 
-    /// <summary>Màn hình rộng: nội dung gom vào giữa cho dễ đọc. Windows giữ bố cục đang có.</summary>
-    public static bool IsWide => OperatingSystem.IsMacCatalyst() || (IsApple && DeviceInfo.Current.Idiom == DeviceIdiom.Tablet);
+    /// <summary>Màn hình rộng: nội dung gom vào giữa cho dễ đọc, nút không kéo dài hết màn hình máy tính.</summary>
+    public static bool IsWide => IsDesktop || (IsApple && DeviceInfo.Current.Idiom == DeviceIdiom.Tablet);
 
     /// <summary>Có được bán kim cương và gói bằng chuyển khoản không. App Store buộc dùng cách mua của Apple nên bản đó phải ẩn hết.</summary>
     public static bool MaySell =>

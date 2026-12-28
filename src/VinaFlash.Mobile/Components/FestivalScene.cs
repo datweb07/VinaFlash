@@ -29,10 +29,9 @@ public sealed class FestivalScene : IDrawable
     public void Draw(ICanvas canvas, RectF rect)
     {
         float scale = Math.Max(rect.Width / W, rect.Height / H);
-        canvas.SaveState();
         // Neo đáy cảnh, cắt bớt phần trời nếu khung thấp hơn
-        canvas.Translate((rect.Width - W * scale) / 2, rect.Height - H * scale);
-        canvas.Scale(scale, scale);
+        float left = (rect.Width - W * scale) / 2, top = rect.Height - H * scale;
+        Enter();
         if (Reveal < 1)
         {
             Scene(canvas, LitBefore);
@@ -45,10 +44,11 @@ public sealed class FestivalScene : IDrawable
             _ring.Dispose();
             _ring = new PathF();
             _ring.AppendCircle(W / 2, 165, radius);
-            canvas.SaveState();
-            canvas.ClipPath(_ring);
+            canvas.RestoreState();
+            Enter(_ring);
             Scene(canvas, Lit);
             canvas.RestoreState();
+            Enter();
             canvas.StrokeColor = C("#FFF4C2");
             canvas.StrokeSize = 5 * (1 - Reveal);
             canvas.Alpha = 1 - Reveal;
@@ -61,6 +61,14 @@ public sealed class FestivalScene : IDrawable
         }
 
         canvas.RestoreState();
+
+        void Enter(PathF? clip = null)
+        {
+            canvas.SaveState();
+            if (clip is not null) canvas.ClipTo(clip, left, top, scale);
+            canvas.Translate(left, top);
+            canvas.Scale(scale, scale);
+        }
     }
 
     private void Scene(ICanvas canvas, int lit)

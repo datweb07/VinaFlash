@@ -55,6 +55,10 @@ public sealed class LocalSyncService : ISyncService
             return new SyncSummaryDto(false, "Vui lòng đăng nhập để đồng bộ dữ liệu.", LastSyncedAtUtc);
         }
 
+        // Người khác vừa đăng nhập trên máy này: cất dữ liệu của người cũ trước khi gửi hay nhận bất cứ gì
+        if (await _tokenStorage.GetCachedUserAsync().ConfigureAwait(false) is { } current && await _dbContext.ClaimAsync(current.Id, ct).ConfigureAwait(false))
+            _tokenStorage.SetLastSyncedAtUtc(null);
+
         var sinceUtc = _tokenStorage.GetLastSyncedAtUtc();
 
         // 1. Lấy delta local kể từ lần đồng bộ trước

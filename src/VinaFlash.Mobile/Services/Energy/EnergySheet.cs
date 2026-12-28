@@ -88,8 +88,11 @@ public static class EnergySheet
                         Service<IHapticFeedbackService>().Play(HapticEffect.Success);
                         Show(now);
                         _ = Service<IHomeSnapshotService>().RefreshAsync(force: true);
+                        var wallet = Service<IApiClient>().GetWalletAsync();
                         await Task.Delay((int)MotionTokens.Progress + 400);
                         await Service<IVfOverlayService>().CloseSheetAsync();
+                        // Số xu trên thanh đầu trang phải trừ ngay, không đợi lần mở trang sau
+                        if ((await wallet).Value is { } left) await Service<ILocalWalletRepository>().SaveSnapshotAsync(left);
                     }
                     finally
                     {

@@ -413,6 +413,9 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             _lesson = await _learningRepository.GetLessonDetailAsync(lessonId);
             // Câu app chưa biết làm hoặc dữ liệu hỏng thì bỏ ngay từ đầu, để tổng số câu và điểm vẫn công bằng
             if (_lesson is not null) _lesson = _lesson with { Exercises = [.. _lesson.Exercises.Where(e => ExerciseInput.IsPlayable(e.Type, e.PayloadJson))] };
+            // Máy tính Windows không nghe được người nói: câu luyện nói ở đó chỉ còn một nút micro bấm không ra gì
+            if (_lesson is not null && !_speechRecognizer.IsNativeSpeechSupported && _lesson.Exercises.Any(e => e.Type != ExerciseType.Speaking))
+                _lesson = _lesson with { Exercises = [.. _lesson.Exercises.Where(e => e.Type != ExerciseType.Speaking)] };
             if (_lesson is null || _lesson.Exercises.Count == 0)
             {
                 ErrorMessage = AppStrings.KhongTimThayNoiDungBai;

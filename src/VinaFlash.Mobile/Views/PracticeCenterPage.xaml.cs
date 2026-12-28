@@ -48,6 +48,7 @@ public partial class PracticeCenterPage : ContentPage, IQueryAttributable
     private void OnQuestionLoaded(bool first)
     {
         Feedback.Hide();
+        Safely.Run(() => Keyboarding.StartTypingAsync(this));
         if (first) return;
         Dispatcher.Dispatch(() =>
         {

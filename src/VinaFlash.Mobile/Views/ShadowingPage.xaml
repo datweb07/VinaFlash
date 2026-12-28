@@ -54,7 +54,7 @@
                 <!-- Sóng âm & Đếm ngược -->
                 <components:SurfaceCard>
                     <VerticalStackLayout Spacing="12" HorizontalOptions="Fill">
-                        <GraphicsView x:Name="WaveformView"
+                        <GraphicsView x:Name="WaveformView" IsVisible="{Binding CanRecord}"
                                       HeightRequest="56"
                                       HorizontalOptions="Fill" />
 
@@ -62,7 +62,7 @@
                                Style="{StaticResource VfCaption}"
                                HorizontalTextAlignment="Center" />
 
-                        <components:PrimaryButton Text="{Binding MicButtonText}"
+                        <components:PrimaryButton Text="{Binding MicButtonText}" IsVisible="{Binding CanRecord}"
                                                   Tone="Accent"
                                                   Command="{Binding ToggleListenCommand}" />
 
@@ -130,7 +130,7 @@
                 </components:SurfaceCard>
 
                 <!-- Nghe lại giọng mình để so sánh với TTS (ghi âm tạm, tự xóa khi rời màn) -->
-                <components:SurfaceCard>
+                <components:SurfaceCard IsVisible="{Binding CanRecord}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{x:Static strings:AppStrings.SoSanhVoiGiongMau}" Style="{StaticResource VfHeading}" />
                         <Label Text="{x:Static strings:AppStrings.BanGhiAmChiLuuTam}"

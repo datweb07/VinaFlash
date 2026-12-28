@@ -22,21 +22,18 @@ internal sealed class JarArt : IDrawable
     {
         float k = Math.Min(area.Width, area.Height) / 100;
         if (k <= 0) return;
-        canvas.SaveState();
-        canvas.Translate(area.Center.X - 50 * k, area.Center.Y - 50 * k);
-        canvas.Scale(k, k);
-        canvas.StrokeLineCap = LineCap.Round;
-
+        float x = area.Center.X - 50 * k, y = area.Center.Y - 50 * k;
+        Enter();
         canvas.FillColor = ClayDark;
         canvas.FillPath(Belly(4));
         canvas.FillColor = Clay;
         canvas.FillPath(Belly(0));
 
         // Ô nhìn vào lòng chum
-        canvas.SaveState();
+        canvas.RestoreState();
         var window = new PathF();
         window.AppendEllipse(20, 34, 60, 50);
-        canvas.ClipPath(window);
+        Enter(window);
         canvas.FillColor = Hollow;
         canvas.FillRectangle(18, 32, 64, 54);
         float level = IsUnlimited ? 1 : Math.Clamp(Level, 0, 1);
@@ -48,6 +45,7 @@ internal sealed class JarArt : IDrawable
         }
 
         canvas.RestoreState();
+        Enter();
         canvas.StrokeColor = ClayLight;
         canvas.StrokeSize = 3;
         canvas.DrawEllipse(20, 34, 60, 50);
@@ -65,6 +63,15 @@ internal sealed class JarArt : IDrawable
 
         if (IsUnlimited) Infinity(canvas);
         canvas.RestoreState();
+
+        void Enter(PathF? clip = null)
+        {
+            canvas.SaveState();
+            if (clip is not null) canvas.ClipTo(clip, x, y, k);
+            canvas.Translate(x, y);
+            canvas.Scale(k, k);
+            canvas.StrokeLineCap = LineCap.Round;
+        }
     }
 
     private static PathF Belly(float drop)

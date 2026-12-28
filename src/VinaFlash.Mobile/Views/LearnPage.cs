@@ -127,7 +127,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             Content = _arrow
         };
         _jumpFace.SetAppThemeColor(BackgroundColorProperty, ThemeTokenHelper.Get("CanvasLight"), ThemeTokenHelper.Get("SurfaceElevatedDark"));
-        var jumpButton = new Button { BackgroundColor = Colors.Transparent, Command = new Command(() => ScrollToCurrent(animate: true)) };
+        var jumpButton = new Button { BackgroundColor = Colors.Transparent, Command = new Command(() => ScrollToCurrent(animate: true, keys: true)) };
         SemanticProperties.SetDescription(jumpButton, AppStrings.VeBaiDangHoc);
         PressBehavior.Attach(jumpButton, _jumpFace);
         _jump = new Grid
@@ -403,12 +403,22 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         _arrow.Fill = new SolidColorBrush(ThemeTokenHelper.Themed(tone == "Secondary" ? "SecondaryText" : "PrimaryShadow"));
     }
 
-    private void ScrollToCurrent(bool animate)
+    private void ScrollToCurrent(bool animate, bool keys = false)
     {
         int index = _viewModel.CurrentIndex;
         if (index < 0) return;
-        _road.ScrollTo(index, position: ScrollToPosition.Center, animate: animate);
+        CenterOn(index, animate, keys);
         ShowJump(0);
+    }
+
+    private void CenterOn(int index, bool animate, bool keys = false)
+    {
+#if WINDOWS
+        // Thanh tab nổi trên đáy danh sách
+        Platforms.Windows.ListScroll.Center(_road, index, animate, covered: 104, keys);
+#else
+        _road.ScrollTo(index, position: ScrollToPosition.Center, animate: animate);
+#endif
     }
 
     private Task ShowGuideAsync() => _visibleUnit is { } unit ? Shell.Current.GoToAsync($"unit-guide?unit={unit.UnitId}") : Task.CompletedTask;
@@ -472,7 +482,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         foreach (var cell in _cells.Where(c => c != opened)) cell.ClosePopover();
         // Khung mở ở mép dưới thì kéo lên khỏi thanh tab
         int index = _viewModel.Items.ToList().IndexOf((RoadItem)opened.BindingContext);
-        if (index >= _last - 2) Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(60), () => _road.ScrollTo(index, position: ScrollToPosition.Center));
+        if (index >= _last - 2) Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(60), () => CenterOn(index, animate: true));
     }
 
     private async Task OpenChestAsync(Guid unitId)

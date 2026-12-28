@@ -1,12 +1,14 @@
 using VinaFlash.Mobile.Components;
+using VinaFlash.Application.Exercises;
 using VinaFlash.Domain.Enums;
+using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.Services.Rewards;
 using VinaFlash.Mobile.ViewModels;
 using VinaFlash.Application.Effects;
 
 namespace VinaFlash.Mobile.Views;
 
-public partial class StudyPage : ContentPage
+public partial class StudyPage : ContentPage, IKeyTarget
 {
     private readonly StudyViewModel _viewModel;
     private readonly IHapticFeedbackService _haptic;
@@ -21,6 +23,29 @@ public partial class StudyPage : ContentPage
         WatchForFinish(viewModel);
         _viewModel = viewModel;
         BindingContext = _viewModel;
+    }
+
+    /// <summary>Phím cách hoặc Enter lật thẻ; lật rồi thì 1 đến 4 là bốn nút chấm, từ trái sang.</summary>
+    public bool OnKey(LessonKey key, bool typing)
+    {
+        if (typing || !_viewModel.HasActiveCard) return false;
+        if (key is LessonKey.Space or LessonKey.Enter)
+        {
+            if (!_viewModel.IsFlipped) _viewModel.FlipCardCommand.Execute(null);
+            return true;
+        }
+
+        ReviewRating? rating = key switch
+        {
+            LessonKey.One => ReviewRating.Again,
+            LessonKey.Two => ReviewRating.Hard,
+            LessonKey.Three => ReviewRating.Good,
+            LessonKey.Four => ReviewRating.Easy,
+            _ => null
+        };
+        if (rating is not { } chosen || !_viewModel.IsFlipped || !_viewModel.RateCardCommand.CanExecute(chosen)) return false;
+        _viewModel.RateCardCommand.Execute(chosen);
+        return true;
     }
 
     protected override void OnAppearing()

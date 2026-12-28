@@ -29,19 +29,24 @@ public sealed class AvatarCanvasDrawable : IDrawable
         float size = MathF.Min(dirtyRect.Width, dirtyRect.Height);
         if (size <= 0) return;
 
-        canvas.SaveState();
-        canvas.Translate(dirtyRect.Center.X - size / 2, dirtyRect.Center.Y - size / 2);
-        canvas.Scale(size / AvatarArt.Size, size / AvatarArt.Size);
-        canvas.StrokeLineCap = LineCap.Round;
-        canvas.StrokeLineJoin = LineJoin.Round;
-
+        float x = dirtyRect.Center.X - size / 2, y = dirtyRect.Center.Y - size / 2, scale = size / AvatarArt.Size;
         var shapes = _shapes ??= AvatarArt.Compose(_config);
         canvas.SaveState();
-        canvas.ClipPath(Shape(AvatarArt.Disc));
-        foreach (var shape in shapes.Where(s => !s.Over)) Paint(canvas, shape);
+        canvas.ClipTo(Shape(AvatarArt.Disc), x, y, scale);
+        PaintAll(over: false);
         canvas.RestoreState();
-        foreach (var shape in shapes.Where(s => s.Over)) Paint(canvas, shape);
+        canvas.SaveState();
+        PaintAll(over: true);
         canvas.RestoreState();
+
+        void PaintAll(bool over)
+        {
+            canvas.Translate(x, y);
+            canvas.Scale(scale, scale);
+            canvas.StrokeLineCap = LineCap.Round;
+            canvas.StrokeLineJoin = LineJoin.Round;
+            foreach (var shape in shapes.Where(s => s.Over == over)) Paint(canvas, shape);
+        }
     }
 
     private static void Paint(ICanvas canvas, AvatarShape shape)

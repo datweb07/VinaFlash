@@ -73,7 +73,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
 
         if (data.Requests > 0)
         {
-            rows.Add(() => Link(VfIcons.AddFriend, AppStrings.LoiMoiKetBan, "friends", data.Requests));
+            rows.Add(() => Link(VfIcons.AddFriend, AppStrings.LoiMoiKetBan, "friends?tab=requests", data.Requests));
         }
 
         if (data.Gifts.Count > 0)

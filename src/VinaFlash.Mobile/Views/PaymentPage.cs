@@ -247,7 +247,7 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
 
     private async Task CancelAsync()
     {
-        if (!await Dialogs.ConfirmAsync(AppStrings.HuyDonHoi, AppStrings.HuyDonMoTa, AppStrings.HuyDon, AppStrings.Later)) return;
+        if (!await Dialogs.ConfirmAsync(AppStrings.HuyDonHoi, AppStrings.HuyDonMoTa, AppStrings.HuyDon, AppStrings.GiuLai, isDanger: true)) return;
         var result = await Api.CancelPaymentOrderAsync(_id);
         if (result.Value is { } order)
         {

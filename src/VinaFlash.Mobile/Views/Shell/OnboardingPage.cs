@@ -78,12 +78,21 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
 
     private void Show(Step step)
     {
+        if (step == Step.Reminder && !ThisDevice.CanRemind)
+        {
+            // Máy không tự nhắc được thì đừng xin phép rồi im lặng
+            Safely.Run(FinishAsync);
+            return;
+        }
+
         bool forward = step >= _step;
         _step = step;
         _body.Clear();
         _choices.Clear();
         // Bốn bước đầu mới cần biết còn bao xa; hai bước sau bài đầu tiên đứng riêng
         _progress.IsVisible = step <= Step.Level;
+        // Mũi tên trên thanh tiêu đề của máy tính: chỉ có khi bấm vào là lùi được một bước
+        Shell.SetBackButtonBehavior(this, new BackButtonBehavior { IsVisible = step is Step.Reason or Step.Goal or Step.Level });
         _progress.Progress = ((int)step + 1) / 4.0;
 
         switch (step)
@@ -192,11 +201,28 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
         return label;
     }
 
+    private void Primary(string text, Func<Task> action) => Primary(text, () => Safely.Run(action));
+
+    private void Choice(string text, Func<Task> action) => Choice(text, () => Safely.Run(action));
+
     private void Primary(string text, Action action) =>
-        Add(new PrimaryButton { Text = text, Command = new Command(action) });
+        Add(new PrimaryButton { Text = text, Command = Once(action) });
 
     private void Choice(string text, Action action) =>
-        Add(new OutlinedButton { Text = text, Tone = ComponentTone.Accent, Command = new Command(action) });
+        Add(new OutlinedButton { Text = text, Tone = ComponentTone.Accent, Command = Once(action) });
+
+    /// <summary>Bấm đúp thì cú thứ hai rơi trúng bước vừa hiện ra: chỉ nhận bấm khi mắt đã kịp thấy, và hai lần bấm phải cách nhau.</summary>
+    private Command Once(Action action)
+    {
+        var step = _step;
+        long last = Environment.TickCount64;
+        return new Command(() =>
+        {
+            if (_step != step || Environment.TickCount64 - last < 500) return;
+            last = Environment.TickCount64;
+            action();
+        });
+    }
 
     private void Add(View button)
     {

@@ -45,7 +45,7 @@ public sealed class AppUpdates
         _downloader = new UpdateDownloader(new HttpClient { Timeout = TimeSpan.FromSeconds(60) }, Path.Combine(AppFolders.Cache, "updates"));
     }
 
-    public static string Current => AppInfo.Current.VersionString;
+    public static string Current { get; } = AppVersion.Short(AppInfo.Current.VersionString);
 
     /// <summary>Bản App Store không được tự báo bản mới nên cũng không có nút kiểm tra.</summary>
     public static bool CanCheck =>

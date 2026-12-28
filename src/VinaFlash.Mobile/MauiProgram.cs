@@ -40,6 +40,11 @@ public static class MauiProgram
                 fonts.AddFont("Nunito-Black.ttf", "NunitoBlack");
             });
 
+#if WINDOWS
+        Platforms.Windows.QuietListItems.Attach();
+        Platforms.Windows.PlainTextBox.Attach();
+#endif
+
 #if DEBUG
         builder.Logging.AddDebug();
 #endif

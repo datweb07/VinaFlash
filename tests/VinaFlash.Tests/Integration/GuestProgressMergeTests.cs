@@ -69,6 +69,48 @@ public sealed class GuestProgressMergeTests : IClassFixture<VinaFlashApiFactory>
         (await learning.GetProfileStatsAsync()).TotalXp.Should().Be(Math.Max(guest.UpdatedStats.TotalXp, first.Xp));
     }
 
+    /// <summary>Hai người dùng chung một máy: không ai thấy hay nhận dữ liệu của người kia, và không ai mất gì.</summary>
+    [Fact]
+    public async Task SecondAccountOnSameDevice_NeverMixesWithTheFirst()
+    {
+        var clock = new SystemDateTimeProvider();
+        var decks = new SqliteDeckRepository(_dbContext, clock);
+        var cards = new SqliteCardRepository(_dbContext, clock);
+        var logs = new SqliteReviewLogRepository(_dbContext);
+        var learning = new SqliteLearningRepository(_dbContext, decks, cards, new XpStreakCalculator(), clock);
+        var course = (await learning.GetCoursesAsync())[0];
+        var lesson = (await learning.GetCourseDetailAsync(course.Id))!.Units[0].Lessons[0];
+
+        async Task<LocalSyncService> SignInAsync(TestAccount account)
+        {
+            var tokens = new MemoryTokenStorage(account.Auth);
+            var sync = new LocalSyncService(_dbContext, decks, cards, logs, learning, new VinaFlashApiClient(account.Client, tokens, clock), tokens);
+            (await sync.SyncNowAsync()).IsSuccess.Should().BeTrue();
+            return sync;
+        }
+
+        async Task<string[]> DecksAsync() => [.. (await decks.GetAllAsync()).Select(d => d.Name).Order()];
+        Task<int> ServerAttemptsAsync(TestAccount account) => _factory.WithDbAsync(db => db.LessonAttempts.CountAsync(a => a.UserId == account.Id));
+
+        var first = await _factory.CreateAccountAsync();
+        await SignInAsync(first);
+        await decks.AddAsync(new VinaFlash.Domain.Entities.Deck { Name = "Bộ thẻ của An" });
+        // Chưa kịp đồng bộ thì người khác đăng nhập
+        await learning.RecordAttemptLocallyAsync(lesson.Id, 8, 8, 0, 50);
+        var before = await DecksAsync();
+
+        var second = await _factory.CreateAccountAsync();
+        await SignInAsync(second);
+        (await DecksAsync()).Should().NotContain("Bộ thẻ của An");
+        (await learning.GetProfileStatsAsync()).TotalXp.Should().Be(0);
+        (await ServerAttemptsAsync(second)).Should().Be(0, "bài của người trước không được cộng cho người sau");
+        (await learning.GetCourseDetailAsync(course.Id))!.Units.Should().NotBeEmpty("nội dung khóa học vẫn dùng chung");
+
+        await SignInAsync(first);
+        (await DecksAsync()).Should().Contain(before);
+        (await ServerAttemptsAsync(first)).Should().Be(1, "bài chưa đồng bộ của người trước vẫn còn và được gửi đi");
+    }
+
     [Theory]
     [InlineData(true, 10)]  // đăng ký mới: giữ mục tiêu chọn lúc làm khách
     [InlineData(false, 30)] // đăng nhập tài khoản cũ: theo tài khoản

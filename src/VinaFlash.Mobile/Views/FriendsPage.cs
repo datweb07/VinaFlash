@@ -33,7 +33,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        if (query.TryGetValue("tab", out var tab) && tab?.ToString() == "privacy") _tab = "privacy";
+        if (query.TryGetValue("tab", out var tab) && tab?.ToString() is "privacy" or "requests") _tab = tab.ToString()!;
         if (query.TryGetValue("code", out var code) && code?.ToString() is { Length: > 0 } value)
         {
             // Đến từ liên kết mời: điền sẵn mã và tìm luôn
@@ -161,7 +161,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
         {
             () =>
             {
-                var entry = new Entry { Placeholder = AppStrings.TenNguoiDungHoacMaKet, Text = _query, ReturnType = ReturnType.Search };
+                var entry = new Entry { Placeholder = AppStrings.TenNguoiDungHoacMaKet, Text = _query, MaxLength = 40, ReturnType = ReturnType.Search };
                 entry.TextChanged += (_, e) => _query = e.NewTextValue ?? string.Empty;
                 entry.Completed += (_, _) => Safely.Run(() => SearchAsync());
                 return Card(entry, Action(AppStrings.Tim, SearchAsync));

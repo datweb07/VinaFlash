@@ -184,6 +184,8 @@ public sealed class DualProgressBar : VfComponent
         var segments = new Grid { Children = { _partner, _mine } };
         _track = Box(segments, Colors.Transparent, Colors.Transparent, 8, 0);
         _track.HeightRequest = 16;
+        // Như VfProgressBar: hai phần trượt ra ngoài mép trái không được nhận chuột
+        _track.InputTransparent = true;
         _track.SizeChanged += (_, _) => { if (_shown is { } now) Show(now.Mine, now.Partner); };
 
         _partnerLabel.HorizontalOptions = LayoutOptions.End;

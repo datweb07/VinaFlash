@@ -106,6 +106,9 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     [NotifyPropertyChangedFor(nameof(MicText))]
     private bool _isListeningVoice;
 
+    /// <summary>Máy tính Windows không nghe được người nói nên không có nút Micro.</summary>
+    public bool CanSpeak => _speechRecognizer.IsNativeSpeechSupported;
+
     public string MicText => IsListeningVoice ? AppStrings.DungNghe : AppStrings.Micro;
 
     [ObservableProperty]

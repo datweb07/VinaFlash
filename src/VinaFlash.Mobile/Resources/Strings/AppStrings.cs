@@ -1558,6 +1558,7 @@ public static class AppStrings
     public static string BatChu => Get(nameof(BatChu));
     public static string BatChuNgan => Get(nameof(BatChuNgan));
     public static string DangTra => Get(nameof(DangTra));
+    public static string ChuaChepChuNao => Get(nameof(ChuaChepChuNao));
     public static string KhongThayTu => Get(nameof(KhongThayTu));
     public static string ConTuKhac => Get(nameof(ConTuKhac));
     public static string TraNgayODay => Get(nameof(TraNgayODay));
