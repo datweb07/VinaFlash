@@ -485,7 +485,19 @@
         "push": "Thông báo đẩy",
         "signup": "Đăng ký mới",
         "web_feedback": "Form góp ý trên web",
-        "web_trial": "Câu học thử trên web"
+        "web_trial": "Câu học thử trên web",
+        "learn_teach": "Dạy Nghé",
+        "learn_stories": "Truyện lớn theo bạn",
+        "learn_events": "Chuyện thật sắp tới",
+        "learn_cando": "Sổ làm được",
+        "learn_capture": "Tra nhanh",
+        "learn_first": "Từ bạn đã biết",
+        "learn_heard": "Máy nghe thành gì",
+        "learn_ear": "Tai thật",
+        "learn_comeback": "Trở lại không phải từ đầu",
+        "learn_voicebox": "Hộp giọng nói",
+        "learn_pair": "Hai người một máy",
+        "ai_mixed": "Gõ chen tiếng Việt"
       },
       "setting": {
         "dailyXpCapPerLesson": "XP tối đa mỗi bài",
@@ -571,7 +583,15 @@
         "services": "Dịch vụ đang lỗi: {names}",
         "features": "Tính năng đang tắt: {names}",
         "releases": "{count} bản phát hành chờ xem"
-      }
+      },
+      "newFeatures": "Các phần học mới",
+      "newFeaturesHint": "Chỉ đếm người đã bật đồng ý phân tích, nên số thật cao hơn.",
+      "feature": "Phần học",
+      "openedBy": "Người mở",
+      "finishedBy": "Người làm xong",
+      "backIn7": "Quay lại trong 7 ngày",
+      "noFeatureUse": "Chưa có số liệu",
+      "noFeatureUseHint": "Số liệu có sau khi người học dùng app 1.5.0."
     },
     "users": {
       "title": "Người dùng",
@@ -1793,7 +1813,19 @@
         "push": "Khi tắt: điện thoại không hiện thông báo từ xa. Hộp thư trong app và lời nhắc đặt sẵn trên máy vẫn chạy.",
         "signup": "Khi tắt: không tạo được tài khoản mới, vẫn học được khi chưa có tài khoản. Người cũ vẫn đăng nhập được.",
         "web_feedback": "Khi tắt: trang góp ý thay biểu mẫu bằng địa chỉ email.",
-        "web_trial": "Khi tắt: trang giới thiệu không hiện câu học thử."
+        "web_trial": "Khi tắt: trang giới thiệu không hiện câu học thử.",
+        "learn_teach": "Khi tắt: app ẩn hẳn phần này. Dữ liệu người học đã có vẫn còn nguyên.",
+        "learn_stories": "Khi tắt: app ẩn hẳn phần này. Dữ liệu người học đã có vẫn còn nguyên.",
+        "learn_events": "Khi tắt: app ẩn hẳn phần này. Dữ liệu người học đã có vẫn còn nguyên.",
+        "learn_cando": "Khi tắt: app ẩn hẳn phần này. Dữ liệu người học đã có vẫn còn nguyên.",
+        "learn_capture": "Khi tắt: mục VinaFlash biến khỏi bảng chọn chữ trên Android và phím tắt trên Windows ngừng chạy.",
+        "learn_first": "Khi tắt: người mới vào thẳng bài học đầu tiên.",
+        "learn_heard": "Khi tắt: app ẩn hẳn phần này. Dữ liệu người học đã có vẫn còn nguyên.",
+        "learn_ear": "Khi tắt: app ẩn hẳn phần này. Dữ liệu người học đã có vẫn còn nguyên.",
+        "learn_comeback": "Khi tắt: người nghỉ lâu vào thẳng trang học, thẻ tới hạn hiện hết một lượt.",
+        "learn_voicebox": "Khi tắt: app ẩn hộp giọng nói. Bản thu vẫn nằm trên máy người học.",
+        "learn_pair": "Khi tắt: app ẩn hẳn phần này. Dữ liệu người học đã có vẫn còn nguyên.",
+        "ai_mixed": "Khi tắt: ô nhắn tin lại chỉ mời gõ tiếng Anh. Trò chuyện vẫn chạy như thường."
       },
       "switchOf": "Công tắc {name}",
       "turnOn": "Bật chức năng",

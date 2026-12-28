@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Compliance;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Learner;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Infrastructure.Server.Identity;
@@ -142,7 +143,11 @@ public sealed class ComplianceService : IComplianceService
             RecentActivitiesCount: recentActivities,
             RecentTransactionsCount: recentTxs,
             FriendshipsCount: friendships,
-            PrivacyNoteVi: "Bản xuất này không bao gồm mật khẩu băm, khóa bảo mật hoặc bản ghi âm giọng nói.");
+            PrivacyNoteVi: "Bản xuất này không bao gồm mật khẩu băm, khóa bảo mật hoặc bản ghi âm giọng nói. Bản thu trong Hộp giọng nói chỉ nằm trên máy của bạn.",
+            LearnerItems: await _db.LearnerItems.AsNoTracking().Where(i => i.UserId == userId && !i.IsDeleted).OrderBy(i => i.Kind).ThenBy(i => i.Key)
+                .Select(i => new LearnerItemExportDto(i.Kind, i.Key, i.Json, i.UpdatedAt)).ToListAsync(ct),
+            FeatureUses: await _db.FeatureUses.AsNoTracking().Where(u => u.UserId == userId).OrderBy(u => u.Day)
+                .Select(u => new FeatureUseDto(u.Feature, u.Day, u.Opened, u.Finished)).ToListAsync(ct));
 
         return Result<UserDataExportDto>.Success(export);
     }
@@ -267,6 +272,8 @@ public sealed class ComplianceService : IComplianceService
             await _db.RefreshTokens.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.UserAvatars.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.PlacementSkips.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            await _db.LearnerItems.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            await _db.FeatureUses.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.EnergyTransactions.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.EnergyAccounts.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.PlanUsages.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);

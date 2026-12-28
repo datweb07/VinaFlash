@@ -51,6 +51,22 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("streak", typeof(StreakPage));
         Routing.RegisterRoute("onboarding", typeof(OnboardingPage));
         Routing.RegisterRoute("badges", typeof(BadgesPage));
+        Routing.RegisterRoute("growing-stories", typeof(GrowingStoriesPage));
+        Routing.RegisterRoute("growing-story", typeof(GrowingStoryPage));
+        Routing.RegisterRoute("events", typeof(EventsPage));
+        Routing.RegisterRoute("event", typeof(EventPage));
+        Routing.RegisterRoute("phao", typeof(PhaoPage));
+        Routing.RegisterRoute("cando", typeof(CanDoPage));
+        Routing.RegisterRoute("capture", typeof(CapturePage));
+        Routing.RegisterRoute("first-minute", typeof(FirstMinutePage));
+        Routing.RegisterRoute("heard-as", typeof(HeardAsPage));
+        Routing.RegisterRoute("real-ear", typeof(RealEarPage));
+        Routing.RegisterRoute("comeback", typeof(ComebackPage));
+        Routing.RegisterRoute("voice-box", typeof(VoiceBoxPage));
+        Routing.RegisterRoute("pair", typeof(PairPage));
+        Routing.RegisterRoute("corner", typeof(CornerPage));
+        Routing.RegisterRoute("teach", typeof(TeachPage));
+        Routing.RegisterRoute("nghe-diary", typeof(DiaryPageView));
 
         // Route của bản cũ: chuyển hướng sang tab mới
         foreach (var (legacy, target) in AppRoutes.Legacy)

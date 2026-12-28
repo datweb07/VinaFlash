@@ -30,7 +30,8 @@ public sealed record SpeechRecognitionResult(
     string Transcript,
     string? ErrorCode = null,
     string? ErrorMessage = null,
-    bool PermissionDeniedPermanently = false);
+    bool PermissionDeniedPermanently = false,
+    IReadOnlyList<string>? Alternatives = null);
 
 /// <summary>
 /// Feature flag & hạn mức cho tính năng Luyện nói (đọc từ AppSetting key "speakingSettings").

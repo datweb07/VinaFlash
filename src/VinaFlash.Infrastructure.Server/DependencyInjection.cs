@@ -161,6 +161,7 @@ public static class DependencyInjection
         services.AddScoped<IScheduledJob, DailyMaintenanceJob>();
         services.AddScoped<IJobRunner, JobRunner>();
         services.AddScoped<IComplianceService, VinaFlash.Infrastructure.Server.Services.ComplianceService>();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Services.ILearnerSyncService, VinaFlash.Infrastructure.Server.Services.LearnerSyncService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAuditLogService, VinaFlash.Infrastructure.Server.Services.AuditLogService>();
         services.Configure<VinaFlash.Infrastructure.Server.Storage.R2StorageOptions>(
             configuration.GetSection(VinaFlash.Infrastructure.Server.Storage.R2StorageOptions.SectionName));

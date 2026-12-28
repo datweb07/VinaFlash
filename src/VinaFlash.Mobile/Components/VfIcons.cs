@@ -27,6 +27,7 @@ public static class VfIcons
     public const string Guest = "ic_profile.png";
     public const string Offline = "offline.png";
     public const string Licenses = "ic_license.png";
+    public const string AppUpdate = "ic_update.png";
 
     // Thưởng và tiến độ
     public const string Coin = "coin.png";
@@ -71,6 +72,23 @@ public static class VfIcons
     public const string SpeakerOnColor = "ic_speaker_light.png";
     public const string SpeakerSlow = "ic_slow.png";
     public const string Guide = "ic_book.png";
+
+    // Học kiểu khác
+    public const string Teach = "ic_teach.png";
+    public const string Diary = "ic_diary.png";
+    public const string Exam = "ic_exam.png";
+    public const string GrowingStory = "ic_growing.png";
+    public const string RealEvent = "ic_event_day.png";
+    public const string Rescue = "ic_rescue.png";
+    public const string CanDo = "ic_cando.png";
+    public const string RealUse = "ic_real_use.png";
+    public const string Capture = "ic_capture.png";
+    public const string FirstMinute = "ic_first_words.png";
+    public const string HeardAs = "ic_heard_as.png";
+    public const string RealEar = "ic_real_ear.png";
+    public const string VoiceBox = "ic_voice_box.png";
+    public const string TwoPlayers = "ic_pair.png";
+    public const string SeeAll = "ic_all.png";
 
     // Tài khoản và trang phục
     public const string Password = "ic_key.png";

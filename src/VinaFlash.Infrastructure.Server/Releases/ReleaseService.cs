@@ -14,7 +14,7 @@ public interface IReleaseService
 {
     /// <summary>Đã từng lấy danh sách từ GitHub về chưa. Chưa thì máy chủ phải trả lời y như trước khi có trang Phiên bản.</summary>
     Task<bool> HasDataAsync(CancellationToken ct);
-    Task<(string? Version, IReadOnlyList<string> Platforms, AppUpdateAdvice? Advice)> LatestAsync(string? platform, string? version, CancellationToken ct);
+    Task<LatestAnswer> LatestAsync(string? platform, string? version, CancellationToken ct);
 
     /// <summary>Lấy lại từ GitHub. Không ép thì chỉ lấy khi dữ liệu đã cũ và không ai khác đang lấy.</summary>
     Task<bool> SyncAsync(bool force, CancellationToken ct);
@@ -57,17 +57,17 @@ public sealed class ReleaseService : IReleaseService
 
     public Task<bool> HasDataAsync(CancellationToken ct) => _db.AppReleases.AnyAsync(ct);
 
-    public async Task<(string? Version, IReadOnlyList<string> Platforms, AppUpdateAdvice? Advice)> LatestAsync(string? platform, string? version, CancellationToken ct)
+    public async Task<LatestAnswer> LatestAsync(string? platform, string? version, CancellationToken ct)
     {
         var live = await LiveAsync(ct);
         if (platform is null || !PlatformDefaults.All.Contains(platform))
         {
             string? highest = Highest(live)?.Version;
-            return (highest, live.Where(r => r.Version == highest).Select(r => r.Platform).OrderBy(PlatformOrder).ToList(), null);
+            return new LatestAnswer(highest, live.Where(r => r.Version == highest).Select(r => r.Platform).OrderBy(PlatformOrder).ToList());
         }
 
         var current = Highest(live.Where(r => r.Platform == platform));
-        if (current is null) return (null, [], new AppUpdateAdvice("none"));
+        if (current is null) return new LatestAnswer(null, [], new AppUpdateAdvice("none"));
 
         var support = await _db.AppPlatformSupports.AsNoTracking().FirstOrDefaultAsync(s => s.Platform == platform, ct);
         // Bản đang báo có thể vừa bị giữ lại sau khi đặt mức này: không ai bị bắt cập nhật lên bản không tồn tại
@@ -75,8 +75,12 @@ public sealed class ReleaseService : IReleaseService
         bool outdated = !AppVersion.IsValid(version) || AppVersion.IsNewer(current.Version, version);
         bool below = minimum is not null && AppVersion.IsValid(version) && AppVersion.IsNewer(minimum, version);
         string level = !outdated ? "none" : below ? Name(support!.Nudge) : "gentle";
-        return (current.Version, [platform], new AppUpdateAdvice(level, minimum, below ? support!.NudgeVi : null, below ? support!.NudgeEn : null,
-            current.NotesVi ?? current.SourceNotes, current.NotesEn));
+        var files = Files(current).Select(f => (Kind: AppFileKind.Of(f.Name), File: f)).Where(f => f.Kind is not null)
+            .Select(f => new AppFileDto(f.Kind!, f.File.Url, f.File.Size, f.File.Sha256)).ToList();
+        var stores = await _db.StoreListings.AsNoTracking().Where(s => s.Platform == platform && s.State == StoreListingState.Open && s.Link != null)
+            .OrderBy(s => s.Name).Select(s => new AppStoreDto(s.Name, s.Link!, s.Version)).ToListAsync(ct);
+        return new LatestAnswer(current.Version, [platform], new AppUpdateAdvice(level, minimum, below ? support!.NudgeVi : null, below ? support!.NudgeEn : null,
+            current.NotesVi ?? current.SourceNotes, current.NotesEn), files, stores);
     }
 
     private async Task<List<AppRelease>> LiveAsync(CancellationToken ct)

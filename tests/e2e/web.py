@@ -32,6 +32,9 @@ ROWS_OF = {
     "web mới gặp": ("N13", "Phiên bản và Tính năng", "máy chủ cũ trả 404", "Báo máy chủ đang cập nhật, không trắng trang"),
     "tắt rồi bật": ("N14", "Tính năng", "tắt rồi bật Tặng quà", "Công tắc đổi theo, nhật ký có ghi"),
     "trang công khai": ("N15", "Trang công khai", "học thử, trang tải, 404, thẻ tìm kiếm", "Đạt ở cả hai ngôn ngữ"),
+    "giữ lại một bản": ("N16", "Phiên bản", "giữ lại bản Windows rồi báo lại", "Chỉ Windows đổi, hệ khác không đổi"),
+    "dải tin lưu": ("N17", "Cài đặt, dải tin", "lưu rồi mở trang công khai", "Hiện đúng chữ, không chạy mã lạ"),
+    "đi bằng phím Tab": ("N18", "Bàn phím", "Tab qua các trang", "Chỗ nào cũng thấy đang đứng ở đâu"),
     "redirects": ("N04", "Trang quản trị", "mở khi chưa đăng nhập", "Chuyển về trang đăng nhập"),
     "logs in": ("N05", "Đăng nhập và các module", "chạy bộ kiểm thử có sẵn", "Đạt"),
 }

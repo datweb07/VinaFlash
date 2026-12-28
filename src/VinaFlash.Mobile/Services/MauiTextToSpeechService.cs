@@ -7,7 +7,7 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
 {
     private readonly object _sync = new();
     private CancellationTokenSource? _activeCts;
-    private Locale? _cachedEnglishLocale;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Locale> _locales = new();
 #if ANDROID
     private readonly Lazy<AndroidSpeaker> _android = new();
 #elif VF_APPLE
@@ -22,6 +22,24 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
 
     public Task SpeakAsAsync(string text, VinaFlash.Application.Characters.CastMember who, CancellationToken ct = default) =>
         SpeakAsync(text, "en-US", (float)who.Rate, (float)who.Pitch, ct);
+
+    public Task SpeakAtAsync(string text, string languageCode, double rate, CancellationToken ct = default) => SpeakAsync(text, languageCode, (float)rate, 1f, ct);
+
+    public async Task<IReadOnlyList<string>> EnglishVoicesAsync()
+    {
+        try
+        {
+            return (await TextToSpeech.Default.GetLocalesAsync().ConfigureAwait(false)).Select(CodeOf).Where(c => c.StartsWith("en-", StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message); // máy không có bộ đọc
+            return [];
+        }
+    }
+
+    /// <summary>Android tách ngôn ngữ và vùng, Windows và Apple gộp sẵn thành en-US.</summary>
+    private static string CodeOf(Locale locale) => string.IsNullOrEmpty(locale.Country) || locale.Language.Contains('-') ? locale.Language : $"{locale.Language}-{locale.Country}";
 
     private async Task SpeakAsync(string text, string languageCode, float rate, float pitch, CancellationToken ct)
     {
@@ -91,10 +109,7 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
 
     private async Task<Locale?> ResolveLocaleAsync(string languageCode)
     {
-        if (_cachedEnglishLocale is not null)
-        {
-            return _cachedEnglishLocale;
-        }
+        if (_locales.TryGetValue(languageCode, out var known)) return known;
 
         var locales = await TextToSpeech.Default.GetLocalesAsync().ConfigureAwait(false);
         var localeList = locales?.ToList();
@@ -104,13 +119,10 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
         }
 
         var langPrefix = languageCode.Split('-')[0];
-        _cachedEnglishLocale =
-            localeList.FirstOrDefault(l =>
-                string.Equals($"{l.Language}-{l.Country}", languageCode, StringComparison.OrdinalIgnoreCase))
-            ?? localeList.FirstOrDefault(l =>
-                string.Equals(l.Language, langPrefix, StringComparison.OrdinalIgnoreCase));
-
-        return _cachedEnglishLocale;
+        var found = localeList.FirstOrDefault(l => string.Equals(CodeOf(l), languageCode, StringComparison.OrdinalIgnoreCase))
+            ?? localeList.FirstOrDefault(l => string.Equals(CodeOf(l).Split('-')[0], langPrefix, StringComparison.OrdinalIgnoreCase));
+        if (found is not null) _locales[languageCode] = found;
+        return found;
     }
 
     public void Dispose()

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tên hiện trong menu khi bôi đen chữ và trong bảng Chia sẻ của máy -->
+    <string name="capture_label">Hỏi VinaFlash</string>
+</resources>

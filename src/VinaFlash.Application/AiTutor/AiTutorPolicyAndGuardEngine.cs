@@ -182,7 +182,7 @@ public static partial class AiTutorPolicyAndGuardEngine
     /// <summary>
     /// Tạo system prompt khóa chủ đề, không tiết lộ hướng dẫn hệ thống, chỉ tập trung luyện tiếng Anh theo đúng nhân vật.
     /// </summary>
-    public static string BuildSafeSystemPrompt(AiTutorScenarioDto scenario, string cefrLevel, CastMember? member = null)
+    public static string BuildSafeSystemPrompt(AiTutorScenarioDto scenario, string cefrLevel, CastMember? member = null, bool mixed = false)
     {
         var level = NormalizeCefrLevel(cefrLevel, scenario.DefaultCefrLevel);
         var sb = new StringBuilder();
@@ -203,6 +203,13 @@ public static partial class AiTutorPolicyAndGuardEngine
         sb.AppendLine("FIX: the learner's wrong words => the natural English | one short Vietnamese explanation | one short Vietnamese tip   (only if there was a real grammar or word-choice mistake, at most one)");
         sb.AppendLine("HINT: a short English answer the learner could say next   (exactly two HINT lines)");
         sb.AppendLine("WORD: one useful English word from your reply = its Vietnamese meaning   (at most one, only if it may be new at this level)");
+        if (mixed)
+        {
+            sb.AppendLine("THIS TURN: the learner did not know some words and typed them in Vietnamese. That is welcome here. Understand the whole message and reply normally, in English only.");
+            sb.AppendLine("Do not mention the mixing in REPLY. In this turn FIX is required: the learner's full message => the same message as one complete natural English sentence | a short friendly Vietnamese note | empty.");
+            sb.AppendLine("In this turn WORD lines are only for what the learner typed in Vietnamese: the English base word or short phrase = that Vietnamese, one line each, at most three.");
+        }
+
         return sb.ToString();
     }
 

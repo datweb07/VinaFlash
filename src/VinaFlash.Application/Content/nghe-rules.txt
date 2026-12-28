@@ -1,0 +1,41 @@
+# version 1
+# mã | nhóm | lời giảng cho Nghé
+past | Thì | Chuyện đã xong thì động từ đổi sang quá khứ.
+past-be | Thì | Quá khứ của is, am là was; của are là were.
+did-base | Thì | Có did hoặc didn't rồi thì động từ giữ nguyên gốc.
+now-ing | Thì | Đang làm lúc này thì dùng am, is, are với động từ đuôi ing.
+will-base | Thì | Sau will, can, must thì động từ giữ nguyên gốc.
+third-s | Thì | Với he, she, it hoặc một người thì động từ thêm s.
+plural-s | Số nhiều | Từ hai thứ trở lên thì danh từ thêm s hoặc es.
+plural-odd | Số nhiều | Có vài từ đổi hẳn dạng số nhiều, như child thành children.
+uncount | Số nhiều | Thứ không đếm từng cái được thì không thêm s.
+article-a | Mạo từ | Một người, một vật đếm được thì trước nó cần a hoặc an.
+article-an | Mạo từ | Trước âm nguyên âm thì dùng an thay cho a.
+article-the | Mạo từ | Cả hai người đều biết đang nói tới cái nào thì dùng the.
+be-adj | To be | Tính từ tiếng Anh cần am, is, are đứng trước.
+be-noun | To be | Nói ai là gì, cái gì là gì thì cần am, is, are.
+be-extra | To be | Đã có động từ chính rồi thì bỏ am, is, are.
+be-match | To be | I đi với am, you và số nhiều đi với are, còn lại đi với is.
+at-time | Giới từ | Giờ thì dùng at.
+on-day | Giới từ | Thứ và ngày thì dùng on.
+in-time | Giới từ | Tháng, mùa, năm thì dùng in.
+to-place | Giới từ | Đi tới đâu thì sau go, come cần to.
+no-to-home | Giới từ | Trước home, here, there thì không cần to.
+prep-extra | Giới từ | Động từ này đi thẳng tới người hoặc vật, không cần giới từ.
+prep-need | Giới từ | Động từ này phải có giới từ đi kèm.
+adj-noun | Trật tự từ | Tiếng Anh đặt tính từ trước danh từ.
+very-much | Trật tự từ | Very không đứng trước động từ. Dùng really, hoặc để very much ở cuối.
+owner-first | Trật tự từ | Của ai thì nói người đó trước: my, your, Lan's.
+there-is | Dịch từng chữ | Nói ở đâu có cái gì thì dùng there is, there are.
+fixed-verb | Dịch từng chữ | Tiếng Anh dùng động từ khác, không dịch thẳng từ tiếng Việt.
+age-be | Dịch từng chữ | Nói tuổi thì dùng am, is, are, không dùng have.
+one-link | Dịch từng chữ | Although với but, because với so thì chỉ giữ một.
+object | Đại từ | Người nhận việc đứng sau động từ: me, him, her, us, them.
+subject | Đại từ | Người làm việc đứng đầu câu: I, he, she, we, they.
+he-she | Đại từ | Con trai dùng he, con gái dùng she.
+do-question | Câu hỏi | Câu hỏi với động từ thường cần do, does hoặc did.
+be-question | Câu hỏi | Câu hỏi với to be thì đưa am, is, are lên trước.
+not-form | Câu hỏi | Nói không làm gì thì dùng don't, doesn't trước động từ.
+ing-ed | Từ dễ nhầm | Đuôi ed nói cảm giác của người, đuôi ing nói thứ gây ra cảm giác đó.
+pair | Từ dễ nhầm | Hai từ này gần nghĩa nhưng dùng khác nhau.
+much-many | Từ dễ nhầm | Many cho thứ đếm được, much cho thứ không đếm được.

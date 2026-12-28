@@ -1548,6 +1548,31 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("exercise_tags", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.FeatureUse", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Feature")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Finished")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Opened")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "Feature", "Day");
+
+                    b.HasIndex("Day");
+
+                    b.ToTable("feature_uses", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.Follow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2003,6 +2028,39 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.HasIndex("IsFinalized", "EndsAtUtc");
 
                     b.ToTable("league_seasons", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.LearnerItem", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Json")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "Kind", "Key");
+
+                    b.HasIndex("UserId", "ReceivedAt");
+
+                    b.ToTable("learner_items", (string)null);
                 });
 
             modelBuilder.Entity("VinaFlash.Domain.Entities.Lesson", b =>

@@ -5,6 +5,7 @@ using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.Services.Rewards;
+using VinaFlash.Mobile.Services.Updates;
 
 namespace VinaFlash.Mobile.Views;
 
@@ -12,6 +13,9 @@ namespace VinaFlash.Mobile.Views;
 public sealed class SettingsPage : VfPage
 {
     private const string TimeZone = "Asia/Ho_Chi_Minh";
+    private readonly Label _updateResult = Styled(string.Empty, "VfCaption");
+    private ListRow? _updateRow;
+    private bool _checking;
     private int _versionTaps;
 
     public SettingsPage() : base(AppStrings.Settings, back: true)
@@ -24,6 +28,9 @@ public sealed class SettingsPage : VfPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        Service<AppUpdates>().Changed -= ShowUpdateDot;
+        Service<AppUpdates>().Changed += ShowUpdateDot;
+        ShowUpdateDot();
         Safely.Run(() => BuildAsync());
     }
 
@@ -146,9 +153,7 @@ public sealed class SettingsPage : VfPage
         Body.Add(new SectionHeader { Title = AppStrings.SectionAbout });
         if (web is not null) Body.Add(LinkButton(AppStrings.GuiGopY, $"{web}/feedback"));
         Body.Add(Row(VfIcons.Licenses, AppStrings.GiayPhepNguonMo, "licenses"));
-        var version = Styled(string.Format(AppStrings.Version, AppInfo.Current.VersionString), "VfCaption");
-        version.MinimumHeightRequest = 48;
-        Body.Add(VfComponent.Touchable(version, version.Text, async () => await OnVersionTappedAsync()));
+        AddVersion();
 
         if (signedIn)
         {
@@ -157,6 +162,55 @@ public sealed class SettingsPage : VfPage
 
         // Chưa lấy được địa chỉ web thì lần sau dựng lại để có đủ liên kết
         if (web is not null) _shown = shown;
+    }
+
+    private void AddVersion()
+    {
+        Body.Add(new SectionHeader { Title = AppStrings.PhienBan });
+        var version = Styled(string.Format(AppStrings.Version, AppUpdates.Current), "VfCaption");
+        version.MinimumHeightRequest = 48;
+        Body.Add(VfComponent.Touchable(version, version.Text, async () => await OnVersionTappedAsync()));
+        if (!AppUpdates.CanCheck) return;
+        _updateRow = new ListRow { IconSource = VfIcons.AppUpdate, Title = AppStrings.KiemTraBanMoi, Command = Safely.Command(CheckUpdateAsync) };
+        Body.Add(_updateRow);
+        _updateResult.IsVisible = false;
+        Body.Add(_updateResult);
+        ShowUpdateDot();
+    }
+
+    private void ShowUpdateDot()
+    {
+        if (_updateRow is not null) _updateRow.BadgeCount = Service<AppUpdates>().HasUpdate ? 1 : 0;
+    }
+
+    /// <summary>Người dùng tự hỏi thì phải có câu trả lời rõ ràng, kể cả khi mất mạng.</summary>
+    private async Task CheckUpdateAsync()
+    {
+        if (_checking) return;
+        _checking = true;
+        try
+        {
+            var updates = Service<AppUpdates>();
+            _updateResult.Text = AppStrings.DangKiemTra;
+            _updateResult.IsVisible = true;
+            bool asked = await updates.RefreshAsync();
+            _updateResult.Text = updates.HasUpdate ? AppStrings.CoBanMoiCuaHang
+                : !asked ? AppStrings.KhongKiemTraDuoc
+                : updates.IsStoreManaged ? AppStrings.BanNayDoCuaHang
+                : AppStrings.DangDungBanMoiNhat;
+            SemanticScreenReader.Default.Announce(_updateResult.Text);
+            await updates.OfferNowAsync();
+        }
+        finally
+        {
+            _checking = false;
+        }
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        Service<AppUpdates>().Changed -= ShowUpdateDot;
     }
 
     private void ShowSyncTime()

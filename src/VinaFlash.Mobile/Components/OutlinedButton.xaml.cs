@@ -102,6 +102,7 @@ public partial class OutlinedButton : ContentView
     {
         InitializeComponent();
         InnerButton.Clicked += (_, _) => Clicked?.Invoke(this, EventArgs.Empty);
+        InnerSemantics.Forward(this, InnerButton);
         PressBehavior.Attach(InnerButton, InnerButton, () => IsCompact || IsTextOnly ? 2 : DesignTokens.SizePressDepth, ShadowLayer);
         ApplyAppearance();
         this.OnDesignThemeChanged(ApplyAppearance);

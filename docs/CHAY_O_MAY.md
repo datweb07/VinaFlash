@@ -27,8 +27,9 @@ Mở http://localhost:3000/login (quản trị) hoặc http://localhost:3000 (tr
 
 Windows:
 ```powershell
-dotnet build src/VinaFlash.Mobile -f net10.0-windows10.0.19041.0 -p:MobileTargetFramework=net10.0-windows10.0.19041.0
+dotnet build src/VinaFlash.Mobile -f net10.0-windows10.0.19041.0 -p:MobileTargetFramework=net10.0-windows10.0.19041.0 -p:VfDev=true -p:API_BASE_URL=http://localhost:8080
 ```
+Có `VfDev=true` thì dữ liệu nằm riêng ở `%LOCALAPPDATA%\VinaFlashDev`. Thiếu cờ này là app thử mở chung dữ liệu với bản đang dùng trên máy.
 
 **Bản Dev trên điện thoại thật.** Cài song song với bản chính, tên "VinaFlash Dev", nối API ở máy qua cáp USB. Chỉ bản này được phép dùng HTTP, và chỉ tới `localhost`.
 ```powershell

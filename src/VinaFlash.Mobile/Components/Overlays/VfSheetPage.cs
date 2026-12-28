@@ -109,6 +109,7 @@ public sealed class VfSheetPage : VfOverlayPage
 
     private void OnPan(object? sender, PanUpdatedEventArgs e)
     {
+        if (IsLocked) return;
         switch (e.StatusType)
         {
             case GestureStatus.Started:

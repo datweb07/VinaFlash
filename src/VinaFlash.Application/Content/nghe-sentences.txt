@@ -1,0 +1,174 @@
+# version 1
+# quy tắc | bài | câu của Nghé, chỗ sai trong [ ] | sửa thành | hai cách sửa chưa đúng | nghĩa | câu sau Nghé làm đúng
+be-adj | 103 | I [happy] today. | am happy | is happy; be happy | Hôm nay tôi vui. | I am tired today.
+be-adj | 103 | My friend [busy]. | is busy | are busy; am busy | Bạn tôi bận. | My friend is happy.
+be-adj | 103 | I [very tired]. | am very tired | very am tired; is very tired | Tôi rất mệt. | I am very busy.
+be-match | 103 | I [is] fine, thank you. | am | are; be | Tôi khỏe, cảm ơn. | I am great, thank you.
+be-match | 103 | You [is] great! | are | am; be | Bạn tuyệt lắm! | You are my friend.
+be-noun | 102 | My name [Nghé]. | is Nghé | are Nghé; am Nghé | Tên tôi là Nghé. | Your name is beautiful.
+owner-first | 102 | Lan is [friend my]. | my friend | friend of me; me friend | Lan là bạn tôi. | This is my name.
+owner-first | 102 | What is [name your]? | your name | you name; name you | Tên bạn là gì? | Is this your friend?
+be-extra | 104 | I [am live] in a village. | live | living; is live | Tôi sống ở làng. | I live in Can Tho.
+be-extra | 104 | I [am come] from Vietnam. | come | is come; coming | Tôi đến từ Việt Nam. | I live in Vietnam.
+third-s | 104 | My friend [live] in the city. | lives | living; are live | Bạn tôi sống ở thành phố. | Lan lives in a village.
+article-a | 104 | I live in [small village]. | a small village | an small village; small a village | Tôi sống ở một làng nhỏ. | Lan lives in a big city.
+prep-need | 104 | I live [Can Tho]. | in Can Tho | at to Can Tho; on Can Tho | Tôi sống ở Cần Thơ. | You live in a city.
+adj-noun | 104 | Hue is a [city beautiful]. | beautiful city | city is beautiful; beautiful of city | Huế là một thành phố đẹp. | It is a small village.
+prep-need | 105 | Thank you [your help]. | for your help | to your help; of your help | Cảm ơn bạn đã giúp. | Thank you for the rice.
+be-adj | 105 | I [sorry]. | am sorry | is sorry; be sorry | Tôi xin lỗi. | I am late. I am sorry.
+be-noun | 201 | This [my mother]. | is my mother | are my mother; am my mother | Đây là mẹ tôi. | This is my father.
+third-s | 201 | My father [like] tea. | likes | liking; are like | Bố tôi thích trà. | My mother likes coffee.
+third-s | 201 | My sister [work] every day. | works | working; are work | Chị tôi làm việc mỗi ngày. | My brother works every day.
+be-match | 201 | My parents [is] happy. | are | am; be | Bố mẹ tôi vui. | My parents are busy.
+plural-s | 201 | I have two [brother]. | brothers | brotheres; a brother | Tôi có hai anh trai. | I have three sisters.
+he-she | 201 | This is my mother. [He] is kind. | She | Her; It | Đây là mẹ tôi. Mẹ rất hiền. | This is my father. He is kind.
+owner-first | 201 | That is [house my parents]. | my parents' house | my house parents; house of parents my | Đó là nhà bố mẹ tôi. | That is my sister's book.
+he-she | 202 | My uncle is tall. [She] is a farmer. | He | Him; Her | Chú tôi cao. Chú là nông dân. | My aunt is tall. She is a nurse.
+article-a | 202 | My uncle is [farmer]. | a farmer | an farmer; farmers | Chú tôi là nông dân. | My aunt is a teacher.
+object | 202 | I love my grandmother. I call [she] every day. | her | he; hers | Tôi thương bà. Ngày nào tôi cũng gọi bà. | I love my grandfather. I call him every day.
+plural-s | 202 | I have five [cousin]. | cousins | a cousin; cousines | Tôi có năm anh chị em họ. | I have two uncles.
+age-be | 203 | I [have] ten years old. | am | has; do | Tôi mười tuổi. | My sister is twelve years old.
+age-be | 203 | My baby brother [has] two years old. | is | have; are | Em trai tôi hai tuổi. | My cousin is five years old.
+be-question | 203 | How old [you are]? | are you | you is; do you | Bạn bao nhiêu tuổi? | How old is your sister?
+plural-odd | 203 | My aunt has three [childs]. | children | childrens; child | Cô tôi có ba đứa con. | The children are young.
+be-match | 203 | The children [is] happy. | are | am; be | Bọn trẻ vui. | The children are tired.
+plural-s | 203 | He is ten [year] old. | years | a year; yeares | Cậu ấy mười tuổi. | She is six years old.
+adj-noun | 204 | She has [hair long]. | long hair | hair is long; a long hairs | Cô ấy có mái tóc dài. | He has short hair.
+adj-noun | 204 | He has [eyes big]. | big eyes | eyes are big; bigs eyes | Cậu ấy có đôi mắt to. | She has beautiful eyes.
+be-adj | 204 | My brother [tall]. | is tall | are tall; has tall | Anh tôi cao. | My sister is short.
+third-s | 204 | My sister [have] short hair. | has | haves; having | Chị tôi có tóc ngắn. | My friend has long hair.
+uncount | 204 | She has black [hairs]. | hair | a hair; hair's | Cô ấy có tóc đen. | He has short hair.
+pair | 204 | My brother is very [high]. | tall | long; up | Anh tôi rất cao. | My father is tall.
+there-is | 205 | [Have a table] in the kitchen. | There is a table | There have a table; It has a table | Có một cái bàn trong bếp. | There is a window in my bedroom.
+there-is | 205 | In my house [have] two bedrooms. | there are | there is; has | Trong nhà tôi có hai phòng ngủ. | There are three windows in the house.
+plural-s | 205 | The house has four [window]. | windows | windowes; a window | Ngôi nhà có bốn cửa sổ. | The kitchen has two tables.
+article-a | 205 | We have [big kitchen]. | a big kitchen | an big kitchen; big a kitchen | Chúng tôi có một cái bếp lớn. | I have a small bedroom.
+adj-noun | 205 | It is a [table small]. | small table | table is small; small of table | Đó là cái bàn nhỏ. | It is a big window.
+fixed-verb | 205 | Please [open the light]. | turn on the light | up the light; do the light | Làm ơn bật đèn lên. | Please turn on the TV.
+fixed-verb | 205 | Please [close the light]. | turn off the light | down the light; shut the light | Làm ơn tắt đèn. | Please turn off the TV.
+article-the | 205 | Mother is in [kitchen]. | the kitchen | an kitchen; kitchens | Mẹ đang ở trong bếp. | The baby is in the bedroom.
+plural-s | 301 | I have twenty [book]. | books | bookes; a book | Tôi có hai mươi quyển sách. | I have twelve pens.
+plural-s | 301 | There are three [banana] here. | bananas | bananaes; a banana | Ở đây có ba quả chuối. | There are twelve apples here.
+at-time | 302 | I wake up [six o'clock]. | at six o'clock | on six o'clock; in six o'clock | Tôi thức dậy lúc sáu giờ. | I sleep at ten o'clock.
+at-time | 302 | The bus comes [in] seven. | at | on; to | Xe buýt tới lúc bảy giờ. | The train comes at eight.
+be-adj | 302 | Sorry, I [late]. | am late | is late; do late | Xin lỗi, tôi tới muộn. | Sorry, we are late.
+plural-s | 302 | Wait five [minute], please. | minutes | minute's; a minute | Làm ơn đợi năm phút. | I sleep eight hours.
+be-question | 302 | What time [it is]? | is it | does it; it | Mấy giờ rồi? | What day is it?
+article-an | 302 | I wait for [a] hour. | an | the a; some | Tôi đợi một tiếng. | I sleep for an hour.
+on-day | 303 | I work [in] Monday. | on | at; to | Tôi làm việc vào thứ Hai. | I rest on Sunday.
+on-day | 303 | See you [at] Friday! | on | in; to | Hẹn gặp bạn thứ Sáu! | See you on Monday!
+be-noun | 303 | Today [Friday]. | is Friday | are Friday; has Friday | Hôm nay là thứ Sáu. | Today is Sunday.
+third-s | 303 | She [go] to the market on Sunday. | goes | gos; going | Chủ nhật cô ấy đi chợ. | He goes to school on Monday.
+in-time | 304 | My birthday is [on] May. | in | at; to | Sinh nhật tôi vào tháng Năm. | Your birthday is in June.
+in-time | 304 | It is hot [at] summer. | in | on; to | Mùa hè trời nóng. | It is cold in winter.
+be-adj | 304 | It [cold] in winter. | is cold | are cold; has cold | Mùa đông trời lạnh. | It is hot in summer.
+be-extra | 304 | I [am like] summer. | like | likes; is like | Tôi thích mùa hè. | I like winter.
+past | 305 | Yesterday I [wake up] late. | woke up | waked up; wakes up | Hôm qua tôi dậy muộn. | Yesterday I worked late.
+past | 305 | I [sleep] eight hours last night. | slept | sleeped; sleeps | Tối qua tôi ngủ tám tiếng. | I worked eight hours yesterday.
+third-s | 305 | He [wake up] at six every day. | wakes up | wake ups; waking up | Ngày nào anh ấy cũng dậy lúc sáu giờ. | She sleeps at ten every day.
+not-form | 305 | I [no work] on Sunday. | don't work | not work; am not work | Chủ nhật tôi không làm việc. | I don't sleep late.
+not-form | 305 | She [don't] eat breakfast. | doesn't | isn't; no | Cô ấy không ăn sáng. | He doesn't work on Sunday.
+do-question | 305 | [You work] every day? | Do you work | Are you work; Does you work | Ngày nào bạn cũng làm việc à? | Do you eat breakfast?
+now-ing | 305 | Be quiet, the baby [sleeps] now. | is sleeping | sleeping; are sleeping | Khẽ thôi, em bé đang ngủ. | I am working now.
+fixed-verb | 305 | I [eat breakfast rice]. | have rice for breakfast | breakfast rice; eat rice breakfast | Tôi ăn cơm vào bữa sáng. | I have noodles for breakfast.
+be-extra | 401 | I [am drink] coffee every day. | drink | drinking; is drink | Ngày nào tôi cũng uống cà phê. | I drink tea every day.
+uncount | 401 | I want some [milks]. | milk | a milks; milkes | Tôi muốn chút sữa. | I want some water.
+now-ing | 401 | My father [drink] tea now. | is drinking | drinking; are drinking | Bố tôi đang uống trà. | My mother is drinking coffee now.
+much-many | 401 | Don't drink too [many] coffee. | much | more; lot | Đừng uống nhiều cà phê quá. | I don't drink much milk.
+do-question | 401 | [Do she like] milk? | Does she like | Is she like; Does she likes | Cô ấy có thích sữa không? | Does he like juice?
+past | 402 | Yesterday I [eat] noodles. | ate | eated; eats | Hôm qua tôi ăn mì. | Yesterday I drank juice.
+uncount | 402 | We eat [rices] every day. | rice | a rice; ricees | Ngày nào chúng tôi cũng ăn cơm. | We eat bread every day.
+did-base | 402 | I didn't [ate] meat. | eat | eats; eating | Tôi đã không ăn thịt. | I didn't drink coffee.
+article-an | 403 | I eat [a] apple every day. | an | the a; some | Mỗi ngày tôi ăn một quả táo. | I want an orange.
+plural-s | 403 | I like [mango]. | mangoes | mango's; a mangoes | Tôi thích xoài. | I like bananas.
+much-many | 403 | How [much] oranges do you want? | many | more; long | Bạn muốn mấy quả cam? | How many apples do you have?
+adj-noun | 403 | I want a [mango sweet]. | sweet mango | mango is sweet; sweets mango | Tôi muốn một quả xoài ngọt. | I want a green apple.
+article-the | 404 | Can I see [menu], please? | the menu | an menu; menus the | Cho tôi xem thực đơn được không? | Can I have the bill, please?
+will-base | 404 | Can I [to order] now? | order | ordering; orders | Tôi gọi món được chưa? | Can I pay now?
+be-adj | 404 | The food [delicious]. | is delicious | are delicious; has delicious | Đồ ăn ngon. | The soup is spicy.
+prep-extra | 404 | I want to order [for] noodles. | (bỏ đi) | to; about | Tôi muốn gọi mì. | I want to order rice.
+be-adj | 405 | I [hungry]. | am hungry | have hungry; is hungry | Tôi đói. | I am thirsty.
+very-much | 405 | I [very like] sweet food. | really like | very much likes; like very | Tôi rất thích đồ ngọt. | I really like spicy soup.
+owner-first | 405 | [Food favorite my] is soup. | My favorite food | My food favorite; Favorite my food | Món tôi thích nhất là canh. | My favorite fruit is mango.
+be-question | 405 | [You are] hungry? | Are you | Do you; Is you | Bạn đói không? | Are you thirsty?
+pair | 405 | This food is [deliciously]. | delicious | delicioused; more delicious than | Món này ngon. | The mango is sweet.
+be-question | 501 | How much [this is]? | is this | this; does this | Cái này bao nhiêu tiền? | How much is that bag?
+be-adj | 501 | It [too expensive]. | is too expensive | too is expensive; has too expensive | Nó đắt quá. | It is very cheap.
+past | 501 | I [buy] a bag last week. | bought | buyed; buys | Tuần trước tôi mua một cái túi. | I paid ten dollars yesterday.
+much-many | 501 | I don't have [many] money. | much | more; lots | Tôi không có nhiều tiền. | I don't have much time.
+did-base | 501 | Did you [bought] this shirt? | buy | buys; buying | Bạn mua cái áo này à? | Did you pay for this hat?
+adj-noun | 502 | I like the [shirt white]. | white shirt | shirt is white; white of shirt | Tôi thích cái áo trắng. | I like the black shoes.
+be-match | 502 | These shoes [is] cheap. | are | am; be | Đôi giày này rẻ. | These trousers are long.
+now-ing | 502 | She [wear] a red dress today. | is wearing | wearing; are wearing | Hôm nay cô ấy mặc váy đỏ. | He is wearing a hat today.
+article-a | 502 | I need [new hat]. | a new hat | an new hat; new a hat | Tôi cần một cái mũ mới. | I need a new shirt.
+object | 502 | This dress is for [she]. | her | he; hers | Cái váy này cho cô ấy. | This hat is for him.
+adj-noun | 503 | Do you have a [size large]? | large size | size of large; larges size | Bạn có cỡ lớn không? | Do you have a small bag?
+be-adj | 503 | The green one [small]. | is small | are small; has small | Cái màu xanh lá thì nhỏ. | The blue one is large.
+be-question | 503 | What color [it is]? | is it | does it; it | Nó màu gì? | What size is it?
+to-place | 504 | I go [the market] every day. | to the market | at the market; in market | Ngày nào tôi cũng đi chợ. | I go to school on Monday.
+past | 504 | Yesterday I [go] to the market. | went | goed; goes | Hôm qua tôi đi chợ. | Yesterday I went to school.
+there-is | 504 | At the market [have] fresh fish. | there is | there has; it is | Ở chợ có cá tươi. | At the market there is fresh meat.
+uncount | 504 | I buy two kilos of [meats]. | meat | a meat; meates | Tôi mua hai cân thịt. | I buy one kilo of rice.
+will-base | 505 | Can I [paying] by card? | pay | to pay; pays | Tôi trả bằng thẻ được không? | Can I have a receipt?
+object | 505 | Please give [I] the receipt. | me | my; mine | Làm ơn đưa tôi biên lai. | Please give us the bill.
+past | 505 | He [pay] in cash yesterday. | paid | payed; pays | Hôm qua anh ấy trả tiền mặt. | She bought a bag yesterday.
+prep-need | 505 | I want to pay [card]. | by card | to card; on card | Tôi muốn trả bằng thẻ. | I want to go by bus.
+to-place | 601 | My children go [school] at seven. | to school | at school; in to school | Các con tôi đi học lúc bảy giờ. | We go to the park on Sunday.
+there-is | 601 | [Have] a bank near here? | Is there | There have; Has | Gần đây có ngân hàng không? | Is there a hospital near here?
+past-be | 601 | The bank [is] closed yesterday. | was | were; been | Hôm qua ngân hàng đóng cửa. | The park was beautiful yesterday.
+no-to-home | 601 | I go [to home] at five. | home | at home; to the home | Tôi về nhà lúc năm giờ. | She comes home at six.
+article-the | 602 | Turn left at [corner]. | the corner | an corner; corners a | Rẽ trái ở góc đường. | Go down the street.
+fixed-verb | 602 | [Go] left at the bank. | Turn | Run; Make | Rẽ trái ở chỗ ngân hàng. | Turn right at the corner.
+be-question | 602 | Where [the station is]? | is the station | does the station; the station | Nhà ga ở đâu? | Where is the post office?
+prep-need | 603 | I go to work [motorbike]. | by motorbike | on by motorbike; with motorbike | Tôi đi làm bằng xe máy. | I go to school by bus.
+prep-need | 603 | I am waiting [the bus]. | for the bus | to the bus; the bus for | Tôi đang đợi xe buýt. | I am waiting for a taxi.
+past | 603 | We [take] a taxi last night. | took | taked; takes | Tối qua chúng tôi đi taxi. | We went by train last week.
+article-a | 604 | I need [ticket] to Hue. | a ticket | an ticket; tickets a | Tôi cần một vé đi Huế. | I need a passport.
+uncount | 604 | I have two [luggages]. | bags | luggage; a luggage | Tôi có hai kiện hành lý. | My luggage is heavy.
+object | 604 | Can you help [we] with the bags? | us | our; ours | Bạn giúp chúng tôi xách túi được không? | Can you help me with this bag?
+past-be | 604 | We [was] at the airport at six. | were | are; been | Sáu giờ chúng tôi đã ở sân bay. | I was at the station at seven.
+will-base | 604 | The flight will [leaves] at nine. | leave | left; leaving | Chuyến bay sẽ đi lúc chín giờ. | The train will come at ten.
+there-is | 605 | [It has] a problem with my room. | There is | There are; Have | Phòng tôi có trục trặc. | There is a key on the table.
+article-a | 605 | I have [reservation]. | a reservation | an reservation; reservations a | Tôi có đặt chỗ. | I have a question.
+prep-need | 605 | I want a room [two nights]. | for two nights | in two nights; at two nights | Tôi muốn một phòng hai đêm. | I need a taxi for four people.
+article-a | 701 | She is [doctor]. | a doctor | an doctor; doctors | Cô ấy là bác sĩ. | He is a teacher.
+article-an | 701 | My brother is [a engineer]. | an engineer | the a engineer; engineers | Anh tôi là kỹ sư. | He works in an office.
+do-question | 701 | What [you do]? | do you do | are you do; does you do | Bạn làm nghề gì? | Where do you work?
+fixed-verb | 702 | I [do] a mistake in my homework. | made | did; took | Tôi làm sai trong bài tập. | I made a cake yesterday.
+pair | 702 | My teacher [learns] me English. | teaches | studies; learn | Thầy giáo dạy tôi tiếng Anh. | She teaches me music.
+pair | 702 | Can I [lend] your pen? | borrow | loan; give | Tôi mượn bút của bạn được không? | Can I borrow your book?
+ing-ed | 702 | The lesson is [interested]. | interesting | interest; interests | Bài học thú vị. | The book is interesting.
+pair | 702 | Please [say] me your name. | tell | speak; talk | Hãy cho tôi biết tên bạn. | Please tell me the time.
+not-form | 702 | He [not do] his homework. | doesn't do | don't does; isn't do | Cậu ấy không làm bài tập. | She doesn't like homework.
+be-extra | 703 | I [am work] in an office. | work | working; is work | Tôi làm ở văn phòng. | I live near the office.
+pair | 703 | My boss [said] me to write a report. | told | spoke; talked | Sếp bảo tôi viết báo cáo. | She told me to wait.
+now-ing | 703 | I [write] a report at the moment. | am writing | writing; is writing | Lúc này tôi đang viết báo cáo. | We are talking at the moment.
+one-link | 703 | Because I was busy, [so] I was late. | (bỏ đi) | but; and | Vì bận nên tôi tới muộn. | Because it is hot, I drink water.
+be-extra | 704 | I [am agree] with you. | agree | agreed am; is agree | Tôi đồng ý với bạn. | I agree with the plan.
+prep-extra | 704 | We discussed [about] the plan. | (bỏ đi) | for; to | Chúng tôi đã bàn về kế hoạch. | We discussed the schedule.
+on-day | 704 | The meeting is [in] Monday morning. | on | at; to | Cuộc họp vào sáng thứ Hai. | The deadline is on Friday.
+one-link | 704 | Although I was tired, [but] I finished it. | (bỏ đi) | so; and | Dù mệt nhưng tôi đã làm xong. | Although it is late, I am happy.
+fixed-verb | 704 | We must [catch] the deadline. | meet | take; do | Chúng ta phải kịp hạn chót. | We will meet the deadline.
+prep-extra | 705 | I will call [to] you tonight. | (bỏ đi) | at; with | Tối nay tôi sẽ gọi bạn. | I will call her tomorrow.
+object | 705 | Please call [I] tomorrow. | me | my; mine | Mai gọi cho tôi nhé. | Please answer him today.
+did-base | 705 | I didn't [saw] your message. | see | seeing; sees | Tôi chưa thấy tin nhắn của bạn. | I didn't answer the phone.
+will-base | 705 | I will [sending] you an email. | send | sent; sends | Tôi sẽ gửi email cho bạn. | I will call you tonight.
+prep-need | 705 | Please listen [me]. | to me | with me; on me | Làm ơn nghe tôi nói. | I listen to music.
+fixed-verb | 801 | I [am] a headache. | have | do; has | Tôi bị đau đầu. | I have a fever.
+be-adj | 801 | My son [sick] today. | is sick | are sick; has sick | Hôm nay con trai tôi ốm. | My mother is tired today.
+subject | 801 | [Me] have a fever. | I | My; Mine | Tôi bị sốt. | We have a problem.
+fixed-verb | 802 | [Eat] this medicine after dinner. | Take | Do; Make | Uống thuốc này sau bữa tối. | I take medicine every morning.
+will-base | 802 | You should [resting] at home. | rest | rested; rests | Bạn nên nghỉ ở nhà. | You should drink water.
+article-an | 802 | I have [a] appointment at ten. | an | the a; some | Tôi có lịch hẹn lúc mười giờ. | I need an answer today.
+be-adj | 803 | It [rainy] today. | is rainy | are rainy; has rainy | Hôm nay trời mưa. | It is sunny today.
+past-be | 803 | It [is] very cold last night. | was | were; been | Tối qua trời rất lạnh. | It was sunny yesterday.
+ing-ed | 803 | I am [boring]. It rains all day. | bored | bore; bores | Tôi chán. Trời mưa cả ngày. | I am tired and bored.
+fixed-verb | 804 | I [do] football on Sunday. | play | make; go | Chủ nhật tôi đá bóng. | We play games together.
+will-base | 804 | My sister can [swims]. | swim | swam; swimming | Chị tôi biết bơi. | My brother can run fast.
+past | 804 | Our team [win] last week. | won | wined; wins | Tuần trước đội tôi thắng. | We played football yesterday.
+ing-ed | 805 | The movie was very [excited]. | exciting | excite; excites | Bộ phim rất hồi hộp. | The game was exciting.
+pair | 805 | Let's [look] a movie tonight. | watch | see at; view to | Tối nay mình xem phim nhé. | I watch football on Sunday.
+ing-ed | 805 | I am [interesting] in music. | interested | interest; interests | Tôi thích âm nhạc. | I am interested in football.
+to-place | 805 | We want to travel [Da Nang]. | to Da Nang | at Da Nang; Da Nang to | Chúng tôi muốn đi Đà Nẵng. | We want to go to the sea.
+subject | 805 | [Him] likes music. | He | His; Her | Anh ấy thích âm nhạc. | They like movies.
+very-much | 805 | I [very love] this song. | really love | love very; very loves | Tôi rất mê bài hát này. | I like this movie very much.

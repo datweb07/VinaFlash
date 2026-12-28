@@ -8,6 +8,11 @@
     <PackageReference Include="FluentValidation" Version="11.11.0" />
   </ItemGroup>
 
+  <!-- Nội dung soạn sẵn, dùng được khi mất mạng -->
+  <ItemGroup>
+    <EmbeddedResource Include="Content\*" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

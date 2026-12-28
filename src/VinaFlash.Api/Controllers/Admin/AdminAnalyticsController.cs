@@ -6,6 +6,7 @@ using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Services;
 using VinaFlash.Infrastructure.Server.Persistence;
+using VinaFlash.Infrastructure.Server.Services;
 
 namespace VinaFlash.Api.Controllers.Admin;
 
@@ -24,6 +25,12 @@ public sealed class AdminAnalyticsController : ControllerBase
         _clock = clock;
         _xpCalculator = xpCalculator;
     }
+
+    /// <summary>Tính năng từ 1.5.0: bao nhiêu người mở, làm xong, quay lại trong 7 ngày. Chỉ đếm người đã đăng nhập.</summary>
+    [HttpGet("features")]
+    [ProducesResponseType(typeof(IReadOnlyList<FeatureUseRow>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetFeatureUse([FromServices] ILearnerSyncService learner, [FromQuery] int days = 14, CancellationToken ct = default) =>
+        Ok(await learner.UsageAsync(days, ct));
 
     [HttpGet("overview")]
     [ProducesResponseType(typeof(AnalyticsOverviewDto), StatusCodes.Status200OK)]

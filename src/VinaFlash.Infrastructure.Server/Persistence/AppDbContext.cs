@@ -49,6 +49,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     // Practice Center & Mistake Notebook (Giai đoạn 4)
     public DbSet<ExerciseTag> ExerciseTags => Set<ExerciseTag>();
     public DbSet<UserMistake> UserMistakes => Set<UserMistake>();
+    public DbSet<LearnerItem> LearnerItems => Set<LearnerItem>();
+    public DbSet<FeatureUse> FeatureUses => Set<FeatureUse>();
     public DbSet<PracticeSessionLog> PracticeSessionLogs => Set<PracticeSessionLog>();
 
     // Character Avatar & Profile Customization (Giai đoạn 5)
@@ -600,6 +602,24 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasQueryFilter(m => !m.IsDeleted);
+        });
+
+        builder.Entity<LearnerItem>(entity =>
+        {
+            entity.ToTable("learner_items");
+            entity.HasKey(i => new { i.UserId, i.Kind, i.Key });
+            entity.Property(i => i.Kind).HasMaxLength(20);
+            entity.Property(i => i.Key).HasMaxLength(80);
+            entity.Property(i => i.Json).HasColumnType(jsonColumnType).IsRequired();
+            entity.HasIndex(i => new { i.UserId, i.ReceivedAt });
+        });
+
+        builder.Entity<FeatureUse>(entity =>
+        {
+            entity.ToTable("feature_uses");
+            entity.HasKey(u => new { u.UserId, u.Feature, u.Day });
+            entity.Property(u => u.Feature).HasMaxLength(40);
+            entity.HasIndex(u => u.Day);
         });
 
         builder.Entity<PracticeSessionLog>(entity =>

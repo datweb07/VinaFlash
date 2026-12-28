@@ -133,10 +133,13 @@ public sealed class AuthController : ControllerBase
     [ProducesResponseType(typeof(AuthFeaturesDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Features(
         [FromServices] IPasswordService passwords, [FromServices] IConfiguration configuration,
-        [FromServices] VinaFlash.Application.Energy.IEnergyService energy, CancellationToken ct)
+        [FromServices] VinaFlash.Application.Energy.IEnergyService energy,
+        [FromServices] VinaFlash.Infrastructure.Server.Features.IFeatureService features, CancellationToken ct)
     {
+        var switches = new Dictionary<string, bool>();
+        foreach (string code in VinaFlash.Application.Learner.LearnerFeatures.All) switches[code] = await features.IsOnAsync(code, null, ct);
         var web = configuration["Web:PublicUrl"]?.Trim().TrimEnd('/');
-        return Ok(new AuthFeaturesDto(passwords.ResetAvailable, string.IsNullOrEmpty(web) ? null : web, await energy.GetRulesAsync(ct)));
+        return Ok(new AuthFeaturesDto(passwords.ResetAvailable, string.IsNullOrEmpty(web) ? null : web, await energy.GetRulesAsync(ct), switches));
     }
 
     [HttpPost("forgot-password")]

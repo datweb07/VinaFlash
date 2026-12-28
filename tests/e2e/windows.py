@@ -1,16 +1,18 @@
-"""Luồng chính trên app Windows, dữ liệu tách riêng ở %LOCALAPPDATA%\\VinaFlashE2E.
+"""Luồng chính trên app Windows, dữ liệu tách riêng ở %LOCALAPPDATA%\\VinaFlashDev.
 
 Build trước bằng (PowerShell, thư mục gốc repo):
     $env:API_BASE_URL='http://localhost:8080'
     dotnet build src/VinaFlash.Mobile -c Release -f net10.0-windows10.0.19041.0 -r win-x64 `
-      -p:MobileTargetFramework=net10.0-windows10.0.19041.0 -p:Company=VinaFlashE2E -p:OutputPath=obj/relcheck/w/
+      -p:MobileTargetFramework=net10.0-windows10.0.19041.0 -p:VfDev=true -p:OutputPath=obj/relcheck/w/
 """
 import shutil
 import vf
 from chung import *
 
 EXE = ROOT / "src/VinaFlash.Mobile/obj/relcheck/w/VinaFlash.Mobile.exe"
-DATA = Path(os.environ["LOCALAPPDATA"]) / "VinaFlashE2E"
+DATA = Path(os.environ["LOCALAPPDATA"]) / "VinaFlashDev"
+if EXE.exists():  # thiếu -p:VfDev=true thì app thử mở nhầm dữ liệu của bản đang dùng
+    assert b"VinaFlashDev" in EXE.with_suffix(".dll").read_bytes(), "Đây không phải bản Dev: build lại với -p:VfDev=true"
 
 
 def ui(*args):
@@ -90,7 +92,7 @@ if __name__ == "__main__":
     S = "App Windows"
     start(clear=True)
     case("W01", S, "mới cài", "Chào mừng", "bấm qua bốn bước", "Vào Bài 1",
-         lambda: ([press(q, 1.2) for q in ("Bắt đầu", "Học tập", "30 XP", "Mới bắt đầu")], seen("1 / 8"))[1])
+         lambda: ([press(q, 1.2) for q in ("Bắt đầu", "Học tập", "30 XP", "Mới bắt đầu", "Bỏ qua")], seen("1 / 8"))[1])
     case("W02", S, "khách", "Đủ 8 dạng câu", "làm đúng hết", "Hiện kết quả",
          lambda: (lesson("Bài 1: Chào hỏi & Giới thiệu"), seen("Độ chính xác"))[1])
     case("W03", S, "đã học", "Mở lại app", "tắt rồi mở", "Vào thẳng trang Học, còn tiến độ",

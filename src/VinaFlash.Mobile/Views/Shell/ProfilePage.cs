@@ -10,7 +10,7 @@ namespace VinaFlash.Mobile.Views;
 public sealed class ProfilePage : VfPage
 {
     public ProfilePage()
-        : base(AppStrings.Profile, back: true, trailing: new VfIconButton
+        : this(new VfIconButton
         {
             IconSource = VfIcons.Settings,
             Description = AppStrings.Settings,
@@ -19,9 +19,14 @@ public sealed class ProfilePage : VfPage
     {
     }
 
+    private readonly VfIconButton _settings;
+
+    private ProfilePage(VfIconButton settings) : base(AppStrings.Profile, back: true, trailing: settings) => _settings = settings;
+
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        _settings.BadgeCount = Service<Services.Updates.AppUpdates>().HasUpdate ? 1 : 0;
         Safely.Run(() => ReloadAsync());
     }
 
@@ -113,6 +118,16 @@ public sealed class ProfilePage : VfPage
         tiles.Add(Tile(VfIcons.Xp, xp.ToString(), AppStrings.ProfileXp), 1, 0);
         tiles.Add(Tile(VfIcons.League, league?.TierNameVi ?? "—", AppStrings.ProfileRank), 0, 1);
         tiles.Add(Tile(VfIcons.LearnedWords, words.ToString(), AppStrings.ProfileWords), 1, 1);
+        // Số lần dùng thật đứng cạnh chuỗi ngày, không kèm phần thưởng nào
+        if (Service<Services.Learner.LearnerGate>().IsOn(VinaFlash.Application.Learner.LearnerFeatures.CanDo))
+        {
+            tiles.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            int uses = await Service<VinaFlash.Application.Learner.CanDo.CanDoService>().RealUsesAsync();
+            var real = VfComponent.Touchable(Tile(VfIcons.RealUse, uses.ToString(), AppStrings.LanDungThat), $"{AppStrings.LanDungThat}: {uses}. {AppStrings.SoLamDuoc}", () => Go("cando"));
+            tiles.Add(real, 0, 2);
+            Grid.SetColumnSpan(real, 2);
+        }
+
         Body.Add(tiles);
 
         if (signedIn)

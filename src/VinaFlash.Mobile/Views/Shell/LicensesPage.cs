@@ -24,10 +24,18 @@ public sealed class LicensesPage : VfPage
         ("Nunito", "© The Nunito Project Authors", "SIL OFL 1.1", "https://github.com/googlefonts/nunito/blob/main/OFL.txt")
     ];
 
+    private static readonly (string Name, string Owner, string License, string Url)[] Words =
+    [
+        ("Wiktionary", AppStrings.NguonTuDien, "CC BY-SA 4.0", "https://vi.wiktionary.org"),
+        ("FrequencyWords", "© Hermit Dave", "CC BY-SA 4.0", "https://github.com/hermitdave/FrequencyWords"),
+        ("CMU Pronouncing Dictionary", "© 1993-2015 Carnegie Mellon University", "BSD", "https://github.com/cmusphinx/cmudict/blob/master/LICENSE")
+    ];
+
     public LicensesPage() : base(AppStrings.GiayPhepNguonMo, back: true)
     {
         Body.Add(Styled(AppStrings.GiayPhepNguonMoMoTa, "VfBody"));
         AddGroup(AppStrings.GiayPhepHinhVe, Art);
+        AddGroup(AppStrings.TuDien, Words);
         AddGroup(AppStrings.GiayPhepThuVien, Libraries);
     }
 

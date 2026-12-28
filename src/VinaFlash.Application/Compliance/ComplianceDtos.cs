@@ -51,4 +51,9 @@ public sealed record UserDataExportDto(
     int RecentActivitiesCount,
     int RecentTransactionsCount,
     int FriendshipsCount,
-    string PrivacyNoteVi);
+    string PrivacyNoteVi,
+    IReadOnlyList<LearnerItemExportDto>? LearnerItems = null,
+    IReadOnlyList<VinaFlash.Application.Learner.FeatureUseDto>? FeatureUses = null);
+
+/// <summary>Trí nhớ của Nghé, truyện đang đọc, chuyện thật, sổ làm được.</summary>
+public sealed record LearnerItemExportDto(string Kind, string Key, string Json, DateTime UpdatedAt);

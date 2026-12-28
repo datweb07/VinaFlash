@@ -15,7 +15,7 @@ import { apiFetch } from "@/lib/api-client";
 import { useFmt } from "@/lib/format";
 import { useLabels } from "@/lib/labels";
 import { codeKey, toVnInput } from "@/lib/text";
-import type { AnalyticsOverview, FirstSteps, HardLessonStat } from "@/lib/types";
+import type { AnalyticsOverview, FeatureUseRow, FirstSteps, HardLessonStat } from "@/lib/types";
 import { useUrlState } from "@/lib/use-url-state";
 
 const vnDay = (offset: number) => toVnInput(new Date(Date.now() - offset * 86_400_000).toISOString()).slice(0, 10);
@@ -36,6 +36,9 @@ export default function OverviewPage() {
   });
   const hard = useQuery({ queryKey: ["hard-lessons"], queryFn: () => apiFetch<HardLessonStat[]>("api/admin/analytics/hard-lessons") });
   const first = useQuery({ queryKey: ["first-steps"], queryFn: () => apiFetch<{ funnel: FirstSteps }>("api/admin/analytics/funnel-and-costs") }).data?.funnel;
+  const labels = useLabels();
+  const uses = useQuery({ queryKey: ["feature-use", days], placeholderData: (old) => old, queryFn: () => apiFetch<FeatureUseRow[]>(`api/admin/analytics/features?days=${days}`) });
+  const share = (part: number, all: number) => `${fmt.num(part)} (${fmt.percent(all ? (part * 100) / all : 0)})`;
   const xp = values.chart === "xp";
 
   return (
@@ -114,6 +117,14 @@ export default function OverviewPage() {
                   ]} />
                 </Card>
               </div>
+              <Card title={t("newFeatures")} hint={t("newFeaturesHint")}>
+                <DataTable label={t("newFeatures")} query={uses} rows={uses.data?.filter((u) => u.people > 0)} rowKey={(u) => u.feature} empty={{ title: t("noFeatureUse"), hint: t("noFeatureUseHint") }} columns={[
+                  { key: "feature", header: t("feature"), cell: (u) => <span className="font-bold">{labels.find("feature", codeKey(u.feature))}</span> },
+                  { key: "people", header: t("openedBy"), right: true, sort: (u) => u.people, cell: (u) => fmt.num(u.people) },
+                  { key: "finishers", header: t("finishedBy"), right: true, sort: (u) => u.finishers, cell: (u) => share(u.finishers, u.people) },
+                  { key: "returning", header: t("backIn7"), right: true, sort: (u) => u.returning, cell: (u) => share(u.returning, u.people) },
+                ]} />
+              </Card>
             </>
           );
         }}

@@ -131,12 +131,13 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
           mkdir -p ./dist/release
 
-          build_apk() { # arm64 | universal
+          build_apk() { # arm64 | universal, bản web (tự cài bản mới) hay bản cửa hàng (true | false), thư mục ra
             # Dùng lại thư mục tạm của lượt trước từng cho ra APK mở lên là văng
             rm -rf src/VinaFlash.Mobile/obj/Release
             dotnet publish src/VinaFlash.Mobile/VinaFlash.Mobile.csproj \
               -p:MobileTargetFramework=net10.0-android -f net10.0-android -c Release \
               -p:VfAndroid="$1" \
+              -p:VfSelfUpdate="$2" \
               -p:AndroidPackageFormat=apk \
               -p:ApplicationVersion="$BUILD" \
               -p:AndroidKeyStore=true \
@@ -144,14 +145,19 @@ jobs:
               -p:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS" \
               -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD \
               -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD \
-              -o "./publish/$1"
-            APK_FILE=$(ls "./publish/$1"/*-Signed.apk 2>/dev/null | head -n 1)
+              -o "./publish/$1-$2"
+            APK_FILE=$(ls "./publish/$1-$2"/*-Signed.apk 2>/dev/null | head -n 1)
             if [ -z "$APK_FILE" ]; then echo "::error::Không tìm thấy tệp *-Signed.apk ($1)"; exit 1; fi
-            cp "$APK_FILE" "./dist/release/VinaFlash-android-$1-$VERSION.apk"
+            cp "$APK_FILE" "$3/VinaFlash-android-$1-$VERSION.apk"
           }
 
-          build_apk arm64
-          build_apk universal
+          mkdir -p ./dist/store
+          build_apk arm64 true ./dist/release
+          build_apk universal true ./dist/release
+          # Cửa hàng không nhận app xin quyền cài app khác
+          build_apk universal false ./dist/store
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          if "$AAPT" dump permissions ./dist/store/*.apk | grep -q REQUEST_INSTALL_PACKAGES; then echo "::error::Bản cửa hàng còn quyền cài app"; exit 1; fi
 
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
           for apk in ./dist/release/*.apk; do "$APKSIGNER" verify --print-certs "$apk" | grep "SHA-256 digest" ; done
@@ -163,6 +169,14 @@ jobs:
           name: release-android
           path: ./dist/release/*.apk
           retention-days: 7
+
+      # Tên không bắt đầu bằng "release-" nên bước phát hành không đưa tệp này lên trang tải
+      - name: Upload store APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-android
+          path: ./dist/store/*.apk
+          retention-days: 30
 
   build-windows-exe:
     name: Build Windows installer (.exe)

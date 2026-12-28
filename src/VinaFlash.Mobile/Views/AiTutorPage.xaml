@@ -144,7 +144,7 @@
                                                 <Label Text="{Binding Correction.SuggestedPhrase, StringFormat={x:Static strings:AppStrings.NenNoiFormat}}"
                                                        FontFamily="NunitoBold" FontSize="{StaticResource FontBody}" />
                                                 <Label Text="{Binding Correction.ExplanationVi}" Style="{StaticResource VfCaption}" />
-                                                <Label Text="{Binding Correction.GrammarTipVi, StringFormat={x:Static strings:AppStrings.MeoFormat}}"
+                                                <Label Text="{Binding Correction.GrammarTipVi, StringFormat={x:Static strings:AppStrings.MeoFormat}}" IsVisible="{Binding Correction.GrammarTipVi, Converter={StaticResource StringNotNullOrEmptyConverter}}"
                                                        FontFamily="NunitoBold" FontSize="{StaticResource FontCaption}" />
                                             </VerticalStackLayout>
                                         </Border>
@@ -207,7 +207,7 @@
                     Command="{Binding SpeakVoiceInputCommand}" />
 
                 <Border Grid.Column="1" Style="{StaticResource InputWrapperStyle}">
-                    <Entry Style="{StaticResource FormEntryStyle}"
+                    <Entry x:Name="Draft" Style="{StaticResource FormEntryStyle}"
                            components:KeyboardLanguage.English="True" Placeholder="{x:Static strings:AppStrings.NhapCauTiengAnhCuaBan}"
                            Text="{Binding DraftMessage}" />
                 </Border>

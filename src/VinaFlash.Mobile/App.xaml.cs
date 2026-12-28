@@ -27,6 +27,8 @@ public partial class App : Microsoft.Maui.Controls.Application
         // Người đã bật nhắc học từ bản cũ (chưa hề được hẹn) được hẹn ngay ở lần mở này
 #if ANDROID
         Platforms.Android.AndroidReminders.CreateChannels();
+        var gate = IPlatformApplication.Current!.Services.GetRequiredService<Services.Learner.LearnerGate>();
+        gate.Changed += (_, _) => Platforms.Android.CaptureActivity.Follow(gate);
 #endif
         Reminders.SetDaily(preferences.DailyReminderEnabled, preferences.DailyReminderTime);
         PushRegistration.Sync();
@@ -70,6 +72,7 @@ public partial class App : Microsoft.Maui.Controls.Application
             _rewardHost.Start();
 #if WINDOWS
             Platforms.Windows.WindowsKeys.Attach(window);
+            Platforms.Windows.CaptureHotkey.Attach(window);
 #endif
 #if DEBUG || VF_LAB
             Views.DevTools.LabScript.Start();
@@ -83,6 +86,7 @@ public partial class App : Microsoft.Maui.Controls.Application
             Safely.Run(() => Services.Payments.PendingTopUp.ShowResultIfPaidAsync(IPlatformApplication.Current!.Services.GetRequiredService<IApiClient>()));
         };
         _ = WakeServerAsync();
+        Safely.Run(() => IPlatformApplication.Current!.Services.GetRequiredService<Services.Updates.AppUpdates>().StartAsync());
         window.Stopped += (_, _) =>
         {
             SetEffectsActive(false);
@@ -124,7 +128,6 @@ public partial class App : Microsoft.Maui.Controls.Application
             await services.GetRequiredService<IApiClient>().PingAsync();
             await RefreshHomeAsync();
             await Services.Payments.PendingTopUp.ShowResultIfPaidAsync(services.GetRequiredService<IApiClient>());
-            await AppUpdate.OfferAsync(services.GetRequiredService<IVfDialogService>());
         }
         catch (Exception ex)
         {

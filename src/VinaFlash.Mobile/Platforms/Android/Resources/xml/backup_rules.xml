@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 trở xuống. Bản thu giọng nói không bao giờ rời máy, kể cả qua sao lưu tự động -->
+<full-backup-content>
+    <exclude domain="file" path="voice/" />
+</full-backup-content>

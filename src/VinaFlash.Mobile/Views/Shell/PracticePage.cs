@@ -21,6 +21,7 @@ public sealed class PracticePage : VfPage
     private readonly Label _xpHint;
     private readonly Label _energy = Styled(string.Empty, "VfLabel");
     private readonly SurfaceCard _word = new() { IsVisible = false };
+    private readonly VerticalStackLayout _more = new() { Spacing = 12 };
 
     public PracticePage(DecksViewModel decks, IApiClient api, IHomeSnapshotService home)
         : base(AppStrings.TabPractice, profile: true, tab: AppTab.Practice)
@@ -52,6 +53,7 @@ public sealed class PracticePage : VfPage
         });
 
         Body.Add(_word);
+        Body.Add(_more);
 
         Body.Add(new SectionHeader { Title = AppStrings.CungCo });
         Body.Add(_mistakes);
@@ -69,9 +71,21 @@ public sealed class PracticePage : VfPage
         Body.Add(_tutor);
     }
 
+    /// <summary>Vài mục đang mở, còn lại nằm sau "Xem tất cả" để trang không thành một danh sách dài.</summary>
+    private void ShowMore()
+    {
+        var gate = Service<Services.Learner.LearnerGate>();
+        _more.Clear();
+        if (!Services.Learner.LearnerEntries.All.Any(e => gate.IsOn(e.Feature))) return;
+        _more.Add(new SectionHeader { Title = AppStrings.HocKieuKhac });
+        foreach (var entry in Services.Learner.LearnerEntries.All.Where(e => gate.IsShown(e.Feature)).Take(4)) _more.Add(Row(entry.Icon, entry.Title, entry.Route));
+        _more.Add(Row(VfIcons.SeeAll, AppStrings.XemTatCa, "corner"));
+    }
+
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        ShowMore();
         Safely.Run(AppearAsync);
     }
 

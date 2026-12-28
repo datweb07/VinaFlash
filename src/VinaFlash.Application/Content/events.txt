@@ -1,0 +1,151 @@
+# version 1
+# == mã | tên việc | lưu ý hiện trên trang (có thể trống)
+# - khi nào nói | câu tiếng Anh | nghĩa        (câu cần nhất đứng trước)
+# ? người ta nói | nghĩa | câu đáp hợp nhất | hai câu đáp chưa hợp; cách nhau bằng dấu chấm phẩy
+== cuu-nguy | Câu cứu nguy |
+- Nghe không kịp | Please speak slowly. | Làm ơn nói chậm thôi.
+- Muốn nghe lại | Sorry, could you say that again? | Xin lỗi, bạn nói lại được không?
+- Muốn nhìn chữ | Could you write it down, please? | Bạn viết ra giúp tôi được không?
+- Cần thêm thời gian | Give me a moment, please. | Cho tôi một chút nhé.
+- Không hiểu | I'm sorry, I don't understand. | Xin lỗi, tôi không hiểu.
+- Cần người giúp | Is there anyone who speaks Vietnamese? | Ở đây có ai nói tiếng Việt không?
+== phong-van | Phỏng vấn xin việc |
+- Vừa vào phòng | Thank you for meeting me today. | Cảm ơn anh chị đã gặp tôi hôm nay.
+- Được mời giới thiệu bản thân | Let me tell you a little about myself. | Để tôi nói đôi chút về mình.
+- Nói kinh nghiệm | I have three years of experience in sales. | Tôi có ba năm kinh nghiệm bán hàng.
+- Nói lý do ứng tuyển | I want this job because I like working with people. | Tôi muốn công việc này vì tôi thích làm việc với mọi người.
+- Nói điểm mạnh | I learn fast and I work well in a team. | Tôi học nhanh và làm việc nhóm tốt.
+- Nói điểm yếu | My English is not perfect, but I practice every day. | Tiếng Anh của tôi chưa giỏi, nhưng ngày nào tôi cũng tập.
+- Kể một việc đã làm | In my last job, I solved a big problem. | Ở công việc trước, tôi đã giải quyết một vấn đề lớn.
+- Hỏi lại công ty | What does a normal day look like here? | Một ngày làm việc ở đây thường thế nào?
+- Nói khi nào đi làm được | I can start next month. | Tháng sau tôi bắt đầu được.
+- Ra về | Thank you for your time. I hope to hear from you soon. | Cảm ơn anh chị đã dành thời gian. Mong sớm nhận tin.
+? Why did you leave your last job? | Vì sao bạn nghỉ việc cũ? | I wanted to learn new things. | I can start next month.; Thank you for your time.
+? What salary do you expect? | Bạn mong mức lương bao nhiêu? | Could you tell me the range for this job? | I learn fast.; I like working with people.
+? Sorry, could you say that again? | Xin lỗi, bạn nói lại được không? | Of course. Let me say it more simply. | Yes, I am.; No, thank you.
+== hop-online | Họp trực tuyến |
+- Bắt đầu cuộc họp | Hi everyone. Can you hear me? | Chào mọi người. Mọi người nghe rõ không?
+- Bạn không nghe thấy | Sorry, I can't hear you. I think you're on mute. | Xin lỗi, tôi không nghe được. Hình như bạn đang tắt tiếng.
+- Chiếu màn hình | Let me share my screen. | Để tôi chiếu màn hình.
+- Báo việc đã xong | I finished the report yesterday. | Hôm qua tôi đã làm xong báo cáo.
+- Báo việc đang làm | I'm still working on it. It will be ready on Friday. | Tôi vẫn đang làm. Thứ Sáu sẽ xong.
+- Muốn nói chen vào | Can I add something here? | Tôi thêm một ý được không?
+- Đồng ý | I agree with that. | Tôi đồng ý.
+- Chưa đồng ý | I see your point, but I have a concern. | Tôi hiểu ý bạn, nhưng tôi còn một điều băn khoăn.
+- Mạng yếu | My connection is not good. I'll turn off my camera. | Mạng của tôi yếu. Tôi tắt camera nhé.
+- Kết thúc | Thanks, everyone. I'll send a short note after this. | Cảm ơn mọi người. Lát nữa tôi gửi tóm tắt ngắn.
+? What do you think about this plan? | Bạn nghĩ gì về kế hoạch này? | It looks good. I have one question. | I can hear you.; See you tomorrow.
+? Can you finish it by Wednesday? | Thứ Tư bạn xong được không? | I need one more day. Is Thursday OK? | It was yesterday.; I'm on mute.
+? You're breaking up. | Tiếng của bạn bị ngắt quãng. | Sorry. Is it better now? | Yes, I agree.; Let me share my screen.
+== di-may-bay | Đi máy bay |
+- Ở quầy làm thủ tục | Hello. Here is my passport. | Xin chào. Hộ chiếu của tôi đây.
+- Gửi hành lý | I have one bag to check. | Tôi gửi một kiện.
+- Chọn chỗ | Can I have a window seat, please? | Cho tôi ghế cạnh cửa sổ được không?
+- Hỏi cửa ra máy bay | Excuse me, where is gate twelve? | Xin lỗi, cửa số mười hai ở đâu?
+- Hỏi chuyến bay | Is this flight on time? | Chuyến này có đúng giờ không?
+- Tìm chỗ ngồi | Excuse me, I think this is my seat. | Xin lỗi, hình như đây là ghế của tôi.
+- Trên máy bay | Could I have some water, please? | Cho tôi xin chút nước.
+- Lúc nhập cảnh | I'm here on vacation for one week. | Tôi đi du lịch một tuần.
+- Nói nơi ở | I'm staying at a hotel in the city. | Tôi ở khách sạn trong thành phố.
+- Mất hành lý | My bag didn't arrive. Can you help me? | Hành lý của tôi chưa tới. Giúp tôi được không?
+? What is the purpose of your visit? | Mục đích chuyến đi là gì? | I'm here on vacation. | A window seat, please.; I have one bag.
+? Did you pack this bag yourself? | Bạn tự xếp hành lý này à? | Yes, I packed it myself. | It's at gate twelve.; For one week.
+? Your flight is delayed by two hours. | Chuyến của bạn trễ hai tiếng. | Thank you. Where can I wait? | Here is my passport.; I'm on vacation.
+== don-khach | Đón khách nước ngoài |
+- Gặp ở sân bay | Hello, are you Mr. Brown? I'm Lan from VN Company. | Chào ông, ông có phải ông Brown không? Tôi là Lan ở công ty VN.
+- Chào mừng | Welcome to Vietnam! | Chào mừng tới Việt Nam!
+- Hỏi thăm chuyến đi | How was your flight? | Chuyến bay của ông thế nào?
+- Giúp hành lý | Let me help you with your bags. | Để tôi giúp ông xách hành lý.
+- Mời lên xe | The car is this way, please. | Mời ông đi lối này ra xe.
+- Nói thời gian đi | It takes about forty minutes to the hotel. | Về khách sạn mất khoảng bốn mươi phút.
+- Hỏi ăn uống | Is there anything you don't eat? | Có món nào ông không ăn không?
+- Mời món | This is a local dish. Please try it. | Đây là món địa phương. Mời ông thử.
+- Hẹn hôm sau | I'll pick you up at eight tomorrow morning. | Tám giờ sáng mai tôi đón ông.
+- Chào tạm biệt | It was great to have you here. Safe trip home! | Rất vui được đón ông. Chúc ông về bình an!
+? I'm a little tired. | Tôi hơi mệt. | Of course. Let's go to the hotel first. | Please try it.; I'll pick you up at eight.
+? Is this food very spicy? | Món này cay lắm không? | Only a little. This one is not spicy. | It takes forty minutes.; Welcome to Vietnam!
+? Can I drink the tap water? | Uống nước máy được không? | Please drink bottled water. | The car is this way.; How was your flight?
+== khach-san | Gọi khách sạn |
+- Mở đầu cuộc gọi | Hello, I'd like to book a room, please. | Xin chào, tôi muốn đặt một phòng.
+- Nói ngày | From June tenth to June twelfth. | Từ mười tới mười hai tháng Sáu.
+- Nói số người | It's for two adults and one child. | Hai người lớn và một trẻ em.
+- Hỏi giá | How much is it per night? | Bao nhiêu tiền một đêm?
+- Hỏi bữa sáng | Is breakfast included? | Có gồm bữa sáng không?
+- Xin phòng yên tĩnh | Could we have a quiet room, please? | Cho chúng tôi phòng yên tĩnh được không?
+- Hỏi giờ nhận phòng | What time is check-in? | Mấy giờ nhận phòng?
+- Nói sẽ tới muộn | We'll arrive late, around eleven. | Chúng tôi tới muộn, khoảng mười một giờ.
+- Hỏi hủy phòng | Can I cancel for free? | Tôi hủy phòng có mất phí không?
+- Xin xác nhận | Could you send me an email to confirm? | Gửi email xác nhận cho tôi được không?
+? Can you spell your name, please? | Bạn đánh vần tên được không? | Sure. It's L, A, N. | Two nights, please.; Around eleven.
+? We're full on those days. | Những ngày đó hết phòng rồi. | Do you have anything the next week? | Is breakfast included?; What time is check-in?
+? How would you like to pay? | Bạn muốn trả bằng cách nào? | By card, please. | For one child.; In June.
+== di-kham | Đi khám bệnh | Các câu này chỉ để giao tiếp, không thay lời khuyên của bác sĩ. Khi nguy cấp hãy gọi cấp cứu.
+- Ở quầy tiếp tân | Hello, I have an appointment at ten. | Xin chào, tôi có hẹn lúc mười giờ.
+- Chưa có hẹn | I'd like to see a doctor, please. | Tôi muốn gặp bác sĩ.
+- Nói chỗ đau | It hurts here. | Tôi đau ở đây.
+- Nói đau từ khi nào | It started two days ago. | Tôi bị từ hai ngày trước.
+- Nói bị sốt | I have a fever and a cough. | Tôi bị sốt và ho.
+- Nói bị dị ứng | I'm allergic to this medicine. | Tôi dị ứng với thuốc này.
+- Nói thuốc đang uống | I take this medicine every day. | Ngày nào tôi cũng uống thuốc này.
+- Hỏi cách uống thuốc | How many times a day do I take it? | Thuốc này ngày uống mấy lần?
+- Hỏi có nặng không | Is it serious? | Có nặng không ạ?
+- Hỏi có tái khám không | Do I need to come back? | Tôi có cần quay lại khám không?
+? Where does it hurt? | Bạn đau ở đâu? | It hurts here, in my stomach. | Two days ago.; At ten o'clock.
+? Are you allergic to anything? | Bạn có dị ứng gì không? | No, I don't think so. | Yes, I have an appointment.; Three times a day.
+? Do you have insurance? | Bạn có bảo hiểm không? | Yes. Here is my card. | It started yesterday.; I have a cough.
+== goi-ho-tro | Gọi tổng đài hỗ trợ |
+- Mở đầu | Hello, I need help with my order. | Xin chào, tôi cần hỗ trợ về đơn hàng.
+- Nêu vấn đề | It doesn't work. | Nó không hoạt động.
+- Đọc mã đơn | My order number is five, zero, two, one. | Mã đơn của tôi là năm, không, hai, một.
+- Nói ngày mua | I bought it last Monday. | Tôi mua thứ Hai tuần trước.
+- Nói đã thử gì | I turned it off and on again. | Tôi đã tắt rồi bật lại.
+- Muốn trả lại tiền | I'd like a refund, please. | Tôi muốn được hoàn tiền.
+- Muốn đổi cái khác | Can I get a new one? | Đổi cho tôi cái mới được không?
+- Hỏi mất bao lâu | How long will it take? | Mất bao lâu ạ?
+- Xin gặp người khác | Can I speak to your manager, please? | Cho tôi gặp quản lý được không?
+- Kết thúc | Thank you. You've been very helpful. | Cảm ơn bạn đã giúp rất nhiều.
+? Can I have your order number? | Cho tôi xin mã đơn hàng. | Yes. It's five, zero, two, one. | It doesn't work.; Last Monday.
+? Please hold for a moment. | Xin giữ máy một chút. | OK, I'll wait. | I'd like a refund.; Two days ago.
+? Did you check the cable? | Bạn kiểm tra dây chưa? | Yes, I did. It still doesn't work. | It's my manager.; I bought a cable.
+== gap-gia-dinh | Gặp nhà người yêu |
+- Chào bố mẹ | Hello, it's so nice to meet you. | Cháu chào cô chú, rất vui được gặp cô chú.
+- Tặng quà | I brought you something from Vietnam. | Cháu mang chút quà từ Việt Nam ạ.
+- Khen nhà | You have a beautiful home. | Nhà mình đẹp quá ạ.
+- Kể về mình | I work in an office and I love cooking. | Cháu làm văn phòng và thích nấu ăn.
+- Khen món ăn | This is delicious. Did you make it? | Món này ngon quá. Cô nấu ạ?
+- Từ chối ăn thêm | It was so good, but I'm full. | Ngon lắm ạ, nhưng cháu no rồi.
+- Muốn giúp dọn dẹp | Can I help you with the dishes? | Cháu phụ rửa bát nhé?
+- Kể hai người quen nhau | We met at work two years ago. | Bọn cháu quen nhau ở chỗ làm hai năm trước.
+- Hỏi chuyện gia đình | Is this Tom in the photo? He was so cute! | Đây là Tom trong ảnh ạ? Hồi đó dễ thương quá!
+- Ra về | Thank you for having me. I had a great time. | Cảm ơn cô chú đã mời. Cháu rất vui.
+? Would you like some more? | Cháu ăn thêm nhé? | Yes, please. Just a little. | We met at work.; Nice to meet you.
+? So, what do your parents do? | Bố mẹ cháu làm nghề gì? | My mother is a teacher and my father is a farmer. | They are full.; I love cooking.
+? Tell us how you two met. | Kể xem hai đứa quen nhau thế nào. | We met at work two years ago. | It was so good.; Yes, a little.
+== thuyet-trinh | Thuyết trình |
+- Mở đầu | Good morning, everyone. Thank you for coming. | Chào buổi sáng mọi người. Cảm ơn đã tới.
+- Nói chủ đề | Today I'll talk about our new product. | Hôm nay tôi sẽ nói về sản phẩm mới.
+- Nói bố cục | I have three parts, and it will take ten minutes. | Tôi có ba phần, mất mười phút.
+- Sang phần mới | Now let's move on to the next part. | Giờ ta sang phần tiếp theo.
+- Chỉ vào biểu đồ | As you can see here, sales went up. | Như mọi người thấy ở đây, doanh số đã tăng.
+- Nhấn mạnh | This is the most important point. | Đây là ý quan trọng nhất.
+- Đưa ví dụ | Let me give you an example. | Để tôi lấy một ví dụ.
+- Quên lời | Let me check my notes for a second. | Cho tôi xem lại ghi chú một giây.
+- Tóm tắt | To sum up, we need more time and more people. | Tóm lại, ta cần thêm thời gian và người.
+- Mời hỏi | That's all from me. Do you have any questions? | Phần của tôi tới đây là hết. Mọi người có câu hỏi nào không?
+? How much will this cost? | Việc này tốn bao nhiêu? | Good question. I'll send you the number today. | To sum up, thank you.; Let's move on.
+? I don't agree with this number. | Tôi không đồng ý với con số này. | I understand. Can we talk about it after this? | Good morning, everyone.; It will take ten minutes.
+? Could you go back to the last slide? | Quay lại trang trước được không? | Sure. Here it is. | That's all from me.; Let me give you an example.
+== nhan-tin | Nhắn tin công việc |
+- Mở đầu tin nhắn | Hi Anna, I hope you're doing well. | Chào Anna, mong bạn vẫn khỏe.
+- Hỏi việc | Do you have a minute for a quick question? | Bạn rảnh một phút không, mình hỏi nhanh?
+- Gửi tệp | Please find the file attached. | Mình gửi tệp kèm theo nhé.
+- Xin thêm thời gian | Can I send it tomorrow instead? | Mình gửi vào ngày mai được không?
+- Xin lỗi trả lời muộn | Sorry for the late reply. | Xin lỗi vì trả lời muộn.
+- Báo đã nhận | Got it, thanks! | Mình nhận được rồi, cảm ơn!
+- Nhắc nhẹ | Just checking in. Any news on this? | Mình hỏi thăm chút. Việc này có tin gì chưa?
+- Hẹn gọi | Are you free for a call at three? | Ba giờ bạn rảnh gọi điện không?
+- Báo nghỉ | I'm off tomorrow. I'll reply on Monday. | Mai mình nghỉ. Thứ Hai mình trả lời.
+- Kết thúc | Thanks for your help. Have a good day! | Cảm ơn bạn đã giúp. Chúc một ngày vui!
+? Can you send me the file ASAP? | Gửi tệp cho mình càng sớm càng tốt nhé? | Sure. I'll send it in ten minutes. | I'm off tomorrow.; Have a good day!
+? Are you free at 3? | Ba giờ bạn rảnh không? | Three is good for me. | Sorry for the late reply.; Got it, thanks!
+? I can't open the file. | Mình không mở được tệp. | Sorry about that. I'll send it again. | Any news on this?; I hope you're well.

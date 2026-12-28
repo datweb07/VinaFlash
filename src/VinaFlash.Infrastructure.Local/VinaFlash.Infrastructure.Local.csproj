@@ -15,6 +15,7 @@
   <ItemGroup>
     <EmbeddedResource Include="..\VinaFlash.Infrastructure.Server\Persistence\Seed\sample-course-vi.json"
                       Link="Persistence\sample-course-vi.json" />
+    <EmbeddedResource Include="Dictionary\en-vi.tsv.gz" />
   </ItemGroup>
 
   <PropertyGroup>

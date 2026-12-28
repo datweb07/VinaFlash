@@ -1,0 +1,422 @@
+# version 1
+# == mã | tên tiếng Việt | tên tiếng Anh | một dòng mời đọc
+# Mỗi dòng một câu: cụm Việt = cụm Anh; ... Thêm || câu tiếng Anh tự nhiên khi trật tự hai tiếng khác nhau. Dòng trống ngắt đoạn.
+== meo-mu | Con mèo trong mũ bảo hiểm | The Cat in the Helmet | Sáng thứ Hai, chú Bảy trễ giờ. Cái mũ thì biết kêu.
+Sáng thứ Hai,=On Monday morning,; chú Bảy=Mr. Bay; dậy=woke up; muộn.=late.
+Chú=He; không ăn sáng.=did not eat breakfast.
+Chú=He; tìm=looked for; đôi giày,=his shoes,; tìm=looked for; chìa khóa,=his key,; rồi tìm=then looked for; cái mũ.=his helmet.
+Cái mũ=The helmet; ở trên bàn=was on the table; trong bếp.=in the kitchen.
+Nó=It; hơi nặng.=was a little heavy.
+Chú=He; rất bận,=was very busy,; nên không nhìn=so he did not look; bên trong.=inside.
+
+Chú=He; đội=put; cái mũ=the helmet; lên đầu.=on his head. || He put the helmet on his head.
+Cái mũ=The helmet; nói:=said:; "Meo."="Meow."
+"Điện thoại của mình à?"="Is that my phone?"; chú hỏi.=he asked.
+Chú=He; nhìn=looked at; điện thoại.=his phone.
+Không có tin nhắn nào.=There was no message.
+Chú=He; lên=got on; xe máy=his motorbike; và đi làm.=and went to work.
+
+Ở góc đường,=At the corner,; một cô=a woman; nhìn chú=looked at him; và cười.=and laughed.
+Trên xe buýt,=On the bus,; một em bé=a child; vẫy tay=waved; với cái mũ.=at the helmet.
+"Hôm nay mình đẹp trai quá,"="I look great today,"; chú nghĩ.=he thought.
+Chú=He; rất vui.=was very happy.
+
+Chú=He; tới văn phòng=came to the office; lúc tám giờ rưỡi.=at half past eight.
+Sếp của chú=His boss; đang đợi.=was waiting.
+"Anh Bảy,"="Mr. Bay,"; sếp nói,=the boss said,; "mũ của anh="your helmet; có đuôi."=has a tail."
+Cả văn phòng=The office; im lặng.=was quiet.
+Chú Bảy=Mr. Bay; bỏ mũ ra=took off the helmet; rất chậm.=very slowly.
+
+Một con mèo nhỏ=A small cat; ngồi=sat; trên đầu chú.=on his head.
+Nó=It; đang ngủ.=was sleeping.
+Tóc của chú=His hair; là=was; cái giường của nó.=its bed.
+Không ai=Nobody; nói một lời.=said a word.
+Rồi sếp=Then the boss; đi vào bếp=went to the kitchen; và lấy=and got; một ít sữa.=some milk.
+
+Bây giờ=Now; con mèo=the cat; sống=lives; ở văn phòng.=in the office.
+Tên của nó=Its name; là=is; Thứ Hai.=Monday.
+Mỗi sáng,=Every morning,; chú Bảy=Mr. Bay; nhìn vào mũ=looks in his helmet; hai lần.=two times.
+
+== pho-la | Tô phở của người lạ | A Stranger's Noodles | Có người trả tiền tô phở cho bạn. Là ai vậy?
+Trời=The weather; lạnh=was cold; và mưa.=and rainy.
+Lan=Lan; mệt=was tired; và đói.=and hungry.
+Cô=She; làm việc=worked; tới chín giờ.=until nine o'clock.
+Ở cuối phố=At the end of the street; có=there was; một quán phở nhỏ.=a small noodle shop.
+Cô=She; gọi=ordered; một tô phở nóng.=a hot bowl of noodles.
+
+Phở=The soup; rất ngon.=was delicious.
+Lan=Lan; ăn=ate; rất chậm.=very slowly.
+Rồi cô=Then she; mở túi.=opened her bag.
+Không có tiền!=There was no money!
+Ví của cô=Her money; ở văn phòng.=was at the office.
+Điện thoại của cô=Her phone; hết pin.=had no battery.
+
+"Xin lỗi,"="I'm sorry,"; cô nói với=she said to; bà chủ quán.=the owner.
+"Tôi không có tiền."="I don't have any money."
+Bà chủ=The owner; cười.=smiled.
+"Tô phở của cô="Your noodles; trả tiền rồi."=are paid for."
+"Ai trả vậy?"="Who paid?"; Lan hỏi.=Lan asked.
+"Một ông già.="An old man.; Ông ấy=He; vừa đi."=just left."
+
+Lan=Lan; chạy ra đường.=ran to the street.
+Mưa=The rain; rất to.=was very heavy.
+Không có ai=There was nobody; ở đó.=there.
+Trên bàn=On the table; có=there was; một mẩu giấy.=a small paper.
+"Năm 1998,="In 1998,; tôi=I; cũng quên tiền=also forgot my money; ở quán này."=in this shop."
+"Một cô gái="A young woman; trả tiền cho tôi."=paid for me."
+
+Lan=Lan; đọc=read; hai lần.=it two times.
+Tuần sau,=The next week,; cô=she; quay lại quán.=came back to the shop.
+Một cậu sinh viên=A student; đang tìm=was looking for; tiền=money; trong túi.=in his bag.
+Mặt cậu=His face; đỏ.=was red.
+Lan=Lan; đưa tiền=gave the money; cho bà chủ=to the owner; và không nói gì.=and said nothing.
+Rồi cô=Then she; viết=wrote; một mẩu giấy nhỏ.=a small paper.
+
+== ga-trong | Con gà trống gọi sai giờ | The Rooster with the Wrong Time | Cả làng dậy theo một con gà. Một hôm nó nhầm.
+Trong làng tôi,=In my village,; không ai=nobody; có đồng hồ.=had a clock.
+Chúng tôi=We; có=had; ông Tư.=Mr. Tu.
+Ông Tư=Mr. Tu; là=was; một con gà trống già.=an old rooster.
+Mỗi ngày,=Every day,; ông=he; gọi=called; lúc năm giờ.=at five o'clock.
+Rồi cả làng=Then the village; thức dậy.=woke up.
+
+Một đêm,=One night,; có=there was; một trận bóng đá=a football match; trên ti vi.=on TV.
+Nhà tôi=My house; rất sáng=was very bright; lúc nửa đêm.=at midnight.
+Ông Tư=Mr. Tu; nhìn thấy=saw; ánh sáng.=the light.
+"Mặt trời!"="The sun!"; ông nghĩ.=he thought.
+Và ông=And he; gọi=called; rất to.=very loudly.
+
+Cả làng=The village; thức dậy.=woke up.
+Mẹ tôi=My mother; nấu=made; bữa sáng.=breakfast.
+Bố tôi=My father; ra đồng=went to the field; với con trâu.=with the buffalo.
+Cô giáo=The teacher; mở cửa=opened; trường học.=the school.
+Bà tôi=My grandmother; đi=went; chợ.=to the market.
+
+Ở chợ,=At the market,; có=there were; hai mươi người=twenty people; và không có mặt trời.=and no sun.
+"Mùa đông này="This winter; tối thật,"=is so dark,"; bà nói.=she said.
+"Rất tối,"="Very dark,"; bà bán cá nói.=the fish seller said.
+Họ=They; đợi.=waited.
+Họ=They; uống trà.=drank tea.
+Họ=They; đợi=waited; thêm một giờ.=for one more hour.
+
+Rồi một cậu bé=Then a boy; nhìn=looked at; điện thoại.=his phone.
+"Bà ơi,"="Grandmother,"; cậu nói,=he said,; "bây giờ là hai giờ sáng."="it is two in the morning."
+Không ai=Nobody; nói gì.=said anything.
+Rồi bà tôi=Then my grandmother; cười,=laughed,; và cả chợ=and the market; cười theo.=laughed too.
+
+Đêm đó=That night; chúng tôi=we; ăn=ate; bánh mì=bread; và hát=and sang; tới sáng.=until morning.
+Lúc năm giờ,=At five o'clock,; ông Tư=Mr. Tu; đang ngủ.=was sleeping.
+Đó là=It was; buổi chợ vui nhất=the best market; trong năm.=of the year.
+
+== ao-do | Chiếc áo đỏ số bảy | Red Shirt Number Seven | Cậu bé chậm nhất đội được vào sân ở phút cuối.
+Minh=Minh; chơi bóng đá=played football; mỗi ngày.=every day.
+Cậu=He; thấp=was short; và chạy chậm.=and ran slowly.
+Áo của cậu=His shirt; màu đỏ,=was red,; số bảy.=number seven.
+Chiếc áo=The shirt; quá lớn.=was too large.
+Đó là=It was; áo của anh trai cậu.=his brother's shirt.
+
+Chủ nhật,=On Sunday,; đội của cậu=his team; có=had; một trận lớn.=a big match.
+Minh=Minh; ngồi=sat; trên ghế.=on the bench.
+Cậu=He; uống nước=drank water; và nhìn=and looked at; đồng hồ.=the clock.
+Đội kia=The other team; cao=was tall; và nhanh.=and fast.
+Tỉ số=The score; là=was; một đều.=one to one.
+
+Năm phút cuối,=In the last five minutes,; một cầu thủ=a player; bị đau chân.=hurt his foot.
+Huấn luyện viên=The coach; nhìn cái ghế.=looked at the bench.
+Chỉ có=There was only; một người.=one person.
+"Minh,="Minh,; chạy đi!"=run!"; ông nói.=he said.
+
+Minh=Minh; chạy.=ran.
+Cậu=He; chạy=ran; sang trái,=left,; rồi sang phải.=then right.
+Không ai=Nobody; chuyền bóng=passed the ball; cho cậu.=to him.
+Trời=It; bắt đầu mưa.=started to rain.
+Quả bóng=The ball; dừng lại=stopped; trong bùn.=in the mud.
+Các cầu thủ nhanh=The fast players; ngã.=fell down.
+
+Minh=Minh; không ngã.=did not fall.
+Minh=Minh; chậm.=was slow.
+Cậu=He; đi bộ=walked; tới quả bóng.=to the ball.
+Cậu=He; đi bộ=walked; tới khung thành.=to the goal.
+Và cậu=And he; đá=kicked; rất nhẹ.=very softly.
+
+Quả bóng=The ball; lăn=rolled; chậm như cậu.=as slowly as he did.
+Rồi nó=Then it; vào.=went in.
+Anh trai cậu=His brother; hét=shouted; rất to.=very loudly.
+Tối đó,=That night,; Minh=Minh; ngủ=slept; trong chiếc áo bẩn.=in the dirty shirt.
+
+== taxi-ba-ngoai | Bà ngoại gọi taxi | Grandmother Calls a Taxi | Bà nói tiếng Anh với tài xế suốt đường đi.
+Bà ngoại tôi=My grandmother; bảy mươi tuổi.=is seventy years old.
+Bà=She; học tiếng Anh=learns English; trên điện thoại.=on her phone.
+Hôm nay=Today; bà=she; muốn đi=wants to go; ra sân bay.=to the airport.
+Bà=She; gọi=calls; một chiếc taxi.=a taxi.
+Tài xế=The driver; cao=is tall; và có tóc vàng.=and has yellow hair.
+
+"Ồ,="Oh,; người nước ngoài!"=a foreigner!"; bà nghĩ.=she thinks.
+"Xin chào,"="Hello,"; bà nói.=she says.
+"Tôi ra="I go; sân bay."=to the airport."
+Tài xế=The driver; nhìn=looks at; bà.=her.
+"Vâng,="OK,; thưa bà,"=madam,"; anh nói.=he says.
+
+Bà=She; rất vui.=is very happy.
+"Hôm nay="Today; trời nóng,"=it is hot,"; bà nói.=she says.
+"Vâng,="Yes,; rất nóng,"=very hot,"; anh nói.=he says.
+"Anh có thích="Do you like; phở không?"=noodles?"
+"Có,="Yes,; tôi thích=I like; phở."=noodles."
+Tiếng Anh của anh=His English; hơi chậm,=is a little slow,; bà nghĩ.=she thinks.
+
+"Rẽ trái="Turn left; ở ngân hàng,=at the bank,; làm ơn."=please."
+Anh=He; rẽ trái.=turns left.
+"Anh từ đâu tới?"="Where are you from?"; bà hỏi.=she asks.
+Anh=He; im lặng=is quiet; một phút.=for a minute.
+"Bà ơi,"="Grandmother,"; anh nói=he says; bằng tiếng Việt,=in Vietnamese,; "con ở Cần Thơ."="I am from Can Tho."
+
+Bà=She; nhìn=looks at; tóc của anh.=his hair.
+"Con nhuộm tóc="I color my hair; để đẹp,"=to look good,"; anh nói.=he says.
+"Con cũng học="I am learning; tiếng Anh.=English too.; Con tưởng=I thought; bà là=you were; Việt kiều."=from another country."
+Bà=She; cười=laughs; tới sân bay.=all the way to the airport.
+Anh=He; không lấy=does not take; tiền.=the money.
+"Bà là="You are; bài học đầu tiên của con,"=my first lesson,"; anh nói.=he says.
+
+== khach-san-13 | Phòng mười ba | Room Thirteen | Khách sạn nói không có phòng mười ba. Nhưng có tiếng nhạc.
+Nam=Nam; tới=came to; khách sạn=the hotel; lúc mười một giờ đêm.=at eleven at night.
+Anh=He; rất mệt.=was very tired.
+"Tôi có="I have; đặt phòng,"=a reservation,"; anh nói.=he said.
+Cô gái=The woman; đưa anh=gave him; một chìa khóa cũ.=an old key.
+Số=The number; là=was; mười hai.=twelve.
+
+Phòng=The room; nhỏ=was small; nhưng sạch.=but clean.
+Nam=Nam; ngủ=slept; rất nhanh.=very fast.
+Lúc nửa đêm,=At midnight,; anh=he; nghe=heard; tiếng nhạc.=music.
+Nó=It; đến từ=came from; phòng bên cạnh.=the next room.
+Một người nào đó=Somebody; đang hát.=was singing.
+
+Nam=Nam; mở cửa=opened the door; và nhìn ra.=and looked out.
+Bên trái=On the left; là=was; phòng mười một.=room eleven.
+Bên phải=On the right; là=was; phòng mười bốn.=room fourteen.
+Không có phòng mười ba.=There was no room thirteen.
+Nhưng tiếng nhạc=But the music; vẫn còn.=was still there.
+
+Anh=He; gọi=called; cô gái ở quầy.=the woman at the desk.
+"Ai đang ở="Who is in; phòng mười ba?"=room thirteen?"
+Cô=She; im lặng.=was quiet.
+"Chúng tôi="We; không có=do not have; phòng mười ba,"=a room thirteen,"; cô nói.=she said.
+Nam=Nam; thấy lạnh=felt cold; ở đầu,=in his head,; ở tay=in his hands; và ở chân.=and in his feet.
+
+Anh=He; đi=went; tới bức tường.=to the wall.
+Anh=He; chạm vào nó.=touched it.
+Nó=It; ấm.=was warm.
+Rồi anh=Then he; thấy=saw; một cánh cửa nhỏ,=a small door,; sau cái bàn.=behind the table.
+
+Anh=He; mở nó.=opened it.
+Bên trong=Inside; có=there was; một nhà bếp.=a kitchen.
+Ba người đầu bếp=Three cooks; đang ăn mì=were eating noodles; và hát.=and singing.
+"Anh đói không?"="Are you hungry?"; họ hỏi.=they asked.
+Nam=Nam; ngồi xuống=sat down; và ăn mì.=and ate some noodles.
+Đó là=It was; tô mì ngon nhất=the best bowl of noodles; trong đời anh.=of his life.
+
+== dam-cuoi | Bài phát biểu ở đám cưới | The Wedding Speech | Bạn thân nhờ nói vài câu tiếng Anh trước hai trăm người.
+Bạn tôi Hoa=My friend Hoa; cưới=is marrying; một kỹ sư=an engineer; từ Úc.=from Australia.
+Hoa=Hoa; gọi=called; tôi=me; tuần trước.=last week.
+"Làm ơn="Please; nói=say; vài câu tiếng Anh,"=some English,"; cô nói.=she said.
+"Được thôi,"="OK,"; tôi nói.=I said.
+Tôi=I; không=was not; ổn.=OK.
+
+Tôi=I; viết=wrote; một bài dài.=a long speech.
+Tôi=I; luyện=practiced; mỗi đêm.=every night.
+Con chó của tôi=My dog; nghe=listened; và ngủ.=and slept.
+Mẹ tôi=My mother; nghe=listened; và khóc.=and cried.
+"Hay không mẹ?"="Is it good?"; tôi hỏi.=I asked.
+"Mẹ không hiểu gì,"="I don't understand it,"; mẹ nói.=she said.
+
+Thứ Bảy,=On Saturday,; tôi=I; mặc=wore; một chiếc váy xanh.=a blue dress.
+Có=There were; hai trăm người.=two hundred people.
+Tôi=I; mở=opened; cái túi.=my bag.
+Bài phát biểu=The speech; ở nhà,=was at home,; trên bàn bếp.=on the kitchen table.
+Đầu tôi=My head; trống rỗng.=was empty.
+
+Ai cũng=Everybody; nhìn tôi.=looked at me.
+Chú rể=The husband; cười=smiled; với tôi.=at me.
+Tôi=I; nói:=said:; "Xin chào.="Hello.; Tên tôi=My name; là=is; Mai."=Mai."
+"Hoa="Hoa; là=is; bạn tôi.=my friend.; Cô ấy=She; ăn nhiều."=eats a lot."
+
+Mọi người=The people; cười.=laughed.
+"Khi tôi ốm,="When I was sick,; cô ấy=she; mang=brought; súp.=soup.
+Khi tôi buồn,=When I was sad,; cô ấy=she; mang=brought; thêm súp."=more soup."
+"Làm ơn="Please; yêu=love; cô ấy.=her.; Và học=And learn; nấu súp."=to make soup."
+
+Hai trăm người=Two hundred people; đứng lên.=stood up.
+Chú rể=The husband; khóc.=cried.
+Bố chú rể=His father; xin=asked for; công thức nấu súp.=the soup recipe.
+Bài phát biểu dài=The long speech; vẫn ở trên bàn bếp.=is still on the kitchen table.
+
+== xe-om | Người khách cuối ngày | The Last Passenger | Bác Sáu chở một ông khách không nói địa chỉ.
+Bác Sáu=Mr. Sau; lái=drives; xe máy=a motorbike; ở thành phố.=in the city.
+Lúc mười giờ đêm,=At ten at night,; bác=he; muốn=wanted; về nhà.=to go home.
+Một ông=A man; đứng=stood; ở góc đường.=at the corner.
+Ông=He; mặc=wore; một chiếc áo khoác dài=a long coat; giữa mùa hè.=in summer.
+"Đi đâu,="Where to,; thưa ông?"=sir?"; bác Sáu hỏi.=Mr. Sau asked.
+
+"Đi thẳng,"="Go straight,"; ông nói.=the man said.
+Họ=They; đi thẳng.=went straight.
+"Rẽ phải="Turn right; ở bệnh viện."=at the hospital."
+Họ=They; rẽ phải.=turned right.
+Rồi họ=Then they; đi qua=passed; trường học,=the school,; công viên=the park; và chợ.=and the market.
+
+Ở mỗi chỗ,=At every place,; ông khách=the man; nói:=said:; "Dừng một phút."="Stop for a minute."
+Ông=He; nhìn,=looked,; và không nói gì.=and said nothing.
+Bác Sáu=Mr. Sau; hơi sợ.=was a little scared.
+"Ông làm="What do you; nghề gì?"=do?"; bác hỏi.=he asked. || "What do you do?" he asked.
+"Tôi về hưu="I stopped working; hôm nay,"=today,"; ông nói.=the man said.
+
+Họ=They; dừng lại=stopped; ở nhà ga.=at the station.
+Ông khách=The man; cởi=took off; áo khoác.=his coat.
+Bên trong=Inside; là=was; một bộ đồng phục xanh cũ.=an old blue uniform.
+"Tôi="I; lái=drove; xe buýt số tám,"=bus number eight,"; ông nói.=he said.
+"Bốn mươi năm,="For forty years,; cùng một con đường."=the same street."
+
+"Tôi="I; chưa bao giờ=never; là=was; hành khách."=a passenger."
+"Tôi muốn="I wanted; thấy=to see; con đường=the street; một lần."=one time."
+Bác Sáu=Mr. Sau; nhìn đồng hồ.=looked at the time.
+Đã=It was; mười một giờ.=eleven o'clock.
+"Lên xe đi,"="Get on,"; bác nói.=he said.
+"Chúng ta="We; đi=go; một lần nữa,=one more time,; chậm hơn."=more slowly."
+
+== hop-online | Cuộc họp có con vịt | The Meeting with a Duck | Hai mươi người trên màn hình. Một người không phải là người.
+Tuấn=Tuan; làm việc=works; ở nhà=at home; thứ Sáu.=on Friday.
+Chín giờ,=At nine o'clock,; anh=he; có=had; một cuộc họp quan trọng.=an important meeting.
+Sếp mới=The new boss; ở Singapore.=was in Singapore.
+Tuấn=Tuan; mặc=wore; một chiếc áo trắng=a white shirt; và quần ngủ.=and sleeping trousers.
+Anh=He; nghĩ=thought; không ai=nobody; thấy.=could see.
+
+Cuộc họp=The meeting; bắt đầu.=started.
+Có=There were; hai mươi người=twenty people; trên máy tính.=on the computer.
+Sếp=The boss; nói=talked; về kế hoạch.=about the plan.
+"Tuấn,="Tuan,; anh=do you; đồng ý không?"=agree?"; sếp hỏi.=she asked.
+Trước khi Tuấn trả lời,=Before Tuan could answer,; có ai đó=somebody; nói:=said:; "Quạc."="Quack."
+
+Tuấn=Tuan; nhìn xuống.=looked down.
+Một con vịt=A duck; đứng=stood; bên cái ghế.=by the chair.
+Mẹ anh=His mother; mua nó=bought it; ở chợ=at the market; sáng nay.=that morning.
+Nó=It; là=was; bữa tối.=dinner.
+Nhưng nó=But it; chưa biết.=did not know.
+
+"Ai nói vậy?"="Who said that?"; sếp hỏi.=the boss asked.
+"Đồng nghiệp của tôi,"="My colleague,"; Tuấn nói=Tuan said; rất nhanh.=very fast.
+"Quạc,"="Quack,"; con vịt nói.=the duck said.
+"Anh ấy="He; không đồng ý=does not agree; với hạn chót."=with the deadline."
+Hai mươi người=Twenty people; cười.=laughed.
+
+Sếp=The boss; không cười.=did not laugh.
+"Tôi cũng vậy,"="I don't either,"; cô nói.=she said.
+"Hạn chót="The deadline; quá sớm.=is too early.; Chúng ta=We; cần=need; thêm một tuần."=one more week."
+Mọi người=Everybody; rất vui.=was very happy.
+Tuấn=Tuan; đứng lên=stood up; để cảm ơn con vịt.=to thank the duck.
+Rồi anh=Then he; nhớ=remembered; cái quần ngủ.=the sleeping trousers.
+
+Tối đó,=That evening,; mẹ=his mother; hỏi=asked for; con vịt.=the duck.
+"Không được,"="No,"; Tuấn nói.=Tuan said.
+"Nó="It; có=has; một cuộc họp=a meeting; ngày mai."=tomorrow."
+
+== chia-khoa | Chiếc chìa khóa trong ổ bánh mì | The Key in the Bread | Cắn một miếng bánh mì, và răng gặp thứ gì cứng.
+Mỗi sáng,=Every morning,; Hà=Ha; mua=bought; bánh mì=bread; của bà Năm.=from Mrs. Nam.
+Giá=The price; rẻ=was cheap; và bánh=and the bread; luôn tươi.=was always fresh.
+Sáng thứ Tư,=On Wednesday morning,; Hà=Ha; cắn=bit; ổ bánh mì.=the bread.
+Có thứ gì đó=Something; rất cứng.=was very hard.
+Đó là=It was; một chiếc chìa khóa nhỏ.=a small key.
+
+Hà=Ha; quay lại=went back to; chỗ bà Năm.=Mrs. Nam.
+Bà=She; không ở đó.=was not there.
+Hôm qua=The day before; bà=she; ở đó.=was there.
+Tuần trước=The week before; bà=she; ở đó.=was there.
+Hà=Ha; hỏi=asked; người bán trái cây.=the fruit seller.
+"Bà="She; ở=is in; bệnh viện,"=the hospital,"; ông nói.=he said.
+
+Chìa khóa=The key; có=had; một con số:=a number:; hai mươi bốn.=twenty-four.
+Hà=Ha; nghĩ=thought; cả ngày.=all day.
+Một căn phòng?=A room?; Một cái hộp?=A box?
+Rồi cô=Then she; nhớ=remembered; bưu điện cũ.=the old post office.
+Ở đó=There; có=there were; nhiều hộp thư nhỏ.=many small boxes.
+
+Hộp số hai mươi bốn=Box number twenty-four; mở ra.=opened.
+Bên trong=Inside; có=there was; một quyển sách=a book; và một lá thư.=and a letter.
+"Hà thân mến,"="Dear Ha,"; lá thư viết.=the letter said.
+"Cháu="You; mua=bought; bánh mì của bà=my bread; ba năm."=for three years."
+"Cháu="You; là=are; người duy nhất=the only person; hỏi thăm bà=who asks; mỗi ngày."=how I am every day."
+
+"Đây là="This is; công thức bánh mì của bà.=my bread recipe.
+Nếu bà=If I; ốm lâu,=am sick for a long time,; làm ơn=please; làm bánh mì."=make the bread."
+Hà=Ha; đọc nó=read it; ở góc đường.=at the corner.
+
+Thứ Sáu,=On Friday,; lúc sáu giờ sáng,=at six in the morning,; có=there was; mùi bánh mì=a smell of bread; trên phố.=on the street.
+Hà=Ha; mang=took; ổ đầu tiên=the first one; tới bệnh viện.=to the hospital.
+Bà Năm=Mrs. Nam; cắn một miếng.=took a bite.
+"Hơi mặn,"="A little salty,"; bà nói,=she said,; và cười.=and smiled.
+
+== may-anh | Tấm ảnh từ ngày mai | A Photo from Tomorrow | Chiếc máy ảnh cũ chụp những thứ chưa xảy ra.
+Sinh nhật mười hai tuổi,=On his twelfth birthday,; An=An; có=got; một chiếc máy ảnh cũ.=an old camera.
+Nó=It; là=was; của ông.=his grandfather's.
+An=An; chụp=took a photo of; cửa sổ.=the window.
+Trong ảnh,=In the photo,; cửa sổ=the window; bị vỡ.=was broken.
+Nhưng cửa sổ=But the window; vẫn ổn.=was fine.
+
+Ngày hôm sau,=The next day,; một quả bóng=a ball; bay vào nhà.=came into the house.
+Bây giờ=Now; cửa sổ=the window; bị vỡ.=was broken.
+An=An; nhìn=looked at; tấm ảnh.=the photo.
+Nó=It; giống hệt.=was the same.
+Máy ảnh=The camera; chụp=took photos of; ngày mai.=tomorrow.
+
+An=An; chụp=took a photo of; bầu trời.=the sky.
+Trong ảnh=In the photo; trời=it; mưa.=was rainy.
+Ngày hôm sau,=The next day,; An=An; mang ô,=had an umbrella,; và cả lớp=and the class; bị ướt.=got wet.
+An=An; chụp=took a photo of; tờ thực đơn=the menu; ở trường.=at school.
+Cậu=He; biết=knew; bữa trưa=lunch; trước mọi người.=before everybody.
+
+Rồi cậu=Then he; chụp=took a photo of; ông.=his grandfather.
+Cậu=He; sợ,=was scared,; và không nhìn=and did not look at; tấm ảnh.=the photo.
+Cậu=He; để nó=put it; dưới giường.=under his bed.
+Đêm đó,=That night,; cậu=he; không ngủ.=did not sleep.
+
+Buổi sáng,=In the morning,; cậu=he; gọi=called; ông.=his grandfather.
+"Ông ơi,="Grandfather,; hôm nay=today; cháu=I; ở với ông."=am with you."
+Họ=They; đi=went; công viên.=to the park.
+Họ=They; ăn=ate; chuối=bananas; và nghe nhạc.=and listened to music.
+Ông=His grandfather; cười=laughed; cả ngày.=all day.
+
+Tối đó=That evening; An=An; nhìn=looked at; tấm ảnh.=the photo.
+Trong ảnh,=In the photo,; ông=his grandfather; ngồi=sat; trong công viên=in the park; và cười.=and laughed.
+Bên cạnh ông=Next to him; là=was; An.=An.
+
+== chuyen-tau | Chuyến tàu chạy lùi | The Train That Went Back | Cả toa tàu ngủ quên. Khi tỉnh dậy thì ai cũng ở nhà.
+Ngày cuối năm,=On the last day of the year,; nhà ga=the station; rất đông.=was very busy.
+Ai cũng=Everybody; muốn=wanted; về nhà.=to go home.
+Vy=Vy; có=had; một vé=a ticket; đi Huế.=to Hue.
+Hành lý của cô=Her luggage; nặng=was heavy; vì quà.=with gifts.
+Bên cạnh cô=Next to her; là=was; một bác sĩ,=a doctor,; một nông dân=a farmer; và một cậu bé.=and a boy.
+
+Tàu=The train; đi=went; lúc chín giờ.=at nine o'clock.
+Họ=They; ăn=ate; cam=oranges; cùng nhau.=together.
+Bác sĩ=The doctor; kể=told; một câu chuyện=a story; về mẹ mình.=about her mother.
+Bác nông dân=The farmer; hát.=sang.
+Rồi mọi người=Then everybody; ngủ.=slept.
+
+Lúc nửa đêm,=At midnight,; tàu=the train; dừng lại.=stopped.
+Vy=Vy; thức dậy=woke up; và nhìn ra.=and looked out.
+Ngoài cửa sổ=Out of the window; là=was; ngôi trường cũ của cô.=her old school.
+Không thể nào.=It could not be.; Trường đó=That school; đã đóng cửa=closed; mười năm trước.=ten years ago.
+Một cô bé=A little girl; đứng=stood; ở cổng=at the gate; và vẫy tay.=and waved.
+
+Cô bé=The girl; có=had; mái tóc ngắn=short hair; và đôi giày đỏ.=and red shoes.
+Vy=Vy; biết=knew; đôi giày đó.=those shoes.
+Đó là=They were; giày của cô.=her shoes.
+"Cô ấy là="She is; em à?"=me?"; Vy hỏi=Vy asked; cậu bé.=the boy.
+Cậu bé=The boy; đang nhìn=was looking at; một cửa sổ khác.=another window.
+"Em thấy="I see; bà em,"=my grandmother,"; cậu nói=he said; rất nhỏ.=very quietly.
+
+Rồi tàu=Then the train; chạy tiếp.=went on.
+Buổi sáng,=In the morning,; không ai=nobody; nói gì=said anything; về đêm qua.=about the night.
+Bác sĩ=The doctor; gọi=called; cho mẹ.=her mother.
+Bác nông dân=The farmer; khóc=cried; một chút=a little; và cười.=and smiled.
+Cậu bé=The boy; cho=gave; Vy=Vy; một quả cam.=an orange.
+
+Ở Huế,=In Hue,; mẹ Vy=Vy's mother; đợi=was waiting; ở nhà ga.=at the station.
+Trên tay mẹ=In her hands; là=were; một đôi giày đỏ nhỏ.=small red shoes.
+"Mẹ tìm thấy="I found; cái này=these; đêm qua,"=last night,"; mẹ nói.=she said.

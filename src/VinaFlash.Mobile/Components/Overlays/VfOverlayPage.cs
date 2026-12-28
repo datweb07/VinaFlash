@@ -30,7 +30,7 @@ public abstract class VfOverlayPage : ContentPage
         _scrim.Color = ThemeTokenHelper.Get("DialogScrimColor");
         AutomationProperties.SetIsInAccessibleTree(_scrim, false);
         var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) => _ = CloseAsync(false);
+        tap.Tapped += (_, _) => Dismiss();
         _scrim.GestureRecognizers.Add(tap);
         // Nền mờ phủ sát mép màn hình, còn thẻ thì tránh thanh trạng thái và thanh điều hướng
         Root = new Grid();
@@ -41,6 +41,8 @@ public abstract class VfOverlayPage : ContentPage
 
     /// <summary>Hai lớp phủ cùng khóa không được mở chồng lên nhau.</summary>
     public abstract string Key { get; }
+
+    public bool IsLocked { get; init; }
 
     /// <summary>true nếu người dùng đồng ý, false nếu đóng hoặc hủy.</summary>
     public Task<bool> Result => _result.Task;
@@ -73,8 +75,14 @@ public abstract class VfOverlayPage : ContentPage
 
     protected override bool OnBackButtonPressed()
     {
-        _ = CloseAsync(false);
+        Dismiss();
         return true;
+    }
+
+    /// <summary>Người dùng tự gạt đi. Nút trong thẻ vẫn đóng được khi đang khóa.</summary>
+    private void Dismiss()
+    {
+        if (!IsLocked) _ = CloseAsync(false);
     }
 
     public async Task CloseAsync(bool result)

@@ -29,7 +29,7 @@ public sealed class AppController : ControllerBase
         {
             await releases.SyncAsync(force: false, ct);
             var latest = await releases.LatestAsync(platform?.Trim().ToLowerInvariant(), version, ct);
-            return Ok(new LatestAppDto(latest.Version, download, latest.Platforms, latest.Advice));
+            return Ok(new LatestAppDto(latest.Version, download, latest.Platforms, latest.Advice, latest.Files, latest.Stores));
         }
 
         // Chưa ai mở trang Phiên bản lần nào: trả lời đúng như trước khi có trang đó

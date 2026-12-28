@@ -21,6 +21,7 @@ public sealed class LocalSyncService : ISyncService
     private readonly IApiClient _apiClient;
     private readonly ITokenStorageService _tokenStorage;
     private readonly ILocalWalletRepository? _walletRepository;
+    private readonly VinaFlash.Application.Learner.ILearnerStore? _learner;
 
     public DateTime? LastSyncedAtUtc => _tokenStorage.GetLastSyncedAtUtc();
 
@@ -32,7 +33,8 @@ public sealed class LocalSyncService : ISyncService
         ILocalLearningRepository learningRepository,
         IApiClient apiClient,
         ITokenStorageService tokenStorage,
-        ILocalWalletRepository? walletRepository = null)
+        ILocalWalletRepository? walletRepository = null,
+        VinaFlash.Application.Learner.ILearnerStore? learner = null)
     {
         _dbContext = dbContext;
         _deckRepository = deckRepository;
@@ -42,6 +44,7 @@ public sealed class LocalSyncService : ISyncService
         _apiClient = apiClient;
         _tokenStorage = tokenStorage;
         _walletRepository = walletRepository;
+        _learner = learner;
     }
 
     public async Task<SyncSummaryDto> SyncNowAsync(CancellationToken ct = default)
@@ -214,6 +217,12 @@ public sealed class LocalSyncService : ISyncService
         if (pulled.Wallet is not null && _walletRepository is not null)
         {
             await _walletRepository.SaveSnapshotAsync(pulled.Wallet, ct).ConfigureAwait(false);
+        }
+
+        // Máy chủ cũ chưa có đường này thì trả lỗi: giữ nguyên trên máy, lần sau gửi lại
+        if (_learner is not null && await _tokenStorage.GetCachedUserAsync().ConfigureAwait(false) is { } owner)
+        {
+            await _learner.SyncAsync(owner.Id.ToString(), async (request, token) => (await _apiClient.SyncLearnerAsync(request, token).ConfigureAwait(false)).Value, sinceUtc is null, ct).ConfigureAwait(false);
         }
 
         // 4. Lưu mốc đồng bộ mới do Server cấp (tránh lệch đồng hồ thiết bị)

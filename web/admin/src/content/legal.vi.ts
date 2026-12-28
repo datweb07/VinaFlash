@@ -5,13 +5,15 @@
 export const legalVi = {
   privacy: {
     title: "Chính sách quyền riêng tư của VinaFlash",
-    updated: "2026-12-27",
+    updated: "2026-12-28",
     body: `
 VinaFlash là ứng dụng học tiếng Anh.
 
 ## 1. Dữ liệu chúng tôi thu thập
 - **Tài khoản:** email, tên hiển thị, tên người dùng, mật khẩu (chỉ lưu dạng băm), năm sinh nếu bạn khai.
 - **Học tập:** bài đã làm, câu sai, thẻ ôn, điểm XP, chuỗi ngày, mục tiêu, múi giờ.
+- **Phần bạn tự ghi khi học:** những gì bạn dạy Nghé, truyện đang đọc, việc sắp tới (tên việc, ngày và câu bạn tự viết), việc đã làm được bằng tiếng Anh, từ đã lưu khi tra nhanh. Đừng ghi thông tin riêng của người khác vào đây.
+- **Số lần dùng tính năng (chỉ khi bạn bật mục đồng ý phân tích):** mỗi ngày bạn mở và làm xong từng phần học mới mấy lần. Không kèm nội dung bạn học.
 - **Trong ứng dụng:** xu, kim cương, vật phẩm, nhân vật, sự kiện, giải đấu.
 - **Xã hội (nếu bạn dùng):** bạn bè, theo dõi, quà, cảm xúc, báo cáo vi phạm.
 - **Thiết bị và thông báo:** mã nhận thông báo đẩy, tên thiết bị, tùy chọn và lịch sử thông báo.
@@ -23,7 +25,12 @@ VinaFlash là ứng dụng học tiếng Anh.
 Chưa đăng nhập thì tiến độ chỉ nằm trên máy của bạn.
 
 ## 2. Micro và giọng nói
-Micro chỉ dùng cho bài luyện nói, nói với AI và gọi thoại với nhân vật, khi bạn cho phép. Việc nhận dạng giọng nói do dịch vụ có sẵn trên máy thực hiện (trên Android thường là của Google; trên iPhone, iPad và máy Mac là của Apple; cả hai có thể gửi âm thanh về hệ thống của họ). VinaFlash không lưu bản ghi âm; máy chủ có thể nhận phần chữ đã nhận dạng để chấm điểm.
+Micro chỉ dùng cho bài luyện nói, nói với AI và gọi thoại với nhân vật, khi bạn cho phép. Việc nhận dạng giọng nói do dịch vụ có sẵn trên máy thực hiện (trên Android thường là của Google; trên iPhone, iPad và máy Mac là của Apple; cả hai có thể gửi âm thanh về hệ thống của họ). Máy chủ của VinaFlash không nhận bản ghi âm; máy chủ có thể nhận phần chữ đã nhận dạng để chấm điểm.
+
+**Hộp giọng nói** (nếu bạn dùng) giữ vài đoạn thu giọng bạn ngay trên máy để bạn nghe lại. Các đoạn này không được tải lên, không đồng bộ sang máy khác và không nằm trong bản sao lưu tự động của Android. Bạn xóa từng đoạn trong ứng dụng, hoặc gỡ ứng dụng là mất hết. Chúng chỉ rời khỏi máy khi chính bạn bấm lưu ra ngoài.
+
+## 2a. Tra nhanh từ ứng dụng khác
+Trên Android, ứng dụng chỉ nhận đoạn chữ bạn chọn rồi gửi sang VinaFlash. Trên Windows, ứng dụng chỉ đọc bộ nhớ tạm đúng lúc bạn bấm phím tắt. Việc tra từ làm ngay trên máy. Chỉ từ bạn bấm lưu mới được giữ lại.
 
 ## 3. Mục đích sử dụng
 Để bạn đăng nhập, đồng bộ tiến độ giữa các máy, tính thưởng và xếp hạng, gửi thông báo bạn chọn, chống gian lận và sửa lỗi.

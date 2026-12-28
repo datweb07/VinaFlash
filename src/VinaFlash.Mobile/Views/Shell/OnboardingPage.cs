@@ -154,7 +154,8 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
             var course = (await _learning.GetCoursesAsync()).FirstOrDefault();
             var detail = course is null ? null : await _learning.GetCourseDetailAsync(course.Id);
             var lesson = detail?.Units.SelectMany(u => u.Lessons).FirstOrDefault();
-            route = lesson is null ? string.Empty : $"lessonplayer?lessonId={lesson.Id}";
+            route = lesson is null ? string.Empty : IPlatformApplication.Current!.Services.GetRequiredService<Services.Learner.LearnerGate>().IsOn(VinaFlash.Application.Learner.LearnerFeatures.FirstMinute)
+                    ? $"first-minute?lesson={lesson.Id}" : $"lessonplayer?lessonId={lesson.Id}";
         }
 
         await Shell.Current.GoToAsync("..");

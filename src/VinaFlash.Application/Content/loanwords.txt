@@ -1,0 +1,173 @@
+# version 1
+# từ tiếng Anh | nghĩa | cách người Việt hay đọc (có thể trống)
+# Chỉ lấy từ gốc Anh, dùng hằng ngày ở Việt Nam và cùng nghĩa. Từ gốc Pháp (ga, sếp, búp bê, menu...) không nằm ở đây.
+marketing | tiếp thị | mác-két-tinh
+deadline | hạn chót | đét-lai
+online | trực tuyến | on-lai
+sale | đợt giảm giá | seo
+camera | máy quay, máy ảnh | ca-mê-ra
+taxi | xe taxi | tắc-xi
+shopping | mua sắm | sốp-ping
+laptop | máy tính xách tay | láp-tóp
+email | thư điện tử | i-meo
+internet | mạng internet | in-tơ-nét
+website | trang web | oép-sai
+video | đoạn phim | vi-đê-ô
+game | trò chơi | gêm
+like | thích | lai
+share | chia sẻ | se
+comment | bình luận | com-men
+follow | theo dõi | phô-lô
+selfie | ảnh tự chụp | seo-phi
+file | tệp | phai
+link | đường dẫn | linh
+copy | sao chép | cóp-pi
+click | bấm chuột | cờ-lích
+app | ứng dụng | áp
+update | cập nhật | úp-đết
+download | tải xuống | đao-loát
+upload | tải lên | úp-loát
+smartphone | điện thoại thông minh | sờ-mát-phôn
+chat | trò chuyện qua mạng | chát
+team | nhóm, đội | tim
+meeting | cuộc họp | mi-tinh
+manager | quản lý | ma-na-dơ
+leader | trưởng nhóm | lít-đơ
+feedback | góp ý | phít-bách
+event | sự kiện | i-ven
+slide | trang trình chiếu | sờ-lai
+report | báo cáo | ri-pót
+training | đào tạo | trên-ning
+workshop | buổi học thực hành | uốc-sốp
+startup | công ty khởi nghiệp | sờ-tát-úp
+freelancer | người làm tự do | phờ-ri-lan-xơ
+intern | thực tập sinh | in-tơn
+office | văn phòng | óp-phít
+project | dự án | pờ-rô-dếch
+plan | kế hoạch | pờ-lan
+brand | thương hiệu | bờ-ren
+logo | biểu tượng thương hiệu | lô-gô
+slogan | khẩu hiệu | sờ-lô-gân
+banner | biển quảng cáo | ban-nơ
+poster | áp phích | pốt-tơ
+sticker | nhãn dán | sờ-tích-cơ
+voucher | phiếu giảm giá | vau-chờ
+order | đặt hàng, gọi món | o-đơ
+bill | hóa đơn | biu
+size | cỡ | sai
+shop | cửa hàng | sốp
+showroom | phòng trưng bày | sô-rum
+style | phong cách | xì-tai
+jeans | quần bò | gin
+hoodie | áo có mũ | hút-đi
+sneaker | giày thể thao | sờ-ních-cơ
+makeup | trang điểm | mây-cắp
+skincare | chăm sóc da | sờ-kin-ke
+nail | móng tay | neo
+spa | nơi chăm sóc cơ thể | sờ-pa
+gym | phòng tập | dim
+fitness | thể hình, sự khỏe khoắn | phít-nét
+coach | huấn luyện viên | cốt
+tennis | quần vợt | ten-nít
+golf | môn gôn | gôn
+boxing | quyền anh | bốc-xinh
+penalty | quả phạt đền | pê-nan-ti
+hat-trick | ba bàn trong một trận | hát-trích
+fan | người hâm mộ | phan
+idol | thần tượng | ai-đồ
+show | buổi diễn | sô
+concert | buổi hòa nhạc | con-xớt
+band | ban nhạc | ben
+rock | nhạc rock | rốc
+pop | nhạc pop | pốp
+rap | nhạc rap | ráp
+rapper | người hát rap | ráp-pơ
+jazz | nhạc jazz | dát
+hit | bài hát nổi tiếng | hít
+remix | bản phối lại | ri-mích
+cover | bản hát lại | co-vơ
+trailer | đoạn giới thiệu phim | trây-lơ
+series | loạt phim | si-ri
+spoiler | tiết lộ trước nội dung | sờ-poi-lơ
+scandal | vụ tai tiếng | sờ-can-đan
+livestream | phát trực tiếp | lai-sờ-trim
+podcast | chương trình nghe | pốt-cát
+blog | nhật ký trên mạng | bờ-lóc
+blogger | người viết blog | bờ-lóc-gơ
+vlog | nhật ký bằng video | vờ-lóc
+hashtag | từ khóa có dấu thăng | hát-tắc
+trend | xu hướng | tờ-ren
+status | dòng trạng thái | sờ-ta-tút
+profile | trang cá nhân | pờ-rô-phai
+group | nhóm | gờ-rúp
+admin | người quản lý trang | át-min
+block | chặn | bờ-lóc
+spam | tin rác | sờ-pam
+hacker | người đột nhập máy tính | hách-cơ
+code | mã | cốt
+password | mật khẩu | pát-guốt
+scan | quét | sờ-can
+chip | con chip | chíp
+tablet | máy tính bảng | tắp-lét
+drone | máy bay điều khiển từ xa | đờ-rôn
+bluetooth | kết nối không dây | bờ-lu-tút
+reset | đặt lại từ đầu | ri-sét
+level | cấp độ | le-vồ
+combo | gói gộp nhiều món | com-bô
+item | món đồ | ai-tầm
+bar | quán rượu | ba
+pub | quán bia rượu | pắp
+club | câu lạc bộ | cờ-lắp
+party | bữa tiệc | pát-ti
+cocktail | rượu pha | cốc-teo
+sandwich | bánh mì kẹp | xăng-uých
+hamburger | bánh mì tròn kẹp thịt | ham-bơ-gơ
+hot dog | bánh mì kẹp xúc xích | hót-đóc
+barbecue | tiệc nướng | bơ-bi-kiu
+cookie | bánh quy | cúc-ki
+cupcake | bánh nướng cỡ nhỏ | cắp-kếch
+pancake | bánh kếp | pan-kếch
+pudding | bánh pút-đinh | pút-đinh
+smoothie | sinh tố | sờ-mu-ti
+topping | phần thêm lên trên | tóp-ping
+resort | khu nghỉ dưỡng | ri-sọt
+homestay | ở nhà người bản địa | hôm-sờ-tây
+tour | chuyến du lịch | tua
+check-in | làm thủ tục nhận phòng | chếch-in
+check-out | trả phòng | chếch-ao
+passport | hộ chiếu | pát-pót
+camping | cắm trại | cam-ping
+trekking | đi bộ đường dài | trếch-kinh
+view | cảnh nhìn ra | viu
+hotline | đường dây nóng | hót-lai
+container | thùng hàng lớn | công-ten-nơ
+jeep | xe gíp | gíp
+stress | căng thẳng | sờ-trét
+deal | món hời, thỏa thuận | điu
+tip | tiền thưởng thêm, mẹo | típ
+crush | người mình thầm thích | cờ-rớt
+couple | cặp đôi | cắp-pồ
+single | độc thân | sinh-gồ
+baby | em bé | bây-bi
+cute | dễ thương | kiu
+cool | ngầu, hay | cun
+hello | xin chào | hê-lô
+sorry | xin lỗi | so-ri
+bye | tạm biệt | bai
+okay | được, đồng ý | ô-kê
+test | bài kiểm tra | tét
+quiz | câu đố ngắn | quýt
+topic | chủ đề | tóp-pích
+review | bài đánh giá | ri-viu
+design | thiết kế | đi-sai
+designer | người thiết kế | đi-sai-nơ
+model | mẫu, kiểu | mô-đồ
+photoshoot | buổi chụp ảnh | phô-tô-sút
+background | nền phía sau | bách-gao
+top | hàng đầu | tóp
+hot | nóng, đang được chú ý | hót
+fair play | chơi đẹp | phe-pờ-lây
+book | đặt chỗ | búc
+cancel | hủy | can-xồ
+support | hỗ trợ | sắp-pót
+handmade | làm bằng tay | hen-mết

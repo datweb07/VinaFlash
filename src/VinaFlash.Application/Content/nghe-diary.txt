@@ -1,0 +1,115 @@
+# version 1
+# từ cần được dạy (trống là câu khởi đầu) | câu tiếng Anh | nghĩa
+ | I am Nghé. | Mình là Nghé.
+ | I like grass. | Mình thích cỏ.
+ | I have a scarf. | Mình có một cái khăn.
+hello | I say hello to the river. | Mình chào dòng sông.
+good morning | Good morning, sun! | Chào buổi sáng, mặt trời!
+good night | Good night, moon. | Chúc trăng ngủ ngon.
+friend | You are my friend. | Bạn là bạn của mình.
+name | My name is Nghé. It is a good name. | Tên mình là Nghé. Tên hay mà.
+meet | I want to meet a frog. | Mình muốn gặp một chú ếch.
+happy | I am happy today. | Hôm nay mình vui.
+tired | I am tired, but I am OK. | Mình mệt, nhưng ổn.
+busy | My friend is busy. I wait. | Bạn mình bận. Mình đợi.
+village | I live in a small village. | Mình sống ở một ngôi làng nhỏ.
+city | I am from the village, not the city. | Mình ở làng, không ở thành phố.
+country | My country is green. | Đất nước mình xanh lắm.
+thank you | Thank you for teaching me. | Cảm ơn bạn đã dạy mình.
+sorry | I am sorry, flower. I ate you. | Xin lỗi bông hoa. Mình lỡ ăn bạn rồi.
+goodbye | I don't like the word goodbye. | Mình không thích từ tạm biệt.
+mother | My mother is big and strong. | Mẹ mình to và khỏe.
+father | My father can carry a lot of rice. | Bố mình chở được nhiều lúa lắm.
+brother | My brother sleeps in the mud. | Anh mình ngủ trong bùn.
+sister | My sister is faster than me. | Chị mình nhanh hơn mình.
+grandmother | Grandmother tells me old stories. | Bà kể chuyện xưa cho mình nghe.
+uncle | My uncle Cò wears glasses. | Bác Cò của mình đeo kính.
+young | I am young, but I learn every day. | Mình còn nhỏ, nhưng ngày nào cũng học.
+old | The old tree is my friend. | Cây già là bạn mình.
+baby | The baby duck follows me. | Vịt con cứ đi theo mình.
+tall | The grass is tall this week. | Tuần này cỏ cao.
+eyes | I have two big eyes. | Mình có hai mắt to.
+hair | I don't have much hair. | Mình không có nhiều tóc.
+beautiful | The river is beautiful in the morning. | Buổi sáng dòng sông đẹp lắm.
+house | My house has no door. | Nhà mình không có cửa.
+kitchen | I am not allowed in the kitchen. | Mình không được vào bếp.
+window | I look in the window. You are learning. | Mình nhìn qua cửa sổ. Bạn đang học.
+table | I am too big for the table. | Mình to quá, không ngồi bàn được.
+time | What time is it? It is grass time. | Mấy giờ rồi? Giờ ăn cỏ.
+late | I am late, but the river waits. | Mình tới muộn, nhưng dòng sông vẫn đợi.
+Monday | On Monday, I start again. | Thứ Hai mình bắt đầu lại.
+Sunday | Sunday is for sleeping in the shade. | Chủ nhật để ngủ trong bóng mát.
+today | Today I learned a new word. | Hôm nay mình học một từ mới.
+week | It was a good week. | Một tuần thật vui.
+birthday | My birthday is in spring. | Sinh nhật mình vào mùa xuân.
+summer | In summer, I stay in the water. | Mùa hè mình ngâm nước suốt.
+winter | In winter, the mud is cold. | Mùa đông bùn lạnh.
+wake up | I wake up before the rooster. | Mình dậy trước cả gà trống.
+breakfast | My breakfast is grass. My lunch is grass too. | Bữa sáng của mình là cỏ. Bữa trưa cũng cỏ.
+sleep | I sleep under the big tree. | Mình ngủ dưới gốc cây to.
+every day | I practice every day, a little. | Ngày nào mình cũng tập, một chút thôi.
+work | I work in the field with my father. | Mình làm đồng với bố.
+water | Water is my favorite place. | Nước là nơi mình thích nhất.
+coffee | I tried coffee. I did not sleep. | Mình thử cà phê. Mình mất ngủ luôn.
+tea | Uncle Cò drinks tea and says nothing. | Bác Cò uống trà và không nói gì.
+milk | Milk is good for small calves. | Sữa tốt cho nghé con.
+rice | I help the rice, and the rice helps you. | Mình giúp cây lúa, cây lúa giúp bạn.
+noodles | Noodles look like long white grass. | Mì trông như cỏ trắng dài.
+bread | Cốm gave me bread. It is not grass. | Cốm cho mình bánh mì. Nó không phải cỏ.
+banana | I eat the banana and the banana leaf. | Mình ăn chuối, ăn cả lá chuối.
+mango | A mango fell on my head. | Một quả xoài rơi trúng đầu mình.
+vegetable | A vegetable is grass with a name. | Rau là cỏ có tên.
+hungry | I am always a little hungry. | Lúc nào mình cũng hơi đói.
+sweet | Young grass is sweet. | Cỏ non ngọt lắm.
+spicy | I ate a chili. It was spicy. I ran. | Mình ăn quả ớt. Cay quá. Mình chạy.
+delicious | This grass is delicious. | Cỏ này ngon ghê.
+price | What is the price of a cloud? | Một đám mây giá bao nhiêu?
+cheap | Grass is cheap. I am lucky. | Cỏ thì rẻ. Mình may thật.
+expensive | A hat is expensive for me. | Với mình cái nón là đắt.
+buy | I want to buy a red hat. | Mình muốn mua một cái mũ đỏ.
+market | The market is loud and full of smells. | Chợ ồn và đủ thứ mùi.
+shoes | I need four shoes, not two. | Mình cần bốn chiếc giày, không phải hai.
+hat | I put a leaf on my head. It is my hat. | Mình đội chiếc lá lên đầu. Đó là mũ của mình.
+blue | The sky is blue and I am brown. | Trời xanh còn mình nâu.
+green | Green is the best color. | Xanh lá là màu đẹp nhất.
+small | I was small last year. | Năm ngoái mình còn bé.
+fish | A small fish kissed my foot. | Một con cá nhỏ hôn chân mình.
+money | I have no money, but I have friends. | Mình không có tiền, nhưng có bạn.
+school | I walk past the school and listen. | Mình đi ngang trường học và lắng nghe.
+park | There is no park here. There is a field. | Ở đây không có công viên. Có cánh đồng.
+left | I turned left and found a pond. | Mình rẽ trái và thấy cái ao.
+street | A buffalo on the street stops all the bikes. | Trâu ra đường thì xe nào cũng dừng.
+bus | The bus is too small for me. | Xe buýt nhỏ quá, mình không vừa.
+motorbike | A motorbike is fast. I am slow and happy. | Xe máy nhanh. Mình chậm mà vui.
+train | The train sings at night. | Đêm đêm tàu hỏa hát.
+airport | Uncle Cò says the sky is his airport. | Bác Cò bảo bầu trời là sân bay của bác.
+ticket | I don't need a ticket to the river. | Ra sông thì mình không cần vé.
+room | My room is the whole field. | Phòng mình là cả cánh đồng.
+night | At night I count the stars. | Đêm mình đếm sao.
+teacher | You are my teacher. | Bạn là thầy của mình.
+doctor | The doctor looked at my foot. It is fine. | Bác sĩ xem chân mình. Không sao cả.
+farmer | The farmer calls my name. | Bác nông dân gọi tên mình.
+book | I tried to read a book. Then I ate a page. | Mình thử đọc sách. Rồi mình ăn mất một trang.
+homework | My homework is to teach a duck. | Bài tập của mình là dạy một chú vịt.
+student | I am a slow student, and that is OK. | Mình là học trò chậm, và thế cũng được.
+meeting | The ducks had a long meeting. | Đàn vịt họp lâu lắm.
+plan | My plan is simple: grass, nap, English. | Kế hoạch của mình đơn giản: cỏ, ngủ trưa, tiếng Anh.
+phone | I stepped on a phone. I am sorry. | Mình giẫm phải cái điện thoại. Mình xin lỗi.
+message | The wind brought me a message from the rain. | Gió mang tin nhắn của mưa cho mình.
+answer | I know the answer because you taught me. | Mình biết câu trả lời vì bạn đã dạy.
+sick | Cốm was sick. I gave her a leaf. | Cốm ốm. Mình tặng bạn ấy chiếc lá.
+rest | I rest after lunch. | Ăn trưa xong mình nghỉ.
+healthy | Mud keeps me healthy. | Bùn giúp mình khỏe mạnh.
+weather | I love this weather. | Mình mê thời tiết này.
+rainy | On rainy days, I dance. | Ngày mưa mình nhảy múa.
+hot | It is hot, so I am in the water. | Trời nóng nên mình ngâm nước.
+cold | It is cold. I wear my scarf. | Trời lạnh. Mình quàng khăn.
+football | I played football. The ball is flat now. | Mình đá bóng. Giờ quả bóng xẹp rồi.
+swim | I swim better than I run. | Mình bơi giỏi hơn chạy.
+run | I run when I see bees. | Thấy ong là mình chạy.
+play | We play until the sun goes down. | Tụi mình chơi tới khi mặt trời lặn.
+music | Frogs make music at night. | Ếch làm nhạc về đêm.
+movie | I watched a movie about a horse. | Mình xem một bộ phim về chú ngựa.
+travel | One day I will travel to the sea. | Một ngày nào đó mình sẽ đi biển.
+weekend | On the weekend, I do nothing well. | Cuối tuần mình rất giỏi việc không làm gì.
+together | We learn together. | Tụi mình học cùng nhau.
