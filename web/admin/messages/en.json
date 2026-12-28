@@ -485,7 +485,19 @@
         "push": "Push notifications",
         "signup": "New sign-ups",
         "web_feedback": "Website feedback form",
-        "web_trial": "Website sample question"
+        "web_trial": "Website sample question",
+        "learn_teach": "Teach Nghe",
+        "learn_stories": "Growing stories",
+        "learn_events": "Upcoming real events",
+        "learn_cando": "Can-do book",
+        "learn_capture": "Quick lookup",
+        "learn_first": "Words you already know",
+        "learn_heard": "What the phone heard",
+        "learn_ear": "Real ear",
+        "learn_comeback": "Coming back",
+        "learn_voicebox": "Voice box",
+        "learn_pair": "Two people, one phone",
+        "ai_mixed": "Mixed Vietnamese chat"
       },
       "setting": {
         "dailyXpCapPerLesson": "XP cap per lesson",
@@ -571,7 +583,15 @@
         "services": "Services with problems: {names}",
         "features": "Features turned off: {names}",
         "releases": "{count, plural, one {# version} other {# versions}} to review"
-      }
+      },
+      "newFeatures": "New learning features",
+      "newFeaturesHint": "Counts only people who agreed to analytics, so real numbers are higher.",
+      "feature": "Feature",
+      "openedBy": "Opened by",
+      "finishedBy": "Finished by",
+      "backIn7": "Back within 7 days",
+      "noFeatureUse": "No numbers yet",
+      "noFeatureUseHint": "Numbers appear once learners use app 1.5.0."
     },
     "users": {
       "title": "Users",
@@ -1793,7 +1813,19 @@
         "push": "When off: phones stop getting remote notifications. The in-app inbox and reminders set on the device still work.",
         "signup": "When off: no new accounts can be made, but people can still learn without one. Existing users can still sign in.",
         "web_feedback": "When off: the feedback page shows an email address instead of the form.",
-        "web_trial": "When off: the home page does not show the sample question."
+        "web_trial": "When off: the home page does not show the sample question.",
+        "learn_teach": "When off: the app hides this completely. Learners keep what they already have.",
+        "learn_stories": "When off: the app hides this completely. Learners keep what they already have.",
+        "learn_events": "When off: the app hides this completely. Learners keep what they already have.",
+        "learn_cando": "When off: the app hides this completely. Learners keep what they already have.",
+        "learn_capture": "When off: VinaFlash disappears from the Android text menu and the Windows shortcut stops working.",
+        "learn_first": "When off: new learners go straight to the first lesson.",
+        "learn_heard": "When off: the app hides this completely. Learners keep what they already have.",
+        "learn_ear": "When off: the app hides this completely. Learners keep what they already have.",
+        "learn_comeback": "When off: returning learners go straight to lessons and see all due cards at once.",
+        "learn_voicebox": "When off: the app hides the voice box. Recordings stay on the learner’s phone.",
+        "learn_pair": "When off: the app hides this completely. Learners keep what they already have.",
+        "ai_mixed": "When off: the message box asks for English only. Chat keeps working."
       },
       "switchOf": "{name} switch",
       "turnOn": "Turn on",

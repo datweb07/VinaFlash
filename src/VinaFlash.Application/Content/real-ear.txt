@@ -1,0 +1,42 @@
+# version 1
+# câu rõ | câu nói nối, nuốt âm | ý đúng | ý sai | ý sai | chỗ bị nuốt âm
+I am going to grab a coffee. | I'm gonna grab a coffee. | Tôi định đi mua cà phê. | Tôi vừa uống cà phê xong. | Tôi không thích cà phê. | going to nghe như gonna
+What do you want to eat? | Whaddaya wanna eat? | Bạn muốn ăn gì? | Bạn ăn ở đâu? | Bạn ăn chưa? | what do you nghe như whaddaya, want to nghe như wanna
+I have got to go now. | I've gotta go now. | Tôi phải đi bây giờ. | Tôi vừa mới tới. | Tôi muốn ở lại. | got to nghe như gotta
+Let me check my phone. | Lemme check my phone. | Để tôi xem điện thoại. | Tôi mất điện thoại rồi. | Cho tôi mượn điện thoại. | let me nghe như lemme
+I do not know where he is. | I dunno where he is. | Tôi không biết anh ấy ở đâu. | Tôi biết chỗ anh ấy ở. | Tôi không biết anh ấy là ai. | do not know nghe như dunno
+Give me a minute, please. | Gimme a minute, please. | Chờ tôi một phút nhé. | Tôi tới trước một phút. | Đưa tôi cái đồng hồ. | give me nghe như gimme
+You should have called me. | You shoulda called me. | Đáng lẽ bạn nên gọi cho tôi. | Bạn nên gọi tôi ngay bây giờ. | Bạn đã gọi cho tôi rồi. | should have nghe như shoulda
+I would have helped you. | I woulda helped you. | Đáng lẽ tôi đã giúp bạn. | Tôi đang giúp bạn. | Tôi không giúp được bạn. | would have nghe như woulda
+Do you want to come with us? | D'you wanna come with us? | Bạn muốn đi cùng bọn tôi không? | Bạn đến cùng ai? | Bạn có đi làm không? | do you dính lại, want to nghe như wanna
+It is kind of cold today. | It's kinda cold today. | Hôm nay hơi lạnh. | Hôm nay rất nóng. | Hôm nay trời đẹp. | kind of nghe như kinda
+We have a lot of time. | We've got lotsa time. | Chúng ta còn nhiều thời gian. | Chúng ta hết giờ rồi. | Chúng ta tới muộn. | lots of nghe như lotsa
+Tell him I will be late. | Tell 'im I'll be late. | Nói với anh ấy là tôi tới muộn. | Hỏi xem anh ấy có muộn không. | Anh ấy nói sẽ tới muộn. | him mất chữ h
+Is he at home? | Izzy at home? | Anh ấy có ở nhà không? | Đây có phải nhà anh ấy không? | Anh ấy đi vắng rồi. | is he dính lại, mất chữ h
+Did you eat yet? | Didja eat yet? | Bạn ăn chưa? | Bạn đã ăn gì? | Bạn ăn nữa không? | did you nghe như didja
+Would you like a bag? | Wouldja like a bag? | Bạn có cần túi không? | Đây là túi của bạn à? | Bạn mua túi này à? | would you nghe như wouldja
+Can you turn it off? | Can you turnitoff? | Bạn tắt nó đi được không? | Bạn bật nó lên được không? | Bạn mang nó đi được không? | turn it off đọc liền thành một từ
+Pick it up at five. | Pickitup at five. | Năm giờ tới lấy nhé. | Năm giờ mới mở cửa. | Bỏ nó xuống lúc năm giờ. | pick it up đọc liền
+I need to talk to you. | I needa talk to ya. | Tôi cần nói chuyện với bạn. | Tôi không muốn nói chuyện. | Tôi vừa nói chuyện với bạn. | need to nghe như needa, you nghe như ya
+How is it going? | How's it goin'? | Dạo này thế nào? | Bạn đi bằng gì? | Khi nào bạn đi? | going mất âm g cuối
+What are you doing tonight? | Whatcha doin' tonight? | Tối nay bạn làm gì? | Tối qua bạn làm gì? | Bạn làm nghề gì? | what are you nghe như whatcha
+I am not going to say anything. | I'm not gonna say anything. | Tôi sẽ không nói gì cả. | Tôi sẽ nói hết. | Tôi không nghe thấy gì. | going to nghe như gonna
+He used to live here. | He useta live here. | Trước đây anh ấy sống ở đây. | Anh ấy đang sống ở đây. | Anh ấy muốn sống ở đây. | used to nghe như useta
+You have to see this. | You hafta see this. | Bạn phải xem cái này. | Bạn đã xem cái này. | Bạn đừng xem cái này. | have to nghe như hafta
+She has to work on Sunday. | She hasta work on Sunday. | Chủ nhật cô ấy phải đi làm. | Chủ nhật cô ấy được nghỉ. | Cô ấy thích đi làm Chủ nhật. | has to nghe như hasta
+Could you say that again? | Couldja say that again? | Bạn nói lại được không? | Bạn đừng nói vậy nữa. | Ai nói vậy? | could you nghe như couldja
+I will meet you at the station. | I'll meetcha at the station. | Tôi gặp bạn ở nhà ga. | Tôi đang ở nhà ga. | Tôi lỡ chuyến tàu. | meet you nghe như meetcha
+Thanks for having us. | Thanks fer havin' us. | Cảm ơn vì đã mời chúng tôi. | Cảm ơn vì đã tới. | Cảm ơn vì đã chờ. | for đọc lướt, having mất âm g cuối
+I might be a little late. | I might be a li'l late. | Có thể tôi tới hơi muộn. | Tôi không bao giờ muộn. | Bạn tới muộn rồi. | little đọc lướt
+Are you ready to order? | Y'ready to order? | Bạn gọi món được chưa? | Món của bạn xong rồi. | Bạn đã trả tiền chưa? | are you đọc rất lướt
+The meeting has been moved to three. | The meeting's been moved to three. | Cuộc họp dời sang ba giờ. | Cuộc họp dài ba tiếng. | Cuộc họp có ba người. | has chỉ còn âm s
+There is nothing left. | There's nothin' left. | Không còn gì cả. | Rẽ trái là tới. | Còn một chút thôi. | nothing mất âm g cuối
+Go straight and turn right. | Go straight 'n' turn right. | Đi thẳng rồi rẽ phải. | Rẽ phải rồi đi thẳng. | Đi thẳng rồi rẽ trái. | and chỉ còn âm n
+Would you like fish or chicken? | Wouldja like fish er chicken? | Bạn dùng cá hay gà? | Bạn dùng cá và gà à? | Bạn không ăn cá à? | would you nghe như wouldja, or đọc lướt
+I could not find it. | I couldn' find it. | Tôi không tìm thấy nó. | Tôi tìm thấy nó rồi. | Tôi có thể tìm nó. | not chỉ còn âm n rất nhẹ
+Your flight has been delayed. | Yer flight's been delayed. | Chuyến bay của bạn bị hoãn. | Chuyến bay của bạn đã cất cánh. | Chuyến bay của bạn bị hủy. | your đọc lướt, has chỉ còn âm s
+How much do I owe you? | How much d'I owe ya? | Tôi phải trả bạn bao nhiêu? | Bạn muốn mua mấy cái? | Bạn nợ tôi bao nhiêu? | do I dính lại, you nghe như ya
+I am out of milk. | I'm outta milk. | Tôi hết sữa rồi. | Tôi đang uống sữa. | Tôi không uống được sữa. | out of nghe như outta
+Come on, we are going to miss the bus. | C'mon, we're gonna miss the bus. | Nhanh lên, sắp lỡ xe rồi. | Thôi, xe chạy mất rồi. | Chờ chút, xe chưa tới. | come on nghe như c'mon, going to nghe như gonna
+Do not forget your keys. | Don' forget yer keys. | Đừng quên chìa khóa. | Tôi quên chìa khóa rồi. | Chìa khóa này của ai? | don't mất âm t, your đọc lướt
+What time does it close? | What time's it close? | Mấy giờ thì đóng cửa? | Mấy giờ thì mở cửa? | Bây giờ là mấy giờ? | does chỉ còn âm s

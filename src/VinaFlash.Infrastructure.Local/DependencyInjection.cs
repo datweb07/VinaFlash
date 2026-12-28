@@ -35,6 +35,16 @@ public static class DependencyInjection
         services.AddSingleton<ILocalWalletRepository, SqliteLocalWalletRepository>();
         services.AddSingleton<IRewardPersistenceStore, SqliteRewardPersistenceStore>();
         services.AddSingleton<IRewardQueue, RewardQueueService>();
+        services.AddSingleton<VinaFlash.Application.Learner.ILearnerStore, SqliteLearnerStore>();
+        services.AddSingleton<VinaFlash.Application.Learner.WordBank>();
+        services.AddSingleton<VinaFlash.Application.Learner.Teach.TeachService>();
+        services.AddSingleton<VinaFlash.Application.Learner.Stories.StoryService>();
+        services.AddSingleton<VinaFlash.Application.Learner.Events.EventService>();
+        services.AddSingleton<VinaFlash.Application.Learner.CanDo.CanDoService>();
+        services.AddSingleton<VinaFlash.Application.Learner.Capture.CaptureService>();
+        services.AddSingleton<VinaFlash.Application.Learner.First.FirstMinuteService>();
+        services.AddSingleton<VinaFlash.Application.Learner.Comeback.ComebackService>();
+        services.AddSingleton<VinaFlash.Application.Learner.IWordLookup, Dictionary.BundledDictionary>();
         services.AddSingleton<ILocalDatabaseSeeder, LocalDatabaseSeeder>();
 
         services.AddSingleton<IApiClient, VinaFlashApiClient>();

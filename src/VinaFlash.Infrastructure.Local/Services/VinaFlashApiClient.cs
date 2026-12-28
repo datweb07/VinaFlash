@@ -102,6 +102,9 @@ public sealed class VinaFlashApiClient : IApiClient
     public Task<Result<SyncPushResponse>> PushAsync(SyncPushRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync<SyncPushResponse>(HttpMethod.Post, "/api/sync/push", request, expectBody: true, ct);
 
+    public Task<Result<VinaFlash.Application.Learner.LearnerSyncResponse>> SyncLearnerAsync(VinaFlash.Application.Learner.LearnerSyncRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync<VinaFlash.Application.Learner.LearnerSyncResponse>(HttpMethod.Post, "/api/learner/sync", request, expectBody: true, ct);
+
     public Task<Result<IReadOnlyList<CourseSummaryDto>>> GetCoursesAsync(CancellationToken ct = default) =>
         SendAuthorizedAsync<IReadOnlyList<CourseSummaryDto>>(HttpMethod.Get, "/api/courses", body: null, expectBody: true, ct);
 
@@ -530,14 +533,15 @@ public sealed class VinaFlashApiClient : IApiClient
             // Nếu gặp 401 -> thử refresh token 1 lần rồi gọi lại
             if (firstResponse.StatusCode == HttpStatusCode.Unauthorized)
             {
-                var refreshed = await TryRefreshTokenAsync(ct).ConfigureAwait(false);
-                if (!refreshed)
+                var renewal = await RenewSessionAsync(accessToken, ct).ConfigureAwait(false);
+                // Rớt mạng hay máy chủ bận không phải là hết phiên: giữ đăng nhập để lần sau thử lại
+                if (renewal == Renewal.Unreachable) return Result<T>.Failure("NETWORK_ERROR", UserMessageMapper.Offline);
+                var newAccessToken = await _tokenStorage.GetAccessTokenAsync().ConfigureAwait(false);
+                if (renewal == Renewal.Refused || string.IsNullOrWhiteSpace(newAccessToken))
                 {
-                    await _tokenStorage.ClearSessionAsync().ConfigureAwait(false);
                     return Result<T>.Failure("SESSION_EXPIRED", "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
                 }
 
-                var newAccessToken = await _tokenStorage.GetAccessTokenAsync().ConfigureAwait(false);
                 using var retryRequest = BuildRequest(method, relativePath, body, newAccessToken);
                 using var retryResponse = await _httpClient.SendAsync(retryRequest, ct).ConfigureAwait(false);
                 return await ParseResponseAsync<T>(retryResponse, expectBody, ct).ConfigureAwait(false);
@@ -562,32 +566,52 @@ public sealed class VinaFlashApiClient : IApiClient
         var expiresAt = await _tokenStorage.GetAccessTokenExpiresAtAsync().ConfigureAwait(false);
         if (expiresAt.HasValue && expiresAt.Value <= _clock.UtcNow.AddSeconds(60))
         {
-            bool refreshed = await TryRefreshTokenAsync(ct).ConfigureAwait(false);
-            if (refreshed)
-            {
-                return await _tokenStorage.GetAccessTokenAsync().ConfigureAwait(false);
-            }
+            return await RenewSessionAsync(token, ct).ConfigureAwait(false) == Renewal.Unreachable
+                ? token
+                : await _tokenStorage.GetAccessTokenAsync().ConfigureAwait(false);
         }
 
         return token;
     }
 
-    private async Task<bool> TryRefreshTokenAsync(CancellationToken ct)
+    private enum Renewal { Done, Refused, Unreachable }
+
+    private readonly object _renewLock = new();
+    private Task<Renewal>? _renewing;
+
+    /// <summary>
+    /// Mỗi mã làm mới chỉ dùng được một lần: gửi hai lần thì máy chủ coi là bị trộm và đăng xuất mọi máy.
+    /// Vì vậy các yêu cầu chạy song song phải chờ chung một lượt, và người gọi bỏ cuộc cũng không hủy lượt đó.
+    /// </summary>
+    private Task<Renewal> RenewSessionAsync(string usedAccessToken, CancellationToken ct)
     {
+        Task<Renewal> renewing;
+        lock (_renewLock)
+        {
+            if (_renewing is null || _renewing.IsCompleted) _renewing = Task.Run(() => RenewOnceAsync(usedAccessToken), CancellationToken.None);
+            renewing = _renewing;
+        }
+
+        return renewing.WaitAsync(ct);
+    }
+
+    private async Task<Renewal> RenewOnceAsync(string usedAccessToken)
+    {
+        // Lượt trước vừa làm mới xong, hoặc người học vừa đăng xuất: mã đang giữ đã khác mã người gọi dùng
+        if (await _tokenStorage.GetAccessTokenAsync().ConfigureAwait(false) != usedAccessToken) return Renewal.Done;
         var refreshToken = await _tokenStorage.GetRefreshTokenAsync().ConfigureAwait(false);
-        if (string.IsNullOrWhiteSpace(refreshToken))
+        var result = string.IsNullOrWhiteSpace(refreshToken) ? null : await RefreshAsync(refreshToken, CancellationToken.None).ConfigureAwait(false);
+        // Đăng xuất hoặc đổi tài khoản trong lúc chờ thì không ghi đè phiên mới
+        if (await _tokenStorage.GetRefreshTokenAsync().ConfigureAwait(false) != refreshToken) return Renewal.Done;
+        if (result is { IsSuccess: true, Value: not null })
         {
-            return false;
+            await _tokenStorage.SaveSessionAsync(result.Value).ConfigureAwait(false);
+            return Renewal.Done;
         }
 
-        var result = await RefreshAsync(refreshToken, ct).ConfigureAwait(false);
-        if (!result.IsSuccess || result.Value is null)
-        {
-            return false;
-        }
-
-        await _tokenStorage.SaveSessionAsync(result.Value).ConfigureAwait(false);
-        return true;
+        if (result is not null && result.ErrorCode is not ("HTTP_401" or "HTTP_400")) return Renewal.Unreachable;
+        await _tokenStorage.ClearSessionAsync().ConfigureAwait(false);
+        return Renewal.Refused;
     }
 
     private HttpRequestMessage BuildRequest(HttpMethod method, string relativePath, object? body, string? accessToken)

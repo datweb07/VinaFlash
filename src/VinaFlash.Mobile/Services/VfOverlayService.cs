@@ -13,7 +13,8 @@ public interface IVfOverlayService
     Task<bool> DialogAsync(VfDialogPage dialog);
 
     /// <summary>Mở bảng đáy, xong khi bảng đã đóng.</summary>
-    Task SheetAsync(string title, string? subtitle, View content);
+    /// <param name="locked">Không cho kéo, chạm ra ngoài hay bấm quay lại để đóng. Chỉ dùng khi buộc phải cập nhật app.</param>
+    Task SheetAsync(string title, string? subtitle, View content, bool locked = false);
 
     /// <summary>Đóng bảng đáy đang mở, xong khi bảng đã trượt xuống hết.</summary>
     Task CloseSheetAsync();
@@ -32,8 +33,8 @@ public sealed class VfOverlayService : IVfOverlayService
 
     public Task<bool> DialogAsync(VfDialogPage dialog) => ShowAsync(dialog);
 
-    public Task SheetAsync(string title, string? subtitle, View content) =>
-        MainThread.InvokeOnMainThreadAsync(() => ShowAsync(new VfSheetPage(title, subtitle, content)));
+    public Task SheetAsync(string title, string? subtitle, View content, bool locked = false) =>
+        MainThread.InvokeOnMainThreadAsync(() => ShowAsync(new VfSheetPage(title, subtitle, content) { IsLocked = locked }));
 
     public Task CloseSheetAsync() => MainThread.InvokeOnMainThreadAsync(async () =>
     {

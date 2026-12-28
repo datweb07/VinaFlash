@@ -1,0 +1,134 @@
+using VinaFlash.Application.Learner;
+using VinaFlash.Application.Learner.Voice;
+using VinaFlash.Mobile.Components;
+using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Mobile.Services;
+using VinaFlash.Mobile.Services.Learner;
+
+namespace VinaFlash.Mobile.Views;
+
+/// <summary>Hộp giọng nói: thu cùng một lời giới thiệu ở ngày đầu, ngày 30, ngày 90 rồi nghe cạnh nhau.</summary>
+public sealed class VoiceBoxPage : RoundPage
+{
+    private readonly VoiceBoxStore _box = Service<VoiceBoxStore>();
+    private CancellationTokenSource? _recording;
+
+    public VoiceBoxPage() : base(AppStrings.HopGiongNoi) => Safely.Run(OpenAsync);
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _recording?.Cancel();
+        if (VoiceBoxStore.Works) _box.StopPlaying();
+    }
+
+    private async Task OpenAsync()
+    {
+        if (!VoiceBoxStore.Works || ShowClosed(LearnerFeatures.VoiceBox)) return;
+        await _box.CountAsync(finished: false);
+        await HomeAsync();
+    }
+
+    private async Task HomeAsync()
+    {
+        Progress(0, 0);
+        var clips = await _box.ListAsync();
+        var views = new List<View>();
+        if (clips.Count == 0)
+        {
+            views.Add(Styled(AppStrings.HopGiongNoiMoTa, "VfHeading"));
+        }
+        else
+        {
+            foreach (var clip in clips) views.Add(Card(clip));
+            if (VoiceBox.DaysToNext(clips, _box.Today) is { } wait) views.Add(Styled(string.Format(AppStrings.ThuTiepSauFormat, wait), "VfBody"));
+        }
+
+        views.Add(Styled(AppStrings.HopGiongNoiRiengTu, "VfBody"));
+        if (VoiceBox.Due(clips, _box.Today) is { } slot)
+        {
+            views.Add(new PrimaryButton { Text = AppStrings.ThuGiong, Command = new Command(() => { VoiceBoxStore.Declined = false; Ready(slot); }) });
+            if (clips.Count == 0 && !VoiceBoxStore.Declined) views.Add(new OutlinedButton { Text = AppStrings.KhongCanDau, IsTextOnly = true, Command = new Command(() => { VoiceBoxStore.Declined = true; Go(".."); }) });
+        }
+
+        Show([.. views]);
+    }
+
+    private static string Name(int slot) => slot == 0 ? AppStrings.NgayDauTien : string.Format(AppStrings.NgayThuFormat, slot);
+
+    private View Card(VoiceClip clip)
+    {
+        var tools = new HorizontalStackLayout
+        {
+            Spacing = DesignTokens.Space8,
+            Children =
+            {
+                new OutlinedButton { Text = AppStrings.Nghe, IsCompact = true, Tone = ComponentTone.Accent, Command = new Command(() => _box.Play(clip.File)) },
+                new OutlinedButton { Text = AppStrings.LuuRaNgoai, IsCompact = true, Command = Safely.Command(() => Share.Default.RequestAsync(new ShareFileRequest { Title = Name(clip.Slot), File = new ShareFile(VoiceBoxStore.PathOf(clip)) })) },
+                new OutlinedButton { Text = AppStrings.XoaHan, IsCompact = true, Tone = ComponentTone.Error, Command = Safely.Command(() => RemoveAsync(clip)) }
+            }
+        };
+        return new SurfaceCard { Content = new VerticalStackLayout { Spacing = DesignTokens.Space8, Children = { Styled(Name(clip.Slot), "VfTitle"), Styled(clip.Date.ToString("d/M/yyyy"), "VfCaption"), tools } } };
+    }
+
+    private async Task RemoveAsync(VoiceClip clip)
+    {
+        if (!await Service<IVfDialogService>().ConfirmAsync(AppStrings.XoaBanThuHoi, AppStrings.XoaBanThuMoTa, AppStrings.XoaHan, AppStrings.Cancel, isDanger: true)) return;
+        await _box.RemoveAsync(clip);
+        await HomeAsync();
+    }
+
+    private void Ready(int slot) =>
+        Show(Styled(AppStrings.DocMayCauNay, "VfHeading"), new SurfaceCard { Content = Styled(VoiceBox.Script, "VfTitle") }, Styled(AppStrings.TuDienPhanTrong, "VfBody"),
+            new PrimaryButton { Text = AppStrings.BatDauThu, Command = Safely.Command(() => RecordAsync(slot)) });
+
+    private async Task RecordAsync(int slot)
+    {
+        string file = $"{slot}-{Guid.NewGuid():N}.wav";
+        if (!await _box.StartAsync(file))
+        {
+            Toast(AppStrings.KhongTheKhoiDongGhiAm, ToastTone.Error);
+            return;
+        }
+
+        var stop = _recording = new CancellationTokenSource();
+        bool leaving = false;
+        var left = Centered(string.Format(AppStrings.ConGiayFormat, VoiceBox.Seconds), "VfHeading");
+        Show(new SurfaceCard { Content = Styled(VoiceBox.Script, "VfTitle") }, left, new PrimaryButton { Text = AppStrings.DungThu, Command = new Command(stop.Cancel) });
+        try
+        {
+            for (int s = VoiceBox.Seconds; s > 0; s--)
+            {
+                left.Text = string.Format(AppStrings.ConGiayFormat, s);
+                Progress(VoiceBox.Seconds - s, VoiceBox.Seconds);
+                await Task.Delay(1000, stop.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            leaving = Shell.Current.CurrentPage != this;
+        }
+
+        _recording = null;
+        await _box.StopAsync();
+        if (leaving)
+        {
+            VoiceBoxStore.Discard(file); // rời trang giữa chừng thì không giữ bản thu dở
+            return;
+        }
+
+        Progress(0, 0);
+        Show(Styled(AppStrings.NgheLaiXem, "VfTitle"), new OutlinedButton { Text = AppStrings.Nghe, Tone = ComponentTone.Accent, Command = new Command(() => _box.Play(file)) },
+            new PrimaryButton
+            {
+                Text = AppStrings.GiuBanNay,
+                Command = Safely.Command(async () =>
+                {
+                    await _box.KeepAsync(slot, file);
+                    await _box.CountAsync(finished: true);
+                    await HomeAsync();
+                })
+            },
+            new OutlinedButton { Text = AppStrings.ThuGiongLai, IsTextOnly = true, Command = new Command(() => { _box.StopPlaying(); VoiceBoxStore.Discard(file); Ready(slot); }) });
+    }
+}

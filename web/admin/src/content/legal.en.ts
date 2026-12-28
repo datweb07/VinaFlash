@@ -4,13 +4,15 @@ import type { LegalDocs } from "./legal.vi";
 export const legalEn: LegalDocs = {
   privacy: {
     title: "VinaFlash privacy policy",
-    updated: "2026-12-27",
+    updated: "2026-12-28",
     body: `
 VinaFlash is an app for learning English.
 
 ## 1. Data we collect
 - **Account:** email, display name, username, password (stored only as a hash), and year of birth if you provide it.
 - **Learning:** lessons completed, wrong answers, review cards, XP, streaks, goals and time zone.
+- **What you write while learning:** what you teach Nghé, the story you are reading, upcoming real events (name, date and lines you write yourself), things you have managed to do in English, and words you save from quick lookup. Please do not write other people's private information here.
+- **Feature use counts (only if you turn on analytics consent):** how many times a day you open and finish each new learning feature. What you study is not included.
 - **In the app:** coins, gems, items, avatar, events and leagues.
 - **Social (if you use it):** friends, follows, gifts, reactions and reports of violations.
 - **Device and notifications:** push notification token, device name, notification preferences and history.
@@ -22,7 +24,12 @@ VinaFlash is an app for learning English.
 If you are not signed in, your progress stays only on your device.
 
 ## 2. Microphone and voice
-The microphone is used only for speaking exercises, talking to the AI and voice calls with characters, and only when you allow it. Speech recognition is done by the service built into your device (usually Google's on Android; Apple's on iPhone, iPad and Mac; both may send audio to their own systems). VinaFlash does not keep recordings; the server may receive the recognised text in order to score it.
+The microphone is used only for speaking exercises, talking to the AI and voice calls with characters, and only when you allow it. Speech recognition is done by the service built into your device (usually Google's on Android; Apple's on iPhone, iPad and Mac; both may send audio to their own systems). VinaFlash's servers do not receive recordings; the server may receive the recognised text in order to score it.
+
+**Voice box** (if you use it) keeps a few recordings of your voice on your device so you can listen back. They are not uploaded, not synced to other devices and not included in Android's automatic backup. You can delete each one in the app, and removing the app deletes them all. They leave the device only when you choose to save them elsewhere yourself.
+
+## 2a. Quick lookup from other apps
+On Android, the app receives only the text you select and send to VinaFlash. On Windows, the app reads the clipboard only at the moment you press the shortcut. Lookup happens on your device. Only words you choose to save are kept.
 
 ## 3. What we use it for
 To let you sign in, sync progress between devices, work out rewards and rankings, send the notifications you choose, prevent cheating and fix errors.

@@ -29,6 +29,8 @@ public interface IApiClient
     Task<Result<AuthResponse>> RefreshAsync(string refreshToken, CancellationToken ct = default);
     Task LogoutAsync(string refreshToken, CancellationToken ct = default);
     Task<Result<SyncPullResponse>> PullAsync(DateTime? sinceUtc, CancellationToken ct = default);
+    /// <summary>Máy chủ trước 1.5.0 trả về HTTP_404: dữ liệu vẫn nằm trên máy, gửi sau.</summary>
+    Task<Result<VinaFlash.Application.Learner.LearnerSyncResponse>> SyncLearnerAsync(VinaFlash.Application.Learner.LearnerSyncRequest request, CancellationToken ct = default);
     Task<Result<SyncPushResponse>> PushAsync(SyncPushRequest request, CancellationToken ct = default);
 
     // Learning Content, Progress & Gamification (Giai đoạn 5 & 6)

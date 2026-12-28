@@ -11,6 +11,7 @@ using VinaFlash.Application.Plans;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Infrastructure.Server.Features;
+using VinaFlash.Application.Learner;
 using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Infrastructure.Server.Services;
@@ -288,7 +289,9 @@ public sealed class AiTutorService : IAiTutorService
         var scenario = AiTutorPolicyAndGuardEngine.WithCharacter(
             AiTutorPolicyAndGuardEngine.FindScenario(session.ScenarioCode) ?? AiTutorPolicyAndGuardEngine.GetScenarios()[0], member);
 
-        var systemPrompt = AiTutorPolicyAndGuardEngine.BuildSafeSystemPrompt(scenario, session.CefrLevel, member);
+        // Bí thì chen tiếng Việt: chỉ khi gõ, vì bộ nhận giọng không nghe được câu trộn
+        bool mixed = !request.UsedVoiceInput && MixedText.HasVietnamese(inputCheck.SanitizedText) && await _features.IsOnAsync(LearnerFeatures.MixedChat, userId, ct);
+        var systemPrompt = AiTutorPolicyAndGuardEngine.BuildSafeSystemPrompt(scenario, session.CefrLevel, member, mixed);
         var history = session.Messages
             .OrderBy(m => m.CreatedAt)
             .TakeLast(10)
@@ -355,7 +358,7 @@ public sealed class AiTutorService : IAiTutorService
         Charge(userId, userUsage, today, providerRes, costUsd, now);
         await _db.SaveChangesAsync(ct);
 
-        var drill = notes.Correction is { } correction ? AiTutorPolicyAndGuardEngine.BuildPracticeDrillFromCorrection(correction) : null;
+        var drill = !mixed && notes.Correction is { } correction ? AiTutorPolicyAndGuardEngine.BuildPracticeDrillFromCorrection(correction) : null;
         var quota = await GetQuotaAsync(userId, ct);
 
         return Result<AiTutorTurnResponse>.Success(new AiTutorTurnResponse(

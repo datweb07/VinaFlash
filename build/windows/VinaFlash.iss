@@ -49,3 +49,11 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; App tự cập nhật chạy bộ cài im lặng với /VFUPDATE=1: cài xong mở lại app
+Filename: "{app}\{#AppExeName}"; Flags: nowait; Check: IsAppUpdate
+
+[Code]
+function IsAppUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:VFUPDATE|0}') = '1');
+end;

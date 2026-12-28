@@ -32,10 +32,14 @@ def check(ok, message):
 def tab(name):
     if not find("Tab Học"):  # lời mời nhắc học có thể hiện trễ
         dismiss()
+    for _ in range(10):  # vừa mở app thì thanh tab hiện trễ, bấm Quay lại sớm là thoát app
+        if find("Tab Học") or find("Quay lại"):
+            break
+        time.sleep(1)
     for _ in range(5):
         if find(f"Tab {name}"):
             return tap(f"Tab {name}", scroll=0)
-        back()
+        back(wait=2)
     launch()
     tap(f"Tab {name}", scroll=0)
 
@@ -55,7 +59,7 @@ def dismiss():
 def sign_in(key):
     """Đăng nhập bằng giao diện. Chỉ gõ mật khẩu sau khi thấy app gọi API trên máy."""
     launch(clear=True, wait=6)
-    for q in ("Bắt đầu", "Học tập", "20 XP", "Mới bắt đầu"):
+    for q in ("Bắt đầu", "Học tập", "20 XP", "Mới bắt đầu", "Bỏ qua"):
         tap(q)
     wait_for("1 / 8")
     tap("Thoát bài học?")

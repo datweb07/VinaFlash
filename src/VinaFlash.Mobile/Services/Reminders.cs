@@ -60,6 +60,15 @@ public static class Reminders
         Reschedule();
     }
 
+    /// <summary>Chuyện thật sắp tới: nhắc một lần duy nhất, tối hôm trước.</summary>
+    public static void SetMyEvents(IEnumerable<MyEventDay> events)
+    {
+        string json = JsonSerializer.Serialize(events);
+        if (json == Preferences.Default.Get("rem_my_events", "[]")) return;
+        Preferences.Default.Set("rem_my_events", json);
+        Reschedule();
+    }
+
     /// <summary>Hủy các hẹn cũ rồi hẹn lại theo trạng thái hiện tại.</summary>
     public static void Reschedule()
     {
@@ -132,6 +141,13 @@ public static class Reminders
                     string.Format(AppStrings.SuKienKetThucLucVaoFormat, ends.AddMinutes(-1), item.Currency),
                     ReminderSchedule.EventsChannel, "seasonal-events"));
             }
+        }
+
+        foreach (var item in JsonSerializer.Deserialize<List<MyEventDay>>(Preferences.Default.Get("rem_my_events", "[]")) ?? [])
+        {
+            if (ReminderSchedule.EveningBefore(now, item.Date) is not { } at) continue;
+            alarms.Add(new LocalAlarm(int.Parse(item.Id[..7], NumberStyles.HexNumber, CultureInfo.InvariantCulture), at, string.Format(AppStrings.NhacChuyenThatFormat, item.Title),
+                AppStrings.NhacChuyenThatNoiDung, ReminderSchedule.StudyChannel, $"event?id={item.Id}"));
         }
 
         return alarms;

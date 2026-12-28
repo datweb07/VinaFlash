@@ -44,6 +44,8 @@ internal static class LabScript
     {
         if (Environment.GetEnvironmentVariable("VF_SCRIPT") is not { Length: > 0 } script) return;
         string? log = Environment.GetEnvironmentVariable("VF_LOG");
+        // Ngoại lệ trên luồng giao diện của Windows làm app tắt mà không để lại lời nào: ghi lại từ lúc nó vừa ném ra
+        if (log is not null) AppDomain.CurrentDomain.FirstChanceException += (_, e) => File.AppendAllText(log + ".ex", $"{DateTimeOffset.Now:HH:mm:ss.fff} {e.Exception.GetType().Name}: {e.Exception.Message}\n{Environment.StackTrace}\n\n");
         // Làm chậm ngay từ lúc mở app để chụp được cảnh logo tan ra
         if (Environment.GetEnvironmentVariable("VF_SPEED") is { } slow) Motion.Speed = double.Parse(slow, System.Globalization.CultureInfo.InvariantCulture);
         for (int i = 0; i < 60 && Shell.Current?.CurrentPage is null; i++) await Task.Delay(250);

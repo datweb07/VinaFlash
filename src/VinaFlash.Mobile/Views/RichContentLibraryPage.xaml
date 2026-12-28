@@ -79,6 +79,7 @@
 
                     <!-- ==================== TAB 1A: DANH SÁCH HỘI THOẠI & TỪ CỦA NGÀY ==================== -->
                     <VerticalStackLayout IsVisible="{Binding IsStoriesListVisible}" Spacing="14">
+                        <components:ListRow x:Name="GrowingRow" IconSource="{x:Static components:VfIcons.GrowingStory}" Title="{x:Static strings:AppStrings.TruyenLonDan}" />
 
                         <!-- Từ của ngày & Thành ngữ -->
                         <components:SurfaceCard IsVisible="{Binding HasDailySpotlight}" IsElevated="True">

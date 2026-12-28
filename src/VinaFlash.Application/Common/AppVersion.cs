@@ -5,8 +5,35 @@ namespace VinaFlash.Application.Common;
 /// <summary>Bản phát hành mới nhất. DownloadUrl null khi chưa có trang tải.</summary>
 /// <param name="Platforms">Nền tảng đã có tệp cài trong bản này (xem <see cref="AppPlatform"/>). Null khi máy chủ còn là bản cũ.</param>
 /// <param name="Advice">Chỉ có khi người hỏi nói rõ hệ máy. Bản 1.4.1 trở về trước không hỏi như vậy và bỏ qua trường này.</param>
+/// <param name="Files">Tệp cài của hệ máy đang hỏi, để app 1.5.0 trở đi tự tải và tự kiểm.</param>
+/// <param name="Stores">Cửa hàng đang mở của hệ máy đang hỏi, theo sổ người quản trị ghi.</param>
 public sealed record LatestAppDto(string? Version, string? DownloadUrl, IReadOnlyList<string>? Platforms = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AppUpdateAdvice? Advice = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AppUpdateAdvice? Advice = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<AppFileDto>? Files = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<AppStoreDto>? Stores = null);
+
+/// <param name="Kind">Một trong <see cref="AppFileKind"/>.</param>
+/// <param name="Sha256">Null khi GitHub chưa tính: app không được tự cài tệp này.</param>
+public sealed record AppFileDto(string Kind, string Url, long Size, string? Sha256);
+
+/// <param name="Version">Bản cửa hàng đang phát, null khi người quản trị chưa ghi.</param>
+public sealed record AppStoreDto(string Name, string Link, string? Version);
+
+public static class AppFileKind
+{
+    public const string AndroidArm64 = "android-arm64";
+    public const string AndroidUniversal = "android-universal";
+    public const string WindowsSetup = "windows-setup";
+
+    /// <summary>Đọc theo tên tệp mà release-clients.yml đặt. Tệp app không tự cài được thì null.</summary>
+    public static string? Of(string? name) => AppPlatform.OfFile(name) switch
+    {
+        AppPlatform.Android when name!.Contains("arm64", StringComparison.OrdinalIgnoreCase) => AndroidArm64,
+        AppPlatform.Android when name!.Contains("universal", StringComparison.OrdinalIgnoreCase) => AndroidUniversal,
+        AppPlatform.Windows when name!.Contains("Setup", StringComparison.OrdinalIgnoreCase) => WindowsSetup,
+        _ => null
+    };
+}
 
 /// <summary>Lời nhắc cập nhật dành cho bản app sau 1.4.1.</summary>
 /// <param name="Level">none, gentle, recommended hoặc required.</param>

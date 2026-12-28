@@ -21,7 +21,7 @@
 		<ApplicationId>com.vinaflash.mobile</ApplicationId>
 
 		<!-- Nơi duy nhất ghi phiên bản. Thẻ git (vX.Y.Z), tên tệp cài, MSIX và mục báo bản mới đều lấy từ đây. ApplicationVersion do CI đặt theo số lần chạy. -->
-		<ApplicationDisplayVersion>1.4.1</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>1.5.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
@@ -78,6 +78,14 @@
 		<DefineConstants>$(DefineConstants);VF_DEV</DefineConstants>
 	</PropertyGroup>
 
+	<!-- App tự tải và cài APK mới: chỉ bản phát trên web, thêm -p:VfSelfUpdate=true. Bản gửi cửa hàng không được có quyền này. Bản Dev luôn có để thử -->
+	<PropertyGroup Condition="'$(VfDev)' == 'true' And '$(VfSelfUpdate)' == ''">
+		<VfSelfUpdate>true</VfSelfUpdate>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(VfSelfUpdate)' == 'true'">
+		<DefineConstants>$(DefineConstants);VF_SELFUPDATE</DefineConstants>
+	</PropertyGroup>
+
 	<!-- Phòng thử trong bản Release để đo hiệu năng thật: thêm -p:VfLab=true. Bản phát hành không có. -->
 	<PropertyGroup Condition="'$(VfLab)' == 'true'">
 		<DefineConstants>$(DefineConstants);VF_LAB</DefineConstants>
@@ -130,6 +138,7 @@
 		<!-- Chỉ có khi bạn tải file từ Firebase (xem docs/BAN_GIAO.md); không có thì app bỏ qua FCM -->
 		<GoogleServicesJson Include="Platforms\Android\google-services.json" Condition="'$(VfDev)' != 'true' And Exists('Platforms\Android\google-services.json')" />
 		<AndroidManifestOverlay Include="Platforms\Android\Dev\AndroidManifest.dev.xml" Condition="'$(VfDev)' == 'true'" />
+		<AndroidManifestOverlay Include="Platforms\Android\Web\AndroidManifest.selfupdate.xml" Condition="'$(VfSelfUpdate)' == 'true'" />
 		<AndroidResource Include="Platforms\Android\Dev\network_dev.xml" Link="Resources\xml\network_dev.xml" Condition="'$(VfDev)' == 'true'" />
 		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="2.1.14" />
 		<!-- Chặn bản SQLite cho Linux (kéo theo từ Infrastructure.Local): lọt vào APK thì app không mở được dữ liệu -->
@@ -140,6 +149,15 @@
 		<ProjectReference Include="..\VinaFlash.Application\VinaFlash.Application.csproj" />
 		<ProjectReference Include="..\VinaFlash.Infrastructure.Local\VinaFlash.Infrastructure.Local.csproj" />
 	</ItemGroup>
+
+	<!-- Trên Windows, thư mục dữ liệu lấy tên từ Package.appxmanifest chứ không từ Company. Bản Dev phải có thư mục riêng, nếu không nó mở dữ liệu của bản đang dùng -->
+	<Target Name="VfDevOwnDataFolder" AfterTargets="_MauiGetAssemblyAttributesFromAppxManifest" Condition="'$(VfDev)' == 'true'">
+		<ItemGroup>
+			<AssemblyAttribute Condition="'%(_Parameter1)' == 'Microsoft.Maui.ApplicationModel.AppInfo.PublisherName'">
+				<_Parameter2>VinaFlashDev</_Parameter2>
+			</AssemblyAttribute>
+		</ItemGroup>
+	</Target>
 
 	<!-- Đọc API_BASE_URL từ biến môi trường hoặc file .env ở thư mục gốc lúc build (không hard-code URL trong C#) -->
 	<Target Name="InjectApiBaseUrlFromEnv" BeforeTargets="GetAssemblyAttributes">

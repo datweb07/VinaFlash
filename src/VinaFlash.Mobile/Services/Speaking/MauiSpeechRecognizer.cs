@@ -99,7 +99,7 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
             intent.PutExtra(Android.Speech.RecognizerIntent.ExtraLanguage, locale);
             intent.PutExtra(Android.Speech.RecognizerIntent.ExtraLanguagePreference, locale);
             intent.PutExtra(Android.Speech.RecognizerIntent.ExtraPartialResults, true);
-            intent.PutExtra(Android.Speech.RecognizerIntent.ExtraMaxResults, 1);
+            intent.PutExtra(Android.Speech.RecognizerIntent.ExtraMaxResults, 5);
 
             _androidRecognizer.StartListening(intent);
         });
@@ -266,7 +266,8 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
                 IsSuccess: !string.IsNullOrWhiteSpace(transcript),
                 Transcript: transcript ?? string.Empty,
                 ErrorCode: string.IsNullOrWhiteSpace(transcript) ? "NO_MATCH" : null,
-                ErrorMessage: string.IsNullOrWhiteSpace(transcript) ? AppStrings.ChuaNgheRoCauCuaBan : null));
+                ErrorMessage: string.IsNullOrWhiteSpace(transcript) ? AppStrings.ChuaNgheRoCauCuaBan : null,
+                Alternatives: matches?.ToList()));
         }
 
         public void OnError(Android.Speech.SpeechRecognizerError error)

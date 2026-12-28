@@ -1,0 +1,34 @@
+# version 1
+# bài | tình huống | câu tự nhiên | câu nghe chưa tự nhiên | vì sao
+101 | Gặp bạn lúc 8 giờ sáng | Good morning! | Good night! | Good night chỉ dùng khi chia tay buổi tối hoặc trước khi ngủ.
+103 | Có người hỏi How are you? | I'm fine, thanks. And you? | I am fine, thank you, teacher. | Chỉ thêm teacher khi đang nói với thầy cô.
+105 | Bạn vừa giẫm chân người khác | I'm so sorry! | Excuse me for my foot. | Lỡ làm phiền ai thì xin lỗi thẳng là đủ.
+105 | Ai đó cảm ơn bạn | You're welcome. | No have what. | Không có chi trong tiếng Anh là You're welcome.
+201 | Giới thiệu mẹ với bạn bè | This is my mom. | She is my mother person. | Giới thiệu ai thì bắt đầu bằng This is.
+203 | Muốn hỏi tuổi một em bé | How old are you? | What is your year old? | Hỏi tuổi luôn là How old.
+302 | Hỏi giờ người lạ | Excuse me, what time is it? | Hey you, how many hours now? | Mở lời bằng Excuse me nghe lịch sự hơn.
+302 | Bạn tới trễ | Sorry I'm late. | Sorry for my late. | Late là tính từ nên cần I'm.
+305 | Chúc ngủ ngon | Good night. Sleep well! | Wish you sleep delicious! | Ngủ ngon dùng well, không dùng delicious.
+402 | Mời khách ăn | Help yourself! | Please invite you eat. | Mời ăn tự nhiên thì nói Help yourself.
+404 | Gọi một ly cà phê | Can I have a coffee, please? | Give me one coffee. | Can I have nghe lịch sự hơn Give me.
+404 | Muốn tính tiền | Can we get the bill, please? | Calculate money, please! | Tính tiền ở quán là get the bill.
+404 | Khen đồ ăn | This is delicious! | This eats very good! | Món ăn thì dùng is, không dùng eats.
+405 | Từ chối món quá cay | It looks great, but it's too spicy for me. | I don't eat it. | Khen một câu trước rồi mới từ chối.
+501 | Hỏi giá | How much is this? | How much money it? | Hỏi giá chỉ cần How much is.
+501 | Đắt quá, muốn bớt | Could you give me a discount? | Down the price! | Could you làm câu xin nhẹ đi.
+502 | Muốn mặc thử áo | Can I try this on? | Can I wear test? | Mặc thử là try on.
+505 | Hỏi trả bằng thẻ | Do you take cards? | Can machine my card? | Cửa hàng nhận thẻ là take cards.
+601 | Hỏi đường | Excuse me, where is the bank? | Bank where? | Câu đủ và có Excuse me thì người ta dễ giúp hơn.
+602 | Chưa nghe kịp | Sorry, could you say that again? | What? Again! | Nhờ nhắc lại thì dùng Could you.
+603 | Nói với tài xế taxi | Can you take me to the airport? | Go airport me. | Nhờ chở tới đâu là take me to.
+605 | Phòng khách sạn không có nước nóng | There's no hot water in my room. | My room water hot dead. | Báo thiếu gì thì dùng There's no.
+701 | Hỏi nghề nghiệp | What do you do? | What is your do? | Hỏi nghề thường là What do you do.
+703 | Xin nghỉ một ngày | Could I take tomorrow off? | Tomorrow I rest, OK? | Xin nghỉ là take a day off.
+704 | Không đồng ý trong cuộc họp | I see your point, but I'm not sure. | You are wrong. | Ghi nhận ý người khác trước rồi nói ý mình.
+704 | Đồng ý | I agree. | I am agree. | Agree đã là động từ, không cần am.
+705 | Kết thúc email | Best regards, | Finish email here. | Best regards là lời kết quen dùng.
+705 | Nhờ người ta gọi lại | Could you call me back later? | Call again me. | Gọi lại là call back.
+801 | Hỏi thăm người đang ốm | I hope you feel better soon. | Please don't be sick. | Chúc mau khỏe là feel better soon.
+802 | Nói với bác sĩ chỗ đau | My stomach hurts. | I have pain stomach here. | Chỗ nào đau thì nói chỗ đó rồi thêm hurts.
+805 | Rủ bạn đi xem phim | Do you want to see a movie? | You go watch film no? | Rủ rê thì mở đầu bằng Do you want to.
+805 | Chào cuối tuần | Have a great weekend! | Happy finish week! | Chúc cuối tuần là Have a great weekend.

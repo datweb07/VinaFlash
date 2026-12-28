@@ -5,17 +5,22 @@ using VinaFlash.Mobile.Resources.Strings;
 
 namespace VinaFlash.Mobile.Components.Rewards;
 
-/// <summary>Ảnh chia sẻ mốc chuỗi ngày: chỉ có tên hiển thị và số ngày, không có email hay mã mời.</summary>
+/// <summary>Ảnh chia sẻ một con số của người học (chuỗi ngày, số lần dùng thật): chỉ có tên hiển thị và con số, không có email hay mã mời.</summary>
 public static class StreakShareCard
 {
     private const int Width = 1080, Height = 1350;
 
-    public static async Task ShareAsync(int days)
+    public static Task ShareAsync(int days) => ShareAsync(string.Format(AppStrings.ChuoiNgayFormat, days), () => RenderAsync(days));
+
+    /// <summary>Ảnh khoe số lần dùng tiếng Anh ngoài đời.</summary>
+    public static Task ShareUsesAsync(int uses) => ShareAsync(AppStrings.SoLamDuoc, () => RenderAsync(uses, AppStrings.AnhKhoeLan, "uses", fire: false));
+
+    private static async Task ShareAsync(string title, Func<Task<string>> render)
     {
         try
         {
-            string path = await RenderAsync(days);
-            await Share.Default.RequestAsync(new ShareFileRequest { Title = string.Format(AppStrings.ChuoiNgayFormat, days), File = new ShareFile(path) });
+            string path = await render();
+            await Share.Default.RequestAsync(new ShareFileRequest { Title = title, File = new ShareFile(path) });
         }
         catch (Exception ex)
         {
@@ -24,11 +29,13 @@ public static class StreakShareCard
         }
     }
 
-    public static async Task<string> RenderAsync(int days)
+    public static Task<string> RenderAsync(int days) => RenderAsync(days, AppStrings.ChuoiNgayHocTiengAnh, "streak", fire: true);
+
+    private static async Task<string> RenderAsync(int days, string caption, string name, bool fire)
     {
         var user = await IPlatformApplication.Current!.Services.GetRequiredService<ITokenStorageService>().GetCachedUserAsync();
         using var bold = await FontAsync();
-        using var flashy = await VfLottieView.LoadAnimationAsync("flashy", StreakOutfit.For(days));
+        using var flashy = await VfLottieView.LoadAnimationAsync("flashy", fire ? StreakOutfit.For(days) : "");
         using var flame = await VfLottieView.LoadAnimationAsync("flame");
 
         using var surface = SKSurface.Create(new SKImageInfo(Width, Height));
@@ -40,16 +47,16 @@ public static class StreakShareCard
         }
 
         flame.SeekFrame(flame.OutPoint > 92 ? 92 : 0); // đầu đoạn cháy đều
-        flame.Render(canvas, new SKRect(90, 60, 990, 960));
+        if (fire) flame.Render(canvas, new SKRect(90, 60, 990, 960));
         flashy.SeekFrame(0);
         flashy.Render(canvas, new SKRect(270, 330, 810, 870));
 
         Write(days.ToString(), 200, 1060, "GoldLight");
-        Write(AppStrings.ChuoiNgayHocTiengAnh, 52, 1140, "OnColor");
+        Write(caption, 52, 1140, "OnColor");
         if (!string.IsNullOrWhiteSpace(user?.DisplayName)) Write(user.DisplayName, 46, 1222, "OnColor");
         Write("VinaFlash", 38, 1304, "GoldLight");
 
-        string path = Path.Combine(AppFolders.Cache, $"vinaflash_streak_{days}.png");
+        string path = Path.Combine(AppFolders.Cache, $"vinaflash_{name}_{days}.png");
         using var image = surface.Snapshot();
         using var png = image.Encode(SKEncodedImageFormat.Png, 95);
         await using var file = File.Create(path);

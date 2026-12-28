@@ -47,13 +47,30 @@ public static class MauiProgram
         // 1. Đăng ký tầng Application + SQLite Local Infrastructure + Platform Services
         var dbPath = Path.Combine(AppFolders.Data, "vinaflash.db3");
         builder.Services.AddLocalInfrastructure(dbPath);
-        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(90) });
+        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
+        // Máy chủ cần biết hệ máy và phiên bản để trả lời đúng cho từng bản app
+        http.DefaultRequestHeaders.Add("X-App-Platform", ThisDevice.Platform);
+        http.DefaultRequestHeaders.Add("X-App-Version", AppInfo.Current.VersionString);
+        builder.Services.AddSingleton(http);
         builder.Services.AddSingleton<ITokenStorageService, MauiSecureTokenStorageService>();
         builder.Services.AddSingleton<ITextToSpeechService, MauiTextToSpeechService>();
         builder.Services.AddSingleton<IAppPreferencesService, MauiAppPreferencesService>();
         builder.Services.AddSingleton<IDailyReminderService, MauiDailyReminderService>();
         builder.Services.AddSingleton<IAutoSyncCoordinator, AutoSyncCoordinator>();
+        builder.Services.AddSingleton<Services.Updates.AppUpdates>();
+#if ANDROID
+        builder.Services.AddSingleton<Services.Updates.IUpdateInstaller, Platforms.Android.ApkInstaller>();
+        builder.Services.AddSingleton<Services.Updates.IStoreUpdates, Services.Updates.NoInstaller>();
+#elif WINDOWS
+        builder.Services.AddSingleton<Services.Updates.IUpdateInstaller, Platforms.Windows.SetupInstaller>();
+        builder.Services.AddSingleton<Services.Updates.IStoreUpdates, Platforms.Windows.WindowsStoreUpdates>();
+#else
+        builder.Services.AddSingleton<Services.Updates.IUpdateInstaller, Services.Updates.NoInstaller>();
+        builder.Services.AddSingleton<Services.Updates.IStoreUpdates, Services.Updates.NoInstaller>();
+#endif
         builder.Services.AddSingleton<MyAvatar>();
+        builder.Services.AddSingleton<Services.Learner.LearnerGate>();
+        builder.Services.AddSingleton<Services.Learner.VoiceBoxStore>();
         builder.Services.AddSingleton<VinaFlash.Application.Energy.IBootClock, Services.Energy.BootClock>();
         builder.Services.AddSingleton<Services.Energy.LessonGate>();
         builder.Services.AddSingleton<Services.Plans.PlanStore>();

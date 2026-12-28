@@ -73,6 +73,21 @@ Cần nghĩa mới thì thêm hình mới, đừng mượn hình cũ.
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_speaker_light.svg" width="32"> | Nghe (trên nền màu) | `VfIcons.SpeakerOnColor` |
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_slow.svg" width="32"> | Nghe chậm | `VfIcons.SpeakerSlow` |
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_book.svg" width="32"> | Hướng dẫn chương | `VfIcons.Guide` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_teach.svg" width="32"> | Dạy Nghé | `VfIcons.Teach` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_diary.svg" width="32"> | Nhật ký của Nghé | `VfIcons.Diary` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_exam.svg" width="32"> | Bài thi cuối tuần | `VfIcons.Exam` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_growing.svg" width="32"> | Truyện lớn dần | `VfIcons.GrowingStory` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_event_day.svg" width="32"> | Chuyện thật sắp tới | `VfIcons.RealEvent` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_rescue.svg" width="32"> | Phao, câu cứu nguy | `VfIcons.Rescue` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_cando.svg" width="32"> | Sổ làm được | `VfIcons.CanDo` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_real_use.svg" width="32"> | Lần dùng thật ngoài đời | `VfIcons.RealUse` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_capture.svg" width="32"> | Bắt chữ ở mọi nơi | `VfIcons.Capture` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_first_words.svg" width="32"> | Từ bạn đã biết | `VfIcons.FirstMinute` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_heard_as.svg" width="32"> | Máy nghe bạn thành gì | `VfIcons.HeardAs` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_real_ear.svg" width="32"> | Tai thật | `VfIcons.RealEar` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_voice_box.svg" width="32"> | Hộp giọng nói | `VfIcons.VoiceBox` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_pair.svg" width="32"> | Hai người một máy | `VfIcons.TwoPlayers` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_all.svg" width="32"> | Xem tất cả | `VfIcons.SeeAll` |
 
 ## Tài khoản và trang phục
 

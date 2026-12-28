@@ -1,0 +1,44 @@
+# version 1
+# mã | việc làm được | bài học dạy việc này (mã bài) | tình huống ở "Chuyện thật sắp tới" (có thể trống) | câu tiêu biểu
+chao-hoi | Chào hỏi theo buổi | 101 | | Good morning!
+gioi-thieu-ten | Nói tên mình | 102 | | My name is Lan.
+hoi-tham | Hỏi thăm sức khỏe | 103 | | How are you?
+que-quan | Nói mình từ đâu tới | 104 | | I'm from Vietnam.
+cam-on-xin-loi | Cảm ơn và xin lỗi | 105 | | I'm so sorry!
+gioi-thieu-nha | Giới thiệu người nhà | 201 | gap-gia-dinh | This is my mother.
+hoi-tuoi | Hỏi và nói tuổi | 203 | | How old are you?
+ta-nguoi | Tả một người | 204 | | She has long hair.
+ta-nha | Tả ngôi nhà | 205 | | There are two bedrooms.
+doc-so | Nói số lượng | 301 | | I have twelve books.
+hoi-gio | Hỏi giờ | 302 | | What time is it?
+hen-ngay | Hẹn một ngày | 303 | | See you on Friday.
+noi-sinh-nhat | Nói ngày sinh nhật | 304 | | My birthday is in May.
+ke-mot-ngay | Kể một ngày của mình | 305 | | I wake up at six.
+goi-do-uong | Gọi đồ uống | 401 | | Can I have a coffee, please?
+moi-an | Mời ai đó ăn | 402 | don-khach | Help yourself!
+mua-trai-cay | Mua trái cây | 403 | | One kilo of mangoes, please.
+goi-mon | Gọi món ở quán | 404 | | Can I have the menu, please?
+tinh-tien | Xin tính tiền | 404 | | Can we get the bill, please?
+khen-mon | Khen hoặc chê món ăn | 405 | | It's too spicy for me.
+hoi-gia | Hỏi giá | 501 | | How much is this?
+tra-gia | Xin bớt giá | 501 | | Could you give me a discount?
+thu-do | Xin mặc thử | 502 | | Can I try this on?
+hoi-co | Hỏi cỡ và màu | 503 | | Do you have a large size?
+tra-the | Trả bằng thẻ | 505 | | Do you take cards?
+tim-cho | Hỏi một chỗ ở đâu | 601 | | Where is the bank?
+hoi-duong | Hỏi và chỉ đường | 602 | | Turn left at the corner.
+goi-xe | Nói chỗ tới với tài xế | 603 | | Can you take me to the airport?
+san-bay | Làm thủ tục ở sân bay | 604 | di-may-bay | Here is my passport.
+nhan-phong | Đặt và nhận phòng | 605 | khach-san | I have a reservation.
+noi-nghe | Nói về nghề của mình | 701 | phong-van | I work in an office.
+xin-nghi | Xin nghỉ một ngày | 703 | nhan-tin | Could I take tomorrow off?
+hop-nhom | Nói ý mình trong cuộc họp | 704 | hop-online | I have one question.
+tu-choi | Từ chối lịch sự | 704 | | Thank you, but I can't today.
+nhac-han | Báo tiến độ công việc | 704 | hop-online | It will be ready on Friday.
+goi-dien | Gọi điện và để lại lời nhắn | 705 | goi-ho-tro | Could you call me back?
+nhan-tin-viec | Nhắn tin công việc | 705 | nhan-tin | Please find the file attached.
+noi-cho-dau | Nói mình đau ở đâu | 801 | di-kham | My stomach hurts.
+hen-kham | Hẹn và đi khám | 802 | di-kham | I have an appointment at ten.
+noi-thoi-tiet | Nói chuyện thời tiết | 803 | | It's really hot today.
+ru-di-choi | Rủ bạn đi chơi | 805 | | Do you want to see a movie?
+trinh-bay | Trình bày trước mọi người | 704 | thuyet-trinh | Do you have any questions?

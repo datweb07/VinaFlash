@@ -3,6 +3,10 @@ using VinaFlash.Domain.Enums;
 
 namespace VinaFlash.Infrastructure.Server.Releases;
 
+/// <summary>Câu trả lời cho app hỏi bản mới. Ba phần cuối chỉ có khi app nói rõ hệ máy.</summary>
+public sealed record LatestAnswer(string? Version, IReadOnlyList<string> Platforms, AppUpdateAdvice? Advice = null,
+    IReadOnlyList<AppFileDto>? Files = null, IReadOnlyList<AppStoreDto>? Stores = null);
+
 public sealed record ReleaseSettings(bool AutoAnnounce = true)
 {
     public const string SettingKey = "releaseSettings";

@@ -143,25 +143,7 @@ public sealed class MauiDailyReminderService : IDailyReminderService
             return (true, AppStrings.DaTatNhacHocHangNgay);
         }
 
-#if ANDROID
-        if (OperatingSystem.IsAndroidVersionAtLeast(33))
-        {
-            var status = await Permissions.CheckStatusAsync<AndroidPostNotificationsPermission>();
-            if (status != PermissionStatus.Granted)
-            {
-                status = await Permissions.RequestAsync<AndroidPostNotificationsPermission>();
-            }
-
-            if (status != PermissionStatus.Granted)
-            {
-                return (false, AppStrings.BanChuaCapQuyenThongBao);
-            }
-        }
-#endif
-
-#if VF_APPLE
-        if (!await Platforms.Apple.AppleReminders.AskAsync()) return (false, AppStrings.BanChuaCapQuyenThongBao);
-#endif
+        if (!await NotificationPermission.AskAsync()) return (false, AppStrings.BanChuaCapQuyenThongBao);
 
 #if ANDROID || VF_APPLE
         Reminders.SetDaily(true, hhMm);
@@ -169,6 +151,29 @@ public sealed class MauiDailyReminderService : IDailyReminderService
 #else
         await Task.CompletedTask;
         return (false, AppStrings.NhacHocTrenMayHienChi);
+#endif
+    }
+}
+
+/// <summary>Xin quyền hiện thông báo. Máy không cần xin thì coi như đã có.</summary>
+public static class NotificationPermission
+{
+    public static async Task<bool> AskAsync()
+    {
+#if ANDROID
+        if (OperatingSystem.IsAndroidVersionAtLeast(33))
+        {
+            var status = await Permissions.CheckStatusAsync<AndroidPostNotificationsPermission>();
+            if (status != PermissionStatus.Granted) status = await Permissions.RequestAsync<AndroidPostNotificationsPermission>();
+            return status == PermissionStatus.Granted;
+        }
+
+        return true;
+#elif VF_APPLE
+        return await Platforms.Apple.AppleReminders.AskAsync();
+#else
+        await Task.CompletedTask;
+        return true;
 #endif
     }
 

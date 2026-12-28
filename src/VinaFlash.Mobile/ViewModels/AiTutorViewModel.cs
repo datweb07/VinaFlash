@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VinaFlash.Application.AiTutor;
+using VinaFlash.Application.Learner;
 using VinaFlash.Application.Characters;
 using VinaFlash.Application.Exercises;
 using VinaFlash.Application.Interfaces;
@@ -345,12 +346,22 @@ public sealed partial class AiTutorViewModel : BaseViewModel
             BindSession(res.Value.Session);
             ApplyQuota(res.Value.Quota);
             if (res.Value.GeneratedPracticeDrill is not null) BindDrill(res.Value.GeneratedPracticeDrill);
+            if (!spoken && MixesVietnamese && MixedText.HasVietnamese(text)) await KeepMissingWordsAsync(res.Value.AssistantMessage.Words ?? []);
             return res.Value.AssistantMessage;
         }
         finally
         {
             IsSending = false;
         }
+    }
+
+    public static bool MixesVietnamese => IPlatformApplication.Current!.Services.GetRequiredService<Services.Learner.LearnerGate>().IsOn(LearnerFeatures.MixedChat);
+
+    /// <summary>Chỗ phải chen tiếng Việt chính là chỗ thiếu từ: lưu luôn vào thẻ để Dạy Nghé và ôn tập gặp lại.</summary>
+    private async Task KeepMissingWordsAsync(IReadOnlyList<AiTutorWordDto> words)
+    {
+        await IPlatformApplication.Current!.Services.GetRequiredService<ILearnerStore>().CountAsync(LearnerFeatures.MixedChat, finished: words.Count > 0);
+        if (words.Count > 0 && await SaveWordsAsync(words) > 0) StatusMessage = string.Format(AppStrings.DaLuuTuBanThieuFormat, string.Join(", ", words.Select(w => w.Word)));
     }
 
     [RelayCommand]

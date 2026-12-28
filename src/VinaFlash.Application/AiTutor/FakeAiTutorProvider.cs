@@ -58,6 +58,13 @@ public sealed class FakeAiTutorProvider : IAiTutor
             _ => "Nice! Tell me a little more about that in English."
         };
 
+        // Câu trộn tiếng Việt: trả đúng khuôn mà nhà cung cấp thật được dặn, để thử được cả đường đi
+        if (request.SystemPrompt.Contains("THIS TURN:", StringComparison.Ordinal))
+        {
+            reply = $"REPLY: {reply}\nFIX: {userText} => Can you help me with this box? | Đây là câu trọn vẹn bằng tiếng Anh. | \nWORD: help = giúp\nWORD: box = cái hộp";
+            correction = null;
+        }
+
         int promptTokens = Math.Max(40, (request.SystemPrompt.Length + userText.Length) / 4);
         int completionTokens = Math.Max(20, reply.Length / 4);
 

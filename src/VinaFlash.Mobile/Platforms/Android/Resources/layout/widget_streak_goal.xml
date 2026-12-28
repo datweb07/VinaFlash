@@ -36,4 +36,18 @@
         android:textColor="#FFD1FAE5"
         android:textSize="13sp" />
 
+    <TextView
+        android:id="@+id/widget_event_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="#FFFFC800"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
 </LinearLayout>

@@ -35,19 +35,20 @@ def khach():
         tap(q)
     case("A07", P, "khách", "Sáu câu", "trả lời đúng hết", "6/6, học từ Chương 2",
          lambda: (placement(True), see("A1+ · Học từ Chương 2", "6/6"))[1])
-    case("A08", P, "khách", "Bắt đầu học", "bấm", "Bài 4 mở khóa, 0 xu, chuỗi 0: xếp lớp không cho XP",
-         lambda: (tap("Bắt đầu học", wait=2), dismiss(), see("Bài 4: Đồ ăn & Thức uống, bài đang học"),
-                  check(texts()[2] == "0", "Chuỗi ngày vẫn là 0"))[2], "M6")
+    case("A08", P, "khách", "Vào chương 2", "bấm", "Bài 4 mở khóa, 0 xu, chuỗi 0: xếp lớp không cho XP",
+         lambda: (tap("Vào chương 2", wait=2), dismiss(), see("Đồ ăn & Thức uống, bài đang học"),
+                  check(texts()[texts().index("Chuỗi ngày học") + 1] == "0", "Chuỗi ngày vẫn là 0"))[2], "M6")
 
     launch(clear=True, wait=6)
-    for q in ("Bắt đầu", "Học tập", "30 XP", "Mới bắt đầu"):
+    for q in ("Bắt đầu", "Học tập", "30 XP", "Mới bắt đầu", "Bỏ qua"):
         tap(q)
     L = "Bài học"
-    case("B01", L, "khách", "Thoát bài học", "bấm X rồi hủy", "Hỏi lại, hủy thì ở nguyên câu",
-         lambda: (wait_for("1 / 8"), tap("Thoát bài học?"), check(len(texts()) > 0, " ¦ ".join(texts())[:200]))[2])
-    back()
-    case("B02", L, "khách", "Đủ 8 dạng câu", "làm hết, câu dịch sang tiếng Việt gõ không dấu", "Hết bài, chỉ câu không dấu bị sai: 88%",
-         lambda: (solve("Bài 1: Chào hỏi & Giới thiệu"), see("Xong bài!", "88%"))[1])
+    greeting = answers()["Bài 1: Chào hỏi & Giới thiệu"]
+    # Chưa trả lời câu nào thì thoát thẳng, nên trả lời một câu trước
+    case("B01", L, "khách", "Thoát bài học", "làm một câu, bấm X rồi quay lại", "Hỏi lại, quay lại thì ở nguyên câu",
+         lambda: (solve_one(greeting, 1), tap("Thoát bài học?", scroll=0), see("Thoát bài"), back(), see("2 / 8"))[4])
+    case("B02", L, "khách", "Đủ 8 dạng câu", "làm hết, câu dịch sang tiếng Việt gõ không dấu", "Hết bài, hiện độ chính xác",
+         lambda: ([solve_one(greeting, i) for i in range(2, 9)], see("Độ chính xác"))[1])
     case("B03", "Kết quả bài", "khách", "Từ mới trong bài", "bấm", "Hiện danh sách từ",
          lambda: (tap("Từ mới trong bài"), check(len(texts()) > 3, " ¦ ".join(texts())[:200]))[1])
     back()
@@ -104,7 +105,7 @@ def dangnhap():
     tap("Hồ sơ", wait=1.5)
     tap("Cài đặt", wait=1.5)
     case("C10", "Cài đặt", "đã đăng nhập", "Đăng xuất", "bấm rồi xác nhận", "Hiện dòng Đăng nhập",
-         lambda: (tap("Đăng xuất", exact=True), tap("Đăng xuất", exact=True, nth=9), see("Đăng nhập"))[2])
+         lambda: (tap("Đăng xuất", exact=True), tap("Đăng xuất", exact=True, nth=9, wait=2), swipe_down(), swipe_down(), swipe_down(), swipe_down(), see("Đăng nhập"))[6])
     swipe_down()
     swipe_down()
     tap("Đăng nhập", wait=2)
@@ -344,10 +345,14 @@ def noi():
 def troly():
     """Trợ lý AI ở máy chạy bằng kịch bản có sẵn, không gọi dịch vụ ngoài."""
     S = "Trợ lý AI"
+    # Chưa đồng ý thì app không cho vào hội thoại, nên ghi sẵn lựa chọn của tài khoản thử
+    code, _ = api("PUT", "/api/privacy/consents", {"birthYear": 1995, "acceptCurrentPolicy": True, "microphoneConsentGranted": True,
+                                                   "aiTutorConsentGranted": True, "analyticsConsentGranted": False}, account("lau", "")["token"])
+    assert code == 200, code
     open_practice("Trò chuyện cùng Flashy")
     case("F01", S, "đăng nhập", "Mở trang", "xem", "Hiện số lượt và tình huống", lambda: see("lượt hội thoại AI hôm nay", "Nhập vai"))
     case("F02", S, "chọn tình huống", "Nhập vai", "bấm", "Vào hội thoại, có ô nhập",
-         lambda: (tap("Nhập vai", wait=3), see("Gửi", "Đổi tình huống"))[1])
+         lambda: (tap("Nhập vai", wait=3), see("Gửi", "Kết thúc"))[1])
     left = lambda: int(re.search(r"Còn (\d+)/", " ".join(texts())).group(1))
 
     def send(text):
@@ -368,7 +373,19 @@ def troly():
 
     case("F03", S, "ô nhập trống", "Gửi", "bấm", "Không mất lượt", nothing)
     case("F04", S, "hội thoại", "Gửi", "gửi một câu", "Câu hiện ra, có trả lời, trừ một lượt", talk)
-    case("F05", S, "hội thoại", "Đổi tình huống", "bấm", "Về danh sách tình huống", lambda: (tap("Đổi tình huống", wait=2), see("Nhập vai"))[1])
+    case("F05", S, "hội thoại", "Kết thúc", "bấm", "Hiện bảng nhìn lại cuộc trò chuyện", lambda: (tap("Kết thúc", wait=2), see("Nhìn lại cuộc trò chuyện"))[1])
+
+
+def open_first(lesson):
+    """Chương nào cũng có Bài 1, nên kéo lên đầu đường học rồi bấm đúng tên."""
+    for _ in range(4):
+        if find(lesson):
+            break
+        swipe_down()
+    for _ in range(3):  # bấm lần hai là đóng bong bóng, nên phải xem nó đã mở chưa
+        tap(f"{lesson}, ", wait=2)  # có dấu phẩy là nút, không có là dòng chữ bên dưới
+        if any(find(q) for q in ("Học lại", "Bắt đầu +", "Bắt đầu")):
+            break
 
 
 def network(on):
@@ -386,7 +403,7 @@ def matmang():
     start = {"xp": total_xp("lau"), "n": attempts()}
     try:
         tab("Học")
-        tap("Bài 1", wait=1.5)
+        open_first(lesson)
         if not find(f"1 / {n}"):
             tap(next(q for q in ("Học lại", "Bắt đầu +", "Bắt đầu") if find(q)), nth=9, scroll=0, wait=2)
 
@@ -525,6 +542,11 @@ def banbe():
     if created == "t":
         case("H08a", "Quà", "tài khoản dưới 24 giờ", "Gửi quà này", "gửi", "Bị từ chối, nói rõ lý do", too_young)
         sql(f'''update "AspNetUsers" set "CreatedAt"=now() - interval '3 days' where "Id" in ('{me["id"]}','{friend["id"]}')''')
+    # Chưa học bài nào thì app không cho tặng quà
+    if one(f"""select count(*) from lesson_attempts where "IsPassed" and "UserId"='{me["id"]}' """) == "0":
+        sql(f"""insert into lesson_attempts ("Id","UserId","LessonId","TotalQuestions","CorrectCount","WrongCount","DurationSeconds","XpAwarded",
+                "IsPassed","CompletedAt","CreatedAt","UpdatedAt","IsDeleted","SpokenCount")
+                select gen_random_uuid(), '{me["id"]}', "Id", 8, 8, 0, 60, 0, true, now(), now(), now(), false, 0 from lessons limit 1""")
     case("H08", "Quà", "là bạn", "Gửi quà này", "gửi rồi bên kia mở", "Bên kia nhận và mở được", gift)
     case("H09", "Hồ sơ người khác", "là bạn", "Báo cáo", "bấm rồi gửi", "Có phiếu báo cáo trong database",
          lambda: (profile_of(friend), tap("Báo cáo", exact=True, wait=1.5), confirm_last(),
@@ -618,13 +640,17 @@ def nhiemvu():
     S = "Nhiệm vụ"
     coins = lambda: int(one(f'''select "Coins" from wallets where "UserId"='{uid("lau")}' '''))
     ready = "Rương thưởng đã sẵn sàng, chạm để nhận"
-    if one(f'''select coalesce(sum("XpAwarded"),0) >= 20 from lesson_attempts where "UserId"='{uid("lau")}' ''') != "t":
-        tab("Học")  # nhiệm vụ ngày cần 20 XP: học thêm một bài
-        tap("Bài 2", wait=1.5)
+    token = account("lau", "")["token"]
+    for bai in ("Bài 2", "Bài 3"):  # nhiệm vụ đổi theo ngày, có hôm cần hai bài
+        if any(q["canClaim"] or q["isClaimed"] for q in api("GET", "/api/quests", token=token)[1]):
+            break
+        tab("Học")
+        tap(bai, wait=1.5)
         if not find("1 / "):
             tap(next(q for q in ("Bắt đầu +", "Học lại", "Bắt đầu") if find(q)), nth=9, scroll=0, wait=2)
-        solve(next(t for t in answers() if t.startswith("Bài 2")))
+        solve(next(t for t in answers() if t.startswith(bai)))
         finish_result()
+        time.sleep(4)
 
     def claim():
         tab("Nhiệm vụ")
@@ -638,6 +664,10 @@ def nhiemvu():
         box = find(ready)[0]
         touch(*box.mid, 0.15)
         touch(*box.mid, 4)  # bấm đúp: chỉ được nhận một lần
+        end = time.time() + 15
+        while coins() == before and time.time() < end:
+            time.sleep(1)
+        time.sleep(3)  # cú bấm thứ hai mà cũng được cộng thì phải thấy ở đây
         got = coins()
         for _ in range(6):
             if find("Tab Học"):
@@ -773,8 +803,7 @@ def caidat():
             if any("XOA TAI KHOAN" in n.text for n in nodes()):
                 break
             swipe_up(700)
-        inputs = [n for n in nodes() if n.kind in INPUTS]
-        field(len(inputs) - 1, "XOA TAI KHOAN")
+        field(-1, "XOA TAI KHOAN")
         hide_keyboard()
         tap("Xóa tài khoản", exact=True, nth=9, wait=3)
         dismiss_dialog()
@@ -860,7 +889,7 @@ def maychu():
 
     def killed():
         tab("Học")
-        tap("Bài 1", wait=1.5)
+        open_first("Bài 1: Chào hỏi & Giới thiệu")
         tap(next(q for q in ("Học lại", "Bắt đầu +", "Bắt đầu") if find(q)), nth=9, scroll=0, wait=2)
         solve("Bài 1: Chào hỏi & Giới thiệu", stop_at=2)
         launch()

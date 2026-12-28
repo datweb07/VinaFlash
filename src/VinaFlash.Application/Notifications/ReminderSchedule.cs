@@ -40,6 +40,15 @@ public static class ReminderSchedule
         return at > now ? at : null;
     }
 
+    /// <summary>Bảy giờ tối hôm trước một việc đã hẹn ngày; null nếu giờ đó đã qua.</summary>
+    /// <param name="day">Ngày diễn ra, dạng yyyy-MM-dd.</param>
+    public static DateTimeOffset? EveningBefore(DateTimeOffset now, string day)
+    {
+        if (!DateOnly.TryParseExact(day, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date)) return null;
+        var at = new DateTimeOffset(date.AddDays(-1).ToDateTime(new TimeOnly(19, 0)), now.Offset);
+        return at > now ? at : null;
+    }
+
     public static string ChannelOf(NotificationCategory category) => category switch
     {
         NotificationCategory.FriendRequest or NotificationCategory.GiftReceived or

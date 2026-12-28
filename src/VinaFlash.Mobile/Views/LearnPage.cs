@@ -43,6 +43,9 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private readonly Border _bannerShadow = new() { StrokeThickness = 0, Margin = new Thickness(0, 4, 0, 0) };
     private readonly Button _guide = new() { Text = AppStrings.HuongDan, FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontCaption, BorderWidth = 2, CornerRadius = (int)DesignTokens.RadiusSmall, Padding = new Thickness(14, 0), HeightRequest = 40, VerticalOptions = LayoutOptions.Center };
     private readonly Grid _jump;
+    private readonly CastView _nghe = new(VinaFlash.Application.Characters.Cast.Nghe, 76);
+    private readonly View _teach;
+    private readonly ContentView _phao = new() { HorizontalOptions = LayoutOptions.End, VerticalOptions = LayoutOptions.Start, Margin = new Thickness(0, 8, 12, 0), IsVisible = false };
     private readonly Border _jumpFace;
     private readonly Microsoft.Maui.Controls.Shapes.Path _arrow = VfGlyphs.Draw(VfGlyphs.ArrowUp, 26, Colors.Transparent);
     private int _jumpSide; // -1: bài đang học ở phía trên, 1: ở phía dưới, 0: đang thấy
@@ -159,6 +162,11 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         _afterLoad.Add(badge);
         content.Add(BottomFade()); // dưới nút nhảy, để nút không bị mờ
         content.Add(_jump);
+        // Nghé đứng góc trái, đối diện nút về bài đang học
+        _teach = VfComponent.Touchable(_nghe, AppStrings.DayNghe, () => _ = Shell.Current.GoToAsync("teach"));
+        (_teach.HorizontalOptions, _teach.VerticalOptions, _teach.IsVisible, _teach.Margin) = (LayoutOptions.Start, LayoutOptions.End, false, new Thickness(16, 0, 0, 104));
+        content.Add(_teach);
+        content.Add(_phao);
 
         var root = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star)] };
         _stage = root;
@@ -230,6 +238,8 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private async Task AppearAsync()
     {
         await ShowFirstRunAsync();
+        Safely.Run(ShowNgheAsync);
+        Safely.Run(ShowPhaoAsync);
         await _viewModel.LoadCommand.ExecuteAsync(null);
         Render();
         _ = PlayUnlockAsync();
@@ -243,6 +253,38 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         _startCurrent = false;
         var node = _viewModel.Items.FirstOrDefault(i => i.Node.IsCurrent && i.Node.Kind == RoadNodeKind.Lesson)?.Node;
         if (node?.LessonId is { } lesson) await EnterAsync(lesson);
+    }
+
+    /// <summary>Có việc thật trong ba ngày tới thì phao nằm ngay màn đầu, chạm một lần là mở.</summary>
+    private async Task ShowPhaoAsync()
+    {
+        var events = Service<VinaFlash.Application.Learner.Events.EventService>();
+        var next = Service<Services.Learner.LearnerGate>().IsOn(VinaFlash.Application.Learner.LearnerFeatures.RealEvent) ? await events.NearestAsync() : null;
+        _phao.IsVisible = next is not null;
+        if (next is not null)
+        {
+            var situation = VinaFlash.Application.Learner.Events.Situations.Find(next.Value.Situation)!;
+            bool ask = VinaFlash.Application.Learner.Events.EventPlanner.DaysLeft(next.Value, events.Today) < 0;
+            string text = ask ? AppStrings.TheNaoRoi : situation.Title;
+            var label = new Label { Text = text, FontFamily = "NunitoExtraBold", FontSize = DesignTokens.FontBody, VerticalOptions = LayoutOptions.Center, TextColor = ThemeTokenHelper.Themed("TextPrimary") };
+            var pill = new Border
+            {
+                Padding = new Thickness(10, 6, 14, 6), MinimumHeightRequest = 48, StrokeThickness = 2, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DesignTokens.RadiusOverlay },
+                BackgroundColor = ThemeTokenHelper.Themed("SurfaceElevated"), Stroke = new SolidColorBrush(ThemeTokenHelper.Themed("Border")),
+                Content = new HorizontalStackLayout { Spacing = 8, Children = { new Image { Source = VfIcons.Rescue, WidthRequest = 28, HeightRequest = 28, VerticalOptions = LayoutOptions.Center }, label } }
+            };
+            _phao.Content = VfComponent.Touchable(pill, ask ? $"{text} {situation.Title}" : string.Format(AppStrings.PhaoChoFormat, situation.Title), () => _ = Shell.Current.GoToAsync(ask ? $"event?id={next.Key}" : $"phao?id={next.Key}"));
+        }
+
+        await MyEvents.RefreshAsync(events);
+    }
+
+    private async Task ShowNgheAsync()
+    {
+        var gate = Service<Services.Learner.LearnerGate>();
+        _teach.IsVisible = gate.IsOn(VinaFlash.Application.Learner.LearnerFeatures.Teach);
+        await gate.RefreshAsync();
+        _teach.IsVisible = gate.IsOn(VinaFlash.Application.Learner.LearnerFeatures.Teach);
     }
 
     /// <summary>Lộ trình tan dần vào nền trước khi tới thanh tab, để nút "Học" nổi không cắt ngang chữ dưới nút bài.</summary>
@@ -475,8 +517,28 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         return VfComponent.Touchable(stat, description, () => Go(route).Execute(null));
     }
 
-    /// <summary>Mở phần chào mừng cho người mới, và lời mời lưu tiến độ sau bài đầu tiên.</summary>
-    private static async Task ShowFirstRunAsync()
+    private bool _openingFirstRun;
+
+    /// <summary>
+    /// Mở phần chào mừng cho người mới, và lời mời lưu tiến độ sau bài đầu tiên.
+    /// Android có lúc dựng lại màn ngay khi mở app, khi đó trang Học cũ và mới cùng chạy tới đây: chỉ trang đang hiện
+    /// được mở, không thì hai màn chào chồng lên nhau và người học phải chào lại từ đầu.
+    /// </summary>
+    private async Task ShowFirstRunAsync()
+    {
+        if (_openingFirstRun) return;
+        _openingFirstRun = true;
+        try
+        {
+            await OpenFirstRunAsync();
+        }
+        finally
+        {
+            _openingFirstRun = false;
+        }
+    }
+
+    private async Task OpenFirstRunAsync()
     {
         var services = IPlatformApplication.Current!.Services;
         var preferences = services.GetRequiredService<IAppPreferencesService>();
@@ -484,6 +546,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         var token = await services.GetRequiredService<ITokenStorageService>().GetAccessTokenAsync();
         WidgetStateBridge.UpdateWidgetSnapshot(stats.CurrentStreak, stats.TodayXp, stats.DailyGoalXp, stats.StreakValidThroughLocal);
 
+        if (Shell.Current.CurrentPage is { } shown && shown != this) return;
         if (FirstRunPolicy.ShouldShowOnboarding(preferences.OnboardingCompleted, !string.IsNullOrWhiteSpace(token), stats.TotalXp))
         {
             await Shell.Current.GoToAsync("onboarding");
@@ -491,6 +554,11 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         else if (FirstRunPolicy.ShouldShowAfterFirstLesson(preferences.PendingFirstLessonPrompt, stats.TotalXp))
         {
             await Shell.Current.GoToAsync("onboarding?mode=after");
+        }
+        else if (services.GetRequiredService<Services.Learner.LearnerGate>().IsOn(VinaFlash.Application.Learner.LearnerFeatures.Comeback)
+            && await services.GetRequiredService<VinaFlash.Application.Learner.Comeback.ComebackService>().ShouldWelcomeAsync())
+        {
+            await Shell.Current.GoToAsync("comeback");
         }
     }
 }

@@ -18,6 +18,12 @@ public partial class AiTutorPage : ContentPage
     public AiTutorPage(AiTutorViewModel viewModel, ITextToSpeechService voice, ISpeechRecognizer ears)
     {
         InitializeComponent();
+        if (AiTutorViewModel.MixesVietnamese)
+        {
+            KeyboardLanguage.SetEnglish(Draft, false);
+            Draft.Placeholder = AppStrings.BiThiChenTiengViet;
+        }
+
 #if VF_APPLE
         Platforms.Apple.EdgeBack.Guard(this);
 #endif

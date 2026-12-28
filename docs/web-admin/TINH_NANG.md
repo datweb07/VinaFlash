@@ -24,6 +24,18 @@ Cột "App 1.4.1 hiện gì" có được từ việc **đọc mã app**, chưa 
 | Đăng ký mới | `POST api/auth/register` | Báo ngay trong form. Học không cần tài khoản vẫn được |
 | Form góp ý trên web | `POST api/feedback` | Không liên quan tới app. Trang góp ý chỉ còn địa chỉ email |
 | Câu học thử trên web | Web tự ẩn | Không liên quan tới app |
+| Dạy Nghé | App tự ẩn | Không liên quan: app 1.4.1 chưa có. App 1.5.0: ẩn hẳn, dữ liệu còn nguyên |
+| Truyện lớn theo bạn | App tự ẩn | Không liên quan: app 1.4.1 chưa có. App 1.5.0: ẩn hẳn, dữ liệu còn nguyên |
+| Chuyện thật sắp tới | App tự ẩn | Không liên quan: app 1.4.1 chưa có. App 1.5.0: ẩn hẳn, dữ liệu còn nguyên |
+| Sổ làm được | App tự ẩn | Không liên quan: app 1.4.1 chưa có. App 1.5.0: ẩn hẳn, dữ liệu còn nguyên |
+| Tra nhanh | App tự ẩn | Không liên quan: app 1.4.1 chưa có. App 1.5.0: Bỏ mục trên bảng chọn chữ Android, ngừng phím tắt Windows |
+| Từ bạn đã biết | App tự ẩn | Không liên quan: app 1.4.1 chưa có. App 1.5.0: Người mới vào thẳng bài đầu tiên |
+| Máy nghe thành gì | App tự ẩn | Không liên quan: app 1.4.1 chưa có. App 1.5.0: ẩn hẳn, dữ liệu còn nguyên |
+| Tai thật | App tự ẩn | Không liên quan: app 1.4.1 chưa có. App 1.5.0: ẩn hẳn, dữ liệu còn nguyên |
+| Trở lại không phải từ đầu | App tự ẩn | Không liên quan: app 1.4.1 chưa có. App 1.5.0: ẩn hẳn, dữ liệu còn nguyên |
+| Hộp giọng nói | App tự ẩn | Không liên quan: app 1.4.1 chưa có. App 1.5.0: ẩn hẳn, dữ liệu còn nguyên |
+| Hai người một máy | App tự ẩn | Không liên quan: app 1.4.1 chưa có. App 1.5.0: ẩn hẳn, dữ liệu còn nguyên |
+| Gõ chen tiếng Việt | Lời dặn gửi AI | Không liên quan: app 1.4.1 chưa có. App 1.5.0: Ô nhắn chỉ mời gõ tiếng Anh. Máy chủ không thêm lời dặn về câu trộn |
 
 ## Dùng lại khóa cũ
 

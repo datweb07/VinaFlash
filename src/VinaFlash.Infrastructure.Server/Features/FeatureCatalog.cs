@@ -1,5 +1,6 @@
 using VinaFlash.Application.AiTutor;
 using VinaFlash.Application.Energy;
+using VinaFlash.Application.Learner;
 using VinaFlash.Application.Notifications;
 using VinaFlash.Application.Speaking;
 
@@ -57,6 +58,19 @@ public static class FeatureCatalog
 
         new(FeatureCodes.Energy, "learning", true, false, "Năng lượng đang tắt.", new(EnergyRules.SettingKey, "enabled", "Luật năng lượng")),
         new(FeatureCodes.Hearts, "learning", false, false, "Tim đang tắt.", new("heartsEnabled", null, "Bật tim trong bài học")),
+
+        new(LearnerFeatures.Teach, "learning", true, false, "Dạy Nghé đang tạm nghỉ. Những gì Nghé đã học vẫn còn nguyên."),
+        new(LearnerFeatures.GrowingStory, "learning", true, false, "Truyện lớn theo bạn đang tạm nghỉ."),
+        new(LearnerFeatures.RealEvent, "learning", true, false, "Chuyện thật sắp tới đang tạm nghỉ. Việc bạn đã ghi vẫn còn nguyên."),
+        new(LearnerFeatures.CanDo, "learning", true, false, "Sổ làm được đang tạm nghỉ. Sổ của bạn vẫn còn nguyên."),
+        new(LearnerFeatures.Capture, "learning", true, false, "Tra nhanh đang tạm nghỉ. Từ đã lưu vẫn ở trong thẻ ôn."),
+        new(LearnerFeatures.FirstMinute, "learning", true, false, "Phần từ bạn đã biết đang tạm nghỉ."),
+        new(LearnerFeatures.HeardAs, "learning", true, false, "Máy nghe thành gì đang tạm nghỉ."),
+        new(LearnerFeatures.RealEar, "learning", true, false, "Tai thật đang tạm nghỉ."),
+        new(LearnerFeatures.Comeback, "learning", true, false, "Phần ôn khi trở lại đang tạm nghỉ."),
+        new(LearnerFeatures.VoiceBox, "learning", true, false, "Hộp giọng nói đang tạm nghỉ. Bản ghi vẫn ở trên máy của bạn."),
+        new(LearnerFeatures.TwoPlayers, "learning", true, false, "Hai người một máy đang tạm nghỉ."),
+        new(LearnerFeatures.MixedChat, "ai", true, false, "Gõ chen tiếng Việt đang tạm nghỉ."),
 
         new(FeatureCodes.TopUp, "money", true, true, "Nạp kim cương đang tạm đóng. Đơn đã chuyển tiền vẫn được cộng đủ."),
         new(FeatureCodes.Plans, "money", true, true, "Pro và Max đang tạm ngừng bán. Gói bạn đang có vẫn dùng bình thường."),

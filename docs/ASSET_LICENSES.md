@@ -93,3 +93,17 @@ Thư viện web (Next.js, React, TanStack Query, Recharts, lucide-react, sonner,
 | Âm trừ năng lượng, rót đầy bình, làm lại câu sai | `Resources/Raw/sfx/energy_spend.ogg`, `energy_fill.ogg`, `redo.ogg` | Tổng hợp bằng `tools/audio/build.py` |
 
 Đợt này không thêm thư viện, phông chữ hay hình lấy từ ngoài. Không tệp nào của Duolingo nằm trong kho mã.
+
+## Thêm ở bản 1.5.0 (28/12/2026)
+
+| Tên | Tệp | Nguồn và giấy phép |
+|---|---|---|
+| Từ điển Anh Việt 10.008 từ | `src/VinaFlash.Infrastructure.Local/Dictionary/en-vi.tsv.gz` | Rút gọn từ [Wiktionary tiếng Việt](https://vi.wiktionary.org) qua [kaikki.org](https://kaikki.org/viwiktionary/). CC BY-SA 4.0 và GFDL. Nhiều mục có gốc từ điển của Hồ Ngọc Đức. Khoảng 2.700 nghĩa được viết tay lại ở `tools/dictionary/sua-nghia.txt`. Tệp rút gọn này giữ nguyên giấy phép CC BY-SA 4.0 |
+| Danh sách từ hay gặp | Dùng để chọn từ cho tệp trên | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) của Hermit Dave, CC BY-SA 4.0 |
+| Cách đọc | Cột phiên âm của tệp trên | [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), © 1993-2015 Carnegie Mellon University, giấy phép kiểu BSD hai điều khoản, phải giữ dòng bản quyền |
+| Nội dung các phần học mới | `src/VinaFlash.Application/Content/*.txt` | Tự viết cho dự án |
+| Tiếng ồn quán trong Tai thật | `Learner/Ear/RealEar.cs` | Tạo bằng mã lúc chạy, không có tệp thu |
+| Tranh của Hai người một máy | `Views/Learner/PairPicture.cs` | Vẽ bằng mã trong dự án |
+| 16 biểu tượng mới | `Resources/Images/ic_*.svg`, liệt kê ở `docs/qua-dem/BIEU_TUONG.md` | Vẽ bằng mã SVG trong dự án |
+
+Bản này không thêm thư viện nào. Ba nguồn đầu được ghi công trong app: Cài đặt, Giấy phép nguồn mở.

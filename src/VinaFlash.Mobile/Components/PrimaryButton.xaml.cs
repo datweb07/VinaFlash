@@ -95,6 +95,7 @@ public partial class PrimaryButton : ContentView
     public PrimaryButton()
     {
         InitializeComponent();
+        InnerSemantics.Forward(this, InnerButton);
         PressBehavior.Attach(InnerButton, InnerButton, shadow: ShadowLayer);
         UpdateVisualState();
         this.OnDesignThemeChanged(UpdateVisualState);

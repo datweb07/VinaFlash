@@ -12,6 +12,9 @@ public static class WidgetStateBridge
     public const string KeyDailyGoalXp = "daily_goal_xp";
     public const string KeyStreakValidThrough = "streak_valid_through";
     public const string KeySnapshotDate = "snapshot_date";
+    public const string KeyEventText = "event_text";
+    public const string KeyEventId = "event_id";
+    public const string KeyEventDay = "event_day";
     public const string DateFormat = "yyyy-MM-dd";
 
     public static void UpdateWidgetSnapshot(int streak, int todayXp, int dailyGoalXp, DateOnly? streakValidThrough)
@@ -33,15 +36,7 @@ public static class WidgetStateBridge
                 editor.Apply();
             }
 
-            var intent = new Android.Content.Intent(context, typeof(Platforms.Android.Widgets.VinaFlashStreakWidgetProvider));
-            intent.SetAction(Android.Appwidget.AppWidgetManager.ActionAppwidgetUpdate);
-            var mgr = Android.Appwidget.AppWidgetManager.GetInstance(context);
-            var ids = mgr?.GetAppWidgetIds(new Android.Content.ComponentName(context, Java.Lang.Class.FromType(typeof(Platforms.Android.Widgets.VinaFlashStreakWidgetProvider))));
-            if (ids is { Length: > 0 })
-            {
-                intent.PutExtra(Android.Appwidget.AppWidgetManager.ExtraAppwidgetIds, ids);
-                context.SendBroadcast(intent);
-            }
+            Redraw(context);
         }
         catch
         {
@@ -49,4 +44,41 @@ public static class WidgetStateBridge
         }
 #endif
     }
+
+    /// <summary>Việc thật sắp tới, để tiện ích có dòng mở thẳng Phao. Null thì dòng đó biến mất.</summary>
+    public static void UpdateNextEvent(string? text, string? id, string? day)
+    {
+#if ANDROID
+        try
+        {
+            var context = Android.App.Application.Context;
+            using var editor = context.GetSharedPreferences(PrefsName, Android.Content.FileCreationMode.Private)?.Edit();
+            if (editor is null) return;
+            editor.PutString(KeyEventText, text);
+            editor.PutString(KeyEventId, id);
+            editor.PutString(KeyEventDay, day);
+            editor.Apply();
+            Redraw(context);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message); // máy không có tiện ích thì bỏ qua
+        }
+#endif
+    }
+
+#if ANDROID
+    private static void Redraw(Android.Content.Context context)
+    {
+        var intent = new Android.Content.Intent(context, typeof(Platforms.Android.Widgets.VinaFlashStreakWidgetProvider));
+        intent.SetAction(Android.Appwidget.AppWidgetManager.ActionAppwidgetUpdate);
+        var mgr = Android.Appwidget.AppWidgetManager.GetInstance(context);
+        var ids = mgr?.GetAppWidgetIds(new Android.Content.ComponentName(context, Java.Lang.Class.FromType(typeof(Platforms.Android.Widgets.VinaFlashStreakWidgetProvider))));
+        if (ids is { Length: > 0 })
+        {
+            intent.PutExtra(Android.Appwidget.AppWidgetManager.ExtraAppwidgetIds, ids);
+            context.SendBroadcast(intent);
+        }
+    }
+#endif
 }

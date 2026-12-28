@@ -50,6 +50,20 @@ public sealed class VinaFlashStreakWidgetProvider : AppWidgetProvider
                 views.SetOnClickPendingIntent(Resource.Id.widget_root, pendingIntent);
             }
 
+            // Chỉ hiện trong ba ngày trước việc đó; qua ngày thì tự ẩn dù app không mở
+            string? eventText = prefs?.GetString(WidgetStateBridge.KeyEventText, null), eventDay = prefs?.GetString(WidgetStateBridge.KeyEventDay, null);
+            string soon = DateTime.Now.AddDays(3).ToString(WidgetStateBridge.DateFormat, System.Globalization.CultureInfo.InvariantCulture);
+            bool near = eventText is not null && eventDay is not null && string.CompareOrdinal(eventDay, today) >= 0 && string.CompareOrdinal(eventDay, soon) <= 0;
+            views.SetViewVisibility(Resource.Id.widget_event_text, near ? global::Android.Views.ViewStates.Visible : global::Android.Views.ViewStates.Gone);
+            if (near)
+            {
+                views.SetTextViewText(Resource.Id.widget_event_text, eventText);
+                var open = new Intent(context, typeof(MainActivity));
+                open.SetFlags(ActivityFlags.SingleTop | ActivityFlags.ClearTop | ActivityFlags.NewTask);
+                open.PutExtra(AndroidReminders.RouteExtra, $"phao?id={prefs?.GetString(WidgetStateBridge.KeyEventId, null)}");
+                views.SetOnClickPendingIntent(Resource.Id.widget_event_text, PendingIntent.GetActivity(context, 1, open, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable));
+            }
+
             appWidgetManager.UpdateAppWidget(widgetId, views);
         }
     }

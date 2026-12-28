@@ -186,6 +186,15 @@ export interface AnalyticsOverview {
   }[];
 }
 
+export interface FeatureUseRow {
+  feature: string;
+  people: number;
+  finishers: number;
+  returning: number;
+  opened: number;
+  finished: number;
+}
+
 export interface HardLessonStat {
   lessonId: string;
   lessonTitle: string;

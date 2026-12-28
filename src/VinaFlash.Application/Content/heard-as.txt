@@ -1,0 +1,117 @@
+# version 1
+# == mã | tên lỗi | mẹo ngắn
+# từ | nghĩa | các cách viết khác của cùng một âm (máy có thể viết ra), cách nhau bằng dấu phẩy
+== why | Âm cuối của why, wife, wise, wine, white | Chốt âm cuối thật rõ rồi mới ngậm miệng.
+why | tại sao | y
+wife | vợ |
+wise | thông thái | whys
+wine | rượu vang | whine
+white | màu trắng | wight
+== nine | Âm cuối của nine, night, nice, knife | Lưỡi chạm nướu trên với n và t, răng chạm môi với f.
+nine | số chín | 9
+night | ban đêm | knight
+nice | đẹp, tốt |
+knife | con dao |
+== rice | Âm cuối của rice, ride, right | Từ có d ở cuối thì nguyên âm kéo dài hơn.
+rice | cơm, gạo |
+ride | đi xe |
+right | đúng, bên phải | write, rite
+rise | mọc lên |
+== life | Âm cuối của life, like, light, lie | Bật nhẹ hơi ở cuối: f, k, t.
+life | cuộc sống |
+like | thích |
+light | ánh sáng, nhẹ | lite
+lie | nói dối | lye
+== eight | Âm cuối của eight, age, aim, ace | Đừng dừng ở nguyên âm, còn một âm nữa.
+eight | số tám | 8, ate
+age | tuổi |
+aim | mục tiêu |
+ace | con át |
+== place | Âm cuối của place, plate, plane, play | Giữ môi mở rồi mới đóng bằng âm cuối.
+place | nơi chốn |
+plate | cái đĩa |
+plane | máy bay | plain
+play | chơi |
+== five | Âm cuối của five, fight, fine, file | V thì cổ họng rung, răng trên chạm môi dưới.
+five | số năm | 5
+fight | đánh nhau |
+fine | ổn |
+file | tệp |
+== rope | Âm cuối của road, rope, rose, roll | Môi khép hẳn lại ở âm p.
+road | con đường | rode, rowed
+rope | dây thừng |
+rose | hoa hồng | rows
+roll | lăn, cuộn | role
+== house | Âm cuối của house, how, out | Kết bằng tiếng s dài, như tiếng xì nhẹ.
+house | ngôi nhà |
+how | thế nào |
+out | ra ngoài |
+== cheap | Âm i dài và i ngắn: cheap, chip, cheat | I dài thì miệng cười ra, i ngắn thì thả lỏng.
+cheap | rẻ |
+chip | con chip, khoai chiên |
+cheat | gian lận |
+== ship | Âm i dài và i ngắn: sheep, ship, sheet | I dài thì miệng cười ra, i ngắn thì thả lỏng.
+sheep | con cừu |
+ship | con tàu |
+sheet | tờ giấy, ga giường |
+== leave | Âm i dài và i ngắn: leave, lift, leaf | I dài kéo ra, i ngắn dứt nhanh.
+leave | rời đi |
+lift | nâng lên |
+leaf | chiếc lá |
+== think | Âm th: think, sink, thing | Đặt đầu lưỡi giữa hai hàm răng rồi thổi.
+think | nghĩ |
+sink | bồn rửa | sync
+thing | đồ vật |
+== three | Âm th: three, tree, free | Đầu lưỡi giữa hai hàm răng, rồi mới tới r.
+three | số ba | 3
+tree | cái cây |
+free | miễn phí, rảnh |
+== mouth | Âm th ở cuối: mouth, mouse | Lưỡi ló ra giữa răng khi kết thúc.
+mouth | cái miệng |
+mouse | con chuột |
+mount | trèo lên |
+== shoe | Âm sh, s và z: she, see, shoe, zoo | Sh thì chu môi, s thì môi dẹt.
+she | cô ấy |
+see | nhìn thấy | sea, c
+shoe | chiếc giày | shoo
+zoo | sở thú |
+== wash | Âm sh ở cuối: wash, watch, what | Sh là tiếng xì dài, ch bật mạnh rồi dứt.
+wash | rửa, giặt |
+watch | xem, đồng hồ |
+what | cái gì | watt
+== price | Hai phụ âm đầu: price, rice, pride | Bật môi p rồi trượt ngay sang r.
+price | giá tiền |
+rice | cơm, gạo |
+pride | niềm tự hào |
+prize | giải thưởng | pries, prise
+== street | Ba phụ âm đầu: street, treat, seat | Bắt đầu bằng s, đừng thêm chữ ơ vào giữa.
+street | con phố |
+treat | món quà, đối xử |
+seat | chỗ ngồi |
+== school | Phụ âm s đứng đầu: school, cool | Bắt đầu bằng s, đừng đọc thành sờ-cun.
+school | trường học |
+cool | mát, ngầu |
+skill | kỹ năng |
+== cold | Hai phụ âm cuối: cold, code, call | L rồi tới d, lưỡi chạm nướu trên hai lần.
+cold | lạnh |
+code | mã |
+call | gọi |
+coat | áo khoác |
+== ask | Hai phụ âm cuối: ask, mask, desk | S trước, k sau.
+ask | hỏi |
+mask | khẩu trang |
+desk | cái bàn |
+== world | Âm r và l: world, word, work | Cong lưỡi cho r, rồi chạm nướu cho l.
+world | thế giới | whirled
+word | từ |
+work | làm việc |
+walk | đi bộ |
+== light-right | Âm l và r ở đầu: long, wrong, light, right | L thì lưỡi chạm nướu, r thì lưỡi không chạm đâu cả.
+long | dài |
+wrong | sai |
+light | ánh sáng, nhẹ | lite
+right | đúng, bên phải | write, rite
+== job | Âm đầu j, ch và sh: job, chop, shop | J thì cổ họng rung, ch thì không.
+job | công việc |
+chop | chặt, thái |
+shop | cửa hàng |
