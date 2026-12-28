@@ -181,14 +181,18 @@ public partial class RichContentLibraryViewModel : BaseViewModel
     public ComponentTone NormalSpeedTone => !IsSlowSpeed ? ComponentTone.Accent : ComponentTone.Neutral;
     public ComponentTone SlowSpeedTone => IsSlowSpeed ? ComponentTone.Accent : ComponentTone.Neutral;
 
+    private readonly VinaFlash.Application.Learner.IWordLookup _words;
+
     public RichContentLibraryViewModel(
         IApiClient apiClient,
         ITextToSpeechService tts,
         IDeckRepository deckRepository,
         ICardRepository cardRepository,
         OfflineContentPackStore packStore,
-        IVfDialogService dialogService)
+        IVfDialogService dialogService,
+        VinaFlash.Application.Learner.IWordLookup words)
     {
+        _words = words;
         _apiClient = apiClient;
         _tts = tts;
         _deckRepository = deckRepository;
@@ -418,11 +422,20 @@ public partial class RichContentLibraryViewModel : BaseViewModel
             return;
         }
 
-        var remote = await _apiClient.LookupDictionaryWordAsync(word);
-        if (remote.IsSuccess && remote.Value is not null)
+        // Kho trên máy chủ có câu ví dụ nhưng chỉ vài chục từ; kho đi kèm app có 10.000 từ và dùng được khi mất mạng
+        var asked = _apiClient.LookupDictionaryWordAsync(word);
+        var own = await _words.FindAsync(word);
+        if (own is not null) await Task.WhenAny(asked, Task.Delay(1500));
+        var remote = own is null || asked.IsCompleted ? await asked : null;
+        if (remote is { IsSuccess: true, Value: not null })
         {
             _activeInlineDict[remote.Value.Word] = remote.Value;
             SelectedWordPopup = remote.Value;
+        }
+        else if (own is not null)
+        {
+            SelectedWordPopup = new DictionaryLookupDto(own.Word, own.Phonetic ?? string.Empty, string.Empty,
+                string.Join("; ", own.Senses.Take(3).Select(s => s.Meaning)), null, null, default);
         }
         else
         {

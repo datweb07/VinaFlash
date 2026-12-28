@@ -148,9 +148,39 @@ public sealed class AppTabBar : VfComponent
     private string Describe(AppTab tab, string name) =>
         $"Tab {name}{(tab == ActiveTab ? AppStrings.DangChon : string.Empty)}{(BadgedTabs?.Contains(tab) == true ? AppStrings.CoViecMoi : string.Empty)}";
 
+    private static AppTab? _wanted;
+    private static bool _switching;
+
     private void Open(AppTab tab)
     {
-        if (tab != ActiveTab && Shell.Current is { } shell) _ = shell.GoToAsync(Tabs[(int)tab].Route);
+        if (tab == ActiveTab && !_switching) return;
+        _wanted = tab;
+        if (!_switching) Safely.Run(SwitchAsync);
+    }
+
+    /// <summary>
+    /// Đổi tab lần lượt: trang trước hiện xong mới sang trang sau, bấm dồn dập thì chỉ tới tab bấm cuối.
+    /// Trên Windows, hai lần đổi chồng lên nhau làm cửa sổ trống trơn cho tới khi mở lại app.
+    /// </summary>
+    private static async Task SwitchAsync()
+    {
+        _switching = true;
+        try
+        {
+            while (_wanted is { } tab && Shell.Current is { } shell)
+            {
+                _wanted = null;
+                var going = shell.GoToAsync(Tabs[(int)tab].Route);
+                // Lần đổi trang nào kẹt lại thì cũng không được khóa luôn thanh tab
+                if (await Task.WhenAny(going, Task.Delay(2500)) == going) await going;
+                for (int i = 0; i < 40 && shell.CurrentPage is { IsLoaded: false }; i++) await Task.Delay(25);
+                await Task.Yield();
+            }
+        }
+        finally
+        {
+            _switching = false;
+        }
     }
 
     protected override View BuildSkeleton() => Block(-1, 64, 30);

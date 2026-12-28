@@ -109,7 +109,7 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
         if (_fresh && data.PendingReward is { } reward && _shown != reward.LeagueMemberId)
         {
             _shown = reward.LeagueMemberId;
-            Dispatcher.Dispatch(async () => await ShowResultAsync(reward));
+            Dispatcher.Dispatch(() => Safely.Run(() => ShowResultAsync(reward)));
         }
     }
 

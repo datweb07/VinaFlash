@@ -35,7 +35,7 @@ public static class CrashReports
         {
             File.WriteAllText(Pending, Reporter.Describe(error, where));
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Đang sập mà không ghi được thì bỏ qua
         }

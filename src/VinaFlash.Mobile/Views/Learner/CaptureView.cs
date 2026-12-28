@@ -18,6 +18,13 @@ public sealed class CaptureView : VerticalStackLayout
     {
         int turn = ++_turn;
         Clear();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            Add(Styled(AppStrings.ChuaChepChuNao, "VfBody"));
+            SemanticScreenReader.Default.Announce(AppStrings.ChuaChepChuNao);
+            return;
+        }
+
         Add(Styled(AppStrings.DangTra, "VfCaption"));
         var found = await _capture.LookAsync(text);
         if (turn != _turn) return; // đã hỏi chữ khác trong lúc chờ

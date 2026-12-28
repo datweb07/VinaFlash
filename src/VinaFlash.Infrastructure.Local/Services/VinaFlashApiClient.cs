@@ -686,7 +686,9 @@ public sealed class VinaFlashApiClient : IApiClient
 
                 if (messages.Count > 0)
                 {
-                    return string.Join("\n", messages);
+                    // Quá dài thì UserMessageMapper thay bằng câu chung: thà nói đúng lý do đầu tiên
+                    string all = string.Join("\n", messages);
+                    return UserMessageMapper.IsReadable(all) ? all : messages[0];
                 }
             }
 

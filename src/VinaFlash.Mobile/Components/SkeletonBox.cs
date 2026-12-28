@@ -13,6 +13,7 @@ public sealed class SkeletonBox : ContentView
     public SkeletonBox()
     {
         HeightRequest = BoxHeight;
+        InputTransparent = true;
         // Vệt luôn sáng hơn nền: nền tối chỉ cần rất nhẹ
         var shine = ThemeTokenHelper.Get("OnColor");
         float glow = ThemeTokenHelper.Themed("Skeleton").GetLuminosity() > 0.5f ? 0.65f : 0.12f;

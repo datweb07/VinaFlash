@@ -131,6 +131,9 @@ public sealed partial class ShadowingViewModel : BaseViewModel
     [ObservableProperty]
     private bool _permissionDeniedPermanently;
 
+    /// <summary>Máy tính Windows không thu âm: đừng mời bấm một nút chỉ để báo là không làm được.</summary>
+    public bool CanRecord => _speechRecognizer.IsNativeSpeechSupported;
+
     public string MicButtonText => IsListening ? AppStrings.DungNghe : AppStrings.NhanDeLapLai;
     public string RecordSampleButtonText => IsRecordingSample ? AppStrings.DungGhiAmNgheLai : AppStrings.GhiAmDeNgheLaiGiong;
 

@@ -114,6 +114,14 @@ public sealed class AppUpdateTests
         UpdateNotes.Lines("- " + string.Concat(Enumerable.Repeat("dài ", 90)))[0].Length.Should().BeLessThan(150);
     }
 
+    /// <summary>Bản Windows từng không bao giờ hiện "Có gì mới" vì so "1.6.0.0" với "1.6.0".</summary>
+    [Theory]
+    [InlineData("1.6.0.0", "1.6.0")]
+    [InlineData("1.6.0.1", "1.6.0")]
+    [InlineData("1.6.0", "1.6.0")]
+    [InlineData("lạ", "lạ")]
+    public void ShortVersion_IsTheSameOnEveryPlatform(string raw, string shown) => AppVersion.Short(raw).Should().Be(shown);
+
     [Theory]
     [InlineData("VinaFlash-android-arm64-1.5.0.apk", AppFileKind.AndroidArm64)]
     [InlineData("VinaFlash-android-universal-1.5.0.apk", AppFileKind.AndroidUniversal)]

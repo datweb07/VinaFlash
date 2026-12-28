@@ -1,0 +1,124 @@
+﻿Màn,Nút hoặc trạng thái,Kết quả,"Cách thử, số đo hoặc lý do"
+Mở app,"Mở lần đầu, chưa có dữ liệu",ĐẠT,"Mở 2,0 giây, ra màn chào mừng"
+Mở app,"Mở lại khi đang chạy, mở hai bản cùng lúc",ĐÃ SỬA,"1.5.0 văng 3/5; 1.6.0 0/5, luôn còn một bản"
+Mở app,Đóng bằng nút X của cửa sổ,ĐẠT,"Cửa sổ mất sau 11–23 ms, tiến trình thoát dưới 0,4 giây, mã 0"
+Chào mừng,"Bắt đầu (bấm một lần, bấm đúp)",ĐÃ SỬA,Bấm đúp từng nhảy qua một câu hỏi
+Chào mừng,Back ở bước đầu,ĐÃ SỬA,Ẩn khi không lùi được
+Chào mừng,"Mục đích học, mục tiêu ngày, trình độ",ĐẠT,"Chuột thật, hai lượt với hai lựa chọn khác nhau"
+Chào mừng,Từ bạn đã biết (60 giây),ĐẠT,"Đi hết, vào được bài 1"
+Kiểm tra xếp lớp,"Sáu câu, kết quả, Bắt đầu học",ĐẠT,"Đúng 2/6, ra A0, bắt đầu từ bài 1"
+Học,"Bài đang học, khung bài, Bắt đầu",ĐÃ SỬA,Nút Bắt đầu từng nằm dưới thanh tab
+Học,Về bài đang học (mũi tên nổi),ĐẠT,"Cuộn xa rồi bấm, bài về giữa trang"
+Học,Hướng dẫn chương,ĐẠT,"Mở, cuộn, quay lại"
+Học,Bảng giới thiệu năng lượng,ĐẠT,"Hiện một lần sau bài đầu, bấm Đã hiểu hoặc bấm ra ngoài đều đóng"
+Học,"Hộp mời sự kiện, Để sau",ĐẠT,Hiện sau khi đăng ký
+Bài học,Các dạng câu 0 đến 7,ĐẠT,"Đủ tám dạng, trả lời đúng và sai, làm lại câu sai ở cuối bài"
+Bài học,Nút X thoát bài,ĐÃ SỬA,"Từng không ăn chuột, cả 1.5.0 cũng vậy"
+Bài học,"Học tiếp, Thoát bài ở bảng hỏi",ĐẠT,Chuột và Esc
+Bài học,Đóng app giữa bài rồi mở lại,ĐẠT,"Bài đã xong còn nguyên, bài dở làm lại từ đầu"
+Kết quả bài học,"XP, độ chính xác, thời gian, chuỗi, nhiệm vụ, huy hiệu",ĐẠT,"XP 10+13+18 = 41 khớp database; xu 45, kim cương 5 khớp"
+Đăng ký,"Để trống, email sai, mật khẩu yếu",ĐÃ SỬA,"Từng báo Có chút trục trặc, nay nói đúng ô nào sai"
+Đăng ký,Enter để sang ô kế và gửi,ĐÃ SỬA,Từng không có tác dụng
+Đăng ký,Tạo tài khoản,ĐẠT,"201, vào thẳng hồ sơ, mục tiêu và kết quả xếp lớp được gửi lên"
+Hồ sơ,Khách và đã đăng nhập,ĐẠT,Số khớp database
+Nhiệm vụ,"Danh sách, rương sẵn sàng, mở rương",ĐẠT,"+15 xu, ví 45 thành 60, khớp database"
+Giải đấu,"Khách, nhóm một người",ĐẠT,Đúng XP
+Bạn bè,"Khách, chưa có bạn",ĐẠT,
+Bạn bè,"Tìm theo tên người dùng, không thấy, thấy, Kết bạn",ĐẠT,Bên kia nhận được lời mời
+Bạn bè,Riêng tư,ĐẠT,Mở được; đổi lựa chọn thử ở lượt sau
+Năng lượng,"Bình cạn, bảng gợi ý, Ôn tập nhận 5",ĐẠT,"0 thành 5, khớp database"
+Năng lượng,Làm đầy bằng xu và bằng kim cương,ĐÃ SỬA,Trừ đúng 45 xu và 8 kim cương; số trên thanh đầu trang từng không đổi theo
+Năng lượng,"Vào bài mới trừ 15, thoát giữa bài không trừ thêm",ĐẠT,"35 còn 20, khớp database"
+Trung tâm luyện tập,"Mẹo ngữ pháp, phiên 5 câu, kết quả, thưởng",ĐẠT,"+8 XP, +4 xu, +5 năng lượng, khớp database"
+Bắt chữ (cửa sổ nhỏ),Ctrl+Alt+V khi app mở và khi thu nhỏ,ĐẠT,Hiện ở góc phải dưới
+Bắt chữ (cửa sổ nhỏ),"Một từ, cả câu, 5.000 chữ, emoji, tiếng Việt, ảnh",ĐẠT,"Không treo, không lỗi"
+Bắt chữ (cửa sổ nhỏ),Bộ nhớ tạm trống,ĐÃ SỬA,Nói rõ chưa có chữ nào để tra
+Bắt chữ (cửa sổ nhỏ),Bấm 20 lần liên tiếp,ĐẠT,"Chỉ một cửa sổ, 262 MB"
+Bắt chữ (cửa sổ nhỏ),"Lưu từ, mở lại thấy ""Đã có trong thẻ""",ĐẠT,
+Bắt chữ (cửa sổ nhỏ),Esc đóng,ĐẠT,
+Bắt chữ (cửa sổ nhỏ),"Tên trên thanh tác vụ, bong bóng khi rê chuột",ĐÃ SỬA,
+Bắt chữ (cửa sổ nhỏ),Đóng cửa sổ chính khi cửa sổ nhỏ còn mở,ĐẠT,"Tiến trình thoát sau 0,4 giây, mã 0"
+Thẻ từ vựng,"Danh sách bộ thẻ, Ôn tập ngay",ĐẠT,
+Ôn thẻ,"Lật và chấm bằng phím cách, 1 đến 4",ĐÃ SỬA,Lịch ôn khớp máy chủ từng thẻ
+Bàn phím,"Năm tab, mở bài, học trọn bài, màn kết quả, chỉ bằng phím",ĐÃ SỬA,"+30 XP, khớp database"
+Bàn phím,Thấy khung ở nút đang chọn,ĐÃ SỬA,
+Bạn bè,Mục Lời mời kết bạn,ĐÃ SỬA,Mở thẳng tab lời mời
+Bài học,"Mất mạng giữa bài, học tiếp ba bài",ĐẠT,"""Đã lưu trên máy"", đồng bộ lại đúng, không nhân đôi"
+"Đăng xuất, đăng nhập người khác","Dữ liệu không lẫn, không mất",ĐÃ SỬA,Có test canh
+Thẻ từ vựng,"Tạo bộ thẻ, mô tả, thêm thẻ",ĐÃ SỬA,Enter gửi; thẻ lên máy chủ
+Chào người quay lại,"Hiện một lần, câu hỏi, Để sau",ĐẠT,
+Dạy Nghé,"Tìm chỗ sai, sửa, giảng, nghĩa từ, tự nhiên hơn, kết quả",ĐÃ SỬA,Phím số và Enter
+Truyện lớn dần,"Danh sách, đọc, nghĩa của câu, từ mới, đọc xong",ĐẠT,
+Góc học thêm,Tám mục,ĐẠT,
+Chuyện thật,"Chọn việc, ngày, học 5 câu, tiến độ",ĐẠT,5/10 câu
+Phao,"Câu to, xoay, câu cứu nguy",ĐẠT,
+Máy nghe bạn thành gì,Mở trên Windows,ĐẠT,"Báo máy chưa nghe được, chỉ có phần nghe phân biệt"
+Bắt chữ,Phím đang bị app khác giữ,ĐẠT,"Báo rõ, mời đổi phím"
+Cửa hàng,"Mua bằng xu, số dư, hết hàng",ĐẠT,"600 còn 450, khớp cơ sở dữ liệu"
+Nạp kim cương,"Tạo đơn, mã QR, đếm ngược",ĐẠT,Mã QR đọc được
+Nạp kim cương,"Chuyển thiếu, chuyển đủ, hết hạn, tiền tới muộn",ĐẠT,Webhook giả lập
+Nạp kim cương,Hủy đơn,ĐÃ SỬA,Enter không hủy nhầm
+Nạp kim cương,"Lưu mã, chép, chia sẻ, tôi đã chuyển",ĐẠT,Lưu vào thư mục Ảnh\VinaFlash; hộp chia sẻ của Windows mở ra
+Gói học,"Đang bán: xem, mua nối gói",ĐẠT,30 ngày nối vào gói cũ
+Gói học,Chưa bán,ĐẠT,Chỉ hiện gói đang dùng
+Lịch sử nạp,Danh sách đơn,ĐẠT,
+Cần hỗ trợ,Mở kênh hỗ trợ,CHƯA THỬ,Mở trình duyệt hoặc thư ra ngoài app
+Nâng cấp,"MSIX 1.4.1 lên 1.6.0, khách: bài, chuỗi, bộ thẻ",ĐẠT,"Đăng ký gói cùng định danh thử, không ký"
+Nâng cấp,"MSIX 1.5.0 lên 1.6.0, đã đăng nhập",ĐẠT,"Còn đăng nhập, 3030 XP, 1015 xu"
+Nâng cấp,"""Có gì mới"" hiện đúng một lần",ĐÃ SỬA,Trước đây không hiện trên Windows
+Nâng cấp,Gỡ rồi cài lại,ĐẠT,Không văng; đăng nhập lại thì dữ liệu về
+Cửa sổ,"911x512, 420x440, phóng to 1920x1080",ĐẠT,Nút chính thấy hoặc cuộn tới được
+Thanh tab,Đổi tab dồn dập,ĐÃ SỬA,Từng trống trơn
+Đóng app,"Mất mạng, máy chủ treo",ĐÃ SỬA,"0,35 giây"
+Bài học,Câu gõ chữ: con trỏ sẵn trong ô,ĐÃ SỬA,Trước phải bấm chuột vào ô
+Bài học,Đổi cỡ cửa sổ 225 lần giữa bài và lúc ăn mừng,ĐẠT,"Không trắng, không mất câu"
+Bài học,Gõ kiểu Unikey: xóa lùi rồi thêm dấu; dấu rời,ĐẠT,"Chữ hiện đúng, chấm như dấu liền"
+Bài học,Câu luyện nói,ĐÃ SỬA,"Windows bỏ câu này, bài vẫn đủ câu khác"
+Bài học,"60 lần bấm tab liên tiếp, bấm đúp mọi nút",ĐÃ SỬA,Xem LOI 28-31
+Nói theo mẫu,"Nghe mẫu, gõ câu, chấm, câu trước và câu tiếp",ĐÃ SỬA,Bỏ nút micro và ghi âm chết
+Bảng âm,"Xem một âm, so sánh cặp âm",ĐẠT,sheep và ship
+Luyện tai,Ba câu bằng phím số,ĐẠT,
+Thư viện Đọc và Nghe,"Truyện ngắn, tốc độ, kể tiếp, lưu từ của ngày",ĐẠT,"Từ vào bộ ""Từ vựng đã học"""
+Thư viện Đọc và Nghe,"Tải gói, xóa gói",ĐẠT,"A1 7,9 KB trên máy"
+Từ điển,"Tra bằng Enter, từ biến thể, từ không có",ĐÃ SỬA,"""went"" ra ""go"""
+Thống kê thẻ,Mở,ĐẠT,
+Nhân vật,Đổi nền,ĐẠT,
+Tủ huy hiệu,Nhận thưởng,ĐẠT,60 xu và 20 kim cương
+Kỹ năng của tôi,"Ba thẻ Kỹ năng, Mục tiêu, Kiểm tra",ĐẠT,
+Cài đặt thông báo,Nói rõ Windows chưa tự nhắc,ĐẠT,
+Quyền riêng tư,"Ai xem hồ sơ, hiện chuỗi",ĐẠT,Mở và đọc trạng thái
+Quyền riêng tư và dữ liệu,Lưu năm sinh và đồng ý,ĐẠT,
+Đổi mật khẩu,Sai mật khẩu hiện tại,ĐẠT,"Báo ""Mật khẩu hiện tại không đúng."""
+Giấy phép,Mở danh sách,ĐẠT,
+Kiểm tra bản mới,Bấm,ĐẠT,"""Bạn đang dùng bản mới nhất."""
+Chuỗi ngày,"Lịch tháng, mốc",ĐẠT,20 ngày khớp database
+Hướng dẫn chương,"Mở, câu mẫu",ĐẠT,
+Mời bạn,"Mã QR, mã kết bạn",ĐẠT,
+Tìm bạn,Dán 5.000 ký tự có emoji và mã HTML,ĐÃ SỬA,Giới hạn 40 ký tự
+Thẻ từ vựng,Tên bộ thẻ dán 5.000 ký tự,ĐẠT,"Tự cắt, hỏi tiếp mô tả"
+Bộ thẻ,"Tìm, thêm, sửa, xóa thẻ",ĐẠT,
+Sổ làm được,Mở danh sách,ĐẠT,
+Từ bạn đã biết,Mở lại từ Góc học thêm,ĐẠT,
+Máy chủ chậm,Trả lỗi 500,ĐẠT,Hiện dữ liệu đã lưu và nút Thử lại; tab đổi trong 1 giây
+Máy chủ chậm,"Chậm 10 giây, treo 60 giây, đứt giữa chừng",ĐẠT,"Không đơ, tự hết báo lỗi khi máy chủ khỏe"
+Dữ liệu trên máy,Tệp hỏng 64 KB đầu,ĐÃ SỬA,"Cất tệp hỏng, mở tệp mới, tải lại từ máy chủ"
+Dữ liệu trên máy,Tệp bị chương trình khác khóa 14 giây,ĐẠT,"Khung chờ, nhả ra là chạy tiếp"
+Gia sư AI,Trò chuyện,CHƯA THỬ,Máy thử không có khóa AI nên app ẩn mục này
+Biểu tượng,7 cỡ trên nền trắng và nền tối,ĐÃ SỬA,"Từng là ô vuông trắng; nay nền trong suốt, hình cắt sát"
+Dữ liệu trên máy,"Tắt ngang 27 lần, có 2 lần đúng lúc lưu bài",ĐẠT,"Tệp dữ liệu nguyên vẹn cả 27 lần, bài đã lưu còn đủ"
+Cửa sổ,"Thu nhỏ, mở lại, phóng to, nửa màn hình, 1093×614, 420×440",ĐẠT,"Không vỡ, không mất chỗ"
+Cửa sổ,Alt+F4 giữa bài,ĐẠT,Đóng sạch
+Cửa sổ,Bấm chuột phải,ĐẠT,Không có gì lạ
+Tai thật,Nghe và chọn,ĐẠT,Chuột và phím số
+Hai người một máy,"Mở, chơi một ván",ĐẠT,
+Bộ nhớ,17 vòng qua 9 trang bằng chuột thật,CHƯA THỬ,"Lô 2 giờ dừng ở phút 26 khi app đóng, không có ghi nhận văng; 228 lên 339 MB, chưa biết có dừng tăng không"
+Gói nộp Store,"Khách mới, máy chủ thật: chào mừng, học bài 1, đóng, mở lại",ĐẠT,"8/8 câu, bài và chuỗi còn đủ"
+Gói nộp Store,"Định danh, phiên bản, quyền, địa chỉ máy chủ, tệp thừa",ĐẠT,"1.6.0.0 x64, chỉ runFullTrust và internetClient, không pdb, không khóa"
+Gói nộp Store,Bộ kiểm của Microsoft (WACK),ĐẠT,"Không hỏng mục bắt buộc, một cảnh báo DPI, ba mục không bắt buộc báo hỏng"
+Cập nhật,Hộp cập nhật của Store,CHƯA THỬ,Chỉ hiện với bản cài từ Store
+Cập nhật,Bản EXE tự cập nhật,CHƯA THỬ,Đợt này chỉ giao gói Store
+Máy,Ngủ và thức dậy,CHƯA THỬ,Cho máy ngủ là đổi trạng thái máy của bạn
+Máy,Không có giọng đọc tiếng Anh,CHƯA THỬ,"Máy có sẵn giọng, gỡ ra là đổi cài đặt Windows"
+Máy,Qua nửa đêm khi app đang mở,CHƯA THỬ,Không đổi giờ hệ thống; bộ test với đồng hồ giả đạt
+Máy,"Máy sạch, Windows Sandbox",CHƯA THỬ,Windows Home không có Sandbox
+CPU,App đứng yên hơn 20 giây,CHƯA THỬ,"Mới đo ở giây 5–25: khoảng 30% một nhân; thu nhỏ 0,2–1,3%"

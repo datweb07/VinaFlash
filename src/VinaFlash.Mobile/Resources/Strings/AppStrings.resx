@@ -1185,7 +1185,7 @@
   <data name="ConLaiFormat" xml:space="preserve"><value>Còn {0}</value></data>
   <data name="HetGioVanNhan" xml:space="preserve"><value>Hết giờ. Đã chuyển rồi thì vẫn được cộng.</value></data>
   <data name="ConThieuTien" xml:space="preserve"><value>Còn thiếu tiền</value></data>
-  <data name="ConThieuTienMoTaFormat" xml:space="preserve"><value>Đã nhận {0}. Chuyển thêm {1} với đúng nội dung cũ là nhận được kim cương.</value></data>
+  <data name="ConThieuTienMoTaFormat" xml:space="preserve"><value>Đã nhận {0}. Chuyển thêm {1} với đúng nội dung cũ là xong.</value></data>
   <data name="MaQrChuyenTien" xml:space="preserve"><value>Mã QR chuyển tiền</value></data>
   <data name="MoAppNganHang" xml:space="preserve"><value>Mở ngân hàng</value></data>
   <data name="QuetBangDienThoai" xml:space="preserve"><value>Mở app ngân hàng trên điện thoại rồi quét mã này.</value></data>
@@ -1196,11 +1196,11 @@
   <data name="SoTaiKhoan" xml:space="preserve"><value>Số tài khoản</value></data>
   <data name="SoTien" xml:space="preserve"><value>Số tiền</value></data>
   <data name="NoiDung" xml:space="preserve"><value>Nội dung chuyển khoản</value></data>
-  <data name="GiuDungNoiDung" xml:space="preserve"><value>Giữ đúng nội dung để kim cương tự vào ví.</value></data>
+  <data name="GiuDungNoiDung" xml:space="preserve"><value>Giữ đúng nội dung để đơn được xử lý ngay.</value></data>
   <data name="ToiDaChuyen" xml:space="preserve"><value>Tôi đã chuyển</value></data>
   <data name="HuyDon" xml:space="preserve"><value>Hủy đơn</value></data>
   <data name="HuyDonHoi" xml:space="preserve"><value>Hủy đơn này?</value></data>
-  <data name="HuyDonMoTa" xml:space="preserve"><value>Nếu bạn đã chuyển tiền rồi thì đừng hủy, kim cương sẽ tới sau ít phút.</value></data>
+  <data name="HuyDonMoTa" xml:space="preserve"><value>Nếu bạn đã chuyển tiền rồi thì đừng hủy, đơn sẽ xong sau ít phút.</value></data>
   <data name="Chep" xml:space="preserve"><value>Chép</value></data>
   <data name="DaChepFormat" xml:space="preserve"><value>Đã chép: {0}</value></data>
   <data name="DaLuuMaQr" xml:space="preserve"><value>Đã lưu mã QR vào thư viện ảnh</value></data>
@@ -1223,9 +1223,9 @@
   <data name="DenCuaHang" xml:space="preserve"><value>Đến cửa hàng</value></data>
   <data name="KimCuongDaVaoVi" xml:space="preserve"><value>Kim cương đã vào ví!</value></data>
   <data name="DonHetGio" xml:space="preserve"><value>Đơn đã hết giờ</value></data>
-  <data name="DonHetGioMoTa" xml:space="preserve"><value>Đã chuyển tiền rồi thì bạn đợi thêm ít phút, kim cương vẫn được cộng. Chưa chuyển thì tạo đơn mới nhé.</value></data>
+  <data name="DonHetGioMoTa" xml:space="preserve"><value>Đã chuyển tiền rồi thì bạn đợi thêm ít phút, đơn vẫn được tính. Chưa chuyển thì tạo đơn mới nhé.</value></data>
   <data name="DonDaHuy" xml:space="preserve"><value>Đơn đã hủy</value></data>
-  <data name="DonDaHuyMoTa" xml:space="preserve"><value>Lỡ chuyển tiền cho đơn này thì kim cương vẫn được cộng khi tiền tới.</value></data>
+  <data name="DonDaHuyMoTa" xml:space="preserve"><value>Lỡ chuyển tiền cho đơn này thì đơn vẫn được tính khi tiền tới.</value></data>
   <data name="DonDaHoan" xml:space="preserve"><value>Đã hoàn tiền</value></data>
   <data name="DonDaHoanMoTa" xml:space="preserve"><value>Tiền của đơn này đã được trả lại cho bạn.</value></data>
   <data name="DonDangXem" xml:space="preserve"><value>Đang được xem lại</value></data>
@@ -1420,8 +1420,11 @@
   <data name="KhongKiemTraDuoc" xml:space="preserve"><value>Chưa kiểm tra được. Bạn xem lại mạng rồi thử lại nhé. Bài học vẫn dùng bình thường.</value></data>
   <data name="BanNayDoCuaHang" xml:space="preserve"><value>Bản này do cửa hàng ứng dụng cập nhật. Cửa hàng chưa có bản mới hơn.</value></data>
   <data name="CoGiMoi" xml:space="preserve"><value>Có gì mới</value></data>
-  <data name="CoGiMoiBan" xml:space="preserve"><value>1.5.0</value></data>
-  <data name="CoGiMoiNoiDung" xml:space="preserve"><value>Dạy Nghé nói tiếng Anh, truyện lớn theo số từ bạn biết, chuẩn bị cho việc thật sắp tới, nghe tiếng Anh ở quán ồn, chơi hai người trên một máy. App cũng tự báo khi có bản mới.</value></data>
+  <data name="CoGiMoiBan" xml:space="preserve"><value>1.6.0</value></data>
+  <data name="CoGiMoiNoiDung" xml:space="preserve"><value>App không còn tự tắt khi mở trên máy tính.
+Hai người dùng chung một máy: bài học và thẻ của ai người nấy giữ.
+Trên máy tính, phím số chọn đáp án và Enter để tiếp tục ở mọi phần luyện tập.
+Có thêm Dạy Nghé, Truyện lớn dần, Chuyện thật sắp tới và Phao.</value></data>
   <data name="DeSau" xml:space="preserve"><value>Để sau</value></data>
   <data name="PhienBan" xml:space="preserve"><value>Phiên bản</value></data>
   <data name="DayNghe" xml:space="preserve"><value>Dạy Nghé</value></data>
@@ -1558,6 +1561,7 @@
   <data name="BatChu" xml:space="preserve"><value>Bắt chữ ở mọi nơi</value></data>
   <data name="BatChuNgan" xml:space="preserve"><value>Gặp chữ lạ ở app khác, tra và lưu ngay mà không rời chỗ đang đọc.</value></data>
   <data name="DangTra" xml:space="preserve"><value>Đang tra</value></data>
+  <data name="ChuaChepChuNao" xml:space="preserve"><value>Chưa có chữ nào để tra. Bạn chép một từ tiếng Anh rồi thử lại.</value></data>
   <data name="KhongThayTu" xml:space="preserve"><value>Không thấy từ tiếng Anh nào tra được trong đoạn này.</value></data>
   <data name="ConTuKhac" xml:space="preserve"><value>Đoạn này còn từ khác. Bạn chọn ngắn lại để xem tiếp nhé.</value></data>
   <data name="TraNgayODay" xml:space="preserve"><value>Tra ngay ở đây</value></data>

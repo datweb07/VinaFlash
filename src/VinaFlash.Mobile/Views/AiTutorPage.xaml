@@ -203,12 +203,14 @@
                 <components:OutlinedButton
                     Grid.Column="0"
                     Text="{Binding MicText}"
+                    IsVisible="{Binding CanSpeak}"
                     IsCompact="True"
                     Command="{Binding SpeakVoiceInputCommand}" />
 
                 <Border Grid.Column="1" Style="{StaticResource InputWrapperStyle}">
                     <Entry x:Name="Draft" Style="{StaticResource FormEntryStyle}"
                            components:KeyboardLanguage.English="True" Placeholder="{x:Static strings:AppStrings.NhapCauTiengAnhCuaBan}"
+                           ReturnType="Send" ReturnCommand="{Binding SendMessageCommand}"
                            Text="{Binding DraftMessage}" />
                 </Border>
 

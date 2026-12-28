@@ -65,6 +65,7 @@ public sealed class VfDialogPage : VfOverlayPage
             MaxLength = maxLength,
             Keyboard = keyboard ?? Keyboard.Default
         };
+        _input.Completed += (_, _) => Safely.Run(() => CloseAsync(true));
         _input.SetDynamicResource(StyleProperty, "FormEntryStyle");
         SemanticProperties.SetDescription(_input, Heading.Text);
         var box = new Border { Content = _input };

@@ -96,6 +96,7 @@ public sealed class RewardCeremonyPage : ContentPage, ICelebration<bool>
         _action = new PrimaryButton { Text = script.ActionText, Command = Safely.Command(async () => await ActAsync()) };
         var buttons = new VerticalStackLayout
         {
+            MaximumWidthRequest = PageTransitions.Readable,
             Spacing = DesignTokens.Space8,
             Margin = new Thickness(DesignTokens.Space24, DesignTokens.Space16, DesignTokens.Space24, DesignTokens.Space32),
             Children = { _error, _action }

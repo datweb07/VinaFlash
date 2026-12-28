@@ -227,7 +227,38 @@ public sealed class ExercisePlayabilityTests(VinaFlashApiFactory factory) : ICla
         Assert.Empty(risky);
     }
 
+    [Fact]
+    public void AsyncLambdas_NeverBecomeAsyncVoid()
+    {
+        // Đưa lambda async vào tham số kiểu Action thì trình biên dịch lặng lẽ tạo ra async void: lỗi lọt ra là Windows tắt app
+        string mobile = Path.Combine(EffectsTests.RepoRoot(), "src", "VinaFlash.Mobile");
+        var sources = new[] { "Views", "Components", "ViewModels", "Services", "Platforms" }
+            .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(mobile, folder), "*.cs", SearchOption.AllDirectories))
+            .Where(path => !path.Contains("DevTools") && Path.GetFileName(path) != "Safely.cs")
+            .ToDictionary(path => path, File.ReadAllText);
+        string all = string.Join('\n', sources.Values);
+        var takesAction = Regex.Matches(all, @"\b(\w+)\([^()]*\bAction(<\w+>)? \w+").Select(m => m.Groups[1].Value).ToHashSet();
+        var takesTask = Regex.Matches(all, @"\b(\w+)\([^()]*\bFunc<(\w+, )?Task> \w+").Select(m => m.Groups[1].Value);
+        takesAction.ExceptWith(takesTask); // có bản nhận Func<Task> thì C# tự chọn bản đó
+        takesAction.UnionWith(["Dispatch", "DispatchDelayed", "BeginInvokeOnMainThread", "TryEnqueue"]);
+        string risky = $@"\b({string.Join('|', takesAction)})\((?:[^;{{}}>]*[,(] ?)?async\b";
+        Assert.Contains("Touchable", all);
+        Assert.Matches(risky, "Dispatcher.Dispatch(async () => await X());");
+        Assert.Empty(sources.Where(s => Regex.IsMatch(s.Value, risky)).Select(s => $"{Path.GetFileName(s.Key)}: {Regex.Match(s.Value, risky).Value}"));
+    }
+
     // ----- Hình vẽ -----
+
+    [Fact]
+    public void ScaledDrawings_ClipBeforeScaling()
+    {
+        // Trên Windows, ClipPath sau Scale chỉ giữ lại một góc của hình: ảnh đại diện từng mất gần hết
+        string mobile = Path.Combine(EffectsTests.RepoRoot(), "src", "VinaFlash.Mobile");
+        var direct = Directory.EnumerateFiles(mobile, "*.cs", SearchOption.AllDirectories)
+            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && File.ReadAllText(path).Contains(".ClipPath("))
+            .Select(Path.GetFileName).Order();
+        Assert.Equal(["PairPicture.cs", "ScaledClip.cs"], direct);
+    }
 
     [Fact]
     public void Svgs_UseOnlyWhatTheAndroidRasterizerDraws()

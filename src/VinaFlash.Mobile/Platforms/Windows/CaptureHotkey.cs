@@ -88,7 +88,8 @@ internal static class CaptureHotkey
             Title = AppStrings.BatChu, BackgroundColor = ThemeTokenHelper.Themed("Canvas"),
             Content = new ScrollView { Padding = new Thickness(DesignTokens.Space16), Content = _view }
         };
-        var window = _window = new Microsoft.Maui.Controls.Window(page) { Title = AppStrings.BatChu };
+        // Tên cửa sổ không dùng dấu: MAUI gửi nó qua bảng mã cũ của máy, "Bắt chữ" thành "B?t ch?" trên thanh tác vụ và Alt+Tab
+        var window = _window = new Microsoft.Maui.Controls.Window(page) { Title = "VinaFlash" };
         window.Created += (_, _) => Place(window);
         window.Destroying += (_, _) => (_window, _view) = (null, null);
         Microsoft.Maui.Controls.Application.Current!.OpenWindow(window);
@@ -121,6 +122,8 @@ internal static class CaptureHotkey
                 Microsoft.Maui.Controls.Application.Current?.CloseWindow(window);
             };
             root.KeyboardAccelerators.Add(escape);
+            // Không thì rê chuột vào đâu cũng hiện bong bóng "Esc"
+            root.KeyboardAcceleratorPlacementMode = Microsoft.UI.Xaml.Input.KeyboardAcceleratorPlacementMode.Hidden;
         }
 
         native.Activate();

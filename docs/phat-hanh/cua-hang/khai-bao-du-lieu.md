@@ -34,7 +34,7 @@ Dùng khi cửa hàng hỏi app thu thập gì. Khớp với trang `/privacy`. �
 | `RECEIVE_BOOT_COMPLETED` | Đặt lại giờ nhắc học sau khi khởi động máy |
 | `VIBRATE` | Rung nhẹ khi trả lời |
 
-Windows: `internetClient`, `microphone` cùng mục đích trên; `runFullTrust` là yêu cầu của ứng dụng .NET MAUI trên máy bàn.
+Windows: chỉ `internetClient` (từ 1.6.0 không xin micro vì phần luyện nói chưa có trên Windows); `runFullTrust` là yêu cầu của ứng dụng .NET MAUI trên máy bàn.
 
 ## Câu hỏi xếp độ tuổi
 

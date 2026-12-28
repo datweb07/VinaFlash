@@ -30,13 +30,15 @@ public sealed class GuestGate : Grid
                 new OutlinedButton { Text = AppStrings.DangNhap, Command = Safely.Command(async () => await signIn()) }
             }
         };
-        Add(new SurfaceCard
+        var card = new SurfaceCard
         {
             IsElevated = true,
             Margin = new Thickness(DesignTokens.Space20, DesignTokens.Space8),
             VerticalOptions = LayoutOptions.Center,
             Content = new VerticalStackLayout { Spacing = DesignTokens.Space12, Children = { flashy, Line(title, "VfTitle"), Line(text, "VfBody"), actions } }
-        });
+        };
+        // Cửa sổ thấp thì cuộn được tới nút Đăng nhập ở cuối thẻ
+        Add(new ScrollView { Content = card });
     }
 
     private static Label Line(string text, string style)

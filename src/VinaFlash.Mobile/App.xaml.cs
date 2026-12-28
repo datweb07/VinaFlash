@@ -55,6 +55,8 @@ public partial class App : Microsoft.Maui.Controls.Application
         var window = new Window(_shell);
 #if MACCATALYST
         Platforms.MacCatalyst.MacWindow.Attach(window);
+#elif WINDOWS
+        Platforms.Windows.MainWindow.Attach(window);
 #endif
 
 #if VF_APPLE
@@ -95,9 +97,14 @@ public partial class App : Microsoft.Maui.Controls.Application
         window.Destroying += (_, _) =>
         {
             _rewardHost.Stop();
+#if WINDOWS
+            Platforms.Windows.MainWindow.Leave();
+#endif
+            // Cửa sổ đã đóng, bài đã nằm trong máy: mất mạng thì thoát sớm, lần mở sau gửi tiếp
+            var patience = OperatingSystem.IsWindows() ? TimeSpan.FromSeconds(0.7) : TimeSpan.FromSeconds(3);
             try
             {
-                _autoSync.SyncNowSilentAsync().Wait(TimeSpan.FromSeconds(3));
+                _autoSync.SyncNowSilentAsync().Wait(patience);
             }
             catch
             {

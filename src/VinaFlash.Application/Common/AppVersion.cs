@@ -78,6 +78,9 @@ public static class AppVersion
 
     public static bool IsValid(string? text) => Read(text) is not null;
 
+    /// <summary>Số phiên bản người dùng thấy, ba phần. Windows trả về bốn phần: "1.6.0.0" ở bản Store, "1.6.0.1" ở bản EXE.</summary>
+    public static string Short(string text) => Read(text) is { } v ? v.ToString(3) : text;
+
     private static Version? Read(string? text)
     {
         var parts = (text ?? "").Trim().TrimStart('v', 'V').Split('.');

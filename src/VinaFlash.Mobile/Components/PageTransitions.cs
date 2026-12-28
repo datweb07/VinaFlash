@@ -3,8 +3,8 @@ namespace VinaFlash.Mobile.Components;
 /// <summary>Trang con trượt vào, đổi tab mờ chéo. Thay cho hiệu ứng có sẵn của hệ thống để mọi máy chuyển trang như nhau.</summary>
 public static class PageTransitions
 {
-    /// <summary>Bề ngang dễ đọc nhất của một trang trên máy tính bảng và máy Mac.</summary>
-    private const double Readable = 760;
+    /// <summary>Bề ngang dễ đọc nhất của một trang trên máy tính bảng và máy tính.</summary>
+    public const double Readable = 760;
 
     public static void Attach(Shell shell)
     {

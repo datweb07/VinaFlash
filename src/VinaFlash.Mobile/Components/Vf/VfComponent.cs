@@ -130,6 +130,9 @@ public abstract class VfComponent : ContentView
         Touchable(content, description, onTap, enabled && IsEnabled);
 
     /// <summary>Bản dùng ngoài component: mọi vùng chạm trong app đi qua đây nên đều lún, rung và đọc được như một nút.</summary>
+    public static View Touchable(View content, string description, Func<Task> onTap, bool enabled = true) =>
+        Touchable(content, description, () => Services.Safely.Run(onTap), enabled);
+
     public static View Touchable(View content, string description, Action onTap, bool enabled = true)
     {
         var overlay = new Button

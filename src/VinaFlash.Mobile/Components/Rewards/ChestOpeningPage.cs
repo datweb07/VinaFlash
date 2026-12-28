@@ -131,6 +131,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         _later = new OutlinedButton { Text = AppStrings.Later, IsTextOnly = true, IsOnScrim = true, IsVisible = false, Command = Safely.Command(async () => await CloseAsync()) };
         var actions = new VerticalStackLayout
         {
+            MaximumWidthRequest = PageTransitions.Readable,
             VerticalOptions = LayoutOptions.End,
             Margin = new Thickness(DesignTokens.Space24, 0, DesignTokens.Space24, DesignTokens.Space32),
             Children = { _continue, _later }

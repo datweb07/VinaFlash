@@ -25,6 +25,10 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
     public PasswordPage() : base(AppStrings.Password, back: true)
     {
         _submit = new PrimaryButton { Command = Safely.Command(async () => await SubmitAsync()) };
+        _email.Completed += (_, _) => Safely.Run(SubmitAsync);
+        _password.Completed += (_, _) => Safely.Run(SubmitAsync);
+        _current.Completed += (_, _) => _password.Focus();
+        _code.Completed += (_, _) => _password.Focus();
         Show(false);
     }
 

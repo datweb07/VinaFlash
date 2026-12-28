@@ -109,6 +109,7 @@ public partial class LessonPlayerPage : ContentPage, IKeyTarget
         });
         _entered = true;
         AnswerEntry.TypeEnglish(!_viewModel.IsAnswerVietnamese);
+        Safely.Run(() => Keyboarding.StartTypingAsync(this));
         Talker.Rest(CastMood.Idle);
         if (!_viewModel.IsRedo || _redoTold) return;
         _redoTold = true;

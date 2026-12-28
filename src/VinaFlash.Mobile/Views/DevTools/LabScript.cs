@@ -18,6 +18,23 @@ namespace VinaFlash.Mobile.Views.DevTools;
 /// </summary>
 internal static class LabMemory
 {
+    /// <summary>
+    /// Ghi nhật ký phòng thử mà không bao giờ ném lỗi. Hàm này chạy cả trong UnhandledException: ghi vào tệp đang bị
+    /// chương trình khác giữ mà ném tiếp thì Windows tràn ngăn xếp (0xC00000FD) và lỗi thật mất dấu.
+    /// </summary>
+    public static void Write(string path, string text)
+    {
+        try
+        {
+            using var file = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+            file.Write(System.Text.Encoding.UTF8.GetBytes(text));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Mất một dòng nhật ký còn hơn làm sập app đang thử
+        }
+    }
+
     public static string Snapshot()
     {
         GC.Collect();
@@ -45,7 +62,7 @@ internal static class LabScript
         if (Environment.GetEnvironmentVariable("VF_SCRIPT") is not { Length: > 0 } script) return;
         string? log = Environment.GetEnvironmentVariable("VF_LOG");
         // Ngoại lệ trên luồng giao diện của Windows làm app tắt mà không để lại lời nào: ghi lại từ lúc nó vừa ném ra
-        if (log is not null) AppDomain.CurrentDomain.FirstChanceException += (_, e) => File.AppendAllText(log + ".ex", $"{DateTimeOffset.Now:HH:mm:ss.fff} {e.Exception.GetType().Name}: {e.Exception.Message}\n{Environment.StackTrace}\n\n");
+        if (log is not null) AppDomain.CurrentDomain.FirstChanceException += (_, e) => LabMemory.Write(log + ".ex", $"{DateTimeOffset.Now:HH:mm:ss.fff} {e.Exception.GetType().Name}: {e.Exception.Message}\n{Environment.StackTrace}\n\n");
         // Làm chậm ngay từ lúc mở app để chụp được cảnh logo tan ra
         if (Environment.GetEnvironmentVariable("VF_SPEED") is { } slow) Motion.Speed = double.Parse(slow, System.Globalization.CultureInfo.InvariantCulture);
         for (int i = 0; i < 60 && Shell.Current?.CurrentPage is null; i++) await Task.Delay(250);
@@ -69,7 +86,7 @@ internal static class LabScript
 
         void Mark(string text)
         {
-            if (log is not null) File.AppendAllText(log, $"{DateTimeOffset.Now.ToUnixTimeMilliseconds()} {text}\n");
+            if (log is not null) LabMemory.Write(log, $"{DateTimeOffset.Now.ToUnixTimeMilliseconds()} {text}\n");
         }
 
         async Task RunAsync(string command, string arg)

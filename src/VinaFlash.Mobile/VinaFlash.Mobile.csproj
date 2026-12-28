@@ -21,7 +21,7 @@
 		<ApplicationId>com.vinaflash.mobile</ApplicationId>
 
 		<!-- Nơi duy nhất ghi phiên bản. Thẻ git (vX.Y.Z), tên tệp cài, MSIX và mục báo bản mới đều lấy từ đây. ApplicationVersion do CI đặt theo số lần chạy. -->
-		<ApplicationDisplayVersion>1.5.0</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>1.6.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
@@ -93,7 +93,9 @@
 
 	<ItemGroup>
 		<!-- App Icon (Mobile Android & Desktop Windows) -->
-		<MauiIcon Include="Resources\AppIcon\appicon.png" Color="#FFFFFF" />
+		<MauiIcon Include="Resources\AppIcon\appicon.png" Color="#FFFFFF" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'windows'" />
+		<!-- Thanh tác vụ Windows không bo và không tô nền hộ: hình cắt sát, nền trong suốt -->
+		<MauiIcon Include="Resources\AppIcon\Windows\appicon.png" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'" />
 
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Splash\splash.png" Color="#FFFFFF" BaseSize="128,128" />

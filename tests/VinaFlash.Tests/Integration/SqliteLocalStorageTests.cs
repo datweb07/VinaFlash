@@ -139,4 +139,31 @@ public sealed class SqliteLocalStorageTests : IAsyncLifetime
         public DateTime UtcNow { get; private set; } = initialUtc;
         public void Advance(TimeSpan delta) => UtcNow = UtcNow.Add(delta);
     }
+
+    /// <summary>Tệp dữ liệu hỏng thì app vẫn mở được, tệp cũ được giữ lại bên cạnh.</summary>
+    [Fact]
+    public async Task DamagedFile_IsSetAside_AndAppStillOpens()
+    {
+        string folder = Directory.CreateTempSubdirectory("vinaflash-hong").FullName;
+        string path = Path.Combine(folder, "vinaflash.db3");
+        byte[] damaged = [.. Enumerable.Repeat((byte)0x5A, 8192)];
+        await File.WriteAllBytesAsync(path, damaged);
+        try
+        {
+            await using (var context = new LocalDbContext(new LocalDatabaseOptions(path)))
+            {
+                var decks = new SqliteDeckRepository(context, new SystemDateTimeProvider());
+                await decks.AddAsync(new VinaFlash.Domain.Entities.Deck { Name = "Sau khi hỏng" });
+                (await decks.GetAllAsync()).Should().Contain(d => d.Name == "Sau khi hỏng");
+                (await context.ClaimAsync(Guid.NewGuid())).Should().BeTrue("phải tải đủ từ máy chủ");
+            }
+
+            string kept = Directory.GetFiles(folder, "vinaflash.db3.hong-*").Should().ContainSingle().Subject;
+            (await File.ReadAllBytesAsync(kept)).Should().Equal(damaged);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }

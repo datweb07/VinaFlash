@@ -220,6 +220,8 @@ public sealed class SettingsPage : VfPage
         if (synced is { } at) _syncTime.Text = string.Format(AppStrings.UpdatedAt, at.ToLocalTime().ToString("HH:mm"));
     }
 
+    private void Toggle(string title, bool value, Func<bool, Task> changed) => Toggle(title, value, on => Safely.Run(() => changed(on)));
+
     private void Toggle(string title, bool value, Action<bool> changed)
     {
         var toggle = new VfToggleSwitch { Label = title, IsToggled = value, VerticalOptions = LayoutOptions.Center };

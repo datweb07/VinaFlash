@@ -1,6 +1,7 @@
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Interfaces;
+using VinaFlash.Application.Validators;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Resources.Strings;
 
@@ -28,6 +29,10 @@ public sealed class AuthPage : VfPage, IQueryAttributable
         _error.IsVisible = false;
         _submit = new PrimaryButton { Command = Safely.Command(async () => await SubmitAsync()) };
         _switch = new OutlinedButton { IsTextOnly = true, Tone = ComponentTone.Accent, Command = new Command(() => SetMode(!_register)) };
+
+        _name.Completed += (_, _) => _email.Focus();
+        _email.Completed += (_, _) => _password.Focus();
+        _password.Completed += (_, _) => Safely.Run(SubmitAsync);
 
         Body.Add(_nameBox);
         Body.Add(Labeled(AppStrings.Email, _email));
@@ -78,21 +83,30 @@ public sealed class AuthPage : VfPage, IQueryAttributable
     {
         if (_submit.IsLoading) return;
         _error.IsVisible = false;
+        var email = (_email.Text ?? string.Empty).Trim();
+        var register = new RegisterRequest(email, _password.Text ?? string.Empty, (_name.Text ?? string.Empty).Trim());
+        var login = new LoginRequest(email, register.Password);
+        // Nói đúng ô nào chưa ổn, từng ô một, không phải chờ máy chủ
+        var check = _register ? new RegisterRequestValidator().Validate(register) : new LoginRequestValidator().Validate(login);
+        if (!check.IsValid)
+        {
+            Show(check.Errors[0].ErrorMessage);
+            return;
+        }
+
         _submit.IsLoading = true;
         foreach (var field in new[] { _name, _email, _password }) field.Unfocus();
         try
         {
             var api = Service<IApiClient>();
-            var email = (_email.Text ?? string.Empty).Trim();
-            var result = _register
-                ? await api.RegisterAsync(new RegisterRequest(email, _password.Text ?? string.Empty, (_name.Text ?? string.Empty).Trim()))
-                : await api.LoginAsync(new LoginRequest(email, _password.Text ?? string.Empty));
+            var result = _register ? await api.RegisterAsync(register) : await api.LoginAsync(login);
 
             if (!result.IsSuccess || result.Value is null)
             {
+                // Máy chủ trục trặc hay thử quá nhiều lần thì không được báo là sai mật khẩu
                 Show(result.ErrorCode == "NETWORK_ERROR" ? AppStrings.NoNetwork
-                    : _register ? result.UserMessage(AppStrings.NoNetwork)
-                    : AppStrings.AuthFailed);
+                    : !_register && result.ErrorCode is ("HTTP_400" or "HTTP_401") ? AppStrings.AuthFailed
+                    : result.UserMessage(AppStrings.NoNetwork));
                 return;
             }
 
