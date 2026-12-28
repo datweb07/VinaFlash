@@ -7,10 +7,11 @@ import { NextIntlClientProvider } from "next-intl";
 import { getFormatter, getLocale, getMessages, getTranslations } from "next-intl/server";
 import { textLink, thick } from "@/components/site/button";
 import { Phone } from "@/components/site/phone";
+import { StoreButton } from "@/components/site/store-button";
 import { Trial } from "@/components/site/trial";
 import { Link } from "@/i18n/navigation";
 import { pageMeta } from "@/lib/seo";
-import { latestOf, platformOf } from "@/lib/platforms";
+import { latestOf, MICROSOFT_STORE, platformOf } from "@/lib/platforms";
 import { getSite } from "@/lib/site";
 import { SYSTEM_NAME } from "@/lib/system-name";
 import { cn } from "@/lib/utils";
@@ -85,7 +86,7 @@ async function Platforms() {
 }
 
 export default async function HomePage() {
-  const [t, locale, request] = await Promise.all([getTranslations("site.home"), getLocale(), headers()]);
+  const [t, labels, locale, request] = await Promise.all([getTranslations("site.home"), getTranslations("site.download"), getLocale(), headers()]);
   const mine = platformOf(request.get("user-agent") ?? "");
   const faq = locale === "en" ? (["english", ...FAQ] as const) : FAQ;
   const link = (href: string) => function To(text: React.ReactNode) { return <Link href={href} className={textLink}>{text}</Link>; };
@@ -95,8 +96,9 @@ export default async function HomePage() {
         <div className="md:py-14">
           <h1 className="text-balance text-[clamp(2.4rem,5.4vw,3.9rem)] font-black leading-[1.14] tracking-[-0.02em]">{t("title")}</h1>
           <p className="mt-5 max-w-[34em] text-lg leading-relaxed sm:text-xl">{t("lead")}</p>
-          <div className="mt-8 flex flex-col items-start gap-x-6 gap-y-4 lg:flex-row lg:items-center">
+          <div className="mt-8 flex flex-col items-start gap-x-6 gap-y-4 lg:flex-row lg:flex-wrap lg:items-center">
             <Link href="/download" className={thick("green", "px-8 py-4 text-lg")}>{t(`get.${mine}`)}</Link>
+            {mine === "windows" && <StoreButton store={MICROSOFT_STORE} label={labels("store", { name: MICROSOFT_STORE.name })} />}
             <Link href="/download" className={textLink}>{t("all")}</Link>
           </div>
           <p className="mt-5 text-[var(--web-soft)]">{t("free")}</p>
@@ -162,7 +164,7 @@ export default async function HomePage() {
               <summary className="flex list-none items-center justify-between gap-4 py-4 text-lg font-bold [&::-webkit-details-marker]:hidden">
                 {t(`faq.${key}.q`)}<ChevronDown className="h-5 w-5 shrink-0 text-[var(--web-soft)] group-open:rotate-180" aria-hidden />
               </summary>
-              <p className="pb-5 leading-relaxed">{t.rich(`faq.${key}.a`, { privacy: link("/privacy"), delete: link("/delete-account"), download: link("/download") })}</p>
+              <p className="pb-5 leading-relaxed">{t.rich(`faq.${key}.a`, { privacy: link("/privacy"), delete: link("/delete-account"), download: link("/download"), store: (text) => <a href={MICROSOFT_STORE.link} className={textLink}>{text}</a> })}</p>
             </details>
           ))}
         </div>

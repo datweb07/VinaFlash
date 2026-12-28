@@ -4,14 +4,15 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Copy, Download } from "lucide-react";
 import { TabPanel, Tabs } from "@/components/ui/tabs";
-import type { PublicPlatform, SiteFile } from "@/lib/platforms";
+import type { PublicPlatform, SiteFile, SiteStore } from "@/lib/platforms";
 import { textLink, thick } from "./button";
+import { StoreButton } from "./store-button";
 
 export interface PlatformView {
   platform: PublicPlatform;
   /** Dòng nhỏ dưới nút: phiên bản, ngày, dung lượng, hệ điều hành cần có. Máy chủ ghép sẵn theo ngôn ngữ. */
   facts: string;
-  files: SiteFile[]; stores: { name: string; link: string }[]; note: string | null; endsOn: string | null;
+  files: SiteFile[]; stores: SiteStore[]; note: string | null; endsOn: string | null;
 }
 
 /** Tệp chính của một hệ máy. Android có thêm tệp cho máy đời cũ, không để làm nút chính. */
@@ -62,7 +63,7 @@ export function DownloadPanel({ views, guess }: { views: PlatformView[]; guess: 
             {mine === "ios" && file && <p className="mb-4 max-w-[60ch] font-bold">{t("iosNote")}</p>}
             <div className="flex flex-wrap items-center gap-4">
               {file && <a href={file.url} className={thick("green", "px-8 py-4 text-lg")}><Download className="h-6 w-6" aria-hidden />{t(`get.${mine}`)}</a>}
-              {view.stores.map((s) => <a key={s.link} href={s.link} className={thick("plain", "px-8 py-4 text-lg")}>{t("store", { name: s.name })}</a>)}
+              {view.stores.map((s) => <StoreButton key={s.link} store={s} label={t("store", { name: s.name })} />)}
             </div>
             <p className="mt-5 text-[var(--web-soft)]">{view.facts}</p>
             {view.note && <p className="mt-2 font-bold">{view.note}</p>}

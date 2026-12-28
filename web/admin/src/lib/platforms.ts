@@ -7,6 +7,13 @@ export interface SiteFile { name: string; url: string; size: number; sha256: str
 export interface SiteRelease { version: string; platform: string; publishedAtUtc: string; notesVi: string | null; notesEn: string | null; files: SiteFile[]; pageUrl: string }
 export interface SitePlatform { platform: PublicPlatform; stage: string; minOs: string | null; testedOs: string | null; endsOn: string | null; noteVi: string | null; noteEn: string | null }
 export interface SiteStore { name: string; platform: string; link: string }
+/** Trang của app trên Microsoft Store. Ghi thẳng ở đây để nút luôn hiện, kể cả khi máy chủ đang ngủ. */
+export const MICROSOFT_STORE: SiteStore = { name: "Microsoft Store", platform: "windows", link: "https://apps.microsoft.com/store/detail/9P0M94CDCJ6Q?cid=DevShareMCLPCS" };
+
+/** Quản trị viên đã tự thêm đúng trang này ở mục Phiên bản thì dùng dòng của họ, không hiện hai nút. */
+export const withMicrosoftStore = (stores: SiteStore[]): SiteStore[] =>
+  stores.some((s) => /9P0M94CDCJ6Q/i.test(s.link)) ? stores : [MICROSOFT_STORE, ...stores];
+
 export interface SiteBanner { textVi: string; textEn: string; link: string | null }
 export interface SiteInfo {
   /** null khi không đọc được danh sách từ đâu cả. */

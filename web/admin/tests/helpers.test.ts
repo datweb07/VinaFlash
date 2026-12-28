@@ -4,7 +4,7 @@ import { legalEn } from "../src/content/legal.en.ts";
 import { legalVi } from "../src/content/legal.vi.ts";
 import { onlyChanges, readNotes } from "../src/lib/notes.ts";
 import { isAdminPath, movedTo, safeNext, splitLocale, withLocale } from "../src/lib/paths.ts";
-import { fromGitHub, guessPlatforms, latestOf, platformOf, siteReader } from "../src/lib/platforms.ts";
+import { fromGitHub, guessPlatforms, latestOf, MICROSOFT_STORE, platformOf, siteReader, withMicrosoftStore } from "../src/lib/platforms.ts";
 
 test("đường dẫn quản trị cũ chuyển sang /admin, giữ phần đuôi và ngôn ngữ", () => {
   assert.equal(movedTo("/users"), "/admin/users");
@@ -98,6 +98,14 @@ test("máy chủ trả lời thì dùng đúng danh sách của máy chủ, kể
   const read = siteReader("http://api", "x/y", async (url) => { if (!url.startsWith("http://api")) github++; return new Response(JSON.stringify(body)); });
   assert.deepEqual(await read(), body);
   assert.equal(github, 0);
+});
+
+test("nút Microsoft Store luôn có, quản trị viên tự thêm thì không bị hai nút", () => {
+  const other = { name: "Khác", platform: "android", link: "https://a.example/x" };
+  const own = { name: "Store", platform: "windows", link: "https://apps.microsoft.com/detail/9p0m94cdcj6q" };
+  assert.deepEqual(withMicrosoftStore([]), [MICROSOFT_STORE]);
+  assert.deepEqual(withMicrosoftStore([other]), [MICROSOFT_STORE, other]);
+  assert.deepEqual(withMicrosoftStore([own]), [own]);
 });
 
 test("cả máy chủ lẫn GitHub đều lỗi thì trang vẫn mở được", async () => {

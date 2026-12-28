@@ -2034,7 +2034,7 @@
         },
         "windows": {
           "q": "Why does Windows show a warning when I install it?",
-          "a": "Because the installer has no paid certificate, not because malware was found. Only download it from the <download>VinaFlash download page</download>, which also lists a code for checking the file."
+          "a": "Because the installer has no paid certificate, not because malware was found. The version in the <store>Microsoft Store</store> does not show this warning. If you use the installer, only download it from the <download>VinaFlash download page</download>, which also lists a code for checking the file."
         },
         "iphone": {
           "q": "Is there an iPhone version?",
@@ -2074,7 +2074,7 @@
       "universal": "File for older Android phones",
       "iosNote": "This is a beta for people who know how to install apps themselves. Read the steps below before downloading.",
       "missing": "There is no version for {system} yet. Choose another platform below.",
-      "store": "Open in {name}",
+      "store": "Get it from {name}",
       "others": "Other platforms",
       "file": "File name and checksum",
       "fileName": "File name",
@@ -2102,6 +2102,7 @@
           "update": "To update, install the new version over the old one. Your lessons and account stay, so there is no need to uninstall."
         },
         "windows": {
+          "store": "The easiest way is to install from the <b>Microsoft Store</b>: there is no warning and it updates by itself. If you use the installer, follow these steps.",
           "s1": "Open the downloaded file and follow the steps on screen.",
           "s2": "Windows may show a blue box saying <b>Windows protected your PC</b>. This is because the file has no paid certificate, not because malware was found.",
           "s3": "If you downloaded it from this page, click <b>More info</b>, then <b>Run anyway</b>."
