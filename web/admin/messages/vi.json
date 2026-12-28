@@ -2034,7 +2034,7 @@
         },
         "windows": {
           "q": "Vì sao Windows hiện cảnh báo khi cài?",
-          "a": "Vì tệp cài chưa có chứng thư số trả phí, không phải vì phát hiện mã độc. Bạn chỉ nên tải từ <download>trang tải của VinaFlash</download>, ở đó có mã để kiểm tra tệp."
+          "a": "Vì tệp cài chưa có chứng thư số trả phí, không phải vì phát hiện mã độc. Cài từ <store>Microsoft Store</store> thì không có cảnh báo này. Nếu dùng tệp cài, bạn chỉ nên tải từ <download>trang tải của VinaFlash</download>, ở đó có mã để kiểm tra tệp."
         },
         "iphone": {
           "q": "Có bản cho iPhone không?",
@@ -2074,7 +2074,7 @@
       "universal": "Tệp cho máy Android đời cũ",
       "iosNote": "Bản thử nghiệm, dành cho người biết tự cài. Đọc hướng dẫn bên dưới trước khi tải.",
       "missing": "{system} chưa có bản để tải. Bạn chọn hệ máy khác bên dưới.",
-      "store": "Mở trong {name}",
+      "store": "Tải từ {name}",
       "others": "Tải cho máy khác",
       "file": "Tên tệp và mã kiểm tra",
       "fileName": "Tên tệp",
@@ -2102,6 +2102,7 @@
           "update": "Khi có bản mới, cài đè lên bản cũ. Bài học và tài khoản vẫn còn, không cần gỡ."
         },
         "windows": {
+          "store": "Cách dễ nhất là cài từ <b>Microsoft Store</b>: không hiện cảnh báo và tự cập nhật. Nếu dùng tệp cài, bạn làm theo các bước sau.",
           "s1": "Mở tệp vừa tải và làm theo hướng dẫn trên màn hình.",
           "s2": "Windows có thể hiện bảng xanh <b>Windows protected your PC</b> vì tệp chưa có chứng thư số trả phí, không phải vì phát hiện mã độc.",
           "s3": "Nếu bạn tải đúng từ trang này, bấm <b>More info</b> rồi <b>Run anyway</b>."

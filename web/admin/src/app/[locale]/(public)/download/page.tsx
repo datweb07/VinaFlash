@@ -7,6 +7,7 @@ import QRCode from "qrcode";
 import { Notes } from "@/components/notes";
 import { textLink } from "@/components/site/button";
 import { DownloadPanel, GuideTabs, type PlatformView } from "@/components/site/download-panel";
+import { StoreButton } from "@/components/site/store-button";
 import { onlyChanges } from "@/lib/notes";
 import { withLocale } from "@/lib/paths";
 import { GITHUB_REPO, siteUrl } from "@/lib/public-config";
@@ -71,7 +72,7 @@ export default async function DownloadPage({ searchParams }: Props) {
   const fileOf = (platform: PublicPlatform, fallback: string) => latestOf(site.releases, platform)?.files[0]?.name ?? fallback;
   const guides = [
     { platform: "android" as const, body: <><Steps items={[t("guide.android.s1"), t.rich("guide.android.s2", { b }), t.rich("guide.android.s3", { b })]} /><p>{t("guide.android.update")}</p></> },
-    { platform: "windows" as const, body: <><Steps items={[t("guide.windows.s1"), t.rich("guide.windows.s2", { b }), t.rich("guide.windows.s3", { b })]} />{check(`Get-FileHash .\\${fileOf("windows", "VinaFlash-Setup.exe")}`)}</> },
+    { platform: "windows" as const, body: <><p>{t.rich("guide.windows.store", { b })}</p><Steps items={[t("guide.windows.s1"), t.rich("guide.windows.s2", { b }), t.rich("guide.windows.s3", { b })]} />{check(`Get-FileHash .\\${fileOf("windows", "VinaFlash-Setup.exe")}`)}</> },
     { platform: "macos" as const, body: <>
       <p>{t("guide.mac.need")}</p>
       <Pictures name="mac" label={step} steps={(["s1", "s2", "s3", "s4"] as const).map((k) => t.rich(`guide.mac.${k}`, { b }))} />
@@ -102,8 +103,12 @@ export default async function DownloadPage({ searchParams }: Props) {
             <h1 className="text-3xl font-black leading-tight sm:text-5xl">{t("title")}</h1>
             {locale === "en" && <p className="mt-3 text-lg">{t("vietnamese")}</p>}
           </div>
-          {any ? <DownloadPanel views={views} guess={guess} />
-            : <p>{site.releases ? t("empty") : t.rich("offline", { link: (text) => <a href={`https://github.com/${GITHUB_REPO}/releases`} className={textLink}>{text}</a> })}</p>}
+          {site.releases && any ? <DownloadPanel views={views} guess={guess} /> : (
+            <>
+              <p>{site.releases ? t("empty") : t.rich("offline", { link: (text) => <a href={`https://github.com/${GITHUB_REPO}/releases`} className={textLink}>{text}</a> })}</p>
+              <div className="flex flex-wrap gap-4">{site.stores.map((s) => <StoreButton key={s.link} store={s} label={t("store", { name: s.name })} />)}</div>
+            </>
+          )}
         </div>
 
         {qr && (
