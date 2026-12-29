@@ -1,0 +1,6 @@
+khoa_api.txt
+tri_nho*.json
+nguoi_nha.json
+.venv/
+__pycache__/
+models/

@@ -1,0 +1,10 @@
+anthropic>=2.25
+opencv-python>=4.9,<5
+numpy
+pillow
+SpeechRecognition>=3.14
+sounddevice
+piper-tts>=1.9,<2
+edge-tts>=7
+pygame-ce
+luma.oled; sys_platform == "linux"
