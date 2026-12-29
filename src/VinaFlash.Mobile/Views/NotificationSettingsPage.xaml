@@ -181,7 +181,7 @@
                                             </Label>
                                             <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                                             <Label Text="{Binding Body}" Style="{StaticResource VfCaption}" />
-                                            <Label Text="{Binding SentAtUtc, StringFormat='{0:HH:mm dd/MM/yyyy}'}" Style="{StaticResource VfCaption}" />
+                                            <Label Text="{Binding SentAtUtc, Converter={StaticResource LocalTimeConverter}, StringFormat='{0:HH:mm dd/MM/yyyy}'}" Style="{StaticResource VfCaption}" />
                                         </VerticalStackLayout>
                                     </components:SurfaceCard>
                                 </DataTemplate>

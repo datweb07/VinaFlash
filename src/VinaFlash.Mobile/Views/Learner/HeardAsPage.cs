@@ -5,6 +5,7 @@ using VinaFlash.Application.Speaking;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Mobile.Services;
+using VinaFlash.Mobile.Services.Speaking;
 
 namespace VinaFlash.Mobile.Views;
 
@@ -56,6 +57,7 @@ public sealed class HeardAsPage : RoundPage
     {
         int total = ListenTurns + (_ears.IsNativeSpeechSupported ? SpeakWords : 0);
         Progress(turn, total);
+        if (turn == 0) _ears.Prepare();
         if (turn == ListenTurns)
         {
             Safely.Run(() => ListenedAsync(set, right));
@@ -99,6 +101,7 @@ public sealed class HeardAsPage : RoundPage
         var views = new List<View> { Styled(AppStrings.DocCauNay, "VfHeading"), new SurfaceCard { Content = new VerticalStackLayout { Spacing = DesignTokens.Space8, Children = { Styled(HeardAs.Carrier(word.Word), "VfDisplay"), Styled(word.Meaning, "VfBody"), SpeakButton(HeardAs.Carrier(word.Word)) } } } };
         if (last is not null) views.Add(Heard(set, last));
         var level = new VfProgressBar { IsVisible = false, Tone = ComponentTone.Accent };
+        var stop = new OutlinedButton { Text = AppStrings.NoiXong, IsVisible = false, Command = Safely.Command(_ears.StopAsync) };
         PrimaryButton talk = null!;
         talk = new PrimaryButton
         {
@@ -107,10 +110,26 @@ public sealed class HeardAsPage : RoundPage
             {
                 Speech.Stop();
                 talk.IsEnabled = false;
-                talk.Text = AppStrings.MayDangNghe;
+                talk.Text = HeardWords.WordsOnly ? AppStrings.DangMoMicro : AppStrings.MayDangNghe;
                 level.IsVisible = true;
-                var result = await _ears.RecognizeOnceAsync("en-US", 8, v => MainThread.BeginInvokeOnMainThread(() => level.Progress = v));
-                if (result.ErrorCode is "MICROPHONE_PERMISSION_DENIED" or "SPEECH_SERVICE_UNAVAILABLE")
+                stop.IsVisible = HeardWords.WordsOnly;
+                var result = await _ears.RecognizeOnceAsync("en-US", 8, v => MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    if (level.IsVisible) talk.Text = AppStrings.MayDangNghe;
+                    level.Progress = v;
+                }), choices: HeardAs.Choices(set));
+                if (HeardWords.WordsOnly && (result.ErrorCode == "CANCELLED" || (HeardWords.IsMicTrouble(result) && result.ErrorCode is not ("MICROPHONE_PERMISSION_DENIED" or "MIC_MISSING"))))
+                {
+                    // Không phải lỗi đọc: giữ nguyên lượt này để thử lại. Bấm Bỏ qua thì trang đã sang từ khác rồi
+                    if (Shell.Current.CurrentPage != this || talk.Window is null) return;
+                    Toast(result.ErrorMessage ?? AppStrings.MayChuaNgheRo, ToastTone.Error);
+                    Speak(set, words, at, attempt, heard, last);
+                    return;
+                }
+
+                if (HeardWords.WordsOnly && result.PermissionDeniedPermanently
+                    && await Service<IVfDialogService>().ConfirmAsync(AppStrings.CapQuyenMicroDeLuyenNoi, result.ErrorMessage!, AppStrings.MoCaiDatDeBatQuyen, AppStrings.Later)) HeardWords.OpenMicSettings();
+                if (result.ErrorCode is "MICROPHONE_PERMISSION_DENIED" or "SPEECH_SERVICE_UNAVAILABLE" or "MIC_MISSING")
                 {
                     Toast(result.ErrorMessage ?? AppStrings.MayChuaNgheRo, ToastTone.Error);
                     await FinishAsync(set, heard);
@@ -131,12 +150,14 @@ public sealed class HeardAsPage : RoundPage
                 else
                 {
                     Haptic.Play(HapticEffect.Select);
-                    Speak(set, words, at, attempt + 1, heard, verdict);
+                    // Máy không nghe ra khác với đọc sai: không tính vào ba lượt
+                    Speak(set, words, at, HeardWords.WordsOnly && verdict.Result == HeardResult.Unclear ? attempt : attempt + 1, heard, verdict);
                 }
             })
         };
         views.Add(level);
         views.Add(talk);
+        views.Add(stop);
         views.Add(new OutlinedButton { Text = AppStrings.BoQuaTuNay, IsTextOnly = true, Command = new Command(() => { _ = _ears.CancelAsync(); Speak(set, words, at + 1, 1, heard, null); }) });
         Show([.. views]);
     }

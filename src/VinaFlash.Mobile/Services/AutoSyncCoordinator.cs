@@ -39,6 +39,11 @@ public sealed class AutoSyncCoordinator : IAutoSyncCoordinator, IDisposable
     private readonly DebouncedRunner _runner;
     private bool _isMonitoring;
 
+    // Có mạng nhưng máy chủ đang ngủ hoặc trục trặc thì Windows không báo gì. App trên máy tính hay để mở cả ngày
+    // nên tự gửi lại, thưa dần rồi thôi; lần học sau hoặc lần mở sau vẫn gửi tiếp
+    private static readonly TimeSpan[] RetryAfter = [TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(15)];
+    private int _failures;
+
     public AutoSyncCoordinator(
         ISyncService syncService,
         ITokenStorageService tokenStorage,
@@ -82,7 +87,9 @@ public sealed class AutoSyncCoordinator : IAutoSyncCoordinator, IDisposable
 
         try
         {
-            await _syncService.SyncNowAsync(ct).ConfigureAwait(false);
+            var summary = await _syncService.SyncNowAsync(ct).ConfigureAwait(false);
+            if (summary.IsSuccess) _failures = 0;
+            else if (ThisDevice.IsDesktop && _failures < RetryAfter.Length) _runner.Schedule(RetryAfter[_failures++]);
 
             // Best-effort cập nhật nội dung khóa học mới nhất theo ETag
             var courses = await _learningRepository.GetCoursesAsync(ct).ConfigureAwait(false);

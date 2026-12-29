@@ -94,6 +94,49 @@ public sealed class Admin2IntegrationTests : IClassFixture<VinaFlashApiFactory>
         }
     }
 
+    /// <summary>Trước đây sửa giá thành số âm thì máy chủ tự lưu 0, tức là cho không món đồ.</summary>
+    [Fact]
+    public async Task BadAdminInput_IsRefused_AndChangesNothing()
+    {
+        var (admin, _) = await CreateUserAsync(isAdmin: true);
+        string code = $"item_{Guid.NewGuid():N}";
+        object Item(string name = "Món thử", int price = 25, int currency = 0, int? maxPerUser = 1) =>
+            new { code, name, description = "", category = 4, currency, price, maxPerUser, isActive = true, sortOrder = 1 };
+
+        var created = await admin.PostAsJsonAsync("/api/admin/economy/shop-items", Item());
+        created.StatusCode.Should().Be(HttpStatusCode.Created);
+        string id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
+
+        foreach (object bad in new[] { Item(price: -5), Item(name: " "), Item(name: new string('x', 5000)), Item(currency: 9), Item(maxPerUser: -1) })
+        {
+            (await admin.PutAsJsonAsync($"/api/admin/economy/shop-items/{id}", bad)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var saved = await scope.ServiceProvider.GetRequiredService<AppDbContext>().ShopItems.AsNoTracking().SingleAsync(i => i.Code == code);
+            (saved.Name, saved.Price).Should().Be(("Món thử", 25));
+        }
+
+        var nobody = await admin.PostAsJsonAsync("/api/admin/economy/adjust", new { userId = Guid.NewGuid(), currency = 1, deltaAmount = 5, reason = "không có ai" });
+        nobody.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        var tooLong = await admin.PostAsJsonAsync("/api/admin/campaigns", new { title = "Thử", body = new string('x', 5000), audienceSegment = "All" });
+        tooLong.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        object Event(string name = "Sự kiện thử", string zone = "Asia/Ho_Chi_Minh") => new
+        {
+            code = $"event_{Guid.NewGuid():N}", name, description = "", timeZoneId = zone, priority = 1, status = 0,
+            startsAtUtc = DateTime.UtcNow, endsAtUtc = DateTime.UtcNow.AddDays(1), currencyCode = "star", currencyName = "Sao", currencyEmoji = "",
+            bannerTitle = "Biển", bannerSubtitle = "", accentHexLight = "#1D4ED8", accentHexDark = "#60A5FA",
+            surfaceTintHexLight = "#EFF6FF", surfaceTintHexDark = "#1F2937", mascotHatKey = "none", soundThemeKey = "none"
+        };
+        (await admin.PostAsJsonAsync("/api/admin/events", Event())).StatusCode.Should().Be(HttpStatusCode.Created);
+        foreach (object bad in new[] { Event(name: " "), Event(name: new string('x', 5000)), Event(zone: "Mars/One") })
+        {
+            (await admin.PostAsJsonAsync("/api/admin/events", bad)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+    }
+
     [Fact]
     public async Task EconomyAdjust_SupportRestoreStreak_Campaign_AndFunnel_ShouldRecordAuditLogs()
     {

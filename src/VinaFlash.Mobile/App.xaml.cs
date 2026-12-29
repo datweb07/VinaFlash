@@ -67,6 +67,9 @@ public partial class App : Microsoft.Maui.Controls.Application
         // Tự động đồng bộ & khởi động lớp overlay ăn mừng toàn ứng dụng
         window.Created += (_, _) =>
         {
+#if WINDOWS
+            Platforms.Windows.Speech.Microphone.CloseWhenAway(IPlatformApplication.Current!.Services.GetRequiredService<VinaFlash.Application.Effects.SoundGate>());
+#endif
             _autoSync.StartMonitoring();
 #if VF_APPLE
             Platforms.Apple.Screen.FollowTheme();
@@ -75,6 +78,8 @@ public partial class App : Microsoft.Maui.Controls.Application
 #if WINDOWS
             Platforms.Windows.WindowsKeys.Attach(window);
             Platforms.Windows.CaptureHotkey.Attach(window);
+            // Mở sẵn các tiếng khi app đã vẽ xong, để tiếng đầu tiên ở màn nào cũng kêu
+            Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(3), IPlatformApplication.Current!.Services.GetRequiredService<Services.Rewards.ISoundEffectService>().Preload);
 #endif
 #if DEBUG || VF_LAB
             Views.DevTools.LabScript.Start();

@@ -84,19 +84,33 @@ public sealed record SpeakingFeatureSettings
 
 /// <summary>
 /// Interface trừu tượng cho bộ nhận dạng giọng nói (STT) ở tầng Application.
-/// Cho phép hoán đổi dễ dàng giữa Android SpeechRecognizer, Windows fallback hoặc nhà cung cấp Cloud.
+/// Cho phép hoán đổi giữa bộ nhận giọng của Android, của Apple và Vosk trên Windows.
 /// </summary>
 public interface ISpeechRecognizer
 {
     bool IsNativeSpeechSupported { get; }
 
+    /// <param name="choices">
+    /// Chỉ cho máy chọn trong các câu này hoặc "từ khác". Dùng khi phân biệt nhóm từ gần giống; bài luyện nói thì để trống,
+    /// vì máy biết trước đáp án sẽ khen cả người đọc sai. Nền tảng nào không làm được thì bỏ qua.
+    /// </param>
     Task<SpeechRecognitionResult> RecognizeOnceAsync(
         string locale = "en-US",
         int timeoutSeconds = 12,
         Action<double>? onRmsLevelChanged = null,
-        CancellationToken ct = default);
+        CancellationToken ct = default,
+        IReadOnlyList<string>? choices = null);
 
+    /// <summary>Bỏ lượt nghe: rời trang, gác máy.</summary>
     Task CancelAsync();
+
+    /// <summary>Người học bấm dừng vì đã nói xong: chấm phần đã nghe được. Nền tảng nào không tách được thì bỏ lượt nghe.</summary>
+    Task StopAsync() => CancelAsync();
+
+    /// <summary>Người học vừa vào chỗ luyện nói: nạp sẵn những gì cần để lượt đầu không phải chờ.</summary>
+    void Prepare()
+    {
+    }
 }
 
 /// <summary>

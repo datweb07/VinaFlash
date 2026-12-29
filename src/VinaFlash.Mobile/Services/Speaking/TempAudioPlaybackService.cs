@@ -1,5 +1,12 @@
 using VinaFlash.Application.Effects;
+#if WINDOWS
+// Plugin.Maui.Audio không nạp được trên Windows
+using VinaFlash.Mobile.Platforms.Windows.Speech;
+using IAudioPlayer = VinaFlash.Mobile.Platforms.Windows.Speech.WindowsClip;
+using IAudioRecorder = VinaFlash.Mobile.Platforms.Windows.Speech.WindowsRecorder;
+#else
 using Plugin.Maui.Audio;
+#endif
 
 namespace VinaFlash.Mobile.Services.Speaking;
 
@@ -11,6 +18,9 @@ public interface ITempAudioPlaybackService
 {
     bool IsRecording { get; }
     bool HasRecording { get; }
+
+    /// <summary>Vì sao lần thu vừa rồi không bắt đầu được, nếu biết.</summary>
+    string? Problem => null;
 
     Task<bool> StartTempRecordingAsync();
     Task<bool> StopTempRecordingAsync();
@@ -25,13 +35,23 @@ public sealed class MauiTempAudioPlaybackService(SoundGate gate) : ITempAudioPla
     private IAudioPlayer? _player;
     private string? _tempFilePath;
 
+    public string? Problem { get; private set; }
+
     public bool IsRecording => _recorder?.IsRecording == true;
     public bool HasRecording => !string.IsNullOrWhiteSpace(_tempFilePath) && File.Exists(_tempFilePath);
 
     public async Task<bool> StartTempRecordingAsync()
     {
+        Problem = null;
         try
         {
+#if WINDOWS
+            if (await MicAccess.AskAsync() is { } refused)
+            {
+                Problem = refused.ErrorMessage;
+                return false;
+            }
+#else
             var status = await Permissions.CheckStatusAsync<Permissions.Microphone>();
             if (status != PermissionStatus.Granted)
             {
@@ -41,14 +61,27 @@ public sealed class MauiTempAudioPlaybackService(SoundGate gate) : ITempAudioPla
                     return false;
                 }
             }
+#endif
 
             ClearTempRecording();
             _tempFilePath = Path.Combine(AppFolders.Cache, $"vf_speaking_tmp_{Guid.NewGuid():N}.wav");
             _recorder = AudioManager.Current.CreateRecorder();
+#if WINDOWS
+            _quiet = gate.Listen();
+#else
             _quiet = gate.Hold();
+#endif
             await _recorder.StartAsync(_tempFilePath);
             return true;
         }
+#if WINDOWS
+        catch (MicException ex)
+        {
+            Problem = MicAccess.Explain(ex.Problem).ErrorMessage;
+            ClearTempRecording();
+            return false;
+        }
+#endif
         catch
         {
             ClearTempRecording();
@@ -87,6 +120,9 @@ public sealed class MauiTempAudioPlaybackService(SoundGate gate) : ITempAudioPla
         try
         {
             StopPlayback();
+#if WINDOWS
+            if (gate.IsListening) return;
+#endif
             var stream = File.OpenRead(_tempFilePath);
             _player = AudioManager.Current.CreatePlayer(stream);
             _player.PlaybackEnded += (_, _) =>

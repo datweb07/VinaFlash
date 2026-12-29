@@ -398,7 +398,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
         if (line is not null) line.IsTranslated = !line.IsTranslated;
     }
 
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = MauiTextToSpeechService.CanRestart)]
     private async Task SpeakLineAsync(string? textEn)
     {
         if (string.IsNullOrWhiteSpace(textEn)) return;

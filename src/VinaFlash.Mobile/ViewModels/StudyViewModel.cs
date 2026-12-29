@@ -229,7 +229,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = MauiTextToSpeechService.CanRestart)]
     private async Task SpeakWordAsync()
     {
         if (CurrentCard is null)
@@ -240,7 +240,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
         await _ttsService.SpeakAsync(CurrentCard.FrontText);
     }
 
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = MauiTextToSpeechService.CanRestart)]
     private async Task SpeakExampleAsync()
     {
         if (CurrentCard is null || string.IsNullOrWhiteSpace(CurrentCard.ExampleSentence))

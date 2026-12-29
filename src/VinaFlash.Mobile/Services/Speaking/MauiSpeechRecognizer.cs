@@ -8,7 +8,7 @@ namespace VinaFlash.Mobile.Services.Speaking;
 /// Triển khai <see cref="ISpeechRecognizer"/> theo Phương án (a):
 /// - Android: sử dụng Android.Speech.SpeechRecognizer sẵn có (miễn phí, xin quyền micro có giải thích trước).
 /// - iPhone, iPad, Mac: bộ nhận dạng của Apple, ưu tiên xử lý ngay trên máy.
-/// - Windows: báo hỗ trợ fallback nhập tay/giả lập để dễ kiểm thử toàn bộ luồng Speaking.
+/// - Windows: Vosk chạy ngay trong máy, không cần mạng (Platforms/Windows/Speech).
 /// </summary>
 public sealed class MauiSpeechRecognizer : ISpeechRecognizer
 {
@@ -18,6 +18,19 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
 
 #if ANDROID
     private Android.Speech.SpeechRecognizer? _androidRecognizer;
+#elif WINDOWS
+    private Platforms.Windows.Speech.WindowsListener? _listener;
+
+    public void Prepare()
+    {
+        if (IsNativeSpeechSupported) _ = Platforms.Windows.Speech.VoskEars.WarmAsync();
+    }
+
+    public Task StopAsync()
+    {
+        _listener?.Finish();
+        return Task.CompletedTask;
+    }
 #endif
 
     public MauiSpeechRecognizer(IVfDialogService dialogService, SoundGate gate)
@@ -34,6 +47,8 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
             return Android.Speech.SpeechRecognizer.IsRecognitionAvailable(Android.App.Application.Context);
 #elif VF_APPLE
             return Platforms.Apple.AppleListener.IsSupported;
+#elif WINDOWS
+            return Platforms.Windows.Speech.VoskEars.Installed;
 #else
             return false;
 #endif
@@ -44,7 +59,8 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
         string locale = "en-US",
         int timeoutSeconds = 12,
         Action<double>? onRmsLevelChanged = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        IReadOnlyList<string>? choices = null)
     {
 #if ANDROID
         var permissionResult = await EnsureMicrophonePermissionAsync();
@@ -134,6 +150,13 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
             "" => new SpeechRecognitionResult(false, string.Empty, "NO_MATCH", AppStrings.KhongNgheThayGiongNoiHay),
             _ => new SpeechRecognitionResult(true, heard)
         };
+#elif WINDOWS
+        if (!IsNativeSpeechSupported) return new SpeechRecognitionResult(false, string.Empty, "FALLBACK_MANUAL_INPUT", AppStrings.NhanDangGiongNoiTrucTiep);
+        await CancelAsync();
+        if (await Platforms.Windows.Speech.MicAccess.AskAsync(_dialogService) is { } refused) return refused;
+        var turn = _activeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var listener = _listener = new Platforms.Windows.Speech.WindowsListener(_gate);
+        return await listener.ListenAsync(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 3, 60)), choices, onRmsLevelChanged, turn.Token);
 #else
         await Task.CompletedTask;
         return new SpeechRecognitionResult(

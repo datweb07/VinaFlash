@@ -2,6 +2,8 @@ using VinaFlash.Application.Characters;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Speaking;
 using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Mobile.Services;
+using VinaFlash.Mobile.Services.Speaking;
 using VinaFlash.Mobile.ViewModels;
 
 namespace VinaFlash.Mobile.Components;
@@ -21,8 +23,10 @@ public sealed class CallView : Grid
     private readonly Label _name = Line("VfTitle"), _state = Line("VfLabel"), _mine = Line("VfCaption");
     private readonly SpokenLabel _caption = new() { HorizontalTextAlignment = TextAlignment.Center };
     private readonly PrimaryButton _action = new();
+    private readonly VfProgressBar _level = new() { IsVisible = false, Tone = ComponentTone.Accent, MaximumWidthRequest = 240 };
     private CancellationTokenSource? _call;
     private CancellationTokenSource? _line;
+    private bool _hearing;
 
     public CallView(AiTutorViewModel talk, ITextToSpeechService voice, ISpeechRecognizer ears)
     {
@@ -38,7 +42,7 @@ public sealed class CallView : Grid
         this.Add(new VerticalStackLayout { Spacing = DesignTokens.Space4, Children = { _name, _state } });
         this.Add(new ScrollView
         {
-            Content = new VerticalStackLayout { Spacing = DesignTokens.Space16, VerticalOptions = LayoutOptions.Center, Children = { friend, _caption, _mine } }
+            Content = new VerticalStackLayout { Spacing = DesignTokens.Space16, VerticalOptions = LayoutOptions.Center, Children = { friend, _level, _caption, _mine } }
         }, 0, 1);
         _action.Command = Safely.Command(async () =>
         {
@@ -63,6 +67,7 @@ public sealed class CallView : Grid
         _name.Text = member.Name;
         _mine.Text = string.Empty;
         IsVisible = true;
+        _ears.Prepare();
         var call = _call = new CancellationTokenSource();
         string? why = null;
         try
@@ -99,9 +104,18 @@ public sealed class CallView : Grid
         for (int quiet = 0; ;)
         {
             ct.ThrowIfCancellationRequested();
-            Show(AppStrings.DangNgheBan, CastMood.Listen, AppStrings.DangNghe, false);
-            var heard = await _ears.RecognizeOnceAsync("en-US", 12, ct: ct);
+            _hearing = HeardWords.WordsOnly;
+            Show(_hearing ? AppStrings.DangMoMicro : AppStrings.DangNgheBan, CastMood.Listen, _hearing ? AppStrings.NoiXong : AppStrings.DangNghe, _hearing);
+            var heard = await _ears.RecognizeOnceAsync("en-US", 12, _hearing ? level => MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (!_hearing) return;
+                _state.Text = AppStrings.DangNgheBan;
+                _level.IsVisible = true;
+                _level.Progress = level;
+            }) : null, ct);
+            _hearing = _level.IsVisible = false;
             ct.ThrowIfCancellationRequested();
+            if (HeardWords.WordsOnly && (heard.ErrorCode == "CANCELLED" || HeardWords.IsMicTrouble(heard))) return heard.ErrorMessage;
             if (!heard.IsSuccess || string.IsNullOrWhiteSpace(heard.Transcript))
             {
                 if (heard.PermissionDeniedPermanently) return heard.ErrorMessage;
@@ -131,6 +145,12 @@ public sealed class CallView : Grid
 
     private void Interrupt()
     {
+        if (_hearing)
+        {
+            Safely.Run(_ears.StopAsync);
+            return;
+        }
+
         _line?.Cancel();
         _voice.Stop();
     }

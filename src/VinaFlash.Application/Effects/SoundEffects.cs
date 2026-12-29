@@ -141,7 +141,8 @@ public sealed class SoundMixer(int maxVoices = 3)
 /// <summary>Cổng im lặng: đang đọc mẫu, đang thu âm hoặc app ở nền thì không có hiệu ứng âm thanh nào.</summary>
 public sealed class SoundGate
 {
-    private int _holds;
+    private int _holds, _listening;
+    private long _soundEndsAt;
     private volatile bool _background;
 
     public bool IsMuted => _background || Volatile.Read(ref _holds) > 0;
@@ -149,10 +150,37 @@ public sealed class SoundGate
     /// <summary>Báo khi bắt đầu im lặng để dừng những tiếng đang kêu dở.</summary>
     public event Action? Muted;
 
+    /// <summary>Báo khi micro sắp mở, để cả giọng đọc và bản thu đang phát cũng dừng.</summary>
+    public event Action? ListeningStarted;
+
+    /// <summary>Báo khi app vừa bị thu nhỏ: micro phải đóng ngay.</summary>
+    public event Action? WentToBackground;
+
+    public bool IsBackground => _background;
+
+    /// <summary>Micro đang mở: không tiếng nào được phát ra, kể cả giọng đọc.</summary>
+    public bool IsListening => Volatile.Read(ref _listening) > 0;
+
     public void SetAppActive(bool active)
     {
         _background = !active;
-        if (!active) Muted?.Invoke();
+        if (active) return;
+        Muted?.Invoke();
+        WentToBackground?.Invoke();
+    }
+
+    /// <summary>Ghi lại một hiệu ứng vừa kêu, để micro biết phải đợi bao lâu.</summary>
+    public void NotePlaying(double milliseconds, long now) => Volatile.Write(ref _soundEndsAt, Math.Max(Volatile.Read(ref _soundEndsAt), now + (long)milliseconds));
+
+    /// <summary>Còn bao nhiêu mili giây nữa thì hiệu ứng đang kêu mới dứt.</summary>
+    public int MillisecondsUntilQuiet(long now) => (int)Math.Clamp(Volatile.Read(ref _soundEndsAt) - now, 0, 600);
+
+    /// <summary>Như <see cref="Hold"/>, và chặn thêm giọng đọc. Dùng trong lúc micro mở.</summary>
+    public IDisposable Listen()
+    {
+        Interlocked.Increment(ref _listening);
+        ListeningStarted?.Invoke();
+        return new Release(this, Hold());
     }
 
     /// <summary>Giữ im lặng tới khi hủy đối tượng trả về. Gọi chồng nhau được.</summary>
@@ -163,13 +191,21 @@ public sealed class SoundGate
         return new Release(this);
     }
 
-    private sealed class Release(SoundGate gate) : IDisposable
+    private sealed class Release(SoundGate gate, IDisposable? hold = null) : IDisposable
     {
         private int _done;
 
         public void Dispose()
         {
-            if (Interlocked.Exchange(ref _done, 1) == 0) Interlocked.Decrement(ref gate._holds);
+            if (Interlocked.Exchange(ref _done, 1) != 0) return;
+            if (hold is null)
+            {
+                Interlocked.Decrement(ref gate._holds);
+                return;
+            }
+
+            Interlocked.Decrement(ref gate._listening);
+            hold.Dispose();
         }
     }
 }

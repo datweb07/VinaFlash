@@ -77,7 +77,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
     private readonly ITempAudioPlaybackService _tempAudio;
     private readonly IReduceMotionService _reduceMotion;
 
-    private int _currentIndex;
+    private int _currentIndex, _misses;
     private CancellationTokenSource? _countdownCts;
 
     public WaveformDrawable Waveform { get; } = new();
@@ -131,8 +131,10 @@ public sealed partial class ShadowingViewModel : BaseViewModel
     [ObservableProperty]
     private bool _permissionDeniedPermanently;
 
-    /// <summary>Máy tính Windows không thu âm: đừng mời bấm một nút chỉ để báo là không làm được.</summary>
+    /// <summary>Máy không thu âm được thì đừng mời bấm một nút chỉ để báo là không làm được.</summary>
     public bool CanRecord => _speechRecognizer.IsNativeSpeechSupported;
+
+    public string TypeInsteadText => CanRecord && HeardWords.WordsOnly ? AppStrings.MayNgheChuaRaThiGo : AppStrings.MayNayChuaHoTroGhi;
 
     public string MicButtonText => IsListening ? AppStrings.DungNghe : AppStrings.NhanDeLapLai;
     public string RecordSampleButtonText => IsRecordingSample ? AppStrings.DungGhiAmNgheLai : AppStrings.GhiAmDeNgheLaiGiong;
@@ -154,6 +156,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         Title = AppStrings.PracticeSpeak;
         ShowManualFallback = !speechRecognizer.IsNativeSpeechSupported;
         LoadCurrentPrompt();
+        _speechRecognizer.Prepare();
     }
 
     partial void OnIsListeningChanged(bool value) => OnPropertyChanged(nameof(MicButtonText));
@@ -170,6 +173,8 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         WordScores.Clear();
         RecognizedText = string.Empty;
         ManualTranscriptInput = string.Empty;
+        _misses = 0;
+        ShowManualFallback = !CanRecord;
 
         var item = BuiltInPrompts[_currentIndex];
         ProgressText = $"{_currentIndex + 1} / {BuiltInPrompts.Count}";
@@ -199,11 +204,18 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = HeardWords.CanStop)]
     private async Task ToggleListenAsync()
     {
         if (IsListening)
         {
+            if (HeardWords.WordsOnly)
+            {
+                // Lượt nghe đang chạy tự chấm phần đã nghe rồi tự dọn
+                await _speechRecognizer.StopAsync();
+                return;
+            }
+
             await _speechRecognizer.CancelAsync();
             StopCountdown();
             IsListening = false;
@@ -222,7 +234,9 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         IsListening = true;
         Waveform.ReduceMotion = _reduceMotion.IsReduceMotionEnabled;
         Waveform.IsListening = true;
-        StartCountdown(12);
+        bool open = !HeardWords.WordsOnly;
+        if (open) StartCountdown(12);
+        else CountdownText = AppStrings.DangMoMicro;
 
         try
         {
@@ -233,6 +247,14 @@ public sealed partial class ShadowingViewModel : BaseViewModel
                 {
                     MainThread.BeginInvokeOnMainThread(() =>
                     {
+                        if (!IsListening) return;
+                        if (!open)
+                        {
+                            // Micro mở thật rồi mới đếm giờ và mời nói
+                            open = true;
+                            StartCountdown(12);
+                        }
+
                         Waveform.Advance(level);
                         RequestWaveformInvalidate?.Invoke();
                     });
@@ -240,16 +262,16 @@ public sealed partial class ShadowingViewModel : BaseViewModel
 
             if (!stt.IsSuccess)
             {
-                ErrorMessage = UserMessageMapper.For(null, stt.ErrorMessage, AppStrings.ChuaNgheRoBanThuLai);
+                ErrorMessage = HeardWords.Why(stt, AppStrings.ChuaNgheRoBanThuLai);
                 PermissionDeniedPermanently = stt.PermissionDeniedPermanently;
-                if (stt.ErrorCode is "FALLBACK_MANUAL_INPUT" or "SPEECH_SERVICE_UNAVAILABLE")
+                if (HeardWords.NeedsTyping(stt) || Missed(stt.ErrorCode != "CANCELLED"))
                 {
                     ShowManualFallback = true;
                 }
                 return;
             }
 
-            await EvaluateTranscriptAsync(stt.Transcript);
+            if (!await EvaluateTranscriptAsync(stt.Transcript) && Missed(true)) ShowManualFallback = true;
         }
         finally
         {
@@ -271,8 +293,11 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         }
 
         ErrorMessage = null;
-        await EvaluateTranscriptAsync(ManualTranscriptInput);
+        await EvaluateTranscriptAsync(ManualTranscriptInput, typed: true);
     }
+
+    /// <summary>Đếm lượt không qua; đủ số lượt thì mời gõ. Chỉ Windows, nơi máy hay nghe nhầm hơn.</summary>
+    private bool Missed(bool counts) => HeardWords.WordsOnly && counts && ++_misses >= HeardWords.TriesBeforeTyping;
 
     [RelayCommand]
     private async Task ToggleRecordSampleAsync()
@@ -288,7 +313,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         IsRecordingSample = started;
         if (!started)
         {
-            ErrorMessage = AppStrings.KhongTheKhoiDongGhiAm;
+            ErrorMessage = _tempAudio.Problem ?? AppStrings.KhongTheKhoiDongGhiAm;
         }
     }
 
@@ -301,7 +326,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
     [RelayCommand]
     private void OpenAppSettings()
     {
-        AppInfo.Current.ShowSettingsUI();
+        HeardWords.OpenMicSettings();
     }
 
     [RelayCommand]
@@ -333,12 +358,12 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         HasTempRecording = false;
     }
 
-    private async Task EvaluateTranscriptAsync(string transcript)
+    private async Task<bool> EvaluateTranscriptAsync(string transcript, bool typed = false)
     {
         var result = await _assessor.AssessAsync(TargetSentence, transcript, passThreshold: 70.0);
-        RecognizedText = string.Format(AppStrings.BanDaNoiFormat, result.RecognizedText);
+        RecognizedText = HeardWords.Recognized(result, typed);
         ScoreHeadline = string.Format(AppStrings.DoKhopFormat, result.OverallScorePercent, ((result.IsPassed ? AppStrings.Dat : AppStrings.ThuLaiNhe)));
-        FeedbackMessage = result.FeedbackMessage;
+        FeedbackMessage = HeardWords.Feedback(result, typed);
         HasAssessment = true;
 
         WordScores.Clear();
@@ -346,6 +371,8 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         {
             WordScores.Add(WordScoreChipItem.FromScore(w));
         }
+
+        return result.IsPassed;
     }
 
     private void StartCountdown(int seconds)
@@ -362,6 +389,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
                 {
                     if (token.IsCancellationRequested) return;
                     CountdownText = string.Format(AppStrings.DangNgheConGiayFormat, remaining);
+                    if (HeardWords.WordsOnly) return; // sóng âm chỉ chạy theo giọng thật
                     Waveform.Advance(0.28);
                     RequestWaveformInvalidate?.Invoke();
                 });

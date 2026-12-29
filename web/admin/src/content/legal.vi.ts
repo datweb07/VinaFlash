@@ -5,7 +5,7 @@
 export const legalVi = {
   privacy: {
     title: "Chính sách quyền riêng tư của VinaFlash",
-    updated: "2026-12-28",
+    updated: "2026-12-29",
     body: `
 VinaFlash là ứng dụng học tiếng Anh.
 
@@ -25,7 +25,7 @@ VinaFlash là ứng dụng học tiếng Anh.
 Chưa đăng nhập thì tiến độ chỉ nằm trên máy của bạn.
 
 ## 2. Micro và giọng nói
-Micro chỉ dùng cho bài luyện nói, nói với AI và gọi thoại với nhân vật, khi bạn cho phép. Việc nhận dạng giọng nói do dịch vụ có sẵn trên máy thực hiện (trên Android thường là của Google; trên iPhone, iPad và máy Mac là của Apple; cả hai có thể gửi âm thanh về hệ thống của họ). Máy chủ của VinaFlash không nhận bản ghi âm; máy chủ có thể nhận phần chữ đã nhận dạng để chấm điểm.
+Micro chỉ dùng cho bài luyện nói, nói với AI và gọi thoại với nhân vật, khi bạn cho phép. Việc nhận dạng giọng nói do dịch vụ có sẵn trên máy thực hiện (trên Android thường là của Google; trên iPhone, iPad và máy Mac là của Apple; cả hai có thể gửi âm thanh về hệ thống của họ). Trên Windows, từ bản 1.7.0, việc nhận dạng chạy ngay trong ứng dụng trên máy tính của bạn: âm thanh không gửi đi đâu và không được lưu lại. Máy chủ của VinaFlash không nhận bản ghi âm; máy chủ có thể nhận phần chữ đã nhận dạng để chấm điểm.
 
 **Hộp giọng nói** (nếu bạn dùng) giữ vài đoạn thu giọng bạn ngay trên máy để bạn nghe lại. Các đoạn này không được tải lên, không đồng bộ sang máy khác và không nằm trong bản sao lưu tự động của Android. Bạn xóa từng đoạn trong ứng dụng, hoặc gỡ ứng dụng là mất hết. Chúng chỉ rời khỏi máy khi chính bạn bấm lưu ra ngoài.
 

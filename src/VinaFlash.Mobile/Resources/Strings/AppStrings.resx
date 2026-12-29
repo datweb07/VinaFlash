@@ -180,7 +180,7 @@
   <data name="Luu" xml:space="preserve"><value>Lưu</value></data>
   <data name="ThietBiChuaBatDichVu" xml:space="preserve"><value>Máy chưa bật nhận dạng giọng nói tiếng Anh. Bạn có thể nhập câu để tự chấm tạm.</value></data>
   <data name="HetThoiGianNgheHayThu" xml:space="preserve"><value>Hết thời gian nghe. Hãy thử nói lại rõ hơn nhé!</value></data>
-  <data name="NhanDangGiongNoiTrucTiep" xml:space="preserve"><value>Bản Windows chưa nghe được giọng nói. Hãy nhập câu bạn vừa nói vào ô bên dưới để chấm phát âm.</value></data>
+  <data name="NhanDangGiongNoiTrucTiep" xml:space="preserve"><value>Phần nghe giọng nói chưa sẵn sàng trên máy này. Bạn gõ câu vừa đọc vào ô bên dưới nhé.</value></data>
   <data name="CapQuyenMicroDeLuyenNoi" xml:space="preserve"><value>Cho phép dùng Micro</value></data>
   <data name="VinaflashCanQuyenMicroDeNghe" xml:space="preserve"><value>VinaFlash cần quyền Micro để nghe và chấm phát âm trực tiếp trên thiết bị. Bản ghi âm KHÔNG được lưu trữ hay gửi lên nơi khác mặc định.</value></data>
   <data name="BanDaHuyCapQuyenMicro" xml:space="preserve"><value>Bạn đã hủy cấp quyền Micro. Bạn có thể bấm "Không nói được lúc này" để tiếp tục bài học.</value></data>
@@ -1420,11 +1420,11 @@
   <data name="KhongKiemTraDuoc" xml:space="preserve"><value>Chưa kiểm tra được. Bạn xem lại mạng rồi thử lại nhé. Bài học vẫn dùng bình thường.</value></data>
   <data name="BanNayDoCuaHang" xml:space="preserve"><value>Bản này do cửa hàng ứng dụng cập nhật. Cửa hàng chưa có bản mới hơn.</value></data>
   <data name="CoGiMoi" xml:space="preserve"><value>Có gì mới</value></data>
-  <data name="CoGiMoiBan" xml:space="preserve"><value>1.6.0</value></data>
-  <data name="CoGiMoiNoiDung" xml:space="preserve"><value>App không còn tự tắt khi mở trên máy tính.
-Hai người dùng chung một máy: bài học và thẻ của ai người nấy giữ.
-Trên máy tính, phím số chọn đáp án và Enter để tiếp tục ở mọi phần luyện tập.
-Có thêm Dạy Nghé, Truyện lớn dần, Chuyện thật sắp tới và Phao.</value></data>
+  <data name="CoGiMoiBan" xml:space="preserve"><value>1.7.0</value></data>
+  <data name="CoGiMoiNoiDung" xml:space="preserve"><value>Bản Windows nghe được bạn nói: đọc câu mẫu, app hiện ra chữ máy nghe được và tô từ cần luyện lại.
+Máy nghe bạn thành gì và Hộp giọng nói nay có trên máy tính.
+Giọng nói được xử lý ngay trên máy tính, không gửi đi đâu và dùng được khi mất mạng.
+Phần nghe giọng nói còn mới, máy có lúc nghe nhầm. Bạn luôn gõ thay hoặc bỏ qua được.</value></data>
   <data name="DeSau" xml:space="preserve"><value>Để sau</value></data>
   <data name="PhienBan" xml:space="preserve"><value>Phiên bản</value></data>
   <data name="DayNghe" xml:space="preserve"><value>Dạy Nghé</value></data>
@@ -1686,4 +1686,26 @@ Có thêm Dạy Nghé, Truyện lớn dần, Chuyện thật sắp tới và Pha
   <data name="BiThiChenTiengViet" xml:space="preserve"><value>Bí từ nào thì gõ tiếng Việt</value></data>
   <data name="DaLuuTuBanThieuFormat" xml:space="preserve"><value>Đã lưu từ bạn vừa thiếu: {0}</value></data>
   <data name="NguonTuDien" xml:space="preserve"><value>© Wiktionary, Hồ Ngọc Đức, kaikki.org</value></data>
+  <data name="MicroWindowsGiaiThich" xml:space="preserve"><value>VinaFlash cần micro để nghe bạn đọc rồi hiện ra chữ máy nghe được. Giọng nói được xử lý ngay trên máy này, không gửi đi đâu. Chỉ Hộp giọng nói mới giữ bản thu, và cũng chỉ giữ trên máy này.</value></data>
+  <data name="MicroChuaBat" xml:space="preserve"><value>Micro chưa được bật. Khi sẵn sàng bạn bấm lại nút micro, hoặc gõ câu vừa đọc.</value></data>
+  <data name="MicroBiTatTrongWindows" xml:space="preserve"><value>Windows đang tắt quyền micro của VinaFlash. Bấm Mở Cài đặt để bật lại, hoặc gõ câu vừa đọc.</value></data>
+  <data name="ChuaCamMicro" xml:space="preserve"><value>Máy chưa có micro nào. Bạn cắm micro hoặc tai nghe có micro rồi thử lại, hoặc gõ câu vừa đọc.</value></data>
+  <data name="MicroBiAppKhacGiu" xml:space="preserve"><value>Một app khác đang giữ micro. Bạn đóng app gọi điện hoặc thu âm rồi thử lại nhé.</value></data>
+  <data name="MicroVuaBiRut" xml:space="preserve"><value>Micro vừa bị ngắt giữa chừng. Bạn cắm lại rồi đọc lại câu này nhé.</value></data>
+  <data name="MicroDangTatTieng" xml:space="preserve"><value>Micro đang tắt tiếng. Trên nhiều laptop có một phím bật tắt micro ở hàng phím trên cùng.</value></data>
+  <data name="ChoNayHoiOn" xml:space="preserve"><value>Chỗ này hơi ồn nên máy chưa nghe rõ. Bạn thử lại gần micro hơn nhé.</value></data>
+  <data name="BanNoiHoiNho" xml:space="preserve"><value>Tiếng hơi nhỏ nên máy chưa nghe rõ. Bạn nói to hơn hoặc ngồi gần micro hơn nhé.</value></data>
+  <data name="MicroTatViThuNho" xml:space="preserve"><value>Micro đã tắt vì app bị thu nhỏ. Bạn bấm lại nút micro khi sẵn sàng.</value></data>
+  <data name="DaDungNghe" xml:space="preserve"><value>Đã dừng nghe.</value></data>
+  <data name="BoNgheKhongMoDuoc" xml:space="preserve"><value>Phần nghe giọng nói chưa mở được. Bạn gõ câu vừa đọc nhé.</value></data>
+  <data name="MayNgheChuaRaThiGo" xml:space="preserve"><value>Máy nghe chưa chuẩn thì bạn gõ lại câu vừa đọc cũng được:</value></data>
+  <data name="MayNgheKhopFormat" xml:space="preserve"><value>Máy nghe khớp {0:0.#}% câu mẫu</value></data>
+  <data name="MayNgheDuCau" xml:space="preserve"><value>Máy nghe ra đủ câu của bạn.</value></data>
+  <data name="MayNgheGanDu" xml:space="preserve"><value>Máy nghe ra gần đủ câu. Xem từ còn lệch bên dưới.</value></data>
+  <data name="MayNgheChuaKhop" xml:space="preserve"><value>Máy nghe chưa khớp câu mẫu. Bạn nghe lại giọng mẫu rồi đọc chậm hơn nhé.</value></data>
+  <data name="MayNgheThieuFormat" xml:space="preserve"><value>Máy chưa nghe thấy: {0}</value></data>
+  <data name="NoiXong" xml:space="preserve"><value>Nói xong</value></data>
+  <data name="DangMoMicro" xml:space="preserve"><value>Đang mở micro…</value></data>
+  <data name="GanDungRoi" xml:space="preserve"><value>Gần đúng rồi</value></data>
+  <data name="DaLuuTepFormat" xml:space="preserve"><value>Đã lưu {0}</value></data>
 </root>

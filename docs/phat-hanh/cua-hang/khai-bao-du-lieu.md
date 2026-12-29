@@ -13,7 +13,8 @@ Dùng khi cửa hàng hỏi app thu thập gì. Khớp với trang `/privacy`. �
 | Năng lượng, gói học đang dùng và ngày hết hạn | Có | Có khi đăng nhập | Tính lượt học và quyền lợi | Không |
 | Đơn mua: gói, số tiền, mã giao dịch, nội dung chuyển khoản | Nếu mua | Không | Cộng kim cương, mở gói học, hoàn tiền | SePay và ngân hàng nhận tiền là nơi báo cho app |
 | Số thẻ, mật khẩu ngân hàng | **Không** | | | |
-| Bản ghi giọng nói | **Không lưu** | Không | Máy tự nhận dạng thành chữ để chấm | Bộ nhận dạng của điện thoại, thường của Google |
+| Bản ghi giọng nói | **Không lưu** | Không | Máy tự nhận dạng thành chữ để chấm | Android: bộ nhận dạng của điện thoại, thường của Google. Windows từ 1.7.0: không ai, nhận dạng ngay trong app |
+| Đoạn thu trong Hộp giọng nói | Chỉ nằm trên máy, không tải lên | Không | Nghe lại giọng mình | Không |
 | Mã nhận thông báo, tên máy | Khi bật thông báo | Không | Gửi thông báo | Firebase |
 | Địa chỉ IP | Có, trong nhật ký máy chủ | Có | Bảo mật, chống phá | Render |
 | Lỗi kỹ thuật (loại lỗi, phiên bản) | Chỉ khi đã đặt khóa Sentry | Không | Sửa lỗi | Sentry |
@@ -34,7 +35,7 @@ Dùng khi cửa hàng hỏi app thu thập gì. Khớp với trang `/privacy`. �
 | `RECEIVE_BOOT_COMPLETED` | Đặt lại giờ nhắc học sau khi khởi động máy |
 | `VIBRATE` | Rung nhẹ khi trả lời |
 
-Windows: chỉ `internetClient` (từ 1.6.0 không xin micro vì phần luyện nói chưa có trên Windows); `runFullTrust` là yêu cầu của ứng dụng .NET MAUI trên máy bàn.
+Windows: `internetClient` và, từ 1.7.0, `microphone` (chỉ mở khi người dùng bấm nút micro, tự đóng khi nói xong; bản 1.6.0 không khai quyền này); `runFullTrust` là yêu cầu của ứng dụng .NET MAUI trên máy bàn.
 
 ## Câu hỏi xếp độ tuổi
 

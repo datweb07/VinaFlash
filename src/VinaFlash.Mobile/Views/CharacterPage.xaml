@@ -76,7 +76,7 @@
                             </Border>
 
                             <!-- Nút Lưu / Hủy thay đổi trang phục -->
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding HasUnsavedAvatarChanges}">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" MinimumWidthRequest="{OnPlatform WinUI=340}" IsVisible="{Binding HasUnsavedAvatarChanges}">
                                 <components:OutlinedButton Grid.Column="0"
                                                            Text="{x:Static strings:AppStrings.Cancel}"
                                                            Tone="Neutral"

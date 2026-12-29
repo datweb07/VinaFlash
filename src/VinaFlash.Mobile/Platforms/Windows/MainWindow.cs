@@ -50,9 +50,71 @@ internal static class MainWindow
         {
             if (window.Handler?.PlatformView is not Microsoft.UI.Xaml.Window native) return;
             _handle = WinRT.Interop.WindowNative.GetWindowHandle(native);
+            bool closed = false;
+            native.Closed += (_, _) => closed = true;
             // Ẩn ngay khi bấm đóng, trước khi MAUI gỡ cửa sổ. Ẩn muộn hơn thì cửa sổ mất tiêu điểm hai lần và MAUI ném lỗi, app thoát như bị văng
-            native.AppWindow.Closing += (sender, _) => sender.Hide();
+            native.AppWindow.Closing += (sender, _) =>
+            {
+                closed = true;
+                Speech.Microphone.CloseAny();
+                sender.Hide();
+            };
+            // MAUI tô lại tên app theo màu của Windows mỗi lần cửa sổ được chọn, nên phải tô sau nó
+            native.Activated += (_, _) => Refresh();
+            Microsoft.Maui.Controls.Application.Current!.RequestedThemeChanged += (_, _) => Refresh();
+
+            // Ẩn cửa sổ cũng kích sự kiện trên. Đụng vào cửa sổ đã đóng là Windows cho app thoát như bị văng
+            void Refresh() => native.DispatcherQueue?.TryEnqueue(() =>
+            {
+                if (closed) return;
+                PaintTitle(native);
+                WarmSpeaker(native);
+            });
         };
+    }
+
+    private static Microsoft.UI.Xaml.UIElement? _warmed;
+    private static long _warmedAt;
+
+    /// <summary>
+    /// Loa đã nghỉ thì mất đến 0,7 giây mới dậy, tiếng đầu tiên sẽ muộn hơn hình. Chuột nhúc nhích hay phím bấm là người học
+    /// sắp làm gì đó, nên đánh thức loa từ lúc ấy.
+    /// </summary>
+    private static void WarmSpeaker(Microsoft.UI.Xaml.Window window)
+    {
+        if (window.Content is not { } content || content == _warmed) return;
+        _warmed = content;
+        void Warm()
+        {
+            if (Environment.TickCount64 - _warmedAt < 2000) return;
+            _warmedAt = Environment.TickCount64;
+            IPlatformApplication.Current?.Services.GetService<Services.Rewards.ISoundEffectService>()?.Preload();
+        }
+
+        content.AddHandler(Microsoft.UI.Xaml.UIElement.PointerMovedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, _) => Warm()), true);
+        content.AddHandler(Microsoft.UI.Xaml.UIElement.PointerPressedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, _) => Warm()), true);
+        content.AddHandler(Microsoft.UI.Xaml.UIElement.KeyDownEvent, new Microsoft.UI.Xaml.Input.KeyEventHandler((_, _) => Warm()), true);
+        Warm();
+    }
+
+    /// <summary>Windows nền tối mà app nền sáng thì tên app thành chữ trắng trên nền nhạt, không đọc được.</summary>
+    private static void PaintTitle(Microsoft.UI.Xaml.Window window)
+    {
+        if (_handle == 0 || window.Content is not { } content || Find(content, "AppTitle") is not { } title) return;
+        bool dark = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark;
+        title.Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
+    }
+
+    private static Microsoft.UI.Xaml.Controls.TextBlock? Find(Microsoft.UI.Xaml.DependencyObject from, string name)
+    {
+        for (int i = 0; i < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(from); i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(from, i);
+            if (child is Microsoft.UI.Xaml.Controls.TextBlock text && text.Name == name) return text;
+            if (Find(child, name) is { } found) return found;
+        }
+
+        return null;
     }
 
     /// <summary>

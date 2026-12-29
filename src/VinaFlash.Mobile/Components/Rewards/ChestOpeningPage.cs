@@ -1,6 +1,8 @@
 using Microsoft.Maui.Controls.Shapes;
 using VinaFlash.Application.Effects;
+using VinaFlash.Application.Exercises;
 using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Mobile.Services;
 using VinaFlash.Mobile.Services.Rewards;
 
 namespace VinaFlash.Mobile.Components.Rewards;
@@ -25,7 +27,7 @@ public sealed record ChestSkin(string Palette = "", string? Title = null, string
 /// Mở rương toàn màn hình: chờ chạm, lấy đà, lắc trong lúc chờ máy chủ, bật nắp, khoe quà rồi bay về ví.
 /// Trả về phần thưởng, hoặc null nếu người dùng đóng khi rương chưa mở được.
 /// </summary>
-public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IChestStage<ChestLoot>
+public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IChestStage<ChestLoot>, IKeyTarget
 {
     private const double ChestSize = 280;
     private const double ItemRise = 172;
@@ -458,6 +460,14 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
 #endif
 
     // ---------------------------------------------------------------- Đóng
+
+    /// <summary>Bàn phím cũng mở được rương như chạm. Hiện nút "Tiếp tục" rồi thì để Enter bấm nút đó.</summary>
+    public bool OnKey(LessonKey key, bool typing)
+    {
+        if (key is not (LessonKey.Enter or LessonKey.Space) || _continue.IsVisible) return false;
+        Safely.Run(() => _sequence.TapAsync());
+        return true;
+    }
 
     protected override bool OnBackButtonPressed()
     {

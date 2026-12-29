@@ -103,10 +103,8 @@ public sealed class AuthPage : VfPage, IQueryAttributable
 
             if (!result.IsSuccess || result.Value is null)
             {
-                // Máy chủ trục trặc hay thử quá nhiều lần thì không được báo là sai mật khẩu
-                Show(result.ErrorCode == "NETWORK_ERROR" ? AppStrings.NoNetwork
-                    : !_register && result.ErrorCode is ("HTTP_400" or "HTTP_401") ? AppStrings.AuthFailed
-                    : result.UserMessage(AppStrings.NoNetwork));
+                // Tài khoản bị khóa, máy chủ trục trặc hay thử quá nhiều lần thì không được báo là sai mật khẩu
+                Show(result.ErrorCode == "NETWORK_ERROR" ? AppStrings.NoNetwork : result.UserMessage(_register ? AppStrings.NoNetwork : AppStrings.AuthFailed));
                 return;
             }
 

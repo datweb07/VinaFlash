@@ -33,7 +33,11 @@
 
             <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
                     Style="{StaticResource SuccessBannerStyle}">
-                <Label Text="{Binding StatusMessage}" FontFamily="NunitoBold" />
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding StatusMessage}" FontFamily="NunitoBold" />
+                    <components:VfProgressBar Progress="{Binding MicLevel}" IsVisible="{Binding ShowMicLevel}" Tone="Accent" />
+                    <components:OutlinedButton Text="{x:Static strings:AppStrings.MoCaiDatDeBatQuyen}" IsVisible="{Binding MicBlocked}" IsCompact="True" HorizontalOptions="Start" Command="{Binding OpenMicSettingsCommand}" />
+                </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>
 
@@ -71,6 +75,7 @@
                                         <Label Text="{Binding DescriptionVi}" Style="{StaticResource VfCaption}" />
                                         <components:PrimaryButton
                                             Text="{x:Static strings:AppStrings.BatDauNhapVai}"
+                                            ButtonEnabled="{Binding Source={RelativeSource AncestorType={x:Type vm:AiTutorViewModel}}, Path=IsFeatureAvailable}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AiTutorViewModel}}, Path=StartScenarioCommand}"
                                             CommandParameter="{Binding .}" />
                                     </VerticalStackLayout>

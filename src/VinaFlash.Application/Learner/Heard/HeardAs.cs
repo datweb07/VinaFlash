@@ -38,12 +38,21 @@ public static class HeardAs
     /// <summary>Câu đệm giống nhau cho mọi từ, để máy không đoán được từ theo ngữ cảnh.</summary>
     public static string Carrier(string word) => $"The word is {word}.";
 
+    /// <summary>
+    /// Những câu máy được phép nghe ra khi luyện nhóm này: mọi từ trong nhóm, ngang nhau, có hoặc không có câu đệm.
+    /// Không nói từ nào là từ đang hỏi.
+    /// </summary>
+    public static IReadOnlyList<string> Choices(HeardSet set) => [.. set.Words.SelectMany(w => new[] { $"the word is {w.Word}", w.Word })];
+
+    /// <summary>Chữ hiện ra khi máy nghe thấy một từ không thuộc nhóm.</summary>
+    private const string Unlisted = "(một từ khác)";
+
     public static HeardSet? Find(string? id) => Sets.FirstOrDefault(s => s.Id == id);
 
     /// <param name="heard">Các khả năng máy đưa ra, chắc nhất đứng trước.</param>
     public static HeardVerdict Judge(HeardSet set, HeardWord target, IReadOnlyList<string> heard)
     {
-        string text = heard.FirstOrDefault(h => !string.IsNullOrWhiteSpace(h))?.Trim() ?? "";
+        string text = (heard.FirstOrDefault(h => !string.IsNullOrWhiteSpace(h))?.Trim() ?? "").Replace("[unk]", Unlisted);
         var said = Said(text);
         if (said.Count == 0) return new(HeardResult.Unclear, text);
         if (said.Any(target.Is)) return new(HeardResult.Right, text);

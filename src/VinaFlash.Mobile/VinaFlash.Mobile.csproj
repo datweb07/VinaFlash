@@ -21,7 +21,7 @@
 		<ApplicationId>com.vinaflash.mobile</ApplicationId>
 
 		<!-- Nơi duy nhất ghi phiên bản. Thẻ git (vX.Y.Z), tên tệp cài, MSIX và mục báo bản mới đều lấy từ đây. ApplicationVersion do CI đặt theo số lần chạy. -->
-		<ApplicationDisplayVersion>1.6.0</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>1.7.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
@@ -110,6 +110,12 @@
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
+	<!-- Windows dùng bản .wav cùng tên để kêu ngay, dựng từ chính các tệp .ogg bằng tools/audio/build.py -->
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<MauiAsset Remove="Resources\Raw\sfx\**" />
+		<MauiAsset Include="Resources\RawWindows\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
 	<!-- iPhone và Mac không đọc được .ogg: dùng bản .caf cùng tên, dựng từ chính các tệp .ogg bằng tools/audio/build.py -->
 	<ItemGroup Condition="'$(VfApple)' == 'true'">
 		<MauiAsset Remove="Resources\Raw\sfx\**" />
@@ -146,6 +152,32 @@
 		<!-- Chặn bản SQLite cho Linux (kéo theo từ Infrastructure.Local): lọt vào APK thì app không mở được dữ liệu -->
 		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" ExcludeAssets="all" PrivateAssets="all" />
 	</ItemGroup>
+
+	<!-- Nghe giọng nói ngay trong máy, chỉ bản Windows: thư viện Vosk và mô hình tiếng Anh nhỏ (Apache 2.0). Nền tảng khác không tải và không đóng gói -->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<VfSpeechModel>vosk-model-small-en-us-0.15</VfSpeechModel>
+		<VfSpeechSha256>30F26242C4EB449F948E42CB302DD7A686CB29A3423A8367F99FF41780942498</VfSpeechSha256>
+		<VfSpeechCache>$(MSBuildThisFileDirectory)obj\speech\</VfSpeechCache>
+	</PropertyGroup>
+	<ItemGroup Condition="'$(VfSpeechModel)' != ''">
+		<PackageReference Include="Vosk" Version="0.3.38" />
+	</ItemGroup>
+
+	<!-- Mô hình nặng 39 MB nên không để trong git: tải một lần, kiểm SHA-256, sai hoặc thiếu thì dừng dựng chứ không ra gói thiếu -->
+	<Target Name="VfGetSpeechModel" BeforeTargets="AssignTargetPaths" Condition="'$(VfSpeechModel)' != '' And '$(DesignTimeBuild)' != 'true'">
+		<PropertyGroup>
+			<_VfSpeechZip>$(VfSpeechCache)$(VfSpeechModel).zip</_VfSpeechZip>
+			<_VfSpeechFolder>$(VfSpeechCache)$(VfSpeechModel)\</_VfSpeechFolder>
+		</PropertyGroup>
+		<DownloadFile SourceUrl="https://alphacephei.com/vosk/models/$(VfSpeechModel).zip" DestinationFolder="$(VfSpeechCache)" Retries="3" Condition="!Exists('$(_VfSpeechZip)')" />
+		<VerifyFileHash File="$(_VfSpeechZip)" Hash="$(VfSpeechSha256)" Algorithm="SHA256" />
+		<Unzip SourceFiles="$(_VfSpeechZip)" DestinationFolder="$(VfSpeechCache)" Condition="!Exists('$(_VfSpeechFolder)am\final.mdl')" />
+		<Error Text="Thiếu mô hình giọng nói sau khi giải nén: $(_VfSpeechFolder)" Condition="!Exists('$(_VfSpeechFolder)am\final.mdl')" />
+		<ItemGroup>
+			<_VfSpeechFile Include="$(_VfSpeechFolder)**\*" />
+			<Content Include="@(_VfSpeechFile)" Link="speech-en\%(RecursiveDir)%(Filename)%(Extension)" TargetPath="speech-en\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		</ItemGroup>
+	</Target>
 
 	<ItemGroup>
 		<ProjectReference Include="..\VinaFlash.Application\VinaFlash.Application.csproj" />

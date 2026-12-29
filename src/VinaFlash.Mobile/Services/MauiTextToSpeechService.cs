@@ -3,8 +3,26 @@ using VinaFlash.Application.Interfaces;
 
 namespace VinaFlash.Mobile.Services;
 
-public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechService, IDisposable
+public sealed class MauiTextToSpeechService : ITextToSpeechService, IDisposable
 {
+    private readonly SoundGate gate;
+
+    public MauiTextToSpeechService(SoundGate gate)
+    {
+        this.gate = gate;
+        gate.ListeningStarted += Stop;
+    }
+
+    /// <summary>
+    /// Bấm "Nghe từ" lần nữa lúc đang đọc thì đọc lại từ đầu. Lệnh mặc định tự khóa nút trong lúc chạy, cú bấm rơi xuống thẻ bên dưới và lật thẻ.
+    /// Chỉ mở trên Windows; nền tảng khác giữ cách chạy cũ.
+    /// </summary>
+#if WINDOWS
+    internal const bool CanRestart = true;
+#else
+    internal const bool CanRestart = false;
+#endif
+
     private readonly object _sync = new();
     private CancellationTokenSource? _activeCts;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Locale> _locales = new();
@@ -43,7 +61,8 @@ public sealed class MauiTextToSpeechService(SoundGate gate) : ITextToSpeechServi
 
     private async Task SpeakAsync(string text, string languageCode, float rate, float pitch, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        // Micro đang mở mà đọc câu mẫu thì máy nghe luôn giọng của chính nó
+        if (string.IsNullOrWhiteSpace(text) || gate.IsListening)
         {
             return;
         }

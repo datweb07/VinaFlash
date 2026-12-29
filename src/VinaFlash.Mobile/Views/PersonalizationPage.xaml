@@ -149,7 +149,7 @@
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="pers:ProficiencyHistoryPointDto">
                                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-                                                <Label Grid.Column="0" Text="{Binding RecordedAtUtc, StringFormat='{0:dd/MM/yyyy}'}" Style="{StaticResource VfCaption}" />
+                                                <Label Grid.Column="0" Text="{Binding RecordedAtUtc, Converter={StaticResource LocalTimeConverter}, StringFormat='{0:dd/MM/yyyy}'}" Style="{StaticResource VfCaption}" />
                                                 <Label Grid.Column="1" Text="{Binding EstimatedCefr}" FontFamily="NunitoExtraBold" />
                                                 <Label Grid.Column="2" Text="{Binding OverallScore, StringFormat='{0}/100'}" FontFamily="NunitoBold" />
                                             </Grid>

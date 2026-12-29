@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Services.Speaking;
 using VinaFlash.Mobile.Resources.Strings;
 using VinaFlash.Application.Common;
 using System.Collections.ObjectModel;
@@ -103,10 +104,29 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     private bool _usedVoiceForDraft;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(MicText))]
+    [NotifyPropertyChangedFor(nameof(MicText), nameof(ShowMicLevel))]
     private bool _isListeningVoice;
 
-    /// <summary>Máy tính Windows không nghe được người nói nên không có nút Micro.</summary>
+    /// <summary>Độ to của giọng đang nghe, 0 tới 1. Chỉ Windows vẽ ra.</summary>
+    [ObservableProperty]
+    private double _micLevel;
+
+    public bool ShowMicLevel => HeardWords.WordsOnly && IsListeningVoice;
+
+    /// <summary>Quyền micro đang tắt trong Windows: hiện nút mở đúng trang cài đặt.</summary>
+    [ObservableProperty]
+    private bool _micBlocked;
+
+    [RelayCommand]
+    private void OpenMicSettings() => HeardWords.OpenMicSettings();
+
+    /// <summary>Rời trang thì micro đóng ngay.</summary>
+    public void StopListening()
+    {
+        if (HeardWords.WordsOnly && IsListeningVoice) _ = _speechRecognizer.CancelAsync();
+    }
+
+    /// <summary>Máy không nghe được người nói thì không có nút Micro.</summary>
     public bool CanSpeak => _speechRecognizer.IsNativeSpeechSupported;
 
     public string MicText => IsListeningVoice ? AppStrings.DungNghe : AppStrings.Micro;
@@ -266,11 +286,17 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     public Task<int> SaveWordsAsync(IReadOnlyList<AiTutorWordDto> words) =>
         _learning.AddVocabularyToLearnedDeckAsync(words.Select(w => new VocabularyItemDto(w.Word, w.MeaningVi, string.Empty, string.Empty)));
 
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = HeardWords.CanStop)]
     private async Task SpeakVoiceInputAsync()
     {
         if (IsListeningVoice)
         {
+            if (HeardWords.WordsOnly)
+            {
+                await _speechRecognizer.StopAsync();
+                return;
+            }
+
             await _speechRecognizer.CancelAsync();
             IsListeningVoice = false;
             return;
@@ -283,12 +309,19 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         }
 
         ErrorMessage = null;
-        StatusMessage = AppStrings.DangNgheGiongTiengAnhCua;
+        StatusMessage = HeardWords.WordsOnly ? AppStrings.DangMoMicro : AppStrings.DangNgheGiongTiengAnhCua;
         IsListeningVoice = true;
+        MicBlocked = false;
 
         try
         {
-            var stt = await _speechRecognizer.RecognizeOnceAsync("en-US", timeoutSeconds: 10);
+            var stt = await _speechRecognizer.RecognizeOnceAsync("en-US", timeoutSeconds: 10, HeardWords.WordsOnly ? level => MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (!IsListeningVoice) return;
+                StatusMessage = AppStrings.DangNgheGiongTiengAnhCua;
+                MicLevel = level;
+            }) : null);
+            MicBlocked = HeardWords.WordsOnly && stt.PermissionDeniedPermanently;
             if (stt.IsSuccess && !string.IsNullOrWhiteSpace(stt.Transcript))
             {
                 DraftMessage = stt.Transcript.Trim();

@@ -22,7 +22,10 @@ public class UserFacingCopyTests
     private static readonly Regex Emoji = new(@"[\uD83C-\uD83E][\uDC00-\uDFFF]|[\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]");
 
     /// <summary>Ngoại lệ từ cấm: (đường dẫn, nguyên văn) kèm lý do. Thêm mục mới phải ghi rõ vì sao.</summary>
-    private static readonly (string File, string Text, string Reason)[] Exceptions = [];
+    private static readonly (string File, string Text, string Reason)[] Exceptions =
+    [
+        ("AppStrings.resx", "Thử nghiệm", "Nhãn ở phần luyện nói Windows, chủ dự án yêu cầu giữ tới khi có người Việt thật thử đủ")
+    ];
 
     /// <summary>Tệp không chứa chữ cho người học.</summary>
     private static readonly (string Path, string Reason)[] SkippedFiles =
@@ -215,6 +218,8 @@ public class UserFacingCopyTests
 
     [Theory]
     [InlineData("NETWORK_ERROR", "Không kết nối được (https://x): refused", UserMessageMapper.Offline)]
+    [InlineData("HTTP_503", "AI Gia sư đang tạm dừng.", "AI Gia sư đang tạm dừng.")]
+    [InlineData("HTTP_503", "<html>Service Unavailable</html>", UserMessageMapper.Trouble)]
     [InlineData("HTTP_500", "Lỗi HTTP 500 (Internal Server Error).", UserMessageMapper.Trouble)]
     [InlineData("HTTP_400", "One or more validation errors occurred.", "Chưa lưu được.")]
     [InlineData("SESSION_EXPIRED", "x", UserMessageMapper.SignInAgain)]

@@ -52,6 +52,11 @@ public sealed class AdminCampaignsController : ControllerBase
             return Problem(title: "INVALID_CAMPAIGN", detail: "Tiêu đề và nội dung chiến dịch không được để trống.", statusCode: StatusCodes.Status400BadRequest);
         }
 
+        if (request.Title.Trim().Length > 200 || request.Body.Trim().Length > 600)
+        {
+            return Problem(title: "INVALID_CAMPAIGN", detail: "Tiêu đề tối đa 200 ký tự, nội dung tối đa 600 ký tự.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
         string segment = string.IsNullOrWhiteSpace(request.AudienceSegment) ? "All" : request.AudienceSegment.Trim();
         if (!CampaignSender.Segments.Contains(segment))
         {
@@ -66,7 +71,7 @@ public sealed class AdminCampaignsController : ControllerBase
             Body = request.Body.Trim(),
             AudienceSegment = segment,
             Status = request.ScheduledAtUtc.HasValue ? "Scheduled" : "Draft",
-            ScheduledAtUtc = request.ScheduledAtUtc,
+            ScheduledAtUtc = request.ScheduledAtUtc?.ToUniversalTime(),
             CreatedByAdminId = adminId,
             CreatedAt = now,
             UpdatedAt = now

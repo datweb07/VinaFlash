@@ -92,6 +92,7 @@ public partial class AiTutorPage : ContentPage
     {
         base.OnDisappearing();
         if (_call.InCall) Safely.Run(_call.HangUpAsync);
+        _viewModel.StopListening();
     }
 
     protected override bool OnBackButtonPressed()
