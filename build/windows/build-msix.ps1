@@ -25,6 +25,11 @@ try {
     if ($env:MSIX_PUBLISHER_NAME) { $xml.Package.Properties.PublisherDisplayName = $env:MSIX_PUBLISHER_NAME }
     $xml.Save($manifest)
 
+    # Dựng sạch: thư mục tạm cũ có thể giữ biểu tượng app của bản trước và đưa nhầm vào gói
+    foreach ($stale in "obj/Release/net10.0-windows10.0.19041.0", "obj/x64/Release") {
+        $stale = "$root/src/VinaFlash.Mobile/$stale"
+        if (Test-Path $stale) { Remove-Item $stale -Recurse -Force }
+    }
     $temp = Join-Path ([IO.Path]::GetTempPath()) "vinaflash-msix-$PID"
     dotnet publish $project -p:MobileTargetFramework=net10.0-windows10.0.19041.0 -f net10.0-windows10.0.19041.0 -c Release `
         -r win-x64 --self-contained true -p:VfMsix=true -p:WindowsAppSDKSelfContained=true `

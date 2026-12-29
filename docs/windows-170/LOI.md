@@ -87,6 +87,14 @@ Mã dùng chung nên điện thoại cũng được sửa theo, trừ mục 23.
 - **Sửa:** `MicAccess.cs` hỏi theo quyền của gói, và để Windows hiện hộp hỏi của nó.
 - **Thử lại:** hộp hỏi của Windows đã hiện đúng. Bạn bấm Có và đọc thử được trên gói. Đóng app lúc hộp đang mở thì Windows ghi là từ chối, khi đó phải bật lại trong Cài đặt
 
+### 26. Gói Store khai app hỗ trợ tiếng Amhara (Vừa, ĐÃ SỬA)
+
+- **Thấy ở đâu:** Partner Center ghi "Languages: vi-vn am" sau khi tải gói 1.7.0 lên. Bộ kiểm của Microsoft không báo.
+- **Nguyên nhân:** mô hình giọng nói có thư mục con tên `am` (acoustic model). Công cụ đóng gói dò ngôn ngữ theo tên thư mục nên hiểu đó là tiếng Amhara.
+- **Sửa:** `Package.appxmanifest` ghi thẳng `vi-VN` thay cho dò tự động.
+- **Gặp thêm khi đóng lại:** thư mục tạm `obj/Release` còn giữ biểu tượng app của bản trước 1.6.0 và đưa nhầm vào gói. `build-msix.ps1` giờ dọn thư mục tạm của Windows trước khi đóng.
+- **Thử lại:** so từng tệp với gói cũ, khai báo chỉ mất đúng dòng tiếng Amhara, biểu tượng y nguyên.
+
 ## Chạy lại 10 ca cốt lõi của 1.6.0
 
 | Ca | Kết quả | Thấy gì |

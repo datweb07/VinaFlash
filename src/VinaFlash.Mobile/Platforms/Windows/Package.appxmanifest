@@ -20,7 +20,8 @@
   </Dependencies>
 
   <Resources>
-    <Resource Language="x-generate" />
+    <!-- Ghi thẳng, không dò tự động: thư mục "am" của mô hình giọng nói bị đọc nhầm thành tiếng Amhara. -->
+    <Resource Language="vi-VN" />
   </Resources>
 
   <Applications>

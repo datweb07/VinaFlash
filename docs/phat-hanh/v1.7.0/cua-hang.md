@@ -14,9 +14,11 @@ VinaFlash
 
 So với 1.6.0. Nếu 1.6.0 chưa từng lên Store, thêm phần "Có gì mới" của [bản 1.6.0](../v1.6.0/cua-hang.md) vào mô tả đầy đủ chứ đừng ghép vào đây, vì ô này chỉ nhận 1.500 ký tự.
 
-Tiếng Việt, 1033 trên 1.500 ký tự:
+Tiếng Việt, 1050 trên 1.500 ký tự:
 
 ```text
+Phiên bản 1.7.0
+
 Bản Windows giờ nghe được bạn nói
 - Luyện nói trong bài học và Nói theo mẫu: đọc câu mẫu, app hiện ra chữ máy nghe được và chỉ ra từ còn thiếu.
 - Máy nghe bạn thành gì: đọc những từ dễ lẫn như ship và sheep, xem máy nghe ra từ nào.
@@ -37,9 +39,11 @@ Bản Windows giờ nghe được bạn nói
 - Hộp thông báo ghi đúng giờ trên máy bạn.
 ```
 
-Tiếng Anh, 1203 trên 1.500 ký tự:
+Tiếng Anh, 1218 trên 1.500 ký tự:
 
 ```text
+Version 1.7.0
+
 The Windows version can now hear you
 - Speaking practice in lessons and Shadowing: read a sentence aloud, see the words the computer heard and which ones it missed.
 - What did it hear: say easily confused words such as ship and sheep and see which one the computer picks.
@@ -196,16 +200,16 @@ No ads and no auto-renewing subscriptions
 
 ## 5. Từ khóa
 
-Tối đa 7 từ khóa, mỗi dòng một ô.
+Tối đa 7 từ khóa, cộng lại không quá 21 từ, mỗi dòng một ô.
 
 ```text
 học tiếng anh
 từ vựng tiếng anh
-luyện nghe tiếng anh
+luyện nghe
 flashcard
-từ điển anh việt
 tiếng anh giao tiếp
-tiếng anh cho người mới
+người mới bắt đầu
+tra từ điển
 ```
 
 ```text
@@ -221,21 +225,23 @@ vietnamese learners
 ## 6. Notes for certification
 
 ```text
-VinaFlash is an English-learning app. The interface is in Vietnamese.
+VinaFlash is an English-learning app, not a game. The interface is in Vietnamese.
 
-No account is needed to test it. Open the app, press "Bắt đầu" (Start), pick any option on the next three screens, press "Xem kết quả" (See result) on the word page, and the first lesson opens. After the lesson press the green button until you reach the learning path. The bottom tabs are, from left to right: Practice, Quests, Learn, League, Friends. Quests, League, Friends and Shop ask the user to sign in; lessons, reviews, flashcards and word capture work as a guest. Lessons also work offline.
+No account is needed to test it. Open the app, press "Bắt đầu" (Start), pick any option on the next three screens, press "Xem kết quả" (See result) on the word page, and the first lesson opens. After the lesson press the green button until you reach the learning path. The bottom tabs are, from left to right: Practice, Quests, Learn, League, Friends. Quests, League, Friends and Shop ask the user to sign in; lessons, reviews, flashcards and word capture work as a guest. Lessons also work offline. The first request to our server can take up to a minute.
 
 runFullTrust: this is a packaged .NET MAUI (WinUI 3, Windows App SDK) desktop app, which needs runFullTrust to run. The app does not install services or drivers, does not run at startup and does not ask for administrator rights.
 
 Word capture: when the user copies text and presses Ctrl + Alt + V, the app reads the clipboard once, at that moment only, and shows the meaning in a small window. The lookup happens on the device. The shortcut is active only while the app is running and can be changed or turned off from Practice > "Xem tất cả" > "Bắt chữ ở mọi nơi".
 
-Microphone (added back in 1.7.0): the app listens to the user reading an English sentence aloud, then shows the words it heard. The microphone opens only after the user presses a microphone button, a "listening" state with a level bar is shown the whole time, and it closes by itself when the user stops speaking, after a time limit (at most 60 seconds), or when the app is minimized. Speech recognition runs entirely on the device with an engine and model included in the package (Vosk, English). Audio is not uploaded and not saved. The only recordings kept are those the user makes on purpose in "Hộp giọng nói" (Voice box); they stay on the device and can be deleted there. On first use the app explains why it needs the microphone, then Windows shows its own permission prompt; please choose Yes. If access is off or there is no microphone, the user can type the sentence or skip; nothing else in the app needs the microphone.
+Microphone (added back in version 1.7.0): the app listens to the user reading an English sentence aloud, then shows the words it heard. The microphone opens only after the user presses a microphone button, a "listening" state with a level bar is shown the whole time, and it closes by itself when the user stops speaking, after a time limit (at most 60 seconds), or when the app is minimized. Speech recognition runs entirely on the device with an engine and model included in the package (Vosk, English). Audio is not uploaded and not saved. The only recordings kept are those the user makes on purpose in "Hộp giọng nói" (Voice box); they stay on the device and can be deleted there. On first use the app explains why it needs the microphone, then Windows shows its own permission prompt; please choose Yes. If access is off or there is no microphone, the user can type the sentence or skip; nothing else in the app needs the microphone.
 
 How to test speaking: open the Practice tab, press "Xem tất cả" (See all), then "Máy nghe bạn thành gì" (What did it hear) and press the microphone button. No account or network is needed.
 
 Payments: all lessons are free and there are no ads. A signed-in user can optionally buy gems (19,000 to 99,000 VND) from Shop. The app shows a VietQR code and the user pays by transfer in their own banking app; VinaFlash never asks for card or bank credentials. Nothing renews automatically. You do not need to make a purchase to review the app.
 
 If you need a signed-in session, you can create an account in the app with any email address.
+
+AI conversation practice, where available, asks for consent first and is not offered to users under 16.
 ```
 
 ## 7. Ảnh chụp
