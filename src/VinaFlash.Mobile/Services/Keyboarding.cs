@@ -17,7 +17,11 @@ public static class Keyboarding
     {
         if (Shell.Current is not { } shell) return false;
         if (shell.Navigation.ModalStack.LastOrDefault() is { } top)
+        {
+            if (top is IKeyTarget layer && layer.OnKey(key, typing)) return true;
             return key == LessonKey.Escape ? top.SendBackButtonPressed() : key == LessonKey.Enter && !typing && Go(Seen(top));
+        }
+
         return shell.CurrentPage is IKeyTarget page ? page.OnKey(key, typing) : shell.CurrentPage is { } other && Answer(other, key, typing);
     }
 

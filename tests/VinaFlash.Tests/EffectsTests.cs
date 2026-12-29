@@ -177,6 +177,22 @@ public sealed class EffectsTests
         Assert.True(caf.Sum(f => new FileInfo(f).Length) < 2048 * 1024);
     }
 
+    /// <summary>Windows trộn thẳng sóng âm thô nên tệp phải đúng 44,1 kHz, một kênh, 16 bit. Sửa .ogg thì chạy lại: python tools/audio/build.py --windows</summary>
+    [Fact]
+    public void EverySound_HasAWindowsCopy()
+    {
+        var resources = Path.Combine(RepoRoot(), "src", "VinaFlash.Mobile", "Resources");
+        var ogg = Directory.GetFiles(Path.Combine(resources, "Raw", "sfx")).Select(f => Path.GetFileNameWithoutExtension(f)!).Order();
+        var wav = Directory.GetFiles(Path.Combine(resources, "RawWindows", "sfx"));
+        Assert.Equal(ogg, wav.Select(f => Path.GetFileNameWithoutExtension(f)!).Order());
+        Assert.All(wav, f =>
+        {
+            byte[] head = File.ReadAllBytes(f)[..36];
+            Assert.Equal((1, 1, 44100, 16), (BitConverter.ToInt16(head, 20), BitConverter.ToInt16(head, 22), BitConverter.ToInt32(head, 24), BitConverter.ToInt16(head, 34)));
+        });
+        Assert.True(wav.Sum(f => new FileInfo(f).Length) < 4096 * 1024);
+    }
+
     [Fact]
     public void Shuffle_NeverRepeatsTheVariantJustHeard()
     {

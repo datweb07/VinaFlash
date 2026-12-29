@@ -94,6 +94,9 @@
     "INVALID_SEGMENT": "Hãy chọn lại nhóm người nhận.",
     "ALREADY_SENT": "Thông báo này đã gửi rồi, không gửi lại được.",
     "INVALID_STREAK": "Số ngày phải từ 1 đến 3650.",
+    "STREAK_NOT_STARTED": "Người này chưa học bài nào nên chưa có chuỗi ngày để khôi phục.",
+    "INVALID_TEXT": "Có dòng chữ để trống hoặc quá dài. Xem lại tên, lời dẫn và lời nhắn.",
+    "INVALID_TIME_ZONE": "Múi giờ này không có thật. Chọn lại múi giờ.",
     "INVALID_WORKFLOW_STATE": "Bài này không còn ở trạng thái chờ duyệt. Tải lại trang để xem.",
     "SEPARATION_OF_DUTIES": "Bạn là người soạn bài này nên cần một quản trị viên khác duyệt.",
     "INVALID_AMOUNT": "Số lượng phải khác 0 và nằm trong khoảng cho phép.",
@@ -693,9 +696,9 @@
       "submitting": "Đang gửi",
       "submitted": "Đã gửi bài đi duyệt. Người khác cần duyệt trước khi bài hiện trong app.",
       "approve": "Duyệt bài",
-      "approveTitle": "Duyệt bài {title}?",
+      "approveTitle": "Duyệt {title}?",
       "approveText": "Bài sẽ hiện ngay trong app cho mọi người học. Bạn ẩn lại được ở trang Khóa học.",
-      "approved": "Bài {title} đã hiện trong app.",
+      "approved": "{title} đã hiện trong app.",
       "mine": "Bài của bạn, cần người khác duyệt"
     },
     "auditLogs": {

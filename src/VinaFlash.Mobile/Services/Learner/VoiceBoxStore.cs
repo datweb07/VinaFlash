@@ -1,5 +1,12 @@
 using System.Globalization;
+#if WINDOWS
+// Plugin.Maui.Audio không nạp được trên Windows
+using VinaFlash.Mobile.Platforms.Windows.Speech;
+using IAudioPlayer = VinaFlash.Mobile.Platforms.Windows.Speech.WindowsClip;
+using IAudioRecorder = VinaFlash.Mobile.Platforms.Windows.Speech.WindowsRecorder;
+#else
 using Plugin.Maui.Audio;
+#endif
 using VinaFlash.Application.Effects;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Learner;
@@ -19,8 +26,10 @@ public sealed class VoiceBoxStore(ILearnerStore store, SoundGate gate, IDateTime
     private IAudioPlayer? _player;
     private IDisposable? _quiet;
 
-    /// <summary>Trên Windows thư viện thu âm không nạp được nên phần này ẩn hẳn.</summary>
-    public static bool Works => OperatingSystem.IsAndroid() || ThisDevice.IsApple;
+    public static bool Works => OperatingSystem.IsAndroid() || ThisDevice.IsApple || OperatingSystem.IsWindows();
+
+    /// <summary>Vì sao lần thu vừa rồi không bắt đầu được, nếu biết.</summary>
+    public string? Problem { get; private set; }
 
     /// <summary>Người học đã nói không: không hỏi lại nữa.</summary>
     public static bool Declined
@@ -40,11 +49,23 @@ public sealed class VoiceBoxStore(ILearnerStore store, SoundGate gate, IDateTime
 
     public async Task<bool> StartAsync(string file)
     {
+        Problem = null;
         try
         {
+#if WINDOWS
+            if (await MicAccess.AskAsync() is { } refused)
+            {
+                Problem = refused.ErrorMessage;
+                return false;
+            }
+
+            StopPlaying();
+            _quiet = gate.Listen();
+#else
             if (await Permissions.RequestAsync<Permissions.Microphone>() != PermissionStatus.Granted) return false;
             StopPlaying();
             _quiet = gate.Hold();
+#endif
             _recorder = AudioManager.Current.CreateRecorder();
             await _recorder.StartAsync(Path.Combine(Folder, file));
             return true;
@@ -52,6 +73,9 @@ public sealed class VoiceBoxStore(ILearnerStore store, SoundGate gate, IDateTime
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex.Message);
+#if WINDOWS
+            if (ex is MicException mic) Problem = MicAccess.Explain(mic.Problem).ErrorMessage;
+#endif
             _quiet?.Dispose();
             return false;
         }

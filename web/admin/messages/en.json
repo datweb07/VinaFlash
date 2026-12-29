@@ -94,6 +94,9 @@
     "INVALID_SEGMENT": "Choose who should receive this.",
     "ALREADY_SENT": "This notification was already sent and cannot be sent again.",
     "INVALID_STREAK": "Enter a number of days from 1 to 3650.",
+    "STREAK_NOT_STARTED": "This person has not finished a lesson yet, so there is no streak to restore.",
+    "INVALID_TEXT": "Some text is empty or too long. Check the name, intro and messages.",
+    "INVALID_TIME_ZONE": "That time zone does not exist. Pick another one.",
     "INVALID_WORKFLOW_STATE": "This lesson is no longer waiting for review. Reload the page.",
     "SEPARATION_OF_DUTIES": "You wrote this lesson, so another administrator has to approve it.",
     "INVALID_AMOUNT": "Enter an amount other than 0, within the allowed range.",
@@ -1823,7 +1826,7 @@
         "learn_heard": "When off: the app hides this completely. Learners keep what they already have.",
         "learn_ear": "When off: the app hides this completely. Learners keep what they already have.",
         "learn_comeback": "When off: returning learners go straight to lessons and see all due cards at once.",
-        "learn_voicebox": "When off: the app hides the voice box. Recordings stay on the learner’s phone.",
+        "learn_voicebox": "When off: the app hides the voice box. Recordings stay on the learner’s device.",
         "learn_pair": "When off: the app hides this completely. Learners keep what they already have.",
         "ai_mixed": "When off: the message box asks for English only. Chat keeps working."
       },

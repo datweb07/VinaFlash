@@ -82,3 +82,6 @@ signing.txt
 
 # Sinh ra khi đóng gói MSIX
 BundleArtifacts/
+
+# Gói nộp Store và gói thử
+/dist/

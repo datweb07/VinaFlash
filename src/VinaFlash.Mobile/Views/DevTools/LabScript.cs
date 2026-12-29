@@ -67,22 +67,43 @@ internal static class LabScript
         if (Environment.GetEnvironmentVariable("VF_SPEED") is { } slow) Motion.Speed = double.Parse(slow, System.Globalization.CultureInfo.InvariantCulture);
         for (int i = 0; i < 60 && Shell.Current?.CurrentPage is null; i++) await Task.Delay(250);
         await Task.Delay(1500);
-        foreach (string line in script.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        await PlayAsync(script);
+        // Nhận lệnh tiếp trong lúc app đang chạy, để thử nhiều màn mà không phải mở lại app
+        while (Environment.GetEnvironmentVariable("VF_MORE") is { Length: > 0 } more)
         {
-            string[] part = line.Split(':', 2);
-            string arg = part.Length > 1 ? part[1] : string.Empty;
-            Mark($"> {line}");
+            await Task.Delay(150);
+            if (!File.Exists(more)) continue;
             try
             {
-                await RunAsync(part[0], arg);
+                string next = await File.ReadAllTextAsync(more);
+                File.Delete(more);
+                await PlayAsync(next);
             }
-            catch (Exception ex)
+            catch (IOException)
             {
-                Mark(ex.ToString());
+                // Bên kia còn đang ghi tệp: vòng sau đọc lại
             }
         }
 
-        Mark("end");
+        async Task PlayAsync(string lines)
+        {
+            foreach (string line in lines.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                string[] part = line.Split(':', 2);
+                string arg = part.Length > 1 ? part[1] : string.Empty;
+                Mark($"> {line}");
+                try
+                {
+                    await RunAsync(part[0], arg);
+                }
+                catch (Exception ex)
+                {
+                    Mark(ex.ToString());
+                }
+            }
+
+            Mark("end");
+        }
 
         void Mark(string text)
         {
@@ -106,6 +127,9 @@ internal static class LabScript
                     var size = arg.Split('x').Select(int.Parse).ToArray();
                     var window = Microsoft.Maui.Controls.Application.Current!.Windows[0];
                     (window.Width, window.Height, window.X, window.Y) = (size[0], size[1], 40, 20);
+                    break;
+                case "mic":
+                    Environment.SetEnvironmentVariable("VF_MIC", arg.Length == 0 ? null : arg);
                     break;
                 case "wait":
                     await Task.Delay(int.Parse(arg));
@@ -145,6 +169,9 @@ internal static class LabScript
                         ((AnswerOption)Field<VerticalStackLayout>(ears, "_options")!.Children[arg == "right" ? asked.Answer : 1 - asked.Answer]).Command!.Execute(null);
                     }
 
+                    break;
+                case "effect":
+                    IPlatformApplication.Current!.Services.GetRequiredService<ISoundEffectService>().Play(Enum.Parse<VinaFlash.Application.Effects.SoundEffect>(arg));
                     break;
                 case "sound":
                     // Mở một ô trong bảng âm theo thứ tự: sound:3

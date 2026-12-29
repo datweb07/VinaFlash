@@ -308,7 +308,7 @@
                                                        IsCompact="True"
                                                        Command="{Binding OpenSpeakingAppSettingsCommand}" />
 
-                            <!-- Fallback nhập tay trên Windows -->
+                            <!-- Gõ thay cho nói: tắt luyện nói, máy không nghe được, hoặc nghe hai lần chưa ra -->
                             <VerticalStackLayout IsVisible="{Binding ShowSpeakingManualFallback}" Spacing="8">
                                 <Border Style="{StaticResource InputWrapperStyle}">
                                     <Entry Style="{StaticResource FormEntryStyle}"

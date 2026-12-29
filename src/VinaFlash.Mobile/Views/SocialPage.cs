@@ -249,7 +249,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
         if (!result.IsSuccess)
         {
             undo();
-            await Dialogs.AlertAsync(AppStrings.ChuaGuiDuoc, AppStrings.KiemTraKetNoiRoiThu);
+            await Dialogs.AlertAsync(AppStrings.ChuaGuiDuoc, result.UserMessage(AppStrings.KiemTraKetNoiRoiThu));
             return;
         }
 

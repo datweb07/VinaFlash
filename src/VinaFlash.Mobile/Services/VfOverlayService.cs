@@ -62,11 +62,37 @@ public sealed class VfOverlayService : IVfOverlayService
                 await Shell.Current.Navigation.PushModalAsync((Page)celebration, animated: false);
                 return celebration;
             });
-            return await page.ResultTask;
+            return await FinishAsync((Page)page, page.ResultTask);
         }
         finally
         {
             _celebrating.Release();
+        }
+    }
+
+    /// <summary>
+    /// App nhảy sang trang khác thì Shell tự gỡ lớp phủ mà không ai bấm gì trên đó. Không tính là xong thì các màn ăn mừng
+    /// sau xếp hàng mãi, bấm rương không mở nữa cho tới khi tắt app.
+    /// </summary>
+    private static async Task<T?> FinishAsync<T>(Page page, Task<T> result)
+    {
+        var gone = new TaskCompletionSource();
+        void Popped(object? sender, ModalPoppedEventArgs e)
+        {
+            if (e.Modal == page) gone.TrySetResult();
+        }
+
+        var app = Microsoft.Maui.Controls.Application.Current;
+        if (app is not null) app.ModalPopped += Popped;
+        try
+        {
+            // Đóng bình thường thì kết quả tới ngay sau lúc gỡ
+            if (await Task.WhenAny(result, gone.Task) != result) await Task.WhenAny(result, Task.Delay(500));
+            return result.IsCompleted ? await result : default;
+        }
+        finally
+        {
+            if (app is not null) app.ModalPopped -= Popped;
         }
     }
 
@@ -78,7 +104,7 @@ public sealed class VfOverlayService : IVfOverlayService
         try
         {
             await Shell.Current.Navigation.PushModalAsync(page, animated: false);
-            return await page.Result;
+            return await FinishAsync(page, page.Result);
         }
         finally
         {

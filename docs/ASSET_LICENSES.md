@@ -107,3 +107,13 @@ Thư viện web (Next.js, React, TanStack Query, Recharts, lucide-react, sonner,
 | 16 biểu tượng mới | `Resources/Images/ic_*.svg`, liệt kê ở `docs/qua-dem/BIEU_TUONG.md` | Vẽ bằng mã SVG trong dự án |
 
 Bản này không thêm thư viện nào. Ba nguồn đầu được ghi công trong app: Cài đặt, Giấy phép nguồn mở.
+
+## Thêm ở bản 1.7.0 (29/12/2026)
+
+| Tên | Tệp | Nguồn và giấy phép |
+|---|---|---|
+| Vosk 0.3.38 | Gói NuGet `Vosk`, chỉ vào bản Windows: `Vosk.dll`, `libvosk.dll` | [Vosk API](https://github.com/alphacep/vosk-api) của Alpha Cephei, Apache 2.0 |
+| Thư viện chạy của MinGW đi kèm Vosk | `libstdc++-6.dll`, `libgcc_s_seh-1.dll`, `libwinpthread-1.dll` | GCC: GPL 3 kèm GCC Runtime Library Exception; winpthreads: MIT |
+| Mô hình tiếng Anh `vosk-model-small-en-us-0.15` | Thư mục `speech-en` trong bản Windows, không nằm trong kho mã | [Trang mô hình của Vosk](https://alphacephei.com/vosk/models), Apache 2.0. Máy dựng tự tải và đối chiếu SHA-256 trong `VinaFlash.Mobile.csproj` |
+
+Ghi công trong app: Cài đặt, Giấy phép nguồn mở.

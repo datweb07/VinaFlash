@@ -26,6 +26,8 @@ public static partial class UserMessageMapper
         "HTTP_429" => TooMany,
         "HTTP_401" when !IsReadable(message) => SignInAgain,
         "EMPTY_RESPONSE" or "IDEMPOTENCY_CONFLICT" or "MISSING_IDEMPOTENCY_KEY" or "INVALID_IDEMPOTENCY_KEY" => Trouble,
+        // Tính năng đang tạm dừng: máy chủ nói rõ vì sao
+        "HTTP_503" when IsReadable(message) => message!,
         _ when code?.StartsWith("HTTP_5", StringComparison.Ordinal) == true => Trouble,
         _ => IsReadable(message) ? message! : fallback ?? Trouble
     };

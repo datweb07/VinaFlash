@@ -171,6 +171,8 @@ Mức: Chặn, Nặng, Vừa, Nhẹ. "Trước" là bản 1.5.0, "Sau" là bản
 
 ## 35. Nút micro chết trên Windows (Nặng khi khóa "Tiếng Anh nền tảng" được công bố; hiện là Vừa)
 
+> **Ghi lại cho đúng (29/12, đợt 1.7.0):** ở 1.6.0 phần nghe giọng nói trên Windows **chưa được viết** và **chưa thử micro thật lần nào**. Bản 1.6.0 chỉ ẩn nút. Phần nghe thật có từ 1.7.0, xem [LOI.md của đợt 1.7.0](../windows-170/LOI.md).
+
 - **Thấy:** "Nói theo mẫu" có nút lớn "Nhấn để lặp lại" bấm chỉ báo không hỗ trợ. Trong mã, câu luyện nói ở 48 bài của khóa chưa công bố và nút "Micro" ở Gia sư AI cũng vậy.
 - **Nguyên nhân:** Windows không có bộ nghe giọng nói, từ 1.6.0 cũng không còn quyền micro, nhưng các nút vẫn hiện.
 - **Sửa:** ẩn nút và sóng âm ở "Nói theo mẫu", chỉ còn ô gõ câu; ẩn "Micro" ở Gia sư; bài học trên Windows bỏ câu luyện nói ngay khi mở. **Thử lại:** chèn một câu nói vào bài 2 ở database thử, đồng bộ về, bài vẫn 8 câu, đạt 100%, lưu lên máy chủ.

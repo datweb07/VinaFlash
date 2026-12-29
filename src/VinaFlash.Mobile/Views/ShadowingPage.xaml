@@ -29,7 +29,9 @@
                 <!-- Thẻ câu mẫu + Nghe TTS -->
                 <components:SurfaceCard IsElevated="True">
                     <VerticalStackLayout Spacing="10">
-                        <components:Chip Text="{Binding TopicLabel}" Tone="Accent" HorizontalOptions="Start" />
+                        <HorizontalStackLayout Spacing="8">
+                            <components:Chip Text="{Binding TopicLabel}" Tone="Accent" />
+                        </HorizontalStackLayout>
 
                         <Label Text="{Binding TargetSentence}"
                                FontFamily="NunitoExtraBold"
@@ -73,9 +75,9 @@
                                                    IsCompact="True"
                                                    Command="{Binding OpenAppSettingsCommand}" />
 
-                        <!-- Fallback nhập tay trên Windows / thiết bị không có Google STT -->
+                        <!-- Gõ thay cho nói: máy không nghe được, hoặc nghe hai lần chưa ra -->
                         <VerticalStackLayout IsVisible="{Binding ShowManualFallback}" Spacing="8">
-                            <Label Text="{x:Static strings:AppStrings.MayNayChuaHoTroGhi}"
+                            <Label Text="{Binding TypeInsteadText}"
                                    Style="{StaticResource VfCaption}" />
                             <Border Style="{StaticResource InputWrapperStyle}">
                                 <Entry Style="{StaticResource FormEntryStyle}"

@@ -626,6 +626,20 @@ public sealed class SeasonalEventService : ISeasonalEventService
             return Result<SeasonalEventSummaryDto>.Failure("INVALID_TIME_RANGE", "Thời gian kết thúc phải sau thời gian bắt đầu.");
         }
 
+        static bool Text(string? value, int most, int least = 1) => (value?.Trim().Length ?? 0) is var length && length >= least && length <= most;
+        if (!Text(request.Code, 80) || !Text(request.Name, 160) || !Text(request.Description, 600, 0) ||
+            !Text(request.CurrencyCode, 60) || !Text(request.CurrencyName, 80) || !Text(request.CurrencyEmoji, 16, 0) ||
+            !Text(request.BannerTitle, 160) || !Text(request.BannerSubtitle, 300, 0) ||
+            !Text(request.MascotHatKey, 60, 0) || !Text(request.SoundThemeKey, 60, 0))
+        {
+            return Result<SeasonalEventSummaryDto>.Failure("INVALID_TEXT", "Mã, tên, tiền sự kiện và tiêu đề biển không được để trống hay quá dài.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.TimeZoneId) && !TimeZoneInfo.TryFindSystemTimeZoneById(request.TimeZoneId.Trim(), out _))
+        {
+            return Result<SeasonalEventSummaryDto>.Failure("INVALID_TIME_ZONE", "Không có múi giờ này.");
+        }
+
         var wcag = SeasonalEventPolicy.ValidateThemeWcagAA(
             request.AccentHexLight, request.AccentHexDark, request.SurfaceTintHexLight, request.SurfaceTintHexDark);
         if (!wcag.IsValid)

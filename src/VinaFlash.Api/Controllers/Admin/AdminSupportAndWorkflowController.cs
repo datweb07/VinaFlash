@@ -131,7 +131,7 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
         var stats = await _db.UserProfileStats.FirstOrDefaultAsync(s => s.UserId == userId, ct);
         if (stats is null)
         {
-            return NotFound();
+            return Problem(title: "STREAK_NOT_STARTED", detail: "Người này chưa học bài nào nên chưa có chuỗi ngày để khôi phục.", statusCode: StatusCodes.Status404NotFound);
         }
 
         int oldStreak = stats.CurrentStreak;

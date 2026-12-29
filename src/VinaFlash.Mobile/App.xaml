@@ -14,6 +14,7 @@
             </ResourceDictionary.MergedDictionaries>
             <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
             <converters:StringNotNullOrEmptyConverter x:Key="StringNotNullOrEmptyConverter" />
+            <converters:LocalTimeConverter x:Key="LocalTimeConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

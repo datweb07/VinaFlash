@@ -1683,4 +1683,26 @@ public static class AppStrings
     public static string BiThiChenTiengViet => Get(nameof(BiThiChenTiengViet));
     public static string DaLuuTuBanThieuFormat => Get(nameof(DaLuuTuBanThieuFormat));
     public static string NguonTuDien => Get(nameof(NguonTuDien));
+    public static string MicroWindowsGiaiThich => Get(nameof(MicroWindowsGiaiThich));
+    public static string MicroChuaBat => Get(nameof(MicroChuaBat));
+    public static string MicroBiTatTrongWindows => Get(nameof(MicroBiTatTrongWindows));
+    public static string ChuaCamMicro => Get(nameof(ChuaCamMicro));
+    public static string MicroBiAppKhacGiu => Get(nameof(MicroBiAppKhacGiu));
+    public static string MicroVuaBiRut => Get(nameof(MicroVuaBiRut));
+    public static string MicroDangTatTieng => Get(nameof(MicroDangTatTieng));
+    public static string ChoNayHoiOn => Get(nameof(ChoNayHoiOn));
+    public static string BanNoiHoiNho => Get(nameof(BanNoiHoiNho));
+    public static string MicroTatViThuNho => Get(nameof(MicroTatViThuNho));
+    public static string DaDungNghe => Get(nameof(DaDungNghe));
+    public static string BoNgheKhongMoDuoc => Get(nameof(BoNgheKhongMoDuoc));
+    public static string MayNgheChuaRaThiGo => Get(nameof(MayNgheChuaRaThiGo));
+    public static string MayNgheKhopFormat => Get(nameof(MayNgheKhopFormat));
+    public static string MayNgheDuCau => Get(nameof(MayNgheDuCau));
+    public static string MayNgheGanDu => Get(nameof(MayNgheGanDu));
+    public static string MayNgheChuaKhop => Get(nameof(MayNgheChuaKhop));
+    public static string MayNgheThieuFormat => Get(nameof(MayNgheThieuFormat));
+    public static string NoiXong => Get(nameof(NoiXong));
+    public static string DangMoMicro => Get(nameof(DangMoMicro));
+    public static string GanDungRoi => Get(nameof(GanDungRoi));
+    public static string DaLuuTepFormat => Get(nameof(DaLuuTepFormat));
 }

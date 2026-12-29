@@ -3,6 +3,7 @@
     python tools/audio/build.py            cần numpy và ffmpeg
     python tools/audio/build.py recall_1   chỉ dựng những tiếng nêu tên
     python tools/audio/build.py --apple    đổi các tệp .ogg đang có sang .caf (ALAC) cho iPhone và Mac, chạy lại mỗi khi sửa .ogg
+    python tools/audio/build.py --windows  đổi các tệp .ogg đang có sang .wav cho Windows, chạy lại mỗi khi sửa .ogg
     python tools/audio/build.py --check    kiểm độ dài, đỉnh âm, khoảng lặng đầu, tổng dung lượng
 
 Muốn thay bằng file khác (ví dụ Kenney CC0): đặt file .ogg cùng tên vào Resources/Raw/sfx rồi ghi vào docs/ASSET_LICENSES.md.
@@ -320,12 +321,26 @@ def apple():
     sys.exit({f.stem for f in files} != set(SOUNDS))
 
 
+def windows():
+    """Windows mở .ogg mỗi lần mất 0,3 giây trở lên, và máy thiếu gói Web Media thì câm: dùng sẵn sóng âm thô."""
+    folder = OUT.parent.parent / "RawWindows" / "sfx"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in SOUNDS:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(OUT / f"{name}.ogg"), "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
+                        "-ac", "1", "-ar", str(SR), "-c:a", "pcm_s16le", str(folder / f"{name}.wav")], check=True)
+    files = list(folder.glob("*.wav"))
+    print(f"{len(files)} tệp cho Windows, {sum(f.stat().st_size for f in files) / 1024:.0f} KB")
+    sys.exit({f.stem for f in files} != set(SOUNDS))
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")  # bảng mã mặc định của Windows không in được tiếng Việt
     if "--check" in sys.argv:
         check()
     if "--apple" in sys.argv:
         apple()
+    if "--windows" in sys.argv:
+        windows()
     OUT.mkdir(parents=True, exist_ok=True)
     assert SOUNDS.keys() == LIMIT.keys()
     wanted = sys.argv[1:] or list(SOUNDS)

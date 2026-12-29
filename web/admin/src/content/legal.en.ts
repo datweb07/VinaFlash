@@ -4,7 +4,7 @@ import type { LegalDocs } from "./legal.vi";
 export const legalEn: LegalDocs = {
   privacy: {
     title: "VinaFlash privacy policy",
-    updated: "2026-12-28",
+    updated: "2026-12-29",
     body: `
 VinaFlash is an app for learning English.
 
@@ -24,7 +24,7 @@ VinaFlash is an app for learning English.
 If you are not signed in, your progress stays only on your device.
 
 ## 2. Microphone and voice
-The microphone is used only for speaking exercises, talking to the AI and voice calls with characters, and only when you allow it. Speech recognition is done by the service built into your device (usually Google's on Android; Apple's on iPhone, iPad and Mac; both may send audio to their own systems). VinaFlash's servers do not receive recordings; the server may receive the recognised text in order to score it.
+The microphone is used only for speaking exercises, talking to the AI and voice calls with characters, and only when you allow it. Speech recognition is done by the service built into your device (usually Google's on Android; Apple's on iPhone, iPad and Mac; both may send audio to their own systems). On Windows, starting with version 1.7.0, recognition runs inside the app on your computer: the audio is not sent anywhere and is not saved. VinaFlash's servers do not receive recordings; the server may receive the recognised text in order to score it.
 
 **Voice box** (if you use it) keeps a few recordings of your voice on your device so you can listen back. They are not uploaded, not synced to other devices and not included in Android's automatic backup. You can delete each one in the app, and removing the app deletes them all. They leave the device only when you choose to save them elsewhere yourself.
 

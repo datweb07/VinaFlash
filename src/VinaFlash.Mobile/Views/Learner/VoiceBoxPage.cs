@@ -64,11 +64,30 @@ public sealed class VoiceBoxPage : RoundPage
             Children =
             {
                 new OutlinedButton { Text = AppStrings.Nghe, IsCompact = true, Tone = ComponentTone.Accent, Command = new Command(() => _box.Play(clip.File)) },
-                new OutlinedButton { Text = AppStrings.LuuRaNgoai, IsCompact = true, Command = Safely.Command(() => Share.Default.RequestAsync(new ShareFileRequest { Title = Name(clip.Slot), File = new ShareFile(VoiceBoxStore.PathOf(clip)) })) },
+                new OutlinedButton { Text = AppStrings.LuuRaNgoai, IsCompact = true, Command = Safely.Command(() => SaveOutsideAsync(clip)) },
                 new OutlinedButton { Text = AppStrings.XoaHan, IsCompact = true, Tone = ComponentTone.Error, Command = Safely.Command(() => RemoveAsync(clip)) }
             }
         };
         return new SurfaceCard { Content = new VerticalStackLayout { Spacing = DesignTokens.Space8, Children = { Styled(Name(clip.Slot), "VfTitle"), Styled(clip.Date.ToString("d/M/yyyy"), "VfCaption"), tools } } };
+    }
+
+    private static async Task SaveOutsideAsync(VoiceClip clip)
+    {
+#if WINDOWS
+        // Bảng chia sẻ của Windows không có chỗ nào để lưu thành tệp
+        var window = (Microsoft.UI.Xaml.Window)Shell.Current.Window.Handler!.PlatformView!;
+        var picker = new Microsoft.Windows.Storage.Pickers.FileSavePicker(window.AppWindow.Id)
+        {
+            SuggestedFileName = $"VinaFlash {clip.Date:yyyy-MM-dd}",
+            DefaultFileExtension = ".wav"
+        };
+        picker.FileTypeChoices.Add("WAV", [".wav"]);
+        if (await picker.PickSaveFileAsync() is not { } chosen) return;
+        File.Copy(VoiceBoxStore.PathOf(clip), chosen.Path, overwrite: true);
+        Toast(string.Format(AppStrings.DaLuuTepFormat, Path.GetFileName(chosen.Path)));
+#else
+        await Share.Default.RequestAsync(new ShareFileRequest { Title = Name(clip.Slot), File = new ShareFile(VoiceBoxStore.PathOf(clip)) });
+#endif
     }
 
     private async Task RemoveAsync(VoiceClip clip)
@@ -87,7 +106,7 @@ public sealed class VoiceBoxPage : RoundPage
         string file = $"{slot}-{Guid.NewGuid():N}.wav";
         if (!await _box.StartAsync(file))
         {
-            Toast(AppStrings.KhongTheKhoiDongGhiAm, ToastTone.Error);
+            Toast(_box.Problem ?? AppStrings.KhongTheKhoiDongGhiAm, ToastTone.Error);
             return;
         }
 

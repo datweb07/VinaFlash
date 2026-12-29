@@ -98,6 +98,11 @@ public sealed class AdminEconomyController : ControllerBase
             return Problem(title: "REASON_REQUIRED", detail: "Bắt buộc nhập lý do tối thiểu 5 ký tự khi điều chỉnh sổ cái.", statusCode: StatusCodes.Status400BadRequest);
         }
 
+        if (!await _db.Users.AnyAsync(u => u.Id == request.UserId, ct))
+        {
+            return Problem(title: "USER_NOT_FOUND", detail: "Không tìm thấy tài khoản này.", statusCode: StatusCodes.Status404NotFound);
+        }
+
         var adminId = User.GetUserId();
         string idemKey = string.IsNullOrWhiteSpace(request.IdempotencyKey)
             ? $"admin_adj:{adminId:N}:{request.UserId:N}:{Guid.NewGuid():N}"
@@ -164,13 +169,25 @@ public sealed class AdminEconomyController : ControllerBase
         int SortOrder,
         string? IconKey);
 
+    /// <summary>Thêm và sửa cùng một luật: giá gõ nhầm số âm mà tự thành 0 là cho không món đồ.</summary>
+    private ObjectResult? InvalidItem(AdminUpsertShopItemRequest request)
+    {
+        bool valid = request.Code?.Trim() is { Length: > 0 and <= 80 }
+            && request.Name?.Trim() is { Length: > 0 and <= 140 }
+            && (request.Description?.Trim().Length ?? 0) <= 500
+            && (request.IconKey?.Trim().Length ?? 0) <= 80
+            && request.Price >= 0
+            && (request.MaxPerUser is null or > 0)
+            && (request.MaxOwnedQuantity is null or > 0)
+            && Enum.IsDefined(request.Category)
+            && Enum.IsDefined(request.Currency);
+        return valid ? null : Problem(title: "INVALID_SHOP_ITEM", detail: "Mã, tên vật phẩm và giá không hợp lệ.", statusCode: StatusCodes.Status400BadRequest);
+    }
+
     [HttpPost("shop-items")]
     public async Task<IActionResult> CreateShopItem([FromBody] AdminUpsertShopItemRequest request, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(request.Code) || string.IsNullOrWhiteSpace(request.Name) || request.Price < 0)
-        {
-            return Problem(title: "INVALID_SHOP_ITEM", detail: "Mã, tên vật phẩm và giá không hợp lệ.", statusCode: StatusCodes.Status400BadRequest);
-        }
+        if (InvalidItem(request) is { } error) return error;
 
         bool exists = await _db.ShopItems.AnyAsync(i => i.Code == request.Code.Trim(), ct);
         if (exists)
@@ -216,11 +233,13 @@ public sealed class AdminEconomyController : ControllerBase
             return NotFound();
         }
 
+        if (InvalidItem(request) is { } error) return error;
+
         item.Name = request.Name.Trim();
         item.Description = request.Description?.Trim() ?? string.Empty;
         item.Category = request.Category;
         item.Currency = request.Currency;
-        item.Price = Math.Max(0, request.Price);
+        item.Price = request.Price;
         item.MaxPerUser = request.MaxPerUser;
         item.MaxOwnedQuantity = request.MaxOwnedQuantity;
         item.IsActive = request.IsActive;

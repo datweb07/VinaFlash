@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Đưa tiếng đọc bằng giọng có sẵn của Windows vào đúng bộ nghe của app. Chỉ chạy trên Windows nên để ngoài VinaFlash.sln và CI Linux.
+       Chạy: dotnet test tests/VinaFlash.Speech.Tests. Lần đầu cần dựng app Windows một lần để có mô hình trong obj\speech. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <SpeechModel>$(MSBuildThisFileDirectory)..\..\src\VinaFlash.Mobile\obj\speech\vosk-model-small-en-us-0.15\</SpeechModel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" Version="7.2.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="Vosk" Version="0.3.38" />
+    <PackageReference Include="xunit" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\VinaFlash.Application\VinaFlash.Application.csproj" />
+    <Compile Include="..\..\src\VinaFlash.Mobile\Platforms\Windows\Speech\VoskEars.cs" Link="VoskEars.cs" />
+    <None Include="$(SpeechModel)**\*" Link="speech-en\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\VinaFlash.Infrastructure.Server\Persistence\Seed\course-48-vi.json" Link="course.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
