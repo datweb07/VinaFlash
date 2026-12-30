@@ -1420,10 +1420,11 @@
   <data name="KhongKiemTraDuoc" xml:space="preserve"><value>Chưa kiểm tra được. Bạn xem lại mạng rồi thử lại nhé. Bài học vẫn dùng bình thường.</value></data>
   <data name="BanNayDoCuaHang" xml:space="preserve"><value>Bản này do cửa hàng ứng dụng cập nhật. Cửa hàng chưa có bản mới hơn.</value></data>
   <data name="CoGiMoi" xml:space="preserve"><value>Có gì mới</value></data>
-  <data name="CoGiMoiBan" xml:space="preserve"><value>1.8.0</value></data>
-  <data name="CoGiMoiNoiDung" xml:space="preserve"><value>Bông, bạn robot nói chuyện tiếng Anh, đã vào app. Gõ hoặc nói, Bông đáp ngay bằng giọng nói và nét mặt.
-Bí từ thì chen tiếng Việt, Bông chỉ lại cách nói bằng tiếng Anh.
-Bấm dừng lúc luyện nói thì app vẫn chấm phần bạn vừa đọc.</value></data>
+  <data name="CoGiMoiBan" xml:space="preserve"><value>1.9.0</value></data>
+  <data name="CoGiMoiNoiDung" xml:space="preserve"><value>Câu và từ trong bài học có giọng đọc mới, tự nhiên hơn, nghe được cả khi mất mạng.
+100 từ vựng có tranh minh họa.
+Câu làm sai trong bài học giờ vào Sổ lỗi sai để bạn ôn lại.
+Mở rương, lên hạng và mốc chuỗi ngày có hình và tiếng mới.</value></data>
   <data name="DeSau" xml:space="preserve"><value>Để sau</value></data>
   <data name="PhienBan" xml:space="preserve"><value>Phiên bản</value></data>
   <data name="DayNghe" xml:space="preserve"><value>Dạy Nghé</value></data>

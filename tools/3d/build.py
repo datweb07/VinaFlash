@@ -1,8 +1,10 @@
-"""Dựng năm hình đất nặn (rương đóng, rương mở, cúp vàng, đá quý, ngọn lửa) bằng Blender, chạy trên CPU.
+"""Dựng hình đất nặn (rương, cúp, đá quý, ngọn lửa) bằng Blender, chạy trên CPU.
 
-    blender --background --factory-startup --python tools/3d/build.py -- [--only cup,gem] [--size 512] [--samples 96]
+    blender --background --factory-startup --python tools/3d/build.py -- [--only cup-gold,gem] [--size 512] [--samples 96]
+    python tools/3d/pack.py     (nén sang .webp rồi chép vào app)
 
 Mọi hình dùng chung đèn, máy quay và chất liệu; màu lấy từ design/tokens.json. Nền trong suốt.
+Rương trong app là một dãy khung hình theo góc mở nắp (LID), mỗi màu gỗ một dãy.
 Kết quả: vf-mcp/3d/*.png (đổi chỗ bằng VF_MCP_HOME). Không lưu tệp .blend: kịch bản này là bản gốc duy nhất.
 """
 import json
@@ -139,40 +141,42 @@ def coin(at, turn, radius=0.27):
     return obj
 
 
-def chest(opened):
-    wood, trim = clay("WarningText"), clay("Gold")
-    box((2.3, 1.5, 1.05), (0, 0, 0.525), wood, 0.13, hollow=0.15 if opened else 0.0)
+# Góc mở nắp của từng khung hình. ClayChest trong app chọn khung gần góc đang cần nhất, nên hai danh sách phải khớp nhau.
+LID = [0, 1.5, 3, 4.5, 6, 12, 21, 32, 44, 56, 65, 70, 73, 76, 80, 85]
+WOOD = {"gold": "#c96a00", "quest": "#7042bc", "event": "#138f5b"}
+
+
+def chest(wood="#c96a00", coins=False):
+    """Rương mở được: trả về hàm đặt góc nắp. coins: có xu và đá quý bên trong, chỉ dùng cho web."""
+    wood, trim, hole = clay(wood), clay("Gold"), clay("#7a3f00")
+    box((2.3, 1.5, 1.05), (0, 0, 0.525), wood, 0.13, hollow=0.15)
     for x in (-0.72, 0.72):
         box((0.26, 1.6, 0.3), (x, 0, 0.15), trim, 0.07)
         for y in (-0.77, 0.77):
             box((0.26, 0.1, 1.06), (x, y, 0.53), trim, 0.045)
-    if not opened:
-        box((2.38, 1.58, 0.17), (0, 0, 1.0), trim, 0.07)
+    box((0.56, 0.16, 0.5), (0, -0.79, 0.7), trim, 0.07)
+    lathe([(0, -0.03), (0.075, -0.03), (0.085, 0), (0.075, 0.03), (0, 0.03)], hole).matrix_world = Matrix.Translation((0, -0.88, 0.76)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+    box((0.07, 0.05, 0.17), (0, -0.88, 0.66), hole, 0.02)
+    glow = lathe([(0, 0.16), (0.5, 0.14), (0.86, 0.07), (0.98, 0)], clay("#ffe27a", glow=1.3), (0, 0, 0.74), name="sang")
+    glow.scale = (1.0, 0.62, 1)
+    if coins:
+        for x, y, z, rx, ry in [(-0.62, -0.28, 1.0, 0.5, 0.4), (-0.2, -0.34, 1.08, 0.35, -0.2), (0.28, -0.3, 1.06, 0.45, 0.2), (0.68, -0.22, 1.0, 0.4, -0.5),
+                                (-0.42, 0.06, 1.13, 0.2, 0.3), (0.06, 0.02, 1.2, 0.15, -0.2), (0.5, 0.1, 1.12, 0.3, -0.3)]:
+            coin((x, y, z), (rx, ry, 0))
+        gem_at((-0.02, -0.12, 1.42), 0.34)
     lid = [half_tube(0.77, 0.72, 2.32, 0, wood, 0.11, "nap")]
     lid += [half_tube(0.82, 0.78, 0.26, x, trim, 0.05, "dai") for x in (-0.72, 0.72)]
     lid.append(box((2.38, 1.6, 0.15), (0, 0, 0.03), trim, 0.06))
+    lid.append(box((0.34, 0.12, 0.34), (0, -0.83, 0.0), trim, 0.05))
+    lid.append(box((2.0, 1.22, 0.06), (0, 0, -0.045), wood, 0.05))
+    bpy.context.view_layer.update()
+    rest = [obj.matrix_world.copy() for obj in lid]
     hinge = Matrix.Translation((0, 0.76, 1.08))
-    turn = Matrix.Rotation(math.radians(-72 if opened else 0), 4, "X")
-    for obj in lid:
-        obj.matrix_world = hinge @ turn @ Matrix.Translation((0, -0.76, 0)) @ obj.matrix_world
-    if opened:
-        lining = box((2.0, 1.22, 0.06), (0, 0, -0.045), wood, 0.05)
-        lining.matrix_world = hinge @ turn @ Matrix.Translation((0, -0.76, 0)) @ lining.matrix_world
-        glow = lathe([(0, 0.34), (0.5, 0.3), (0.86, 0.14), (0.98, 0)], clay("Gold", glow=0.25), (0, 0, 0.72))
-        glow.scale = (1.0, 0.62, 1)
-        spots = [(-0.62, -0.28, 1.0, 0.5, 0.4), (-0.2, -0.34, 1.08, 0.35, -0.2), (0.28, -0.3, 1.06, 0.45, 0.2), (0.68, -0.22, 1.0, 0.4, -0.5),
-                 (-0.42, 0.06, 1.13, 0.2, 0.3), (0.06, 0.02, 1.2, 0.15, -0.2), (0.5, 0.1, 1.12, 0.3, -0.3)]
-        for x, y, z, rx, ry in spots:
-            coin((x, y, z), (rx, ry, 0))
-        gem_at((-0.02, -0.12, 1.42), 0.34)
-        box((0.5, 0.13, 0.42), (0, -0.79, 0.74), trim, 0.06)
-    else:
-        box((0.52, 0.2, 0.6), (0, -0.82, 0.96), trim, 0.08)
-    hole = clay("#7a3f00")
-    z = 0.76 if opened else 0.98
-    y = -0.865 if opened else -0.925
-    lathe([(0, -0.03), (0.075, -0.03), (0.085, 0), (0.075, 0.03), (0, 0.03)], hole).matrix_world = Matrix.Translation((0, y, z + 0.05)) @ Matrix.Rotation(math.pi / 2, 4, "X")
-    box((0.07, 0.05, 0.17), (0, y, z - 0.05), hole, 0.02)
+
+    def turn(degrees):
+        for obj, at in zip(lid, rest):
+            obj.matrix_world = hinge @ Matrix.Rotation(math.radians(-degrees), 4, "X") @ Matrix.Translation((0, -0.76, 0)) @ at
+    return turn
 
 
 def gem_at(at, size):
@@ -210,9 +214,17 @@ def gem():
         star(r, 0.1, (x, -0.4, z), clay("Gold", glow=0.2))
 
 
-def cup():
-    gold, dark = clay("Gold", rough=0.3), clay("GoldShadow", rough=0.34)
-    lathe([(0, 0.98), (0.2, 1.0), (0.52, 1.14), (0.78, 1.45), (0.88, 1.9), (0.92, 2.3), (1.0, 2.36), (1.0, 2.46), (0.9, 2.48), (0.82, 2.38), (0.78, 1.9), (0.6, 1.45), (0, 1.2)], gold)
+TIERS = {"bronze": ("#d48a42", "#a9641f"), "silver": ("#bcc9d0", "#8e9fa8"), "gold": ("#ffc800", "#e09a00"), "platinum": ("#45bff8", "#1690d2"), "diamond": ("#ce82ff", "#a25bd6")}
+# Số sao theo hạng, như cúp phẳng: (x, z, cỡ)
+STARS = [[(0, 1.86, 0.36)], [(-0.27, 1.86, 0.26), (0.27, 1.86, 0.26)], [(0, 2.08, 0.24), (-0.27, 1.68, 0.24), (0.27, 1.68, 0.24)],
+         [(-0.25, 2.08, 0.22), (0.25, 2.08, 0.22), (-0.25, 1.68, 0.22), (0.25, 1.68, 0.22)],
+         [(-0.42, 2.1, 0.2), (0, 2.1, 0.2), (0.42, 2.1, 0.2), (-0.22, 1.7, 0.2), (0.22, 1.7, 0.2)]]
+
+
+def cup(tier):
+    main, shade = TIERS[tier]
+    metal, dark = clay(main, rough=0.3), clay(shade, rough=0.34)
+    lathe([(0, 0.98), (0.2, 1.0), (0.52, 1.14), (0.78, 1.45), (0.88, 1.9), (0.92, 2.3), (1.0, 2.36), (1.0, 2.46), (0.9, 2.48), (0.82, 2.38), (0.78, 1.9), (0.6, 1.45), (0, 1.2)], metal)
     lathe([(0, 0.4), (0.44, 0.4), (0.4, 0.5), (0.17, 0.62), (0.14, 0.85), (0.24, 0.94), (0.24, 1.02), (0, 1.04)], dark)
     lathe([(0, 0), (0.72, 0), (0.78, 0.06), (0.76, 0.36), (0.68, 0.42), (0, 0.42)], clay("WarningText"))
     for side in (-1, 1):
@@ -222,8 +234,11 @@ def cup():
         ring.data.materials.append(dark)
         for p in ring.data.polygons:
             p.use_smooth = True
-    star(0.36, 0.16, (0, -0.86, 1.86), clay("#fff3c4", rough=0.35), (math.radians(94), 0, 0))
-    box((0.62, 0.08, 0.2), (0, -0.74, 0.21), gold, 0.035)
+    for x, z, size in STARS[list(TIERS).index(tier)]:
+        bowl = 0.72 + 0.09 * (z - 1.45) / 0.45 + (0.06 if z < 1.8 else 0.07)  # nằm sát mặt cong của lòng cúp
+        a = math.asin(x / bowl)
+        star(size, 0.14, (x, -bowl * math.cos(a), z), clay("#fff3c4", rough=0.35), (math.radians(94), 0, a))
+    box((0.62, 0.08, 0.2), (0, -0.74, 0.21), metal, 0.035)
 
 
 def flame_part(height, width, lean, at, material, flat=0.72):
@@ -245,17 +260,18 @@ def flame_part(height, width, lean, at, material, flat=0.72):
 
 
 def flame():
-    flame_part(2.62, 1.12, 0.34, (0, 0, 0), clay("Warning", glow=0.12))
-    flame_part(1.5, 0.62, -0.42, (-0.62, -0.05, 0.1), clay("Warning", glow=0.12))
-    flame_part(1.25, 0.55, 0.4, (0.66, -0.02, 0.12), clay("Warning", glow=0.12))
-    flame_part(1.68, 0.8, 0.2, (0.02, -0.42, 0.26), clay("Gold", glow=0.18), 0.6)
-    flame_part(0.98, 0.5, 0.1, (0.02, -0.72, 0.38), clay("#fff3c4", glow=0.2), 0.55)
+    outer = clay("#ff7d00", glow=0.12)
+    flame_part(2.75, 1.04, 0.36, (0, 0, 0), outer)
+    flame_part(1.82, 0.52, -0.16, (-0.68, -0.1, 0.12), outer)
+    flame_part(1.42, 0.5, 0.2, (0.7, -0.1, 0.12), outer)
+    flame_part(1.72, 0.76, 0.26, (0.02, -0.44, 0.3), clay("#ffb400", glow=0.16), 0.6)
+    flame_part(1.0, 0.48, 0.1, (0.02, -0.76, 0.44), clay("#fff0b8", glow=0.2), 0.55)
 
 
 SHAPES = {
-    "chest-closed": (lambda: chest(False), 0.88, 3.5),
-    "chest-open": (lambda: chest(True), 1.28, 4.2),
-    "cup": (cup, 1.22, 3.25),
+    **{f"chest-{name}": (lambda color=color: chest(color), 1.28, 4.0) for name, color in WOOD.items()},
+    "chest-open": (lambda: chest(token("WarningText"), coins=True)(72), 1.28, 4.2),
+    **{f"cup-{tier}": (lambda tier=tier: cup(tier), 1.22, 3.25) for tier in TIERS},
     "gem": (gem, 1.14, 3.25),
     "flame": (flame, 1.24, 3.3),
 }
@@ -304,16 +320,24 @@ def main():
     for name in only:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         make, middle, width = SHAPES[name]
-        make()
-        if name in ("cup", "flame"):  # hình có mặt trước rõ thì xoay cho nhìn thẳng máy quay
+        turn_lid = make()
+        if name.startswith(("cup", "flame")):  # hình có mặt trước rõ thì xoay cho nhìn thẳng máy quay
             turn = Matrix.Rotation(math.radians(17), 4, "Z")
             bpy.context.view_layer.update()
             for obj in list(bpy.context.scene.objects):
                 obj.matrix_world = turn @ obj.matrix_world
         stage(middle, width, size, samples)
-        bpy.context.scene.render.filepath = str(OUT / f"{name}.png")
-        bpy.ops.render.render(write_still=True)
-        print("XONG", name)
+        frames = LID if turn_lid else [None]
+        wanted = option("--frames", "")
+        for i, angle in enumerate(frames):
+            if wanted and str(i) not in wanted.split(","):
+                continue
+            if angle is not None:
+                turn_lid(angle)
+            file = f"{name}-{i:02}" if turn_lid else name
+            bpy.context.scene.render.filepath = str(OUT / f"{file}.png")
+            bpy.ops.render.render(write_still=True)
+            print("XONG", file, flush=True)
 
 
 if __name__ == "__main__":

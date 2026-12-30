@@ -378,11 +378,15 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
     private View Success(PaymentOrderDto order)
     {
         var count = Styled($"+{order.Gems}", "VfTitle");
-        var target = new HorizontalStackLayout { Spacing = DesignTokens.Space8, HorizontalOptions = LayoutOptions.Center, Children = { Picture(VfIcons.Gem, 36), count } };
-        var wallet = new VfLottieView("wallet") { WidthRequest = 170, HeightRequest = 170, HorizontalOptions = LayoutOptions.Center };
+        var target = new HorizontalStackLayout { Spacing = DesignTokens.Space8, HorizontalOptions = LayoutOptions.Center, Children = { count } };
+        var wallet = BigArt.Purchase();
+        wallet.View.WidthRequest = wallet.View.HeightRequest = wallet is ClayGem ? 210 : 170;
+        wallet.View.HorizontalOptions = LayoutOptions.Center;
+        // Đã có viên kim cương lớn thì con số đứng một mình, không kèm kim cương phẳng
+        if (wallet is VfLottieView) target.Insert(0, Picture(VfIcons.Gem, 36));
         var title = Styled(AppStrings.KimCuongDaVaoVi, "VfTitle");
         title.HorizontalTextAlignment = TextAlignment.Center;
-        var view = new VerticalStackLayout { Spacing = DesignTokens.Space12, Children = { target, wallet, title } };
+        var view = new VerticalStackLayout { Spacing = DesignTokens.Space12, Children = { target, wallet.View, title } };
         SemanticProperties.SetDescription(target, string.Format(AppStrings.SoKimCuongFormat, order.Gems));
         if (_celebrated)
         {

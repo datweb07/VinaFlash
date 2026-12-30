@@ -59,3 +59,8 @@ Chỉ nhận bản đã phát hành ít nhất 7 ngày, nên không lấy bản 
 | Dung lượng Android tăng 17% | Giữ | Đề cho giọng đọc tới 6 MB. Mốc 10% dành cho phần còn lại |
 | Hồ sơ mới mặc định Riêng tư, bạn bè cũng không xem được | Không đổi | Luật bảo vệ người dùng có sẵn, đúng thiết kế |
 | Thử trên điện thoại | Bỏ, chỉ kiểm trên Windows | Bạn quyết định giữa chừng. Ca nào cần điện thoại thì ghi CHƯA THỬ |
+| Rương 3D không chứa xu và kim cương | Bên trong chỉ có ánh sáng vàng | Quà bay ra là xu và kim cương phẳng; để cả hai thì một món vừa phẳng vừa 3D trên cùng màn |
+| Lửa 3D ở mốc chuỗi | Ô ngày trong tuần đổi từ ngọn lửa nhỏ sang dấu tích | Cùng lý do. Ngày thường vẫn là lửa phẳng |
+| Màn nạp xong | Viên kim cương 3D thay chiếc ví phẳng, bỏ viên nhỏ cạnh con số | Trong ví có kim cương phẳng |
+| Giữ hạng, xuống hạng | Vẫn là cúp phẳng | Bạn chỉ chọn 3D cho lên hạng |
+| Hộp quà bạn tặng | Vẫn là hình phẳng | Không có trong bốn món được chọn |

@@ -40,7 +40,7 @@ public sealed class EffectsLabPage : VfPage
         Sounds();
         Haptics();
         Header("Trang thử cũ");
-        Buttons(("Hàng đợi thưởng", () => Go("reward-playground")), ("Bộ component", () => Go("component-gallery")), ("Phẳng hay đất nặn", () => Go("clay")));
+        Buttons(("Hàng đợi thưởng", () => Go("reward-playground")), ("Bộ component", () => Go("component-gallery")));
     }
 
     protected override void OnDisappearing()
@@ -55,6 +55,7 @@ public sealed class EffectsLabPage : VfPage
     private void Chest()
     {
         Header("Mở rương (mẫu)");
+        Toggle("Hình lớn là 3D", BigArt.Clay, v => BigArt.Clay = v);
         Body.Add(new PrimaryButton { Text = "Mở rương", Command = new Command(async () => await OpenChestAsync("", new ChestLoot(20, 2))) });
         Buttons(
             ("Nhiệm vụ", () => _ = OpenChestAsync("quest", new ChestLoot(15, 0))),

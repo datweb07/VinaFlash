@@ -14,7 +14,7 @@ Không cần MCP nào cho những việc sau, chỉ cần gọi lệnh:
 |---|---|
 | Thêm câu mới cần giọng đọc | `python -X utf8 tools/voice/build.py`, chỉ dựng câu còn thiếu |
 | Thêm tranh cho từ | `python -X utf8 tools/pictures/build.py` |
-| Kết xuất lại hình 3D | Blender với `tools/3d/build.py`, lệnh ở đầu tệp |
+| Kết xuất lại hình 3D | Blender với `tools/3d/build.py`, rồi `python tools/3d/pack.py`. Lệnh ở đầu tệp |
 | Dựng lại video giới thiệu | `python tools/video/build.py D:/vf-mcp/pw` |
 | Chạy 9 kịch bản trên app Windows | `python tests/e2e/muoi.py 3` |
 | Chạy 18 ca web quản trị | `python tests/e2e/web.py D:/vf-mcp/pw` |

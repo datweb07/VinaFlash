@@ -215,11 +215,19 @@ internal static class LabScript
                     string[] what = arg.Split(',');
                     int delay = what.Contains("slow") ? 5000 : 300, calls = 0;
                     if (what[0] == "gift") await LabCeremonies.GiftAsync(delay);
+                    else if (what[0].StartsWith("chest")) await LabCeremonies.ChestAsync(what[0].Split(':').ElementAtOrDefault(1) ?? "", delay, what.Contains("fail"));
                     else await LabCeremonies.ShowAsync(what[0], async () =>
                     {
                         await Task.Delay(delay);
                         return what.Contains("fail") && calls++ == 0 ? "Mạng đang chập chờn" : null;
                     });
+                    break;
+                case "clay":
+                    BigArt.Clay = arg == "1";
+                    break;
+                case "tap":
+                    // Chạm vào rương đang mở
+                    ((Services.IKeyTarget)Shell.Current.Navigation.ModalStack[^1]).OnKey(VinaFlash.Application.Exercises.LessonKey.Enter, false);
                     break;
                 case "press":
                     // Bấm nút chính của màn ăn mừng đang mở
@@ -230,7 +238,7 @@ internal static class LabScript
                     break;
                 case "data":
                     // Vẽ trang cần máy chủ bằng dữ liệu giả: data:league, data:event3, data:tet5
-                    object sample = arg == "league" ? LabCeremonies.League() : LabCeremonies.Festival(arg[^1] - '0', arg.StartsWith("tet"));
+                    object sample = arg == "league" ? LabCeremonies.League() : arg == "paid" ? LabCeremonies.PaidOrder() : LabCeremonies.Festival(arg[^1] - '0', arg.StartsWith("tet"));
                     if (sample is EventsData events) Preferences.Default.Set($"festival_seen_{events.Events[0].Summary.EventId:N}", Math.Max(0, arg[^1] - '1'));
                     var shell = Shell.Current.CurrentPage;
                     shell.GetType().BaseType!.GetMethod("Show", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(shell, [sample]);
@@ -258,7 +266,7 @@ internal static class LabScript
                     {
                         ("chữ", () => new Label { Text = "x" }), ("nút chính", () => new PrimaryButton { Text = "x" }), ("nút viền", () => new OutlinedButton { Text = "x" }),
                         ("tia", () => new GraphicsView { Drawable = new LightRays() }), ("hạt", () => new ParticleView(new SparkBurst())),
-                        ("lottie", () => new VfLottieView("medal")), ("lottie lặp", () => { var v = new VfLottieView("medal"); v.Loop("idle"); return v; }),
+                        ("lottie", () => new VfLottieView("medal")), ("rương 3D", () => { var v = new ClayChest(""); v.Loop("idle_ready"); return v; }), ("lottie lặp", () => { var v = new VfLottieView("medal"); v.Loop("idle"); return v; }),
                         ("flashy", () => new FlashyView(100)), ("cử chỉ", () => new Grid { GestureRecognizers = { new TapGestureRecognizer() } }),
                         ("viền", () => new Border { Content = new Label { Text = "x" } }), ("lặp", () => { var v = new Label { Text = "x" }; Motion.Loop(v, "l", 500, _ => { }); return v; }),
                         ("tiêu điểm", () => { var v = new PrimaryButton { Text = "x" }; v.Loaded += (_, _) => v.SetSemanticFocus(); return v; }),

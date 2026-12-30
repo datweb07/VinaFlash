@@ -15,8 +15,17 @@ public interface IVfAnimationView
     /// <summary>Lặp một đoạn cho tới khi phát đoạn khác.</summary>
     void Loop(string segment);
 
+    /// <summary><paramref name="rests"/>: chạy một lúc rồi đứng yên, cho hình chỉ để trang trí.</summary>
+    void Loop(string segment, bool rests);
+
     /// <summary>Đứng yên ở khung đầu của đoạn.</summary>
     void Hold(string segment);
+
+    /// <summary>Xong khi hình đã nạp và phát được ngay.</summary>
+    Task ReadyAsync();
+
+    /// <summary>Chính nó, để đặt vào bố cục.</summary>
+    View View => (View)this;
 }
 
 /// <summary>
@@ -73,7 +82,6 @@ public sealed class VfLottieView : SKLottieView, IVfAnimationView
 
     public void Loop(string segment) => Loop(segment, rests: false);
 
-    /// <summary><paramref name="rests"/>: chạy một lúc rồi đứng yên, cho nhân vật chỉ để trang trí.</summary>
     public void Loop(string segment, bool rests) => Safely.Run(() => LoopAsync(segment, rests));
 
     private async Task LoopAsync(string segment, bool rests)
