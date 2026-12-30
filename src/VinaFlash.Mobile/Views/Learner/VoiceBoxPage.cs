@@ -40,12 +40,13 @@ public sealed class VoiceBoxPage : RoundPage
         }
         else
         {
-            foreach (var clip in clips) views.Add(Card(clip));
             if (VoiceBox.DaysToNext(clips, _box.Today) is { } wait) views.Add(Styled(string.Format(AppStrings.ThuTiepSauFormat, wait), "VfBody"));
         }
 
-        views.Add(Styled(AppStrings.HopGiongNoiRiengTu, "VfBody"));
-        if (VoiceBox.Due(clips, _box.Today) is { } slot)
+        int? due = VoiceBox.Due(clips, _box.Today);
+        foreach (int stop in VoiceBox.Slots) views.Add(Stop(stop, clips.FirstOrDefault(c => c.Slot == stop), stop == due));
+        views.Add(Note(AppStrings.HopGiongNoiRiengTu));
+        if (due is { } slot)
         {
             views.Add(new PrimaryButton { Text = AppStrings.ThuGiong, Command = new Command(() => { VoiceBoxStore.Declined = false; Ready(slot); }) });
             if (clips.Count == 0 && !VoiceBoxStore.Declined) views.Add(new OutlinedButton { Text = AppStrings.KhongCanDau, IsTextOnly = true, Command = new Command(() => { VoiceBoxStore.Declined = true; Go(".."); }) });
@@ -55,6 +56,27 @@ public sealed class VoiceBoxPage : RoundPage
     }
 
     private static string Name(int slot) => slot == 0 ? AppStrings.NgayDauTien : string.Format(AppStrings.NgayThuFormat, slot);
+
+    /// <summary>Một mốc trên đường: đã thu thì có nút nghe, đang chờ thì sáng, chưa tới thì mờ.</summary>
+    private View Stop(int slot, VoiceClip? clip, bool ready)
+    {
+        var row = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star)], ColumnSpacing = DesignTokens.Space12 };
+        row.Add(new Image { Source = clip is not null ? VfIcons.Done : ready ? VfIcons.Speaking : VfIcons.Locked, WidthRequest = 32, HeightRequest = 32, Opacity = clip is null && !ready ? 0.5 : 1, VerticalOptions = LayoutOptions.Center });
+        row.Add(clip is not null ? Card(clip) : new SurfaceCard
+        {
+            Opacity = ready ? 1 : 0.6,
+            Content = new VerticalStackLayout { Spacing = DesignTokens.Space4, Children = { Styled(Name(slot), "VfHeading"), Styled(ready ? AppStrings.SanSangThu : string.Format(AppStrings.MoSauNgayFormat, slot), "VfCaption") } }
+        }, 1);
+        return row;
+    }
+
+    private static View Note(string text)
+    {
+        var row = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star)], ColumnSpacing = DesignTokens.Space12 };
+        row.Add(new Image { Source = VfIcons.Privacy, WidthRequest = 20, HeightRequest = 20, VerticalOptions = LayoutOptions.Start });
+        row.Add(Styled(text, "VfCaption"), 1);
+        return row;
+    }
 
     private View Card(VoiceClip clip)
     {

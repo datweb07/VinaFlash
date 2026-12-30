@@ -83,8 +83,12 @@ def dismiss_exit():
 
 
 def assert_local_api():
-    log = subprocess.run(["docker", "logs", "--since", "20s", "vinaflash-api"], capture_output=True)
-    assert b"/api/auth/features" in log.stdout + log.stderr, "App không trỏ vào API trên máy: dừng, không gõ mật khẩu"
+    for _ in range(8):  # nhật ký của Docker có lúc tới chậm vài giây
+        log = subprocess.run(["docker", "logs", "--since", "25s", os.environ.get("VF_API_BOX", "vinaflash-api")], capture_output=True)
+        if b"/api/auth/features" in log.stdout + log.stderr:
+            return
+        time.sleep(1)
+    raise AssertionError("App không trỏ vào API trên máy: dừng, không gõ mật khẩu")
 
 
 # ---------- Dùng chung khi làm bài ----------

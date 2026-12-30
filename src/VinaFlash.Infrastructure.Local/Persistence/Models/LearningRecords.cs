@@ -74,6 +74,8 @@ public sealed class LessonAttemptRecord
     public int DurationSeconds { get; set; }
     public int SpokenCount { get; set; }
     public int EnergyWon { get; set; }
+    /// <summary>Mã các câu trả lời sai ở lượt đầu, cách nhau bằng dấu phẩy. Máy chủ ghi chúng vào Sổ lỗi sai.</summary>
+    public string? MissedExerciseIds { get; set; }
     public int XpAwarded { get; set; }
     public bool IsPassed { get; set; }
     public bool IsSynced { get; set; }

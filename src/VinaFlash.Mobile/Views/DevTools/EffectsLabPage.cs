@@ -40,7 +40,7 @@ public sealed class EffectsLabPage : VfPage
         Sounds();
         Haptics();
         Header("Trang thử cũ");
-        Buttons(("Hàng đợi thưởng", () => Go("reward-playground")), ("Bộ component", () => Go("component-gallery")));
+        Buttons(("Hàng đợi thưởng", () => Go("reward-playground")), ("Bộ component", () => Go("component-gallery")), ("Phẳng hay đất nặn", () => Go("clay")));
     }
 
     protected override void OnDisappearing()

@@ -45,6 +45,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private readonly Grid _jump;
     private readonly CastView _nghe = new(VinaFlash.Application.Characters.Cast.Nghe, 76);
     private readonly View _teach;
+    private bool _teachOn;
     private readonly ContentView _phao = new() { HorizontalOptions = LayoutOptions.End, VerticalOptions = LayoutOptions.Start, Margin = new Thickness(0, 8, 12, 0), IsVisible = false };
     private readonly Border _jumpFace;
     private readonly Microsoft.Maui.Controls.Shapes.Path _arrow = VfGlyphs.Draw(VfGlyphs.ArrowUp, 26, Colors.Transparent);
@@ -166,6 +167,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         _teach = VfComponent.Touchable(_nghe, AppStrings.DayNghe, () => _ = Shell.Current.GoToAsync("teach"));
         (_teach.HorizontalOptions, _teach.VerticalOptions, _teach.IsVisible, _teach.Margin) = (LayoutOptions.Start, LayoutOptions.End, false, new Thickness(16, 0, 0, 104));
         content.Add(_teach);
+        content.SizeChanged += (_, _) => PlaceNghe();
         content.Add(_phao);
 
         var root = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star)] };
@@ -282,10 +284,15 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     private async Task ShowNgheAsync()
     {
         var gate = Service<Services.Learner.LearnerGate>();
-        _teach.IsVisible = gate.IsOn(VinaFlash.Application.Learner.LearnerFeatures.Teach);
+        _teachOn = gate.IsOn(VinaFlash.Application.Learner.LearnerFeatures.Teach);
+        PlaceNghe();
         await gate.RefreshAsync();
-        _teach.IsVisible = gate.IsOn(VinaFlash.Application.Learner.LearnerFeatures.Teach);
+        _teachOn = gate.IsOn(VinaFlash.Application.Learner.LearnerFeatures.Teach);
+        PlaceNghe();
     }
+
+    /// <summary>Màn thấp không đủ chỗ cho cả hai: Nghé đè lên Bác Cò trên lộ trình. Mục Dạy Nghé vẫn còn trong tab Luyện tập.</summary>
+    private void PlaceNghe() => _teach.IsVisible = _teachOn && _stage.Height >= 680;
 
     /// <summary>Lộ trình tan dần vào nền trước khi tới thanh tab, để nút "Học" nổi không cắt ngang chữ dưới nút bài.</summary>
     private static BoxView BottomFade()
@@ -524,7 +531,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             stat.Add(part);
         }
 
-        return VfComponent.Touchable(stat, description, () => Go(route).Execute(null));
+        return VfComponent.Touchable(stat, description, () => Go(route).Execute(null), id: $"nut_{route}");
     }
 
     private bool _openingFirstRun;

@@ -89,6 +89,7 @@ public sealed class FillBlankView : ContentView
         _slots.Add(slot);
         if (fill.IsTyping) return slot;
 
+        slot.AutomationId = "the_Blank";
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => Take(_slots.IndexOf(slot), fly: true);
         slot.GestureRecognizers.Add(tap);

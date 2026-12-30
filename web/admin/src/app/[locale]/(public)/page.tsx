@@ -37,6 +37,11 @@ const Trail = ({ back }: { back: boolean }) => (
   </svg>
 );
 
+/** Hình đất nặn dựng bằng tools/3d/build.py. Nền trong suốt nên dùng chung cho nền sáng và tối; nằm dưới màn đầu nên tải sau. */
+const Clay = ({ name, className }: { name: string; className: string }) => (
+  <Image src={`/clay/${name}.webp`} alt="" width={384} height={384} unoptimized loading="lazy" className={cn("h-auto shrink-0", className)} />
+);
+
 const COSTS = ["lessons", "energy", "gems", "plans"] as const;
 const FAQ = ["network", "account", "data", "delete", "windows", "iphone"] as const;
 const H2 = "text-balance text-3xl font-black leading-tight sm:text-4xl";
@@ -127,7 +132,10 @@ export default async function HomePage() {
                     <p className="mt-3 text-lg leading-relaxed">{t(`features.${key}.text`)}</p>
                   </div>
                 </div>
-                <Phone shot={shot} alt={t(`features.${key}.shot`)} cut lift={lift} className={cn("w-[260px] md:w-[300px]", i % 2 === 1 && "md:justify-self-end")} />
+                <div className={cn("relative w-[260px] md:w-[300px]", i % 2 === 1 && "md:justify-self-end")}>
+                  <Phone shot={shot} alt={t(`features.${key}.shot`)} cut lift={lift} />
+                  {key === "streak" && <Clay name="flame" className="absolute -left-5 bottom-2 w-28 md:-left-24 md:w-40" />}
+                </div>
               </div>
             </li>
           ))}
@@ -136,7 +144,10 @@ export default async function HomePage() {
 
       <section id="cost" className="scroll-mt-20 border-y-2 border-[var(--border-subtle)] bg-[var(--bg-surface-hover)]">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-          <h2 className={H2}>{t("cost.title")}</h2>
+          <div className="flex items-center justify-between gap-6">
+            <h2 className={H2}>{t("cost.title")}</h2>
+            <Clay name="chest-open" className="-my-6 w-28 sm:-my-12 sm:w-48" />
+          </div>
           <dl className="mt-8">
             {COSTS.map((key) => (
               <div key={key} className="grid gap-x-10 gap-y-1 border-t-2 border-[var(--border-subtle)] py-6 md:grid-cols-[1fr_2fr]">

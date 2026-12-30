@@ -24,6 +24,7 @@ public sealed class LicensesPage : VfPage
         ("Vosk", "© Alpha Cephei Inc.", "Apache 2.0", "https://github.com/alphacep/vosk-api/blob/master/COPYING"),
         ("vosk-model-small-en-us-0.15", "© Alpha Cephei Inc.", "Apache 2.0", "https://alphacephei.com/vosk/models"),
 #endif
+        ("Kokoro-82M", "© hexgrad", "Apache 2.0", "https://huggingface.co/hexgrad/Kokoro-82M"),
         ("QRCoder", "© Raffael Herrmann", "MIT", "https://github.com/codebude/QRCoder/blob/master/LICENSE.txt"),
         ("Nunito", "© The Nunito Project Authors", "SIL OFL 1.1", "https://github.com/googlefonts/nunito/blob/main/OFL.txt")
     ];

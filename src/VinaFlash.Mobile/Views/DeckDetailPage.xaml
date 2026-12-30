@@ -86,8 +86,10 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="domain:Card">
                         <components:SurfaceCard CardPadding="14">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <components:WordPicture Word="{Binding FrontText}" Meaning="{Binding BackText}"
+                                                        WidthRequest="48" HeightRequest="48" VerticalOptions="Center" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
                                     <HorizontalStackLayout Spacing="8">
                                         <Label Text="{Binding FrontText}" Style="{StaticResource VfHeading}" />
                                         <Label Text="{Binding Phonetic}"
@@ -106,7 +108,7 @@
                                            IsVisible="{Binding ExampleSentence, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
                                 </VerticalStackLayout>
 
-                                <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                <VerticalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
                                     <components:OutlinedButton
                                         Text="{x:Static strings:AppStrings.Sua}"
                                         Tone="Accent"

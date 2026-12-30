@@ -4,7 +4,7 @@ using Microsoft.Maui.Controls.Shapes;
 namespace VinaFlash.Mobile.Components;
 
 /// <summary>Nút tự chấm sau khi lật thẻ: tên mức ở trên, bao lâu nữa gặp lại ở dưới.</summary>
-public sealed class RateButton : ContentView
+public sealed class RateButton : ContentView, ITestName
 {
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(RateButton), string.Empty, propertyChanged: Refresh);
     public static readonly BindableProperty DetailProperty = BindableProperty.Create(nameof(Detail), typeof(string), typeof(RateButton), string.Empty, propertyChanged: Refresh);
@@ -32,6 +32,8 @@ public sealed class RateButton : ContentView
         Paint();
         this.OnDesignThemeChanged(Paint, painted: true);
     }
+
+    string? ITestName.TestName => Title;
 
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public string Detail { get => (string)GetValue(DetailProperty); set => SetValue(DetailProperty, value); }

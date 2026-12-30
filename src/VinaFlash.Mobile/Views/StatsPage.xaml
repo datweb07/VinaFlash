@@ -23,57 +23,43 @@
             <ScrollView>
                 <VerticalStackLayout Padding="16,18,16,32" Spacing="18">
 
-                    <!-- Tiêu đề căn giữa -->
-                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                        <Label Text="{x:Static strings:AppStrings.ThanhTich}"
-                               Style="{StaticResource VfDisplay}"
-                               HorizontalTextAlignment="Center" />
-                        <Label Text="{x:Static strings:AppStrings.MoiNgayMotBuocTien}"
-                               Style="{StaticResource VfCaption}"
-                               HorizontalTextAlignment="Center" />
-                    </VerticalStackLayout>
-
                     <!-- Lỗi -->
                     <Border IsVisible="{Binding HasError}" Style="{StaticResource ErrorBannerStyle}">
                         <Label Text="{Binding ErrorMessage}"
                                TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
                     </Border>
 
-                    <!-- Hero Huy hiệu nổi bật (Cúp vàng + Pill tím HUY HIỆU ĐẦU + Nút xanh lục VÀO HỌC) -->
-                    <VerticalStackLayout Spacing="12" HorizontalOptions="Fill">
-                        <Image
-                            Source="art_trophy.png"
-                            WidthRequest="168"
-                            HeightRequest="168"
-                            HorizontalOptions="Center" />
+                    <!-- Biểu đồ 7 ngày gần nhất -->
+                    <components:SurfaceCard>
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" Text="{x:Static strings:AppStrings.HoatDong7NgayGanNhat}" Style="{StaticResource VfHeading}" />
+                                <Label Grid.Column="1" Text="{x:Static strings:AppStrings.LuotOnNgay}" Style="{StaticResource VfCaption}" VerticalOptions="Center" />
+                            </Grid>
 
-                        <Border BackgroundColor="{AppThemeBinding Light={StaticResource AchievementSoftLight}, Dark={StaticResource AchievementSoftDark}}"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 12"
-                                Padding="14,5"
-                                HorizontalOptions="Center">
-                            <Label Text="{x:Static strings:AppStrings.HuyHieuDau}"
-                                   FontFamily="NunitoExtraBold"
-                                   FontSize="{StaticResource FontCaption}"
-                                   CharacterSpacing="0.8"
-                                   TextColor="{StaticResource AchievementLight}" />
-                        </Border>
+                            <GraphicsView x:Name="WeeklyChartView"
+                                          Drawable="{Binding ChartDrawable}"
+                                          HeightRequest="190" />
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
 
-                        <Label Text="{Binding FeaturedAchievementTitle}"
-                               Style="{StaticResource VfTitle}"
-                               HorizontalTextAlignment="Center" />
-
-                        <Label Text="{Binding FeaturedAchievementDescription}"
-                               Style="{StaticResource VfCaption}"
-                               HorizontalTextAlignment="Center"
-                               MaximumWidthRequest="300"
-                               HorizontalOptions="Center" />
-
-                        <components:PrimaryButton
-                            Margin="0,6,0,0"
-                            Text="{x:Static strings:AppStrings.VaoHoc}"
-                            Command="{Binding GoToLearnCommand}" />
-                    </VerticalStackLayout>
+                    <!-- Huy hiệu sắp đạt nhất, kèm nút vào học -->
+                    <components:SurfaceCard>
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                <Image Grid.Column="0" Source="{x:Static components:VfIcons.Badges}" WidthRequest="56" HeightRequest="56" VerticalOptions="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{x:Static strings:AppStrings.HuyHieuTiepTheo}" Style="{StaticResource VfCaption}" />
+                                    <Label Text="{Binding FeaturedAchievementTitle}" Style="{StaticResource VfHeading}" />
+                                    <Label Text="{Binding FeaturedAchievementDescription}" Style="{StaticResource VfCaption}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <components:VfProgressBar Progress="{Binding FeaturedProgress}" Tone="Success" />
+                            <Label Text="{Binding FeaturedProgressText}" Style="{StaticResource VfCaption}" />
+                            <components:PrimaryButton Text="{x:Static strings:AppStrings.VaoHoc}" Command="{Binding GoToLearnCommand}" />
+                        </VerticalStackLayout>
+                    </components:SurfaceCard>
 
                     <!-- Nhiệm vụ nằm ở một nơi duy nhất: tab Nhiệm vụ -->
                     <components:ListRow Margin="0,8,0,0"
@@ -92,6 +78,7 @@
                                             <VerticalStackLayout Grid.Column="0" Spacing="2">
                                                 <Label Text="{Binding Title}" FontFamily="NunitoExtraBold" FontSize="{StaticResource FontBody}" />
                                                 <Label Text="{Binding Description}" Style="{StaticResource VfCaption}" FontSize="13" />
+                                                <components:VfProgressBar Progress="{Binding Progress}" Tone="{Binding Tone}" BarHeight="8" Margin="0,4,0,0" />
                                                 <Label Text="{Binding ProgressText, StringFormat={x:Static strings:AppStrings.TienDoFormat}}" Style="{StaticResource VfCaption}" />
                                             </VerticalStackLayout>
                                             <components:Chip Grid.Column="1" Text="{Binding StatusText}" Tone="{Binding Tone}" VerticalOptions="Center" />
@@ -143,20 +130,6 @@
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
-                        </VerticalStackLayout>
-                    </components:SurfaceCard>
-
-                    <!-- Biểu đồ 7 ngày gần nhất -->
-                    <components:SurfaceCard>
-                        <VerticalStackLayout Spacing="12">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Label Grid.Column="0" Text="{x:Static strings:AppStrings.HoatDong7NgayGanNhat}" Style="{StaticResource VfHeading}" />
-                                <Label Grid.Column="1" Text="{x:Static strings:AppStrings.LuotOnNgay}" Style="{StaticResource VfCaption}" VerticalOptions="Center" />
-                            </Grid>
-
-                            <GraphicsView x:Name="WeeklyChartView"
-                                          Drawable="{Binding ChartDrawable}"
-                                          HeightRequest="190" />
                         </VerticalStackLayout>
                     </components:SurfaceCard>
 

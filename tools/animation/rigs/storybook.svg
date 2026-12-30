@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">
+  <!-- Quyển truyện nằm nghiêng nhìn từ trên: bìa trước lật quanh gáy ở giữa. Trang phải có chữ, trang trái hiện ra khi bìa lật sang. -->
+  <g id="shadow" data-pivot="160,222"><ellipse cx="160" cy="222" rx="120" ry="8" fill="#101B20" fill-opacity="0.14"/></g>
+  <g id="root" data-pivot="160,120"/>
+  <g id="back" data-pivot="160,120" data-parent="root"><path d="M160 34 H286 C292 34 296 38 296 44 V204 C296 210 292 214 286 214 H160 Z" fill="#7042BC"/></g>
+  <g id="pages" data-pivot="160,120" data-parent="root"><path d="M160 42 C200 34 246 36 284 44 V202 C246 194 200 194 160 204 Z" fill="#E5E5E5"/><path d="M160 42 C200 32 242 32 278 40 V198 C242 190 200 192 160 202 Z" fill="#FFFFFF"/></g>
+  <g id="line_a" data-pivot="182,78" data-parent="pages"><path d="M184 72 C206 68 232 68 256 72 C260 73 260 81 255 80 C232 76 206 76 185 80 C180 81 179 73 184 72 Z" fill="#A97DF0"/></g>
+  <g id="line_b" data-pivot="182,104" data-parent="pages"><path d="M184 98 C206 94 232 94 256 98 C260 99 260 107 255 106 C232 102 206 102 185 106 C180 107 179 99 184 98 Z" fill="#E5E5E5"/></g>
+  <g id="line_c" data-pivot="182,130" data-parent="pages"><path d="M184 124 C206 120 222 120 236 122 C240 123 240 131 235 130 C222 128 206 128 185 132 C180 133 179 125 184 124 Z" fill="#E5E5E5"/></g>
+  <g id="left" data-pivot="160,120" data-parent="root" data-hidden="true"><path d="M160 34 H34 C28 34 24 38 24 44 V204 C24 210 28 214 34 214 H160 Z" fill="#7042BC"/><path d="M160 42 C120 34 74 36 36 44 V202 C74 194 120 194 160 204 Z" fill="#E5E5E5"/><path d="M160 42 C120 32 78 32 42 40 V198 C78 190 120 192 160 202 Z" fill="#FFFFFF"/>
+    <path d="M58 150 C82 118 96 118 108 138 C116 126 126 124 142 146 V170 C112 164 84 164 58 170 Z" fill="#58CC02"/><circle cx="78" cy="86" r="14" fill="#FFC800"/></g>
+  <g id="cover" data-pivot="160,120" data-parent="root">
+    <path d="M160 34 H286 C292 34 296 38 296 44 V204 C296 210 292 214 286 214 H160 Z" fill="#CE82FF"/>
+    <path d="M160 34 H176 V214 H160 Z" fill="#A97DF0"/>
+    <path d="M196 54 H270 C275 54 278 57 278 62 V186 C278 191 275 194 270 194 H196 C191 194 188 191 188 186 V62 C188 57 191 54 196 54 Z" fill="#A97DF0" fill-opacity="0.55"/>
+    <path d="M233 88 L243 110 L267 113 L249 129 L254 153 L233 141 L212 153 L217 129 L199 113 L223 110 Z" fill="#FFC800"/>
+  </g>
+  <g id="spark_a" data-pivot="92,30" data-hidden="true"><path d="M92 14 C94 27 95 28 108 30 C95 32 94 33 92 46 C90 33 89 32 76 30 C89 28 90 27 92 14 Z" fill="#FFC800"/></g>
+  <g id="spark_b" data-pivot="214,20" data-hidden="true"><path d="M214 8 C215.500 17.500 216.500 18.500 226 20 C216.500 21.500 215.500 22.500 214 32 C212.500 22.500 211.500 21.500 202 20 C211.500 18.500 212.500 17.500 214 8 Z" fill="#CE82FF"/></g>
+</svg>

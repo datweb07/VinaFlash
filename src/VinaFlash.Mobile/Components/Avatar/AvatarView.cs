@@ -26,7 +26,12 @@ public sealed class AvatarView : GraphicsView
     {
         Config = config;
         WidthRequest = HeightRequest = size;
-        if (alive) Motion.Breathe(this, 1, 1.025, 1, 2600);
+        if (!alive) return;
+#if ANDROID
+        // Hình vẽ bằng nhiều đường cong: phóng to nhỏ mà không giữ sẵn ảnh thì mỗi khung hình phải tô lại từ đầu, tốn cả một lõi
+        HandlerChanged += (_, _) => (Handler?.PlatformView as Android.Views.View)?.SetLayerType(Android.Views.LayerType.Hardware, null);
+#endif
+        Motion.Breathe(this, 1, 1.025, 1, 2600);
     }
 
     public AvatarConfigDto? Config { get => (AvatarConfigDto?)GetValue(ConfigProperty); set => SetValue(ConfigProperty, value); }

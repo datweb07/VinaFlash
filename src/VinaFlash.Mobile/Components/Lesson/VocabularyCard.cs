@@ -18,11 +18,12 @@ public sealed class VocabularyCard : ContentView
         _toggle = new OutlinedButton { Text = Closed, IsTextOnly = true, Command = new Command(Toggle) };
         foreach (var word in lesson.LessonVocabulary)
         {
-            var row = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = DesignTokens.Space8 };
-            row.Add(new VerticalStackLayout { Children = { Line(word.FrontText, "VfHeading"), Line(word.BackText, "VfBody") } });
+            var row = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = DesignTokens.Space8 };
+            row.Add(new WordPicture(word.FrontText, word.BackText, 48));
+            row.Add(new VerticalStackLayout { Children = { Line(word.FrontText, "VfHeading"), Line(word.BackText, "VfBody") } }, 1);
             var sound = Line(word.Phonetic ?? string.Empty, "VfCaption");
             sound.VerticalOptions = LayoutOptions.Center;
-            row.Add(sound, 1);
+            row.Add(sound, 2);
             _words.Add(row);
         }
 

@@ -19,6 +19,9 @@ public interface IAppPreferencesService
     /// <summary>Tắt thì bài luyện nói chuyển sang gõ tay và không nhận nhiệm vụ nói.</summary>
     bool SpeakingEnabled { get; set; }
 
+    /// <summary>Câu nào có sẵn tệp thì nghe giọng tự nhiên. Tắt thì mọi câu dùng giọng của máy.</summary>
+    bool NaturalVoice { get; set; }
+
     /// <summary>Tắt thì sau bài học không hiện màn của sự kiện theo mùa; phần thưởng vẫn nhận đủ.</summary>
     bool ShowEventResults { get; set; }
 
@@ -54,6 +57,12 @@ public sealed class MauiAppPreferencesService : IAppPreferencesService
             if (value is { } dark) Preferences.Default.Set("vf_dark_mode", dark);
             else Preferences.Default.Remove("vf_dark_mode");
         }
+    }
+
+    public bool NaturalVoice
+    {
+        get => Preferences.Default.Get("vf_natural_voice", true);
+        set => Preferences.Default.Set("vf_natural_voice", value);
     }
 
     public bool ShowEventResults

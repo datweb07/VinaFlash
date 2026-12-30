@@ -35,7 +35,7 @@ public sealed class GrowingStoriesPage : RoundPage
                     Spacing = DesignTokens.Space8,
                     Children =
                     {
-                        Styled(story.Title, "VfHeading"), Styled(story.Teaser, "VfBody"),
+                        new StoryCover(story.Id), Styled(story.Title, "VfHeading"), Styled(story.Teaser, "VfBody"),
                         new VfProgressBar { Progress = percent / 100.0, Tone = ComponentTone.Accent }, Styled(state, "VfCaption")
                     }
                 }

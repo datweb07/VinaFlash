@@ -11,7 +11,8 @@ public sealed record SubmitLessonAttemptRequest(
     int DurationSeconds,
     DateTime? CompletedAtUtc = null,
     int SpokenCount = 0,
-    int EnergyWon = 0);
+    int EnergyWon = 0,
+    IReadOnlyList<Guid>? MissedExerciseIds = null);
 
 public sealed record LessonAttemptResultDto(
     Guid AttemptId,

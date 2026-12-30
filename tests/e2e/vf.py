@@ -12,6 +12,7 @@ OUT = ROOT / "docs" / "kiem-thu"
 ADB = os.environ.get("ADB", r"D:\Sdk\platform-tools\adb.exe" if os.name == "nt" else "adb")
 APP = os.environ.get("VF_APP", "com.vinaflash.e2e")
 API = os.environ.get("VF_API", "http://localhost:8080")
+DB = os.environ.get("VF_DB", "vinaflash-db")  # container database thử
 SECRET = Path(os.environ.get("TEMP", "/tmp")) / "vinaflash-e2e.json"  # mật khẩu thử, không nằm trong repo
 assert APP != "com.vinaflash.mobile", "Không chạy trên bản đang dùng"
 assert re.match(r"http://(localhost|127\.0\.0\.1)(:\d+)?$", API), "Chỉ chạy với API trên máy"
@@ -19,7 +20,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 
 def adb(*args, raw=False, timeout=60):
-    out = subprocess.run([ADB, *args], capture_output=True, timeout=timeout).stdout
+    out = subprocess.run([ADB, *args], stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout).stdout
     return out if raw else out.decode("utf-8", "replace")
 
 
@@ -35,6 +36,7 @@ class Node:
         self.on = n.get("enabled") == "true"
         self.checked = n.get("checked") == "true"
         self.pkg = n.get("package", "")
+        self.id = n.get("resource-id", "").split("/")[-1]  # AutomationId của MAUI
         self.clickable = n.get("clickable") == "true"
 
     @property
@@ -49,14 +51,15 @@ class Node:
 INPUTS = ("EditText", "AutoCompleteTextView")  # ô tìm của MAUI là loại thứ hai
 
 
-def nodes():
+def nodes(ids=False):
+    """`ids=True`: lấy cả thành phần không có chữ nhưng có mã định danh."""
     for _ in range(3):
         xml = adb("exec-out", "sh", "-c", "rm -f /sdcard/vf.xml; timeout -s KILL 25 uiautomator dump /sdcard/vf.xml >/dev/null 2>&1; cat /sdcard/vf.xml")
         try:
             tree = [Node(n) for n in ET.fromstring(xml[xml.index("<?xml"):]).iter("node")]
         except (ValueError, ET.ParseError):
             continue
-        return [n for n in tree if (n.text or n.kind in (*INPUTS, "Switch")) and n.box[3] > n.box[1] and n.box[2] > n.box[0]]
+        return [n for n in tree if (n.text or ids and n.id or n.kind in (*INPUTS, "Switch")) and n.box[3] > n.box[1] and n.box[2] > n.box[0]]
     return []
 
 
@@ -184,7 +187,7 @@ def api(method, path, body=None, token=None, raw=False):
 
 
 def sql(query):
-    r = subprocess.run(["docker", "exec", "-i", "vinaflash-db", "sh", "-c", 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -At -F "|"'],
+    r = subprocess.run(["docker", "exec", "-i", DB, "sh", "-c", 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -At -F "|"'],
                        input=query.encode(), capture_output=True)
     if r.returncode:
         raise RuntimeError(r.stderr.decode("utf-8", "replace"))
@@ -233,7 +236,7 @@ def case(code, screen, state, part, action, expect, run, bug=""):
     before = len(crashes())
     try:
         actual, result = run() or "Đúng như kỳ vọng", "ĐẠT"
-        assert len(crashes()) == before, "App văng"
+        assert len(crashes()) <= before, "App văng"
     except Exception as e:  # ghi lại rồi chạy tiếp ca sau
         actual, result = f"{type(e).__name__}: {e}"[:400], "LỖI"
     image = shot(code)

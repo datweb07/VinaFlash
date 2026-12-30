@@ -7,6 +7,7 @@ using VinaFlash.Application.Energy;
 using VinaFlash.Application.Events;
 using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.League;
+using VinaFlash.Application.Practice;
 using VinaFlash.Application.Services;
 using VinaFlash.Application.Social;
 using VinaFlash.Domain.Entities;
@@ -192,6 +193,7 @@ public sealed class LessonProgressService : ILessonProgressService
         };
 
         _db.LessonAttempts.Add(attempt);
+        await RecordMistakesAsync(userId, lesson, request.MissedExerciseIds, now, ct);
 
         // 6. Cập nhật UserProfileStats & DailyActivity
         var activity = await _db.DailyActivities
@@ -300,6 +302,47 @@ public sealed class LessonProgressService : ILessonProgressService
         // Gọi sau cùng vì bên đó mở giao dịch riêng
         int energy = await _energy.RewardComboAsync(userId, attempt.Id, attempt.LessonId, request.EnergyWon, attempt.CorrectCount, ct);
         return Result<LessonAttemptResultDto>.Success(result with { EnergyAwarded = energy });
+    }
+
+    /// <summary>
+    /// Câu sai trong bài học cũng vào Sổ lỗi sai, như câu sai ở phiên luyện tập. App cũ không gửi danh sách này thì không ghi gì, như trước.
+    /// Lưu chung một lần với lượt học nên gửi lại không bị đếm hai lần.
+    /// </summary>
+    private async Task RecordMistakesAsync(Guid userId, Lesson lesson, IReadOnlyList<Guid>? missed, DateTime now, CancellationToken ct)
+    {
+        if (missed is not { Count: > 0 }) return;
+        var ids = missed.Distinct().Take(200).ToList();
+        var exercises = await _db.Exercises.AsNoTracking()
+            .Where(e => e.LessonId == lesson.Id && ids.Contains(e.Id))
+            .Select(e => new { e.Id, e.Type })
+            .ToListAsync(ct);
+        var tags = await _db.ExerciseTags.AsNoTracking()
+            .Where(t => ids.Contains(t.ExerciseId))
+            .Select(t => new { t.ExerciseId, t.Skill, t.Topic })
+            .ToDictionaryAsync(t => t.ExerciseId, ct);
+        var known = await _db.UserMistakes
+            .Where(m => m.UserId == userId && ids.Contains(m.ExerciseId))
+            .ToDictionaryAsync(m => m.ExerciseId, ct);
+
+        foreach (var exercise in exercises)
+        {
+            if (!known.TryGetValue(exercise.Id, out var mistake))
+            {
+                var tag = tags.GetValueOrDefault(exercise.Id);
+                string topic = tag?.Topic ?? lesson.Unit?.Title ?? "Tổng hợp";
+                mistake = new UserMistake
+                {
+                    UserId = userId,
+                    ExerciseId = exercise.Id,
+                    Skill = tag?.Skill ?? PracticeSessionSelector.InferSkillFromExerciseType(exercise.Type),
+                    Topic = topic.Length > 100 ? topic[..100] : topic,
+                    CreatedAt = now
+                };
+                _db.UserMistakes.Add(mistake);
+            }
+
+            mistake.RecordWrong(now);
+        }
     }
 
     private Task<string?> TopEventCurrencyNameAsync(DateTime now, CancellationToken ct) =>

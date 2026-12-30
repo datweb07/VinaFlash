@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <!-- Khiên giữ chuỗi: ngọn lửa ở trong, khiên băng áp vào che gió. Ánh sáng từ trên bên trái. -->
+  <defs>
+    <linearGradient id="gIce" gradientUnits="userSpaceOnUse" x1="84" y1="50" x2="236" y2="270"><stop offset="0" stop-color="#DDF4FF" stop-opacity="0.92"/><stop offset="0.5" stop-color="#6BCCF7" stop-opacity="0.62"/><stop offset="1" stop-color="#1CB0F6" stop-opacity="0.78"/></linearGradient>
+  </defs>
+  <g id="shadow" data-pivot="160,294"><ellipse cx="160" cy="294" rx="70" ry="8" fill="#101B20" fill-opacity="0.16"/></g>
+  <g id="gust_a" data-pivot="290,120" data-hidden="true"><path d="M316 114 H262 C257 114 257 122 262 122 H316 C321 122 321 114 316 114 Z" fill="#AFAFAF"/></g>
+  <g id="gust_b" data-pivot="290,170" data-hidden="true"><path d="M316 166 H246 C241 166 241 174 246 174 H316 C321 174 321 166 316 166 Z" fill="#AFAFAF"/></g>
+  <g id="root" data-pivot="160,284"/>
+  <g id="flame" data-pivot="160,232" data-parent="root">
+    <path d="M166 92 C172 122 214 142 214 188 C214 220 190 240 160 240 C130 240 106 220 106 188 C106 166 118 152 126 138 C130 148 136 152 142 152 C148 134 150 112 166 92 Z" fill="#FF9600"/>
+    <path d="M162 152 C166 170 190 180 190 206 C190 226 177 236 160 236 C143 236 130 226 130 206 C130 192 138 184 144 174 C147 180 150 182 153 182 C157 172 157 162 162 152 Z" fill="#FFC800"/>
+    <path d="M160 194 C163 204 174 208 174 220 C174 230 168 235 160 235 C152 235 146 230 146 220 C146 210 156 206 160 194 Z" fill="#FFF3DB"/>
+  </g>
+  <g id="shield" data-pivot="160,160" data-parent="root" data-hidden="true">
+    <path d="M160 40 C186 62 214 70 246 72 V158 C246 216 210 258 160 284 C110 258 74 216 74 158 V72 C106 70 134 62 160 40 Z" fill="#1899D6"/>
+    <path d="M160 54 C184 72 208 80 234 82 V158 C234 208 204 246 160 270 C116 246 86 208 86 158 V82 C112 80 136 72 160 54 Z" fill="#DDF4FF"/>
+    <path d="M160 66 C182 82 202 90 224 92 V158 C224 202 198 236 160 258 C122 236 96 202 96 158 V92 C118 90 138 82 160 66 Z" fill="#6BCCF7"/>
+  </g>
+  <g id="inner" data-pivot="160,232" data-parent="shield" data-hidden="true">
+    <path d="M165 112 C170 136 204 152 204 190 C204 216 184 232 160 232 C136 232 116 216 116 190 C116 172 126 160 132 149 C136 157 140 160 145 160 C150 146 152 128 165 112 Z" fill="#FF9600"/>
+    <path d="M162 160 C165 175 185 183 185 205 C185 221 174 229 160 229 C146 229 135 221 135 205 C135 193 142 187 147 178 C149 183 152 185 154 185 C158 176 158 168 162 160 Z" fill="#FFC800"/>
+  </g>
+  <g id="ice" data-pivot="160,160" data-parent="shield" data-hidden="true"><path d="M160 66 C182 82 202 90 224 92 V158 C224 202 198 236 160 258 C122 236 96 202 96 158 V92 C118 90 138 82 160 66 Z" fill="#DDF4FF" fill-opacity="0.22"/><path d="M106 104 C120 102 134 97 146 90 C152 88 154 95 149 98 C138 105 126 109 115 111 V156 C115 163 106 163 106 156 Z" fill="#FFFFFF" fill-opacity="0.85"/></g>
+  <g id="shine" data-pivot="160,160" data-parent="shield" data-matte="shield" data-hidden="true"><path d="M130 20 H168 L108 300 H70 Z" fill="#FFFFFF" fill-opacity="0.55"/></g>
+  <g id="spark_a" data-pivot="58,84" data-hidden="true"><path d="M58 65 C60.300 80.200 61.800 81.700 77 84 C61.800 86.300 60.300 87.800 58 103 C55.700 87.800 54.200 86.300 39 84 C54.200 81.700 55.700 80.200 58 65 Z" fill="#6BCCF7"/></g>
+  <g id="spark_b" data-pivot="266,218" data-hidden="true"><path d="M266 203 C267.800 215 269 216.200 281 218 C269 219.800 267.800 221 266 233 C264.200 221 263 219.800 251 218 C263 216.200 264.200 215 266 203 Z" fill="#6BCCF7"/></g>
+</svg>

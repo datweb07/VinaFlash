@@ -1,0 +1,66 @@
+﻿mã,màn hình,trạng thái,thao tác,kỳ vọng,thực tế,kết quả,ảnh
+H08a,Quà,tài khoản dưới 24 giờ,Gửi quà này: gửi,"Bị từ chối, nói rõ lý do","Bị từ chối, xu giữ nguyên 500. App nói: Chưa gửi được ¦ Tài khoản cần hoạt động ít nhất 24 giờ trước khi gửi quà.",ĐẠT,anh/H08a.jpg
+J03,Thông báo,chưa học hôm nay,Nhắc học hằng ngày: hẹn 3 phút sau rồi ra màn hình chính,Thông báo hiện dù app không mở,Cần điện thoại. Đợt này chỉ thử trên Windows,CHƯA THỬ,
+J04,Thông báo,có thông báo,Thông báo nhắc học: bấm,Mở app,Cần điện thoại. Đợt này chỉ thử trên Windows,CHƯA THỬ,
+K05,Giao diện,đang mở,Bấm loạn: adb monkey 1500 lần,Không văng,Cần điện thoại. Đợt này chỉ thử trên Windows,CHƯA THỬ,
+N01,Web quản trị,API ở máy,Đăng nhập: sai mật khẩu,"Ở lại trang, báo lỗi",Qua sau 1 giây,ĐẠT,../kiem-thu/anh/N01.jpg
+N02,Web quản trị,API ở máy,19 trang quản trị: mở lần lượt,"Đều có tiêu đề, không lỗi JavaScript, không API nào trả lỗi",Qua sau 14 giây,ĐẠT,../kiem-thu/anh/N02.jpg
+N03,Web quản trị,API ở máy,"Khóa, chương, bài, bài tập: tạo, sửa, gửi duyệt, tự duyệt, người khác duyệt","Tự duyệt bị chặn, người khác duyệt được",Qua sau 5 giây,ĐẠT,../kiem-thu/anh/N03.jpg
+N04,Web quản trị,API ở máy,Trang quản trị: mở khi chưa đăng nhập,Chuyển về trang đăng nhập,Qua sau 0 giây,ĐẠT,../kiem-thu/anh/N04.jpg
+N05,Web quản trị,API ở máy,Đăng nhập và các module: chạy bộ kiểm thử có sẵn,Đạt,Qua sau 2 giây,ĐẠT,../kiem-thu/anh/N05.jpg
+N06,Web quản trị,API ở máy,"Đường dẫn cũ: mở /users, /en/payments, /about, /health","Chuyển hẳn sang địa chỉ mới, giữ bộ lọc",Qua sau 0 giây,ĐẠT,../kiem-thu/anh/N06.jpg
+N07,Web quản trị,API ở máy,Đăng nhập: kèm địa chỉ trở lại của web lạ,"Bỏ địa chỉ lạ, về trang Tổng quan",Qua sau 4 giây,ĐẠT,../kiem-thu/anh/N07.jpg
+N08,Web quản trị,API ở máy,Menu bên trái: bấm từng mục,"Mở đúng trang, không tải lại, không lỗi",Qua sau 5 giây,ĐẠT,../kiem-thu/anh/N08.jpg
+N09,Web quản trị,API ở máy,Nút đổi ngôn ngữ: đổi sang tiếng Anh rồi mở trang khác,"Ở đúng trang, lần sau vẫn tiếng Anh",Qua sau 1 giây,ĐẠT,../kiem-thu/anh/N09.jpg
+N10,Web quản trị,API ở máy,19 trang quản trị bản tiếng Anh: mở lần lượt,"Đều có tiêu đề, không lỗi JavaScript",Qua sau 14 giây,ĐẠT,../kiem-thu/anh/N10.jpg
+N11,Web quản trị,API ở máy,"Thanh chia hai phần: kéo, tải lại, bàn phím, nháy đúp","Đúng giới hạn, nhớ độ rộng, cookie hỏng thì về mặc định",Qua sau 2 giây,ĐẠT,../kiem-thu/anh/N11.jpg
+N12,Web quản trị,API ở máy,"Khung quản trị: cuộn phần phải, sang trang khác, quay lại","Phần trái đứng yên, trang mới về đầu, quay lại về chỗ cũ",Qua sau 2 giây,ĐẠT,../kiem-thu/anh/N12.jpg
+N13,Web quản trị,API ở máy,Phiên bản và Tính năng: máy chủ cũ trả 404,"Báo máy chủ đang cập nhật, không trắng trang",Qua sau 1 giây,ĐẠT,../kiem-thu/anh/N13.jpg
+N14,Web quản trị,API ở máy,Tính năng: tắt rồi bật Tặng quà,"Công tắc đổi theo, nhật ký có ghi",Qua sau 1 giây,ĐẠT,../kiem-thu/anh/N14.jpg
+N15,Web quản trị,API ở máy,"Trang công khai: học thử, trang tải, 404, thẻ tìm kiếm",Đạt ở cả hai ngôn ngữ,Qua sau 1 giây,ĐẠT,../kiem-thu/anh/N15.jpg
+N16,Web quản trị,API ở máy,Phiên bản: giữ lại bản Windows rồi báo lại,"Chỉ Windows đổi, hệ khác không đổi",Qua sau 1 giây,ĐẠT,../kiem-thu/anh/N16.jpg
+N17,Web quản trị,API ở máy,"Cài đặt, dải tin: lưu rồi mở trang công khai","Hiện đúng chữ, không chạy mã lạ",Qua sau 28 giây,ĐẠT,../kiem-thu/anh/N17.jpg
+N18,Web quản trị,API ở máy,Bàn phím: Tab qua các trang,Chỗ nào cũng thấy đang đứng ở đâu,Qua sau 7 giây,ĐẠT,../kiem-thu/anh/N18.jpg
+U04,Gói học,chưa đăng nhập,Trang Gói: mở từ Hồ sơ,"Thấy giá, bấm mua thì mời đăng nhập",Máy chủ thử chưa bật bán gói,CHƯA THỬ,
+U17,Hướng dẫn chương,chương 1,Nút sách: chạm,Trang hướng dẫn đúng chương,"Thấy: Hướng dẫn, Giao tiếp hằng ngày",ĐẠT,anh/U17.jpg
+U18,Quả sai,có lỗi sai,Ôn lỗi: bấm,Hiện lại đúng câu từng sai,"Máy chủ ghi 1 lỗi. Trang ôn: Từ nào có nghĩa là ""Bố mẹ""? ¦ A ¦ Teachers ¦ Teachers ¦ B ¦ Cousins ¦ Cousins ¦ C ¦ Parents ¦ Parents ¦ D ¦ Friends ¦ Friends ¦ Kiểm tra",ĐẠT,anh/U18.jpg
+U19,Nhân vật,có xu,Mua áo: mua,"Trừ đúng xu, mặc được","Kim cương 100 → 80, nón lá có trong tủ đồ. Phần mặc lên nhân vật chưa bấm",ĐẠT,anh/U19.jpg
+U20,Áo của Flashy,gói Pro,Đổi áo: chọn,Flashy đổi áo ở mọi trang,Máy chủ thử chưa bật bán gói,CHƯA THỬ,
+U21,Đặt mật khẩu,tài khoản Google,Đặt mật khẩu: nhập,Đăng nhập được bằng mật khẩu,Cần tài khoản Google thật,CHƯA THỬ,
+U23,Giấy phép,mọi lúc,Danh sách: mở từ Cài đặt,Có đủ thư viện và hình,"Thấy: Kokoro-82M, Fluent Emoji, Noto Emoji",ĐẠT,anh/U23.jpg
+U24,Hồ sơ công khai,bạn bè,Mở: chạm một người bạn,"Đúng số liệu, có nút chặn","XP trên hồ sơ và trong database đều là 24, có nút Chặn người dùng. Để Riêng tư thì bạn cũng không xem được",ĐẠT,anh/U24.jpg
+U25,Mời bạn,đã đăng nhập,Mã QR: mở từ Thêm bạn,Mã quét được,Giải được mã: http://localhost:8080/invite/YGXE-Y97A,ĐẠT,anh/U25.jpg
+U26,Sự kiện theo mùa,đang có,Cửa hàng sự kiện: đổi quà,Trừ đúng vật phẩm,"Bông Tuyết 100 → 40, xu 30 → 30",ĐẠT,anh/U26.jpg
+U28,Quyền riêng tư,tài khoản thử,Xóa tài khoản: xác nhận,Về trạng thái khách,"Yêu cầu xóa được ghi, hẹn 14 ngày, hủy lại được. Chưa thử tới lúc hết 14 ngày",ĐẠT,anh/U28.jpg
+U29,Phím tắt Windows,đang học,"Enter, số 1 đến 4, Esc: bấm phím","Chọn, kiểm tra, thoát đúng","Cần gõ phím thật vào cửa sổ, chưa có kịch bản",CHƯA THỬ,
+U30,Phím tắt Windows,toàn app,Tab và Shift+Tab: đi hết trang,Thấy rõ ô đang chọn,"Cần nhìn viền chọn khi gõ Tab, chưa có kịch bản",CHƯA THỬ,
+U31,Tiện ích Android,có chuỗi,Chạm: chạm tiện ích,Mở trang chuỗi ngày,Cần điện thoại. Đợt này chỉ thử trên Windows,CHƯA THỬ,
+U43,Cập nhật Android,mạng di động,Bấm Cập nhật: bấm,"Hỏi trước, nói số MB",Cần dữ liệu di động,CHƯA THỬ,
+U47,Cập nhật Android,hết dung lượng,Tải: bấm,Báo máy hết chỗ,Cần điện thoại đầy bộ nhớ,CHƯA THỬ,
+W01,App Windows,mới cài,Chào mừng: bấm qua bốn bước,Vào Bài 1,Thấy: 1 / 8,ĐẠT,../kiem-thu/anh/W01.jpg
+W02,App Windows,khách,Đủ 8 dạng câu: làm đúng hết,Hiện kết quả,Thấy: Độ chính xác,ĐẠT,../kiem-thu/anh/W02.jpg
+W03,App Windows,đã học,Mở lại app: tắt rồi mở,"Vào thẳng trang Học, còn tiến độ","Thấy: Chương 1, bài đang học",ĐẠT,../kiem-thu/anh/W03.jpg
+W04,App Windows,khách,Tab Luyện tập: bấm,Mở được trang,"VinaFlash ¦ Hồ sơ ¦ Luyện tập ¦ Ôn tập hôm nay ¦ Bắt đầu ¦ Nói chuyện với Bông ¦ Nói chuyện với Bông ¦ Từ của ngày ¦ Near ¦ /nɪər/ · Ở gần ¦ Nghe ¦ Học kiểu khác ¦ Dạy Nghé ¦ Dạy Nghé ¦ Truyện lớn dần ¦ Truyện lớn dần ¦ Luyện tập ¦ Tab Luyện tập, đang chọn ¦ Nhiệm vụ ¦ Tab Nhiệm vụ ¦ Giải đấu ¦ Tab Giải đấu ¦ Bạn bè ¦ Tab Bạn bè ¦ Tab Học",ĐẠT,../kiem-thu/anh/W04.jpg
+W05,App Windows,khách,Tab Nhiệm vụ: bấm,Mở được trang,"VinaFlash ¦ Hồ sơ ¦ Nhiệm vụ ¦ Nhiệm vụ ¦ Nhiệm vụ ¦ Nhiệm vụ ¦ Nhiệm vụ ¦ Flashy, linh vật đồng hành ¦ Mỗi ngày một rương quà ¦ Tạo tài khoản để nhận nhiệm vụ mỗi ngày và mở rương xu. ¦ Tạo tài khoản ¦ Đăng nhập ¦ Luyện tập ¦ Tab Luyện tập ¦ Nhiệm vụ ¦ Tab Nhiệm vụ, đang chọn ¦ Giải đấu ¦ Tab Giải đấu ¦ Bạn bè ¦ Tab Bạn bè ¦ Tab Học",ĐẠT,../kiem-thu/anh/W05.jpg
+W06,App Windows,khách,Tab Giải đấu: bấm,Mở được trang,"VinaFlash ¦ Hồ sơ ¦ Giải đấu ¦ 1 ¦ Minh ¦ 420 XP ¦ 2 ¦ Linh ¦ 383 XP ¦ 3 ¦ An ¦ 346 XP ¦ 4 ¦ Hà ¦ 309 XP ¦ 5 ¦ Khoa ¦ 272 XP ¦ 6 ¦ Minh ¦ 235 XP ¦ Flashy, linh vật đồng hành ¦ Đua cùng người học khác ¦ Mỗi tuần một bảng mới. Học đủ XP là lên hạng. ¦ Tạo tài khoản",ĐẠT,../kiem-thu/anh/W06.jpg
+W07,App Windows,khách,Tab Bạn bè: bấm,Mở được trang,"VinaFlash ¦ Hồ sơ ¦ Bạn bè ¦ Thông báo ¦ Thêm bạn ¦ Minh ¦ Hoàn thành bài học ¦ Linh ¦ Hoàn thành bài học ¦ An ¦ Hoàn thành bài học ¦ Hà ¦ Hoàn thành bài học ¦ Khoa ¦ Hoàn thành bài học ¦ Flashy, linh vật đồng hành ¦ Học cùng bạn vui hơn ¦ Kết bạn, giữ chuỗi chung và tặng quà cho nhau. ¦ Tạo tài khoản ¦ Đăng nhập ¦ Luyện tập ¦ Tab Luyện tập ¦ Nhiệm vụ ¦ Tab Nhiệm vụ ¦ Giải đấu",ĐẠT,../kiem-thu/anh/W07.jpg
+W08,App Windows,khách,Đăng nhập: tài khoản đã học trên điện thoại,Hồ sơ khớp XP trong database,"Thấy: Khach Thu, Tổng XP: 40",ĐẠT,../kiem-thu/anh/W08.jpg
+X04,Phao,khách,Câu cứu nguy: mở,"Câu to, nút Đọc to",Thấy: Đọc to,ĐẠT,anh/X04.jpg
+X05,Sổ làm được,đăng nhập,Danh sách: mở,Bài học từ bản 1.4.1 được tính,"Thấy: Đã học, Chào hỏi theo buổi",ĐẠT,anh/X05.jpg
+X07,Bắt chữ,Android,"Mục trên bảng chọn chữ: gửi chữ ""postpone"" vào màn này",Hiện nghĩa trên app đang mở,Cần điện thoại. Đợt này chỉ thử trên Windows,CHƯA THỬ,
+X08,Bắt chữ,Windows,Ctrl+Alt+V: chép rồi bấm,Nghĩa hiện ở góc,"Cần gõ phím tắt toàn máy, chưa có kịch bản",CHƯA THỬ,
+X09,Từ bạn đã biết,mới cài,"Danh sách từ: Bỏ qua, và chọn từ",Vào thẳng Bài 1,"Close ¦ VinaFlash ¦ Quay lại ¦ Quay lại ¦ Từ bạn đã biết ¦ Chạm những từ bạn vẫn dùng ¦ Đã chọn 24 từ ¦ marketing, đã chọn ¦ deadline, đã chọn ¦ online, đã chọn",ĐẠT,anh/X09.jpg
+X15,Trở lại,nghỉ 7 ngày,Màn đón: mở app,"Đố vài từ, giãn thẻ",Cần tài khoản nghỉ 7 ngày,CHƯA THỬ,
+X16,Máy chủ cũ 1.4.1,app 1.5.0,"Đăng nhập, mở phần mới: bấm","Chạy như thường, không báo lỗi","Cần API bản cũ, thử theo SAU_TRIEN_KHAI.md",CHƯA THỬ,
+X19,Giảm chuyển động,Android,Công tắc: bật,Màn đứng yên,Cần điện thoại. Đợt này chỉ thử trên Windows,CHƯA THỬ,
+X20,App Windows,bản cuối,Mở 20 lần liền: mở,Không văng,"20 lần đều vào trang Học, chậm nhất 7.3 giây kể cả lúc tắt và 1,5 giây chờ",ĐẠT,anh/X20.jpg
+X21,Bí thì chen tiếng Việt,Windows,"Trò chuyện AI: gõ ""Can you giúp me?""","Câu trọn vẹn, lưu từ thiếu","Thấy: Of course I can help you, Can you help me with this box?",ĐẠT,anh/X21.jpg
+X22,Phiên đăng nhập,Windows,Mở lại app sau hơn 15 phút: mở,"Vẫn đăng nhập, chỉ làm mới một lần","Sau 16 phút vẫn đăng nhập, làm mới đúng một lần",ĐẠT,anh/X22.jpg
+X23,Chào mừng,mới cài,"Màn chào chỉ hiện một lần: cài mới 8 lần, xếp lớp rồi quay lại","Về đường học, không chào lại","8 lần cài mới: đi vào Cài đặt rồi quay lại đều về đường học, mở lại không chào nữa",ĐẠT,anh/X23.jpg
+BG20,Bông,đăng nhập,Giọng người thật,Nghe đúng,Cần người thật nói vào micro,CHƯA THỬ,
+BG21,Bông,đăng nhập,"Cuộc gọi đến, khóa màn hình lúc đang nói",Im ngay,Cần có người gọi vào máy,CHƯA THỬ,
+NP10,Nạp và gói học,,"Bảng Mở ngân hàng, Lưu mã, Chia sẻ",Lệnh mở đúng,Cần điện thoại. Đợt này chỉ thử trên Windows,CHƯA THỬ,
+NP11,Nạp và gói học,ngân hàng thật,Chuyển tiền thật,,"Cần chuyển tiền thật, đề bài cấm",CHƯA THỬ,
+HN03,App,,Pin và độ nóng 10 phút nói chuyện,Không nóng,Cần 10 phút nói chuyện trên điện thoại,CHƯA THỬ,
+RA10,Mười ca cốt lõi và phần khác bản thử,máy chủ thật,Cài đè lên bản đang phát hành,"Còn đăng nhập, còn dữ liệu",Cần điện thoại. Đợt này chỉ thử trên Windows,CHƯA THỬ,
+RA11,Mười ca cốt lõi và phần khác bản thử,máy chủ thật,"Link vinaflash://, thông báo đẩy, kiểm tra bản mới",Đúng địa chỉ thật,Cần thông báo đẩy từ máy chủ thật,CHƯA THỬ,

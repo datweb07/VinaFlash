@@ -25,6 +25,8 @@ Chỉ chạy với API và database Docker ở máy. Gói `com.vinaflash.mobile`
 | `python chay.py` | Chạy mọi nhóm trên Android |
 | `python chay.py cuahang banbe` | Chỉ chạy vài nhóm |
 | `python windows.py` | Luồng chính trên app Windows (lệnh build ở đầu tệp) |
+| `python muoi.py 3` | Chín kịch bản chính trên app Windows, mỗi cái ba lần liền, ghi `docs/mcp/MUOI_KICH_BAN.csv`. Điều kiện ở đầu tệp |
+| `python them.py [mã …]` | Các ca lẻ trên app Windows, cùng điều kiện với `muoi.py` |
 | `python web.py <thư mục có @playwright/test>` | Web quản trị, cần `npx next dev` với `VINAFLASH_API_URL=http://localhost:8080`; web chạy ở cổng khác 3000 thì đặt `ADMIN_BASE_URL` |
 | `python vf.py ls` | Xem chữ trên màn hình hiện tại |
 

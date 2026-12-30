@@ -1,4 +1,5 @@
 using System.Resources;
+using System.Runtime.CompilerServices;
 
 namespace VinaFlash.Mobile.Resources.Strings;
 
@@ -8,7 +9,18 @@ public static class AppStrings
     private static readonly ResourceManager Manager =
         new("VinaFlash.Mobile.Resources.Strings.AppStrings", typeof(AppStrings).Assembly);
 
-    private static string Get(string key) => Manager.GetString(key) ?? key;
+    // Chữ nào của khóa nào, so theo chính đối tượng chuỗi: hai khóa cùng chữ vẫn phân biệt được, đổi ngôn ngữ vẫn đúng
+    private static readonly ConditionalWeakTable<string, string> Keys = new();
+
+    private static string Get(string key)
+    {
+        string text = Manager.GetString(key) ?? key;
+        Keys.TryAdd(text, key);
+        return text;
+    }
+
+    /// <summary>Khóa của một chữ lấy từ đây; null nếu chữ đến từ chỗ khác hoặc đã ghép thêm. Dùng để đặt mã cho kiểm thử.</summary>
+    internal static string? KeyOf(string? text) => text is { Length: > 0 } && Keys.TryGetValue(text, out var key) ? key : null;
 
     public static string TabLearn => Get(nameof(TabLearn));
     public static string TabPractice => Get(nameof(TabPractice));
@@ -1618,6 +1630,13 @@ public static class AppStrings
     public static string BacGiongKhac => Get(nameof(BacGiongKhac));
     public static string BacOn => Get(nameof(BacOn));
     public static string KhongCoGiongVung => Get(nameof(KhongCoGiongVung));
+    public static string GiongDoc => Get(nameof(GiongDoc));
+    public static string GiongTuNhien => Get(nameof(GiongTuNhien));
+    public static string GiongCuaMay => Get(nameof(GiongCuaMay));
+    public static string GiongDocMoTa => Get(nameof(GiongDocMoTa));
+    public static string HuyHieuTiepTheo => Get(nameof(HuyHieuTiepTheo));
+    public static string MoSauNgayFormat => Get(nameof(MoSauNgayFormat));
+    public static string SanSangThu => Get(nameof(SanSangThu));
     public static string DayLaGiongMay => Get(nameof(DayLaGiongMay));
     public static string BatDauNghe => Get(nameof(BatDauNghe));
     public static string NguoiTaNoiGi => Get(nameof(NguoiTaNoiGi));

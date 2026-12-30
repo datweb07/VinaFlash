@@ -35,8 +35,11 @@ public sealed class GrowingStoryPage : RoundPage, IQueryAttributable
         var shown = _shown = await _stories.OpenAsync(story);
         await Service<ILearnerStore>().CountAsync(LearnerFeatures.GrowingStory);
 
+        var book = new VfLottieView("storybook") { WidthRequest = 160, HeightRequest = 120, HorizontalOptions = LayoutOptions.Center };
+        book.Hold("idle_closed");
         var views = new List<View>
         {
+            book,
             Styled(shown.LastPercent is { } last && last != shown.Percent ? string.Format(AppStrings.TruyenLanTruocFormat, shown.Percent, last) : string.Format(AppStrings.TruyenHomNayFormat, shown.Percent), "VfHeading"),
             new VfProgressBar { Progress = shown.Percent / 100.0, Tone = ComponentTone.Accent },
             Styled(AppStrings.TruyenCachDoc, "VfCaption")
@@ -50,6 +53,7 @@ public sealed class GrowingStoryPage : RoundPage, IQueryAttributable
 
         views.Add(new PrimaryButton { Text = AppStrings.DocXong, Command = Safely.Command(() => FinishAsync(shown)) });
         Show([.. views]);
+        _ = book.PlayAsync("open");
         if (_fresh.Count > 0) _ = GlowAsync();
     }
 

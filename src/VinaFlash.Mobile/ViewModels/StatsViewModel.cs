@@ -18,6 +18,9 @@ public sealed class AchievementItemViewModel
     public string Description { get; init; } = string.Empty;
     public string ProgressText { get; init; } = string.Empty;
     public bool IsUnlocked { get; init; }
+
+    /// <summary>Đã đi được bao xa, từ 0 tới 1.</summary>
+    public double Progress { get; init; }
     public ComponentTone Tone => IsUnlocked ? ComponentTone.Success : ComponentTone.Neutral;
     public string StatusText => IsUnlocked ? AppStrings.DaDat : AppStrings.ChuaDat;
 }
@@ -71,6 +74,12 @@ public partial class StatsViewModel : BaseViewModel
 
     [ObservableProperty]
     private string _featuredAchievementDescription = AppStrings.DuyTriThoiQuenHocMoi;
+
+    [ObservableProperty]
+    private double _featuredProgress;
+
+    [ObservableProperty]
+    private string _featuredProgressText = string.Empty;
 
     [ObservableProperty]
     private double _retentionRatePercent;
@@ -215,11 +224,14 @@ public partial class StatsViewModel : BaseViewModel
             // Best-effort cập nhật từ Backend (Nhiệm vụ, Feature Flag Hearts, Huy hiệu & Top 20 tuần)
             await TryLoadOnlineGamificationAsync();
 
-            var featured = Achievements.FirstOrDefault(a => a.IsUnlocked) ?? Achievements.FirstOrDefault();
+            // Huy hiệu sắp đạt nhất; đạt hết rồi thì nêu cái đầu tiên
+            var featured = Achievements.Where(a => !a.IsUnlocked).MaxBy(a => a.Progress) ?? Achievements.FirstOrDefault();
             if (featured is not null)
             {
                 FeaturedAchievementTitle = featured.Title;
                 FeaturedAchievementDescription = featured.Description;
+                FeaturedProgress = featured.Progress;
+                FeaturedProgressText = featured.ProgressText;
             }
             else if (CurrentStreakDays > 0)
             {
@@ -266,14 +278,16 @@ public partial class StatsViewModel : BaseViewModel
             Title = AppStrings.TichLuy100Xp,
             Description = AppStrings.DatTongCong100XpTu,
             ProgressText = $"{Math.Min(local.TotalXp, 100)} / 100",
-            IsUnlocked = local.TotalXp >= 100
+            IsUnlocked = local.TotalXp >= 100,
+            Progress = Math.Min(1, local.TotalXp / 100.0)
         });
         Achievements.Add(new AchievementItemViewModel
         {
             Title = AppStrings.Chuoi3Ngay,
             Description = AppStrings.DuyTriChuoiHoc3Ngay,
             ProgressText = $"{Math.Min(local.LongestStreak, 3)} / 3",
-            IsUnlocked = local.LongestStreak >= 3
+            IsUnlocked = local.LongestStreak >= 3,
+            Progress = Math.Min(1, local.LongestStreak / 3.0)
         });
     }
 
@@ -300,7 +314,8 @@ public partial class StatsViewModel : BaseViewModel
                         Title = a.Title,
                         Description = a.Description,
                         ProgressText = $"{a.CurrentValue} / {a.Threshold}",
-                        IsUnlocked = a.IsUnlocked
+                        IsUnlocked = a.IsUnlocked,
+                        Progress = a.IsUnlocked ? 1 : Math.Clamp((double)a.CurrentValue / Math.Max(1, a.Threshold), 0, 1)
                     });
                 }
             }

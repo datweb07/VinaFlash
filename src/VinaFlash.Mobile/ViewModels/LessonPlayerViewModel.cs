@@ -152,6 +152,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     private int _currentIndex;
     private int _correctCount;
     private int _wrongCount;
+    private readonly List<Guid> _missed = [];
     private int _spokenCount;
     private int _speakingSkipsUsed;
     private CancellationTokenSource? _speakingCountdownCts;
@@ -444,6 +445,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             _correctCount = 0;
             _spokenCount = 0;
             _wrongCount = 0;
+            _missed.Clear();
             _speakingSkipsUsed = 0;
             OnPropertyChanged(nameof(CanSkipSpeaking));
             OnPropertyChanged(nameof(SkipSpeakingButtonText));
@@ -1283,8 +1285,15 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         {
             _wrongCount++;
             // Câu nói sai thường do micro hay chỗ ồn, bắt nói lại chỉ thêm bực
-            if (ex.Type == ExerciseType.Speaking) _settled++;
-            else _redo.Miss(ex);
+            if (ex.Type == ExerciseType.Speaking)
+            {
+                _settled++;
+            }
+            else
+            {
+                _redo.Miss(ex);
+                _missed.Add(ex.Id);
+            }
         }
         else
         {
@@ -1394,7 +1403,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         // 1. Lưu trên máy trước: mất mạng vẫn có kết quả
         var local = await _learningRepository.RecordAttemptLocallyAsync(
-            lesson.Id, lesson.Exercises.Count, _correctCount, _wrongCount, seconds, spokenCount: _spokenCount, energyWon: _energyWon);
+            lesson.Id, lesson.Exercises.Count, _correctCount, _wrongCount, seconds, spokenCount: _spokenCount, energyWon: _energyWon, missedExerciseIds: _missed);
         var after = local.UpdatedStats;
         var today = after.LastStudyDateLocal ?? new XpStreakCalculator().ResolveLocalDate(DateTime.UtcNow, after.TimeZoneId);
         var outcome = new LessonOutcome
@@ -1444,7 +1453,8 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 WrongCount: _wrongCount,
                 DurationSeconds: local.Seconds,
                 SpokenCount: _spokenCount,
-                EnergyWon: _energyWon));
+                EnergyWon: _energyWon,
+                MissedExerciseIds: [.. _missed]));
             if (!result.IsSuccess || result.Value is not { } saved) return await KeepGiftAsync();
 
             await _learningRepository.MarkAttemptsSyncedAsync([attemptId]);

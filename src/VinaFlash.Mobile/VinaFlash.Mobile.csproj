@@ -122,6 +122,8 @@
 
 		<!-- Raw Assets -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+		<!-- Hình đất nặn chỉ để so trong phòng thử, bản phát hành không mang theo -->
+		<MauiAsset Include="Resources\Clay\*.webp" LogicalName="clay/%(Filename)%(Extension)" Condition="'$(VfLab)' == 'true' Or '$(Configuration)' == 'Debug'" />
 	</ItemGroup>
 
 	<!-- Windows dùng bản .wav cùng tên để kêu ngay, dựng từ chính các tệp .ogg bằng tools/audio/build.py -->

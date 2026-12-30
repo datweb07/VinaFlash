@@ -186,6 +186,12 @@ public static class Motion
 
     private static bool IsOnScreen(VisualElement view)
     {
+        // Khung cha bị ẩn thì chính nó vẫn IsVisible, còn Android vẫn trả lời "thấy" theo chỗ nằm cũ: khung xương từng chạy mãi sau khi tải xong
+        for (Element? e = view; e is not null; e = e.Parent)
+        {
+            if (e is VisualElement { IsVisible: false }) return false;
+        }
+
 #if ANDROID
         return view.Handler?.PlatformView is not Android.Views.View native || native.GetGlobalVisibleRect(new Android.Graphics.Rect());
 #elif VF_APPLE

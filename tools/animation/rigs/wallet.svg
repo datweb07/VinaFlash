@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <!-- Ví nhận kim cương sau khi nạp. Kim cương nằm giữa lưng ví và mặt ví nên rơi xuống là khuất vào trong. Ánh sáng từ trên bên trái. -->
+  <defs>
+    <linearGradient id="gFront" gradientUnits="userSpaceOnUse" x1="70" y1="170" x2="240" y2="290"><stop offset="0" stop-color="#6FDB1A"/><stop offset="0.5" stop-color="#58CC02"/><stop offset="1" stop-color="#4AB000"/></linearGradient>
+    <linearGradient id="gGem" gradientUnits="userSpaceOnUse" x1="-30" y1="-30" x2="30" y2="34"><stop offset="0" stop-color="#78D6FF"/><stop offset="0.5" stop-color="#1CB0F6"/><stop offset="1" stop-color="#1899D6"/></linearGradient>
+  </defs>
+  <g id="shadow" data-pivot="160,284"><ellipse cx="160" cy="284" rx="98" ry="10" fill="#101B20" fill-opacity="0.16"/></g>
+  <g id="root" data-pivot="160,280"/>
+  <g id="back" data-pivot="160,280" data-parent="root"><path d="M80 146 H232 C246 146 254 154 254 168 V200 H66 V160 C66 152 72 146 80 146 Z" fill="#3F7A00"/><path d="M80 146 H232 C246 146 254 154 254 168 V172 C254 160 246 154 232 154 H80 C72 154 66 160 66 168 V160 C66 152 72 146 80 146 Z" fill="#58A700"/></g>
+  <g id="gem_a" data-pivot="122,150" data-parent="root" data-hidden="true"><path d="M104 130 H140 L156 150 L122 188 L88 150 Z" fill="#1CB0F6"/><path d="M104 130 H140 L134 150 H110 Z" fill="#A6E2FF"/><path d="M88 150 H110 L122 188 Z" fill="#78D6FF"/><path d="M134 150 H156 L122 188 Z" fill="#1899D6"/><path d="M104 130 L110 150 H88 Z" fill="#DDF4FF"/></g>
+  <g id="gem_b" data-pivot="198,146" data-parent="root" data-hidden="true"><path d="M180 126 H216 L232 146 L198 184 L164 146 Z" fill="#1CB0F6"/><path d="M180 126 H216 L210 146 H186 Z" fill="#A6E2FF"/><path d="M164 146 H186 L198 184 Z" fill="#78D6FF"/><path d="M210 146 H232 L198 184 Z" fill="#1899D6"/><path d="M180 126 L186 146 H164 Z" fill="#DDF4FF"/></g>
+  <g id="gem_c" data-pivot="160,128" data-parent="root" data-hidden="true"><path d="M138 104 H182 L202 128 L160 174 L118 128 Z" fill="#1CB0F6"/><path d="M138 104 H182 L175 128 H145 Z" fill="#A6E2FF"/><path d="M118 128 H145 L160 174 Z" fill="#78D6FF"/><path d="M175 128 H202 L160 174 Z" fill="#1899D6"/><path d="M138 104 L145 128 H118 Z" fill="#DDF4FF"/></g>
+  <g id="front" data-pivot="160,280" data-parent="root">
+    <path d="M66 164 C66 172 72 178 80 178 H238 C248 178 256 186 256 196 V262 C256 273 248 280 238 280 H84 C73 280 66 272 66 262 Z" fill="url(#gFront)"/>
+    <path d="M66 246 V262 C66 272 73 280 84 280 H238 C248 280 256 273 256 262 V246 C256 257 248 264 238 264 H84 C73 264 66 256 66 246 Z" fill="#58A700"/>
+    <path d="M78 194 H228 C233 194 233 200 228 200 H78 C73 200 73 194 78 194 Z" fill="#D7FFB8" fill-opacity="0.6"/>
+  </g>
+  <g id="clasp" data-pivot="236,226" data-parent="front"><path d="M214 206 H262 C267 206 270 209 270 214 V238 C270 243 267 246 262 246 H214 C203 246 194 237 194 226 C194 215 203 206 214 206 Z" fill="#58A700"/><circle cx="216" cy="226" r="11" fill="#FFC800"/><circle cx="213" cy="223" r="4" fill="#FFF3DB"/></g>
+  <g id="spark_a" data-pivot="64,92" data-hidden="true"><path d="M64 73 C66.3 88.2 67.8 89.7 83 92 C67.8 94.3 66.3 95.8 64 111 C61.7 95.8 60.2 94.3 45 92 C60.2 89.7 61.7 88.2 64 73 Z" fill="#FFC800"/></g>
+  <g id="spark_b" data-pivot="262,76" data-hidden="true"><path d="M262 61 C263.8 73 265 74.2 277 76 C265 77.800 263.800 79 262 91 C260.200 79 259 77.800 247 76 C259 74.200 260.200 73 262 61 Z" fill="#FFC800"/></g>
+  <g id="spark_c" data-pivot="282,136" data-hidden="true"><path d="M282 125 C283.300 133.800 284.200 134.700 293 136 C284.200 137.300 283.300 138.200 282 147 C280.700 138.200 279.800 137.300 271 136 C279.800 134.700 280.700 133.800 282 125 Z" fill="#78D6FF"/></g>
+</svg>
