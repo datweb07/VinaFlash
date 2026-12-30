@@ -6,6 +6,7 @@ import { BookOpen, ChevronDown, Flame, Layers, WifiOff } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getFormatter, getLocale, getMessages, getTranslations } from "next-intl/server";
 import { textLink, thick } from "@/components/site/button";
+import { IntroVideo } from "@/components/site/intro-video";
 import { Phone } from "@/components/site/phone";
 import { StoreButton } from "@/components/site/store-button";
 import { Trial } from "@/components/site/trial";
@@ -91,7 +92,7 @@ async function Platforms() {
 }
 
 export default async function HomePage() {
-  const [t, labels, locale, request] = await Promise.all([getTranslations("site.home"), getTranslations("site.download"), getLocale(), headers()]);
+  const [t, labels, locale, request, messages] = await Promise.all([getTranslations("site.home"), getTranslations("site.download"), getLocale(), headers(), getMessages()]);
   const mine = platformOf(request.get("user-agent") ?? "");
   const faq = locale === "en" ? (["english", ...FAQ] as const) : FAQ;
   const link = (href: string) => function To(text: React.ReactNode) { return <Link href={href} className={textLink}>{text}</Link>; };
@@ -117,6 +118,14 @@ export default async function HomePage() {
       <Suspense>
         <TrialSection />
       </Suspense>
+
+      <section id="video" className="mx-auto max-w-4xl scroll-mt-20 px-5 pt-16 sm:pt-24">
+        <h2 className={cn(H2, "text-center")}>{t("video.title")}</h2>
+        <p className="mx-auto mt-3 max-w-prose text-balance text-center text-lg">{t("video.hint")}</p>
+        <div className="mx-auto mt-8 max-w-[20rem] sm:max-w-none">
+          <NextIntlClientProvider messages={{ site: { home: { video: messages.site.home.video } } }}><IntroVideo /></NextIntlClientProvider>
+        </div>
+      </section>
 
       <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:py-24">
         <h2 className={cn(H2, "text-center")}>{t("features.title")}</h2>

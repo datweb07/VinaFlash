@@ -167,33 +167,32 @@ public sealed class AdminAnalyticsController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<HardLessonStatDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetHardLessons(CancellationToken ct = default)
     {
-        var attempts = await _db.LessonAttempts
+        var rows = await _db.LessonAttempts
             .AsNoTracking()
             .Where(a => a.TotalQuestions > 0)
-            .Select(a => new
+            .GroupBy(a => a.LessonId)
+            .Select(g => new
             {
-                a.LessonId,
-                LessonTitle = a.Lesson != null ? a.Lesson.Title : "Bài học",
-                UnitTitle = a.Lesson != null && a.Lesson.Unit != null ? a.Lesson.Unit.Title : "Chương",
-                a.CorrectCount,
-                a.TotalQuestions,
-                a.IsPassed
+                LessonId = g.Key,
+                Count = g.Count(),
+                Accuracy = g.Average(x => 100.0 * x.CorrectCount / x.TotalQuestions),
+                Failed = g.Sum(x => x.IsPassed ? 0 : 1)
             })
+            .OrderBy(x => x.Accuracy).ThenByDescending(x => x.Count)
+            .Take(15)
             .ToListAsync(ct);
 
-        var stats = attempts
-            .GroupBy(a => new { a.LessonId, a.LessonTitle, a.UnitTitle })
-            .Select(g =>
-            {
-                int count = g.Count();
-                double avgAcc = Math.Round(g.Average(x => 100.0 * x.CorrectCount / x.TotalQuestions), 1);
-                double failRate = Math.Round(100.0 * g.Count(x => !x.IsPassed) / count, 1);
-                return new HardLessonStatDto(g.Key.LessonId, g.Key.LessonTitle, g.Key.UnitTitle, count, avgAcc, failRate);
-            })
-            .OrderBy(x => x.AverageAccuracyPercent)
-            .ThenByDescending(x => x.TotalAttempts)
-            .Take(15)
-            .ToList();
+        var ids = rows.Select(r => r.LessonId).ToList();
+        var names = await _db.Lessons.AsNoTracking().Where(l => ids.Contains(l.Id))
+            .Select(l => new { l.Id, l.Title, Unit = l.Unit != null ? l.Unit.Title : "Chương" })
+            .ToDictionaryAsync(l => l.Id, ct);
+        var stats = rows.Select(r => new HardLessonStatDto(
+            r.LessonId,
+            names.TryGetValue(r.LessonId, out var name) ? name.Title : "Bài học",
+            name?.Unit ?? "Chương",
+            r.Count,
+            Math.Round(r.Accuracy, 1),
+            Math.Round(100.0 * r.Failed / r.Count, 1))).ToList();
 
         return Ok(stats);
     }

@@ -71,7 +71,13 @@ public sealed class AdminUsersController : ControllerBase
 
         if (isLocked.HasValue)
         {
-            query = query.Where(u => u.IsLocked == isLocked.Value);
+            // Khóa có thời hạn nằm ở LockoutEnd. Lọc giờ ở đây vì SQLite khi test không so được DateTimeOffset; số dòng này rất ít
+            var now = DateTimeOffset.UtcNow;
+            var timed = (await _db.Users.AsNoTracking().Where(u => u.LockoutEnd != null).Select(u => new { u.Id, u.LockoutEnd }).ToListAsync(ct))
+                .Where(u => u.LockoutEnd > now).Select(u => u.Id).ToList();
+            query = isLocked.Value
+                ? query.Where(u => u.IsLocked || timed.Contains(u.Id))
+                : query.Where(u => !u.IsLocked && !timed.Contains(u.Id));
         }
 
         if (!string.IsNullOrWhiteSpace(role))
@@ -229,7 +235,7 @@ public sealed class AdminUsersController : ControllerBase
         if (await _userManager.IsInRoleAsync(user, AppRoles.Admin))
         {
             var admins = await _userManager.GetUsersInRoleAsync(AppRoles.Admin);
-            int otherActiveAdmins = admins.Count(a => a.Id != id && !a.IsLocked);
+            int otherActiveAdmins = admins.Count(a => a.Id != id && !a.IsLockedNow());
             if (otherActiveAdmins == 0)
             {
                 return Problem(title: "LAST_ADMIN_PROTECTED", detail: "Không thể khóa tài khoản Admin hoạt động cuối cùng.", statusCode: StatusCodes.Status400BadRequest);
@@ -298,7 +304,7 @@ public sealed class AdminUsersController : ControllerBase
         if (demotingAdmin)
         {
             var admins = await _userManager.GetUsersInRoleAsync(AppRoles.Admin);
-            int otherActiveAdmins = admins.Count(a => a.Id != id && !a.IsLocked);
+            int otherActiveAdmins = admins.Count(a => a.Id != id && !a.IsLockedNow());
             if (otherActiveAdmins == 0)
             {
                 return Problem(title: "LAST_ADMIN_PROTECTED", detail: "Không thể hạ quyền Admin cuối cùng của hệ thống.", statusCode: StatusCodes.Status400BadRequest);
@@ -306,12 +312,16 @@ public sealed class AdminUsersController : ControllerBase
         }
 
         var currentRoles = await _userManager.GetRolesAsync(user);
-        if (currentRoles.Count > 0)
+        // Thêm quyền mới trước rồi mới bỏ quyền cũ: hỏng giữa chừng thì tài khoản vẫn còn quyền
+        var changed = currentRoles.Contains(request.Role) ? IdentityResult.Success : await _userManager.AddToRoleAsync(user, request.Role);
+        var old = currentRoles.Where(r => r != request.Role).ToList();
+        if (changed.Succeeded && old.Count > 0) changed = await _userManager.RemoveFromRolesAsync(user, old);
+        _accountStatus.Invalidate(id);
+        if (!changed.Succeeded)
         {
-            await _userManager.RemoveFromRolesAsync(user, currentRoles);
+            return Problem(title: "ROLE_CHANGE_FAILED", detail: "Chưa đổi được quyền. Bạn tải lại trang rồi thử lại nhé.", statusCode: StatusCodes.Status409Conflict);
         }
 
-        await _userManager.AddToRoleAsync(user, request.Role);
         await _audit.RecordAsync(actorId, "USER_ROLE_CHANGE", "User", id.ToString(), new { email = user.Email, previousRoles = currentRoles, newRole = request.Role, reason = Clean(request.Reason) }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
         return NoContent();
     }

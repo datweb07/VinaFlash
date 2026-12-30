@@ -4,9 +4,10 @@ using VinaFlash.Application.DTOs;
 namespace VinaFlash.Application.Interfaces;
 
 /// <param name="WebUrl">Địa chỉ trang web công khai (chính sách, xóa tài khoản); null khi chưa cấu hình.</param>
+/// <param name="Google">Máy chủ đã có khóa đăng nhập Google; chưa có thì app ẩn nút.</param>
 /// <param name="Switches">Công tắc của các tính năng thêm từ 1.5.0, theo mã trong LearnerFeatures.</param>
 public sealed record AuthFeaturesDto(bool PasswordReset, string? WebUrl = null, VinaFlash.Application.Energy.EnergyRules? Energy = null,
-    IReadOnlyDictionary<string, bool>? Switches = null);
+    IReadOnlyDictionary<string, bool>? Switches = null, bool Google = false);
 public sealed record ForgotPasswordRequest(string Email);
 public sealed record ResetPasswordRequest(string Email, string Code, string NewPassword);
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);

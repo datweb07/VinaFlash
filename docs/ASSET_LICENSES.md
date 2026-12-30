@@ -145,6 +145,8 @@ Chỉ dùng lúc làm app. Không thứ nào nằm trong app.
 | Hình 3D: rương ba màu (16 khung mở nắp mỗi màu), cúp năm hạng, kim cương, ngọn lửa | `Resources/Raw/clay/*.webp`; rương mở và ngọn lửa bản trước: `web/admin/public/clay/*.webp` | Dựng bằng mã của dự án, `tools/3d/build.py`, kết xuất bằng Blender, nén bằng `tools/3d/pack.py`. Ảnh kết xuất thuộc dự án |
 | Ba hoạt ảnh: ví nhận kim cương, khiên giữ chuỗi, sách truyện mở | `Resources/Raw/anim/wallet.json`, `shield.json`, `storybook.json` | Tự vẽ trong dự án, `tools/animation` |
 | Bốn tiếng lớn bản mới: mở rương, lên hạng, mốc chuỗi, bài hoàn hảo | `Resources/Raw/sfx/chest_open.ogg`, `league_up.ogg`, `streak_milestone.ogg`, `lesson_perfect.ogg` | Tạo bằng mã của dự án, phần `BIG` trong `tools/audio/build.py` |
+| Chữ G bốn màu trên nút đăng nhập Google | `Resources/Images/google_g.svg` | Biểu trưng của Google, dùng đúng [hướng dẫn nút đăng nhập](https://developers.google.com/identity/branding-guidelines): giữ nguyên màu, hình và khoảng trống, chỉ đặt trên nút đăng nhập Google. Là nhãn hiệu của Google, không phải tài nguyên mở |
+| Video giới thiệu trên trang chủ web, bản ngang và bản dọc | `web/admin/public/video/*.mp4`, ảnh bìa `*.webp` | Dựng trong dự án bằng `tools/video/build.py` từ ảnh chụp app, hình Flashy và tiếng của app |
 
 Công cụ chỉ dùng lúc dựng, không nằm trong app: `kokoro-onnx` 0.7.0 (MIT), espeak-ng (GPL 3, chỉ đổi chữ sang âm), mô hình Vosk `small-en-us-0.15` để nghe kiểm (Apache 2.0), `resvg_py` 0.6.0 (MIT), FFmpeg.
 

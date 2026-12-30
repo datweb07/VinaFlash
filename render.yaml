@@ -57,6 +57,10 @@ services:
         sync: false
       - key: Email__FromName
         value: VinaFlash
+      - key: Google__ClientId
+        sync: false
+      - key: Google__ClientSecret
+        sync: false
       - key: Fcm__ServiceAccountJson
         sync: false
       - key: Payment__Enabled

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using VinaFlash.Infrastructure.Server.Services;
 using VinaFlash.Infrastructure.Server.Features;
+using VinaFlash.Infrastructure.Server.Identity;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -90,6 +91,56 @@ public sealed class AuthController : ControllerBase
         return Ok(result.Value);
     }
 
+    /// <summary>App mở địa chỉ này trong trình duyệt. <paramref name="to"/> là liên kết riêng của app, hoặc cổng đang chờ trên máy tính.</summary>
+    [HttpGet("google/start")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingSetup.AuthGoogle)]
+    [ProducesResponseType(StatusCodes.Status302Found)]
+    public IActionResult GoogleStart([FromQuery] string? challenge, [FromQuery] string? to, [FromServices] IGoogleSignInService google) =>
+        google.Start(challenge, to, GoogleRedirectUri) is { } url ? GoTo(url) : BrowserPage("Chưa mở được đăng nhập Google");
+
+    /// <summary>Google đưa người dùng về đây. Địa chỉ này phải khai trong Google Cloud.</summary>
+    [HttpGet("google/callback")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingSetup.AuthGoogle)]
+    [ProducesResponseType(StatusCodes.Status302Found)]
+    public async Task<IActionResult> GoogleCallback([FromQuery] string? state, [FromQuery] string? code, [FromServices] IGoogleSignInService google, CancellationToken ct) =>
+        await google.ReturnAsync(state, code, GoogleRedirectUri, ct) is { } url ? GoTo(url) : BrowserPage("Lượt đăng nhập đã hết hạn");
+
+    [HttpPost("google")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingSetup.AuthLogin)]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Google([FromBody] GoogleSignInRequest request, [FromServices] IGoogleSignInService google, CancellationToken ct)
+    {
+        var result = await google.ExchangeAsync(request, ct);
+        if (result.IsSuccess) return Ok(result.Value);
+        // 409: email đã có tài khoản, app hỏi mật khẩu rồi gửi lại cùng mã
+        return Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: result.ErrorCode switch
+        {
+            GoogleSignInService.NeedsPassword => StatusCodes.Status409Conflict,
+            GoogleSignInService.Refused => StatusCodes.Status403Forbidden,
+            _ => StatusCodes.Status400BadRequest
+        });
+    }
+
+    private string GoogleRedirectUri => $"{Request.Scheme}://{Request.Host}{Request.PathBase}/api/auth/google/callback";
+
+    private RedirectResult GoTo(string url)
+    {
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers["Referrer-Policy"] = "no-referrer";
+        return Redirect(url);
+    }
+
+    private ContentResult BrowserPage(string title) => new()
+    {
+        StatusCode = StatusCodes.Status400BadRequest,
+        ContentType = "text/html; charset=utf-8",
+        Content = VinaFlash.Application.Common.BrowserPage.Html(title, "Bạn quay lại VinaFlash và bấm lại nút Google nhé.")
+    };
+
     [HttpPost("refresh")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingSetup.AuthRefresh)]
@@ -134,12 +185,12 @@ public sealed class AuthController : ControllerBase
     public async Task<IActionResult> Features(
         [FromServices] IPasswordService passwords, [FromServices] IConfiguration configuration,
         [FromServices] VinaFlash.Application.Energy.IEnergyService energy,
-        [FromServices] VinaFlash.Infrastructure.Server.Features.IFeatureService features, CancellationToken ct)
+        [FromServices] VinaFlash.Infrastructure.Server.Features.IFeatureService features, [FromServices] IGoogleSignInService google, CancellationToken ct)
     {
         var switches = new Dictionary<string, bool>();
         foreach (string code in VinaFlash.Application.Learner.LearnerFeatures.All) switches[code] = await features.IsOnAsync(code, null, ct);
         var web = configuration["Web:PublicUrl"]?.Trim().TrimEnd('/');
-        return Ok(new AuthFeaturesDto(passwords.ResetAvailable, string.IsNullOrEmpty(web) ? null : web, await energy.GetRulesAsync(ct), switches));
+        return Ok(new AuthFeaturesDto(passwords.ResetAvailable, string.IsNullOrEmpty(web) ? null : web, await energy.GetRulesAsync(ct), switches, google.IsConfigured));
     }
 
     [HttpPost("forgot-password")]

@@ -190,7 +190,7 @@ public sealed class AdminContentController : ControllerBase
         if (!validation.IsValid) return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
 
         if (!await _db.Courses.AnyAsync(c => c.Id == request.CourseId, ct))
-            return NotFound("Course không tồn tại.");
+            return Problem(title: "PARENT_NOT_FOUND", detail: "Khóa học này không còn nữa. Bạn tải lại trang nhé.", statusCode: StatusCodes.Status404NotFound);
 
         var now = _clock.UtcNow;
         var unit = new Unit
@@ -257,7 +257,7 @@ public sealed class AdminContentController : ControllerBase
         if (!validation.IsValid) return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
 
         if (!await _db.Units.AnyAsync(u => u.Id == request.UnitId, ct))
-            return NotFound("Unit không tồn tại.");
+            return Problem(title: "PARENT_NOT_FOUND", detail: "Chương này không còn nữa. Bạn tải lại trang nhé.", statusCode: StatusCodes.Status404NotFound);
 
         var now = _clock.UtcNow;
         var lesson = new Lesson
@@ -390,7 +390,7 @@ public sealed class AdminContentController : ControllerBase
         if (!validation.IsValid) return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
 
         if (!await _db.Lessons.AnyAsync(l => l.Id == request.LessonId, ct))
-            return NotFound("Lesson không tồn tại.");
+            return Problem(title: "PARENT_NOT_FOUND", detail: "Bài học này không còn nữa. Bạn tải lại trang nhé.", statusCode: StatusCodes.Status404NotFound);
 
         var now = _clock.UtcNow;
         var ex = new Exercise
@@ -511,18 +511,8 @@ public sealed class AdminContentController : ControllerBase
                 var lesson = await _db.Lessons.Include(l => l.Exercises).FirstOrDefaultAsync(l => l.Id == id, ct);
                 if (lesson is null) return NotFound();
 
-                if (status == ContentStatus.Published)
-                {
-                    if (lesson.Exercises.Count == 0)
-                        return Problem(title: "EMPTY_LESSON", detail: "Bài học phải có ít nhất 1 bài tập trước khi xuất bản.", statusCode: StatusCodes.Status400BadRequest);
-
-                    foreach (var ex in lesson.Exercises)
-                    {
-                        var (isValid, err) = ExercisePayloadValidator.Validate(ex.Type, ex.PayloadJson);
-                        if (!isValid)
-                            return Problem(title: "INVALID_EXERCISE", detail: $"Bài tập '{ex.Prompt}' không hợp lệ: {err}", statusCode: StatusCodes.Status400BadRequest);
-                    }
-                }
+                if (status == ContentStatus.Published && LessonPublishing.Refusal(lesson) is { } refusal)
+                    return Problem(title: refusal.Title, detail: refusal.Detail, statusCode: StatusCodes.Status400BadRequest);
 
                 lesson.Status = status;
                 lesson.MarkUpdated(now);
@@ -593,15 +583,20 @@ public sealed class AdminContentController : ControllerBase
         return Ok(dto);
     }
 
+    private ObjectResult InvalidImport(string detail) => Problem(title: "INVALID_IMPORT", detail: detail, statusCode: StatusCodes.Status400BadRequest);
+
     [HttpPost("courses/import")]
     [ProducesResponseType(typeof(AdminCourseListItemDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ImportCourse([FromBody] CourseImportExportDto payload, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(payload.Slug) || string.IsNullOrWhiteSpace(payload.Title))
-            return Problem(title: "INVALID_IMPORT", detail: "Slug và Title không được rỗng.", statusCode: StatusCodes.Status400BadRequest);
+            return InvalidImport("Slug và Title không được rỗng.");
 
         var slug = payload.Slug.Trim().ToLowerInvariant();
+        string level = string.IsNullOrWhiteSpace(payload.Level) ? "Beginner" : payload.Level.Trim();
+        if (!(await _courseValidator.ValidateAsync(new UpsertCourseRequest(slug, payload.Title.Trim(), payload.Description, level, payload.SortOrder, payload.CoverImageUrl), ct)).IsValid || payload.CoverImageUrl?.Trim().Length > 500)
+            return InvalidImport("Thông tin khóa học trong tệp chưa đúng hoặc quá dài.");
         if (await _db.Courses.IgnoreQueryFilters().AnyAsync(c => c.Slug == slug, ct))
             return Problem(title: "SLUG_EXISTS", detail: $"Slug '{slug}' đã tồn tại.", statusCode: StatusCodes.Status409Conflict);
 
@@ -611,7 +606,7 @@ public sealed class AdminContentController : ControllerBase
             Slug = slug,
             Title = payload.Title.Trim(),
             Description = payload.Description?.Trim(),
-            Level = string.IsNullOrWhiteSpace(payload.Level) ? "Beginner" : payload.Level.Trim(),
+            Level = level,
             SortOrder = payload.SortOrder,
             CoverImageUrl = payload.CoverImageUrl?.Trim(),
             Status = ContentStatus.Draft,
@@ -622,6 +617,9 @@ public sealed class AdminContentController : ControllerBase
         int totalLessons = 0;
         foreach (var u in payload.Units ?? [])
         {
+            if (u is null || !(await _unitValidator.ValidateAsync(new UpsertUnitRequest(course.Id, u.Title, u.Description, u.SortOrder), ct)).IsValid)
+                return InvalidImport($"Chương '{u?.Title}' thiếu tên hoặc có chữ quá dài.");
+
             var unit = new Unit
             {
                 CourseId = course.Id,
@@ -635,6 +633,9 @@ public sealed class AdminContentController : ControllerBase
 
             foreach (var l in u.Lessons ?? [])
             {
+                if (l is null || !(await _lessonValidator.ValidateAsync(new UpsertLessonRequest(unit.Id, l.Title, l.Description, l.SortOrder), ct)).IsValid)
+                    return InvalidImport($"Bài '{l?.Title}' thiếu tên hoặc có chữ quá dài.");
+
                 var lesson = new Lesson
                 {
                     UnitId = unit.Id,
@@ -650,6 +651,9 @@ public sealed class AdminContentController : ControllerBase
 
                 foreach (var ex in l.Exercises ?? [])
                 {
+                    if (ex is null || string.IsNullOrWhiteSpace(ex.Prompt) || ex.Prompt.Length > 500 || ex.Explanation?.Length > 1000)
+                        return InvalidImport($"Có câu trong bài '{l.Title}' thiếu đề bài hoặc có chữ quá dài.");
+
                     var (isValid, err) = ExercisePayloadValidator.Validate(ex.Type, ex.PayloadJson);
                     if (!isValid)
                         return Problem(title: "INVALID_EXERCISE", detail: $"Bài tập '{ex.Prompt}' không hợp lệ: {err}", statusCode: StatusCodes.Status400BadRequest);

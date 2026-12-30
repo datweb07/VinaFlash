@@ -20,6 +20,7 @@ public interface IApiClient
 {
     Task<Result<AuthResponse>> RegisterAsync(RegisterRequest request, CancellationToken ct = default);
     Task<Result<AuthResponse>> LoginAsync(LoginRequest request, CancellationToken ct = default);
+    Task<Result<AuthResponse>> SignInWithGoogleAsync(GoogleSignInRequest request, CancellationToken ct = default);
     Task<Result<AuthFeaturesDto>> GetAuthFeaturesAsync(CancellationToken ct = default);
     Task<Result<bool>> ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken ct = default);
     Task<Result<bool>> ResetPasswordAsync(ResetPasswordRequest request, CancellationToken ct = default);

@@ -190,6 +190,11 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
     {
         var lesson = await _db.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId, ct);
         if (lesson is null) return NotFound();
+        // Gửi duyệt một bài đang mở là gỡ bài đó khỏi app của người học
+        if (lesson.Status != ContentStatus.Draft)
+        {
+            return Problem(title: "LESSON_NOT_DRAFT", detail: "Chỉ gửi duyệt được bài còn là bản nháp. Bạn tải lại trang nhé.", statusCode: StatusCodes.Status409Conflict);
+        }
 
         var authorId = User.GetUserId();
         lesson.Status = ContentStatus.InReview;
@@ -210,7 +215,7 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
     [HttpPost("workflow/lessons/{lessonId:guid}/approve-publish")]
     public async Task<IActionResult> ApproveAndPublishLesson(Guid lessonId, CancellationToken ct)
     {
-        var lesson = await _db.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId, ct);
+        var lesson = await _db.Lessons.Include(l => l.Exercises).FirstOrDefaultAsync(l => l.Id == lessonId, ct);
         if (lesson is null) return NotFound();
 
         if (lesson.Status != ContentStatus.InReview)
@@ -228,6 +233,11 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
                 title: "SEPARATION_OF_DUTIES",
                 detail: "Người duyệt không được trùng với người soạn bài (nguyên tắc tách quyền duyệt nội dung).",
                 statusCode: StatusCodes.Status403Forbidden);
+        }
+
+        if (LessonPublishing.Refusal(lesson) is { } refusal)
+        {
+            return Problem(title: refusal.Title, detail: refusal.Detail, statusCode: StatusCodes.Status400BadRequest);
         }
 
         var now = _clock.UtcNow;

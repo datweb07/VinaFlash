@@ -210,6 +210,7 @@ public class UserFacingCopyTests
             var name = match.Groups.Values.Skip(1).First(g => g.Success).Value;
             int words = Regex.Replace(values[name], @"\{[^}]*\}", "0").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
                 .Count(w => w.Any(char.IsLetterOrDigit));
+            if (name == "GoogleTiepTuc") continue; // Google quy định nguyên văn chữ trên nút này
             if (words > limit) found.Add($"{name}: {values[name]}");
         }
 

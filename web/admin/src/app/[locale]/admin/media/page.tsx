@@ -41,7 +41,7 @@ export default function MediaPage() {
   const query = useQuery({ queryKey: ["media", page], placeholderData: (old) => old, queryFn: () => apiFetch<PagedResult<MediaAsset>>(`api/admin/media?page=${page}&pageSize=24`) });
   const nameOf = (m: MediaAsset) => m.storageKey.split("/").pop() ?? m.storageKey;
   const pick = <Button size="sm" disabled={busy !== null} onClick={() => picker.current?.click()}>{t(busy ? "uploading" : "upload")}</Button>;
-  const copy = async (m: MediaAsset) => { await navigator.clipboard.writeText(m.url); toast.success(t("copied")); };
+  const copy = async (m: MediaAsset) => { try { await navigator.clipboard.writeText(m.url); toast.success(t("copied")); } catch { toast.error(t("copyFailed")); } };
   const remove = (m: MediaAsset) => ask({
     title: t("deleteTitle", { name: nameOf(m) }), text: t("deleteText"), confirm: t("delete"), danger: true, done: t("deleted"), refresh: ["media"], run: () => sendJson(`api/admin/media/${m.id}`, "DELETE"),
   });

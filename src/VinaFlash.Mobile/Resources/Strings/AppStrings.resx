@@ -44,6 +44,13 @@
   <data name="GuestHint" xml:space="preserve"><value>Tạo tài khoản để lưu tiến độ.</value></data>
   <data name="SignIn" xml:space="preserve"><value>Đăng nhập</value></data>
   <data name="SignUp" xml:space="preserve"><value>Tạo tài khoản</value></data>
+  <data name="GoogleTiepTuc" xml:space="preserve"><value>Tiếp tục với Google</value></data>
+  <data name="GoogleHoac" xml:space="preserve"><value>hoặc</value></data>
+  <data name="GoogleDangCho" xml:space="preserve"><value>Chọn tài khoản Google trong trình duyệt vừa mở, rồi quay lại đây.</value></data>
+  <data name="GoogleKhongMoDuoc" xml:space="preserve"><value>Chưa mở được trình duyệt. Bạn thử lại nhé.</value></data>
+  <data name="GoogleHong" xml:space="preserve"><value>Chưa đăng nhập được bằng Google. Bạn thử lại nhé.</value></data>
+  <data name="GoogleDungCachKhac" xml:space="preserve"><value>Dùng cách khác</value></data>
+  <data name="GoogleNoi" xml:space="preserve"><value>Nối với Google</value></data>
   <data name="HaveAccount" xml:space="preserve"><value>Đã có tài khoản?</value></data>
   <data name="NoAccount" xml:space="preserve"><value>Chưa có tài khoản?</value></data>
   <data name="DisplayName" xml:space="preserve"><value>Tên hiển thị</value></data>

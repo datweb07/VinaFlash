@@ -233,6 +233,16 @@ internal static class LabScript
                     // Bấm nút chính của màn ăn mừng đang mở
                     Field<PrimaryButton>(Shell.Current.Navigation.ModalStack[^1], "_action")!.Command!.Execute(null);
                     break;
+                case "do":
+                    // Bấm một nút của trang đang mở theo tên trường, ví dụ do:_googleButton
+                    var button = Field<View>(Shell.Current.CurrentPage, arg)!;
+                    ((System.Windows.Input.ICommand)button.GetType().GetProperty("Command")!.GetValue(button)!).Execute(null);
+                    break;
+                case "fill":
+                    // Điền một ô của trang đang mở, ví dụ fill:_password=abc
+                    string[] pair = arg.Split('=', 2);
+                    Field<Entry>(Shell.Current.CurrentPage, pair[0])!.Text = pair[1];
+                    break;
                 case "back":
                     Shell.Current.Navigation.ModalStack.LastOrDefault()?.SendBackButtonPressed();
                     break;

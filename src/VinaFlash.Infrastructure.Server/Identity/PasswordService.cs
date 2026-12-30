@@ -114,6 +114,11 @@ public sealed class PasswordService : IPasswordService
         var user = await _users.FindByIdAsync(userId.ToString());
         if (user is null) return Result<AuthResponse>.Failure("USER_NOT_FOUND", "Không tìm thấy người dùng.");
 
+        if (!await _users.HasPasswordAsync(user))
+        {
+            return Result<AuthResponse>.Failure("NO_PASSWORD", "Bạn đang đăng nhập bằng Google nên chưa có mật khẩu. Muốn đặt thì đăng xuất rồi chọn Quên mật khẩu.");
+        }
+
         var weak = await WeaknessAsync(user, request.NewPassword);
         if (weak is not null) return Result<AuthResponse>.Failure("WEAK_PASSWORD", weak);
 

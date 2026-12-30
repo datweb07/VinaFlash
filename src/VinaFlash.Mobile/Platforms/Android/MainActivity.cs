@@ -10,14 +10,14 @@ namespace VinaFlash.Mobile;
     LaunchMode = LaunchMode.SingleTop,
     ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
 [IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable],
-    DataScheme = LinkScheme, DataHosts = ["invite", "payment"])]
+    DataScheme = LinkScheme, DataHosts = ["invite", "payment", "google"])]
 public class MainActivity : MauiAppCompatActivity
 {
     // Bản thử có đường liên kết riêng để không tranh với bản thật cài cùng máy
 #if VF_DEV
-    private const string LinkScheme = "vinaflashdev";
+    internal const string LinkScheme = "vinaflashdev";
 #else
-    private const string LinkScheme = "vinaflash";
+    internal const string LinkScheme = "vinaflash";
 #endif
 
     protected override void OnCreate(Android.OS.Bundle? savedInstanceState)
@@ -31,6 +31,7 @@ public class MainActivity : MauiAppCompatActivity
         if (Microsoft.Maui.Controls.Application.Current is { } app) app.RequestedThemeChanged += OnThemeChanged;
         OpenInvite(Intent);
         OpenPayment(Intent);
+        ReturnFromGoogle(Intent);
         OpenNotification(Intent);
 #if VF_DEV
         OpenTest(Intent);
@@ -118,6 +119,7 @@ public class MainActivity : MauiAppCompatActivity
         base.OnNewIntent(intent);
         OpenInvite(intent);
         OpenPayment(intent);
+        ReturnFromGoogle(intent);
         OpenNotification(intent);
 #if VF_DEV
         OpenTest(intent);
@@ -140,6 +142,14 @@ public class MainActivity : MauiAppCompatActivity
         bool known = Guid.TryParse(data.GetQueryParameter("order"), out var id);
         intent.SetData(null);
         if (known && Views.PaymentPage.Showing != id) App.OpenRoute($"payment?order={id:N}");
+    }
+
+    // Trình duyệt trả người dùng về sau khi chọn tài khoản Google. Mã trong liên kết vô dụng nếu thiếu bí mật app đang giữ
+    private static void ReturnFromGoogle(Intent? intent)
+    {
+        if (intent?.Data is not { Scheme: LinkScheme, Host: "google" } data) return;
+        intent.SetData(null);
+        Services.GoogleBrowser.Returned(new Uri(data.ToString()!));
     }
 
     // Mở từ liên kết hoặc mã QR mời bạn

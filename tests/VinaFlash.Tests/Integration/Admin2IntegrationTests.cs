@@ -67,6 +67,7 @@ public sealed class Admin2IntegrationTests : IClassFixture<VinaFlashApiFactory>
                 Status = ContentStatus.Draft,
                 SortOrder = 99
             };
+            draftLesson.Exercises.Add(new Exercise { Type = ExerciseType.MultipleChoice, SortOrder = 1, Prompt = "Chọn từ đúng", PayloadJson = """{"options":["a","b"],"correctIndex":0}""" });
             db.Lessons.Add(draftLesson);
             await db.SaveChangesAsync();
             lessonId = draftLesson.Id;

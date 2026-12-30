@@ -154,7 +154,7 @@ export function ExerciseEditor({ lessonId, nextSortOrder, initial, onClose }: { 
           </fieldset>
         )}
 
-        <Field label={t("explanation")} hint={`${t("explanationHint")} ${common("learnerText")}`}><Textarea value={explanation} onChange={(e) => setExplanation(e.target.value)} /></Field>
+        <Field label={t("explanation")} hint={`${t("explanationHint")} ${common("learnerText")}`}><Textarea maxLength={1000} value={explanation} onChange={(e) => setExplanation(e.target.value)} /></Field>
         <div className="flex flex-wrap items-center justify-end gap-2">
           {missing && <p className="mr-auto text-[13px] text-[var(--web-soft)]">{t("missing")}</p>}
           <Button variant="outline" onClick={onClose} disabled={save.isPending}>{common("cancel")}</Button>
