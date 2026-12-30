@@ -108,16 +108,8 @@ public sealed class AuthPage : VfPage, IQueryAttributable
                 return;
             }
 
-            await Service<ITokenStorageService>().SaveSessionAsync(result.Value);
             _password.Text = string.Empty;
-
-            // Tài khoản cũ đã có mục tiêu riêng thì theo tài khoản; tài khoản mới nhận mục tiêu vừa chọn lúc làm khách
-            if (!_register) await Service<ILocalLearningRepository>().ClearPendingPreferencesAsync();
-
-            // Đẩy bài đã học khi còn là khách lên tài khoản; máy chủ chống trùng theo mã lượt học
-            await Service<ISyncService>().SyncNowAsync();
-            Services.PushRegistration.Sync();
-            await Service<IHomeSnapshotService>().RefreshAsync(force: true);
+            await EnterAsync(result.Value, _register);
             await CloseAsync();
         }
         catch (Exception ex)
@@ -131,6 +123,27 @@ public sealed class AuthPage : VfPage, IQueryAttributable
         }
     }
 
+    private static async Task EnterAsync(AuthResponse auth, bool isNew)
+    {
+        await Service<ITokenStorageService>().SaveSessionAsync(auth);
+
+        // Tài khoản cũ đã có mục tiêu riêng thì theo tài khoản; tài khoản mới nhận mục tiêu vừa chọn lúc làm khách
+        if (!isNew) await Service<ILocalLearningRepository>().ClearPendingPreferencesAsync();
+
+        // Đẩy bài đã học khi còn là khách lên tài khoản; máy chủ chống trùng theo mã lượt học
+        await Service<ISyncService>().SyncNowAsync();
+        Services.PushRegistration.Sync();
+        await Service<IHomeSnapshotService>().RefreshAsync(force: true);
+    }
+
+#if VF_DEV
+    /// <summary>Chỉ bản thử nối máy chủ ở laptop: đi đúng đường đăng nhập mà không cần gõ.</summary>
+    internal static async Task SignInForTestAsync(string email, string password)
+    {
+        if (await Service<IApiClient>().LoginAsync(new LoginRequest(email, password)) is { Value: { } auth }) await EnterAsync(auth, isNew: false);
+    }
+#endif
+
     private void Show(string message)
     {
         _error.Text = message;
@@ -140,8 +153,10 @@ public sealed class AuthPage : VfPage, IQueryAttributable
 
     private static Entry Field(string placeholder, Keyboard? keyboard = null, bool password = false)
     {
-        var entry = new Entry { Placeholder = placeholder, IsPassword = password, Keyboard = keyboard ?? Keyboard.Default };
+        var entry = new Entry { ClassId = MauiProgram.SignInField, Placeholder = placeholder, IsPassword = password, Keyboard = keyboard ?? Keyboard.Default };
         entry.SetDynamicResource(StyleProperty, "FormEntryStyle");
+        // Bàn phím tiếng Việt vẫn bỏ dấu trong ô email: "tests" thành "tets", đăng nhập mãi không được
+        if (keyboard == Keyboard.Email) KeyboardLanguage.SetEnglish(entry, true);
         // Trên Android, ô có lời mô tả thì chữ đang gõ được chép vào cây trợ năng: mật khẩu sẽ bị đọc to. Gợi ý trong ô là đủ
         if (!password || !OperatingSystem.IsAndroid()) SemanticProperties.SetDescription(entry, placeholder);
         return entry;

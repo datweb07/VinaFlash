@@ -90,6 +90,17 @@ public static class VfIcons
     public const string TwoPlayers = "ic_pair.png";
     public const string SeeAll = "ic_all.png";
 
+    // Bông
+    public const string Bong = "ic_bong.png";
+    public const string SendOnColor = "ic_send_light.png";
+    public const string VoiceOn = "ic_voice_on.png";
+    public const string VoiceOff = "ic_voice_off.png";
+    public const string More = "ic_more.png";
+    public const string BongMemory = "ic_memory.png";
+    public const string NewChat = "ic_new_chat.png";
+    public const string HandsFree = "ic_hands_free.png";
+    public const string HearVietnamese = "ic_hear_vi.png";
+
     // Tài khoản và trang phục
     public const string Password = "ic_key.png";
     public const string Plan = "ic_plan.png";

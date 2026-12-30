@@ -128,10 +128,26 @@ Bí mật. Chặn bot ở đăng nhập quản trị, xóa tài khoản và góp
 ### `Sentry__Dsn`
 Không hẳn bí mật nhưng đừng đăng công khai. Báo lỗi máy chủ. Miễn phí [5.000 lỗi mỗi tháng, 1 người dùng](https://sentry.io/pricing/). Lấy: sentry.io → **Create project** → chọn .NET → chép dòng DSN.
 
-### `AiTutor__Provider`, `AiTutor__ApiKey`, `AiTutor__Model`
-Khóa là bí mật. AI Gia sư. `Gemini`, khóa từ aistudio.google.com, mô hình `gemini-3.6-flash` ([gemini-2.0-flash đã dừng từ 01/06/2026](https://ai.google.dev/gemini-api/docs/deprecations)). Bật thêm **AI Gia sư** ở trang quản trị → **Tính năng**. Lưu ý: ở gói miễn phí, [Google được dùng nội dung để cải thiện sản phẩm](https://ai.google.dev/gemini-api/docs/pricing).
+### `AiTutor__Provider`, `AiTutor__ApiKey`, `AiTutor__Models`
+Khóa là bí mật và chỉ nằm ở máy chủ, không bao giờ vào app. Dùng cho Bông, nhập vai và Hỏi Flashy. `AiTutor__Provider` là `Gemini`, khóa lấy ở aistudio.google.com. Bật thêm **AI Gia sư** ở trang quản trị → **Tính năng**.
 
-`AiTutor__ThinkingLevel` không bắt buộc, mặc định `low`; phần "nghĩ" cũng tính tiền. Ước tính chi phí: [CHI_PHI_AI.md](nang-cap/CHI_PHI_AI.md).
+`AiTutor__Models` không bắt buộc. Mỗi mục là `tên:mức nghĩ:lượt mỗi phút:lượt mỗi ngày`, cách nhau dấu phẩy, thử lần lượt từ trái sang. Mặc định:
+
+```
+gemini-helium:minimal:5:20,gemini-3.5-flash-lite:minimal:15:500,gemini-3.1-flash-lite:minimal:15:500
+```
+
+Số lượt phải khớp với trang hạn mức của dự án trong Google AI Studio. Đó là hạn mức cho **cả app**, không phải mỗi người. Từ 1.8.0, `AiTutor__Model` và `AiTutor__ThinkingLevel` không còn tác dụng với Gemini, xóa được.
+
+| Biến phụ, đều có mặc định | Mặc định | Nghĩa |
+|---|---|---|
+| `AiTutor__FirstTextSeconds` | 4 | Chưa có chữ đầu tiên thì chuyển mô hình |
+| `AiTutor__TimeoutSeconds` | 20 | Chờ tối đa giữa hai mẩu chữ, và ở mô hình cuối cùng |
+| `AiTutor__MaxOutputTokens` | 1500 | Trần độ dài, gồm cả phần nghĩ |
+| `AiTutor__MinimumAge` | 18 | Tuổi tối thiểu dùng AI. [Google yêu cầu 18](https://ai.google.dev/gemini-api/terms), không hạ xuống |
+| `AiTutor__PriceInPerMillion`, `AiTutor__PriceOutPerMillion` | 0 | USD mỗi triệu token. Gói miễn phí để 0; chuyển sang trả phí thì điền để trần chi phí mỗi ngày có tác dụng |
+
+Lưu ý: ở gói miễn phí, [Google được dùng nội dung để cải thiện sản phẩm và có thể có người đọc](https://ai.google.dev/gemini-api/terms). Hạn mức và chi phí: [CHI_PHI_AI.md](nang-cap/CHI_PHI_AI.md).
 
 ### `Jwt__AccessTokenMinutes`, `Jwt__RefreshTokenDays`
 Không bí mật. Mặc định 15 phút và 14 ngày.

@@ -43,7 +43,7 @@ public partial class VfProgressBar : ContentView
         // Phần đầy trượt ra ngoài mép trái: mắt không thấy vì bị cắt, nhưng Windows vẫn cho nó nhận chuột và che nút bên cạnh
         InputTransparent = true;
         ApplyColor();
-        this.OnDesignThemeChanged(ApplyColor);
+        this.OnDesignThemeChanged(ApplyColor, painted: true);
     }
 
     private void OnTrackSizeChanged(object? sender, EventArgs e) => UpdateBar(animate: false);

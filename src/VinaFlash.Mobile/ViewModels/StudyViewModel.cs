@@ -110,6 +110,7 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
         _reviewQueueService = reviewQueueService;
         _sm2Scheduler = sm2Scheduler;
         _ttsService = ttsService;
+        if (OperatingSystem.IsAndroid()) _ttsService.Prepare(); // nạp giọng mất vài giây
         _clock = clock;
         _autoSync = autoSync;
 

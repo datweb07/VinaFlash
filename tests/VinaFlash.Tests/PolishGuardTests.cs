@@ -55,7 +55,6 @@ public sealed class PolishGuardTests
         ("Components/Overlays/VfOverlayPage.cs", 1, "chạm nền tối để đóng"),
         ("Components/Rewards/LessonResultView.cs", 1, "chạm bất kỳ đâu để tua nhanh"),
         ("Components/Rewards/RewardCeremonyPage.cs", 1, "chạm bất kỳ đâu để tua nhanh"),
-        ("Components/VfToggleSwitch.xaml", 1, "nút gạt tự trượt, có tiếng và rung"),
         ("Views/PracticeCenterPage.xaml", 1, "chạm nền tối để đóng bảng lọc"),
         ("Views/StudyPage.xaml", 2, "thẻ học lật và kéo; có tiếng lật")
     ];

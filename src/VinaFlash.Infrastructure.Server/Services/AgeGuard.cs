@@ -6,7 +6,7 @@ using VinaFlash.Infrastructure.Server.Persistence;
 namespace VinaFlash.Infrastructure.Server.Services;
 
 /// <summary>
-/// Nơi DUY NHẤT quyết định một tài khoản có bị giới hạn vì dưới 16 tuổi hay không (kết bạn, bảng tin, quà, tìm kiếm, gia sư AI).
+/// Nơi DUY NHẤT quyết định một tài khoản có bị giới hạn vì dưới 16 tuổi hay không (kết bạn, bảng tin, quà, tìm kiếm). AI có mức tuổi riêng, xem <see cref="AiAge"/>.
 /// Luôn tính lại từ năm sinh, không dùng cờ IsUnder16 đã lưu, để người vừa đủ tuổi tự được mở lại.
 /// </summary>
 public interface IAgeGuard
@@ -50,4 +50,16 @@ public sealed class AgeGuard : IAgeGuard
             .Where(c => c.BirthYear != null && (c.BirthYear > minYear || c.BirthYear < 1900))
             .Select(c => c.UserId);
     }
+}
+
+public enum AiAgeState { Unknown, TooYoung, Ok }
+
+/// <summary>Điều khoản Gemini API không cho người dưới 18 tuổi dùng, nên AI chỉ mở cho người chắc chắn đủ tuổi.</summary>
+public static class AiAge
+{
+    /// <summary>Chỉ biết năm sinh nên phải hơn đúng số tuổi một năm: người sinh tháng 12 thì gần hết năm mới đủ.</summary>
+    public static AiAgeState Of(int? birthYear, int minimumAge, DateTime utcNow) =>
+        birthYear is not { } year ? AiAgeState.Unknown
+        : year < 1900 || year > utcNow.Year || utcNow.Year - year <= minimumAge ? AiAgeState.TooYoung
+        : AiAgeState.Ok;
 }

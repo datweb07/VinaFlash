@@ -51,7 +51,7 @@ INPUTS = ("EditText", "AutoCompleteTextView")  # ô tìm của MAUI là loại t
 
 def nodes():
     for _ in range(3):
-        xml = adb("exec-out", "sh", "-c", "rm -f /sdcard/vf.xml; uiautomator dump /sdcard/vf.xml >/dev/null 2>&1; cat /sdcard/vf.xml")
+        xml = adb("exec-out", "sh", "-c", "rm -f /sdcard/vf.xml; timeout -s KILL 25 uiautomator dump /sdcard/vf.xml >/dev/null 2>&1; cat /sdcard/vf.xml")
         try:
             tree = [Node(n) for n in ET.fromstring(xml[xml.index("<?xml"):]).iter("node")]
         except (ValueError, ET.ParseError):
@@ -82,6 +82,8 @@ def tap(q, nth=0, wait=1.0, scroll=6, exact=False):
     """Bấm vào chữ trên màn hình, tự cuộn xuống tìm nếu chưa thấy."""
     for i in range(scroll + 1):
         hit = [n for n in find(q, exact=exact) if n.mid[1] < 2320]
+        # Trang và nút có khi trùng tên (Đăng nhập): bấm nút, không bấm tiêu đề
+        if nth == 0: hit.sort(key=lambda n: n.kind != "Button")
         if hit:
             touch(*hit[min(nth, len(hit) - 1)].mid, wait)
             return True
@@ -155,7 +157,7 @@ def launch(clear=False, wait=4):
 
 
 def foreground():
-    return APP in sh("dumpsys window | grep mCurrentFocus")
+    return APP in sh("dumpsys window displays | grep mCurrentFocus")
 
 
 def crashes():

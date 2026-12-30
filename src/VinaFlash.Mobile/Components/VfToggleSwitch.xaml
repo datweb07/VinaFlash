@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Name="Root">
 
+    <Grid HorizontalOptions="End" VerticalOptions="Center">
     <Border x:Name="TrackBorder"
             WidthRequest="54"
             HeightRequest="32"
@@ -13,10 +14,6 @@
             Padding="3"
             VerticalOptions="Center"
             HorizontalOptions="End">
-        <Border.GestureRecognizers>
-            <TapGestureRecognizer Tapped="OnToggledTapped" />
-        </Border.GestureRecognizers>
-
         <Grid HorizontalOptions="Fill" VerticalOptions="Fill" InputTransparent="True">
             <BoxView x:Name="ThumbView"
                      WidthRequest="22"
@@ -28,5 +25,8 @@
                      InputTransparent="True" />
         </Grid>
     </Border>
+    <!-- Nút trong suốt phủ lên: dùng được bằng bàn phím và trình đọc màn hình -->
+    <Button x:Name="Touch" BackgroundColor="Transparent" BorderWidth="0" Padding="0" MinimumWidthRequest="0" MinimumHeightRequest="0" Clicked="OnToggledTapped" />
+    </Grid>
 
 </ContentView>

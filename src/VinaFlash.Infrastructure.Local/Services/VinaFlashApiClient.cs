@@ -465,16 +465,118 @@ public sealed class VinaFlashApiClient : IApiClient
         SendAuthorizedAsync<IReadOnlyList<AiTutorScenarioDto>>(HttpMethod.Get, "/api/ai-tutor/scenarios", body: null, expectBody: true, ct);
 
     public Task<Result<AiTutorSessionDto>> StartAiTutorSessionAsync(StartAiTutorSessionRequest request, CancellationToken ct = default) =>
-        SendAuthorizedAsync<AiTutorSessionDto>(HttpMethod.Post, "/api/ai-tutor/sessions", request, expectBody: true, ct);
+        SendAuthorizedAsync(HttpMethod.Post, "/api/ai-tutor/sessions", request, ct, ReadNamedAsync<AiTutorSessionDto>);
 
     public Task<Result<AiTutorTurnResponse>> SendAiTutorMessageAsync(Guid sessionId, SendAiTutorMessageRequest request, CancellationToken ct = default) =>
-        SendAuthorizedAsync<AiTutorTurnResponse>(HttpMethod.Post, $"/api/ai-tutor/sessions/{sessionId}/messages", request, expectBody: true, ct);
+        SendAuthorizedAsync(HttpMethod.Post, $"/api/ai-tutor/sessions/{sessionId}/messages", request, ct, ReadNamedAsync<AiTutorTurnResponse>);
 
     public Task<Result<AiExplanationDto>> ExplainExerciseAsync(AiExplainRequest request, CancellationToken ct = default) =>
-        SendAuthorizedAsync<AiExplanationDto>(HttpMethod.Post, "/api/ai-tutor/explain", request, expectBody: true, ct);
+        SendAuthorizedAsync(HttpMethod.Post, "/api/ai-tutor/explain", request, ct, ReadNamedAsync<AiExplanationDto>);
 
     public Task<Result<AiTutorPracticeDrillDto>> GenerateAiTutorPracticeDrillAsync(Guid sessionId, CancellationToken ct = default) =>
         SendAuthorizedAsync<AiTutorPracticeDrillDto>(HttpMethod.Post, $"/api/ai-tutor/sessions/{sessionId}/practice-drill", body: null, expectBody: true, ct);
+
+    public Task<Result<AiMemoryDto>> GetAiMemoryAsync(CancellationToken ct = default) =>
+        SendAuthorizedAsync<AiMemoryDto>(HttpMethod.Get, "/api/ai-tutor/memory", body: null, expectBody: true, ct);
+
+    public Task<Result<AiMemoryDto>> SetAiMemoryAsync(bool isOn, CancellationToken ct = default) =>
+        SendAuthorizedAsync<AiMemoryDto>(HttpMethod.Put, "/api/ai-tutor/memory", new AiMemorySwitchRequest(isOn), expectBody: true, ct);
+
+    public Task<Result<bool>> ForgetAiMemoryAsync(Guid? id, CancellationToken ct = default) =>
+        SendAuthorizedAsync<bool>(HttpMethod.Delete, id is null ? "/api/ai-tutor/memory" : $"/api/ai-tutor/memory/{id}", body: null, expectBody: false, ct);
+
+    /// <summary>Lâu hơn thời gian máy chủ chờ AI ở mô hình cuối cùng.</summary>
+    private static readonly TimeSpan QuietStream = TimeSpan.FromSeconds(30);
+
+    private bool _noStream;
+
+    public async Task<Result<AiTutorTurnResponse>> StreamAiTutorMessageAsync(Guid sessionId, SendAiTutorMessageRequest request, Action<AiTutorStreamEvent> heard, CancellationToken ct = default)
+    {
+        if (!_noStream)
+        {
+            var streamed = await SendAuthorizedAsync(HttpMethod.Post, $"/api/ai-tutor/sessions/{sessionId}/messages/stream", request, ct,
+                (response, token) => ReadStreamAsync(response, heard, token), HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+            // Máy chủ mới trả 404 kèm tên lỗi khi không thấy phiên; không có tên nghĩa là chưa có đường này
+            if (streamed.ErrorCode is not ("HTTP_404" or "HTTP_405")) return streamed;
+            _noStream = true;
+        }
+
+        var whole = await SendAiTutorMessageAsync(sessionId, request, ct).ConfigureAwait(false);
+        if (whole is { IsSuccess: true, Value: { AssistantMessage: var reply } turn })
+        {
+            heard(new AiTutorStreamEvent(AiTutorStreamEvent.Open));
+            heard(new AiTutorStreamEvent(AiTutorStreamEvent.Face, reply.Face ?? BongFace.Happy.Code()));
+            int i = 0;
+            foreach (string sentence in TutorReplyReader.Sentences(reply.Content)) heard(new AiTutorStreamEvent(AiTutorStreamEvent.Say, sentence, i++));
+            heard(new AiTutorStreamEvent(AiTutorStreamEvent.Done, Turn: turn));
+        }
+
+        return whole;
+    }
+
+    private static async Task<Result<AiTutorTurnResponse>> ReadStreamAsync(HttpResponseMessage response, Action<AiTutorStreamEvent> heard, CancellationToken ct)
+    {
+        if (!response.IsSuccessStatusCode) return await ReadNamedAsync<AiTutorTurnResponse>(response, ct).ConfigureAwait(false);
+        // Android chờ đọc ở tầng dưới nên hủy bằng mã hủy không đủ: phải đóng hẳn đường truyền
+        // Đóng đúng lúc đang đọc dở thì Android ném lỗi, nên không làm trên luồng gọi hủy (là luồng giao diện)
+        using var hangUp = ct.Register(() => _ = Task.Run(() => HangUp(response), CancellationToken.None));
+        try
+        {
+            await using var body = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+            await foreach (string json in EventStreamReader.ReadAsync(body, QuietStream, ct).ConfigureAwait(false))
+            {
+                if (JsonSerializer.Deserialize<AiTutorStreamEvent>(json, JsonOptions) is not { } e) continue;
+                heard(e);
+                if (e.Type == AiTutorStreamEvent.Done && e.Turn is not null) return Result<AiTutorTurnResponse>.Success(e.Turn);
+                if (e.Type == AiTutorStreamEvent.Error) return Result<AiTutorTurnResponse>.Failure(e.Code ?? StreamCut, e.Text ?? UserMessageMapper.Trouble);
+            }
+        }
+        catch (Exception ex) when (ct.IsCancellationRequested || ex is IOException or TimeoutException or ObjectDisposedException or JsonException or HttpRequestException or OperationCanceledException)
+        {
+            ct.ThrowIfCancellationRequested();
+            System.Diagnostics.Trace.WriteLine(ex);
+        }
+
+        return Result<AiTutorTurnResponse>.Failure(StreamCut, UserMessageMapper.Offline);
+    }
+
+    private static void HangUp(HttpResponseMessage response)
+    {
+        try
+        {
+            response.Dispose();
+        }
+        catch (Exception ex)
+        {
+            // Người dùng đã rời đi, đứt kiểu nào cũng được
+            System.Diagnostics.Trace.WriteLine(ex);
+        }
+    }
+
+    /// <summary>Đang nhận trả lời thì đứt mạng.</summary>
+    public const string StreamCut = "AI_STREAM_CUT";
+
+    /// <summary>Như thường, nhưng giữ tên lỗi máy chủ đặt (AI_CONSENT_REQUIRED…) để app biết phải làm gì tiếp.</summary>
+    private static async Task<Result<T>> ReadNamedAsync<T>(HttpResponseMessage response, CancellationToken ct)
+    {
+        string? name = null;
+        if (!response.IsSuccessStatusCode)
+        {
+            await response.Content.LoadIntoBufferAsync(ct).ConfigureAwait(false);
+            try
+            {
+                using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+                if (doc.RootElement.TryGetProperty("title", out var title) && title.GetString() is { Length: > 0 } text && text.All(c => char.IsAsciiLetterUpper(c) || char.IsAsciiDigit(c) || c == '_')) name = text;
+            }
+            catch (JsonException)
+            {
+                // Không phải ProblemDetails
+            }
+        }
+
+        var result = await ParseResponseAsync<T>(response, expectBody: true, ct).ConfigureAwait(false);
+        return name is null ? result : Result<T>.Failure(name, result.ErrorMessage ?? string.Empty);
+    }
 
     public Task<Result<PrivacyPolicyDocumentDto>> GetPrivacyPolicyAsync(CancellationToken ct = default) =>
         SendAnonymousAsync<PrivacyPolicyDocumentDto>(HttpMethod.Get, "/api/privacy/policy", body: null, ct);
@@ -512,12 +614,16 @@ public sealed class VinaFlashApiClient : IApiClient
         }
     }
 
+    private Task<Result<T>> SendAuthorizedAsync<T>(HttpMethod method, string relativePath, object? body, bool expectBody, CancellationToken ct) =>
+        SendAuthorizedAsync(method, relativePath, body, ct, (response, token) => ParseResponseAsync<T>(response, expectBody, token));
+
     private async Task<Result<T>> SendAuthorizedAsync<T>(
         HttpMethod method,
         string relativePath,
         object? body,
-        bool expectBody,
-        CancellationToken ct)
+        CancellationToken ct,
+        Func<HttpResponseMessage, CancellationToken, Task<Result<T>>> read,
+        HttpCompletionOption until = HttpCompletionOption.ResponseContentRead)
     {
         try
         {
@@ -528,7 +634,7 @@ public sealed class VinaFlashApiClient : IApiClient
             }
 
             using var firstRequest = BuildRequest(method, relativePath, body, accessToken);
-            using var firstResponse = await _httpClient.SendAsync(firstRequest, ct).ConfigureAwait(false);
+            using var firstResponse = await _httpClient.SendAsync(firstRequest, until, ct).ConfigureAwait(false);
 
             // Nếu gặp 401 -> thử refresh token 1 lần rồi gọi lại
             if (firstResponse.StatusCode == HttpStatusCode.Unauthorized)
@@ -543,11 +649,11 @@ public sealed class VinaFlashApiClient : IApiClient
                 }
 
                 using var retryRequest = BuildRequest(method, relativePath, body, newAccessToken);
-                using var retryResponse = await _httpClient.SendAsync(retryRequest, ct).ConfigureAwait(false);
-                return await ParseResponseAsync<T>(retryResponse, expectBody, ct).ConfigureAwait(false);
+                using var retryResponse = await _httpClient.SendAsync(retryRequest, until, ct).ConfigureAwait(false);
+                return await read(retryResponse, ct).ConfigureAwait(false);
             }
 
-            return await ParseResponseAsync<T>(firstResponse, expectBody, ct).ConfigureAwait(false);
+            return await read(firstResponse, ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {

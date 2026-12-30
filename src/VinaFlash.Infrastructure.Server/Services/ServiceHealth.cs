@@ -127,7 +127,7 @@ public sealed class ServiceHealth : IServiceHealth
     {
         if (!string.Equals(_ai.Provider, "Gemini", StringComparison.OrdinalIgnoreCase)) return Task.FromResult(new ServiceTestDto(true, "Đã cấu hình. Hãy hỏi thử trong app."));
         string root = string.IsNullOrWhiteSpace(_ai.BaseUrl) ? "https://generativelanguage.googleapis.com/v1beta" : _ai.BaseUrl.TrimEnd('/');
-        return ProbeAsync(new(HttpMethod.Get, $"{root}/models/{Uri.EscapeDataString(_ai.Model)}") { Headers = { { "x-goog-api-key", _ai.ApiKey!.Trim() } } }, ct);
+        return ProbeAsync(new(HttpMethod.Get, $"{root}/models/{Uri.EscapeDataString(AiModel.Parse(_ai.Models)[0].Name)}") { Headers = { { "x-goog-api-key", _ai.ApiKey!.Trim() } } }, ct);
     }
 
     private async Task<ServiceTestDto> LastJobAsync(CancellationToken ct)

@@ -97,5 +97,5 @@ services:
         sync: false
       - key: AiTutor__ApiKey
         sync: false
-      - key: AiTutor__Model
+      - key: AiTutor__Models
         sync: false

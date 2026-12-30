@@ -48,7 +48,7 @@ def khach():
     case("B01", L, "khách", "Thoát bài học", "làm một câu, bấm X rồi quay lại", "Hỏi lại, quay lại thì ở nguyên câu",
          lambda: (solve_one(greeting, 1), tap("Thoát bài học?", scroll=0), see("Thoát bài"), back(), see("2 / 8"))[4])
     case("B02", L, "khách", "Đủ 8 dạng câu", "làm hết, câu dịch sang tiếng Việt gõ không dấu", "Hết bài, hiện độ chính xác",
-         lambda: ([solve_one(greeting, i) for i in range(2, 9)], see("Độ chính xác"))[1])
+         lambda: ([solve_one(greeting, i) for i in range(2, 9)], redo("Rat vui"), see("Độ chính xác"))[2])
     case("B03", "Kết quả bài", "khách", "Từ mới trong bài", "bấm", "Hiện danh sách từ",
          lambda: (tap("Từ mới trong bài"), check(len(texts()) > 3, " ¦ ".join(texts())[:200]))[1])
     back()
@@ -116,7 +116,7 @@ def dangnhap():
         hide_keyboard()
         tap("Đăng nhập", exact=True, wait=4)
 
-    case("C11", S, "khách", "Mật khẩu", "gõ sai", "Báo chưa đúng", lambda: (login("Sai12345"), see("chưa đúng"))[1])
+    case("C11", S, "khách", "Mật khẩu", "gõ sai", "Báo chưa đúng", lambda: (login("Sai12345"), see("không đúng"))[1])
     case("C12", S, "khách", "Biểu mẫu", "gõ đúng", "Vào tài khoản",
          lambda: (login(accounts()["lau"]["password"]), dismiss(), see(accounts()["lau"]["email"]))[2])
 
@@ -349,7 +349,12 @@ def troly():
     code, _ = api("PUT", "/api/privacy/consents", {"birthYear": 1995, "acceptCurrentPolicy": True, "microphoneConsentGranted": True,
                                                    "aiTutorConsentGranted": True, "analyticsConsentGranted": False}, account("lau", "")["token"])
     assert code == 200, code
-    open_practice("Trò chuyện cùng Flashy")
+    open_practice("Nói chuyện với Bông")
+    time.sleep(4)
+    case("F00", "Bông", "đăng nhập", "Gửi", "gõ một câu", "Câu hiện ra, Bông trả lời", lambda: (field(0, "I like tea"), hide_keyboard(),
+         tap("Gửi", exact=True, scroll=0, wait=6), see("I like tea", "Đọc lại"))[3])
+    tap("Thêm", exact=True, scroll=0, wait=1.5)
+    tap("Nhập vai", wait=4)
     case("F01", S, "đăng nhập", "Mở trang", "xem", "Hiện số lượt và tình huống", lambda: see("lượt hội thoại AI hôm nay", "Nhập vai"))
     case("F02", S, "chọn tình huống", "Nhập vai", "bấm", "Vào hội thoại, có ô nhập",
          lambda: (tap("Nhập vai", wait=3), see("Gửi", "Kết thúc"))[1])
@@ -373,7 +378,7 @@ def troly():
 
     case("F03", S, "ô nhập trống", "Gửi", "bấm", "Không mất lượt", nothing)
     case("F04", S, "hội thoại", "Gửi", "gửi một câu", "Câu hiện ra, có trả lời, trừ một lượt", talk)
-    case("F05", S, "hội thoại", "Kết thúc", "bấm", "Hiện bảng nhìn lại cuộc trò chuyện", lambda: (tap("Kết thúc", wait=2), see("Nhìn lại cuộc trò chuyện"))[1])
+    case("F05", S, "hội thoại", "Kết thúc", "bấm", "Hiện bảng nhìn lại cuộc trò chuyện", lambda: (swipe_down(), swipe_down(), tap("Kết thúc", wait=2), see("Nhìn lại cuộc trò chuyện"))[3])
 
 
 def open_first(lesson):
@@ -390,6 +395,7 @@ def open_first(lesson):
 
 def network(on):
     sh(f"svc wifi {'enable' if on else 'disable'}; svc data {'enable' if on else 'disable'}")
+    adb("reverse", "tcp:8080", "tcp:8080") if on else adb("reverse", "--remove", "tcp:8080")  # đường này không đi qua wifi
     time.sleep(6 if on else 2)
 
 
@@ -446,6 +452,7 @@ def solve_rest(lesson, start):
     whole = data[lesson]
     for i in range(start, len(whole) + 1):
         solve_one(whole, i)
+    redo("Rat vui")
 
 
 @group

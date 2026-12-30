@@ -14,3 +14,5 @@ tests/
 .env.*
 !.env.example
 README.md
+# Robot để bàn: có khóa API và ảnh người nhà, không bao giờ vào ngữ cảnh dựng
+robot/

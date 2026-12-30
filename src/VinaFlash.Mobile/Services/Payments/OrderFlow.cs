@@ -14,6 +14,8 @@ public static class OrderFlow
     /// <param name="keys">Mất mạng giữa chừng thì bấm lại phải dùng đúng khóa cũ, không thì thành hai đơn.</param>
     public static async Task CreateAsync(IApiClient api, IVfDialogService dialogs, Guid productId, Dictionary<Guid, string> keys)
     {
+        // Bấm Mua liên tiếp: cú chạm sau rơi vào trang đang trượt đi, lúc đơn đầu đã mở
+        if (Shell.Current.CurrentPage is Views.PaymentPage) return;
         if (!keys.TryGetValue(productId, out var key)) keys[productId] = key = Guid.NewGuid().ToString("N");
         var order = await api.CreatePaymentOrderAsync(new CreatePaymentOrderRequest(productId, key));
         bool unknown = order.ErrorCode == "NETWORK_ERROR" || order.ErrorCode?.StartsWith("HTTP_5", StringComparison.Ordinal) == true;

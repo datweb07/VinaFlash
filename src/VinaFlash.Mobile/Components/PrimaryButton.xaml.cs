@@ -98,7 +98,7 @@ public partial class PrimaryButton : ContentView
         InnerSemantics.Forward(this, InnerButton);
         PressBehavior.Attach(InnerButton, InnerButton, shadow: ShadowLayer);
         UpdateVisualState();
-        this.OnDesignThemeChanged(UpdateVisualState);
+        this.OnDesignThemeChanged(UpdateVisualState, painted: true);
     }
 
     private bool _wasDisabled;

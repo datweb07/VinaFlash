@@ -32,6 +32,11 @@ internal sealed class Microphone : IDisposable
     private static readonly object Turn = new();
     private static Microphone? _current;
 
+    private const int Stuck = 4000;
+
+#if VF_DEV || VF_LAB
+    private bool _loop;
+#endif
     private readonly CancellationTokenSource _closing = new();
     private readonly object _sync = new();
     private readonly Queue<short> _ready = new();
@@ -92,23 +97,41 @@ internal sealed class Microphone : IDisposable
     private void Start()
     {
         string? id = null;
+        int extra = 0;
 #if VF_DEV || VF_LAB
         // Chỉ bản thử: VF_MIC là mã một nguồn vào khác, kể cả mã không tồn tại
         id = Environment.GetEnvironmentVariable("VF_MIC");
         if (id == "denied") throw new MicException(MicProblem.Denied, "VF_MIC");
         if (id == "busy") throw new MicException(MicProblem.Busy, "VF_MIC");
-        if (id is "lost" or "") id = null;
+        // Thu thẳng, bỏ qua bộ khử vọng của máy: để laptop nghe được câu thử do chính loa của nó đọc
+        bool raw = id == "raw";
+        // Nghe thẳng tiếng đang ra loa, không qua không khí: đo được cả đường đi khi phòng ồn
+        bool loop = id == "loop";
+        _loop = loop;
+        if (loop) extra = 0x20000;
+        if (id is "lost" or "raw" or "loop" or "") id = null;
 #endif
         lock (_sync)
         {
             var devices = (IMMDeviceEnumerator)new MMDeviceEnumerator();
-            Check(id is null ? devices.GetDefaultAudioEndpoint(Capture, 0, out var device) : devices.GetDevice(id, out device), missing: true);
+            var device = default(IMMDevice);
+#if VF_DEV || VF_LAB
+            if (loop) Check(devices.GetDefaultAudioEndpoint(Render, 0, out device), missing: true);
+#endif
+            if (device is null) Check(id is null ? devices.GetDefaultAudioEndpoint(Capture, 0, out device) : devices.GetDevice(id, out device), missing: true);
             var kind = typeof(IAudioClient).GUID;
             Check(device.Activate(ref kind, 23, 0, out object client));
             _client = (IAudioClient)client;
+#if VF_DEV || VF_LAB
+            if (raw && client is IAudioClient2 direct)
+            {
+                var wanted = new ClientProperties { Size = Marshal.SizeOf<ClientProperties>(), Options = 1 };
+                Check(direct.SetClientProperties(ref wanted));
+            }
+#endif
             var format = WaveFormat.Mono(Rate);
             // Windows tự đổi sang 16 kHz một kênh; đệm nửa giây để máy bận một chút cũng không mất tiếng
-            Check(_client.Initialize(0, AutoConvert, 5_000_000, 0, ref format, 0));
+            Check(_client.Initialize(0, AutoConvert | extra, 5_000_000, 0, ref format, 0));
             var service = typeof(IAudioCaptureClient).GUID;
             Check(_client.GetService(ref service, out object capture));
             _capture = (IAudioCaptureClient)capture;
@@ -119,6 +142,7 @@ internal sealed class Microphone : IDisposable
     /// <summary>Chờ đủ một khung 30 ms. Trả về false khi micro đã đóng.</summary>
     public bool Read(short[] frame)
     {
+        long asked = Environment.TickCount64;
         while (!_closing.IsCancellationRequested)
         {
             lock (_sync)
@@ -132,6 +156,16 @@ internal sealed class Microphone : IDisposable
                 }
             }
 
+#if VF_DEV || VF_LAB
+            // Loa đang im thì không có gì để thu thẳng: coi là một khung im lặng
+            if (_loop && Environment.TickCount64 - asked > 45)
+            {
+                Array.Clear(frame);
+                return true;
+            }
+#endif
+            // Micro thật lúc nào cũng đưa tiếng, kể cả tiếng im. Ngừng hẳn là thiết bị đã treo: đóng, đừng để mở mãi
+            if (Environment.TickCount64 - asked > Stuck) throw new MicException(MicProblem.Lost, "no data");
             Thread.Sleep(8);
         }
 

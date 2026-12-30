@@ -9,6 +9,13 @@ public partial class AppShell : Shell
     {
         InitializeComponent();
         Components.PageTransitions.Attach(this);
+#if ANDROID
+        // Có bàn phím rời thì Android tô sáng khung đang giữ tiêu điểm: khung này to bằng cả app nên mọi trang trắng đục đi
+        HandlerChanged += (_, _) =>
+        {
+            if (Handler?.PlatformView is Android.Views.View frame && OperatingSystem.IsAndroidVersionAtLeast(26)) frame.DefaultFocusHighlightEnabled = false;
+        };
+#endif
 
         // Đăng ký route điều hướng chi tiết
         Routing.RegisterRoute(nameof(DeckDetailPage), typeof(DeckDetailPage));
@@ -39,7 +46,8 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("personalization", typeof(PersonalizationPage));
         Routing.RegisterRoute("rich-content", typeof(RichContentLibraryPage));
         Routing.RegisterRoute("notifications", typeof(NotificationSettingsPage));
-        Routing.RegisterRoute("ai-tutor", typeof(AiTutorPage));
+        Routing.RegisterRoute("ai-tutor", typeof(BongPage));
+        Routing.RegisterRoute("roleplay", typeof(AiTutorPage));
         Routing.RegisterRoute("privacy-compliance", typeof(PrivacyCompliancePage));
         Routing.RegisterRoute("decks", typeof(DecksPage));
         Routing.RegisterRoute("stats", typeof(StatsPage));
@@ -100,5 +108,7 @@ public partial class AppShell : Shell
     {
         base.OnNavigated(args);
         if (args.Source == ShellNavigationSource.Push) _openedAt = DateTime.UtcNow;
+        if (Navigation.NavigationStack.Count <= 1) Services.Tidying.WhenAtRest();
+        else Services.Tidying.Cancel();
     }
 }

@@ -23,6 +23,7 @@ public abstract class RoundPage : VfPage
     protected RoundPage(string title) : base(title, back: true)
     {
         Sound.Preload();
+        if (OperatingSystem.IsAndroid()) Speech.Prepare();
         Stage = new VerticalStackLayout { Spacing = DesignTokens.Space16 };
         Body.Add(_bar);
         Body.Add(Stage);

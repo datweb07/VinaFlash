@@ -61,7 +61,7 @@ public class SurfaceCard : Border
         Padding = new Thickness(16);
 
         ApplyThemeColors();
-        this.OnDesignThemeChanged(ApplyThemeColors);
+        this.OnDesignThemeChanged(ApplyThemeColors, painted: true);
     }
 
     private void ApplyThemeColors()

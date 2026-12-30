@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.Compliance;
 using VinaFlash.Application.Interfaces;
@@ -19,12 +20,15 @@ public sealed class ComplianceService : IComplianceService
     private readonly IStreakService _streakService;
     private readonly IAccountStatusService _accountStatus;
     private readonly ILogger<ComplianceService> _logger;
+    private readonly AiTutorOptions _ai;
 
     public ComplianceService(AppDbContext db, IDateTimeProvider clock,
         IStreakService streakService,
         IAccountStatusService accountStatus,
-        ILogger<ComplianceService> logger)
+        ILogger<ComplianceService> logger,
+        IOptions<AiTutorOptions> ai)
     {
+        _ai = ai.Value;
         _db = db;
         _clock = clock;
         _streakService = streakService;
@@ -70,7 +74,10 @@ public sealed class ComplianceService : IComplianceService
 
         record.MicrophoneConsentGranted = request.MicrophoneConsentGranted;
         // Chính sách bảo vệ trẻ em dưới 16 tuổi (1a): tự động tắt AI Gia sư & Analytics và ép hồ sơ Riêng tư
-        record.AiTutorConsentGranted = !record.IsUnder16 && request.AiTutorConsentGranted;
+        record.AiTutorConsentGranted = !record.IsUnder16 && !IsTooYoungForAi(record) && request.AiTutorConsentGranted;
+        // App mới gửi kèm bản lời đã đọc. App cũ chỉ có trang Quyền riêng tư, nơi chính sách mới lấy từ máy chủ được hiện ra trước khi bấm đồng ý.
+        if (!record.AiTutorConsentGranted) record.AiConsentVersion = null;
+        else if (request.AiConsentVersion == PrivacyAndModerationPolicy.AiConsentVersion || request.AcceptCurrentPolicy) record.AiConsentVersion = PrivacyAndModerationPolicy.AiConsentVersion;
         record.AnalyticsConsentGranted = !record.IsUnder16 && request.AnalyticsConsentGranted;
         record.MarkUpdated(now);
 
@@ -147,7 +154,8 @@ public sealed class ComplianceService : IComplianceService
             LearnerItems: await _db.LearnerItems.AsNoTracking().Where(i => i.UserId == userId && !i.IsDeleted).OrderBy(i => i.Kind).ThenBy(i => i.Key)
                 .Select(i => new LearnerItemExportDto(i.Kind, i.Key, i.Json, i.UpdatedAt)).ToListAsync(ct),
             FeatureUses: await _db.FeatureUses.AsNoTracking().Where(u => u.UserId == userId).OrderBy(u => u.Day)
-                .Select(u => new FeatureUseDto(u.Feature, u.Day, u.Opened, u.Finished)).ToListAsync(ct));
+                .Select(u => new FeatureUseDto(u.Feature, u.Day, u.Opened, u.Finished)).ToListAsync(ct),
+            BongMemories: await _db.AiMemories.AsNoTracking().Where(m => m.UserId == userId).OrderBy(m => m.CreatedAtUtc).Select(m => m.Text).ToListAsync(ct));
 
         return Result<UserDataExportDto>.Success(export);
     }
@@ -254,6 +262,7 @@ public sealed class ComplianceService : IComplianceService
             await _db.Decks.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.AiTutorSessions.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.AiTutorUsageLogs.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            await _db.AiMemories.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
 
             // 2. Hoạt động xã hội
             await _db.ActivityReactions.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
@@ -335,6 +344,8 @@ public sealed class ComplianceService : IComplianceService
             record.DeletionReason = null;
             record.MicrophoneConsentGranted = false;
             record.AiTutorConsentGranted = false;
+            record.AiConsentVersion = null;
+            record.AiMemoryOff = false;
             record.AnalyticsConsentGranted = false;
             record.AnonymizedAtUtc = now;
             record.MarkUpdated(now);
@@ -373,11 +384,15 @@ public sealed class ComplianceService : IComplianceService
             CurrentPolicyVersion: PrivacyAndModerationPolicy.CurrentPolicyVersion,
             PolicyAcceptedAtUtc: r.PolicyAcceptedAtUtc,
             MicrophoneConsentGranted: r.MicrophoneConsentGranted,
-            AiTutorConsentGranted: r.AiTutorConsentGranted,
+            AiTutorConsentGranted: r.AiTutorConsentGranted && r.AiConsentVersion == PrivacyAndModerationPolicy.AiConsentVersion,
             AnalyticsConsentGranted: r.AnalyticsConsentGranted,
             DeletionRequestedAtUtc: r.DeletionRequestedAtUtc,
             ScheduledAnonymizationAtUtc: r.ScheduledAnonymizationAtUtc,
             DeletionGraceDays: PrivacyAndModerationPolicy.DefaultDeletionGraceDays,
-            MonetizationStatus: PrivacyAndModerationPolicy.MonetizationStatusNote);
+            MonetizationStatus: PrivacyAndModerationPolicy.MonetizationStatusNote,
+            AiMinimumAge: _ai.MinimumAge,
+            AiTooYoung: IsTooYoungForAi(r));
     }
+
+    private bool IsTooYoungForAi(UserPrivacyCompliance r) => AiAge.Of(r.BirthYear, _ai.MinimumAge, _clock.UtcNow) == AiAgeState.TooYoung;
 }

@@ -192,7 +192,7 @@ public sealed class StreakPage : VfPage
 
     private static void Rest(VfLottieView flame, bool lit)
     {
-        if (lit) flame.Loop("idle_on");
+        if (lit) flame.Loop("idle_on", rests: true);
         else flame.Hold("idle_off");
     }
 

@@ -182,7 +182,7 @@
   <data name="HetThoiGianNgheHayThu" xml:space="preserve"><value>Hết thời gian nghe. Hãy thử nói lại rõ hơn nhé!</value></data>
   <data name="NhanDangGiongNoiTrucTiep" xml:space="preserve"><value>Phần nghe giọng nói chưa sẵn sàng trên máy này. Bạn gõ câu vừa đọc vào ô bên dưới nhé.</value></data>
   <data name="CapQuyenMicroDeLuyenNoi" xml:space="preserve"><value>Cho phép dùng Micro</value></data>
-  <data name="VinaflashCanQuyenMicroDeNghe" xml:space="preserve"><value>VinaFlash cần quyền Micro để nghe và chấm phát âm trực tiếp trên thiết bị. Bản ghi âm KHÔNG được lưu trữ hay gửi lên nơi khác mặc định.</value></data>
+  <data name="VinaflashCanQuyenMicroDeNghe" xml:space="preserve"><value>VinaFlash cần micro để nghe bạn nói. Dịch vụ nhận giọng của điện thoại đổi tiếng nói thành chữ và có thể gửi tiếng nói qua mạng của họ. VinaFlash không giữ bản ghi âm.</value></data>
   <data name="BanDaHuyCapQuyenMicro" xml:space="preserve"><value>Bạn đã hủy cấp quyền Micro. Bạn có thể bấm "Không nói được lúc này" để tiếp tục bài học.</value></data>
   <data name="QuyenMicroDaBiTatVinh" xml:space="preserve"><value>Quyền Micro đã bị tắt vĩnh viễn. Hãy mở Cài đặt ứng dụng để bật lại quyền Micro.</value></data>
   <data name="ChuaCoQuyenMicroBanCo" xml:space="preserve"><value>Chưa có quyền Micro. Bạn có thể thử lại hoặc bấm "Không nói được lúc này".</value></data>
@@ -989,7 +989,7 @@
   <data name="DongYSuDungMicroLuyen" xml:space="preserve"><value>Đồng ý sử dụng Micro luyện nói</value></data>
   <data name="MacDinhKhongLuuFileGhi" xml:space="preserve"><value>Mặc định không lưu file ghi âm.</value></data>
   <data name="DongYDungAiGiaSu" xml:space="preserve"><value>Đồng ý dùng AI Gia sư (khi bật)</value></data>
-  <data name="TuDongKhoaVoiTaiKhoan" xml:space="preserve"><value>Tự động khóa với tài khoản dưới 16 tuổi.</value></data>
+  <data name="TuDongKhoaVoiTaiKhoan" xml:space="preserve"><value>Câu bạn viết hoặc nói được gửi tới Google bằng gói miễn phí và có thể có người đọc. Chỉ dành cho người đủ 18 tuổi.</value></data>
   <data name="DongYPhanTichCaiThien" xml:space="preserve"><value>Đồng ý phân tích cải thiện ứng dụng</value></data>
   <data name="ChiThuThapSoLieuTong" xml:space="preserve"><value>Chỉ thu thập số liệu tổng hợp, không theo dõi quảng cáo.</value></data>
   <data name="LuuDongYXacNhanChinh" xml:space="preserve"><value>Lưu đồng ý</value></data>
@@ -1378,7 +1378,7 @@
   <data name="XemBanDich" xml:space="preserve"><value>Bản dịch</value></data>
   <data name="KeTiep" xml:space="preserve"><value>Kể tiếp</value></data>
   <data name="DongYAi" xml:space="preserve"><value>Cho Flashy hỏi AI nhé?</value></data>
-  <data name="DongYAiMoTa" xml:space="preserve"><value>Câu bạn viết hoặc nói thành chữ sẽ được gửi tới dịch vụ AI bên ngoài để trả lời. Đừng kể thông tin riêng. Tắt lại được trong Cài đặt, mục Quyền riêng tư.</value></data>
+  <data name="DongYAiMoTa" xml:space="preserve"><value>Câu bạn viết hoặc nói (đã thành chữ) được gửi tới Google để trả lời. App dùng gói miễn phí nên Google có thể dùng câu đó để cải thiện sản phẩm và có thể có người đọc. Đừng kể chuyện riêng. Tắt lại được trong Cài đặt, mục Quyền riêng tư.</value></data>
   <data name="DongYAiNut" xml:space="preserve"><value>Đồng ý</value></data>
   <data name="QlCo" xml:space="preserve"><value>Có</value></data>
   <data name="QlKhong" xml:space="preserve"><value>Không</value></data>
@@ -1420,11 +1420,10 @@
   <data name="KhongKiemTraDuoc" xml:space="preserve"><value>Chưa kiểm tra được. Bạn xem lại mạng rồi thử lại nhé. Bài học vẫn dùng bình thường.</value></data>
   <data name="BanNayDoCuaHang" xml:space="preserve"><value>Bản này do cửa hàng ứng dụng cập nhật. Cửa hàng chưa có bản mới hơn.</value></data>
   <data name="CoGiMoi" xml:space="preserve"><value>Có gì mới</value></data>
-  <data name="CoGiMoiBan" xml:space="preserve"><value>1.7.0</value></data>
-  <data name="CoGiMoiNoiDung" xml:space="preserve"><value>Bản Windows nghe được bạn nói: đọc câu mẫu, app hiện ra chữ máy nghe được và tô từ cần luyện lại.
-Máy nghe bạn thành gì và Hộp giọng nói nay có trên máy tính.
-Giọng nói được xử lý ngay trên máy tính, không gửi đi đâu và dùng được khi mất mạng.
-Phần nghe giọng nói còn mới, máy có lúc nghe nhầm. Bạn luôn gõ thay hoặc bỏ qua được.</value></data>
+  <data name="CoGiMoiBan" xml:space="preserve"><value>1.8.0</value></data>
+  <data name="CoGiMoiNoiDung" xml:space="preserve"><value>Bông, bạn robot nói chuyện tiếng Anh, đã vào app. Gõ hoặc nói, Bông đáp ngay bằng giọng nói và nét mặt.
+Bí từ thì chen tiếng Việt, Bông chỉ lại cách nói bằng tiếng Anh.
+Bấm dừng lúc luyện nói thì app vẫn chấm phần bạn vừa đọc.</value></data>
   <data name="DeSau" xml:space="preserve"><value>Để sau</value></data>
   <data name="PhienBan" xml:space="preserve"><value>Phiên bản</value></data>
   <data name="DayNghe" xml:space="preserve"><value>Dạy Nghé</value></data>
@@ -1708,4 +1707,89 @@ Phần nghe giọng nói còn mới, máy có lúc nghe nhầm. Bạn luôn gõ 
   <data name="DangMoMicro" xml:space="preserve"><value>Đang mở micro…</value></data>
   <data name="GanDungRoi" xml:space="preserve"><value>Gần đúng rồi</value></data>
   <data name="DaLuuTepFormat" xml:space="preserve"><value>Đã lưu {0}</value></data>
+  <data name="Bong" xml:space="preserve"><value>Bông</value></data>
+  <data name="NoiChuyenVoiBong" xml:space="preserve"><value>Nói chuyện với Bông</value></data>
+  <data name="BongDangCho" xml:space="preserve"><value>Bông đang chờ bạn</value></data>
+  <data name="BongDangNghe" xml:space="preserve"><value>Bông đang nghe bạn nói</value></data>
+  <data name="BongDangNghi" xml:space="preserve"><value>Bông đang nghĩ</value></data>
+  <data name="BongDangNoi" xml:space="preserve"><value>Bông đang nói</value></data>
+  <data name="BongDangThucDay" xml:space="preserve"><value>Bông đang thức dậy, chừng một phút. Bạn cứ viết trước nhé.</value></data>
+  <data name="BongDangNgu" xml:space="preserve"><value>Bông đang ngủ</value></data>
+  <data name="BongChoGui" xml:space="preserve"><value>Bấm Gửi khi bạn nói xong</value></data>
+  <data name="BongDangMoMicro" xml:space="preserve"><value>Đang mở micro</value></data>
+  <data name="ChamDeNgatLoi" xml:space="preserve"><value>Chạm vào Bông để ngắt lời</value></data>
+  <data name="ChamVaoBong" xml:space="preserve"><value>Chạm vào Bông</value></data>
+  <data name="BongMoiViet" xml:space="preserve"><value>Viết cho Bông, tiếng Việt cũng được</value></data>
+  <data name="BongXemNghia" xml:space="preserve"><value>Xem nghĩa</value></data>
+  <data name="BongAnNghia" xml:space="preserve"><value>Ẩn nghĩa</value></data>
+  <data name="BongDocLai" xml:space="preserve"><value>Đọc lại</value></data>
+  <data name="BongDocCham" xml:space="preserve"><value>Đọc chậm</value></data>
+  <data name="BongDungDoc" xml:space="preserve"><value>Dừng đọc</value></data>
+  <data name="BongChep" xml:space="preserve"><value>Chép</value></data>
+  <data name="BongDaChep" xml:space="preserve"><value>Đã chép</value></data>
+  <data name="BongTatTieng" xml:space="preserve"><value>Tắt tiếng Bông</value></data>
+  <data name="BongBatTieng" xml:space="preserve"><value>Bật tiếng Bông</value></data>
+  <data name="BongRanhTay" xml:space="preserve"><value>Rảnh tay</value></data>
+  <data name="BongRanhTayBat" xml:space="preserve"><value>Đang rảnh tay</value></data>
+  <data name="BongRanhTayMoTa" xml:space="preserve"><value>Bông nói xong là nghe bạn luôn, bạn ngừng một nhịp là tự gửi.</value></data>
+  <data name="BongNgheTiengAnh" xml:space="preserve"><value>Nghe tiếng Anh</value></data>
+  <data name="BongNgheTiengViet" xml:space="preserve"><value>Nghe tiếng Việt</value></data>
+  <data name="BongThuLai" xml:space="preserve"><value>Gửi lại</value></data>
+  <data name="BongMoCaiDat" xml:space="preserve"><value>Mở cài đặt</value></data>
+  <data name="BongConLuotFormat" xml:space="preserve"><value>Còn {0} lượt hôm nay</value></data>
+  <data name="BongMenu" xml:space="preserve"><value>Thêm</value></data>
+  <data name="BongTroChuyenMoi" xml:space="preserve"><value>Trò chuyện mới</value></data>
+  <data name="BongNhapVai" xml:space="preserve"><value>Nhập vai theo tình huống</value></data>
+  <data name="BongTriNho" xml:space="preserve"><value>Bông nhớ gì</value></data>
+  <data name="BongTriNhoMoTa" xml:space="preserve"><value>Bông ghi lại vài điều nhỏ bạn kể để lần sau hỏi thăm. Chỉ bạn xem được, xóa lúc nào cũng được. Những điều này được gửi kèm tới Google khi bạn trò chuyện.</value></data>
+  <data name="BongTriNhoBat" xml:space="preserve"><value>Cho Bông nhớ</value></data>
+  <data name="BongTriNhoTrong" xml:space="preserve"><value>Bông chưa nhớ điều gì. Kể cho Bông nghe về thú cưng hay sở thích của bạn nhé.</value></data>
+  <data name="BongTriNhoTat" xml:space="preserve"><value>Bông đang không nhớ gì về bạn.</value></data>
+  <data name="BongQuenDieuNay" xml:space="preserve"><value>Quên điều này</value></data>
+  <data name="BongQuenHet" xml:space="preserve"><value>Quên hết</value></data>
+  <data name="BongQuenHetHoi" xml:space="preserve"><value>Bông sẽ quên mọi điều đã nhớ về bạn. Không lấy lại được.</value></data>
+  <data name="BongTatNhoHoi" xml:space="preserve"><value>Tắt đi thì Bông cũng quên hết những điều đã nhớ.</value></data>
+  <data name="BongTatNhoNut" xml:space="preserve"><value>Tắt</value></data>
+  <data name="BongCanTuoi" xml:space="preserve"><value>Bạn sinh năm nào?</value></data>
+  <data name="BongCanTuoiMoTaFormat" xml:space="preserve"><value>Trò chuyện với AI chỉ dành cho người đủ {0} tuổi, theo quy định của Google. Năm sinh chỉ dùng để biết bạn đủ tuổi.</value></data>
+  <data name="BongNamSinh" xml:space="preserve"><value>Năm sinh</value></data>
+  <data name="BongNamSinhSai" xml:space="preserve"><value>Bạn viết đủ bốn chữ số nhé, ví dụ 1998.</value></data>
+  <data name="BongXacNhan" xml:space="preserve"><value>Xác nhận</value></data>
+  <data name="BongChuaDuTuoi" xml:space="preserve"><value>Hẹn bạn vài năm nữa</value></data>
+  <data name="BongChuaDuTuoiMoTaFormat" xml:space="preserve"><value>Trò chuyện với AI chỉ dành cho người đủ {0} tuổi, theo quy định của Google. Bạn vẫn học bài, ôn thẻ và luyện nói đầy đủ nhé.</value></data>
+  <data name="BongXinPhep" xml:space="preserve"><value>Trước khi trò chuyện</value></data>
+  <data name="BongXinPhepMoTa" xml:space="preserve"><value>Câu bạn viết hoặc nói (đã thành chữ) được gửi tới Google để Bông trả lời.
+
+App dùng gói miễn phí, nên Google có thể dùng những câu đó để cải thiện sản phẩm và có thể có người đọc. Đừng kể chuyện riêng, tên thật, số điện thoại hay mật khẩu.
+
+Không gửi tên, email hay tiếng nói của bạn. Tắt lại được trong Cài đặt, mục Quyền riêng tư.</value></data>
+  <data name="BongXinPhepMicro" xml:space="preserve"><value>Trên Android, dịch vụ nhận giọng của điện thoại đổi tiếng nói thành chữ và có thể gửi tiếng nói qua mạng của họ.</value></data>
+  <data name="BongCanDangNhap" xml:space="preserve"><value>Đăng nhập để gặp Bông</value></data>
+  <data name="BongCanDangNhapMoTa" xml:space="preserve"><value>Bông cần biết trình độ của bạn để nói chuyện cho hợp.</value></data>
+  <data name="BongHetLuot" xml:space="preserve"><value>Hôm nay nói đủ rồi</value></data>
+  <data name="BongHetLuotMoTa" xml:space="preserve"><value>Bạn đã dùng hết lượt trò chuyện hôm nay. Mai Bông lại nói chuyện tiếp nhé.</value></data>
+  <data name="BongHetCuoc" xml:space="preserve"><value>Hẹn bạn tuần sau</value></data>
+  <data name="BongCaAppHet" xml:space="preserve"><value>Bông cần đi ngủ</value></data>
+  <data name="BongCaAppHetMoTaFormat" xml:space="preserve"><value>Hôm nay mọi người trò chuyện nhiều quá, cả app đã hết lượt AI miễn phí. Có lượt mới lúc {0}.</value></data>
+  <data name="BongMatMang" xml:space="preserve"><value>Bông mất mạng rồi</value></data>
+  <data name="BongMatMangMoTa" xml:space="preserve"><value>Có mạng lại là nói chuyện được ngay. Trong lúc chờ, bạn vẫn học được các bài đã tải.</value></data>
+  <data name="BongTamDung" xml:space="preserve"><value>Bông đang nghỉ</value></data>
+  <data name="BongTamDungMoTa" xml:space="preserve"><value>Phần trò chuyện đang tạm dừng. Bạn quay lại sau nhé.</value></data>
+  <data name="BongHocBai" xml:space="preserve"><value>Học bài</value></data>
+  <data name="BongDutGiuaCau" xml:space="preserve"><value>Mất mạng giữa câu. Phần đã nói vẫn còn ở trên.</value></data>
+  <data name="BongKhongNgheThay" xml:space="preserve"><value>Bông chưa nghe thấy gì. Bạn nói lại hoặc gõ nhé.</value></data>
+  <data name="BongLoi" xml:space="preserve"><value>Bông bị vấp một chút. Bạn gửi lại nhé, lượt này không bị trừ.</value></data>
+  <data name="BongChuaNoiGi" xml:space="preserve"><value>Bạn nói hoặc viết gì đó trước nhé.</value></data>
+  <data name="BongMayThieuGiong" xml:space="preserve"><value>Máy này chưa có giọng tiếng Anh nên Bông chỉ hiện chữ. Thêm giọng trong cài đặt của máy, mục chuyển văn bản thành giọng nói.</value></data>
+  <data name="BongQuaDai" xml:space="preserve"><value>Câu này dài quá. Bạn chia thành vài câu ngắn nhé.</value></data>
+  <data name="BongKhongMoLen" xml:space="preserve"><value>Bông chưa thức được. Bạn thử lại nhé.</value></data>
+  <data name="BongBanNoi" xml:space="preserve"><value>Bạn (nói)</value></data>
+  <data name="BongVuaLuuFormat" xml:space="preserve"><value>Đã thêm {0} vào thẻ</value></data>
+  <data name="BongThemThe" xml:space="preserve"><value>Thêm vào thẻ</value></data>
+  <data name="BongDaCoTheFormat" xml:space="preserve"><value>{0} đã có trong thẻ</value></data>
+  <data name="BongDoiMayFormat" xml:space="preserve"><value>Từ mới: {0} là {1}</value></data>
+  <data name="BongAnhMeo" xml:space="preserve"><value>Có thể nói</value></data>
+  <data name="BongXemGoi" xml:space="preserve"><value>Xem gói</value></data>
+  <data name="BongBamDeNoi" xml:space="preserve"><value>Bấm để nói</value></data>
+  <data name="BongLoiCu" xml:space="preserve"><value>Xem lời cũ</value></data>
 </root>

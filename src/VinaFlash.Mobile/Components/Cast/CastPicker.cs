@@ -37,7 +37,7 @@ public sealed class CastPicker : ContentView
 
         _about.SetDynamicResource(StyleProperty, "VfCaption");
         Content = new VerticalStackLayout { Spacing = DesignTokens.Space8, Children = { row, _about } };
-        this.OnDesignThemeChanged(Paint);
+        this.OnDesignThemeChanged(Paint, painted: true);
         Paint();
     }
 

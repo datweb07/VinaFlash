@@ -21,7 +21,7 @@
 		<ApplicationId>com.vinaflash.mobile</ApplicationId>
 
 		<!-- Nơi duy nhất ghi phiên bản. Thẻ git (vX.Y.Z), tên tệp cài, MSIX và mục báo bản mới đều lấy từ đây. ApplicationVersion do CI đặt theo số lần chạy. -->
-		<ApplicationDisplayVersion>1.7.0</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>1.8.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
@@ -84,6 +84,20 @@
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(VfSelfUpdate)' == 'true'">
 		<DefineConstants>$(DefineConstants);VF_SELFUPDATE</DefineConstants>
+	</PropertyGroup>
+
+	<!-- Các hàm hay chạy lúc mở app, học và nói chuyện với Bông: dịch sẵn nên không phải dịch lúc đang chạy. Hồ sơ mặc định của MAUI không có mã của app -->
+	<ItemGroup Condition="$(TargetFramework.Contains('-android')) And '$(VfGhiKhoiDong)' != 'true'">
+		<AndroidAotProfile Include="Platforms\Android\startup.aotprofile" />
+	</ItemGroup>
+	<!-- Ghi lại những hàm chạy lúc mở app để dịch sẵn vào APK, xem docs/android-180/QUYET_DINH.md: thêm -p:VfGhiKhoiDong=true. Bản phát hành không có. -->
+	<ItemGroup Condition="'$(VfGhiKhoiDong)' == 'true'">
+		<PackageReference Include="Mono.AotProfiler.Android" Version="10.0.0-preview1" PrivateAssets="all" />
+	</ItemGroup>
+	<PropertyGroup Condition="'$(VfGhiKhoiDong)' == 'true'">
+		<RunAOTCompilation>false</RunAOTCompilation>
+		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+		<AndroidEmbedProfilers>aot</AndroidEmbedProfilers>
 	</PropertyGroup>
 
 	<!-- Phòng thử trong bản Release để đo hiệu năng thật: thêm -p:VfLab=true. Bản phát hành không có. -->

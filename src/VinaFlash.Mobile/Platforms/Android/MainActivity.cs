@@ -26,12 +26,35 @@ public class MainActivity : MauiAppCompatActivity
         ApplyLab();
 #endif
         base.OnCreate(savedInstanceState);
+        SupportFragmentManager.RegisterFragmentLifecycleCallbacks(new DialogBars(this), true);
         MatchSystemBars();
         if (Microsoft.Maui.Controls.Application.Current is { } app) app.RequestedThemeChanged += OnThemeChanged;
         OpenInvite(Intent);
         OpenPayment(Intent);
         OpenNotification(Intent);
+#if VF_DEV
+        OpenTest(Intent);
+#endif
     }
+
+#if VF_DEV
+    // Chỉ bản thử: đổi tài khoản thử, mở thẳng một trang, đổi nền mà không phải bấm qua nhiều màn, ví dụ
+    // adb shell am start -n com.vinaflash.mobile.dev/<activity> --es vf_email a@example.test --es vf_pass ... --es vf_route ai-tutor --es vf_theme dark
+    private static void OpenTest(Intent? intent)
+    {
+        string? email = intent?.GetStringExtra("vf_email"), pass = intent?.GetStringExtra("vf_pass"), route = intent?.GetStringExtra("vf_route"), theme = intent?.GetStringExtra("vf_theme");
+        foreach (string name in new[] { "vf_email", "vf_pass", "vf_route", "vf_theme" }) intent?.RemoveExtra(name);
+        if (email is null && route is null && theme is null) return;
+        Services.Safely.Run(async () =>
+        {
+            for (int i = 0; i < 40 && Shell.Current?.CurrentPage is null; i++) await Task.Delay(250);
+            if (theme is not null && Microsoft.Maui.Controls.Application.Current is { } app) app.UserAppTheme = theme == "dark" ? AppTheme.Dark : AppTheme.Light;
+            if (email is not null && pass is not null) await Views.AuthPage.SignInForTestAsync(email, pass);
+            if (route is not null) await App.OpenRouteAsync(route);
+            Android.Util.Log.Info("VinaFlashTest", "done");
+        });
+    }
+#endif
 
 #if VF_LAB
     // Chỉ bản phòng thử: chạy kịch bản và thử cỡ chữ mà không đổi cài đặt của máy, ví dụ
@@ -54,13 +77,30 @@ public class MainActivity : MauiAppCompatActivity
         base.OnDestroy();
     }
 
+    // Trang phủ và hộp thoại của MAUI là một cửa sổ riêng, mang màu xanh đậm của chủ đề gốc: hai thanh nháy màu mỗi lần mở
+    private sealed class DialogBars(MainActivity owner) : AndroidX.Fragment.App.FragmentManager.FragmentLifecycleCallbacks
+    {
+        public override void OnFragmentStarted(AndroidX.Fragment.App.FragmentManager fm, AndroidX.Fragment.App.Fragment f)
+        {
+            if (f is AndroidX.Fragment.App.DialogFragment { Dialog.Window: { } window }) owner.MatchSystemBars(window);
+        }
+    }
+
     private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => MatchSystemBars();
 
     // Giờ, pin và thanh cử chỉ theo nền của app, không theo nền của máy: hai bên có thể khác nhau
     private void MatchSystemBars()
     {
-        if (Window is null) return;
-        var bars = AndroidX.Core.View.WindowCompat.GetInsetsController(Window, Window.DecorView);
+        if (Window is not null) MatchSystemBars(Window);
+        foreach (var f in SupportFragmentManager.Fragments)
+        {
+            if (f is AndroidX.Fragment.App.DialogFragment { Dialog.Window: { } window }) MatchSystemBars(window);
+        }
+    }
+
+    private void MatchSystemBars(Android.Views.Window window)
+    {
+        var bars = AndroidX.Core.View.WindowCompat.GetInsetsController(window, window.DecorView);
         bool light = Microsoft.Maui.Controls.Application.Current?.RequestedTheme != AppTheme.Dark;
         bars.AppearanceLightStatusBars = light;
         bars.AppearanceLightNavigationBars = light;
@@ -68,8 +108,8 @@ public class MainActivity : MauiAppCompatActivity
         if (OperatingSystem.IsAndroidVersionAtLeast(35)) return;
         var canvas = Microsoft.Maui.Platform.ColorExtensions.ToPlatform(Components.ThemeTokenHelper.Get(light ? "CanvasLight" : "CanvasDark"));
 #pragma warning disable CA1422, CS0618
-        Window.SetStatusBarColor(canvas);
-        Window.SetNavigationBarColor(canvas);
+        window.SetStatusBarColor(canvas);
+        window.SetNavigationBarColor(canvas);
 #pragma warning restore CA1422, CS0618
     }
 
@@ -79,6 +119,9 @@ public class MainActivity : MauiAppCompatActivity
         OpenInvite(intent);
         OpenPayment(intent);
         OpenNotification(intent);
+#if VF_DEV
+        OpenTest(intent);
+#endif
     }
 
     // Chạm vào thông báo thì mở đúng màn hình

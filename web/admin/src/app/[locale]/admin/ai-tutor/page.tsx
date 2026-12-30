@@ -15,6 +15,12 @@ import type { PlanReport } from "@/lib/types";
 interface Summary {
   isFeatureEnabled: boolean; isEmergencyDisabled: boolean; dailyTurnLimitPerUser: number; dailyGlobalCostCapUsd: number;
   totalTurnsToday: number; activeUsersToday: number; totalEstimatedCostTodayUsd: number;
+  models?: ModelUse[] | null; modelDayEndsAtUtc?: string | null;
+}
+
+interface ModelUse {
+  model: string; used: number; dailyLimit: number; minuteLimit: number; fallbacks: number; calls: number;
+  firstTextMedianMs?: number | null; totalMedianMs?: number | null; restUntilUtc?: string | null;
 }
 
 export default function AiTutorPage() {
@@ -23,6 +29,7 @@ export default function AiTutorPage() {
   const ask = useAsk();
   const summary = useQuery({ queryKey: ["ai"], queryFn: () => apiFetch<Summary>("api/admin/ai-tutor/cost-summary") });
   const report = useQuery({ queryKey: ["plans", "report"], queryFn: () => apiFetch<PlanReport>("api/admin/plans/report") });
+  const seconds = (ms?: number | null) => (ms == null ? t("noData") : t("seconds", { value: fmt.num(Math.round(ms / 100) / 10) }));
   const stop = (off: boolean) => ask({
     title: t(off ? "stopTitle" : "resumeTitle"), text: t(off ? "stopText" : "resumeText"), confirm: t(off ? "stop" : "resume"), danger: off, reason: true,
     done: t(off ? "stopped" : "resumed"), refresh: ["ai", "features", "todo"],
@@ -50,6 +57,17 @@ export default function AiTutorPage() {
           );
         }}
       </QueryView>
+      {!!summary.data?.models?.length && (
+        <Card title={t("models")} hint={t("modelsHint", { time: summary.data.modelDayEndsAtUtc ? fmt.dateTime(summary.data.modelDayEndsAtUtc) : "" })}>
+          <DataTable label={t("models")} query={summary} rows={summary.data.models} rowKey={(m) => m.model} empty={{ title: t("noDays") }} columns={[
+            { key: "model", header: t("model"), cell: (m) => <>{m.model}{m.restUntilUtc && <Badge tone="warning" className="ml-2">{t("resting")}</Badge>}</> },
+            { key: "used", header: t("used"), right: true, sort: (m) => m.used, cell: (m) => `${fmt.num(m.used)} / ${fmt.num(m.dailyLimit)}` },
+            { key: "fallbacks", header: t("fallbacks"), right: true, sort: (m) => m.fallbacks, cell: (m) => fmt.num(m.fallbacks) },
+            { key: "first", header: t("firstText"), right: true, sort: (m) => m.firstTextMedianMs ?? 0, cell: (m) => seconds(m.firstTextMedianMs) },
+            { key: "total", header: t("wholeReply"), right: true, sort: (m) => m.totalMedianMs ?? 0, cell: (m) => seconds(m.totalMedianMs) },
+          ]} />
+        </Card>
+      )}
       <QueryView query={report}>
         {(r) => (
           <Card title={t("last30")} hint={t("estimate")}>

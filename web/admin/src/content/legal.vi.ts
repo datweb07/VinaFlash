@@ -20,7 +20,7 @@ VinaFlash là ứng dụng học tiếng Anh.
 - **Kỹ thuật:** địa chỉ IP trong nhật ký máy chủ và nhật ký bảo mật.
 - **Năng lượng và gói học:** số năng lượng đã dùng, đã cộng, và gói đang dùng (loại, ngày bắt đầu, ngày hết hạn).
 - **Mua kim cương hoặc gói học (nếu bạn dùng):** gói đã chọn, số tiền, mã đơn, thời điểm, mã giao dịch và nội dung chuyển khoản do ngân hàng báo. Chúng tôi không nhận mật khẩu ngân hàng hay số thẻ.
-- **AI (nếu được bật và bạn đồng ý):** câu bạn nhắn hoặc nói thành chữ, câu trả lời làm sai mà bạn hỏi vì sao, và lời đáp của AI. Lời giải thích cho một câu bài tập được lưu dùng chung cho người khác, không kèm thông tin về người hỏi.
+- **AI (nếu được bật và bạn đồng ý):** câu bạn viết hoặc nói thành chữ, những điều ngắn Bông nhớ về bạn (xem, xóa hoặc tắt được trong app), câu trả lời làm sai mà bạn hỏi vì sao, và lời đáp của AI. Lời giải thích cho một câu bài tập được lưu dùng chung cho người khác, không kèm thông tin về người hỏi.
 
 Chưa đăng nhập thì tiến độ chỉ nằm trên máy của bạn.
 
@@ -38,7 +38,7 @@ Trên Android, ứng dụng chỉ nhận đoạn chữ bạn chọn rồi gửi 
 Chúng tôi không bán dữ liệu, không hiển thị quảng cáo và không theo dõi bạn qua ứng dụng khác.
 
 ## 4. Người khác nhìn thấy gì
-Tên, nhân vật và thành tích có thể hiện với người dùng khác tùy chế độ hồ sơ bạn chọn. Email không hiển thị. Tài khoản khai dưới 16 tuổi được đặt Riêng tư, tắt tính năng xã hội và AI Gia sư.
+Tên, nhân vật và thành tích có thể hiện với người dùng khác tùy chế độ hồ sơ bạn chọn. Email không hiển thị. Tài khoản khai dưới 16 tuổi được đặt Riêng tư, tắt tính năng xã hội. Các tính năng AI chỉ mở cho tài khoản đã khai năm sinh và đủ 18 tuổi.
 
 ## 5. Bên cung cấp dịch vụ xử lý dữ liệu thay chúng tôi
 - Render (máy chủ), Neon (cơ sở dữ liệu), Vercel (trang web này), Cloudflare R2 (ảnh, âm thanh của bài học).
@@ -49,7 +49,7 @@ Tên, nhân vật và thành tích có thể hiện với người dùng khác t
 - Cloudflare Turnstile: phân biệt người thật với bot ở các trang web có form.
 - Cloudflare Web Analytics: đếm lượt xem trang web, không dùng cookie.
 - Google Firebase Cloud Messaging: chuyển thông báo đẩy tới điện thoại.
-- Nhà cung cấp AI (ví dụ Google Gemini): xử lý các câu nói ở mục 1, chỉ khi tính năng được bật và bạn đồng ý. Không gửi kèm tên, email hay mã tài khoản. Tùy gói dịch vụ chúng tôi dùng, nhà cung cấp có thể dùng nội dung đó để cải thiện sản phẩm của họ, nên đừng kể thông tin riêng.
+- Google (Gemini API): nhận câu bạn viết hoặc nói thành chữ để soạn câu trả lời, kèm trình độ, bài đang học, vài từ sắp quên, lỗi hay gặp và những điều Bông nhớ về bạn. Chỉ khi tính năng được bật, bạn đã khai năm sinh đủ 18 tuổi và đồng ý. Không gửi tên, email, mã tài khoản hay âm thanh. Chúng tôi dùng gói miễn phí: Google có thể dùng nội dung đó để cải thiện sản phẩm và có thể có người đọc, nên đừng kể chuyện riêng.
 
 Máy chủ của các bên này có thể đặt ngoài Việt Nam.
 
@@ -92,7 +92,7 @@ Bắt đầu một bài học mới dùng một phần năng lượng. Bình t�
 Gói Pro và Max (khi được bán) mua theo thời hạn, trả một lần bằng chuyển khoản. Không tự gia hạn và không tự trừ tiền. Mua thêm khi gói còn hạn thì thời gian được nối tiếp; nâng từ Pro lên Max thì phần Pro còn lại được đổi thành ngày Max theo tỉ lệ hiện trước khi bạn trả tiền. Hết hạn, tài khoản trở lại bản miễn phí và giữ nguyên tiến độ. Quyền lợi của gói gắn với một tài khoản, không chuyển cho người khác.
 
 ## 5. Tính năng AI
-Trò chuyện, gọi thoại và giải thích bằng AI do dịch vụ bên ngoài tạo ra câu trả lời nên có thể sai. Đừng dùng cho việc cần độ chính xác cao, và đừng nhập thông tin riêng. Mỗi ngày có giới hạn số lượt, hiện rõ trong ứng dụng. Tính năng có thể tạm ngừng khi dịch vụ gặp sự cố. Không dành cho người dưới 16 tuổi.
+Trò chuyện, gọi thoại và giải thích bằng AI do dịch vụ bên ngoài tạo ra câu trả lời nên có thể sai. Đừng dùng cho việc cần độ chính xác cao, và đừng nhập thông tin riêng. Mỗi ngày có giới hạn số lượt, hiện rõ trong ứng dụng. Tính năng có thể tạm ngừng khi dịch vụ gặp sự cố. Không dành cho người dưới 18 tuổi, theo quy định của Google.
 
 ## 6. Cách cư xử
 Không gian lận điểm, quấy rối người khác, phá hoạt động của ứng dụng hay dùng tên gây xúc phạm. Tài khoản vi phạm có thể bị giới hạn hoặc khóa, và bạn có thể gửi khiếu nại trong ứng dụng.

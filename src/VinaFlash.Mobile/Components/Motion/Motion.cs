@@ -102,7 +102,7 @@ public static class Motion
 
             var run = new Run { Step = step, Rest = rest, IsLoop = true };
             Track(view, name, run);
-            int frame = 0, done = 0;
+            int frame = 0, done = 0, hidden = 0;
             bool visible = true, rested = false;
             new Animation(t =>
             {
@@ -112,6 +112,9 @@ public static class Motion
                     // Trang đã đóng mà nền tảng không báo Unloaded (Windows): tự dừng, nếu không vòng lặp chạy mãi và giữ cả trang lại
                     if (!view.IsLoaded) view.Dispatcher.Dispatch(() => Abort(view, name, settle: true));
                     visible = IsOnScreen(view);
+                    hidden = visible ? 0 : hidden + 1;
+                    // Bị trang khác che: giữ nhịp 60 lần một giây chỉ để không vẽ gì vẫn tốn pin, nên dừng hẳn và thỉnh thoảng ngó lại
+                    if (hidden == 2) view.Dispatcher.Dispatch(() => { Abort(view, name, settle: true); WaitUntilSeen(); });
                 }
 
                 if (visible) step(t);
@@ -123,6 +126,20 @@ public static class Motion
                     return !run.Replaced && !rested;
                 });
         }
+
+        void WaitUntilSeen() => view.Dispatcher.StartTimer(TimeSpan.FromMilliseconds(400), () =>
+        {
+            if (!view.IsLoaded || IsRunning(view, name) || !Loops.TryGetValue(view, out var mine) || !mine.TryGetValue(name, out var begin) || begin != Start) return false;
+            if (_suspended)
+            {
+                Paused.Add((view, name));
+                return false;
+            }
+
+            if (!IsOnScreen(view)) return true;
+            Start();
+            return false;
+        });
     }
 
     /// <summary>Dừng một chuyển động. <paramref name="settle"/> = true thì đưa về trạng thái cuối.</summary>

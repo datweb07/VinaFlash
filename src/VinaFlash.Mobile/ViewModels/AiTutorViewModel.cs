@@ -123,7 +123,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     /// <summary>Rời trang thì micro đóng ngay.</summary>
     public void StopListening()
     {
-        if (HeardWords.WordsOnly && IsListeningVoice) _ = _speechRecognizer.CancelAsync();
+        if (IsListeningVoice) _ = _speechRecognizer.CancelAsync();
     }
 
     /// <summary>Máy không nghe được người nói thì không có nút Micro.</summary>
@@ -291,7 +291,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     {
         if (IsListeningVoice)
         {
-            if (HeardWords.WordsOnly)
+            if (HeardWords.StopKeepsWords)
             {
                 await _speechRecognizer.StopAsync();
                 return;

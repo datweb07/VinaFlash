@@ -36,7 +36,7 @@ public sealed class RoundButton : ContentView
         Content = new Grid { Children = { _wave, _shadow, _face, _touch } };
         this.OnSpeech(Wave);
         Paint();
-        this.OnDesignThemeChanged(Paint);
+        this.OnDesignThemeChanged(Paint, painted: true);
     }
 
     public string Icon { get => (string)GetValue(IconProperty); set => SetValue(IconProperty, value); }

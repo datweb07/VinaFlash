@@ -162,6 +162,15 @@ public interface IApiClient
     Task<Result<StreakCalendarDto>> GetStreakCalendarAsync(int year, int month, CancellationToken ct = default);
     Task<Result<IReadOnlyList<AiTutorScenarioDto>>> GetAiTutorScenariosAsync(CancellationToken ct = default);
     Task<Result<AiTutorSessionDto>> StartAiTutorSessionAsync(StartAiTutorSessionRequest request, CancellationToken ct = default);
+    /// <summary>
+    /// Gửi một câu và nhận trả lời từng phần. Máy chủ cũ chưa có đường này thì tự dùng cách cũ, <paramref name="heard"/> vẫn được gọi đúng thứ tự.
+    /// Đứt giữa chừng thì trả lỗi; những mẩu đã báo vẫn dùng được, gửi lại cùng mã thì không bị trừ thêm lượt.
+    /// </summary>
+    Task<Result<AiTutorTurnResponse>> StreamAiTutorMessageAsync(Guid sessionId, SendAiTutorMessageRequest request, Action<AiTutorStreamEvent> heard, CancellationToken ct = default);
+    Task<Result<AiMemoryDto>> GetAiMemoryAsync(CancellationToken ct = default);
+    Task<Result<AiMemoryDto>> SetAiMemoryAsync(bool isOn, CancellationToken ct = default);
+    /// <param name="id">Để trống là xóa hết.</param>
+    Task<Result<bool>> ForgetAiMemoryAsync(Guid? id, CancellationToken ct = default);
     Task<Result<AiTutorTurnResponse>> SendAiTutorMessageAsync(Guid sessionId, SendAiTutorMessageRequest request, CancellationToken ct = default);
     Task<Result<AiExplanationDto>> ExplainExerciseAsync(AiExplainRequest request, CancellationToken ct = default);
     Task<Result<AiTutorPracticeDrillDto>> GenerateAiTutorPracticeDrillAsync(Guid sessionId, CancellationToken ct = default);

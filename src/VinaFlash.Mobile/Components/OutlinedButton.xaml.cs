@@ -105,7 +105,7 @@ public partial class OutlinedButton : ContentView
         InnerSemantics.Forward(this, InnerButton);
         PressBehavior.Attach(InnerButton, InnerButton, () => IsCompact || IsTextOnly ? 2 : DesignTokens.SizePressDepth, ShadowLayer);
         ApplyAppearance();
-        this.OnDesignThemeChanged(ApplyAppearance);
+        this.OnDesignThemeChanged(ApplyAppearance, painted: true);
     }
 
     /// <summary>Làm tròn lên: khung cha cắt phần lẻ của chiều rộng thì chữ cuối bị rớt.</summary>

@@ -111,6 +111,9 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<AiTutorSession> AiTutorSessions => Set<AiTutorSession>();
     public DbSet<AiTutorMessage> AiTutorMessages => Set<AiTutorMessage>();
     public DbSet<AiTutorUsageLog> AiTutorUsageLogs => Set<AiTutorUsageLog>();
+    public DbSet<AiModelDay> AiModelDays => Set<AiModelDay>();
+    public DbSet<AiModelCall> AiModelCalls => Set<AiModelCall>();
+    public DbSet<AiMemory> AiMemories => Set<AiMemory>();
 
     // Admin 2.0 Campaigns (Giai đoạn 16)
     public DbSet<NotificationCampaign> NotificationCampaigns => Set<NotificationCampaign>();
@@ -1194,6 +1197,30 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasQueryFilter(u => !u.IsDeleted);
         });
 
+        builder.Entity<AiModelDay>(entity =>
+        {
+            entity.ToTable("ai_model_days");
+            entity.HasKey(d => new { d.Model, d.Day });
+            entity.Property(d => d.Model).HasMaxLength(80);
+        });
+
+        builder.Entity<AiModelCall>(entity =>
+        {
+            entity.ToTable("ai_model_calls");
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.Model).HasMaxLength(80).IsRequired();
+            entity.Property(c => c.Outcome).HasMaxLength(20).IsRequired();
+            entity.HasIndex(c => c.AtUtc);
+        });
+
+        builder.Entity<AiMemory>(entity =>
+        {
+            entity.ToTable("ai_memories");
+            entity.HasKey(m => m.Id);
+            entity.Property(m => m.Text).HasMaxLength(160).IsRequired();
+            entity.HasIndex(m => new { m.UserId, m.CreatedAtUtc });
+        });
+
         // --- Admin 2.0 Notification Campaigns (Giai đoạn 16) ---
 
         builder.Entity<NotificationCampaign>(entity =>
@@ -1216,6 +1243,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasKey(p => p.Id);
             entity.Property(p => p.PolicyVersionAccepted).HasMaxLength(40).IsRequired();
             entity.Property(p => p.DeletionReason).HasMaxLength(400);
+            entity.Property(p => p.AiConsentVersion).HasMaxLength(40);
             entity.HasIndex(p => p.UserId).IsUnique();
             entity.HasIndex(p => p.ScheduledAnonymizationAtUtc);
             entity.HasQueryFilter(p => !p.IsDeleted);

@@ -58,6 +58,11 @@ public sealed class FakeAiTutorProvider : IAiTutor
             _ => "Nice! Tell me a little more about that in English."
         };
 
+        if (request.Scenario.Code == BongPersona.Code)
+        {
+            reply = "FACE: excited\nREPLY: That sounds nice! What do you like most about it?\nVI: Nghe hay đấy! Bạn thích điều gì nhất ở nó?\nHINT: I like the color.\nHINT: I like everything.\nWORD: most = nhất";
+        }
+
         // Câu trộn tiếng Việt: trả đúng khuôn mà nhà cung cấp thật được dặn, để thử được cả đường đi
         if (request.SystemPrompt.Contains("THIS TURN:", StringComparison.Ordinal))
         {

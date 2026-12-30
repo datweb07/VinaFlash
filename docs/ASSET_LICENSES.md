@@ -117,3 +117,13 @@ Bản này không thêm thư viện nào. Ba nguồn đầu được ghi công t
 | Mô hình tiếng Anh `vosk-model-small-en-us-0.15` | Thư mục `speech-en` trong bản Windows, không nằm trong kho mã | [Trang mô hình của Vosk](https://alphacephei.com/vosk/models), Apache 2.0. Máy dựng tự tải và đối chiếu SHA-256 trong `VinaFlash.Mobile.csproj` |
 
 Ghi công trong app: Cài đặt, Giấy phép nguồn mở.
+
+## Thêm ở bản 1.8.0 (30/12/2026)
+
+| Tên | Tệp | Nguồn |
+|---|---|---|
+| Bông, 22 nét mặt và thân | `src/VinaFlash.Mobile/Components/Bong/BongArt.cs` | Vẽ lại bằng mã theo hình `robot/khuon_mat.py` của dự án |
+| Chín biểu tượng: Bông, gửi, tiếng, trí nhớ… | `Resources/Images/ic_bong.svg`, `ic_send_light.svg`, `ic_voice_on.svg`, `ic_voice_off.svg`, `ic_more.svg`, `ic_memory.svg`, `ic_new_chat.svg`, `ic_hands_free.svg`, `ic_hear_vi.svg` | Vẽ bằng mã SVG trong dự án |
+| Giọng của Bông | Không có tệp | Bộ đọc có sẵn của Android và Windows |
+
+Bản này không thêm thư viện, phông chữ hay hình lấy từ ngoài. Không tệp nào trong thư mục `robot/` nằm trong bản cài hay ảnh Docker.
