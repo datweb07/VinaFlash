@@ -34,6 +34,8 @@ Dùng khi cửa hàng hỏi app thu thập gì. Khớp với trang `/privacy`. �
 | `POST_NOTIFICATIONS` | Nhắc học. Chỉ hỏi sau khi người dùng bấm bật nhắc |
 | `RECEIVE_BOOT_COMPLETED` | Đặt lại giờ nhắc học sau khi khởi động máy |
 | `VIBRATE` | Rung nhẹ khi trả lời |
+| `WAKE_LOCK` | Giữ máy thức một lát để nhận thông báo |
+| `REQUEST_INSTALL_PACKAGES` | Chỉ có trong bản tải từ web, để app tự cài bản mới. Bản `store-android` không có |
 
 Windows: `internetClient` và, từ 1.7.0, `microphone` (chỉ mở khi người dùng bấm nút micro, tự đóng khi nói xong; bản 1.6.0 không khai quyền này); `runFullTrust` là yêu cầu của ứng dụng .NET MAUI trên máy bàn.
 

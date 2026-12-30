@@ -4,7 +4,7 @@
 
 ## 1. Ba dòng đầu
 
-- **Người học được gì:** 1.040 câu và từ trong khóa có giọng đọc tự nhiên, nghe được cả khi mất mạng. 100 trong 200 từ có tranh. Câu làm sai trong bài học giờ vào Sổ lỗi sai.
+- **Người học được gì:** Hơn 600 câu và từ trong khóa có giọng đọc tự nhiên (1.040 bản thu, tính cả bản đọc chậm), nghe được cả khi mất mạng. 100 trong 200 từ có tranh. Câu làm sai trong bài học giờ vào Sổ lỗi sai.
 - **App nặng thêm:** 5,9 MB trên Android (35,3 → 41,2 MB, tức 17%), gần như toàn bộ là giọng đọc. Trong trần 6 MB của đề, nhưng vượt mốc 10% chung.
 - **Chặn phát hành:** không có lỗi nào chặn trên Windows và web. Bản Android dựng được và sạch, nhưng **chưa chạy trên điện thoại**, theo ý bạn. Phải đưa API mới lên thì Sổ lỗi sai mới có tác dụng.
 

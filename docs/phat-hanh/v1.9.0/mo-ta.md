@@ -22,7 +22,7 @@ Tiếng Việt, dán vào GitHub Releases:
 
 ```text
 Giọng đọc mới, tự nhiên hơn
-- Hơn 1.000 câu và từ trong bài học có giọng đọc mới, nghe được cả khi mất mạng.
+- Hơn 600 câu và từ trong bài học có giọng đọc mới, nghe được cả khi mất mạng.
 - Muốn dùng lại giọng của máy thì đổi trong Cài đặt.
 
 Dễ nhớ hơn
@@ -43,7 +43,7 @@ Tiếng Anh, dán ở trang quản trị, mục Phiên bản:
 
 ```text
 A new, more natural voice
-- Over 1,000 lesson sentences and words have a new voice that also works offline.
+- Over 600 lesson sentences and words have a new voice that also works offline.
 - Prefer your phone's voice? Switch back in Settings.
 
 Easier to remember
@@ -66,7 +66,7 @@ Tiếng Việt, 412 ký tự:
 
 ```text
 Giọng đọc mới, tự nhiên hơn
-- Hơn 1.000 câu và từ trong bài học có giọng mới, nghe được cả khi mất mạng.
+- Hơn 600 câu và từ trong bài học có giọng mới, nghe được cả khi mất mạng.
 
 Dễ nhớ hơn
 - 100 từ vựng và 12 truyện có tranh.
@@ -85,7 +85,7 @@ Tiếng Anh, 448 ký tự:
 
 ```text
 A new, more natural voice
-- Over 1,000 lesson sentences and words, also offline.
+- Over 600 lesson sentences and words, also offline.
 
 Easier to remember
 - 100 words and 12 stories now have pictures.

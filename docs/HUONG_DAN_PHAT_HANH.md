@@ -4,8 +4,9 @@ Một thẻ phiên bản trên GitHub tạo ra mọi tệp cài. Các cửa hàn
 
 | Tệp trong bản phát hành | Dùng cho |
 |---|---|
-| `VinaFlash-android-arm64-X.Y.Z.apk` | Hầu hết điện thoại. Trang tải, APKPure, Uptodown, Aptoide |
+| `VinaFlash-android-arm64-X.Y.Z.apk` | Hầu hết điện thoại. Trang tải |
 | `VinaFlash-android-universal-X.Y.Z.apk` | Máy cũ 32 bit, máy ảo |
+| `store-android` | Uptodown và chợ APK khác. Nằm ở mục Artifacts của lần chạy, giữ 30 ngày. Không có quyền tự cài bản mới |
 | `VinaFlash-Setup-x64-X.Y.Z.exe` | Windows, trang tải, Uptodown, winget |
 | `VinaFlash-macos-universal-X.Y.Z.dmg` | Máy Mac chip Apple và Intel, macOS 12 trở lên. Trang tải |
 | `VinaFlash-ios-unsigned-X.Y.Z.ipa` | iPhone, iPad. Chưa ký, chỉ dành cho người biết tự cài |
@@ -61,7 +62,7 @@ Workflow **Bản thử mỗi lần đẩy code** dùng khóa tạm: đừng gử
 | 3 | Đăng ký Microsoft Store (chờ xác minh giấy tờ), đăng ký tên gói với Google |
 | 4 | Gửi Uptodown và APKPure |
 | 5 | Có Product identity: điền biến `MSIX_*`, chạy lại workflow, nộp Store |
-| 7 | Gửi Aptoide, winget |
+| 7 | Gửi winget |
 | Hằng tuần | Xem phản hồi của người duyệt, tab Issues của Sentry, trang Nạp tiền |
 
 ## 4. GitHub Releases và trang tải riêng
@@ -106,7 +107,7 @@ Cá nhân đăng ký [miễn phí](https://learn.microsoft.com/en-us/windows/app
 Trang của họ chặn đọc tự động nên các bước dưới đây **chưa kiểm được**, hãy theo màn hình thực tế.
 
 1. Mở https://developer.apkpure.com, đăng ký tài khoản nhà phát triển.
-2. Tạo app mới, tải `VinaFlash-android-arm64-X.Y.Z.apk`. Có chỗ cho nhiều tệp thì thêm bản universal.
+2. Tạo app mới, tải APK trong `store-android` (xem bảng đầu trang).
 3. Chép tên, mô tả, ảnh từ `phat-hanh/cua-hang/`. Trang web: `https://<web>/`. Chính sách: `/privacy`.
 4. Nếu app đã có sẵn do người khác đăng lại: chọn nhận quyền sở hữu và chứng minh bằng chữ ký hoặc email trên trang web.
 
@@ -114,15 +115,13 @@ Trang của họ chặn đọc tự động nên các bước dưới đây **ch
 
 ## 7. Uptodown (Android, Windows)
 
-Trang của họ cũng chặn đọc tự động, các bước **chưa kiểm được**.
+Nơi nên đăng trước, miễn phí. Từng bước cho Android: [HUONG_DAN_UPTODOWN.md](HUONG_DAN_UPTODOWN.md).
 
-1. Mở https://www.uptodown.com, vào mục dành cho nhà phát triển, tạo và xác minh tài khoản.
-2. Thêm hai app riêng: Android (tệp arm64) và Windows (tệp `.exe`).
-3. Trước khi gửi, tự quét hai tệp tại https://www.virustotal.com. Tệp `.exe` chưa ký hay bị một hai máy quét ít tên báo nhầm: gửi báo cáo nhầm cho hãng đó, kèm liên kết GitHub.
+Windows làm giống vậy với tệp `.exe`. Tệp này chưa ký nên hay bị một hai máy quét ít tên báo nhầm: gửi báo cáo nhầm cho hãng đó, kèm liên kết GitHub.
 
 ## 8. Aptoide và Samsung Galaxy Store
 
-- **Aptoide:** https://connect.aptoide.com. Đọc điều khoản về mua hàng trong app trước khi gửi; nếu họ bắt dùng cổng thanh toán của họ thì bỏ qua kênh này.
+- **Aptoide: bỏ qua.** App Android tự gửi phải đóng [69 USD mỗi năm](https://docs.connect.aptoide.com/docs/subscription).
 - **Samsung Galaxy Store: bỏ qua.** Từ 30/09/2026, Seller Portal [không nhận đăng ký hay cập nhật app phân phối ở Việt Nam](https://developer.samsung.com/galaxy-store).
 
 ## 9. winget (Windows)
