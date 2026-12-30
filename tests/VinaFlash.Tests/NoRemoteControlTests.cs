@@ -17,9 +17,4 @@ public class NoRemoteControlTests
     [Fact]
     public void App_OpensNoListeningPort() =>
         Assert.DoesNotContain(Files("*.cs"), p => Regex.IsMatch(File.ReadAllText(p), @"\b(HttpListener|TcpListener|KestrelServer)\b"));
-
-    /// <summary>Trang thử và hình để so chỉ vào bản phòng thử.</summary>
-    [Fact]
-    public void LabPictures_NeverShipInRelease() =>
-        Assert.Matches("""Resources\\Clay[^>]*Condition="'\$\(VfLab\)' == 'true' Or '\$\(Configuration\)' == 'Debug'""", File.ReadAllText(Files("VinaFlash.Mobile.csproj").Single()));
 }

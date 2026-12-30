@@ -35,13 +35,9 @@ def row(src, title, note, key):
 
 
 def effects():
-    """Bốn tiếng lớn: bản đang dùng và bản thử đặt cạnh nhau."""
-    new = ROOT / "docs/mcp/am-thu"
-    if not new.exists():
-        return ""
-    rows = [row(f"{folder}/{f.name}", f.stem, note, f"{note}: {f.stem}") for f in sorted(new.glob("*.ogg"))
-            for folder, note in (("../../src/VinaFlash.Mobile/Resources/Raw/sfx", "đang dùng trong app"), ("am-thu", "bản thử, chưa đưa vào app"))]
-    return "<h2>Bốn tiếng lớn</h2>\n" + "".join(rows)
+    """Bốn tiếng lớn của các màn ăn mừng."""
+    return "<h2>Bốn tiếng lớn</h2>\n" + "".join(row(f"../../src/VinaFlash.Mobile/Resources/Raw/sfx/{n}.ogg", n, "đang dùng trong app", n)
+                                              for n in ("chest_open", "league_up", "lesson_perfect", "streak_milestone"))
 
 
 def write(jobs, takes, seen):

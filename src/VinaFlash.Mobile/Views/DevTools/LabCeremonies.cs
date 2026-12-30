@@ -3,6 +3,7 @@ using VinaFlash.Application.Avatar;
 using VinaFlash.Application.Effects;
 using VinaFlash.Application.Events;
 using VinaFlash.Application.League;
+using VinaFlash.Application.Payments;
 using VinaFlash.Domain.Enums;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Components.Rewards;
@@ -67,6 +68,21 @@ internal static class LabCeremonies
         await Shell.Current.Navigation.PushModalAsync(page, animated: false);
         return page;
     }
+
+    /// <summary>Rương theo màu; <paramref name="broken"/> thì lần gọi đầu báo mất mạng.</summary>
+    public static async Task ChestAsync(string palette, int serverDelay, bool broken)
+    {
+        var services = IPlatformApplication.Current!.Services;
+        int calls = 0;
+        await Shell.Current.Navigation.PushModalAsync(new ChestOpeningPage(new ChestSkin(palette), async () =>
+        {
+            await Task.Delay(serverDelay);
+            return broken && calls++ == 0 ? new ChestClaim<ChestLoot>(null, "Mạng đang chập chờn") : new ChestClaim<ChestLoot>(new ChestLoot(50, 5));
+        }, services.GetRequiredService<ISoundEffectService>(), services.GetRequiredService<IHapticFeedbackService>(), new ChestWallet(1240, 36)), animated: false);
+    }
+
+    /// <summary>Đơn nạp vừa nhận đủ tiền.</summary>
+    public static PaymentOrderDto PaidOrder() => new(Guid.NewGuid(), "VF000000", "Túi kim cương", 49000, 300, PaymentOrderStatus.Paid, 49000, DateTime.UtcNow.AddMinutes(-2), DateTime.UtcNow.AddMinutes(20), DateTime.UtcNow, 0, null);
 
     public static async Task<ChestOpeningPage> GiftAsync(int serverDelay = 300, bool wallet = true)
     {

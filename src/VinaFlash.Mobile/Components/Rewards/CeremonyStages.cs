@@ -49,15 +49,26 @@ public sealed class MedalStage : CeremonyStage
 /// <summary>Lên hạng: cúp cũ vỡ thành mảnh sáng rồi ghép thành cúp mới. Trụ hoặc xuống hạng: cúp nhô lên nhẹ nhàng.</summary>
 public sealed class CupStage : CeremonyStage
 {
-    private readonly VfLottieView? _old;
-    private readonly VfLottieView _new;
+    private readonly IVfAnimationView? _old;
+    private readonly IVfAnimationView _new;
 
     public CupStage(LeagueCeremonyPlan plan)
     {
-        _new = new VfLottieView("cup", Palette(plan.To)) { Opacity = plan.Celebrates ? 0 : 1 };
-        var layers = new Grid { Children = { _new } };
-        if (plan.Celebrates) layers.Add(_old = new VfLottieView("cup", Palette(plan.From)));
-        Content = layers;
+        if (!plan.Celebrates)
+        {
+            // Trụ hoặc xuống hạng là chuyện thường: giữ cúp phẳng
+            _new = new VfLottieView("cup", Palette(plan.To));
+            Content = _new.View;
+            return;
+        }
+
+        _new = BigArt.Cup(Palette(plan.To));
+        _old = BigArt.Cup(Palette(plan.From));
+        _new.View.Opacity = 0;
+        Content = new Grid { Children = { _new.View, _old.View } };
+        // Khung rộng hơn chỗ đặt để mảnh vỡ bay ra ngoài mà không bị cắt
+        if (_new is ClayCup) Margin = new Thickness(-Art * 0.22);
+        if (_new is ClayCup) WidthRequest = HeightRequest = Art * 1.44;
     }
 
     public override Task ReadyAsync() => Task.WhenAll(_new.ReadyAsync(), _old?.ReadyAsync() ?? Task.CompletedTask);
@@ -68,9 +79,9 @@ public sealed class CupStage : CeremonyStage
         {
             await old.PlayAsync("shatter", skip);
             // Mảnh vỡ của hai cúp nằm cùng chỗ, nên đổi cúp ở đây không thấy giật
-            _new.Opacity = 1;
+            _new.View.Opacity = 1;
             var building = _new.PlayAsync("assemble", skip);
-            old.Opacity = 0;
+            old.View.Opacity = 0;
             await Task.WhenAll(building, PeakAt(367, peak, skip));
         }
         else
@@ -87,9 +98,9 @@ public sealed class CupStage : CeremonyStage
 /// <summary>Ngọn lửa bùng lên cho mốc chuỗi ngày.</summary>
 public sealed class FlameStage : CeremonyStage
 {
-    private readonly VfLottieView _flame = new("flame");
+    private readonly IVfAnimationView _flame = BigArt.Flame();
 
-    public FlameStage() => Content = _flame;
+    public FlameStage() => Content = _flame.View;
 
     public override Task ReadyAsync() => _flame.ReadyAsync();
 

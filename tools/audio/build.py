@@ -168,16 +168,12 @@ SOUNDS = {
     "combo_5": lambda: mix(.88, *[(i * .065, .6 + .1 * i, wood(n, .5)) for i, n in enumerate(("C5", "E5", "G5", "C6"))], (.195, .35, bell("C6", .68)), (.26, .16, bell("G6", .6))),
     "combo_10": lambda: mix(.88, *[(i * .055, .5 + .07 * i, wood(n, .5)) for i, n in enumerate(("C5", "E5", "G5", "C6", "E6", "G6"))], (.275, .4, bell("E6", .6)), (.275, .3, bell("G6", .6))),
     "lesson_done": lambda: mix(2.1, (0, .7, wood("G4", .5)), (.12, .75, wood("C5", .5)), (.24, .8, wood("E5", .5)), (.42, 1, chord(("C5", "E5", "G5", "C6"), 1.6, .012)), (.62, .12, bell("G6", 1.2)), (.74, .1, bell("C7", 1.2))),
-    "lesson_perfect": lambda: mix(2.18, (0, .7, wood("G4", .5)), (.1, .75, wood("C5", .5)), (.2, .8, wood("E5", .5)), (.3, .85, wood("G5", .5)), (.46, 1, chord(("C5", "G5", "C6", "E6"), 1.65, .012)), *[(.66 + .07 * i, .15, bell(n, 1)) for i, n in enumerate(("G6", "C7", "E7", "C7", "G6"))]),
     "count_tick": lambda: wood("C6", .038, .12, .5),
     "streak_ignite": lambda: mix(1.6, (0, .55, flame(1.5)), (.26, .8, wood("A4", .6)), (.26, .5, bell("A4", 1.1)), (.36, .7, wood("E5", .6)), (.46, .85, wood("A5", .8)), (.46, .4, bell("A5", 1.1))),
-    "streak_milestone": lambda: mix(1.78, (0, .45, flame(1.2)), *[(.24 + .09 * i, .65 + .07 * i, wood(n, .7)) for i, n in enumerate(("A4", "C#5", "E5", "A5"))], (.6, .8, chord(("A4", "E5", "A5", "C#6"), 1.15, .01))),
     "chest_shake": shake,
-    "chest_open": chest_open,
     "coin": lambda: mix(.175, (0, .5, bell("B5", .1, 1.6)), (.045, 1, bell("E6", .15, 1.6))),
     "gem": lambda: mix(.175, (0, .7, bell("E6", .18, .6)), (.035, .8, bell("B6", .16, .6)), (.07, .5, bell("E7", .12, .5))),
     "badge": lambda: mix(1.7, (0, .22, noise(.4, 500, 4200, .7) * swell(.4, .25)), (.2, .8, wood("D5", .6)), (.3, .85, wood("F#5", .6)), (.4, 1, chord(("D5", "A5", "D6"), 1.25, .01)), (.55, .14, bell("A6", 1))),
-    "league_up": lambda: mix(1.78, *[(i * .1, .7 + .06 * i, wood(n, .6)) for i, n in enumerate(("C5", "F5", "A5"))], (.32, .9, chord(("F5", "A5", "C6"), .6, .008)), (.62, 1, chord(("G5", "C6", "E6"), 1.15, .01)), (.8, .13, bell("G6", .9))),
     "event_light": lambda: mix(1.7, *[(i * .11, .4, bell(n, 1.2, .5)) for i, n in enumerate(("E5", "B5", "E6", "G#6"))], (0, .25, noise(1.1, 900, 3600, .5) * swell(1.1, .5))),
 }
 
@@ -278,6 +274,57 @@ SOUNDS |= {
     "energy_fill": lambda: mix(.98, (0, .7, pour(.72)), *[(.28 + .075 * i, .5 + .06 * i, pluck(n, .45)) for i, n in enumerate(("D5", "F#5", "A5", "B5", "D6"))]),
     "redo": lambda: mix(.49, (0, .8, pluck("A5", .35)), (.11, .7, pluck("F#5", .35)), (.22, .8, pluck("A5", .26))),
 }
+
+
+# ---------------------------------------------------------------- Bốn tiếng lớn: nền trầm, dây kéo dài, tiếng gảy đàn tranh, âm vang phòng lớn
+
+def strings(notes, seconds, up=.18):
+    """Nhiều dây kéo cùng một nốt, mỗi dây lệch nhau chút xíu nên nghe dày và ấm."""
+    t, x = time(seconds), np.zeros(int(SR * seconds))
+    for note in notes:
+        for detune in (-.0035, -.0012, .0014, .0038):
+            f = hz(note) * (1 + detune) * (1 + .0018 * np.sin(2 * np.pi * 5.2 * t + rng.uniform(0, 6)))
+            phase = 2 * np.pi * np.cumsum(f) / SR + rng.uniform(0, 6)
+            x += sum(np.sin(n * phase) / n ** 1.7 for n in range(1, 7))
+    return x / np.abs(x).max() * np.minimum(1, t / up) ** 1.5 * np.minimum(1, (seconds - t) / (seconds * .45))
+
+
+def drum(freq=72, seconds=.45):
+    """Trống trầm: cao độ tụt nhanh rồi tắt."""
+    t = time(seconds)
+    return np.sin(2 * np.pi * np.cumsum(freq * (1 + 1.4 * np.exp(-t * 34))) / SR) * np.exp(-t * 9)
+
+
+def hall(x, seconds, wet=.22):
+    """Âm vang: tiếng dội ngẫu nhiên tắt dần, bớt phần cao như tường gỗ."""
+    n = int(SR * .9)
+    tail = rng.standard_normal(n) * np.exp(-np.arange(n) / SR * 6.5)
+    spec = np.fft.rfft(tail) * np.exp(-np.fft.rfftfreq(n, 1 / SR) / 3800)
+    tail = np.fft.irfft(spec, n)
+    size = len(x) + n
+    echo = np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(tail, size), size)[:len(x)]
+    out = x / np.abs(x).max() + wet * echo / np.abs(echo).max()
+    end = int(SR * .2)
+    out[-end:] *= np.linspace(1, 0, end)
+    return out
+
+
+def run(notes, at, step, level=.5, seconds=.6):
+    return [(at + step * i, level + .04 * i, pluck(n, seconds)) for i, n in enumerate(notes)]
+
+
+BIG = {
+    "chest_open": lambda: mix(1.18, (0, .9, chest_open()), (0, .8, drum()), (.12, .3, strings(("C4", "G4", "E5"), 1.05, .1)), *run(("C5", "D5", "E5", "G5", "A5", "C6"), .1, .05, .22)),
+    "league_up": lambda: mix(1.78, (0, .7, drum(66)), (.6, 1, drum(82, .6)), (0, .3, strings(("F3", "C4", "A4"), .75, .06)), (.6, .45, strings(("C3", "G4", "C5", "E5"), 1.15, .06)),
+                             *[(i * .1, .6, wood(n, .6)) for i, n in enumerate(("C5", "F5", "A5"))], (.32, .7, chord(("F5", "A5", "C6"), .6, .008)), (.62, .95, chord(("G5", "C6", "E6"), 1.15, .01)),
+                             *run(("G5", "A5", "C6", "D6", "E6", "G6"), .74, .06, .2), (.62, .12, noise(.7, 5200, 8200, .5) * swell(.7, .04))),
+    "streak_milestone": lambda: mix(1.78, (0, .45, flame(1.3)), (0, .5, drum(62)), (.58, .95, drum(78, .6)), (.05, .3, strings(("A3", "E4", "C#5"), .75, .4)), (.58, .42, strings(("A3", "E4", "A4", "C#5"), 1.2, .05)),
+                                    *[(.24 + .09 * i, .6 + .06 * i, wood(n, .7)) for i, n in enumerate(("A4", "C#5", "E5", "A5"))], (.6, .8, chord(("A4", "E5", "A5", "C#6"), 1.15, .01)), *run(("E6", "C#6", "A5", "E6"), .82, .08, .2)),
+    "lesson_perfect": lambda: mix(2.18, (.44, .85, drum(76, .6)), (0, .22, strings(("C4", "G4"), .6, .25)), (.44, .42, strings(("C3", "G4", "C5", "E5"), 1.7, .05)),
+                                  *[(i * .1, .7 + .05 * i, wood(n, .5)) for i, n in enumerate(("G4", "C5", "E5", "G5"))], *run(("G4", "C5", "E5", "G5"), 0, .1, .25), (.46, .95, chord(("C5", "G5", "C6", "E6"), 1.65, .012)),
+                                  *[(.66 + .07 * i, .16, bell(n, 1)) for i, n in enumerate(("G6", "C7", "E7", "C7", "G6"))], (1.05, .1, bell("C7", 1.1))),
+}
+SOUNDS |= {name: lambda name=name, make=make: hall(make(), LIMIT[name]) for name, make in BIG.items()}
 
 
 def finish(x, seconds):

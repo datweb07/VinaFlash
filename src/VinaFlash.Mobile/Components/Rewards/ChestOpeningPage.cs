@@ -17,9 +17,7 @@ public interface ICelebration<TResult>
 /// <param name="AutoOpen">Người học đã bấm "Mở quà" ở trang trước nên hộp rơi xuống rồi tự tháo, không bắt chạm thêm lần nữa.</param>
 public sealed record ChestSkin(string Palette = "", string? Title = null, string? Sender = null, AvatarConfigDto? SenderAvatar = null, bool IsGift = false, bool AutoOpen = false)
 {
-    public string File => IsGift ? "gift" : "chest";
-
-    /// <summary>Lúc nắp bật ra trong đoạn "open" (tools/animation/motions/chest.py và gift.py).</summary>
+    /// <summary>Lúc nắp bật ra trong đoạn "open" (ClayChestMotion, tools/animation/motions/chest.py và gift.py).</summary>
     public double LidPops => IsGift ? 450 : 140;
 }
 
@@ -40,7 +38,8 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     private readonly CancellationTokenSource _closed = new();
 
     private readonly Grid _root = new();
-    private readonly VfLottieView _chest;
+    private readonly IVfAnimationView _motion;
+    private readonly View _chest;
     private readonly GraphicsView _rays;
     private readonly ParticleView _sparks;
     private readonly ChestSkin _skin;
@@ -86,7 +85,9 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         _rays = new GraphicsView { Drawable = new LightRays(), WidthRequest = 460, HeightRequest = 460, Opacity = 0 };
         _sparks = new ParticleView(new SparkBurst()) { WidthRequest = 640, HeightRequest = 640 };
         _sparks.Slowed += () => Motion.Stop(_rays, "spin");
-        _chest = new VfLottieView(skin.File, skin.Palette) { WidthRequest = ChestSize, HeightRequest = ChestSize };
+        _motion = skin.IsGift ? new VfLottieView("gift", skin.Palette) : BigArt.Chest(skin.Palette);
+        _chest = _motion.View;
+        _chest.WidthRequest = _chest.HeightRequest = ChestSize;
         foreach (View layer in new View[] { _rays, _sparks, _chest })
         {
             layer.HorizontalOptions = LayoutOptions.Center;
@@ -172,16 +173,16 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         _sound.Preload();
         await Motion.ShownAsync(_root);
         _ = Motion.Fade(_root, 1, MotionTokens.Standard);
-        await _chest.ReadyAsync();
+        await _motion.ReadyAsync();
         if (_skin.IsGift && _sequence.Phase == ChestPhase.Ready)
         {
             _ = ThudAsync();
             _ = Motion.DropIn(_chest, 640, 283, _closed.Token);
-            await _chest.PlayAsync("drop", _closed.Token);
+            await _motion.PlayAsync("drop", _closed.Token);
         }
 
         if (_sequence.Phase != ChestPhase.Ready) return;
-        _chest.Loop("idle_ready");
+        _motion.Loop("idle_ready");
         if (_skin.AutoOpen) await _sequence.TapAsync();
     }
 
@@ -202,10 +203,10 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         _later.IsVisible = false;
         Say(_skin.IsGift ? AppStrings.DangMoQua : AppStrings.DangMoRuong);
         _ = RattleAsync();
-        await _chest.PlayAsync("anticipate", skip);
+        await _motion.PlayAsync("anticipate", skip);
     }
 
-    void IChestStage<ChestLoot>.KeepShaking() => _chest.Loop("shake_loop");
+    void IChestStage<ChestLoot>.KeepShaking() => _motion.Loop("shake_loop");
 
     async Task IChestStage<ChestLoot>.OpenAsync(CancellationToken skip)
     {
@@ -288,16 +289,16 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         Say(message);
         SemanticScreenReader.Default.Announce(message);
         _later.IsVisible = true;
-        await _chest.PlayAsync("refuse");
-        if (_sequence.Phase == ChestPhase.Refused) _chest.Loop("idle_ready");
+        await _motion.PlayAsync("refuse");
+        if (_sequence.Phase == ChestPhase.Refused) _motion.Loop("idle_ready");
     }
 
     // ---------------------------------------------------------------- Từng phần
 
     private async Task OpenLidAsync(CancellationToken skip)
     {
-        await _chest.PlayAsync("open", skip);
-        _chest.Loop("idle_open");
+        await _motion.PlayAsync("open", skip);
+        _motion.Loop("idle_open");
     }
 
     /// <summary>Tiếng lắc lặp lại chừng nào còn chờ máy chủ.</summary>
@@ -315,7 +316,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         var found = new List<(string Image, string Text, int Amount, bool Gem)>();
         if (loot.Coins > 0) found.Add((VfIcons.Coin, $"+{loot.Coins}", loot.Coins, false));
         if (loot.Gems > 0) found.Add((VfIcons.Gem, $"+{loot.Gems}", loot.Gems, true));
-        if (loot.ItemName is { } name) found.Add((loot.ItemIcon ?? VfIcons.Chest, name, 0, false));
+        if (loot.ItemName is { } name) found.Add((loot.ItemIcon ?? BigArt.UnknownItem, name, 0, false));
 
         for (int i = 0; i < found.Count; i++)
         {
@@ -452,7 +453,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     /// <summary>Phòng thử: tự chạm, chờ diễn xong rồi đóng.</summary>
     public async Task PlayOnceAsync()
     {
-        await _chest.ReadyAsync();
+        await _motion.ReadyAsync();
         while (_skin.AutoOpen && _sequence.Phase != ChestPhase.Done) await Task.Delay(50);
         if (!_skin.AutoOpen) await _sequence.TapAsync();
         await CloseAsync();

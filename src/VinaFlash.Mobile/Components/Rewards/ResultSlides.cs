@@ -193,9 +193,11 @@ internal sealed class StreakSlide : ResultSlide
 {
     private const double Ignites = 500; // khung 30 của đoạn "ignite"
     private const double Shatters = 1033; // khung 62 của đoạn "thaw"
+    private const double Fire = 230, Grown = 1.55; // cỡ ngày thường, và lớn thêm bao nhiêu khi tới mốc
 
     private readonly StreakScreen _screen;
-    private readonly VfLottieView _flame = new("flame") { WidthRequest = 230, HeightRequest = 230 };
+    private readonly IVfAnimationView _flame;
+    private readonly double _size = 1;
     private readonly Label _old;
     private readonly Label _number;
     private readonly Label _title;
@@ -207,16 +209,29 @@ internal sealed class StreakSlide : ResultSlide
     public StreakSlide(StreakScreen screen)
     {
         _screen = screen;
-        _flame.HorizontalOptions = LayoutOptions.Center;
-        _flame.AnchorY = 0.8; // lớn lên từ chân lửa, không đè xuống con số
+        // Chỉ mốc chuỗi mới có lửa 3D; ngày thường giữ lửa phẳng
+        _flame = screen.Milestone is null ? new VfLottieView("flame") : BigArt.Flame();
+        var fire = _flame.View;
+        fire.WidthRequest = fire.HeightRequest = Fire;
+        fire.HorizontalOptions = LayoutOptions.Center;
+        fire.AnchorY = 0.8; // lớn lên từ chân lửa, không đè xuống con số
+        if (_flame is ClayFlame)
+        {
+            // Ảnh vẽ sẵn ở cỡ lớn nhất rồi thu nhỏ: phóng to sau thì mép lửa bị răng cưa. Lề âm giữ chân lửa đúng chỗ cũ
+            _size = 1 / Grown;
+            fire.WidthRequest = fire.HeightRequest = Fire * Grown;
+            fire.Margin = new Thickness(-Fire * (Grown - 1) / 2, -0.8 * Fire * (Grown - 1), -Fire * (Grown - 1) / 2, -0.2 * Fire * (Grown - 1));
+            fire.Scale = _size;
+        }
+
         _old = Number(screen.From);
         _number = Number(screen.To);
         _number.Opacity = 0;
         _title = Text(screen.FreezeUsed ? AppStrings.KhienDaGiuChuoi : AppStrings.ChuoiThemMotNgay, "VfTitle");
         SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.Level1);
-        _week = Week(screen.Week);
+        _week = Week(screen.Week, plain: _flame is ClayFlame);
 
-        var stage = new Grid { HeightRequest = 230, Children = { _flame } };
+        var stage = new Grid { HeightRequest = 230, Children = { fire } };
         if (screen.Milestone is { } days)
         {
             _hero = new FlashyView(136, palette: StreakOutfit.For(days))
@@ -267,7 +282,7 @@ internal sealed class StreakSlide : ResultSlide
         await Motion.Delay(200, skip);
         _title.Text = string.Format(AppStrings.MocNgayFormat, days);
         Play(SoundEffect.StreakMilestone, skip);
-        _ = Motion.Value(_flame, "grow", 1, 1.55, MotionTokens.Emphasis, v => _flame.Scale = v, Motion.Overshoot);
+        _ = Motion.Value(_flame.View, "grow", _size, _size * Grown, MotionTokens.Emphasis, v => _flame.View.Scale = v, Motion.Overshoot);
         await Motion.PopIn(_hero, 0.3, skip);
         Haptic.Play(HapticEffect.Milestone);
         _ = _hero.PlayAsync(FlashyMood.Cheer, skip);
@@ -318,7 +333,8 @@ internal sealed class StreakSlide : ResultSlide
         return label;
     }
 
-    private Grid Week(IReadOnlyList<ResultDay> days)
+    /// <param name="plain">Trên màn đã có lửa 3D thì ngày học đánh dấu bằng dấu tích, không đặt thêm lửa phẳng.</param>
+    private Grid Week(IReadOnlyList<ResultDay> days, bool plain)
     {
         var names = AppStrings.ThuTuChuHai.Split(',');
         var row = new Grid { HorizontalOptions = LayoutOptions.Center, ColumnSpacing = DesignTokens.Space8 };
@@ -336,7 +352,7 @@ internal sealed class StreakSlide : ResultSlide
             });
             if (day.Studied || day.Frozen)
             {
-                var icon = new Image { Source = day.Frozen ? VfIcons.StreakFreeze : VfIcons.Streak, WidthRequest = 22, HeightRequest = 22 };
+                var icon = new Image { Source = day.Frozen ? VfIcons.StreakFreeze : plain ? VfIcons.Done : VfIcons.Streak, WidthRequest = 22, HeightRequest = 22 };
                 if (day.IsToday)
                 {
                     icon.Opacity = 0;

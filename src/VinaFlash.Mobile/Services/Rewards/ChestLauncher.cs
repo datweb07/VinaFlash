@@ -113,7 +113,7 @@ public sealed class ChestLauncher(
         _ when code.StartsWith("title", StringComparison.OrdinalIgnoreCase) => VfIcons.ProfileTitle,
         _ when code.StartsWith("frame_", StringComparison.Ordinal) => VfIcons.AvatarFrame,
         _ when code.StartsWith("hat_", StringComparison.Ordinal) => VfIcons.Outfit,
-        _ => VfIcons.Chest
+        _ => BigArt.UnknownItem
     };
 
     private Task<bool> OpenAsync(string palette, Func<Task<ChestClaim<ChestLoot>>> claim) => OpenAsync(new ChestSkin(palette), claim);

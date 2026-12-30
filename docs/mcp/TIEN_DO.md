@@ -16,7 +16,6 @@ Lúc bắt đầu (30/12/2026): nhánh `main`, HEAD `3a9bb87`, cây làm việc 
 
 ## Còn lại
 
-- Người dùng nghe 40 tệp trong `nghe-thu.html`, chọn ba điều ở mục 6 của báo cáo.
 - L33 và L40 chỉ đo được trên điện thoại, nên chưa có số sau khi sửa.
 
 ## Lỗi của chính kịch bản, để lần sau khỏi mất công

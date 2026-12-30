@@ -142,9 +142,9 @@ Chỉ dùng lúc làm app. Không thứ nào nằm trong app.
 |---|---|---|
 | Giọng đọc tiếng Anh, 1.040 bản đọc | `Resources/Raw/voice/*.aac`, `index.json` | Đọc bằng [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), © hexgrad, Apache 2.0. Dựng bằng `tools/voice/build.py`: cắt khoảng lặng, chỉnh độ to, nén AAC 28 kbps |
 | 112 tranh minh họa từ và bìa truyện | `Resources/Raw/pictures/*.png`, `pictures.json` | [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) bản phẳng, © Microsoft, MIT. Dựng bằng `tools/pictures/build.py`: đổi SVG sang PNG, ghép vài hình trên nền màu cho bìa truyện |
-| Năm hình đất nặn: rương đóng, rương mở, cúp, kim cương, ngọn lửa | `web/admin/public/clay/*.webp`, `src/VinaFlash.Mobile/Resources/Clay/*.webp` (chỉ vào bản phòng thử) | Dựng bằng mã của dự án, `tools/3d/build.py`, kết xuất bằng Blender. Ảnh kết xuất thuộc dự án |
+| Hình 3D: rương ba màu (16 khung mở nắp mỗi màu), cúp năm hạng, kim cương, ngọn lửa | `Resources/Raw/clay/*.webp`; rương mở và ngọn lửa bản trước: `web/admin/public/clay/*.webp` | Dựng bằng mã của dự án, `tools/3d/build.py`, kết xuất bằng Blender, nén bằng `tools/3d/pack.py`. Ảnh kết xuất thuộc dự án |
 | Ba hoạt ảnh: ví nhận kim cương, khiên giữ chuỗi, sách truyện mở | `Resources/Raw/anim/wallet.json`, `shield.json`, `storybook.json` | Tự vẽ trong dự án, `tools/animation` |
-| Bốn tiếng thử: mở rương, lên hạng, mốc chuỗi, bài hoàn hảo | `docs/mcp/am-thu/*.ogg`, chưa vào app | Tạo bằng mã của dự án, `tools/audio/trial.py` |
+| Bốn tiếng lớn bản mới: mở rương, lên hạng, mốc chuỗi, bài hoàn hảo | `Resources/Raw/sfx/chest_open.ogg`, `league_up.ogg`, `streak_milestone.ogg`, `lesson_perfect.ogg` | Tạo bằng mã của dự án, phần `BIG` trong `tools/audio/build.py` |
 
 Công cụ chỉ dùng lúc dựng, không nằm trong app: `kokoro-onnx` 0.7.0 (MIT), espeak-ng (GPL 3, chỉ đổi chữ sang âm), mô hình Vosk `small-en-us-0.15` để nghe kiểm (Apache 2.0), `resvg_py` 0.6.0 (MIT), FFmpeg.
 

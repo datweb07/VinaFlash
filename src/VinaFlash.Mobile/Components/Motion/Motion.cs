@@ -412,18 +412,7 @@ public static class Motion
         }, Easing.CubicIn);
 
     /// <summary>Giá trị theo các mốc (thời điểm 0..1, giá trị), êm ở giữa hai mốc. Dùng cho kịch bản nhiều nhịp.</summary>
-    public static double Keys(double t, params ReadOnlySpan<(double At, double Value)> keys)
-    {
-        if (t <= keys[0].At) return keys[0].Value;
-        for (int i = 1; i < keys.Length; i++)
-        {
-            if (t > keys[i].At) continue;
-            double u = (t - keys[i - 1].At) / (keys[i].At - keys[i - 1].At);
-            return Lerp(keys[i - 1].Value, keys[i].Value, Easing.CubicInOut.Ease(u));
-        }
-
-        return keys[^1].Value;
-    }
+    public static double Keys(double t, params ReadOnlySpan<(double At, double Value)> keys) => Keyframes.At(t, keys);
 
     /// <summary>Số đếm lên. <paramref name="tick"/> gọi mỗi khi con số trên màn hình thật sự đổi.</summary>
     public static Task CountUp(Label label, int from, int to, Func<int, string>? format = null, double milliseconds = MotionTokens.Progress,

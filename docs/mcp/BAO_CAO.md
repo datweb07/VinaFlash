@@ -36,7 +36,7 @@ Giọng đọc, tranh, hình 3D và hoạt ảnh làm bằng kịch bản trong 
 
 | Phần | Kết quả |
 |---|---|
-| Test .NET | 1.035/1.035 ĐẠT (lúc đầu 1.016) |
+| Test .NET | 1.052/1.052 ĐẠT (lúc đầu 1.016) |
 | Web | Kiểm kiểu sạch, 18/18 test, N01–N18 ĐẠT |
 | Chín kịch bản chính trên app Windows | ĐẠT, mỗi cái ba lần liền. [Bảng](MUOI_KICH_BAN.csv). Kịch bản thứ mười, đổi ngôn ngữ, KHÔNG ÁP DỤNG vì app chỉ có tiếng Việt |
 | 65 ca "CHƯA THỬ" của đợt trước | **42 ĐẠT**, 23 còn CHƯA THỬ. [Bảng](MA_TRAN.csv) |
@@ -64,13 +64,15 @@ Số Windows là trung vị 10 lần mở. Bản Release không mở cổng nào
 
 **Lỗi còn lại:** L33, mở 42 trang thì bộ nhớ lên 572 MB, chưa sửa. L40, thẻ ôn làm nóng CPU, **đã sửa trong mã nhưng chưa đo** trên điện thoại.
 
-## 6. Ba điều bạn chọn
+## 6. Ba điều bạn đã chọn
 
-| Chọn | Xem | Tôi nghiêng về |
-|---|---|---|
-| Hình 3D hay hình phẳng | [Sáng](hinh-3d-sang.png), [tối](hinh-3d-toi.png), [trên web](web-hinh-3d.png) | **Phẳng trong app**, vì hợp với linh vật và biểu tượng còn lại. Giữ 3D ở trang giới thiệu |
-| Bốn tiếng mới hay tiếng cũ | [mở rương](am-thu/chest_open.ogg), [lên hạng](am-thu/league_up.ogg), [bài hoàn hảo](am-thu/lesson_perfect.ogg), [mốc chuỗi](am-thu/streak_milestone.ogg) | Cần tai bạn. Hiện app vẫn dùng tiếng cũ |
-| Ba bố cục mới | [Cả ba](bo-cuc/ba-man-sau.png). Trước: [Sổ làm được](bo-cuc/so-lam-duoc-truoc.png), [Thống kê](bo-cuc/thong-ke-truoc.png), [Hộp giọng nói](bo-cuc/hop-giong-noi-truoc.png) | **Giữ cả ba**, đã nằm trong bản dựng này |
+| Bạn chọn | Đã làm |
+|---|---|
+| 3D kết hợp | Rương đang mở, cúp lên hạng, kim cương nạp xong, lửa mốc chuỗi là 3D; còn lại giữ phẳng. Trước và sau: [rương](3d/ruong.jpg), [lên hạng](3d/len-hang.jpg), [nạp xong](3d/nap-xong.jpg), [mốc chuỗi](3d/moc-chuoi.jpg). Đổi về phẳng: `BigArt.Clay` trong `ClayView.cs` |
+| Bốn tiếng mới | Đã thay trong app cho Android, Windows và Apple. Các tiếng khác giữ nguyên |
+| Ba bố cục mới | Giữ cả ba. [Ảnh](bo-cuc/ba-man-sau.png) |
+
+3D nặng thêm 0,7 MB. Trên Windows, CPU ngang hình phẳng và vẫn đủ 60 khung mỗi giây khi chỉ cho app một nhân. Chưa thử trên Android.
 
 Hai video giới thiệu 25 giây, dọc và ngang, mỗi cái hơn 1 MB: `dist\video\`.
 
@@ -82,7 +84,6 @@ Hai video giới thiệu 25 giây, dọc và ngang, mỗi cái hơn 1 MB: `dist\
 
 ## 8. Việc của bạn, theo thứ tự
 
-1. Nghe 40 tệp ở mục 3 và chọn ba điều ở mục 6.
-2. Xem thay đổi rồi tự commit.
-3. Đưa API lên trước, app sau. App cũ vẫn chạy với API mới.
-4. Trước khi phát hành bản Android, mở thử một bài trên điện thoại và bấm loa một lần.
+1. Xem thay đổi rồi tự commit.
+2. Đưa API lên trước, app sau. App cũ vẫn chạy với API mới.
+3. Trước khi phát hành bản Android, mở thử một bài trên điện thoại, bấm loa một lần và mở một rương.
