@@ -31,6 +31,8 @@ public interface IPlanService
 {
     /// <summary>Gói này lúc này có được bán không. Max chỉ bán khi AI đang chạy thật.</summary>
     Task<bool> IsSellableAsync(PlanTier tier, CancellationToken ct = default);
+    /// <summary>Người này có dùng được quyền lợi của gói không, xét theo tuổi.</summary>
+    Task<bool> IsForAsync(Guid userId, PlanTier tier, CancellationToken ct = default);
     Task<PlanCatalogDto> GetCatalogAsync(Guid userId, bool isAdmin, CancellationToken ct = default);
     Task<Result<PlanQuoteDto>> QuoteAsync(Guid userId, Guid productId, CancellationToken ct = default);
     Task<Result<Entitlements>> StartTrialAsync(Guid userId, CancellationToken ct = default);

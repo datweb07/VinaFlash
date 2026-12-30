@@ -29,7 +29,7 @@ public sealed class PracticePage : VfPage
         (_decks, _api, _home) = (decks, api, home);
         _mistakes = Row(VfIcons.Mistakes, AppStrings.LoiSaiCanSua, "practice-center?start=mistakes");
         _cards = Row(VfIcons.Decks, AppStrings.PracticeDecks, "decks");
-        _tutor = Row(VfIcons.Tutor, AppStrings.PracticeTutor, "ai-tutor");
+        _tutor = Row(VfIcons.Bong, AppStrings.NoiChuyenVoiBong, "ai-tutor");
         _tutor.IsVisible = false;
         _start = new PrimaryButton { Text = AppStrings.BatDau, IsShiny = true, Command = new Command(() => Go("practice-center?start=daily")) };
         _xpHint = Styled(string.Empty, "VfCaption");
@@ -52,6 +52,8 @@ public sealed class PracticePage : VfPage
             }
         });
 
+        // Bông nằm ngay dưới nút ôn tập: từ tab Luyện tập chỉ một chạm
+        Body.Add(_tutor);
         Body.Add(_word);
         Body.Add(_more);
 
@@ -68,7 +70,6 @@ public sealed class PracticePage : VfPage
         Body.Add(Row(VfIcons.Story, AppStrings.TruyenNgan, "rich-content?tab=Stories"));
         Body.Add(Row(VfIcons.Dictionary, AppStrings.TuDien, "rich-content?tab=Dictionary"));
         Body.Add(Row(VfIcons.Stats, AppStrings.PracticeStats, "stats"));
-        Body.Add(_tutor);
     }
 
     /// <summary>Vài mục đang mở, còn lại nằm sau "Xem tất cả" để trang không thành một danh sách dài.</summary>
@@ -98,9 +99,10 @@ public sealed class PracticePage : VfPage
             _cards.BadgeCount = _decks.Decks.Sum(d => d.DueCards);
             await ShowWordOfDayAsync();
 
-            // Gia sư chỉ hiện khi máy chủ bật
-            _tutor.IsVisible = (await _home.RefreshAsync() ?? await _home.GetCachedAsync())?.AiTutorEnabled == true;
-            Services.Plans.PlanStore.HearAi(_tutor.IsVisible);
+            // Máy chủ nói tắt thì ẩn. Khách chưa có dữ liệu thì vẫn thấy Bông, vào trong sẽ được mời đăng nhập.
+            bool? open = (await _home.RefreshAsync() ?? await _home.GetCachedAsync())?.AiTutorEnabled;
+            _tutor.IsVisible = open != false;
+            Services.Plans.PlanStore.HearAi(open == true);
 
             var overview = await _api.GetPracticeOverviewAsync();
             _mistakes.BadgeCount = overview.IsSuccess ? overview.Value?.UnresolvedMistakesCount ?? 0 : 0;

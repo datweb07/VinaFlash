@@ -27,13 +27,14 @@ public sealed class PlanService : IPlanService
     private readonly IXpStreakCalculator _calculator;
     private readonly IAgeGuard _age;
     private readonly IAiTutor _ai;
+    private readonly AiTutorOptions _aiOptions;
     private readonly INotificationService _notifications;
     private readonly IDateTimeProvider _clock;
     private readonly PaymentOptions _payment;
     private readonly IFeatureService _features;
 
     public PlanService(AppDbContext db, IEntitlementService entitlements, IStreakService streaks, IXpStreakCalculator calculator, IAgeGuard age,
-        IAiTutor ai, INotificationService notifications, IDateTimeProvider clock, IOptions<PaymentOptions> payment, IFeatureService features)
+        IAiTutor ai, INotificationService notifications, IDateTimeProvider clock, IOptions<PaymentOptions> payment, IFeatureService features, IOptions<AiTutorOptions> aiOptions)
     {
         _db = db;
         _entitlements = entitlements;
@@ -41,6 +42,7 @@ public sealed class PlanService : IPlanService
         _calculator = calculator;
         _age = age;
         _ai = ai;
+        _aiOptions = aiOptions.Value;
         _notifications = notifications;
         _clock = clock;
         _payment = payment.Value;
@@ -61,7 +63,15 @@ public sealed class PlanService : IPlanService
 
     /// <summary>Đang bán, và trang Tính năng không tạm dừng bán với người này. Gói đang dùng không bị ảnh hưởng.</summary>
     private async Task<bool> CanBuyAsync(Guid userId, PlanTier tier, CancellationToken ct) =>
-        await IsSellableAsync(tier, ct) && await _features.IsOnAsync(FeatureCodes.Plans, userId, ct);
+        await IsSellableAsync(tier, ct) && await _features.IsOnAsync(FeatureCodes.Plans, userId, ct) && await IsForAsync(userId, tier, ct);
+
+    /// <summary>Quyền lợi chính của Max là AI, mà AI không mở cho người chưa đủ tuổi: không bán thứ họ không dùng được.</summary>
+    public async Task<bool> IsForAsync(Guid userId, PlanTier tier, CancellationToken ct = default)
+    {
+        if (tier != PlanTier.Max) return true;
+        int? birthYear = await _db.UserPrivacyCompliances.AsNoTracking().Where(c => c.UserId == userId).Select(c => c.BirthYear).FirstOrDefaultAsync(ct);
+        return AiAge.Of(birthYear, _aiOptions.MinimumAge, _clock.UtcNow) != AiAgeState.TooYoung;
+    }
 
     private async Task<bool> IsAiReadyAsync(CancellationToken ct)
     {

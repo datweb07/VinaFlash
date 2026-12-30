@@ -116,6 +116,9 @@ internal sealed class VoskTurn : IDisposable
         _ears.SetWords(true);
     }
 
+    /// <summary>Mọi chữ nghe ra tới lúc này, kể cả đoạn chưa chắc.</summary>
+    public string TextSoFar { get; private set; } = string.Empty;
+
     /// <summary>Số chữ đang nghe ra, chưa cần chắc.</summary>
     public int WordsSoFar { get; private set; }
 
@@ -125,13 +128,17 @@ internal sealed class VoskTurn : IDisposable
         {
             Keep(_ears.Result());
             WordsSoFar = _words.Count;
+            TextSoFar = Kept;
             return;
         }
 
         using var partial = JsonDocument.Parse(_ears.PartialResult());
         string text = partial.RootElement.TryGetProperty("partial", out var said) ? said.GetString() ?? "" : "";
         WordsSoFar = _words.Count + text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+        TextSoFar = $"{Kept} {text}".Trim();
     }
+
+    private string Kept => string.Join(' ', _words.Select(w => w.Word));
 
     public Heard Finish()
     {

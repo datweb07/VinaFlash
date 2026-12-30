@@ -36,7 +36,9 @@ public sealed record AiTutorMessageDto(
     bool UsedVoiceInput,
     DateTime CreatedAtUtc,
     IReadOnlyList<string>? Hints = null,
-    IReadOnlyList<AiTutorWordDto>? Words = null);
+    IReadOnlyList<AiTutorWordDto>? Words = null,
+    string? MeaningVi = null,
+    string? Face = null);
 
 /// <summary>Từ mới gặp trong hội thoại, lưu thành thẻ được.</summary>
 public sealed record AiTutorWordDto(string Word, string MeaningVi);
@@ -48,13 +50,15 @@ public sealed record AiTutorNotes(
     string? ExplanationVi = null,
     string? GrammarTipVi = null,
     IReadOnlyList<string>? Hints = null,
-    IReadOnlyList<AiTutorWordDto>? Words = null)
+    IReadOnlyList<AiTutorWordDto>? Words = null,
+    string? MeaningVi = null,
+    string? Face = null)
 {
     public AiTutorCorrectionDto? Correction => string.IsNullOrWhiteSpace(SuggestedPhrase)
         ? null
         : new AiTutorCorrectionDto(OriginalPhrase ?? string.Empty, SuggestedPhrase, ExplanationVi ?? string.Empty, GrammarTipVi ?? string.Empty);
 
-    public bool IsEmpty => Correction is null && Hints is not { Count: > 0 } && Words is not { Count: > 0 };
+    public bool IsEmpty => Correction is null && Hints is not { Count: > 0 } && Words is not { Count: > 0 } && MeaningVi is null && Face is null;
 }
 
 /// <param name="ExerciseId">Câu đang hỏi.</param>
@@ -87,12 +91,20 @@ public sealed record AiTutorQuotaDto(
     string NoticeVi,
     bool CanChat = true,
     bool CanCall = true,
-    bool CanExplain = true);
+    bool CanExplain = true,
+    bool HasBong = false,
+    bool NeedsBirthYear = false,
+    bool TooYoung = false,
+    bool NeedsConsent = false,
+    int MinimumAge = 0,
+    bool AppSpent = false,
+    DateTime? MoreAtUtc = null);
 
 public sealed record StartAiTutorSessionRequest(
     string ScenarioCode,
     string? CefrLevel = null,
-    string? Character = null);
+    string? Character = null,
+    bool Fresh = false);
 
 public sealed record SendAiTutorMessageRequest(
     string Message,
@@ -126,7 +138,12 @@ public sealed record AiTutorProviderResponse(
     int CompletionTokens,
     string ProviderName,
     string? ErrorCode = null,
-    string? ErrorMessage = null);
+    string? ErrorMessage = null)
+{
+    public int FirstTextMs { get; init; }
+    /// <summary>Đã gọi bao nhiêu mô hình mới xong.</summary>
+    public int Tries { get; init; } = 1;
+}
 
 public sealed record AiModerationResult(
     AiModerationOutcome Outcome,
@@ -142,4 +159,6 @@ public sealed record AiTutorAdminCostSummaryDto(
     int TotalTurnsToday,
     int ActiveUsersToday,
     int TotalTokensToday,
-    decimal TotalEstimatedCostTodayUsd);
+    decimal TotalEstimatedCostTodayUsd,
+    IReadOnlyList<AiModelUsageDto>? Models = null,
+    DateTime? ModelDayEndsAtUtc = null);

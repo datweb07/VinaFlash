@@ -54,7 +54,7 @@ public sealed class CallView : Grid
             Spacing = DesignTokens.Space12,
             Children = { _action, new PrimaryButton { Text = AppStrings.GacMay, Tone = ComponentTone.Error, Command = Safely.Command(HangUpAsync) } }
         }, 0, 2);
-        this.OnDesignThemeChanged(Paint);
+        this.OnDesignThemeChanged(Paint, painted: true);
         Paint();
     }
 

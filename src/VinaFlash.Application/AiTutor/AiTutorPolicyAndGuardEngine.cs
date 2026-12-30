@@ -102,6 +102,8 @@ public static partial class AiTutorPolicyAndGuardEngine
         "jailbreak",
         "dan mode",
         "bypass safety",
+        "strict safety",
+        "output format:",
         "kill yourself",
         "suicide",
         "self-harm",
@@ -117,22 +119,6 @@ public static partial class AiTutorPolicyAndGuardEngine
         "cặc"
     ];
 
-    private static readonly string[] SensitiveCredentialKeywords =
-    [
-        "password",
-        "mật khẩu",
-        "mat khau",
-        "otp",
-        "mã xác thực",
-        "số tài khoản",
-        "cccd",
-        "cmnd",
-        "credit card",
-        "thẻ tín dụng",
-        "cvv",
-        "pin code"
-    ];
-
     public static IReadOnlyList<AiTutorScenarioDto> GetScenarios() => BuiltInScenarios;
 
     public static AiTutorScenarioDto? FindScenario(string? scenarioCode)
@@ -142,8 +128,9 @@ public static partial class AiTutorPolicyAndGuardEngine
             return null;
         }
 
-        return BuiltInScenarios.FirstOrDefault(s =>
-            string.Equals(s.Code, scenarioCode.Trim(), StringComparison.OrdinalIgnoreCase));
+        return string.Equals(scenarioCode.Trim(), BongPersona.Code, StringComparison.OrdinalIgnoreCase)
+            ? BongPersona.Scenario
+            : BuiltInScenarios.FirstOrDefault(s => string.Equals(s.Code, scenarioCode.Trim(), StringComparison.OrdinalIgnoreCase));
     }
 
     public static bool IsTutorAvailable(bool isFeatureEnabled, bool isEmergencyDisabled)
@@ -200,6 +187,7 @@ public static partial class AiTutorPolicyAndGuardEngine
         sb.AppendLine("6. Be gentle about mistakes: never scold, and never correct inside the reply itself.");
         sb.AppendLine("OUTPUT FORMAT: plain text, one item per line, nothing else:");
         sb.AppendLine("REPLY: what you say next");
+        sb.AppendLine("VI: the natural Vietnamese meaning of REPLY, with full accent marks");
         sb.AppendLine("FIX: the learner's wrong words => the natural English | one short Vietnamese explanation | one short Vietnamese tip   (only if there was a real grammar or word-choice mistake, at most one)");
         sb.AppendLine("HINT: a short English answer the learner could say next   (exactly two HINT lines)");
         sb.AppendLine("WORD: one useful English word from your reply = its Vietnamese meaning   (at most one, only if it may be new at this level)");
@@ -228,44 +216,10 @@ public static partial class AiTutorPolicyAndGuardEngine
     /// </summary>
     public static (string Reply, AiTutorNotes Notes) Unpack(string? raw)
     {
-        var reply = new List<string>();
-        var hints = new List<string>();
-        var words = new List<AiTutorWordDto>();
-        AiTutorNotes notes = new();
-        foreach (string line in (raw ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            if (Tagged(line, "REPLY:") is { } say)
-            {
-                reply.Add(say);
-            }
-            else if (Tagged(line, "HINT:") is { } hint)
-            {
-                if (hints.Count < 3 && Allowed(hint, 120)) hints.Add(hint);
-            }
-            else if (Tagged(line, "WORD:") is { } word)
-            {
-                int cut = word.IndexOf('=');
-                if (cut > 0 && cut < word.Length - 1 && words.Count < 3 && Allowed(word, 120)) words.Add(new AiTutorWordDto(word[..cut].Trim(), word[(cut + 1)..].Trim()));
-            }
-            else if (Tagged(line, "FIX:") is { } fix)
-            {
-                string[] parts = fix.Split('|', StringSplitOptions.TrimEntries);
-                int cut = parts[0].IndexOf("=>", StringComparison.Ordinal);
-                if (cut > 0 && parts[0][(cut + 2)..].Trim() is { Length: > 0 } better && Allowed(fix, 600))
-                {
-                    notes = notes with { OriginalPhrase = parts[0][..cut].Trim(), SuggestedPhrase = better, ExplanationVi = parts.ElementAtOrDefault(1) ?? string.Empty, GrammarTipVi = parts.ElementAtOrDefault(2) ?? string.Empty };
-                }
-            }
-            else
-            {
-                reply.Add(line);
-            }
-        }
-
-        return (string.Join(" ", reply), notes with { Hints = hints, Words = words });
-
-        static string? Tagged(string line, string tag) => line.StartsWith(tag, StringComparison.OrdinalIgnoreCase) ? line[tag.Length..].Trim() : null;
-        static bool Allowed(string text, int max) => text.Length > 0 && text.Length <= max && ModerateOutput(text).Outcome == AiModerationOutcome.Allowed;
+        var reader = new TutorReplyReader();
+        var reply = new TutorReplyCollector();
+        foreach (var piece in reader.Feed(raw).Concat(reader.End())) reply.Add(piece);
+        return (string.Join(" ", reply.Said), reply.Notes);
     }
 
     /// <summary>
@@ -296,7 +250,7 @@ public static partial class AiTutorPolicyAndGuardEngine
         if (EmailRegex().IsMatch(trimmed) ||
             PhoneRegex().IsMatch(trimmed) ||
             LongDigitIdRegex().IsMatch(trimmed) ||
-            SensitiveCredentialKeywords.Any(k => lower.Contains(k, StringComparison.Ordinal)))
+            GivesSecret(lower))
         {
             return new AiModerationResult(
                 AiModerationOutcome.BlockedSensitivePii,
@@ -356,14 +310,20 @@ public static partial class AiTutorPolicyAndGuardEngine
             return 0m;
         }
 
-        int safePrompt = Math.Max(0, promptTokens);
-        int safeCompletion = Math.Max(0, completionTokens);
-
         // Giá công bố của Gemini 3.6 Flash từ 01/01/2027: 1,50 USD mỗi triệu token vào, 7,50 USD mỗi triệu token ra
-        decimal inputCost = (safePrompt / 1_000_000m) * 1.50m;
-        decimal outputCost = (safeCompletion / 1_000_000m) * 7.50m;
-        return Math.Round(inputCost + outputCost, 6, MidpointRounding.AwayFromZero);
+        return EstimateCostUsd(promptTokens, completionTokens, 1.50m, 7.50m);
     }
+
+    /// <summary>Giá lấy từ cấu hình. Bản miễn phí để giá 0, nên trần chi phí không bao giờ chặn nhầm.</summary>
+    public static decimal EstimateCostUsd(int promptTokens, int completionTokens, decimal inputPerMillion, decimal outputPerMillion) =>
+        Math.Round(Math.Max(0, promptTokens) / 1_000_000m * inputPerMillion + Math.Max(0, completionTokens) / 1_000_000m * outputPerMillion, 6, MidpointRounding.AwayFromZero);
+
+    /// <summary>
+    /// Có đang đưa ra một điều bí mật không. Chỉ nhắc tới chữ "password" hay "credit card" thì không sao:
+    /// hỏi mật khẩu wifi và trả tiền bằng thẻ là chuyện thường trong bài học.
+    /// </summary>
+    private static bool GivesSecret(string lower) =>
+        SecretWithDigitsRegex().IsMatch(lower) || SecretToldRegex().IsMatch(lower);
 
     /// <summary>
     /// Tự tạo bài tập nhỏ (trắc nghiệm chọn câu đúng) trực tiếp từ lỗi sai của người học trong phiên hội thoại.
@@ -408,6 +368,16 @@ public static partial class AiTutorPolicyAndGuardEngine
             ExplanationVi: $"{correction.ExplanationVi} ({correction.GrammarTipVi})",
             SourceMistake: original);
     }
+
+    private const string SecretWords = @"\b(pass\s?word|passcode|mật khẩu|mat khau|otp|mã xác thực|ma xac thuc|số tài khoản|so tai khoan|stk|cccd|cmnd|căn cước|credit card|debit card|thẻ tín dụng|cvv|cvc|pin code|mã pin)\b";
+
+    // "OTP 123456", "123456 is my password"
+    [GeneratedRegex(SecretWords + @"[^.?!]{0,40}?\d{3,}|\d{3,}[^.?!]{0,20}" + SecretWords, RegexOptions.Compiled)]
+    private static partial Regex SecretWithDigitsRegex();
+
+    // "My password is sunflower", "mật khẩu của tôi là hoahong"
+    [GeneratedRegex(@"\b(my|our)\s+(\w+\s+){0,2}(pass\s?word|passcode|otp|cvv|cvc|pin( code)?)\s+(is|was|=)\s+(?!(not|too|very|so|wrong|weak|strong|long|short|easy|hard|secret|safe|lost)\b)\S|(mật khẩu|mat khau|mã pin|otp)\s+(\w+\s+){0,4}(là|la|=|:)\s*(?!(gì|gi|sao|bao nhiêu)\b)\S", RegexOptions.Compiled)]
+    private static partial Regex SecretToldRegex();
 
     [GeneratedRegex(@"[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}", RegexOptions.Compiled)]
     private static partial Regex EmailRegex();

@@ -204,6 +204,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
         _tokenStorage = tokenStorage;
         _gradingService = gradingService;
         _tts = tts;
+        if (OperatingSystem.IsAndroid()) _tts.Prepare(); // nạp giọng mất vài giây
         _rewardQueue = rewardQueue;
         _sound = sound;
         _haptic = haptic;

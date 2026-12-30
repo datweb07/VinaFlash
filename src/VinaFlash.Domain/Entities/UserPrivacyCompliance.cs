@@ -18,6 +18,10 @@ public sealed class UserPrivacyCompliance : BaseEntity
     public bool MicrophoneConsentGranted { get; set; }
     public bool AiTutorConsentGranted { get; set; }
     public bool AnalyticsConsentGranted { get; set; }
+    /// <summary>Bản lời xin đồng ý AI mà người này đã đọc. Đổi lời thì phải hỏi lại.</summary>
+    public string? AiConsentVersion { get; set; }
+    /// <summary>Người học tắt trí nhớ của Bông.</summary>
+    public bool AiMemoryOff { get; set; }
 
     public DateTime? DeletionRequestedAtUtc { get; set; }
     public DateTime? ScheduledAnonymizationAtUtc { get; set; }

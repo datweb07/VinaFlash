@@ -25,7 +25,7 @@ public partial class Chip : ContentView
     {
         InitializeComponent();
         ApplyTone();
-        this.OnDesignThemeChanged(ApplyTone);
+        this.OnDesignThemeChanged(ApplyTone, painted: true);
     }
 
     private void ApplyTone()

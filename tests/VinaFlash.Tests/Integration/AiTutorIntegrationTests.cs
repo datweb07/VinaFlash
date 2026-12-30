@@ -48,7 +48,7 @@ public sealed class AiTutorIntegrationTests : IClassFixture<VinaFlashApiFactory>
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth!.AccessToken);
         if (consent)
         {
-            var agreed = await client.PutAsJsonAsync("/api/privacy/consents", new UpdateConsentsRequest(null, false, false, true, false));
+            var agreed = await client.PutAsJsonAsync("/api/privacy/consents", new UpdateConsentsRequest(1995, false, false, true, false, PrivacyAndModerationPolicy.AiConsentVersion));
             agreed.IsSuccessStatusCode.Should().BeTrue();
         }
 

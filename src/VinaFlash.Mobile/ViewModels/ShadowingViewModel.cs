@@ -157,6 +157,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         ShowManualFallback = !speechRecognizer.IsNativeSpeechSupported;
         LoadCurrentPrompt();
         _speechRecognizer.Prepare();
+        if (OperatingSystem.IsAndroid()) _tts.Prepare();
     }
 
     partial void OnIsListeningChanged(bool value) => OnPropertyChanged(nameof(MicButtonText));
@@ -209,7 +210,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
     {
         if (IsListening)
         {
-            if (HeardWords.WordsOnly)
+            if (HeardWords.StopKeepsWords)
             {
                 // Lượt nghe đang chạy tự chấm phần đã nghe rồi tự dọn
                 await _speechRecognizer.StopAsync();
@@ -234,16 +235,16 @@ public sealed partial class ShadowingViewModel : BaseViewModel
         IsListening = true;
         Waveform.ReduceMotion = _reduceMotion.IsReduceMotionEnabled;
         Waveform.IsListening = true;
-        bool open = !HeardWords.WordsOnly;
+        bool open = !HeardWords.TellsWhenOpen;
         if (open) StartCountdown(12);
         else CountdownText = AppStrings.DangMoMicro;
 
         try
         {
-            var stt = await _speechRecognizer.RecognizeOnceAsync(
-                locale: "en-US",
-                timeoutSeconds: 12,
-                onRmsLevelChanged: level =>
+            var stt = await _speechRecognizer.ReadAloudAsync(
+                TargetSentence,
+                12,
+                level =>
                 {
                     MainThread.BeginInvokeOnMainThread(() =>
                     {

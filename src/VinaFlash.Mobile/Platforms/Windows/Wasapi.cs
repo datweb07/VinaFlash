@@ -57,6 +57,24 @@ internal static class Wasapi
         [PreserveSig] int GetService(ref Guid kind, [MarshalAs(UnmanagedType.IUnknown)] out object service);
     }
 
+#if VF_DEV || VF_LAB
+    [StructLayout(LayoutKind.Sequential)]
+    public struct ClientProperties
+    {
+        public int Size, Offload, Category, Options;
+    }
+
+    [ComImport, Guid("726778CD-F60A-4EDA-82DE-E47610CD78AA"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IAudioClient2
+    {
+        // Mười hai ô của IAudioClient, không gọi qua đây
+        void Slot0(); void Slot1(); void Slot2(); void Slot3(); void Slot4(); void Slot5();
+        void Slot6(); void Slot7(); void Slot8(); void Slot9(); void Slot10(); void Slot11();
+        [PreserveSig] int IsOffloadCapable(int category, out int capable);
+        [PreserveSig] int SetClientProperties(ref ClientProperties properties);
+    }
+#endif
+
     [ComImport, Guid("C8ADBD64-E71E-48A0-A4DE-185C395CD317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface IAudioCaptureClient
     {

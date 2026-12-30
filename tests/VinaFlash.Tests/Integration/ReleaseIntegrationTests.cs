@@ -131,6 +131,20 @@ public sealed class ReleaseIntegrationTests : IAsyncLifetime
         site.Releases.Should().NotContain(r => r.Version == "1.10.0");
     }
 
+    /// <summary>1.8.0 chỉ phát hành cho Android: máy Windows đang ở 1.7.0 không được báo bản mới.</summary>
+    [Fact]
+    public async Task AnAndroidOnlyVersion_IsOfferedOnlyToAndroid()
+    {
+        _factory.GitHub.Releases.Insert(0, ("1.11.0", ["VinaFlash-android-arm64-1.11.0.apk", "VinaFlash-android-universal-1.11.0.apk", "SHA256SUMS.txt"]));
+        await BoardAsync();
+        (await AskAsync("android", "1.10.0")).Version.Should().Be("1.11.0");
+        var windows = await AskAsync("windows", "1.10.0");
+        windows.Version.Should().Be("1.10.0");
+        windows.Advice!.Level.Should().Be("none");
+        (await AskAsync("macos", "1.9.3")).Version.Should().Be("1.9.3");
+        (await LatestAsync()).Should().BeEquivalentTo(new LatestIn141("1.11.0", null, ["android"]), "app cũ không gửi tên hệ máy sẽ tự so với danh sách này");
+    }
+
     [Fact]
     public async Task RecallingEverything_MakesTheAppsSilent()
     {

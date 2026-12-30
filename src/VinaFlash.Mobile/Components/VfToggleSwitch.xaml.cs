@@ -53,10 +53,10 @@ public partial class VfToggleSwitch : ContentView
     {
         InitializeComponent();
         UpdateVisual(animate: false);
-        this.OnDesignThemeChanged(() => UpdateVisual(animate: false));
+        this.OnDesignThemeChanged(() => UpdateVisual(animate: false), painted: true);
     }
 
-    private void OnToggledTapped(object? sender, TappedEventArgs e)
+    private void OnToggledTapped(object? sender, EventArgs e)
     {
         var services = IPlatformApplication.Current?.Services;
         services?.GetService<ISoundEffectService>()?.Play(SoundEffect.Toggle);
@@ -73,7 +73,7 @@ public partial class VfToggleSwitch : ContentView
         IsToggled = !IsToggled;
     }
 
-    private void Describe() => SemanticProperties.SetDescription(TrackBorder,
+    private void Describe() => SemanticProperties.SetDescription(Touch,
         string.Format(IsToggled ? AppStrings.CongTacBatFormat : AppStrings.CongTacTatFormat, Label));
 
     private void UpdateVisual(bool animate)

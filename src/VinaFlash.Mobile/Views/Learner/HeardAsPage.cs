@@ -110,7 +110,7 @@ public sealed class HeardAsPage : RoundPage
             {
                 Speech.Stop();
                 talk.IsEnabled = false;
-                talk.Text = HeardWords.WordsOnly ? AppStrings.DangMoMicro : AppStrings.MayDangNghe;
+                talk.Text = HeardWords.TellsWhenOpen ? AppStrings.DangMoMicro : AppStrings.MayDangNghe;
                 level.IsVisible = true;
                 stop.IsVisible = HeardWords.WordsOnly;
                 var result = await _ears.RecognizeOnceAsync("en-US", 8, v => MainThread.BeginInvokeOnMainThread(() =>

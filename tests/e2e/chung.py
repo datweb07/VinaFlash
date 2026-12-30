@@ -140,6 +140,18 @@ def solve_one(exercises, i, right=True):
     tap("Tiếp tục", exact=True, scroll=0, wait=0.6)
 
 
+def redo(text):
+    """Câu sai được hỏi lại cuối bài, mỗi câu nhiều nhất hai lần. Máy ảo không gõ được chữ có dấu nên câu dịch vẫn sai."""
+    for _ in range(2):
+        if not find("Làm lại", exact=True):
+            return
+        field(0, text)
+        hide_keyboard()
+        tap("Kiểm tra", exact=True, scroll=0, wait=0.8)
+        wait_for("Tiếp tục")
+        tap("Tiếp tục", exact=True, scroll=0, wait=0.8)
+
+
 def finish_result():
     for _ in range(8):
         tree = nodes()

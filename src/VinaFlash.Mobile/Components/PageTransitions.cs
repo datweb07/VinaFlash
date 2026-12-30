@@ -1,10 +1,16 @@
 namespace VinaFlash.Mobile.Components;
 
+/// <summary>Trang tự chia hai cột khi cửa sổ rộng.</summary>
+public interface IWidePage;
+
 /// <summary>Trang con trượt vào, đổi tab mờ chéo. Thay cho hiệu ứng có sẵn của hệ thống để mọi máy chuyển trang như nhau.</summary>
 public static class PageTransitions
 {
     /// <summary>Bề ngang dễ đọc nhất của một trang trên máy tính bảng và máy tính.</summary>
     public const double Readable = 760;
+
+    /// <summary>Bề ngang nhiều nhất của trang hai cột.</summary>
+    private const double Spread = 1160;
 
     public static void Attach(Shell shell)
     {
@@ -14,7 +20,7 @@ public static class PageTransitions
             if (e.Element is ContentPage { Content: { } content }) Platforms.Android.EarlyInsets.Attach(content);
 #endif
             // Màn hình rộng: trang gom vào giữa, chữ không chạy dài hết màn hình. Lớp phủ thì vẫn che kín
-            if (ThisDevice.IsWide && e.Element is ContentPage { Content: { } wide } and not VfOverlayPage) wide.MaximumWidthRequest = Readable;
+            if (ThisDevice.IsWide && e.Element is ContentPage { Content: { } wide } and not VfOverlayPage) wide.MaximumWidthRequest = e.Element is IWidePage ? Spread : Readable;
             // iPhone và Mac đã có cảnh trượt trang của hệ thống, đi liền với cử chỉ vuốt từ mép
             if (ThisDevice.IsApple) return;
             // Trang con nằm thẳng trong mục của Shell; trang tab nằm trong ShellContent

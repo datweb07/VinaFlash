@@ -352,6 +352,91 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.ToTable("ai_explanations", (string)null);
                 });
 
+            modelBuilder.Entity("VinaFlash.Domain.Entities.AiMemory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAtUtc");
+
+                    b.ToTable("ai_memories", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.AiModelCall", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("FirstTextMs")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("TotalMs")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AtUtc");
+
+                    b.ToTable("ai_model_calls", (string)null);
+                });
+
+            modelBuilder.Entity("VinaFlash.Domain.Entities.AiModelDay", b =>
+                {
+                    b.Property<string>("Model")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Fallbacks")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinuteUsed")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("MinuteUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RestUntilUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Used")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Model", "Day");
+
+                    b.ToTable("ai_model_days", (string)null);
+                });
+
             modelBuilder.Entity("VinaFlash.Domain.Entities.AiTutorMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3820,6 +3905,13 @@ namespace VinaFlash.Infrastructure.Server.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<string>("AiConsentVersion")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<bool>("AiMemoryOff")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("AiTutorConsentGranted")
                         .HasColumnType("boolean");

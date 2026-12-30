@@ -66,7 +66,7 @@ public partial class AnswerOption : ContentView
         PressBehavior.Attach(TouchLayer, OptionBorder);
         SizeChanged += (_, _) => FitText();
         ApplyState();
-        this.OnDesignThemeChanged(ApplyState);
+        this.OnDesignThemeChanged(ApplyState, painted: true);
     }
 
     private Label? _ruler;

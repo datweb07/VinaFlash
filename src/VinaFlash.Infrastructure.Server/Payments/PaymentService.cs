@@ -93,7 +93,7 @@ public sealed class PaymentService : IPaymentService
         string key = request.IdempotencyKey.Trim();
         var package = await _db.TopUpPackages.AsNoTracking()
             .FirstOrDefaultAsync(p => p.Id == request.PackageId && p.IsActive && (isAdmin || !p.AdminOnly), ct);
-        if (package is { Kind: ProductKind.Plan } && !await _plans.IsSellableAsync(package.Tier, ct)) package = null;
+        if (package is { Kind: ProductKind.Plan } && !(await _plans.IsSellableAsync(package.Tier, ct) && await _plans.IsForAsync(userId, package.Tier, ct))) package = null;
 
         string selling = package is { Kind: ProductKind.Plan } ? FeatureCodes.Plans : FeatureCodes.TopUp;
         bool paused = !await _features.IsOnAsync(selling, userId, ct);

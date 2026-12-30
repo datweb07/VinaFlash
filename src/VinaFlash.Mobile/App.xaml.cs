@@ -37,18 +37,17 @@ public partial class App : Microsoft.Maui.Controls.Application
     /// <summary>Mở trang Thêm bạn với mã đã điền sẵn. Lúc khởi động nguội phải đợi Shell dựng xong.</summary>
     public static void OpenInvite(string code) => OpenRoute($"friends?code={Uri.EscapeDataString(code)}");
 
-    public static void OpenRoute(string route) => MainThread.BeginInvokeOnMainThread(async () =>
+    public static void OpenRoute(string route) => Safely.Run(() => MainThread.InvokeOnMainThreadAsync(() => OpenRouteAsync(route)));
+
+    /// <summary>Mở trang theo lệnh từ ngoài app: thông báo, link mời, app ngân hàng gọi về.</summary>
+    public static async Task OpenRouteAsync(string route)
     {
-        try
-        {
-            for (int i = 0; i < 40 && Shell.Current?.CurrentPage is null; i++) await Task.Delay(250);
-            if (Shell.Current is not null) await Shell.Current.GoToAsync(route);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(ex.Message);
-        }
-    });
+        for (int i = 0; i < 40 && Shell.Current?.CurrentPage is null; i++) await Task.Delay(250);
+        if (Shell.Current is null) return;
+        // Chuyển trang khi còn lớp phủ thì Shell để lại một lớp trong suốt chặn mọi cú chạm. Đang buộc cập nhật thì ở yên đó
+        if (!await IPlatformApplication.Current!.Services.GetRequiredService<IVfOverlayService>().CloseAllAsync()) return;
+        await Shell.Current.GoToAsync(route);
+    }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
@@ -88,6 +87,7 @@ public partial class App : Microsoft.Maui.Controls.Application
         window.Resumed += (_, _) =>
         {
             SetEffectsActive(true);
+            Tidying.Cancel();
             _ = _autoSync.SyncNowSilentAsync();
             _ = RefreshHomeAsync();
             Safely.Run(() => Services.Payments.PendingTopUp.ShowResultIfPaidAsync(IPlatformApplication.Current!.Services.GetRequiredService<IApiClient>()));
@@ -97,6 +97,7 @@ public partial class App : Microsoft.Maui.Controls.Application
         window.Stopped += (_, _) =>
         {
             SetEffectsActive(false);
+            Tidying.WhenHidden();
             _ = _autoSync.SyncNowSilentAsync();
         };
         window.Destroying += (_, _) =>

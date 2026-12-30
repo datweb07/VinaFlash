@@ -13,15 +13,21 @@ public static class HeardWords
     /// <summary>Bộ nghe chỉ viết ra chữ, không đo phát âm: bộ nghe chạy trong máy trên Windows.</summary>
     public static bool WordsOnly { get; } = OperatingSystem.IsWindows();
 
+    /// <summary>Báo được lúc micro mở thật: chờ tới đó mới mời nói, không thì mất những chữ đầu.</summary>
+    public static bool TellsWhenOpen => CanStop;
+
     /// <summary>
-    /// Nút micro bấm lại được trong lúc đang nghe để dừng. Lệnh của MVVM Toolkit mặc định tự khóa nút khi đang chạy.
-    /// Chỉ mở trên Windows; nền tảng khác giữ cách chạy cũ vì chưa thử lại.
+    /// Nút micro bấm lại được trong lúc đang nghe để dừng và lấy câu vừa nói. Lệnh của MVVM Toolkit mặc định tự khóa nút khi đang chạy.
+    /// Máy Apple giữ cách chạy cũ vì chưa thử lại.
     /// </summary>
-#if WINDOWS
+#if WINDOWS || ANDROID
     public const bool CanStop = true;
 #else
     public const bool CanStop = false;
 #endif
+
+    /// <summary>Bấm dừng thì vẫn lấy câu vừa nói, thay vì bỏ cả lượt.</summary>
+    public static bool StopKeepsWords => CanStop;
 
     /// <summary>Không qua chừng này lần thì mời gõ, không để ai kẹt bài vì máy nghe kém.</summary>
     public const int TriesBeforeTyping = 2;

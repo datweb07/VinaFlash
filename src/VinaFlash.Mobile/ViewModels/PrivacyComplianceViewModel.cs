@@ -144,7 +144,8 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
                 AcceptCurrentPolicy: true,
                 MicrophoneConsentGranted: MicrophoneConsentGranted,
                 AiTutorConsentGranted: AiTutorConsentGranted,
-                AnalyticsConsentGranted: AnalyticsConsentGranted));
+                AnalyticsConsentGranted: AnalyticsConsentGranted,
+                AiConsentVersion: AiTutorConsentGranted ? PrivacyAndModerationPolicy.AiConsentVersion : null));
 
             if (!res.IsSuccess || res.Value is null)
             {

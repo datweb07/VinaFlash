@@ -37,15 +37,20 @@ public sealed class SpokenLabel : Label
     /// <summary>Dùng thay cho Text: lúc tô từng từ nhãn phải tự đổi Text, không để ràng buộc dữ liệu bị mất.</summary>
     public string Sentence { get => (string)GetValue(SentenceProperty); set => SetValue(SentenceProperty, value); }
 
+    /// <summary>Nhãn chứa cả đoạn mà máy đọc từng câu: tô đúng câu đang đọc trong đoạn. Chỉ bật cho lời đang được đọc.</summary>
+    public bool HasParts { get; set; }
+
     private void Follow(SpokenPart? part)
     {
         string text = Sentence?.Trim() ?? string.Empty;
-        if (part is null || part.Text != text)
+        int from = part is null ? -1 : HasParts ? text.IndexOf(part.Text, StringComparison.Ordinal) : part.Text == text ? 0 : -1;
+        if (part is null || from < 0)
         {
             if (_lit) Rest();
             return;
         }
 
+        part = part with { Start = part.Start + from };
         if (part.Length <= 0 || part.Start < 0 || part.Start + part.Length > text.Length) return;
         _lit = true;
         var words = new FormattedString();

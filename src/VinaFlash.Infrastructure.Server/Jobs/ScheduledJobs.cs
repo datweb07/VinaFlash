@@ -44,6 +44,8 @@ public sealed class DailyMaintenanceJob : IScheduledJob
     public const int NotificationLogDays = 60;
     public const int FeedEventDays = 90;
     public const int JobRunDays = 30;
+    public const int AiCallDays = 7;
+    public const int AiDayDays = 60;
 
     private readonly AppDbContext _db;
     private readonly ILeagueService _league;
@@ -97,6 +99,10 @@ public sealed class DailyMaintenanceJob : IScheduledJob
             var codeCutoff = now.AddDays(-1);
             await _db.PasswordResetCodes.IgnoreQueryFilters()
                 .Where(c => c.ExpiresAtUtc < codeCutoff).ExecuteDeleteAsync(ct);
+            var callCutoff = now.AddDays(-AiCallDays);
+            var dayCutoff = DateOnly.FromDateTime(now.AddDays(-AiDayDays));
+            await _db.AiModelCalls.Where(c => c.AtUtc < callCutoff).ExecuteDeleteAsync(ct);
+            await _db.AiModelDays.Where(d => d.Day < dayCutoff).ExecuteDeleteAsync(ct);
             processed += notifications + events + jobs;
             return $"dọn {notifications} thông báo, {events} tin bảng tin, {jobs} nhật ký việc";
         });

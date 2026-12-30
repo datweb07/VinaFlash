@@ -30,7 +30,7 @@ public sealed class RateButton : ContentView
         _touch = new TouchArea { Face = _face, Command = new Command(() => { if (Command?.CanExecute(CommandParameter) == true) Command.Execute(CommandParameter); }) };
         Content = _touch;
         Paint();
-        this.OnDesignThemeChanged(Paint);
+        this.OnDesignThemeChanged(Paint, painted: true);
     }
 
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }

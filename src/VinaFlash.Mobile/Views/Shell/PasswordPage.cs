@@ -140,8 +140,10 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
 
     private static Entry Field(string placeholder, Keyboard? keyboard = null, bool password = false)
     {
-        var entry = new Entry { Placeholder = placeholder, IsPassword = password, Keyboard = keyboard ?? Keyboard.Default };
+        var entry = new Entry { ClassId = MauiProgram.SignInField, Placeholder = placeholder, IsPassword = password, Keyboard = keyboard ?? Keyboard.Default };
         entry.SetDynamicResource(StyleProperty, "FormEntryStyle");
+        // Bàn phím tiếng Việt vẫn bỏ dấu trong ô email: "tests" thành "tets", đăng nhập mãi không được
+        if (keyboard == Keyboard.Email) KeyboardLanguage.SetEnglish(entry, true);
         // Trên Android, ô có lời mô tả thì chữ đang gõ được chép vào cây trợ năng: mật khẩu sẽ bị đọc to. Gợi ý trong ô là đủ
         if (!password || !OperatingSystem.IsAndroid()) SemanticProperties.SetDescription(entry, placeholder);
         return entry;

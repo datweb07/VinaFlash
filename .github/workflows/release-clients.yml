@@ -1,6 +1,7 @@
 name: Release Installers (Android, Windows, macOS, iOS, stores)
 
 # Bản phát hành chính thức. Phiên bản lấy từ ApplicationDisplayVersion trong VinaFlash.Mobile.csproj; thẻ git phải trùng.
+# Phát hành riêng Android: chạy tay (Run workflow) và chọn "Chỉ Android". Gắn thẻ thì luôn dựng đủ mọi hệ máy.
 # Thiếu khóa ký thì DỪNG: bản ký khóa khác không cài đè được lên máy người dùng.
 
 on:
@@ -10,6 +11,10 @@ on:
     inputs:
       prerelease:
         description: "Đánh dấu là pre-release"
+        type: boolean
+        default: false
+      only_android:
+        description: "Chỉ Android: Windows, macOS và iOS giữ bản cũ"
         type: boolean
         default: false
 
@@ -181,6 +186,7 @@ jobs:
   build-windows-exe:
     name: Build Windows installer (.exe)
     needs: resolve-version
+    if: ${{ !inputs.only_android }}
     runs-on: windows-latest
     env:
       VERSION: ${{ needs.resolve-version.outputs.version }}
@@ -252,7 +258,7 @@ jobs:
     name: Build Microsoft Store package (.msix)
     needs: resolve-version
     # Tên và nhà phát hành do Partner Center cấp. Chưa đăng ký Store thì bỏ qua, các bản khác vẫn phát hành.
-    if: vars.MSIX_IDENTITY_NAME != '' && vars.MSIX_PUBLISHER != ''
+    if: ${{ !inputs.only_android && vars.MSIX_IDENTITY_NAME != '' && vars.MSIX_PUBLISHER != '' }}
     runs-on: windows-latest
 
     steps:
@@ -288,6 +294,7 @@ jobs:
   build-macos-dmg:
     name: Build macOS (.dmg)
     needs: resolve-version
+    if: ${{ !inputs.only_android }}
     runs-on: macos-26
     timeout-minutes: 75
     env:
@@ -347,6 +354,7 @@ jobs:
   build-ios-unsigned:
     name: Build iOS (.ipa chưa ký, người dùng tự ký)
     needs: resolve-version
+    if: ${{ !inputs.only_android }}
     runs-on: macos-26
     timeout-minutes: 75
     env:
@@ -382,7 +390,7 @@ jobs:
     name: Build App Store package (.ipa) and send to TestFlight
     needs: resolve-version
     # Chỉ chạy khi đã có đủ khóa của Apple. Gửi tới TestFlight, việc nộp duyệt vẫn làm tay trong App Store Connect.
-    if: needs.resolve-version.outputs.appstore == 'true'
+    if: ${{ !inputs.only_android && needs.resolve-version.outputs.appstore == 'true' }}
     runs-on: macos-26
     timeout-minutes: 75
 
@@ -422,7 +430,7 @@ jobs:
   publish-release:
     name: Publish GitHub Release
     needs: [ resolve-version, build-android-apk, build-windows-exe, build-macos-dmg, build-ios-unsigned ]
-    if: ${{ !cancelled() && needs.build-android-apk.result == 'success' && needs.build-windows-exe.result == 'success' }}
+    if: ${{ !cancelled() && needs.build-android-apk.result == 'success' && (inputs.only_android || needs.build-windows-exe.result == 'success') }}
     runs-on: ubuntu-latest
 
     steps:
@@ -438,7 +446,7 @@ jobs:
         run: |
           sha256sum VinaFlash-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          for kind in dmg ipa; do
+          for kind in ${{ inputs.only_android && ' ' || 'dmg ipa' }}; do
             ls *."$kind" >/dev/null 2>&1 || echo "::warning::Bản phát hành này không có tệp .$kind vì phần dựng tương ứng bị hỏng."
           done
 

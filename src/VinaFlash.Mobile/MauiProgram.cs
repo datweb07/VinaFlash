@@ -113,6 +113,7 @@ public static class MauiProgram
         builder.Services.AddTransient<RichContentLibraryViewModel>();
         builder.Services.AddTransient<NotificationSettingsViewModel>();
         builder.Services.AddTransient<AiTutorViewModel>();
+        builder.Services.AddTransient<BongViewModel>();
         builder.Services.AddTransient<PrivacyComplianceViewModel>();
 
         // 4. Đăng ký Views
@@ -149,6 +150,7 @@ public static class MauiProgram
         builder.Services.AddTransient<RichContentLibraryPage>();
         builder.Services.AddTransient<NotificationSettingsPage>();
         builder.Services.AddTransient<AiTutorPage>();
+        builder.Services.AddTransient<BongPage>();
         builder.Services.AddTransient<PrivacyCompliancePage>();
 #if DEBUG || VF_LAB
         builder.Services.AddTransient<Views.DevTools.RewardPlaygroundPage>();
@@ -173,6 +175,8 @@ public static class MauiProgram
                 Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
             handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
         });
+        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("OnlySignInAutofills", (handler, entry) => Autofill(handler.PlatformView, (entry as Entry)?.ClassId == SignInField));
+        Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("OnlySignInAutofills", (handler, _) => Autofill(handler.PlatformView, false));
 
         Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) =>
         {
@@ -182,4 +186,15 @@ public static class MauiProgram
         });
 #endif
     }
+
+    /// <summary>Ô email, mật khẩu: app giữ mật khẩu của điện thoại được phép điền hộ.</summary>
+    internal const string SignInField = "sign-in";
+
+#if ANDROID
+    // App giữ mật khẩu bật bảng gợi ý che mất ô trả lời và ô trò chuyện, nên chỉ mời nó ở trang đăng nhập
+    private static void Autofill(Android.Views.View field, bool wanted)
+    {
+        if (OperatingSystem.IsAndroidVersionAtLeast(26)) field.ImportantForAutofill = wanted ? Android.Views.ImportantForAutofill.Auto : Android.Views.ImportantForAutofill.No;
+    }
+#endif
 }

@@ -1,8 +1,12 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.AiTutor;
 using VinaFlash.Infrastructure.Server.Features;
+using VinaFlash.Infrastructure.Server.Services;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -86,11 +90,76 @@ public sealed class AiTutorController : ControllerBase
         return Ok(result.Value);
     }
 
+    private static readonly JsonSerializerOptions EventJson = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
+
+    /// <summary>
+    /// Như trên nhưng trả lời từng phần ngay khi có (text/event-stream): nét mặt, từng câu, nghĩa, góp ý, gợi ý, từ mới, rồi kết thúc.
+    /// Lỗi trước mẩu đầu tiên vẫn là ProblemDetails với mã trạng thái như endpoint cũ.
+    /// </summary>
+    [HttpPost("sessions/{sessionId:guid}/messages/stream")]
+    [Produces("text/event-stream", "application/problem+json")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> StreamMessage(Guid sessionId, [FromBody] SendAiTutorMessageRequest request)
+    {
+        var ct = HttpContext.RequestAborted;
+        try
+        {
+            var result = await _aiTutorService.StreamMessageAsync(User.GetUserId(), sessionId, request, SendAsync, ct);
+            return result.IsSuccess || Response.HasStarted
+                ? new EmptyResult()
+                : Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: StatusOf(result.ErrorCode));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // Người học đã rời đi
+            return new EmptyResult();
+        }
+
+        async Task SendAsync(AiTutorStreamEvent e)
+        {
+            if (!Response.HasStarted)
+            {
+                Response.ContentType = "text/event-stream; charset=utf-8";
+                // Proxy ở giữa mà gom hay nén thì người học phải đợi cả câu
+                Response.Headers.CacheControl = "no-cache, no-transform";
+                Response.Headers["X-Accel-Buffering"] = "no";
+                HttpContext.Features.Get<IHttpResponseBodyFeature>()?.DisableBuffering();
+            }
+            await Response.WriteAsync($"event: {e.Type}\ndata: {JsonSerializer.Serialize(e, EventJson)}\n\n", ct);
+            await Response.Body.FlushAsync(ct);
+        }
+    }
+
+    /// <summary>Những điều Bông nhớ về mình.</summary>
+    [HttpGet("memory")]
+    [ProducesResponseType(typeof(AiMemoryDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMemory(CancellationToken ct) => Ok(await _aiTutorService.GetMemoryAsync(User.GetUserId(), ct));
+
+    [HttpPut("memory")]
+    [ProducesResponseType(typeof(AiMemoryDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> SetMemory([FromBody] AiMemorySwitchRequest request, CancellationToken ct)
+    {
+        await _aiTutorService.SetMemoryAsync(User.GetUserId(), request.IsOn, ct);
+        return Ok(await _aiTutorService.GetMemoryAsync(User.GetUserId(), ct));
+    }
+
+    [HttpDelete("memory")]
+    [HttpDelete("memory/{memoryId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Forget(Guid? memoryId, CancellationToken ct)
+    {
+        await _aiTutorService.ForgetAsync(User.GetUserId(), memoryId, ct);
+        return NoContent();
+    }
+
     private static int StatusOf(string? code) => code switch
     {
         "AI_TUTOR_DISABLED" or "AI_NETWORK_ERROR" or "AI_TIMEOUT" or "AI_PROVIDER_ERROR" or "AI_GLOBAL_BUDGET_CAP" => StatusCodes.Status503ServiceUnavailable,
         "AI_DAILY_QUOTA_EXCEEDED" => StatusCodes.Status429TooManyRequests,
-        "AI_PLAN_REQUIRED" or "AI_CONSENT_REQUIRED" or FeatureService.ErrorCode => StatusCodes.Status403Forbidden,
+        "AI_BUSY" => StatusCodes.Status409Conflict,
+        "AI_PLAN_REQUIRED" or "AI_CONSENT_REQUIRED" or "AI_BIRTH_YEAR_REQUIRED" or AgeGuard.ErrorCode or FeatureService.ErrorCode => StatusCodes.Status403Forbidden,
         "SESSION_NOT_FOUND" or "EXERCISE_NOT_FOUND" => StatusCodes.Status404NotFound,
         _ => StatusCodes.Status400BadRequest
     };

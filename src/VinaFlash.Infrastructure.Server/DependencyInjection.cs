@@ -142,7 +142,12 @@ public static class DependencyInjection
         services.AddScoped<INotificationService, VinaFlash.Infrastructure.Server.Services.NotificationService>();
         services.Configure<VinaFlash.Infrastructure.Server.Services.AiTutorOptions>(
             configuration.GetSection(VinaFlash.Infrastructure.Server.Services.AiTutorOptions.SectionName));
-        services.AddHttpClient<IAiTutor, VinaFlash.Infrastructure.Server.Services.HttpAiTutorProvider>();
+        services.AddSingleton<VinaFlash.Infrastructure.Server.Services.AiModelBudget>();
+        services.AddSingleton<VinaFlash.Infrastructure.Server.Services.AiTurnGate>();
+        // Giữ đường truyền tới AI mở lâu: bắt tay lại mỗi lượt mất thêm vài trăm mili giây
+        services.AddHttpClient<IAiTutor, VinaFlash.Infrastructure.Server.Services.HttpAiTutorProvider>()
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15), PooledConnectionIdleTimeout = TimeSpan.FromMinutes(10), ConnectTimeout = TimeSpan.FromSeconds(5) })
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
         services.AddScoped<IAiTutorService, VinaFlash.Infrastructure.Server.Services.AiTutorService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAgeGuard, VinaFlash.Infrastructure.Server.Services.AgeGuard>();
         services.AddSingleton<VinaFlash.Application.Interfaces.IEmailSender, VinaFlash.Infrastructure.Server.Services.BrevoEmailSender>();

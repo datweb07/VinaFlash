@@ -47,6 +47,16 @@ public abstract class VfOverlayPage : ContentPage
     /// <summary>true nếu người dùng đồng ý, false nếu đóng hoặc hủy.</summary>
     public Task<bool> Result => _result.Task;
 
+    /// <summary>Đã nằm trên màn hình. Trước lúc đó chưa thấy trong chồng lớp phủ là chuyện bình thường.</summary>
+    public bool IsShown { get; set; }
+
+    /// <summary>Shell đã gỡ lớp này khi chuyển trang: trả lời thay như người dùng bấm hủy, để nơi đang chờ đi tiếp.</summary>
+    public void Abandon()
+    {
+        _closing = true;
+        _result.TrySetResult(false);
+    }
+
     /// <summary>Chỗ đặt thẻ. Vùng trống không nhận chạm để chạm ra ngoài tới được nền mờ.</summary>
     protected Grid Root { get; }
     protected abstract Label Heading { get; }

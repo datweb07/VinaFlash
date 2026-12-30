@@ -13,14 +13,17 @@ public sealed record PrivacyComplianceStatusDto(
     DateTime? DeletionRequestedAtUtc,
     DateTime? ScheduledAnonymizationAtUtc,
     int DeletionGraceDays,
-    string MonetizationStatus);
+    string MonetizationStatus,
+    int AiMinimumAge = 0,
+    bool AiTooYoung = false);
 
 public sealed record UpdateConsentsRequest(
     int? BirthYear,
     bool AcceptCurrentPolicy,
     bool MicrophoneConsentGranted,
     bool AiTutorConsentGranted,
-    bool AnalyticsConsentGranted);
+    bool AnalyticsConsentGranted,
+    string? AiConsentVersion = null);
 
 public sealed record RequestAccountDeletionRequest(
     string? Reason,
@@ -53,7 +56,8 @@ public sealed record UserDataExportDto(
     int FriendshipsCount,
     string PrivacyNoteVi,
     IReadOnlyList<LearnerItemExportDto>? LearnerItems = null,
-    IReadOnlyList<VinaFlash.Application.Learner.FeatureUseDto>? FeatureUses = null);
+    IReadOnlyList<VinaFlash.Application.Learner.FeatureUseDto>? FeatureUses = null,
+    IReadOnlyList<string>? BongMemories = null);
 
 /// <summary>Trí nhớ của Nghé, truyện đang đọc, chuyện thật, sổ làm được.</summary>
 public sealed record LearnerItemExportDto(string Kind, string Key, string Json, DateTime UpdatedAt);

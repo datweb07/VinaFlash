@@ -43,7 +43,7 @@ public partial class StatTile : ContentView
     {
         InitializeComponent();
         ApplyTone();
-        this.OnDesignThemeChanged(ApplyTone);
+        this.OnDesignThemeChanged(ApplyTone, painted: true);
     }
 
     private void ApplyTone()

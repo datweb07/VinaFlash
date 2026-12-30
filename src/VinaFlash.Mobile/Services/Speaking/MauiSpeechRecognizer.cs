@@ -18,6 +18,52 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
 
 #if ANDROID
     private Android.Speech.SpeechRecognizer? _androidRecognizer;
+    private Platforms.Android.AndroidDictation? _dictation;
+
+    public bool HearsVietnamese => true;
+
+    /// <summary>Dừng nghe và giữ lại câu vừa nói. Mặc định của giao diện này là hủy, nên trước đây bấm dừng là mất câu.</summary>
+    public Task StopAsync()
+    {
+        if (_dictation is { } dictation) dictation.Finish();
+        else MainThread.BeginInvokeOnMainThread(() =>
+        {
+            try { _androidRecognizer?.StopListening(); } catch { }
+        });
+        return Task.CompletedTask;
+    }
+
+    public async Task<SpeechRecognitionResult> DictateAsync(Dictation how, CancellationToken ct = default)
+    {
+        var permission = await EnsureMicrophonePermissionAsync();
+        if (!permission.Granted) return new SpeechRecognitionResult(false, string.Empty, "MICROPHONE_PERMISSION_DENIED", permission.Message, permission.DeniedPermanently);
+        if (!IsNativeSpeechSupported) return new SpeechRecognitionResult(false, string.Empty, "SPEECH_SERVICE_UNAVAILABLE", AppStrings.ThietBiChuaBatDichVu);
+        await CancelAsync();
+        var turn = _activeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        // Thu nhỏ app là micro đóng ngay
+        void Leave() => turn.Cancel();
+        _gate.WentToBackground += Leave;
+        using var dictation = _dictation = new Platforms.Android.AndroidDictation(how);
+        try
+        {
+            await Task.Delay(_gate.MillisecondsUntilQuiet(Environment.TickCount64), turn.Token);
+            using var quiet = _gate.Listen();
+            return await dictation.RunAsync(turn.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return new SpeechRecognitionResult(false, string.Empty, "CANCELLED", AppStrings.DaDungNghe);
+        }
+        finally
+        {
+            _gate.WentToBackground -= Leave;
+            if (_dictation == dictation) _dictation = null;
+        }
+    }
+
+    public Task<SpeechRecognitionResult> ReadAloudAsync(string sentence, int timeoutSeconds, Action<double>? onLevel = null, CancellationToken ct = default) =>
+        DictateAsync(new Dictation("en-US", TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 3, 60)), UntilPause: true, OnOpen: () => onLevel?.Invoke(0.05), OnLevel: onLevel,
+            ExpectedWords: sentence.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length), ct);
 #elif WINDOWS
     private Platforms.Windows.Speech.WindowsListener? _listener;
 
@@ -30,6 +76,25 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
     {
         _listener?.Finish();
         return Task.CompletedTask;
+    }
+
+    public async Task<SpeechRecognitionResult> DictateAsync(Dictation how, CancellationToken ct = default)
+    {
+        if (!IsNativeSpeechSupported) return new SpeechRecognitionResult(false, string.Empty, "FALLBACK_MANUAL_INPUT", AppStrings.NhanDangGiongNoiTrucTiep);
+        await CancelAsync();
+        if (await Platforms.Windows.Speech.MicAccess.AskAsync(_dialogService) is { } refused) return refused;
+        var turn = _activeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        void Leave() => turn.Cancel();
+        _gate.WentToBackground += Leave;
+        try
+        {
+            var listener = _listener = new Platforms.Windows.Speech.WindowsListener(_gate);
+            return await listener.DictateAsync(how, turn.Token);
+        }
+        finally
+        {
+            _gate.WentToBackground -= Leave;
+        }
     }
 #endif
 
@@ -83,7 +148,7 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
                 ErrorMessage: AppStrings.ThietBiChuaBatDichVu);
         }
 
-        using var quiet = _gate.Hold();
+        using var quiet = _gate.Listen();
         await CancelAsync();
         _activeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         _activeCts.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 3, 60)));
@@ -212,7 +277,7 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
             return (false, false, AppStrings.BanDaHuyCapQuyenMicro);
         }
 
-        var requested = await MainThread.InvokeOnMainThreadAsync(Permissions.RequestAsync<Permissions.Microphone>);
+        var requested = await _gate.AskingAsync(() => MainThread.InvokeOnMainThreadAsync(Permissions.RequestAsync<Permissions.Microphone>));
         if (requested == PermissionStatus.Granted)
         {
             return (true, false, string.Empty);
@@ -256,8 +321,14 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
             _onRms = onRms;
         }
 
-        public void OnReadyForSpeech(Android.OS.Bundle? @params) { }
-        public void OnBeginningOfSpeech() { }
+        public void OnReadyForSpeech(Android.OS.Bundle? @params)
+        {
+            // Nơi gọi chờ tín hiệu đầu tiên này mới mời nói
+            BongTimes.Ears("ready");
+            _onRms?.Invoke(0.05);
+        }
+
+        public void OnBeginningOfSpeech() => BongTimes.Ears("begin");
         public void OnBufferReceived(byte[]? buffer) { }
         public void OnEndOfSpeech() => _onRms?.Invoke(0.05);
         public void OnEvent(int eventType, Android.OS.Bundle? @params) { }
@@ -281,6 +352,7 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
         public void OnResults(Android.OS.Bundle? results)
         {
             var matches = results?.GetStringArrayList(Android.Speech.SpeechRecognizer.ResultsRecognition);
+            BongTimes.Ears($"results {matches?.FirstOrDefault()}");
             string transcript = (matches is { Count: > 0 } && !string.IsNullOrWhiteSpace(matches[0]))
                 ? matches[0]
                 : _latestPartial;
@@ -295,6 +367,7 @@ public sealed class MauiSpeechRecognizer : ISpeechRecognizer
 
         public void OnError(Android.Speech.SpeechRecognizerError error)
         {
+            BongTimes.Ears($"error {error}");
             if (!string.IsNullOrWhiteSpace(_latestPartial))
             {
                 _tcs.TrySetResult(new SpeechRecognitionResult(true, _latestPartial));

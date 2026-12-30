@@ -10,7 +10,10 @@ namespace VinaFlash.Application.Compliance;
 /// </summary>
 public static partial class PrivacyAndModerationPolicy
 {
-    public const string CurrentPolicyVersion = "2026.1-VN-PDPD";
+    public const string CurrentPolicyVersion = "2026.2-VN-PDPD";
+
+    /// <summary>Đổi lời xin đồng ý AI thì đổi số này: ai đã đồng ý bản cũ sẽ được hỏi lại.</summary>
+    public const string AiConsentVersion = "2026.2-google";
     public const int DefaultDeletionGraceDays = 14;
     public const int MinimumSocialAge = 16;
     public const string RequiredDeletionConfirmPhrase = "XOA TAI KHOAN";
@@ -150,19 +153,19 @@ public static partial class PrivacyAndModerationPolicy
     public static PrivacyPolicyDocumentDto GetPolicyDocument() =>
         new(
             Version: CurrentPolicyVersion,
-            EffectiveDate: "2026-01-01",
+            EffectiveDate: "2026-12-30",
             MonetizationNote: MonetizationStatusNote,
             Sections:
             [
                 new(
                     "1. Dữ liệu cá nhân chúng tôi thu thập",
-                    "VinaFlash chỉ thu thập thông tin tối thiểu để phục vụ việc học: email đăng nhập, tên hiển thị, tiến độ học tập, điểm XP, lịch sử ôn thẻ, phần bạn tự ghi khi học (dạy Nghé, việc sắp tới, sổ làm được) và cài đặt ứng dụng. Mọi dữ liệu nhạy cảm như mật khẩu đều được băm an toàn và không bao giờ ghi nhật ký."),
+                    "VinaFlash chỉ thu thập thông tin tối thiểu để phục vụ việc học: email đăng nhập, tên hiển thị, tiến độ học tập, điểm XP, lịch sử ôn thẻ, phần bạn tự ghi khi học (dạy Nghé, việc sắp tới, sổ làm được), điều Bông nhớ về bạn và cài đặt ứng dụng. Mọi dữ liệu nhạy cảm như mật khẩu đều được băm an toàn và không bao giờ ghi nhật ký."),
                 new(
                     "2. Quyền đồng ý rõ ràng (Micro, AI Gia sư, Phân tích)",
-                    "Bạn có toàn quyền bật/tắt sự đồng ý đối với micro luyện nói, AI Gia sư (mặc định TẮT) và phân tích cải thiện trải nghiệm. Khi bạn đồng ý dùng AI, câu bạn nhắn hoặc nói thành chữ được gửi tới nhà cung cấp AI, không kèm tên hay email. Khi bạn đồng ý phân tích, VinaFlash đếm số lần bạn mở và làm xong từng phần học mới, không kèm nội dung. VinaFlash không nhận bản ghi âm của bạn. Bản thu trong Hộp giọng nói chỉ nằm trên máy của bạn, bạn xóa được bất cứ lúc nào."),
+                    "Bạn có toàn quyền bật/tắt sự đồng ý đối với micro luyện nói, AI Gia sư (mặc định TẮT) và phân tích cải thiện trải nghiệm. Khi bạn đồng ý dùng AI, câu bạn viết hoặc nói thành chữ được gửi tới Google để soạn câu trả lời, kèm trình độ, bài đang học, vài từ bạn sắp quên và những điều Bông nhớ về bạn, không kèm tên hay email. VinaFlash dùng gói miễn phí của Google: Google có thể dùng nội dung đó để cải thiện sản phẩm và có thể có người đọc. Vì vậy đừng kể chuyện riêng. Bạn xem, xóa hoặc tắt trí nhớ của Bông được bất cứ lúc nào. VinaFlash chỉ gửi chữ, không gửi âm thanh; trên Android, việc nhận giọng nói do dịch vụ của máy xử lý và có thể đi qua mạng của họ. Khi bạn đồng ý phân tích, VinaFlash đếm số lần bạn mở và làm xong từng phần học mới, không kèm nội dung. VinaFlash không nhận bản ghi âm của bạn. Bản thu trong Hộp giọng nói chỉ nằm trên máy của bạn, bạn xóa được bất cứ lúc nào."),
                 new(
                     "3. Bảo vệ người học dưới 16 tuổi",
-                    "Tài khoản xác nhận dưới 16 tuổi vẫn học đầy đủ bài học và flashcard, nhưng hệ thống tự động đặt hồ sơ ở chế độ Riêng tư và tắt các tính năng xã hội (bạn bè, bảng tin, quà tặng) và AI Gia sư để đảm bảo an toàn."),
+                    "Tài khoản xác nhận dưới 16 tuổi vẫn học đầy đủ bài học và flashcard, nhưng hệ thống tự động đặt hồ sơ ở chế độ Riêng tư và tắt các tính năng xã hội (bạn bè, bảng tin, quà tặng) và AI để đảm bảo an toàn. Theo quy định của Google, các tính năng AI chỉ dành cho người đã khai năm sinh và đủ 18 tuổi."),
                 new(
                     "4. Quyền xuất dữ liệu và Xóa/Ẩn danh tài khoản",
                     $"Bạn có thể xuất bản sao dữ liệu cá nhân bất cứ lúc nào. Khi gửi yêu cầu xóa tài khoản, bạn có {DefaultDeletionGraceDays} ngày để hủy nếu đổi ý; sau thời hạn này toàn bộ dữ liệu định danh (email, tên, thiết bị, hoạt động xã hội) sẽ được xóa hoặc ẩn danh vĩnh viễn."),

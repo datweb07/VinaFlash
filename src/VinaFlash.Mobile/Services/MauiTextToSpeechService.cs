@@ -34,6 +34,140 @@ public sealed class MauiTextToSpeechService : ITextToSpeechService, IDisposable
 
     public event Action<SpokenPart?>? Speaking;
 
+#if WINDOWS
+    private readonly Lazy<Platforms.Windows.Speech.WindowsVoice> _windows = new();
+#endif
+
+    public double? MouthNow =>
+#if ANDROID
+        _android.IsValueCreated ? _android.Value.MouthNow : null;
+#elif WINDOWS
+        _windows.IsValueCreated ? _windows.Value.MouthNow : null;
+#else
+        null;
+#endif
+
+    public void Prepare(SpeechTurnOptions? voice = null)
+    {
+#if ANDROID
+        // Dựng bộ đọc và nạp giọng mất tới vài giây, làm trước ở luồng phụ
+        _ = Task.Run(() => _android.Value.WarmAsync((float)(voice?.Rate ?? 1), (float)(voice?.Pitch ?? 1)));
+#elif WINDOWS
+        _ = Task.Run(() => _windows.Value.Wake());
+#endif
+    }
+
+    public ISpeechTurn BeginTurn(SpeechTurnOptions options, CancellationToken ct = default) => new Turn(this, options, ct);
+
+    /// <summary>Một lượt nhiều câu. Câu nào tới trước đọc trước, câu sau đã nằm sẵn trong hàng của bộ đọc nên nối liền.</summary>
+    private sealed class Turn : ISpeechTurn
+    {
+        private readonly System.Threading.Channels.Channel<string> _line = System.Threading.Channels.Channel.CreateUnbounded<string>();
+
+        public Turn(MauiTextToSpeechService voice, SpeechTurnOptions options, CancellationToken ct) => Finished = Task.Run(() => voice.RunTurnAsync(_line.Reader, options, ct), CancellationToken.None);
+
+        public Task<bool> Finished { get; }
+
+        public void Say(string sentence) => _line.Writer.TryWrite(sentence.Trim());
+
+        public void End() => _line.Writer.TryComplete();
+    }
+
+    private async Task<bool> RunTurnAsync(System.Threading.Channels.ChannelReader<string> line, SpeechTurnOptions options, CancellationToken ct)
+    {
+        CancellationTokenSource mine;
+        lock (_sync)
+        {
+            _activeCts?.Cancel();
+            _activeCts?.Dispose();
+            mine = _activeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        }
+
+        bool spoke = false;
+        IDisposable? quiet = null;
+        try
+        {
+#if ANDROID
+            var engine = _android.Value;
+            if (await engine.ReadyAsync(mine.Token).ConfigureAwait(false) && engine.Use(options.Language, (float)options.Rate, (float)options.Pitch))
+            {
+                Task last = Task.CompletedTask;
+                try
+                {
+                    await foreach (string sentence in line.ReadAllAsync(mine.Token).ConfigureAwait(false))
+                    {
+                        if (gate.IsListening) return spoke;
+                        quiet ??= gate.Hold();
+                        if (engine.Queue(sentence, flush: !spoke, () => Begin(sentence), (at, length) => Speaking?.Invoke(new SpokenPart(sentence, false, at, length))) is not { } done) break;
+                        last = done;
+                        spoke = true;
+                    }
+
+                    if (spoke) await engine.WaitAsync(last, mine.Token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    bool latest;
+                    lock (_sync) latest = _activeCts is null || _activeCts == mine;
+                    if (latest) engine.Stop();
+                }
+
+                return spoke;
+            }
+#elif WINDOWS
+            if (_windows.Value.Use(options.Language, options.Rate, options.Pitch))
+            {
+                await foreach (string sentence in line.ReadAllAsync(mine.Token).ConfigureAwait(false))
+                {
+                    if (gate.IsListening) return spoke;
+                    quiet ??= gate.Hold();
+                    spoke |= await _windows.Value.QueueAsync(sentence, () => Begin(sentence), (at, length) => Speaking?.Invoke(new SpokenPart(sentence, false, at, length)), mine.Token).ConfigureAwait(false);
+                }
+
+                await _windows.Value.EmptyAsync(mine.Token).ConfigureAwait(false);
+                return spoke;
+            }
+#endif
+            // Máy không có giọng cho tiếng này thì cách chung cũng chỉ đọc bằng giọng sai: để chữ trên màn hình thay lời
+            if (await ResolveLocaleAsync(options.Language).ConfigureAwait(false) is not { } locale || !CodeOf(locale).StartsWith(options.Language[..2], StringComparison.OrdinalIgnoreCase)) return false;
+            await foreach (string sentence in line.ReadAllAsync(mine.Token).ConfigureAwait(false))
+            {
+                if (gate.IsListening) return spoke;
+                quiet ??= gate.Hold();
+                Speaking?.Invoke(new SpokenPart(sentence, false));
+                spoke = true;
+                await TextToSpeech.Default.SpeakAsync(sentence, new SpeechOptions { Pitch = (float)options.Pitch, Rate = (float)options.Rate, Volume = 1, Locale = locale }, mine.Token).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Bị ngắt lời
+#if WINDOWS
+            _windows.Value.Silence();
+#endif
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex); // bộ đọc hỏng: chữ vẫn còn trên màn hình
+        }
+        finally
+        {
+            quiet?.Dispose();
+            bool last;
+            lock (_sync) last = _activeCts is null || _activeCts == mine;
+            if (last) Speaking?.Invoke(null);
+        }
+
+        return spoke;
+    }
+
+    /// <summary>Loa vừa bắt đầu câu này.</summary>
+    private void Begin(string sentence)
+    {
+        BongTimes.Since("sound");
+        Speaking?.Invoke(new SpokenPart(sentence, false));
+    }
+
     public Task SpeakAsync(string text, string languageCode = "en-US", CancellationToken ct = default) => SpeakAsync(text, languageCode, 1f, 1f, ct);
 
     public Task SpeakSlowlyAsync(string text, CancellationToken ct = default) => SpeakAsync(text, "en-US", 0.55f, 1f, ct);

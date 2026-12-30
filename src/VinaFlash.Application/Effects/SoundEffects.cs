@@ -141,7 +141,7 @@ public sealed class SoundMixer(int maxVoices = 3)
 /// <summary>Cổng im lặng: đang đọc mẫu, đang thu âm hoặc app ở nền thì không có hiệu ứng âm thanh nào.</summary>
 public sealed class SoundGate
 {
-    private int _holds, _listening;
+    private int _holds, _listening, _asking;
     private long _soundEndsAt;
     private volatile bool _background;
 
@@ -166,7 +166,21 @@ public sealed class SoundGate
         _background = !active;
         if (active) return;
         Muted?.Invoke();
-        WentToBackground?.Invoke();
+        if (Volatile.Read(ref _asking) == 0) WentToBackground?.Invoke();
+    }
+
+    /// <summary>Đang hỏi quyền: hộp của hệ thống phủ lên làm app tạm dừng, nhưng người dùng chưa rời đi. Không báo thì lượt nghe đầu tiên bị hủy ngay khi vừa cho phép.</summary>
+    public async Task<T> AskingAsync<T>(Func<Task<T>> ask)
+    {
+        Interlocked.Increment(ref _asking);
+        try
+        {
+            return await ask();
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _asking);
+        }
     }
 
     /// <summary>Ghi lại một hiệu ứng vừa kêu, để micro biết phải đợi bao lâu.</summary>

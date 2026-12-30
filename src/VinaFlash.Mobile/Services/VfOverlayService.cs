@@ -19,6 +19,9 @@ public interface IVfOverlayService
     /// <summary>Đóng bảng đáy đang mở, xong khi bảng đã trượt xuống hết.</summary>
     Task CloseSheetAsync();
 
+    /// <summary>Đóng mọi hộp thoại và bảng đáy như khi người dùng bấm hủy. Trả false nếu có lớp đang khóa, khi đó không đóng gì.</summary>
+    Task<bool> CloseAllAsync();
+
     void Toast(string message, ToastTone tone = ToastTone.Success);
 
     /// <summary>Hiện toàn màn hình, mỗi lúc chỉ một màn. Trả về khi người dùng đi tiếp.</summary>
@@ -40,6 +43,28 @@ public sealed class VfOverlayService : IVfOverlayService
     {
         if (_open.OfType<VfSheetPage>().LastOrDefault() is { } sheet) await sheet.CloseAsync(true);
     });
+
+    public Task<bool> CloseAllAsync() => MainThread.InvokeOnMainThreadAsync(async () =>
+    {
+        ForgetLost();
+        if (_open.Any(o => o.IsLocked)) return false;
+        foreach (var page in Enumerable.Reverse(_open).ToList()) await page.CloseAsync(false);
+        return true;
+    });
+
+    /// <summary>
+    /// Lớp phủ bị gỡ mà không qua nút nào trên nó thì vẫn nằm trong danh sách đang mở, và hộp y hệt không bao giờ mở lại:
+    /// bấm nút không thấy gì cho tới khi tắt app.
+    /// </summary>
+    private void ForgetLost()
+    {
+        var stack = Shell.Current?.Navigation.ModalStack;
+        foreach (var page in _open.Where(o => o.IsShown && stack?.Contains(o) != true).ToList())
+        {
+            _open.Remove(page);
+            page.Abandon();
+        }
+    }
 
     public void Toast(string message, ToastTone tone = ToastTone.Success) => MainThread.BeginInvokeOnMainThread(() =>
     {
@@ -98,12 +123,14 @@ public sealed class VfOverlayService : IVfOverlayService
 
     private Task<bool> ShowAsync(VfOverlayPage page) => MainThread.InvokeOnMainThreadAsync(async () =>
     {
+        ForgetLost();
         bool duplicate = _open.Any(o => o.GetType() == page.GetType() && (page is VfSheetPage || o.Key == page.Key));
         if (Shell.Current is null || duplicate) return false;
         _open.Add(page);
         try
         {
             await Shell.Current.Navigation.PushModalAsync(page, animated: false);
+            page.IsShown = true;
             return await FinishAsync(page, page.Result);
         }
         finally

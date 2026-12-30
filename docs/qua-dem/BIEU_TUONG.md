@@ -89,6 +89,20 @@ Cần nghĩa mới thì thêm hình mới, đừng mượn hình cũ.
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_pair.svg" width="32"> | Hai người một máy | `VfIcons.TwoPlayers` |
 | <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_all.svg" width="32"> | Xem tất cả | `VfIcons.SeeAll` |
 
+## Bông
+
+| Hình | Nghĩa | Tên trong mã |
+|---|---|---|
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_bong.svg" width="32"> | Bạn robot Bông | `VfIcons.Bong` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_send_light.svg" width="32"> | Gửi | `VfIcons.SendOnColor` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_voice_on.svg" width="32"> | Bông đang đọc thành tiếng, bấm để tắt | `VfIcons.VoiceOn` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_voice_off.svg" width="32"> | Bông đang im tiếng, bấm để bật | `VfIcons.VoiceOff` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_more.svg" width="32"> | Mở thêm lựa chọn | `VfIcons.More` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_memory.svg" width="32"> | Bông nhớ gì về bạn | `VfIcons.BongMemory` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_new_chat.svg" width="32"> | Trò chuyện mới | `VfIcons.NewChat` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_hands_free.svg" width="32"> | Nói chuyện rảnh tay | `VfIcons.HandsFree` |
+| <img src="../../src/VinaFlash.Mobile/Resources/Images/ic_hear_vi.svg" width="32"> | Micro nghe tiếng Việt | `VfIcons.HearVietnamese` |
+
 ## Tài khoản và trang phục
 
 | Hình | Nghĩa | Tên trong mã |

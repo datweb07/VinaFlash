@@ -42,16 +42,32 @@ public static class DesignTheme
         Repaint();
     }
 
+    private static int _version;
+
     private static void Repaint()
     {
+        _version++;
         // Chép ra trước: vẽ lại có thể dựng thêm component và ghi vào danh sách
         foreach (var repaints in Listeners.Shown()) repaints.ForEach(repaint => repaint());
     }
 
     /// <summary>Vẽ lại khi giao diện đổi. View đang ẩn thì được vẽ lại lúc hiện ra.</summary>
-    public static void OnDesignThemeChanged(this VisualElement view, Action repaint)
+    /// <param name="painted">
+    /// View đã tự tô lúc dựng: chỉ tô lại khi giao diện thật sự đổi. Tô thêm một lần lúc hiện ra làm mỗi trang mở chậm gần gấp đôi trên máy yếu.
+    /// </param>
+    public static void OnDesignThemeChanged(this VisualElement view, Action repaint, bool painted = false)
     {
-        Listeners.Of(view).Add(repaint);
-        view.Loaded += (_, _) => repaint();
+        int seen = painted ? _version : -1;
+        Listeners.Of(view).Add(Paint);
+        view.Loaded += (_, _) =>
+        {
+            if (!painted || seen != _version) Paint();
+        };
+
+        void Paint()
+        {
+            seen = _version;
+            repaint();
+        }
     }
 }

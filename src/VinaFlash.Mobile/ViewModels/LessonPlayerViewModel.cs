@@ -437,6 +437,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             (_jar, _charged) = (pass.Energy, pass.Charged);
 
             if (_lesson.Exercises.Any(e => e.Type == ExerciseType.Speaking) && _appPreferences.SpeakingEnabled) _speechRecognizer.Prepare();
+            if (OperatingSystem.IsAndroid()) _tts.Prepare();
             LessonTitle = _lesson.Title;
             Title = _lesson.Title;
             _currentIndex = 0;
@@ -723,7 +724,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
 
         if (IsSpeakingListening)
         {
-            if (HeardWords.WordsOnly)
+            if (HeardWords.StopKeepsWords)
             {
                 // Lượt nghe đang chạy tự chấm phần đã nghe rồi tự dọn
                 await _speechRecognizer.StopAsync();
@@ -751,16 +752,16 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
         SpeakingWaveform.ReduceMotion = _reduceMotion.IsReduceMotionEnabled;
         SpeakingWaveform.IsListening = true;
         int seconds = _speakingPayload.MaxDurationSeconds;
-        bool open = !HeardWords.WordsOnly;
+        bool open = !HeardWords.TellsWhenOpen;
         if (open) StartSpeakingCountdown(seconds);
         else SpeakingCountdownText = AppStrings.DangMoMicro;
 
         try
         {
-            var stt = await _speechRecognizer.RecognizeOnceAsync(
-                locale: "en-US",
-                timeoutSeconds: seconds,
-                onRmsLevelChanged: level =>
+            var stt = await _speechRecognizer.ReadAloudAsync(
+                _speakingPayload.TargetSentence,
+                seconds,
+                level =>
                 {
                     MainThread.BeginInvokeOnMainThread(() =>
                     {

@@ -162,6 +162,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
             () =>
             {
                 var entry = new Entry { Placeholder = AppStrings.TenNguoiDungHoacMaKet, Text = _query, MaxLength = 40, ReturnType = ReturnType.Search };
+                KeyboardLanguage.SetEnglish(entry, true); // tên người dùng không có dấu
                 entry.TextChanged += (_, e) => _query = e.NewTextValue ?? string.Empty;
                 entry.Completed += (_, _) => Safely.Run(() => SearchAsync());
                 return Card(entry, Action(AppStrings.Tim, SearchAsync));
