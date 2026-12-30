@@ -1,8 +1,10 @@
+using System.Data.Common;
 using VinaFlash.Infrastructure.Server.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,7 +45,12 @@ public class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
 
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        if (_postgres is null) await db.Database.EnsureCreatedAsync();
+        if (_postgres is null)
+        {
+            await db.Database.EnsureCreatedAsync();
+            // WAL cho phép đọc/ghi đồng thời không chặn nhau khi nhiều yêu cầu chạy song song trong test
+            await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
+        }
         await RoleSeeder.SeedRolesAsync(Services);
         await VinaFlash.Infrastructure.Server.Persistence.Seed.SampleCourseSeeder.SeedAsync(Services);
         await VinaFlash.Infrastructure.Server.Persistence.Seed.ShopSeeder.SeedAsync(Services);
@@ -71,13 +78,16 @@ public class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
         await _connection.DisposeAsync();
         await base.DisposeAsync();
         SqliteConnection.ClearAllPools();
-        try
+        foreach (string suffix in new[] { "", "-wal", "-shm", "-journal" })
         {
-            File.Delete(_sqlitePath);
-        }
-        catch (IOException)
-        {
-            // Hệ điều hành còn giữ file thì để thư mục tạm tự dọn
+            try
+            {
+                File.Delete(_sqlitePath + suffix);
+            }
+            catch (IOException)
+            {
+                // Hệ điều hành còn giữ file thì để thư mục tạm tự dọn
+            }
         }
     }
 
@@ -108,9 +118,39 @@ public class VinaFlashApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
 
             services.AddDbContext<AppDbContext>(options =>
             {
-                if (_postgres is null) options.UseSqlite(_connection.ConnectionString);
-                else options.UseNpgsql(_postgres, npgsql => npgsql.EnableRetryOnFailure());
+                if (_postgres is null)
+                {
+                    options.UseSqlite(_connection.ConnectionString)
+                        .AddInterceptors(SqliteBusyTimeoutInterceptor.Instance);
+                }
+                else
+                {
+                    options.UseNpgsql(_postgres, npgsql => npgsql.EnableRetryOnFailure());
+                }
             });
         });
+    }
+
+    /// <summary>
+    /// Đặt PRAGMA busy_timeout ở tầng SQLite gốc cho mọi kết nối mở ra: Default Timeout của Microsoft.Data.Sqlite
+    /// không bọc hết bước xả reader (SqliteDataRecord.Dispose / NextResult), nên hai kết nối ghi cùng lúc dễ dính Error 5.
+    /// </summary>
+    private sealed class SqliteBusyTimeoutInterceptor : DbConnectionInterceptor
+    {
+        public static readonly SqliteBusyTimeoutInterceptor Instance = new();
+
+        public override void ConnectionOpened(DbConnection connection, ConnectionEndEventData eventData)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "PRAGMA busy_timeout = 30000;";
+            cmd.ExecuteNonQuery();
+        }
+
+        public override async Task ConnectionOpenedAsync(DbConnection connection, ConnectionEndEventData eventData, CancellationToken cancellationToken = default)
+        {
+            await using var cmd = connection.CreateCommand();
+            cmd.CommandText = "PRAGMA busy_timeout = 30000;";
+            await cmd.ExecuteNonQueryAsync(cancellationToken);
+        }
     }
 }

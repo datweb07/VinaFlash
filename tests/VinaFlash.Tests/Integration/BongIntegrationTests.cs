@@ -291,9 +291,18 @@ public sealed class BongIntegrationTests : IClassFixture<BongApiFactory>, IAsync
         _factory.Google.Plan["a"] = Gem.Held;
         var (me, session) = await StartAsync();
         using var res = await PostAsync(me, session.Id, "Hi");
+        using var reader = new StreamReader(await res.Content.ReadAsStreamAsync());
+        var body = new StringBuilder();
+        string? line;
+        while ((line = await reader.ReadLineAsync()) is not null)
+        {
+            body.AppendLine(line);
+            if (line.Contains("Hello there!")) break;
+        }
         await SetAsync(AiTutorPolicyAndGuardEngine.EmergencyDisabledKey, "true");
         _factory.Google.Release.SetResult();
-        var got = Parse(await res.Content.ReadAsStringAsync());
+        body.Append(await reader.ReadToEndAsync());
+        var got = Parse(body.ToString());
         got.Count(e => e.Type == "say").Should().Be(1);
         got[^1].Code.Should().Be("AI_TUTOR_DISABLED");
         using var after = await PostAsync(me, session.Id, "Hi");
