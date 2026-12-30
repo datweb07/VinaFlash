@@ -30,8 +30,15 @@ public sealed class RecordedVoiceTests
     [Fact]
     public async Task ALineWithAFile_PlaysIt_AndLightsEachWord()
     {
-        _player.Length = 120;
-        await Voice().SpeakAsync(" Good Morning ");
+        // Tệp giả hết sau khi từ cuối đã sáng. Hẹn giờ cho cả hai thì máy bận có khi báo hết tệp trước
+        var lastWord = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var voice = Voice();
+        voice.Speaking += part =>
+        {
+            if (part is { Start: 5 }) lastWord.TrySetResult();
+        };
+        _player.Until = lastWord.Task;
+        await voice.SpeakAsync(" Good Morning ").WaitAsync(TimeSpan.FromSeconds(20));
         _player.Played.Should().Equal("gm-n");
         _device.Said.Should().BeEmpty();
         _parts.Should().Equal(new SpokenPart("Good Morning", false), new SpokenPart("Good Morning", false, 0, 4), new SpokenPart("Good Morning", false, 5, 7), null);
@@ -169,6 +176,7 @@ public sealed class RecordedVoiceTests
         public SemaphoreSlim Started { get; } = new(0);
         public int Length, Now, Most;
         public bool Fail, FailAfterStart;
+        public Task Until = Task.CompletedTask;
 
         public async Task<bool> PlayAsync(string file, Action started, CancellationToken ct)
         {
@@ -182,6 +190,7 @@ public sealed class RecordedVoiceTests
                 Started.Release();
                 if (Fail) throw new InvalidOperationException("hỏng");
                 await Task.Delay(Length, ct);
+                await Until.WaitAsync(ct);
                 return true;
             }
             finally
