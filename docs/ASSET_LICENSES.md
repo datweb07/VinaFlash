@@ -127,3 +127,25 @@ Ghi công trong app: Cài đặt, Giấy phép nguồn mở.
 | Giọng của Bông | Không có tệp | Bộ đọc có sẵn của Android và Windows |
 
 Bản này không thêm thư viện, phông chữ hay hình lấy từ ngoài. Không tệp nào trong thư mục `robot/` nằm trong bản cài hay ảnh Docker.
+
+## Công cụ nối qua MCP (30/12/2026)
+
+Chỉ dùng lúc làm app. Không thứ nào nằm trong app.
+
+| Tên | Giấy phép | Ghi chú |
+|---|---|---|
+| Blender 5.3.1 | GPL-3.0-or-later | Giấy phép áp cho phần mềm, không áp cho ảnh kết xuất ra |
+
+## Giọng đọc, tranh và hình mới (30/12/2026, chưa phát hành)
+
+| Tên | Tệp | Nguồn, giấy phép, đã sửa gì |
+|---|---|---|
+| Giọng đọc tiếng Anh, 1.040 bản đọc | `Resources/Raw/voice/*.aac`, `index.json` | Đọc bằng [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), © hexgrad, Apache 2.0. Dựng bằng `tools/voice/build.py`: cắt khoảng lặng, chỉnh độ to, nén AAC 28 kbps |
+| 112 tranh minh họa từ và bìa truyện | `Resources/Raw/pictures/*.png`, `pictures.json` | [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) bản phẳng, © Microsoft, MIT. Dựng bằng `tools/pictures/build.py`: đổi SVG sang PNG, ghép vài hình trên nền màu cho bìa truyện |
+| Năm hình đất nặn: rương đóng, rương mở, cúp, kim cương, ngọn lửa | `web/admin/public/clay/*.webp`, `src/VinaFlash.Mobile/Resources/Clay/*.webp` (chỉ vào bản phòng thử) | Dựng bằng mã của dự án, `tools/3d/build.py`, kết xuất bằng Blender. Ảnh kết xuất thuộc dự án |
+| Ba hoạt ảnh: ví nhận kim cương, khiên giữ chuỗi, sách truyện mở | `Resources/Raw/anim/wallet.json`, `shield.json`, `storybook.json` | Tự vẽ trong dự án, `tools/animation` |
+| Bốn tiếng thử: mở rương, lên hạng, mốc chuỗi, bài hoàn hảo | `docs/mcp/am-thu/*.ogg`, chưa vào app | Tạo bằng mã của dự án, `tools/audio/trial.py` |
+
+Công cụ chỉ dùng lúc dựng, không nằm trong app: `kokoro-onnx` 0.7.0 (MIT), espeak-ng (GPL 3, chỉ đổi chữ sang âm), mô hình Vosk `small-en-us-0.15` để nghe kiểm (Apache 2.0), `resvg_py` 0.6.0 (MIT), FFmpeg.
+
+Ghi công trong app: Cài đặt, Giấy phép nguồn mở (Kokoro-82M, Fluent Emoji).

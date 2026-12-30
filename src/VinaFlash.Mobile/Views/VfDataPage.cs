@@ -328,13 +328,9 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         foreach (var (key, text) in items)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-            grid.Add(new OutlinedButton
-            {
-                Text = text,
-                IsCompact = true,
-                Tone = key == selected ? ComponentTone.Accent : ComponentTone.Neutral,
-                Command = new Command(() => select(key))
-            }, grid.ColumnDefinitions.Count - 1);
+            var item = new OutlinedButton { Text = text, IsCompact = true, Command = new Command(() => select(key)) };
+            item.Pick(key == selected);
+            grid.Add(item, grid.ColumnDefinitions.Count - 1);
         }
 
         return grid;

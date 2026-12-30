@@ -56,6 +56,11 @@ appsettings.Development.json
 appsettings.Local.json
 secrets.json
 
+# Riêng từng máy khi dùng Claude Code và MCP
+.claude/settings.local.json
+.playwright-mcp/
+__pycache__/
+
 # OS files
 .DS_Store
 Thumbs.db
@@ -85,3 +90,5 @@ BundleArtifacts/
 
 # Gói nộp Store và gói thử
 /dist/
+
+.claude/

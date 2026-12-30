@@ -102,6 +102,23 @@ internal sealed class WindowsVoice
         }
     }
 
+    /// <summary>Phát ngay một đoạn đã có sẵn sóng âm, bỏ mọi câu đang chờ.</summary>
+    public void Queue(short[] samples, int rate, Action started)
+    {
+        Silence();
+        var clip = new Clip(samples, rate, started, [], (_, _) => { });
+        clip.Mouth.Start(rate, 1);
+        clip.Mouth.Add(samples);
+        lock (_sync)
+        {
+            _rate = rate;
+            _clips.AddLast(clip);
+            _last = clip.Done.Task;
+        }
+
+        Wake();
+    }
+
     /// <summary>Chờ mọi câu trong hàng đọc xong.</summary>
     public Task EmptyAsync(CancellationToken ct)
     {
@@ -244,7 +261,7 @@ internal sealed class WindowsVoice
     }
 
     /// <summary>Lấy mẫu và tần số từ tệp WAV trong bộ nhớ, bỏ khoảng lặng dài mà bộ đọc hay chèn ở cuối câu.</summary>
-    private static (short[] Samples, int Rate) Read(byte[] wav)
+    internal static (short[] Samples, int Rate) Read(byte[] wav)
     {
         int rate = 16000;
         for (int at = 12; at + 8 <= wav.Length;)

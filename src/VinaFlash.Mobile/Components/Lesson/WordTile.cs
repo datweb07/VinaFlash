@@ -21,6 +21,7 @@ public sealed class WordTile : Grid
     {
         HeightRequest = Face + DesignTokens.SizeBorder;
         MinimumWidthRequest = 52;
+        AutomationId = "the_WordTile";
         BackgroundColor = Colors.Transparent;
         _tap.Tapped += (_, _) => Tapped?.Invoke(this, EventArgs.Empty);
         this.SetBinding(SemanticProperties.DescriptionProperty, static (WordTokenItem w) => w.Word);

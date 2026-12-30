@@ -15,10 +15,19 @@ if EXE.exists():  # thiếu -p:VfDev=true thì app thử mở nhầm dữ liệu
     assert b"VinaFlashDev" in EXE.with_suffix(".dll").read_bytes(), "Đây không phải bản Dev: build lại với -p:VfDev=true"
 
 
+_may = []  # một PowerShell sống suốt buổi thử: mở mới cho mỗi lần bấm thì chậm gấp mấy lần
+
+
 def ui(*args):
-    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(Path(__file__).with_name("win.ps1")), *args],
-                       capture_output=True)
-    return r.stdout.decode("utf-8", "replace").splitlines()
+    if not _may or _may[0].poll() is not None:
+        _may[:] = [subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(Path(__file__).with_name("win.ps1")), "may"],
+                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace")]
+    _may[0].stdin.write(json.dumps([*args, "", ""][:3]) + "\n")
+    _may[0].stdin.flush()
+    out = []
+    while (line := _may[0].stdout.readline()) and line.strip() != "HET":
+        out.append(line.rstrip("\r\n"))
+    return out
 
 
 def words():
@@ -63,29 +72,43 @@ def start(clear=False):
     if clear and DATA.exists():
         shutil.rmtree(DATA)
     subprocess.Popen([str(EXE)], cwd=EXE.parent, creationflags=0x00000008)
-    time.sleep(8)
+    end = time.time() + 25
+    while len(words()) < 4 and time.time() < end:
+        time.sleep(0.3)
+    time.sleep(1.5)
 
 
 def lesson(name):
     exercises = answers()[name]
     for i, ex in enumerate(exercises, 1):
         seen(f"{i} / {len(exercises)}")
-        p, kind = ex["payload"], ex["type"]
-        if kind in ("MultipleChoice", "ListenChoose"):
-            press(p["options"][p["correctIndex"]])
-        elif kind == "WordOrder":
-            for w in p["correctTokens"]:
-                press(w, 0.3)
-        elif kind == "MatchPairs":
-            for pair in p["pairs"]:
-                press(pair["left"], 0.2), press(pair["right"], 0.4)
-        elif p.get("choices"):
-            press(p["acceptedAnswers"][0])
-        else:
-            ui("set", "0", (p.get("acceptedAnswers") or [p.get("ttsText")])[0])
-        press("Kiểm tra") if "Kiểm tra" in words() else None
-        seen("Tiếp tục")
-        press("Tiếp tục")
+        tra_loi(ex)
+
+
+def tra_loi(ex):
+    p, kind = ex["payload"], ex["type"]
+    if kind in ("MultipleChoice", "ListenChoose"):
+        press(p["options"][p["correctIndex"]])
+    elif kind == "WordOrder":
+        for w in p["correctTokens"]:
+            press(w, 0.3)
+    elif kind == "MatchPairs":
+        for pair in p["pairs"]:
+            press(pair["left"], 0.2), press(pair["right"], 0.4)
+    elif p.get("choices"):
+        press(p["acceptedAnswers"][0])
+    else:
+        ui("set", "0", (p.get("acceptedAnswers") or [p.get("ttsText")])[0])
+    press("Kiểm tra") if "Kiểm tra" in words() else None
+    seen("Tiếp tục")
+    press("Tiếp tục")
+
+
+def later(times=3):
+    """Lời mời bật thông báo, tạo tài khoản… không phải lần nào cũng hiện."""
+    for _ in range(times):
+        if "Để sau" in words():
+            press("Để sau", 1.5)
 
 
 if __name__ == "__main__":
@@ -96,7 +119,7 @@ if __name__ == "__main__":
     case("W02", S, "khách", "Đủ 8 dạng câu", "làm đúng hết", "Hiện kết quả",
          lambda: (lesson("Bài 1: Chào hỏi & Giới thiệu"), seen("Độ chính xác"))[1])
     case("W03", S, "đã học", "Mở lại app", "tắt rồi mở", "Vào thẳng trang Học, còn tiến độ",
-         lambda: (start(), press("Để sau", 3), press("Để sau", 3), start(), seen("Chương 1", "bài đang học"))[4])
+         lambda: (start(), later(), start(), seen("Chương 1", "bài đang học"))[3])
     for code, name in (("W04", "Luyện tập"), ("W05", "Nhiệm vụ"), ("W06", "Giải đấu"), ("W07", "Bạn bè")):
         case(code, S, "khách", f"Tab {name}", "bấm", "Mở được trang", lambda: (press(f"Tab {name}", 2), check(name in words(), " ¦ ".join(words()[5:30])))[1])
 

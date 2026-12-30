@@ -1620,7 +1620,11 @@ Bấm dừng lúc luyện nói thì app vẫn chấm phần bạn vừa đọc.<
   <data name="BacGiongKhac" xml:space="preserve"><value>Giọng vùng khác</value></data>
   <data name="BacOn" xml:space="preserve"><value>Giữa quán ồn</value></data>
   <data name="KhongCoGiongVung" xml:space="preserve"><value>Máy này chưa có giọng Anh, Úc hay Ấn nên bỏ qua bậc đó.</value></data>
-  <data name="DayLaGiongMay" xml:space="preserve"><value>Các câu do giọng đọc của máy nói, không phải người thật.</value></data>
+  <data name="GiongDoc" xml:space="preserve"><value>Giọng đọc</value></data>
+  <data name="GiongTuNhien" xml:space="preserve"><value>Giọng tự nhiên</value></data>
+  <data name="GiongCuaMay" xml:space="preserve"><value>Giọng của máy</value></data>
+  <data name="GiongDocMoTa" xml:space="preserve"><value>Giọng tự nhiên có sẵn cho các bài trong khóa học. Câu khác và lời của Bông vẫn dùng giọng của máy.</value></data>
+  <data name="DayLaGiongMay" xml:space="preserve"><value>Các câu do giọng máy đọc, không phải người thật.</value></data>
   <data name="BatDauNghe" xml:space="preserve"><value>Bắt đầu nghe</value></data>
   <data name="NguoiTaNoiGi" xml:space="preserve"><value>Người ta nói gì?</value></data>
   <data name="NgheTotToiFormat" xml:space="preserve"><value>Bạn nghe tốt tới bậc {0}, {1}</value></data>
@@ -1645,6 +1649,9 @@ Bấm dừng lúc luyện nói thì app vẫn chấm phần bạn vừa đọc.<
   <data name="HopGiongNoiRiengTu" xml:space="preserve"><value>Bản thu chỉ nằm trên máy này, không tải lên đâu cả. Gỡ app là mất, nên bạn muốn giữ lâu thì bấm Lưu ra ngoài.</value></data>
   <data name="ThuGiong" xml:space="preserve"><value>Thu giọng</value></data>
   <data name="KhongCanDau" xml:space="preserve"><value>Không cần đâu</value></data>
+  <data name="HuyHieuTiepTheo" xml:space="preserve"><value>Huy hiệu tiếp theo</value></data>
+  <data name="MoSauNgayFormat" xml:space="preserve"><value>Thu khi học được {0} ngày</value></data>
+  <data name="SanSangThu" xml:space="preserve"><value>Sẵn sàng thu, dài 20 giây</value></data>
   <data name="NgayDauTien" xml:space="preserve"><value>Ngày đầu tiên</value></data>
   <data name="NgayThuFormat" xml:space="preserve"><value>Ngày {0}</value></data>
   <data name="ThuTiepSauFormat" xml:space="preserve"><value>Còn {0} ngày nữa thì thu lần tiếp theo.</value></data>

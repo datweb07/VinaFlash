@@ -25,14 +25,32 @@ public sealed class CanDoPage : RoundPage
         Progress(0, 0);
         var rows = await _book.ListAsync();
         int real = await _book.RealUsesAsync();
-        var views = new List<View> { Styled(string.Format(AppStrings.SoLamDuocMoTaFormat, rows.Count(r => r.Level >= CanDoLevel.InApp), real), "VfHeading") };
-        if (real > 0) views.Add(new OutlinedButton { Text = AppStrings.KhoeAnh, Tone = ComponentTone.Accent, Command = Safely.Command(() => StreakShareCard.ShareUsesAsync(real)) });
+        int can = rows.Count(r => r.Level >= CanDoLevel.InApp);
+        var summary = new VerticalStackLayout
+        {
+            Spacing = DesignTokens.Space12,
+            Children =
+            {
+                Styled(string.Format(AppStrings.SoLamDuocMoTaFormat, can, real), "VfHeading"),
+                new VfProgressBar { Progress = rows.Count == 0 ? 0 : (double)can / rows.Count, Tone = ComponentTone.Success },
+                Styled($"{can} / {rows.Count}", "VfCaption")
+            }
+        };
+        var views = new List<View> { new SurfaceCard { Content = summary } };
+        if (real > 0) summary.Add(new OutlinedButton { Text = AppStrings.KhoeAnh, Tone = ComponentTone.Accent, Command = Safely.Command(() => StreakShareCard.ShareUsesAsync(real)) });
         foreach (var level in new[] { CanDoLevel.InLife, CanDoLevel.InApp, CanDoLevel.Learned, CanDoLevel.None })
         {
             var group = rows.Where(r => r.Level == level).ToList();
             if (group.Count == 0) continue;
             views.Add(new SectionHeader { Title = Name(level) });
-            views.AddRange(group.Select(Card));
+            var list = new VerticalStackLayout();
+            foreach (var row in group)
+            {
+                if (list.Count > 0) list.Add(new BoxView { HeightRequest = 2, Color = ThemeTokenHelper.Themed("Border") });
+                list.Add(Card(row));
+            }
+
+            views.Add(new SurfaceCard { CardPadding = new Thickness(DesignTokens.Space12, 0), Content = list });
         }
 
         Show([.. views]);
@@ -43,11 +61,19 @@ public sealed class CanDoPage : RoundPage
         CanDoLevel.InLife => AppStrings.DaDungNgoaiDoi, CanDoLevel.InApp => AppStrings.LamDuocTrongApp, CanDoLevel.Learned => AppStrings.MucDaHoc, _ => AppStrings.ChuaHocToi
     };
 
+    private static string Icon(CanDoLevel level) => level switch
+    {
+        CanDoLevel.InLife => VfIcons.RealUse, CanDoLevel.InApp => VfIcons.Done, CanDoLevel.Learned => VfIcons.Guide, _ => VfIcons.CanDo
+    };
+
     private View Card(CanDoRow row)
     {
         string state = row.Uses > 0 ? string.Format(AppStrings.DaDungLanFormat, row.Uses) : row.Item.Example;
-        var text = new VerticalStackLayout { Padding = new Thickness(0, DesignTokens.Space8), Children = { Styled(row.Item.Title, "VfHeading"), Styled(state, "VfCaption") } };
-        return VfComponent.Touchable(text, $"{row.Item.Title}. {Name(row.Level)}. {state}", () => Safely.Run(() => OpenAsync(row)));
+        var line = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = DesignTokens.Space12, Padding = new Thickness(0, DesignTokens.Space12) };
+        line.Add(new Image { Source = Icon(row.Level), WidthRequest = 28, HeightRequest = 28, Opacity = row.Level == CanDoLevel.None ? 0.4 : 1, VerticalOptions = LayoutOptions.Center });
+        line.Add(new VerticalStackLayout { VerticalOptions = LayoutOptions.Center, Children = { Styled(row.Item.Title, "VfHeading"), Styled(state, "VfCaption") } }, 1);
+        line.Add(new Image { Source = VfIcons.Open, WidthRequest = 18, HeightRequest = 18, VerticalOptions = LayoutOptions.Center }, 2);
+        return VfComponent.Touchable(line, $"{row.Item.Title}. {Name(row.Level)}. {state}", () => Safely.Run(() => OpenAsync(row)));
     }
 
     private async Task OpenAsync(CanDoRow row)

@@ -31,6 +31,9 @@ public sealed class SubmitLessonAttemptRequestValidator : AbstractValidator<Subm
 
         RuleFor(x => x.DurationSeconds)
             .InclusiveBetween(1, 7200).WithMessage("Thời gian hoàn thành bài học không hợp lệ (1 - 7200 giây).");
+
+        RuleFor(x => x.MissedExerciseIds)
+            .Must(ids => ids is null || ids.Count <= 200).WithMessage("Danh sách câu sai quá dài.");
     }
 }
 

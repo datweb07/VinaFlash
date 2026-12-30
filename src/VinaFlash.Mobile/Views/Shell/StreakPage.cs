@@ -81,7 +81,8 @@ public sealed class StreakPage : VfPage
 
         // Đã học hôm nay thì lửa cháy nhẹ, chưa học thì xám và đứng yên
         var flame = new VfLottieView("flame") { WidthRequest = 170, HeightRequest = 170, HorizontalOptions = LayoutOptions.Center };
-        Body.Add(flame);
+        var hero = new Grid { HorizontalOptions = LayoutOptions.Center, Children = { flame } };
+        Body.Add(hero);
         Body.Add(Centered(string.Format(AppStrings.StreakDays, streak), "VfDisplay"));
         var note = Centered(studiedToday ? AppStrings.TuyetHomNayDaGiuDuoc : AppStrings.HocMotBaiDeGiuChuoi, "VfBody");
         Body.Add(note);
@@ -91,7 +92,7 @@ public sealed class StreakPage : VfPage
         {
             // Ghi nhớ trước khi diễn: mỗi lần dùng khiên chỉ báo đúng một lần
             preferences.LastFreezeShown = frozen;
-            _ = ThawAsync(flame, note, studiedToday);
+            _ = GuardAsync(hero, flame, note, studiedToday);
         }
         else
         {
@@ -196,21 +197,26 @@ public sealed class StreakPage : VfPage
         else flame.Hold("idle_off");
     }
 
-    /// <summary>Khiên vừa cứu chuỗi: lửa đóng băng, băng nứt vỡ, lửa cháy lại.</summary>
-    private static async Task ThawAsync(VfLottieView flame, Label note, bool lit)
+    /// <summary>Khiên vừa cứu chuỗi: gió thổi lửa rạp xuống, khiên áp vào chắn, lửa đứng thẳng lại.</summary>
+    private static async Task GuardAsync(Grid hero, VfLottieView flame, Label note, bool lit)
     {
         string usual = note.Text;
         note.Text = AppStrings.KhienDaGiuChuoi;
         SemanticScreenReader.Default.Announce(note.Text);
-        await flame.ReadyAsync();
-        var thaw = flame.PlayAsync("thaw");
-        await Motion.Delay(1033); // khung 62: băng vỡ
+        var shield = new VfLottieView("shield") { WidthRequest = 170, HeightRequest = 170 };
+        flame.Opacity = 0;
+        hero.Add(shield);
+        await shield.ReadyAsync();
+        var guard = shield.PlayAsync("guard");
+        await Motion.Delay(717); // khung 43: khiên áp vào
         Service<ISoundEffectService>().Play(SoundEffect.StreakIgnite);
         Service<IHapticFeedbackService>().Play(HapticEffect.Milestone);
-        await thaw;
+        await guard;
         await Task.Delay(1200);
         await Motion.FadeSwap(note, () => note.Text = usual);
         Rest(flame, lit);
+        await Task.WhenAll(Motion.Fade(shield, 0), Motion.Fade(flame, 1));
+        hero.Remove(shield);
     }
 
     private View TabButton(string text, bool selected, bool friends) => new OutlinedButton

@@ -151,6 +151,8 @@ public sealed class BongIntegrationTests : IClassFixture<BongApiFactory>, IAsync
     {
         _factory.Google.Plan["a"] = Gem.Error500;
         var (me, session) = await StartAsync();
+        // Test tua đồng hồ hơn một giờ: bắt đầu từ sáng sớm California để không bước qua nửa đêm, lúc sổ sang ngày mới
+        _factory.Clock.Offset = AiModelBudget.NextDay(DateTime.UtcNow).AddHours(1) - DateTime.UtcNow;
         foreach (int minutes in new[] { 2, 8, 30, 30 })
         {
             await TalkAsync(me, session.Id, "Hi");

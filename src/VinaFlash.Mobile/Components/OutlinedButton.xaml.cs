@@ -1,3 +1,4 @@
+using VinaFlash.Mobile.Resources.Strings;
 using System.Windows.Input;
 using VinaFlash.Application.Services;
 
@@ -151,5 +152,12 @@ public partial class OutlinedButton : ContentView
         ShadowLayer.HeightRequest = faceHeight;
         ShadowLayer.BackgroundColor = toneBorder;
         ShadowLayer.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(radius) };
+    }
+
+    /// <summary>Nút trong một nhóm chọn một: màu cho người nhìn, chữ "đang chọn" cho người nghe trình đọc màn hình.</summary>
+    public void Pick(bool selected)
+    {
+        Tone = selected ? ComponentTone.Accent : ComponentTone.Neutral;
+        SemanticProperties.SetDescription(this, selected ? Text + AppStrings.DangChon : Text);
     }
 }

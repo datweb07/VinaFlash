@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: N; src: url(../../src/VinaFlash.Mobile/Resources/Fonts/Nunito-Black.ttf); }
+  @font-face { font-family: B; src: url(../../src/VinaFlash.Mobile/Resources/Fonts/Nunito-Bold.ttf); }
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #fff; color: #3c3c3c; font-family: N; overflow: hidden; width: 100vw; height: 100vh; position: relative; }
+  section { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; visibility: hidden; }
+  h1 { line-height: 1.12; text-wrap: balance; }
+  p { font-family: B; color: #6b6b6b; line-height: 1.35; text-wrap: balance; }
+  .phone { border: 14px solid #233038; border-radius: 74px; overflow: hidden; background: #131f24; flex: none; }
+  .phone img { display: block; width: 100%; }
+  .pic { flex: none; }
+  .doc section { flex-direction: column; gap: 70px; padding: 90px 70px; text-align: center; }
+  .doc h1 { font-size: 96px; } .doc p { font-size: 46px; margin-top: 24px; }
+  .doc .phone { width: 640px; } .doc .big { width: 620px; }
+  .ngang section { gap: 130px; padding: 60px 120px; }
+  .ngang .words { width: 860px; }
+  .ngang h1 { font-size: 104px; } .ngang p { font-size: 46px; margin-top: 26px; }
+  .ngang .phone { width: 450px; } .ngang .big { width: 560px; }
+  .ngang .mid { flex-direction: column; gap: 40px; text-align: center; } .ngang .mid .words { width: 1300px; }
+  .hold { position: relative; flex: none; }
+  .hold .clay { position: absolute; width: 46%; left: -26%; bottom: 6%; }
+  .green { color: #3f8f00; }
+</style>
+<body>
+<section data-from="0" data-to="4"><div class="pic big"><img src="../../web/admin/public/flashy/hello.svg" style="width:100%"></div><div class="words"><h1>Học tiếng Anh <span class="green">vài phút mỗi ngày</span></h1><p>Cùng Flashy, bạn đồng hành của bạn</p></div></section>
+<section data-from="4" data-to="9"><div class="words"><h1>Bài ngắn, đi từng bước</h1><p>Lộ trình có sẵn, chỉ việc bấm vào học</p></div><div class="hold"><div class="phone"><img src="../../web/admin/public/app/lo-trinh.webp"></div></div></section>
+<section data-from="9" data-to="13.5"><div class="words"><h1>Nghe, nói, đọc, viết</h1><p>Tám dạng câu, sai thì được giải thích</p></div><div class="hold"><div class="phone"><img src="../../web/admin/public/app/dien-tu.webp"></div></div></section>
+<section data-from="13.5" data-to="18"><div class="words"><h1>Ôn đúng lúc sắp quên</h1><p>Thẻ từ tự nhắc lại, không cần mạng</p></div><div class="hold"><div class="phone"><img src="../../web/admin/public/app/luyen-tap.webp"></div></div></section>
+<section data-from="18" data-to="22"><div class="words"><h1>Giữ lửa mỗi ngày</h1><p>Chuỗi ngày học dài thêm từng hôm</p></div><div class="hold"><div class="phone"><img src="../../web/admin/public/app/chuoi-ngay.webp"></div><img class="clay" src="../../web/admin/public/clay/flame.webp"></div></section>
+<section class="mid" data-from="22" data-to="25"><div class="pic" style="width:320px"><img src="../../web/admin/public/logo.png" style="width:100%"></div><div class="words"><h1>VinaFlash</h1><p>Bài học miễn phí, cho Android và Windows</p></div></section>
+<script>
+  document.body.className = location.hash.slice(1);
+  const clamp = (x) => Math.max(0, Math.min(1, x)), out = (x) => 1 - (1 - clamp(x)) ** 4;
+  const back = (x) => { x = clamp(x); const c = 1.4; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  window.at = (t) => {
+    for (const s of document.querySelectorAll("section")) {
+      const a = +s.dataset.from, b = +s.dataset.to, on = t >= a && t < b, u = t - a, left = b - t;
+      s.style.visibility = on ? "visible" : "hidden";
+      if (!on) continue;
+      const gone = b < 25 ? 1 - out((0.3 - left) / 0.3) : 1;
+      s.style.opacity = gone;
+      const move = (e, d, y, scale = 0) => { if (!e) return; const k = out((u - d) / 0.7); e.style.opacity = clamp((u - d) / 0.25); e.style.transform = `translateY(${(1 - k) * y}px) scale(${1 - scale * (1 - back((u - d) / 0.7))})`; };
+      move(s.querySelector("h1"), 0.1, 60); move(s.querySelector("p"), 0.35, 40);
+      move(s.querySelector(".phone"), 0.15, 260); move(s.querySelector(".pic"), 0, 0, 0.35);
+      const clay = s.querySelector(".clay");
+      if (clay) { const k = back((u - 0.7) / 0.6); clay.style.opacity = clamp((u - 0.7) / 0.15); clay.style.transform = `scale(${k * (1 + 0.03 * Math.sin(u * 5))}) rotate(${2 * Math.sin(u * 3)}deg)`; }
+    }
+  };
+</script>
+</body>
+</html>

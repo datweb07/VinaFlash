@@ -72,18 +72,19 @@ public sealed class SettingsPage : VfPage
         foreach (var (goal, index) in new[] { 10, 20, 30, 50 }.Select((g, i) => (g, i)))
         {
             goals.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-            goals.Add(new OutlinedButton
+            var choice = new OutlinedButton
             {
                 Text = string.Format(AppStrings.GoalXp, goal),
                 IsCompact = true,
-                Tone = goal == stats.DailyGoalXp ? ComponentTone.Accent : ComponentTone.Neutral,
                 Command = Safely.Command(async () =>
                 {
                     await learning.UpdatePreferencesLocallyAsync(goal, TimeZone);
                     Service<IAutoSyncCoordinator>().ScheduleSync();
                     await BuildAsync();
                 })
-            }, index);
+            };
+            choice.Pick(goal == stats.DailyGoalXp);
+            goals.Add(choice, index);
         }
 
         Body.Add(goals);
@@ -111,6 +112,7 @@ public sealed class SettingsPage : VfPage
             Service<ISoundEffectService>().Play(SoundEffect.Correct);
         });
         if (silent) Body.Add(Styled(AppStrings.MayDangImLang, "VfCaption"));
+        ReadingVoice(preferences);
         if (ThisDevice.CanVibrate) Toggle(AppStrings.Haptic, preferences.HapticEnabled, v =>
         {
             preferences.HapticEnabled = v;
@@ -218,6 +220,36 @@ public sealed class SettingsPage : VfPage
         var synced = Service<ISyncService>().LastSyncedAtUtc;
         _syncTime.IsVisible = synced is not null;
         if (synced is { } at) _syncTime.Text = string.Format(AppStrings.UpdatedAt, at.ToLocalTime().ToString("HH:mm"));
+    }
+
+    /// <summary>Chọn xong nghe thử ngay một câu bằng giọng vừa chọn.</summary>
+    private void ReadingVoice(IAppPreferencesService preferences)
+    {
+        const string sample = "Good night and sleep well.";
+        Body.Add(Styled(AppStrings.GiongDoc, "VfHeading"));
+        var row = new Grid { ColumnSpacing = 8, ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)] };
+        var choices = new List<(OutlinedButton Button, bool Natural)>();
+        foreach (var (text, natural) in new[] { (AppStrings.GiongTuNhien, true), (AppStrings.GiongCuaMay, false) })
+        {
+            var button = new OutlinedButton
+            {
+                Text = text, IsCompact = true,
+                Command = Safely.Command(async () =>
+                {
+                    preferences.NaturalVoice = natural;
+                    Mark();
+                    await Service<ITextToSpeechService>().SpeakAsync(sample);
+                })
+            };
+            row.Add(button, choices.Count);
+            choices.Add((button, natural));
+        }
+
+        Mark();
+        Body.Add(row);
+        Body.Add(Styled(AppStrings.GiongDocMoTa, "VfCaption"));
+
+        void Mark() => choices.ForEach(c => c.Button.Pick(c.Natural == preferences.NaturalVoice));
     }
 
     private void Toggle(string title, bool value, Func<bool, Task> changed) => Toggle(title, value, on => Safely.Run(() => changed(on)));

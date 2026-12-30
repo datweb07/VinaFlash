@@ -54,7 +54,8 @@ public sealed class SqliteLearningOfflineTests : IAsyncLifetime
         lessonDetail.Vocabulary.Should().HaveCount(4);
 
         // 3. Hoàn thành Bài 1 offline -> ghi nhận XP, Streak, hàng đợi chờ đồng bộ và mở khóa Bài 2
-        var saveResult = await _sut.RecordAttemptLocallyAsync(lesson1.Id, 8, 8, 0, 50);
+        var saveResult = await _sut.RecordAttemptLocallyAsync(lesson1.Id, 8, 8, 0, 50, missedExerciseIds: [lessonDetail.Exercises[0].Id, lessonDetail.Exercises[2].Id]);
+        (await _sut.GetUnsyncedAttemptsAsync()).Single().MissedExerciseIds.Should().Equal(lessonDetail.Exercises[0].Id, lessonDetail.Exercises[2].Id);
         saveResult.IsPassed.Should().BeTrue();
         saveResult.ProvisionalXpAwarded.Should().Be(24);
         saveResult.UpdatedStats.TotalXp.Should().Be(24);

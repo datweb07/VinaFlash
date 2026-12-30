@@ -1,0 +1,402 @@
+{
+"apple": [
+"apple",
+"quả táo"
+],
+"baby": [
+"baby",
+"em bé"
+],
+"bag": [
+"bag",
+"túi"
+],
+"banana": [
+"banana",
+"quả chuối"
+],
+"bank": [
+"bank",
+"ngân hàng"
+],
+"bedroom": [
+"bedroom",
+"phòng ngủ"
+],
+"birthday": [
+"birthday",
+"sinh nhật"
+],
+"blue": [
+"blue",
+"xanh dương"
+],
+"book": [
+"book",
+"quyển sách"
+],
+"bread": [
+"bread",
+"bánh mì"
+],
+"breakfast": [
+"breakfast",
+"bữa sáng"
+],
+"bus": [
+"bus",
+"xe buýt"
+],
+"buy": [
+"buy",
+"mua"
+],
+"call": [
+"call",
+"gọi điện"
+],
+"card": [
+"card",
+"thẻ"
+],
+"cash": [
+"cash",
+"tiền mặt"
+],
+"city": [
+"city",
+"thành phố"
+],
+"coffee": [
+"coffee",
+"cà phê"
+],
+"cold": [
+"cold",
+"lạnh"
+],
+"color": [
+"color",
+"màu sắc"
+],
+"computer": [
+"computer",
+"máy tính"
+],
+"delicious": [
+"delicious",
+"ngon"
+],
+"doctor": [
+"doctor",
+"bác sĩ"
+],
+"dress": [
+"dress",
+"váy liền"
+],
+"email": [
+"email",
+"thư điện tử"
+],
+"eyes": [
+"eyes",
+"mắt"
+],
+"farmer": [
+"farmer",
+"nông dân"
+],
+"fever": [
+"fever",
+"sốt"
+],
+"fish": [
+"fish",
+"cá"
+],
+"flight": [
+"flight",
+"chuyến bay"
+],
+"football": [
+"football",
+"bóng đá"
+],
+"grandfather": [
+"grandfather",
+"ông"
+],
+"grandmother": [
+"grandmother",
+"bà"
+],
+"green": [
+"green",
+"xanh lá"
+],
+"happy": [
+"happy",
+"vui"
+],
+"hat": [
+"hat",
+"mũ, nón"
+],
+"healthy": [
+"healthy",
+"khỏe mạnh"
+],
+"hello": [
+"hello",
+"xin chào"
+],
+"homework": [
+"homework",
+"bài tập về nhà"
+],
+"hospital": [
+"hospital",
+"bệnh viện"
+],
+"hot": [
+"hot",
+"nóng"
+],
+"hotel": [
+"hotel",
+"khách sạn"
+],
+"hour": [
+"hour",
+"tiếng đồng hồ"
+],
+"house": [
+"house",
+"ngôi nhà"
+],
+"juice": [
+"juice",
+"nước ép"
+],
+"key": [
+"key",
+"chìa khóa"
+],
+"left": [
+"left",
+"bên trái"
+],
+"luggage": [
+"luggage",
+"hành lý"
+],
+"mango": [
+"mango",
+"quả xoài"
+],
+"meat": [
+"meat",
+"thịt"
+],
+"medicine": [
+"medicine",
+"thuốc"
+],
+"message": [
+"message",
+"tin nhắn"
+],
+"milk": [
+"milk",
+"sữa"
+],
+"money": [
+"money",
+"tiền"
+],
+"motorbike": [
+"motorbike",
+"xe máy"
+],
+"movie": [
+"movie",
+"bộ phim"
+],
+"music": [
+"music",
+"âm nhạc"
+],
+"night": [
+"night",
+"đêm"
+],
+"noodles": [
+"noodles",
+"mì, bún"
+],
+"number": [
+"number",
+"con số"
+],
+"office": [
+"office",
+"văn phòng"
+],
+"orange": [
+"orange",
+"quả cam"
+],
+"pen": [
+"pen",
+"cây bút"
+],
+"phone": [
+"phone",
+"điện thoại"
+],
+"post office": [
+"post-office",
+"bưu điện"
+],
+"price": [
+"price",
+"giá"
+],
+"rainy": [
+"rainy",
+"mưa"
+],
+"receipt": [
+"receipt",
+"biên lai"
+],
+"report": [
+"report",
+"báo cáo"
+],
+"rice": [
+"rice",
+"cơm, gạo"
+],
+"right": [
+"right",
+"bên phải"
+],
+"run": [
+"run",
+"chạy bộ"
+],
+"schedule": [
+"schedule",
+"lịch trình"
+],
+"school": [
+"school",
+"trường học"
+],
+"shirt": [
+"shirt",
+"áo sơ mi"
+],
+"shoes": [
+"shoes",
+"giày"
+],
+"sick": [
+"sick",
+"ốm"
+],
+"sleep": [
+"sleep",
+"ngủ"
+],
+"sorry": [
+"sorry",
+"xin lỗi"
+],
+"soup": [
+"soup",
+"canh, súp"
+],
+"spicy": [
+"spicy",
+"cay"
+],
+"straight": [
+"straight",
+"đi thẳng"
+],
+"street": [
+"street",
+"đường phố"
+],
+"student": [
+"student",
+"học sinh"
+],
+"summer": [
+"summer",
+"mùa hè"
+],
+"sunny": [
+"sunny",
+"nắng"
+],
+"swim": [
+"swim",
+"bơi"
+],
+"taxi": [
+"taxi",
+"xe taxi"
+],
+"tea": [
+"tea",
+"trà"
+],
+"teacher": [
+"teacher",
+"giáo viên"
+],
+"ticket": [
+"ticket",
+"vé"
+],
+"train": [
+"train",
+"tàu hỏa"
+],
+"trousers": [
+"trousers",
+"quần dài"
+],
+"vegetable": [
+"vegetable",
+"rau"
+],
+"village": [
+"village",
+"làng"
+],
+"wake up": [
+"wake-up",
+"thức dậy"
+],
+"water": [
+"water",
+"nước"
+],
+"weather": [
+"weather",
+"thời tiết"
+],
+"window": [
+"window",
+"cửa sổ"
+],
+"winter": [
+"winter",
+"mùa đông"
+]
+}

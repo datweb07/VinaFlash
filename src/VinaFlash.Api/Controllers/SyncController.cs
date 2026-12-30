@@ -351,7 +351,8 @@ public sealed class SyncController : ControllerBase
                     DurationSeconds: Math.Max(3, incoming.DurationSeconds),
                     CompletedAtUtc: incoming.CompletedAt,
                     SpokenCount: incoming.SpokenCount,
-                    EnergyWon: incoming.EnergyWon),
+                    EnergyWon: incoming.EnergyWon,
+                    MissedExerciseIds: incoming.MissedExerciseIds),
                 ct);
 
             if (!submitResult.IsSuccess)

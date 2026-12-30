@@ -374,26 +374,22 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
         return view;
     }
 
-    /// <summary>Kim cương bay từ rương vào ô số dư, số chạy lên tới số mới.</summary>
+    /// <summary>Kim cương rơi vào ví, số chạy lên tới số mới.</summary>
     private View Success(PaymentOrderDto order)
     {
         var count = Styled($"+{order.Gems}", "VfTitle");
         var target = new HorizontalStackLayout { Spacing = DesignTokens.Space8, HorizontalOptions = LayoutOptions.Center, Children = { Picture(VfIcons.Gem, 36), count } };
-        var gems = Enumerable.Range(0, 6).Select(_ => Picture(VfIcons.Gem, 28)).ToList();
-        var stage = new Grid { HeightRequest = 150 };
-        stage.Add(new FlashyView(130, FlashyMood.Celebrate) { HorizontalOptions = LayoutOptions.Center });
-        foreach (var gem in gems)
-        {
-            gem.HorizontalOptions = LayoutOptions.Center;
-            gem.Opacity = 0;
-            stage.Add(gem);
-        }
-
+        var wallet = new VfLottieView("wallet") { WidthRequest = 170, HeightRequest = 170, HorizontalOptions = LayoutOptions.Center };
         var title = Styled(AppStrings.KimCuongDaVaoVi, "VfTitle");
         title.HorizontalTextAlignment = TextAlignment.Center;
-        var view = new VerticalStackLayout { Spacing = DesignTokens.Space12, Children = { target, stage, title } };
+        var view = new VerticalStackLayout { Spacing = DesignTokens.Space12, Children = { target, wallet, title } };
         SemanticProperties.SetDescription(target, string.Format(AppStrings.SoKimCuongFormat, order.Gems));
-        if (_celebrated) return view;
+        if (_celebrated)
+        {
+            wallet.Hold("idle");
+            return view;
+        }
+
         _celebrated = true;
         view.Loaded += (_, _) => Safely.Run(CelebrateAsync);
         return view;
@@ -401,15 +397,9 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
         async Task CelebrateAsync()
         {
             Cheer(SoundEffect.Purchase);
-            var flights = gems.Select(async (gem, i) =>
-            {
-                await Motion.Delay(i * 70);
-                gem.Opacity = 1;
-                await Motion.FlyTo(gem, 0, -100, bend: i % 2 == 0 ? 60 : -60, endScale: 0.6, milliseconds: 420);
-                gem.Opacity = 0;
-            });
-            await Task.WhenAll(flights.Append(Motion.CountUp(count, 0, order.Gems, n => $"+{n}")));
-            await Motion.Pulse(target);
+            await Task.WhenAll(wallet.PlayAsync("arrive"), Motion.CountUp(count, 0, order.Gems, n => $"+{n}"));
+            _ = Motion.Pulse(target);
+            wallet.Loop("idle", rests: true);
         }
     }
 

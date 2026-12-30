@@ -57,6 +57,34 @@ public sealed class PracticeCenterIntegrationTests : IClassFixture<VinaFlashApiF
     }
 
     [Fact]
+    public async Task LessonMistakes_EnterTheNotebookOnce_AndAnOldAppChangesNothing()
+    {
+        var client = await CreateAuthenticatedClientAsync();
+        var (lesson, exercises) = await _factory.WithDbAsync(async db =>
+        {
+            var first = await db.Lessons.Where(l => l.Status == ContentStatus.Published).OrderBy(l => l.Unit!.SortOrder).ThenBy(l => l.SortOrder).FirstAsync();
+            return (first.Id, await db.Exercises.Where(e => e.LessonId == first.Id).OrderBy(e => e.SortOrder).Select(e => e.Id).ToListAsync());
+        });
+
+        async Task SendAsync(SubmitLessonAttemptRequest request) => (await client.PostAsJsonAsync("/api/progress/attempts", request)).EnsureSuccessStatusCode();
+        async Task<List<MistakeItemDto>> NotebookAsync() => (await client.GetFromJsonAsync<List<MistakeItemDto>>("/api/practice/mistakes"))!;
+
+        await SendAsync(new(Guid.NewGuid(), lesson, 8, 6, 2, 60));
+        (await NotebookAsync()).Should().BeEmpty("app cũ không gửi mã câu sai");
+
+        // Mã lạ và mã gửi trùng thì bỏ qua; gửi lại cùng lượt thì không đếm thêm
+        var attempt = new SubmitLessonAttemptRequest(Guid.NewGuid(), lesson, 8, 6, 2, 60, MissedExerciseIds: [exercises[0], exercises[1], exercises[1], Guid.NewGuid()]);
+        await SendAsync(attempt);
+        await SendAsync(attempt);
+        var notebook = await NotebookAsync();
+        notebook.Select(m => m.ExerciseId).Should().BeEquivalentTo([exercises[0], exercises[1]]);
+        notebook.Should().OnlyContain(m => m.WrongCount == 1 && m.Topic.Length > 0);
+
+        await SendAsync(new(Guid.NewGuid(), lesson, 8, 7, 1, 60, MissedExerciseIds: [exercises[0]]));
+        (await NotebookAsync()).Single(m => m.ExerciseId == exercises[0]).WrongCount.Should().Be(2);
+    }
+
+    [Fact]
     public async Task PracticeOverviewAndGrammarSession_ShouldReuseTaggedExercisesAndReturnGrammarTip()
     {
         var client = await CreateAuthenticatedClientAsync();

@@ -131,6 +131,10 @@ internal static class LabScript
                 case "mic":
                     Environment.SetEnvironmentVariable("VF_MIC", arg.Length == 0 ? null : arg);
                     break;
+                case "fit":
+                    // fit:1.3 phóng chữ 1,3 lần rồi ghi ra chữ bị cắt và phần tử tràn mép
+                    foreach (string line in await LabFit.CheckAsync(double.Parse(arg, System.Globalization.CultureInfo.InvariantCulture))) Mark("! " + line);
+                    break;
                 case "wait":
                     await Task.Delay(int.Parse(arg));
                     break;
@@ -409,6 +413,11 @@ internal static class LabScript
                     break;
                 case "scroll":
                     if (Shell.Current.CurrentPage.GetVisualTreeDescendants().OfType<CollectionView>().FirstOrDefault() is { } view) view.ScrollTo(int.Parse(arg), position: ScrollToPosition.Start, animate: false);
+                    break;
+                case "down":
+                    // Cuộn trang tới một phần chiều dài: down:0.5, down:1
+                    if (Shell.Current.CurrentPage.GetVisualTreeDescendants().OfType<ScrollView>().FirstOrDefault(s => s.ContentSize.Height > s.Height) is { } long_)
+                        await long_.ScrollToAsync(0, (long_.ContentSize.Height - long_.Height) * double.Parse(arg, System.Globalization.CultureInfo.InvariantCulture), false);
                     break;
                 case "skip":
                     // Trên trang bài học thật: phím quay lại đóng vai chạm và nút Tiếp tục

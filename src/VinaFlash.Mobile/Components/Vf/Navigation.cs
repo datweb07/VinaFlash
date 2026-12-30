@@ -89,7 +89,7 @@ public sealed class AppTabBar : VfComponent
             selected ? ThemeTokenHelper.Themed("SecondarySoft") : Colors.Transparent,
             selected ? ThemeTokenHelper.Get("SecondaryLight") : Colors.Transparent, 12);
         cell.Margin = new Thickness(0, 6);
-        return Tappable(cell, Describe(tab, name()), () => Open(tab));
+        return Tappable(cell, Describe(tab, name()), () => Open(tab), id: $"tab_{tab}");
     }
 
     private View CenterButton()
@@ -105,7 +105,7 @@ public sealed class AppTabBar : VfComponent
         var circle = Box(content,
             ThemeTokenHelper.Themed(selected ? "SecondarySoft" : "Canvas"),
             selected ? ThemeTokenHelper.Get("SecondaryLight") : ThemeTokenHelper.Themed("Border"), 999, 3);
-        var button = Tappable(circle, Describe(AppTab.Learn, name()), () => Open(AppTab.Learn));
+        var button = Tappable(circle, Describe(AppTab.Learn, name()), () => Open(AppTab.Learn), id: $"tab_{AppTab.Learn}");
         button.WidthRequest = 56;
         button.HeightRequest = 56;
         button.Margin = new Thickness(0, 4, 0, 0);
@@ -342,7 +342,7 @@ public sealed class SectionHeader : VfComponent
 }
 
 /// <summary>Dòng danh sách: biểu tượng, tên, số báo, mũi tên.</summary>
-public sealed class ListRow : VfComponent
+public sealed class ListRow : VfComponent, ITestName
 {
     public static readonly BindableProperty IconSourceProperty = Prop<ListRow, string>(nameof(IconSource));
     public static readonly BindableProperty TitleProperty = Prop<ListRow, string>(nameof(Title), string.Empty);
@@ -351,6 +351,8 @@ public sealed class ListRow : VfComponent
     public static readonly BindableProperty CommandParameterProperty = Prop<ListRow, object>(nameof(CommandParameter));
 
     public string? IconSource { get => (string?)GetValue(IconSourceProperty); set => SetValue(IconSourceProperty, value); }
+    string? ITestName.TestName => Title;
+
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public int BadgeCount { get => (int)GetValue(BadgeCountProperty); set => SetValue(BadgeCountProperty, value); }
     public ICommand? Command { get => (ICommand?)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
@@ -391,8 +393,10 @@ public sealed class ListRow : VfComponent
 }
 
 /// <summary>Nút chỉ có biểu tượng, vùng chạm 48dp. Bắt buộc có <see cref="Description"/> cho trình đọc màn hình.</summary>
-public sealed class VfIconButton : VfComponent
+public sealed class VfIconButton : VfComponent, ITestName
 {
+    string? ITestName.TestName => Description;
+
     public static readonly BindableProperty IconSourceProperty = Prop<VfIconButton, string>(nameof(IconSource), VfIcons.Settings);
     public static readonly BindableProperty DescriptionProperty = Prop<VfIconButton, string>(nameof(Description), string.Empty);
     public static readonly BindableProperty BadgeCountProperty = Prop<VfIconButton, int>(nameof(BadgeCount));

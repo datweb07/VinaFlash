@@ -86,6 +86,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("reward-playground", typeof(Views.DevTools.RewardPlaygroundPage));
         Routing.RegisterRoute("component-gallery", typeof(Views.DevTools.ComponentGalleryPage));
         Routing.RegisterRoute("effects-lab", typeof(Views.DevTools.EffectsLabPage));
+        Routing.RegisterRoute("clay", typeof(Views.DevTools.ClayPage));
 #endif
     }
 

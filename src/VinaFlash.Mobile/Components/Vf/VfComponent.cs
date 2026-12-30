@@ -126,14 +126,15 @@ public abstract class VfComponent : ContentView
     /// Phủ một nút trong suốt lên nội dung: có sự kiện nhấn/thả đáng tin trên mọi nền tảng
     /// và trình đọc màn hình nhận ra đây là nút.
     /// </summary>
-    protected View Tappable(View content, string description, Action onTap, bool enabled = true) =>
-        Touchable(content, description, onTap, enabled && IsEnabled);
+    protected View Tappable(View content, string description, Action onTap, bool enabled = true, string? id = null) =>
+        Touchable(content, description, onTap, enabled && IsEnabled, id);
 
     /// <summary>Bản dùng ngoài component: mọi vùng chạm trong app đi qua đây nên đều lún, rung và đọc được như một nút.</summary>
     public static View Touchable(View content, string description, Func<Task> onTap, bool enabled = true) =>
         Touchable(content, description, () => Services.Safely.Run(onTap), enabled);
 
-    public static View Touchable(View content, string description, Action onTap, bool enabled = true)
+    /// <param name="id">Mã cho kiểm thử khi lời mô tả có ghép dữ liệu; bỏ trống thì <see cref="TestId"/> tự đặt.</param>
+    public static View Touchable(View content, string description, Action onTap, bool enabled = true, string? id = null)
     {
         var overlay = new Button
         {
@@ -144,6 +145,7 @@ public abstract class VfComponent : ContentView
             MinimumWidthRequest = 0,
             IsEnabled = enabled
         };
+        if (id is not null) overlay.AutomationId = id;
         SemanticProperties.SetDescription(overlay, description);
 
         PressBehavior.Attach(overlay, content);

@@ -58,7 +58,11 @@ public static class MauiProgram
         http.DefaultRequestHeaders.Add("X-App-Version", AppInfo.Current.VersionString);
         builder.Services.AddSingleton(http);
         builder.Services.AddSingleton<ITokenStorageService, MauiSecureTokenStorageService>();
-        builder.Services.AddSingleton<ITextToSpeechService, MauiTextToSpeechService>();
+        builder.Services.AddSingleton<MauiTextToSpeechService>();
+        builder.Services.AddSingleton<Application.Speaking.IClipPlayer, ClipPlayer>();
+        builder.Services.AddSingleton<ITextToSpeechService>(s => new Application.Speaking.RecordedVoice(
+            s.GetRequiredService<MauiTextToSpeechService>(), s.GetRequiredService<Application.Speaking.IClipPlayer>(), s.GetRequiredService<Application.Effects.SoundGate>(),
+            () => s.GetRequiredService<IAppPreferencesService>().NaturalVoice, ClipPlayer.OpenBookAsync));
         builder.Services.AddSingleton<IAppPreferencesService, MauiAppPreferencesService>();
         builder.Services.AddSingleton<IDailyReminderService, MauiDailyReminderService>();
         builder.Services.AddSingleton<IAutoSyncCoordinator, AutoSyncCoordinator>();
@@ -159,6 +163,7 @@ public static class MauiProgram
 #endif
 
         ConfigureMinimalistInputHandlers();
+        TestId.Attach();
 
         return builder.Build();
     }

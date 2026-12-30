@@ -118,7 +118,8 @@ test("cuộn phần phải thì phần trái đứng yên, sang trang mới về
   needAdmin();
   await page.setViewportSize({ width: 1366, height: 600 });
   await login(page, author);
-  await page.goto(`${BASE_URL}/admin/users`);
+  // Danh sách chờ duyệt luôn dài nhờ dữ liệu gốc; danh sách người dùng của kho mới thì quá ngắn để cuộn
+  await page.goto(`${BASE_URL}/admin/workflow`);
   await page.waitForLoadState("networkidle");
   const scrollers = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("nav, main, div")].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4).map((e) => ({ left: e.getBoundingClientRect().left, top: e.scrollTop })));
   const right = async () => Math.max(...(await scrollers()).filter((s) => s.left > 100).map((s) => s.top));
@@ -132,7 +133,7 @@ test("cuộn phần phải thì phần trái đứng yên, sang trang mới về
   await expect(page.getByRole("heading", { level: 1, name: "Cài đặt" })).toBeVisible();
   await expect.poll(right).toBe(0);
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1, name: "Người dùng" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Duyệt bài" })).toBeVisible();
   await expect.poll(async () => Math.abs((await right()) - at)).toBeLessThan(30);
 });
 

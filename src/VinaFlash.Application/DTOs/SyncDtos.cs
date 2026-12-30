@@ -56,7 +56,8 @@ public record SyncLessonAttemptDto(
     bool IsDeleted,
     int SpokenCount = 0,
     string Source = LessonAttemptSource.Lesson,
-    int EnergyWon = 0);
+    int EnergyWon = 0,
+    IReadOnlyList<Guid>? MissedExerciseIds = null);
 
 /// <summary>Nguồn gốc của một dòng đồng bộ. App cũ không đọc trường này và coi bài được bỏ qua là đã đạt, như trước.</summary>
 public static class LessonAttemptSource

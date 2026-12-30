@@ -8,7 +8,7 @@ namespace VinaFlash.Mobile.Components;
 /// <summary>
 /// Nút gạt Toggle chuẩn VinaFlash (bo tròn 16dp, nền xanh #58CC02 khi bật, trượt mượt mà không dùng native Switch lệch màu).
 /// </summary>
-public partial class VfToggleSwitch : ContentView
+public partial class VfToggleSwitch : ContentView, ITestName
 {
     public static readonly BindableProperty IsToggledProperty = BindableProperty.Create(
         nameof(IsToggled),
@@ -36,6 +36,8 @@ public partial class VfToggleSwitch : ContentView
         get => (string)GetValue(LabelProperty);
         set => SetValue(LabelProperty, value);
     }
+
+    string? ITestName.TestName => Label;
 
     public bool IsToggled
     {

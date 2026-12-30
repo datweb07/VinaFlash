@@ -54,7 +54,7 @@
             <Border x:Name="Stack1" Style="{StaticResource CardContainerStyle}" Opacity="0" InputTransparent="True" VerticalOptions="End" HeightRequest="64" Margin="12,0,12,16" />
 
             <!-- Thẻ đang học -->
-            <Border x:Name="FlashcardContainer"
+            <Border x:Name="FlashcardContainer" AutomationId="the_FlashCard"
                     IsVisible="{Binding HasActiveCard}"
                     Style="{StaticResource CardContainerStyle}"
                     StrokeShape="RoundRectangle 16"
@@ -110,6 +110,9 @@
                                    FontSize="{StaticResource FontHeading}"
                                    Style="{StaticResource VfCaption}"
                                    HorizontalTextAlignment="Center" />
+
+                            <components:WordPicture Word="{Binding CurrentCard.FrontText}" Meaning="{Binding CurrentCard.BackText}"
+                                                    WidthRequest="112" HeightRequest="112" HorizontalOptions="Center" />
 
                             <Label Text="{Binding CurrentCard.BackText}"
                                    FontFamily="NunitoExtraBold"
