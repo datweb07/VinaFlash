@@ -62,6 +62,13 @@ public static class AppStrings
     public static string GuestHint => Get(nameof(GuestHint));
     public static string SignIn => Get(nameof(SignIn));
     public static string SignUp => Get(nameof(SignUp));
+    public static string GoogleTiepTuc => Get(nameof(GoogleTiepTuc));
+    public static string GoogleHoac => Get(nameof(GoogleHoac));
+    public static string GoogleDangCho => Get(nameof(GoogleDangCho));
+    public static string GoogleKhongMoDuoc => Get(nameof(GoogleKhongMoDuoc));
+    public static string GoogleHong => Get(nameof(GoogleHong));
+    public static string GoogleDungCachKhac => Get(nameof(GoogleDungCachKhac));
+    public static string GoogleNoi => Get(nameof(GoogleNoi));
     public static string HaveAccount => Get(nameof(HaveAccount));
     public static string NoAccount => Get(nameof(NoAccount));
     public static string DisplayName => Get(nameof(DisplayName));

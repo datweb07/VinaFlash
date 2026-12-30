@@ -123,7 +123,8 @@ public sealed class ComplianceService : IComplianceService
                 user.Email,
                 user.DisplayName,
                 user.CreatedAt,
-                user.LastActiveAt
+                user.LastActiveAt,
+                GoogleLinked = await _db.UserLogins.AsNoTracking().AnyAsync(l => l.UserId == userId, ct)
             },
             ProfileStats: stats is null ? null : new
             {

@@ -190,10 +190,10 @@ public sealed partial class EnvironmentDocumentationTests
     [GeneratedRegex(@"`([A-Za-z][A-Za-z0-9_]+)`")]
     private static partial Regex QuotedName();
 
-    [GeneratedRegex("\"((?:Cloudinary|Cors|Database|Email|Fcm|ForwardedHeaders|Jobs|Jwt|Media|Sentry|Swagger|Turnstile|Web|Payment|Sepay|R2|AiTutor):[A-Za-z0-9]+)\"")]
+    [GeneratedRegex("\"((?:Cloudinary|Cors|Database|Email|Fcm|ForwardedHeaders|Google|Jobs|Jwt|Media|Sentry|Swagger|Turnstile|Web|Payment|Sepay|R2|AiTutor):[A-Za-z0-9]+)\"")]
     private static partial Regex ConfigurationKey();
 
-    [GeneratedRegex(@"\b((?:Payment|Sepay|R2|Cloudinary|Jwt|Jobs|Email|Fcm|Turnstile|Sentry|AiTutor|Web|ConnectionStrings)__[A-Za-z0-9]+)\b")]
+    [GeneratedRegex(@"\b((?:Payment|Sepay|R2|Cloudinary|Jwt|Jobs|Email|Fcm|Google|Turnstile|Sentry|AiTutor|Web|ConnectionStrings)__[A-Za-z0-9]+)\b")]
     private static partial Regex EnvironmentName();
 
     [GeneratedRegex(@"process\.env\.([A-Z_]+)")]

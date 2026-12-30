@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using VinaFlash.Application.Common;
 using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Infrastructure.Server.Identity;
@@ -12,7 +13,10 @@ public interface IAccountStatusService
 {
     Task<bool> CanUseAccountAsync(Guid userId, CancellationToken ct = default);
 
-    /// <summary>Gọi ngay sau khi khóa, mở khóa hoặc xóa tài khoản để có hiệu lực tức thì.</summary>
+    /// <summary>Mã đăng nhập ghi quyền lúc phát hành; người vừa bị hạ quyền không được dùng tiếp mã cũ.</summary>
+    Task<bool> IsAdminAsync(Guid userId, CancellationToken ct = default);
+
+    /// <summary>Gọi ngay sau khi khóa, mở khóa, đổi quyền hoặc xóa tài khoản để có hiệu lực tức thì.</summary>
     void Invalidate(Guid userId);
 }
 
@@ -38,7 +42,25 @@ public sealed class AccountStatusService : IAccountStatusService
         return canUse;
     }
 
-    public void Invalidate(Guid userId) => _cache.Remove(CacheKey(userId));
+    public async Task<bool> IsAdminAsync(Guid userId, CancellationToken ct = default)
+    {
+        if (_cache.TryGetValue(AdminKey(userId), out bool _)) return true;
+
+        bool admin = await (from ur in _db.UserRoles.AsNoTracking()
+                            join r in _db.Roles.AsNoTracking() on ur.RoleId equals r.Id
+                            where ur.UserId == userId && r.Name == AppRoles.Admin
+                            select r.Id).AnyAsync(ct);
+        // Chỉ nhớ câu trả lời "có": người vừa được nâng quyền phải vào được ngay
+        if (admin) _cache.Set(AdminKey(userId), true, CacheDuration);
+        return admin;
+    }
+
+    public void Invalidate(Guid userId)
+    {
+        _cache.Remove(CacheKey(userId));
+        _cache.Remove(AdminKey(userId));
+    }
 
     private static string CacheKey(Guid userId) => $"account-status:{userId:N}";
+    private static string AdminKey(Guid userId) => $"account-admin:{userId:N}";
 }

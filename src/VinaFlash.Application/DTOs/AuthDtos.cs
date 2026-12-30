@@ -26,4 +26,12 @@ public record AuthResponse(
     DateTime AccessTokenExpiresAt,
     string RefreshToken,
     DateTime RefreshTokenExpiresAt,
-    UserProfileDto User);
+    UserProfileDto User,
+    bool IsNew = false);
+
+/// <param name="Code">Mã dùng một lần trình duyệt mang về app.</param>
+/// <param name="Password">Chỉ cần khi email đã có tài khoản và đây là lần đầu nối với Google.</param>
+public record GoogleSignInRequest(
+    string Code,
+    string Verifier,
+    string? Password = null);

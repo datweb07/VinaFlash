@@ -133,7 +133,7 @@ internal static class MainWindow
         }
     }
 
-    private static void Show()
+    public static void Show()
     {
         if (_handle == 0) return;
         if (IsIconic(_handle)) ShowWindow(_handle, Restore);

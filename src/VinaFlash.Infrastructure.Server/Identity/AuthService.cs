@@ -198,7 +198,7 @@ public sealed class AuthService : IAuthService
             roles));
     }
 
-    private async Task<AuthResponse> IssueTokensAsync(AppUser user, CancellationToken ct)
+    internal async Task<AuthResponse> IssueTokensAsync(AppUser user, CancellationToken ct)
     {
         var now = _clock.UtcNow;
         var roles = (await _userManager.GetRolesAsync(user)).ToList();

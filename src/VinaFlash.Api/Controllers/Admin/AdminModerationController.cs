@@ -39,8 +39,9 @@ public sealed class AdminModerationController : ControllerBase
             query = query.Where(r => r.Status == status.Value);
         }
 
+        // Báo cáo đang chờ luôn nằm trong 100 dòng này, kể cả khi đã cũ
         var reports = await query
-            .OrderByDescending(r => r.CreatedAt)
+            .OrderBy(r => r.Status == ReportStatus.Open ? 0 : 1).ThenByDescending(r => r.CreatedAt)
             .Take(100)
             .ToListAsync(ct);
 
@@ -89,6 +90,11 @@ public sealed class AdminModerationController : ControllerBase
 
         var adminId = User.GetUserId();
         var now = _clock.UtcNow;
+        if (request.LockReportedUser && await _accountStatus.IsAdminAsync(report.ReportedUserId, ct))
+        {
+            return Problem(title: "REPORTED_IS_ADMIN", detail: "Đây là tài khoản quản trị. Hãy hạ quyền ở trang Người dùng trước rồi mới khóa.", statusCode: StatusCodes.Status409Conflict);
+        }
+
         report.Status = request.ResolutionStatus;
         report.ReviewedByAdminId = adminId;
         report.ReviewedAtUtc = now;
@@ -100,7 +106,9 @@ public sealed class AdminModerationController : ControllerBase
             if (reportedUser is not null)
             {
                 reportedUser.LockoutEnabled = true;
-                reportedUser.LockoutEnd = DateTimeOffset.UtcNow.AddDays(Math.Clamp(request.LockDays, 1, 365));
+                // Đang bị khóa lâu hơn thì giữ nguyên, không rút ngắn
+                var until = DateTimeOffset.UtcNow.AddDays(Math.Clamp(request.LockDays, 1, 365));
+                if (reportedUser.LockoutEnd is null || reportedUser.LockoutEnd < until) reportedUser.LockoutEnd = until;
             }
         }
 

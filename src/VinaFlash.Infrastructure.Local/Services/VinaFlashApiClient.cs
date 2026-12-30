@@ -52,6 +52,9 @@ public sealed class VinaFlashApiClient : IApiClient
     public Task<Result<AuthResponse>> LoginAsync(LoginRequest request, CancellationToken ct = default) =>
         SendAnonymousAsync<AuthResponse>(HttpMethod.Post, "/api/auth/login", request, ct);
 
+    public Task<Result<AuthResponse>> SignInWithGoogleAsync(GoogleSignInRequest request, CancellationToken ct = default) =>
+        SendAnonymousAsync<AuthResponse>(HttpMethod.Post, "/api/auth/google", request, ct);
+
     public Task<Result<AuthFeaturesDto>> GetAuthFeaturesAsync(CancellationToken ct = default) =>
         SendAnonymousAsync<AuthFeaturesDto>(HttpMethod.Get, "/api/auth/features", body: null, ct);
 

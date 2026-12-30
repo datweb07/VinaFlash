@@ -27,9 +27,10 @@ async function askForSession(refreshToken: string): Promise<Session> {
     body: JSON.stringify({ refreshToken }),
     cache: "no-store",
   });
-  // Máy chủ trục trặc không có nghĩa là phiên hết hạn: báo lỗi để thử lại, đừng đăng xuất
-  if (res.status >= 500) throw new Error("refresh unavailable");
-  if (!res.ok) return null;
+  // Chỉ khi máy chủ nói rõ mã làm mới không dùng được mới là hết phiên. Máy chủ trục trặc hay đang giới hạn số lần gọi
+  // (429, các máy của Vercel dùng chung địa chỉ mạng) thì báo lỗi để thử lại, đừng đăng xuất
+  if ([400, 401, 403].includes(res.status)) return null;
+  if (!res.ok) throw new Error(`refresh unavailable (${res.status})`);
   const auth = (await res.json()) as AuthResponse;
   return auth.user.roles?.includes("Admin") ? { access: auth.accessToken, refresh: auth.refreshToken } : null;
 }

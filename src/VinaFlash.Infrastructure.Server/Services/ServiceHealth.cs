@@ -66,6 +66,7 @@ public sealed class ServiceHealth : IServiceHealth
             {
                 "database" => await _db.Database.CanConnectAsync(ct) ? new(true, "Kết nối được.") : new(false, "Không kết nối được."),
                 "email" => await ProbeAsync(new(HttpMethod.Get, "https://api.brevo.com/v3/account") { Headers = { { "api-key", Value("Email:BrevoApiKey") } } }, ct),
+                "google" => await ProbeGoogleAsync(ct),
                 "fcm" => await _fcm.GetAsync(ct) is not null ? new(true, "Google chấp nhận tài khoản dịch vụ.") : new(false, "Không đọc được tài khoản dịch vụ."),
                 "jobs" => await LastJobAsync(ct),
                 "payment" => _payment.Problems() is { Count: > 0 } problems ? new(false, string.Join("; ", problems)) : new(true, "Cấu hình hợp lệ. Hãy thử thêm bằng gói 2.000 đ."),
@@ -121,6 +122,21 @@ public sealed class ServiceHealth : IServiceHealth
         using var response = await _http.PostAsJsonAsync(TurnstileHumanCheck.VerifyUrl, new { secret = Value("Turnstile:SecretKey"), response = "x" }, ct);
         string body = await response.Content.ReadAsStringAsync(ct);
         return body.Contains("invalid-input-secret", StringComparison.Ordinal) ? new(false, "Khóa bí mật sai.") : new(true, "Khóa bí mật đúng.");
+    }
+
+    /// <summary>Đổi thử một mã bịa: Google báo sai khóa trước, khóa đúng thì mới chê mã.</summary>
+    private async Task<ServiceTestDto> ProbeGoogleAsync(CancellationToken ct)
+    {
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["code"] = "x", ["client_id"] = Value("Google:ClientId"), ["client_secret"] = Value("Google:ClientSecret"),
+            ["redirect_uri"] = "http://localhost", ["grant_type"] = "authorization_code"
+        });
+        using var response = await _http.PostAsync(new Identity.GoogleSignInOptions().TokenUrl, form, ct);
+        string body = await response.Content.ReadAsStringAsync(ct);
+        return body.Contains("invalid_client", StringComparison.Ordinal) ? new(false, "Google__ClientId hoặc Google__ClientSecret sai.")
+            : body.Contains("invalid_grant", StringComparison.Ordinal) || body.Contains("redirect_uri_mismatch", StringComparison.Ordinal) ? new(true, "Google nhận khóa. Hãy đăng nhập thử trong app.")
+            : new(false, $"Google trả lời lạ, mã {(int)response.StatusCode}.");
     }
 
     private Task<ServiceTestDto> ProbeAiAsync(CancellationToken ct)

@@ -24,7 +24,7 @@ interface Overview {
   successRate: number; missedWebhooks: number; warning?: string | null; warningCode?: "silent" | "often" | null; lastReconcile?: { startedAtUtc: string; summary?: string | null; error?: string | null } | null;
 }
 interface Order {
-  id: string; code: string; email?: string | null; packageName: string; amountVnd: number; receivedVnd: number; gems: number; status: string; createdAtUtc: string; gemsRevoked: number; adminNote?: string | null;
+  id: string; code: string; email?: string | null; packageName: string; amountVnd: number; receivedVnd: number; gems: number; status: string; createdAtUtc: string; gemsRevoked: number; kind?: number; adminNote?: string | null;
 }
 interface Step { atUtc: string; title: string; detail?: string | null; code?: "created" | "moneyIn" | "gemsAdded" | "planOpened" | null; amountVnd?: number | null; outcome?: string | null }
 interface Transfer { id: string; transferredAtUtc: string; amountVnd: number; content: string; gateway: string; outcome: string; orderCode?: string | null; note?: string | null }
@@ -187,12 +187,12 @@ function RefundDialog({ open, order, currentGems, onClose }: { open: boolean; or
   const fmt = useFmt();
   const [reason, setReason] = React.useState("");
   const [takeBack, setTakeBack] = React.useState(false);
-  const canTake = order.status === "Paid" && order.gems > 0;
+  const plan = order.kind === 1, canTake = order.status === "Paid" && (plan || order.gems > 0);
   return (
     <FormDialog open={open} onClose={onClose} title={t("refundTitle", { code: order.code })} submit={t("refund")} danger disabled={reason.trim().length < 5} done={t("refunded", { code: order.code })} refresh={REFRESH}
       run={() => sendJson(`${BASE}/orders/${order.id}/refund`, "POST", { reason: reason.trim(), revokeGems: canTake && takeBack })}>
       <p className="text-sm">{t("refundText", { amount: fmt.vnd(order.receivedVnd) })}</p>
-      {canTake && <Checkbox checked={takeBack} onChange={(e) => setTakeBack(e.target.checked)} label={t("takeBack", { count: order.gems })} hint={t(currentGems < order.gems ? "takeBackPart" : "takeBackAll", { count: currentGems })} />}
+      {canTake && <Checkbox checked={takeBack} onChange={(e) => setTakeBack(e.target.checked)} label={plan ? t("takeBackPlan") : t("takeBack", { count: order.gems })} hint={plan ? t("takeBackPlanHint") : t(currentGems < order.gems ? "takeBackPart" : "takeBackAll", { count: currentGems })} />}
       <Field label={common("reason")} hint={common("reasonHint")}><Textarea maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
     </FormDialog>
   );

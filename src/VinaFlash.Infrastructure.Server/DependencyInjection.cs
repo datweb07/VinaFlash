@@ -100,6 +100,11 @@ public static class DependencyInjection
                         {
                             context.Fail("Tài khoản đã bị khóa hoặc không còn tồn tại.");
                         }
+                        else if (context.Principal!.IsInRole(VinaFlash.Application.Common.AppRoles.Admin) &&
+                            !await status.IsAdminAsync(userId, context.HttpContext.RequestAborted))
+                        {
+                            context.Fail("Tài khoản không còn quyền quản trị.");
+                        }
                     }
                 };
             });
@@ -121,7 +126,10 @@ public static class DependencyInjection
         services.AddScoped<VinaFlash.Infrastructure.Server.Releases.IReleaseService, VinaFlash.Infrastructure.Server.Releases.ReleaseService>();
         services.AddScoped<IAccountStatusService, AccountStatusService>();
         services.AddScoped<JwtTokenGenerator>();
-        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<AuthService>();
+        services.AddScoped<IAuthService>(s => s.GetRequiredService<AuthService>());
+        services.Configure<GoogleSignInOptions>(configuration.GetSection(GoogleSignInOptions.SectionName));
+        services.AddHttpClient<IGoogleSignInService, GoogleSignInService>(c => c.Timeout = TimeSpan.FromSeconds(15));
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.ILessonProgressService, VinaFlash.Infrastructure.Server.Services.LessonProgressService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IStreakService, VinaFlash.Infrastructure.Server.Services.StreakService>();
         services.AddScoped<IEconomyService, VinaFlash.Infrastructure.Server.Services.EconomyService>();

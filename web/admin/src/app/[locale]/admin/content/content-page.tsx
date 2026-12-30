@@ -25,7 +25,9 @@ import { cn } from "@/lib/utils";
 import { LESSON_PANE } from "./lesson-pane";
 
 const PUBLISHED = 1;
-type Naming = { kind: "course" } | { kind: "unit" } | { kind: "lesson"; unitId: string; count: number };
+type Naming = { kind: "course" } | { kind: "unit" } | { kind: "lesson"; unitId: string; next: number };
+/** Sau số lớn nhất, không phải sau số lượng: xóa bớt rồi thêm mới thì số lượng trùng với mục đang có. */
+const nextOrder = (rows: { sortOrder: number }[] | undefined) => Math.max(0, ...(rows ?? []).map((r) => r.sortOrder)) + 1;
 
 export function ContentPage({ pane }: { pane: PaneState }) {
   const t = useTranslations("admin.content");
@@ -53,7 +55,7 @@ export function ContentPage({ pane }: { pane: PaneState }) {
     set({ course: created.id, lesson: "" });
   }, t("imported"), ["courses"]);
 
-  const outline = tree && <Outline tree={tree} lessonId={lesson?.id} onPick={(id) => set({ course: courseId, lesson: id })} onAddLesson={(unitId, count) => setNaming({ kind: "lesson", unitId, count })} />;
+  const outline = tree && <Outline tree={tree} lessonId={lesson?.id} onPick={(id) => set({ course: courseId, lesson: id })} onAddLesson={(unitId, next) => setNaming({ kind: "lesson", unitId, next })} />;
 
   return (
     <>
@@ -90,7 +92,7 @@ export function ContentPage({ pane }: { pane: PaneState }) {
           </>
         )}
       </QueryView>
-      {naming && <NameDialog key={JSON.stringify(naming)} naming={naming} courseId={courseId} unitCount={tree?.units.length ?? 0} courseCount={courses.data?.length ?? 0} onClose={() => setNaming(null)} onCreated={set} />}
+      {naming && <NameDialog key={JSON.stringify(naming)} naming={naming} courseId={courseId} nextUnit={nextOrder(tree?.units)} nextCourse={nextOrder(courses.data)} onClose={() => setNaming(null)} onCreated={set} />}
     </>
   );
 }
@@ -107,7 +109,7 @@ function PublishButton({ kind, id, title, status, size }: { kind: "course" | "un
   );
 }
 
-function Outline({ tree, lessonId, onPick, onAddLesson }: { tree: AdminCourseTree; lessonId?: string; onPick: (id: string) => void; onAddLesson: (unitId: string, count: number) => void }) {
+function Outline({ tree, lessonId, onPick, onAddLesson }: { tree: AdminCourseTree; lessonId?: string; onPick: (id: string) => void; onAddLesson: (unitId: string, next: number) => void }) {
   const t = useTranslations("admin.content");
   const labels = useLabels();
   if (tree.units.length === 0) return <EmptyState title={t("noUnits")} hint={t("noUnitsHint")} />;
@@ -119,7 +121,7 @@ function Outline({ tree, lessonId, onPick, onAddLesson }: { tree: AdminCourseTre
           <div className="mb-2 mt-1.5 flex flex-wrap items-center gap-2">
             <Badge tone={contentTone(unit.status)}>{labels.contentStatus(unit.status)}</Badge>
             <PublishButton size="sm" kind="unit" id={unit.id} title={unit.title} status={unit.status} />
-            <Button size="sm" variant="ghost" onClick={() => onAddLesson(unit.id, unit.lessons.length)}>{t("addLesson")}</Button>
+            <Button size="sm" variant="ghost" onClick={() => onAddLesson(unit.id, nextOrder(unit.lessons))}>{t("addLesson")}</Button>
           </div>
           <ul className="space-y-0.5">
             {unit.lessons.map((l) => (
@@ -170,7 +172,7 @@ function LessonCard({ lesson, onCopied }: { lesson: AdminLessonNode; onCopied: (
   return (
     <Card title={lesson.title} hint={t("lessonHint", { count: lesson.exercises.length, xp: lesson.xpReward })} action={<Badge tone={contentTone(lesson.status)}>{labels.contentStatus(lesson.status)}</Badge>}>
       {editing ? (
-        <ExerciseEditor lessonId={lesson.id} nextSortOrder={lesson.exercises.length + 1} initial={editing === "new" ? null : editing} onClose={() => setEditing(null)} />
+        <ExerciseEditor lessonId={lesson.id} nextSortOrder={nextOrder(lesson.exercises)} initial={editing === "new" ? null : editing} onClose={() => setEditing(null)} />
       ) : (
         <>
           <div className="mb-4 flex flex-wrap gap-2">
@@ -215,8 +217,8 @@ function ExerciseRow({ exercise, number, onEdit, onDelete }: { exercise: Exercis
   );
 }
 
-function NameDialog({ naming, courseId, unitCount, courseCount, onClose, onCreated }: {
-  naming: Naming; courseId: string; unitCount: number; courseCount: number; onClose: () => void; onCreated: (next: { course?: string; lesson?: string }) => void;
+function NameDialog({ naming, courseId, nextUnit, nextCourse, onClose, onCreated }: {
+  naming: Naming; courseId: string; nextUnit: number; nextCourse: number; onClose: () => void; onCreated: (next: { course?: string; lesson?: string }) => void;
 }) {
   const t = useTranslations("admin.content");
   const common = useTranslations("common");
@@ -226,19 +228,19 @@ function NameDialog({ naming, courseId, unitCount, courseCount, onClose, onCreat
   async function create() {
     const name = title.trim();
     if (naming.kind === "course") {
-      const made = await sendJson<AdminCourseListItem>("api/admin/courses", "POST", { slug: path, title: name, description: "", level: NEW_COURSE_LEVEL, sortOrder: courseCount + 1 });
+      const made = await sendJson<AdminCourseListItem>("api/admin/courses", "POST", { slug: path, title: name, description: "", level: NEW_COURSE_LEVEL, sortOrder: nextCourse });
       onCreated({ course: made.id, lesson: "" });
-    } else if (naming.kind === "unit") await sendJson("api/admin/units", "POST", { courseId, title: name, sortOrder: unitCount + 1 });
+    } else if (naming.kind === "unit") await sendJson("api/admin/units", "POST", { courseId, title: name, sortOrder: nextUnit });
     else {
-      const made = await sendJson<AdminLessonNode>("api/admin/lessons", "POST", { unitId: naming.unitId, title: name, sortOrder: naming.count + 1, xpReward: 20 });
+      const made = await sendJson<AdminLessonNode>("api/admin/lessons", "POST", { unitId: naming.unitId, title: name, sortOrder: naming.next, xpReward: 20 });
       onCreated({ course: courseId, lesson: made.id });
     }
   }
   const button = t(({ course: "addCourse", unit: "addUnit", lesson: "addLesson" } as const)[naming.kind]);
   return (
     <FormDialog open onClose={onClose} title={button} submit={button} disabled={!title.trim() || (naming.kind === "course" && !path)} done={t("created", { title: title.trim() })} refresh={["courses"]} run={create}>
-      <Field label={t(`names.${naming.kind}`)} hint={common("learnerText")}><Input maxLength={200} placeholder={t(`examples.${naming.kind}`)} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
-      {naming.kind === "course" && <Field label={t("slug")} hint={t("slugHint")}><Input value={path} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} /></Field>}
+      <Field label={t(`names.${naming.kind}`)} hint={common("learnerText")}><Input maxLength={160} placeholder={t(`examples.${naming.kind}`)} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
+      {naming.kind === "course" && <Field label={t("slug")} hint={t("slugHint")}><Input maxLength={120} value={path} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} /></Field>}
     </FormDialog>
   );
 }

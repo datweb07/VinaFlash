@@ -14,6 +14,7 @@ public static class ServiceCatalog
     public static readonly OptionalService[] Optional =
     [
         new("email", "Brevo", "Thư mã xác nhận, biên nhận nạp tiền", ["Email__BrevoApiKey", "Email__FromAddress"]),
+        new("google", "Google", "Đăng nhập bằng Google trong app", ["Google__ClientId", "Google__ClientSecret"]),
         new("fcm", "Firebase FCM", "Thông báo đẩy tới điện thoại", ["Fcm__ServiceAccountJson"]),
         new("jobs", "Việc định kỳ", "Chốt giải đấu, nhắc học, đối soát tiền nạp", ["Jobs__Secret"]),
         new("payment", "Nạp kim cương", "Tạo đơn VietQR và nhận tiền", ["Payment__Enabled", "Payment__BankBin", "Payment__BankCode", "Payment__BankName", "Payment__AccountNumber", "Payment__AccountName", "Sepay__WebhookSecret"]),

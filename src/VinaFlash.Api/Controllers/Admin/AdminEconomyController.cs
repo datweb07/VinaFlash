@@ -40,14 +40,16 @@ public sealed class AdminEconomyController : ControllerBase
         int windowDays = Math.Clamp(days, 1, 90);
         var since = _clock.UtcNow.AddDays(-windowDays);
 
-        var txs = await _db.WalletTransactions.AsNoTracking()
+        // Cộng ở database: máy chủ nhỏ không nạp nổi mọi giao dịch của 30 ngày vào bộ nhớ
+        var sums = await _db.WalletTransactions.AsNoTracking()
             .Where(t => t.CreatedAt >= since)
+            .GroupBy(t => new { t.Currency, Issued = t.Amount > 0 })
+            .Select(g => new { g.Key.Currency, g.Key.Issued, Sum = g.Sum(t => (long)t.Amount), Count = g.Count() })
             .ToListAsync(ct);
+        long Total(CurrencyType currency, bool issued) => Math.Abs(sums.Where(s => s.Currency == currency && s.Issued == issued).Sum(s => s.Sum));
 
-        long coinsIssued = txs.Where(t => t.Currency == CurrencyType.Coin && t.Amount > 0).Sum(t => (long)t.Amount);
-        long coinsSpent = txs.Where(t => t.Currency == CurrencyType.Coin && t.Amount < 0).Sum(t => (long)-t.Amount);
-        long gemsIssued = txs.Where(t => t.Currency == CurrencyType.Gem && t.Amount > 0).Sum(t => (long)t.Amount);
-        long gemsSpent = txs.Where(t => t.Currency == CurrencyType.Gem && t.Amount < 0).Sum(t => (long)-t.Amount);
+        long coinsIssued = Total(CurrencyType.Coin, true), coinsSpent = Total(CurrencyType.Coin, false);
+        long gemsIssued = Total(CurrencyType.Gem, true), gemsSpent = Total(CurrencyType.Gem, false);
 
         double coinSinkRatio = coinsIssued > 0 ? Math.Round((double)coinsSpent / coinsIssued, 3) : 1.0;
         bool inflationWarning = coinsIssued >= 5000 && coinSinkRatio < 0.25;
@@ -66,7 +68,7 @@ public sealed class AdminEconomyController : ControllerBase
             inflationMessage = inflationWarning
                 ? "Cảnh báo lạm phát Xu: tỷ lệ tiêu hao thấp hơn 25% so với lượng phát hành. Cân nhắc thêm vật phẩm Shop hoặc sự kiện đổi quà."
                 : "Kinh tế Xu/Kim cương đang trong ngưỡng cân bằng.",
-            transactionCount = txs.Count
+            transactionCount = sums.Sum(s => s.Count)
         });
     }
 
@@ -88,9 +90,9 @@ public sealed class AdminEconomyController : ControllerBase
     [HttpPost("adjust")]
     public async Task<IActionResult> ManualAdjust([FromBody] AdminManualAdjustRequest request, CancellationToken ct)
     {
-        if (request.DeltaAmount == 0)
+        if (request.DeltaAmount is 0 or < -1_000_000 or > 1_000_000 || !Enum.IsDefined(request.Currency))
         {
-            return Problem(title: "INVALID_AMOUNT", detail: "Số tiền điều chỉnh phải khác 0.", statusCode: StatusCodes.Status400BadRequest);
+            return Problem(title: "INVALID_AMOUNT", detail: "Số điều chỉnh phải khác 0 và không quá 1.000.000.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         if (string.IsNullOrWhiteSpace(request.Reason) || request.Reason.Trim().Length < 5)

@@ -1,16 +1,18 @@
 """Dựng video giới thiệu 25 giây, bản dọc và bản ngang, từ ảnh app thật, hình và tiếng của chính app.
+Chép luôn sang web/admin/public/video, kèm ảnh bìa, cho trang chủ web.
 
     python tools/video/build.py <thư mục có cài @playwright/test>      ra dist/video/*.mp4
 
 Từng khung hình được tính theo thời gian nên lần nào dựng cũng ra như nhau. Cần ffmpeg và trình duyệt Edge.
 """
-import json, subprocess, sys, tempfile
+import json, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 OUT = ROOT / "dist" / "video"
+WEB = ROOT / "web/admin/public/video"
 SFX = ROOT / "src/VinaFlash.Mobile/Resources/Raw/sfx"
 FPS, SECONDS, PARTS = 30, 25, 3
 # giây → tiếng của app
@@ -37,6 +39,10 @@ def build(pw, shape):
         target = OUT / f"vinaflash-{shape}.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{tmp}/%04d.jpg", *files, "-filter_complex", late + mix, "-map", "[v]", "-map", "[a]",
                         "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-c:a", "aac", "-b:a", "128k", "-t", str(SECONDS), "-movflags", "+faststart", str(target)], check=True)
+        WEB.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(target, WEB / f"{shape}.mp4")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "2.6", "-i", str(target), "-frames:v", "1", "-vf", f"scale={720 if shape == 'doc' else 1280}:-2",
+                        "-c:v", "libwebp", "-quality", "82", str(WEB / f"{shape}.webp")], check=True)
         size = target.stat().st_size / 1e6
         print(f"{target.name} {size:.2f} MB, độ to {loudness(target)} LUFS", "ĐẠT" if size < 5 else "QUÁ NẶNG")
 

@@ -84,6 +84,11 @@ export function DataTable<T>({ columns, query, rows, rowKey, label, actions, emp
     });
   }, [rows, columns, key, down, onSort]);
 
+  // Xóa dòng cuối cùng của trang cuối, hoặc mở link cũ: lùi về trang còn dữ liệu thay vì báo trống
+  const past = !!paging && paging.total > 0 && paging.page > paging.pages && !query.isFetching;
+  React.useEffect(() => { if (past) paging.onPage(Math.max(1, paging.pages)); });
+
+  if (past) return <Loading rows={6} />;
   if (!shown) return query.error ? <LoadError query={query} /> : <Loading rows={6} />;
   if (shown.length === 0) {
     return filtered

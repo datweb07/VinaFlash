@@ -18,6 +18,15 @@ public sealed class AuthPage : VfPage, IQueryAttributable
     private readonly PrimaryButton _submit;
     private readonly OutlinedButton _switch;
     private readonly OutlinedButton _forgot;
+    private readonly View _emailBox, _passwordBox;
+    private readonly VerticalStackLayout _google;
+    private readonly OutlinedButton _googleButton;
+    private readonly Label _waiting;
+    private readonly OutlinedButton _otherWay;
+    private CancellationTokenSource? _asking;
+    // Email đã có tài khoản: giữ mã Google lại, chờ mật khẩu để nối hai bên
+    private GoogleSignInRequest? _linking;
+    private bool _canGoogle;
     private bool _register;
     private bool _canReset;
 
@@ -35,10 +44,32 @@ public sealed class AuthPage : VfPage, IQueryAttributable
         _password.Completed += (_, _) => Safely.Run(SubmitAsync);
 
         Body.Add(_nameBox);
-        Body.Add(Labeled(AppStrings.Email, _email));
-        Body.Add(Labeled(AppStrings.Password, _password));
+        _emailBox = Labeled(AppStrings.Email, _email);
+        Body.Add(_emailBox);
+        _passwordBox = Labeled(AppStrings.Password, _password);
+        Body.Add(_passwordBox);
         Body.Add(_error);
         Body.Add(_submit);
+
+        var or = Styled(AppStrings.GoogleHoac, "VfCaption");
+        or.HorizontalTextAlignment = TextAlignment.Center;
+        // Chữ giữ nguyên hoa thường và logo đủ bốn màu, theo quy định nhận diện của Google
+        _googleButton = new OutlinedButton
+        {
+            Text = AppStrings.GoogleTiepTuc, IsContent = true, IconSource = "google_g.png",
+            Command = Safely.Command(async () => await AskGoogleAsync())
+        };
+        _google = new VerticalStackLayout { Spacing = 12, IsVisible = false, Children = { or, _googleButton } };
+        Body.Add(_google);
+        _waiting = Styled(AppStrings.GoogleDangCho, "VfBody");
+        _waiting.IsVisible = false;
+        Body.Add(_waiting);
+        _otherWay = new OutlinedButton
+        {
+            Text = AppStrings.GoogleDungCachKhac, IsTextOnly = true, Tone = ComponentTone.Accent, IsVisible = false,
+            Command = new Command(LeaveGoogle)
+        };
+        Body.Add(_otherWay);
         Body.Add(_switch);
         _forgot = new OutlinedButton
         {
@@ -56,13 +87,93 @@ public sealed class AuthPage : VfPage, IQueryAttributable
     {
         _register = register;
         Rename(register ? AppStrings.SignUp : AppStrings.SignIn);
-        _nameBox.IsVisible = register;
         // Điều kiện đặt mật khẩu chỉ cần khi tạo tài khoản
         _password.Placeholder = register ? AppStrings.PasswordHint : AppStrings.Password;
-        _submit.Text = register ? AppStrings.SignUp : AppStrings.SignIn;
         _switch.Text = register ? $"{AppStrings.HaveAccount} {AppStrings.SignIn}" : $"{AppStrings.NoAccount} {AppStrings.SignUp}";
         _error.IsVisible = false;
-        _forgot.IsVisible = !register && _canReset;
+        Arrange();
+    }
+
+    /// <summary>Ba trạng thái: điền biểu mẫu, chờ trình duyệt, và hỏi mật khẩu để nối tài khoản cũ với Google.</summary>
+    private void Arrange()
+    {
+        bool waiting = _asking is not null, linking = _linking is not null, form = !waiting && !linking;
+        _nameBox.IsVisible = form && _register;
+        _emailBox.IsVisible = form;
+        _passwordBox.IsVisible = _submit.IsVisible = !waiting;
+        _submit.Text = linking ? AppStrings.GoogleNoi : _register ? AppStrings.SignUp : AppStrings.SignIn;
+        _google.IsVisible = form && _canGoogle;
+        _switch.IsVisible = form;
+        _waiting.IsVisible = waiting;
+        _otherWay.IsVisible = !form;
+        _forgot.IsVisible = !waiting && (linking || !_register) && _canReset;
+    }
+
+    private void LeaveGoogle()
+    {
+        _asking?.Cancel();
+        _linking = null;
+        _error.IsVisible = false;
+        _password.Text = string.Empty;
+        Arrange();
+    }
+
+    /// <summary>Rời trang thì thôi chờ, để lần sau quay lại không vào nhầm lượt cũ.</summary>
+    protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
+    {
+        base.OnNavigatedFrom(args);
+        _asking?.Cancel();
+    }
+
+    private async Task AskGoogleAsync()
+    {
+        if (_asking is not null || _submit.IsLoading) return;
+        _error.IsVisible = false;
+        using var asking = _asking = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+        Arrange();
+        SemanticScreenReader.Announce(AppStrings.GoogleDangCho);
+        try
+        {
+            var proof = GoogleProof.Create();
+            var back = await GoogleBrowser.AskAsync(Service<ITokenStorageService>().GetApiBaseUrl(), proof.Challenge, asking.Token);
+            if (back.Code is null)
+            {
+                // Tự bấm hủy trên trang của Google thì không cần báo lỗi
+                if (back.Error != "cancelled") Show(back.Error == GoogleBrowser.CannotOpen ? AppStrings.GoogleKhongMoDuoc : AppStrings.GoogleHong);
+                return;
+            }
+
+            await FinishGoogleAsync(new GoogleSignInRequest(back.Code, proof.Verifier));
+        }
+        catch (OperationCanceledException)
+        {
+            // Người học chọn cách khác, rời trang hoặc bỏ dở quá lâu
+        }
+        finally
+        {
+            _asking = null;
+            Arrange();
+        }
+    }
+
+    private async Task FinishGoogleAsync(GoogleSignInRequest request)
+    {
+        var result = await Service<IApiClient>().SignInWithGoogleAsync(request);
+        if (result is { IsSuccess: true, Value: { } auth })
+        {
+            _linking = null;
+            _password.Text = string.Empty;
+            await EnterAsync(auth, auth.IsNew);
+            await CloseAsync();
+            return;
+        }
+
+        // Mất mạng giữa chừng thì giữ mã để bấm lại; các lỗi khác thì mã đã bỏ
+        bool offline = result.ErrorCode == "NETWORK_ERROR";
+        if (!offline) _linking = result.ErrorCode == "HTTP_409" ? request with { Password = null } : null;
+        _password.Text = string.Empty;
+        Arrange();
+        Show(offline ? AppStrings.NoNetwork : result.UserMessage(AppStrings.GoogleHong));
     }
 
     /// <summary>Máy chủ chưa cấu hình gửi email thì không hiện nút, tránh hứa suông.</summary>
@@ -76,13 +187,20 @@ public sealed class AuthPage : VfPage, IQueryAttributable
     {
         var features = await Service<IApiClient>().GetAuthFeaturesAsync();
         _canReset = features.IsSuccess && features.Value?.PasswordReset == true;
-        _forgot.IsVisible = !_register && _canReset;
+        _canGoogle = GoogleBrowser.IsSupported && features.IsSuccess && features.Value?.Google == true;
+        Arrange();
     }
 
     private async Task SubmitAsync()
     {
         if (_submit.IsLoading) return;
         _error.IsVisible = false;
+        if (_linking is { } linking)
+        {
+            await LinkAsync(linking);
+            return;
+        }
+
         var email = (_email.Text ?? string.Empty).Trim();
         var register = new RegisterRequest(email, _password.Text ?? string.Empty, (_name.Text ?? string.Empty).Trim());
         var login = new LoginRequest(email, register.Password);
@@ -116,6 +234,26 @@ public sealed class AuthPage : VfPage, IQueryAttributable
         {
             System.Diagnostics.Debug.WriteLine(ex.Message);
             Show(AppStrings.NoNetwork);
+        }
+        finally
+        {
+            _submit.IsLoading = false;
+        }
+    }
+
+    private async Task LinkAsync(GoogleSignInRequest linking)
+    {
+        if (string.IsNullOrEmpty(_password.Text))
+        {
+            _password.Focus();
+            return;
+        }
+
+        _submit.IsLoading = true;
+        _password.Unfocus();
+        try
+        {
+            await FinishGoogleAsync(linking with { Password = _password.Text });
         }
         finally
         {

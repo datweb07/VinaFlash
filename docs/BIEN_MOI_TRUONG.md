@@ -70,6 +70,9 @@ Khóa là bí mật. Gửi mã đặt lại mật khẩu, biên nhận nạp ti�
 
 Gói miễn phí giới hạn số thư mỗi ngày (xem số hiện tại trong tài khoản Brevo). Hết hạn mức thì biên nhận tự gửi lại ở lần đối soát sau, còn mã đặt lại mật khẩu phải yêu cầu lại.
 
+### `Google__ClientId`, `Google__ClientSecret`
+`Google__ClientSecret` là bí mật và chỉ nằm ở máy chủ. Đăng nhập bằng Google trong app; trang quản trị vẫn dùng email và mật khẩu. Thiếu một trong hai thì app tự ẩn nút Google. Cách lấy từng bước: [HUONG_DAN_DANG_NHAP_GOOGLE.md](HUONG_DAN_DANG_NHAP_GOOGLE.md). Kiểm: trang quản trị → **Tình trạng** → dòng Google → **Thử kết nối**.
+
 ### `Fcm__ServiceAccountJson`
 Bí mật. Đẩy thông báo. Lấy: console.firebase.google.com → **Project settings → Service accounts → Generate new private key**, rồi đổi tệp thành một dòng:
 ```powershell

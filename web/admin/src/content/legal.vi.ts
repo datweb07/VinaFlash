@@ -5,12 +5,12 @@
 export const legalVi = {
   privacy: {
     title: "Chính sách quyền riêng tư của VinaFlash",
-    updated: "2026-12-29",
+    updated: "2026-12-30",
     body: `
 VinaFlash là ứng dụng học tiếng Anh.
 
 ## 1. Dữ liệu chúng tôi thu thập
-- **Tài khoản:** email, tên hiển thị, tên người dùng, mật khẩu (chỉ lưu dạng băm), năm sinh nếu bạn khai.
+- **Tài khoản:** email, tên hiển thị, tên người dùng, mật khẩu (chỉ lưu dạng băm), năm sinh nếu bạn khai. Nếu bạn đăng nhập bằng Google: thêm mã tài khoản Google của bạn; email và tên lấy từ Google. Chúng tôi không nhận mật khẩu Google, danh bạ hay thư của bạn.
 - **Học tập:** bài đã làm, câu sai, thẻ ôn, điểm XP, chuỗi ngày, mục tiêu, múi giờ.
 - **Phần bạn tự ghi khi học:** những gì bạn dạy Nghé, truyện đang đọc, việc sắp tới (tên việc, ngày và câu bạn tự viết), việc đã làm được bằng tiếng Anh, từ đã lưu khi tra nhanh. Đừng ghi thông tin riêng của người khác vào đây.
 - **Số lần dùng tính năng (chỉ khi bạn bật mục đồng ý phân tích):** mỗi ngày bạn mở và làm xong từng phần học mới mấy lần. Không kèm nội dung bạn học.
@@ -48,6 +48,7 @@ Tên, nhân vật và thành tích có thể hiện với người dùng khác t
 - Sentry: báo lỗi kỹ thuật (loại lỗi, phiên bản, tên hàm). Đã lọc bỏ email, mã đăng nhập, nội dung học và thông tin nạp tiền.
 - Cloudflare Turnstile: phân biệt người thật với bot ở các trang web có form.
 - Cloudflare Web Analytics: đếm lượt xem trang web, không dùng cookie.
+- Google (đăng nhập): xác nhận bạn là chủ tài khoản Google khi bạn chọn đăng nhập bằng Google trong app. Google biết bạn đăng nhập vào VinaFlash, không biết bạn học gì.
 - Google Firebase Cloud Messaging: chuyển thông báo đẩy tới điện thoại.
 - Google (Gemini API): nhận câu bạn viết hoặc nói thành chữ để soạn câu trả lời, kèm trình độ, bài đang học, vài từ sắp quên, lỗi hay gặp và những điều Bông nhớ về bạn. Chỉ khi tính năng được bật, bạn đã khai năm sinh đủ 18 tuổi và đồng ý. Không gửi tên, email, mã tài khoản hay âm thanh. Chúng tôi dùng gói miễn phí: Google có thể dùng nội dung đó để cải thiện sản phẩm và có thể có người đọc, nên đừng kể chuyện riêng.
 

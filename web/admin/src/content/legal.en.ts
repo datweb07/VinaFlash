@@ -4,12 +4,12 @@ import type { LegalDocs } from "./legal.vi";
 export const legalEn: LegalDocs = {
   privacy: {
     title: "VinaFlash privacy policy",
-    updated: "2026-12-29",
+    updated: "2026-12-30",
     body: `
 VinaFlash is an app for learning English.
 
 ## 1. Data we collect
-- **Account:** email, display name, username, password (stored only as a hash), and year of birth if you provide it.
+- **Account:** email, display name, username, password (stored only as a hash), and year of birth if you provide it. If you sign in with Google, we also store your Google account ID, and take your email and name from Google. We never receive your Google password, contacts or mail.
 - **Learning:** lessons completed, wrong answers, review cards, XP, streaks, goals and time zone.
 - **What you write while learning:** what you teach Nghé, the story you are reading, upcoming real events (name, date and lines you write yourself), things you have managed to do in English, and words you save from quick lookup. Please do not write other people's private information here.
 - **Feature use counts (only if you turn on analytics consent):** how many times a day you open and finish each new learning feature. What you study is not included.
@@ -47,6 +47,7 @@ Your name, avatar and achievements may be visible to other users depending on th
 - Sentry: technical error reports (error type, version, function name). Emails, sign-in tokens, learning content and payment details are filtered out.
 - Cloudflare Turnstile: tells people from bots on pages with a form.
 - Cloudflare Web Analytics: counts website visits without cookies.
+- Google (sign-in): confirms that you own the Google account when you choose to sign in with Google in the app. Google knows that you signed in to VinaFlash, not what you study.
 - Google Firebase Cloud Messaging: delivers push notifications to phones.
 - Google (Gemini API): receives what you write or say, as text, to write the reply, together with your level, current lesson, a few words you are about to forget, common mistakes and what Bông remembers about you. Only when the feature is turned on, you have entered a birth year showing you are 18 or older, and you agree. Your name, email, account ID and audio are not sent. We use the free plan: Google may use this content to improve its products and people may read it, so please do not share private matters.
 

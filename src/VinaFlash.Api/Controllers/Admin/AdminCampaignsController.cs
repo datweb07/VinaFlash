@@ -64,6 +64,11 @@ public sealed class AdminCampaignsController : ControllerBase
         }
 
         var now = _clock.UtcNow;
+        if (request.ScheduledAtUtc?.ToUniversalTime() <= now)
+        {
+            return Problem(title: "CAMPAIGN_TIME_PAST", detail: "Giờ hẹn gửi phải ở tương lai.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
         var adminId = User.GetUserId();
         var campaign = new NotificationCampaign
         {
@@ -88,6 +93,26 @@ public sealed class AdminCampaignsController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, campaign);
     }
 
+    private ObjectResult Closed() => Problem(title: "CAMPAIGN_CLOSED", detail: "Thông báo này đã hủy, đang gửi hoặc đã gửi. Bạn tải lại trang nhé.", statusCode: StatusCodes.Status409Conflict);
+
+    /// <summary>Hủy bản nháp hoặc tin đã hẹn giờ. Đã bắt đầu gửi thì không hủy được nữa.</summary>
+    [HttpPost("{campaignId:guid}/cancel")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> CancelCampaign(Guid campaignId, CancellationToken ct)
+    {
+        var now = _clock.UtcNow;
+        var title = await _db.NotificationCampaigns.AsNoTracking().Where(c => c.Id == campaignId).Select(c => c.Title).FirstOrDefaultAsync(ct);
+        if (title is null) return NotFound();
+        // Đổi bằng một câu lệnh có điều kiện để không hủy đè lên tin vừa bắt đầu gửi
+        int changed = await _db.NotificationCampaigns.Where(c => c.Id == campaignId && (c.Status == "Draft" || c.Status == "Scheduled"))
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.Status, "Cancelled").SetProperty(c => c.UpdatedAt, now), ct);
+        if (changed == 0) return Closed();
+
+        await _audit.RecordAsync(User.GetUserId(), "CAMPAIGN_CANCEL", "NotificationCampaign", campaignId.ToString(), new { title },
+            HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
+        return NoContent();
+    }
+
     [HttpPost("{campaignId:guid}/send")]
     public async Task<IActionResult> SendCampaignNow(Guid campaignId, CancellationToken ct)
     {
@@ -101,6 +126,8 @@ public sealed class AdminCampaignsController : ControllerBase
         {
             return Problem(title: "ALREADY_SENT", detail: "Chiến dịch này đã được gửi trước đó.", statusCode: StatusCodes.Status400BadRequest);
         }
+
+        if (existing.Status == "Cancelled") return Closed();
 
         var campaign = (await _campaigns.SendAsync(campaignId, ct))!;
 
