@@ -175,10 +175,7 @@ public sealed class FeedService : IFeedService
             .Where(u => pageActorIds.Contains(u.Id))
             .ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
 
-        var avatars = await _db.UserAvatars
-            .AsNoTracking()
-            .Where(a => pageActorIds.Contains(a.UserId))
-            .ToDictionaryAsync(a => a.UserId, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(pageActorIds, _clock.UtcNow, ct);
 
         var reactions = await _db.ActivityReactions
             .AsNoTracking()
@@ -193,7 +190,6 @@ public sealed class FeedService : IFeedService
         {
             var ev = f.Primary;
             customizations.TryGetValue(ev.ActorUserId, out var cust);
-            avatars.TryGetValue(ev.ActorUserId, out var av);
 
             string username = cust?.Username ?? $"learner_{ev.ActorUserId.ToString("N")[..8]}";
             string displayName = displayNames.GetValueOrDefault(ev.ActorUserId, username);
@@ -217,7 +213,7 @@ public sealed class FeedService : IFeedService
                 ActorUserId: ev.ActorUserId,
                 ActorDisplayName: displayName,
                 ActorUsername: username,
-                ActorAvatar: av is not null ? ToConfigDto(av) : AvatarDefaults.For(ev.ActorUserId),
+                ActorAvatar: avatarOf(ev.ActorUserId),
                 EventType: ev.EventType,
                 HeadlineText: headline,
                 DetailText: detail,
@@ -347,12 +343,4 @@ public sealed class FeedService : IFeedService
             ReactionBreakdown: breakdown));
     }
 
-    private static AvatarConfigDto ToConfigDto(UserAvatar a) => new(
-        a.BackgroundCode,
-        a.BodyCode,
-        a.FaceCode,
-        a.HairCode,
-        a.HatCode,
-        a.AccessoryCode,
-        a.FrameCode);
 }

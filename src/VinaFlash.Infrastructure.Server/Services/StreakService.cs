@@ -142,7 +142,7 @@ public sealed class StreakService : IStreakService
         var freezes = needFreeze.Count == 0
             ? new Dictionary<Guid, int>()
             : await _db.UserInventoryItems.AsNoTracking()
-                .Where(i => needFreeze.Contains(i.UserId) && i.Quantity > 0 &&
+                .Where(i => needFreeze.Contains(i.UserId) && i.Quantity > 0 && (i.ExpiresAtUtc == null || i.ExpiresAtUtc > now) &&
                             i.ShopItem != null && i.ShopItem.Category == ShopItemCategory.StreakFreeze)
                 .GroupBy(i => i.UserId)
                 .Select(g => new { UserId = g.Key, Count = g.Sum(x => x.Quantity) })

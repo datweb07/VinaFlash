@@ -108,7 +108,8 @@ export interface UserPlanPeriod {
   id: string; tier: number; source: number; startsAtUtc: string; endsAtUtc: string; revokedAtUtc: string | null; note: string | null;
 }
 export interface UserInventoryEntry {
-  id: string; name: string; category: number; quantity: number; expiresAtUtc: string | null; shopItemActive: boolean;
+  id: string; shopItemId: string; code: string; name: string; category: number; quantity: number; expiresAtUtc: string | null;
+  shopItemActive: boolean; shopItemDeleted: boolean; isDeleted: boolean; maxOwnedQuantity: number | null; version: string; serverUtc: string;
 }
 export interface UserLearningEntry {
   id: string; lessonId: string; lessonTitle: string; correctCount: number; totalQuestions: number; xpAwarded: number;

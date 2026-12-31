@@ -133,23 +133,8 @@ public sealed class SocialService : ISocialService
             .Where(u => visibleIds.Contains(u.Id))
             .ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
 
-        var avatars = await _db.UserAvatars
-            .AsNoTracking()
-            .Where(a => visibleIds.Contains(a.UserId))
-            .ToDictionaryAsync(a => a.UserId, ct);
-
-        var titleCodes = visibleMatches
-            .Where(m => !string.IsNullOrWhiteSpace(m.SelectedTitleCode))
-            .Select(m => m.SelectedTitleCode!)
-            .Distinct()
-            .ToList();
-
-        var titleNames = titleCodes.Count == 0
-            ? new Dictionary<string, string>()
-            : await _db.ProfileTitles
-                .AsNoTracking()
-                .Where(t => titleCodes.Contains(t.Code))
-                .ToDictionaryAsync(t => t.Code, t => t.Name, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(visibleIds, _clock.UtcNow, ct);
+        var titleOf = await _db.LoadTitlesAsync(visibleIds, _clock.UtcNow, ct);
 
         var followingSet = (await _db.Follows
             .AsNoTracking()
@@ -161,8 +146,8 @@ public sealed class SocialService : ISocialService
         {
             friendshipByOther.TryGetValue(m.UserId, out var rel);
             string displayName = displayNames.GetValueOrDefault(m.UserId, m.Username);
-            string? titleName = m.SelectedTitleCode is not null ? titleNames.GetValueOrDefault(m.SelectedTitleCode) : null;
-            var avatarDto = avatars.TryGetValue(m.UserId, out var av) ? ToConfigDto(av) : AvatarDefaults.For(m.UserId);
+            string? titleName = titleOf(m.UserId).Name;
+            var avatarDto = avatarOf(m.UserId);
 
             return new UserSearchResultDto(
                 UserId: m.UserId,
@@ -211,23 +196,8 @@ public sealed class SocialService : ISocialService
             .Where(s => friendIds.Contains(s.UserId))
             .ToDictionaryAsync(s => s.UserId, ct);
 
-        var avatars = await _db.UserAvatars
-            .AsNoTracking()
-            .Where(a => friendIds.Contains(a.UserId))
-            .ToDictionaryAsync(a => a.UserId, ct);
-
-        var titleCodes = customizations.Values
-            .Where(c => !string.IsNullOrWhiteSpace(c.SelectedTitleCode))
-            .Select(c => c.SelectedTitleCode!)
-            .Distinct()
-            .ToList();
-
-        var titleNames = titleCodes.Count == 0
-            ? new Dictionary<string, string>()
-            : await _db.ProfileTitles
-                .AsNoTracking()
-                .Where(t => titleCodes.Contains(t.Code))
-                .ToDictionaryAsync(t => t.Code, t => t.Name, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(friendIds, _clock.UtcNow, ct);
+        var titleOf = await _db.LoadTitlesAsync(friendIds, _clock.UtcNow, ct);
 
         var streaks = await _streakService.GetEffectiveManyAsync(stats.Values.ToList(), ct);
 
@@ -236,11 +206,10 @@ public sealed class SocialService : ISocialService
             var otherId = f.GetOtherUserId(currentUserId);
             customizations.TryGetValue(otherId, out var cust);
             stats.TryGetValue(otherId, out var st);
-            avatars.TryGetValue(otherId, out var av);
 
             string username = cust?.Username ?? $"learner_{otherId.ToString("N")[..8]}";
             string displayName = users.GetValueOrDefault(otherId, username);
-            string? titleName = cust?.SelectedTitleCode is not null ? titleNames.GetValueOrDefault(cust.SelectedTitleCode) : null;
+            string? titleName = titleOf(otherId).Name;
             bool showStreak = cust?.ShowStreakOnProfile ?? true;
 
             return new FriendSummaryDto(
@@ -250,7 +219,7 @@ public sealed class SocialService : ISocialService
                 TitleName: titleName,
                 TotalXp: st?.TotalXp ?? 0,
                 CurrentStreak: showStreak ? streaks.GetValueOrDefault(otherId) : null,
-                Avatar: av is not null ? ToConfigDto(av) : AvatarDefaults.For(otherId),
+                Avatar: avatarOf(otherId),
                 FriendsSinceUtc: f.AcceptedAtUtc ?? f.UpdatedAt);
         }).ToList();
     }
@@ -295,14 +264,12 @@ public sealed class SocialService : ISocialService
         var names = await _db.Users.AsNoTracking()
             .Where(u => ids.Contains(u.Id))
             .ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
-        var avatars = await _db.UserAvatars.AsNoTracking()
-            .Where(a => ids.Contains(a.UserId))
-            .ToDictionaryAsync(a => a.UserId, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(ids, _clock.UtcNow, ct);
 
         return top.Where(c => names.ContainsKey(c.UserId))
             .Select(c => new FriendSuggestionDto(
                 c.UserId, names[c.UserId], c.Username,
-                avatars.TryGetValue(c.UserId, out var av) ? ToConfigDto(av) : AvatarDefaults.For(c.UserId),
+                avatarOf(c.UserId),
                 mutual[c.UserId]))
             .ToList();
     }
@@ -335,16 +302,12 @@ public sealed class SocialService : ISocialService
             .Where(c => otherIds.Contains(c.UserId))
             .ToDictionaryAsync(c => c.UserId, ct);
 
-        var avatars = await _db.UserAvatars
-            .AsNoTracking()
-            .Where(a => otherIds.Contains(a.UserId))
-            .ToDictionaryAsync(a => a.UserId, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(otherIds, _clock.UtcNow, ct);
 
         return pending.Select(f =>
         {
             var otherId = f.GetOtherUserId(currentUserId);
             customizations.TryGetValue(otherId, out var cust);
-            avatars.TryGetValue(otherId, out var av);
             string username = cust?.Username ?? $"learner_{otherId.ToString("N")[..8]}";
 
             return new FriendRequestDto(
@@ -352,7 +315,7 @@ public sealed class SocialService : ISocialService
                 OtherUserId: otherId,
                 DisplayName: users.GetValueOrDefault(otherId, username),
                 Username: username,
-                Avatar: av is not null ? ToConfigDto(av) : AvatarDefaults.For(otherId),
+                Avatar: avatarOf(otherId),
                 IsIncoming: f.RequesterId != currentUserId,
                 CreatedAtUtc: f.UpdatedAt);
         }).ToList();
@@ -772,7 +735,7 @@ public sealed class SocialService : ISocialService
         }
 
         var stats = await _db.UserProfileStats.AsNoTracking().FirstOrDefaultAsync(s => s.UserId == targetUserId, ct);
-        var avatar = await _db.UserAvatars.AsNoTracking().FirstOrDefaultAsync(a => a.UserId == targetUserId, ct);
+        var avatarOf = await _db.LoadAvatarsAsync([targetUserId], _clock.UtcNow, ct);
 
         int completedLessons = await _db.LessonAttempts
             .AsNoTracking()
@@ -781,15 +744,8 @@ public sealed class SocialService : ISocialService
             .Distinct()
             .CountAsync(ct);
 
-        string? titleName = null;
-        if (!string.IsNullOrWhiteSpace(customization.SelectedTitleCode))
-        {
-            titleName = await _db.ProfileTitles
-                .AsNoTracking()
-                .Where(t => t.Code == customization.SelectedTitleCode)
-                .Select(t => t.Name)
-                .FirstOrDefaultAsync(ct);
-        }
+        var titleOf = await _db.LoadTitlesAsync([targetUserId], _clock.UtcNow, ct);
+        string? titleName = titleOf(targetUserId).Name;
 
         var showcasedIds = ParseGuidList(customization.ShowcasedAchievementIdsJson);
         var showcasedBadges = showcasedIds.Count == 0
@@ -823,7 +779,7 @@ public sealed class SocialService : ISocialService
             CurrentStreak: revealStreak ? await _streakService.GetEffectiveAsync(stats, ct) : null,
             CompletedLessonsCount: completedLessons,
             EstimatedCefrBand: ProfileContentFilter.EstimateCefrBand(totalXp),
-            Avatar: avatar is not null ? ToConfigDto(avatar) : AvatarDefaults.For(targetUserId),
+            Avatar: avatarOf(targetUserId),
             ShowcasedBadges: showcasedBadges,
             IsFriend: isFriend,
             HasPendingRequest: hasPending,
@@ -874,26 +830,18 @@ public sealed class SocialService : ISocialService
     {
         var otherId = friendship.GetOtherUserId(currentUserId);
         var cust = await _db.UserProfileCustomizations.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == otherId, ct);
-        var av = await _db.UserAvatars.AsNoTracking().FirstOrDefaultAsync(a => a.UserId == otherId, ct);
+        var avatarOf = await _db.LoadAvatarsAsync([otherId], _clock.UtcNow, ct);
 
         return new FriendRequestDto(
             FriendshipId: friendship.Id,
             OtherUserId: otherId,
             DisplayName: otherDisplayName,
             Username: cust?.Username ?? $"learner_{otherId.ToString("N")[..8]}",
-            Avatar: av is not null ? ToConfigDto(av) : AvatarDefaults.For(otherId),
+            Avatar: avatarOf(otherId),
             IsIncoming: friendship.RequesterId != currentUserId,
             CreatedAtUtc: friendship.UpdatedAt);
     }
 
-    private static AvatarConfigDto ToConfigDto(UserAvatar a) => new(
-        a.BackgroundCode,
-        a.BodyCode,
-        a.FaceCode,
-        a.HairCode,
-        a.HatCode,
-        a.AccessoryCode,
-        a.FrameCode);
 
     private static List<Guid> ParseGuidList(string? json)
     {

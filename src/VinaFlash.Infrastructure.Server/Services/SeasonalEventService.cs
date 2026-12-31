@@ -921,18 +921,24 @@ public sealed class SeasonalEventService : ISeasonalEventService
 
         var now = _clock.UtcNow;
         var shopItem = await _db.ShopItems.AsNoTracking().FirstAsync(i => i.Code == shopCode, ct);
-        var inv = await _db.UserInventoryItems.FirstOrDefaultAsync(u => u.UserId == userId && u.ShopItemId == shopItem.Id, ct);
+        var inv = await _db.UserInventoryItems.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.UserId == userId && u.ShopItemId == shopItem.Id, ct);
+        var available = inv is { IsDeleted: false, Quantity: > 0 } && (inv.ExpiresAtUtc is null || inv.ExpiresAtUtc > now);
+        int granted = Math.Max(1, amount);
+        var expiry = shopItem.DurationMinutes is { } minutes
+            ? (available && inv!.ExpiresAtUtc > now ? inv.ExpiresAtUtc.Value : now).AddMinutes((double)minutes * granted)
+            : available ? inv!.ExpiresAtUtc : (DateTime?)null;
         if (inv is null)
         {
             _db.UserInventoryItems.Add(new UserInventoryItem
             {
-                UserId = userId, ShopItemId = shopItem.Id, Quantity = Math.Max(1, amount), CreatedAt = now, UpdatedAt = now
+                UserId = userId, ShopItemId = shopItem.Id, Quantity = granted, ExpiresAtUtc = expiry, CreatedAt = now, UpdatedAt = now
             });
         }
-        else if (kind == EventRewardKind.ShopItem)
+        else if (kind == EventRewardKind.ShopItem || !available)
         {
-            // Trang phục và danh hiệu chỉ cần sở hữu một lần
-            inv.Quantity += Math.Max(1, amount);
+            inv.Quantity = (available ? inv.Quantity : 0) + granted;
+            inv.ExpiresAtUtc = expiry;
+            inv.IsDeleted = false;
             inv.MarkUpdated(now);
         }
 

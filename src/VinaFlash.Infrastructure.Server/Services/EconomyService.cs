@@ -84,7 +84,7 @@ public sealed class EconomyService : IEconomyService
 
         var inventoryMap = await _db.UserInventoryItems
             .AsNoTracking()
-            .Where(u => u.UserId == userId)
+            .Where(u => u.UserId == userId && u.Quantity > 0 && (u.ExpiresAtUtc == null || u.ExpiresAtUtc > now))
             .ToDictionaryAsync(u => u.ShopItemId, u => u.Quantity, ct);
 
         var purchaseCounts = await _db.WalletTransactions
@@ -126,10 +126,11 @@ public sealed class EconomyService : IEconomyService
 
     public async Task<IReadOnlyList<InventoryItemDto>> GetInventoryAsync(Guid userId, CancellationToken ct = default)
     {
+        var now = _clock.UtcNow;
         return await _db.UserInventoryItems
             .AsNoTracking()
             .Include(u => u.ShopItem)
-            .Where(u => u.UserId == userId && u.Quantity > 0 && u.ShopItem != null)
+            .Where(u => u.UserId == userId && u.Quantity > 0 && (u.ExpiresAtUtc == null || u.ExpiresAtUtc > now) && u.ShopItem != null)
             .OrderBy(u => u.ShopItem!.SortOrder)
             .Select(u => new InventoryItemDto(
                 u.ShopItemId,
@@ -384,10 +385,11 @@ public sealed class EconomyService : IEconomyService
             }
 
 
-            var inventory = await _db.UserInventoryItems
+            var inventory = await _db.UserInventoryItems.IgnoreQueryFilters()
                 .FirstOrDefaultAsync(u => u.UserId == userId && u.ShopItemId == item.Id, ct);
 
-            int currentOwned = inventory?.Quantity ?? 0;
+            bool available = inventory is { IsDeleted: false, Quantity: > 0 } && (inventory.ExpiresAtUtc is null || inventory.ExpiresAtUtc > now);
+            int currentOwned = available ? inventory!.Quantity : 0;
             int purchasedCount = await _db.WalletTransactions
                 .AsNoTracking()
                 .CountAsync(t =>
@@ -447,8 +449,8 @@ public sealed class EconomyService : IEconomyService
             _db.WalletTransactions.Add(ledgerEntry);
 
             DateTime? expiresAt = item.DurationMinutes.HasValue
-                ? (inventory?.ExpiresAtUtc > now ? inventory.ExpiresAtUtc.Value : now).AddMinutes(item.DurationMinutes.Value * request.Quantity)
-                : inventory?.ExpiresAtUtc;
+                ? (available && inventory!.ExpiresAtUtc > now ? inventory.ExpiresAtUtc.Value : now).AddMinutes((double)item.DurationMinutes.Value * request.Quantity)
+                : available ? inventory!.ExpiresAtUtc : null;
 
             if (inventory is null)
             {
@@ -465,7 +467,8 @@ public sealed class EconomyService : IEconomyService
             }
             else
             {
-                inventory.Quantity += request.Quantity;
+                inventory.Quantity = currentOwned + request.Quantity;
+                inventory.IsDeleted = false;
                 inventory.ExpiresAtUtc = expiresAt;
                 inventory.MarkUpdated(now);
             }
@@ -516,11 +519,12 @@ public sealed class EconomyService : IEconomyService
         await userLock.WaitAsync(ct);
         try
         {
+            var now = _clock.UtcNow;
             var freezeItem = await _db.UserInventoryItems
                 .Include(u => u.ShopItem)
                 .FirstOrDefaultAsync(u =>
                     u.UserId == userId &&
-                    u.Quantity > 0 &&
+                    u.Quantity > 0 && (u.ExpiresAtUtc == null || u.ExpiresAtUtc > now) &&
                     u.ShopItem != null &&
                     u.ShopItem.Category == ShopItemCategory.StreakFreeze, ct);
 
@@ -542,11 +546,12 @@ public sealed class EconomyService : IEconomyService
 
     public async Task<int> GetStreakFreezeCountAsync(Guid userId, CancellationToken ct = default)
     {
+        var now = _clock.UtcNow;
         return await _db.UserInventoryItems
             .AsNoTracking()
             .Where(u =>
                 u.UserId == userId &&
-                u.Quantity > 0 &&
+                u.Quantity > 0 && (u.ExpiresAtUtc == null || u.ExpiresAtUtc > now) &&
                 u.ShopItem != null &&
                 u.ShopItem.Category == ShopItemCategory.StreakFreeze)
             .SumAsync(u => u.Quantity, ct);
