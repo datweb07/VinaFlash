@@ -7,6 +7,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getFormatter, getLocale, getMessages, getTranslations } from "next-intl/server";
 import { textLink, thick } from "@/components/site/button";
 import { IntroVideo } from "@/components/site/intro-video";
+import { VinaFlashJsonLd } from "@/components/site/json-ld";
 import { Phone } from "@/components/site/phone";
 import { StoreButton } from "@/components/site/store-button";
 import { Trial } from "@/components/site/trial";
@@ -95,9 +96,11 @@ export default async function HomePage() {
   const [t, labels, locale, request, messages] = await Promise.all([getTranslations("site.home"), getTranslations("site.download"), getLocale(), headers(), getMessages()]);
   const mine = platformOf(request.get("user-agent") ?? "");
   const faq = locale === "en" ? (["english", ...FAQ] as const) : FAQ;
+  const faqItems = faq.map((key) => ({ question: t(`faq.${key}.q`), answer: String(t.raw(`faq.${key}.a`)).replace(/<\/?\w+>/g, "") }));
   const link = (href: string) => function To(text: React.ReactNode) { return <Link href={href} className={textLink}>{text}</Link>; };
   return (
     <>
+      <VinaFlashJsonLd locale={locale === "en" ? "en" : "vi"} description={t("metaDescription")} faq={faqItems} />
       <section className="mx-auto grid max-w-6xl items-center gap-x-12 px-5 pt-12 md:grid-cols-[1.15fr_1fr] md:pt-6">
         <div className="md:py-14">
           <h1 className="text-balance text-[clamp(2.4rem,5.4vw,3.9rem)] font-black leading-[1.14] tracking-[-0.02em]">{t("title")}</h1>
