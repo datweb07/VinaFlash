@@ -4,7 +4,7 @@ import { legalEn } from "../src/content/legal.en.ts";
 import { legalVi } from "../src/content/legal.vi.ts";
 import { onlyChanges, readNotes } from "../src/lib/notes.ts";
 import { isAdminPath, movedTo, safeNext, splitLocale, withLocale } from "../src/lib/paths.ts";
-import { fromGitHub, guessPlatforms, latestOf, MICROSOFT_STORE, platformOf, siteReader, withMicrosoftStore } from "../src/lib/platforms.ts";
+import { fromGitHub, guessPlatforms, latestOf, MICROSOFT_STORE, platformOf, siteReader, UPTODOWN_STORE, withDefaultStores } from "../src/lib/platforms.ts";
 
 test("đường dẫn quản trị cũ chuyển sang /admin, giữ phần đuôi và ngôn ngữ", () => {
   assert.equal(movedTo("/users"), "/admin/users");
@@ -100,12 +100,15 @@ test("máy chủ trả lời thì dùng đúng danh sách của máy chủ, kể
   assert.equal(github, 0);
 });
 
-test("nút Microsoft Store luôn có, quản trị viên tự thêm thì không bị hai nút", () => {
+test("nút Microsoft Store và Uptodown luôn có, quản trị viên tự thêm thì không bị trùng", () => {
   const other = { name: "Khác", platform: "android", link: "https://a.example/x" };
-  const own = { name: "Store", platform: "windows", link: "https://apps.microsoft.com/detail/9p0m94cdcj6q" };
-  assert.deepEqual(withMicrosoftStore([]), [MICROSOFT_STORE]);
-  assert.deepEqual(withMicrosoftStore([other]), [MICROSOFT_STORE, other]);
-  assert.deepEqual(withMicrosoftStore([own]), [own]);
+  const ownMs = { name: "Store", platform: "windows", link: "https://apps.microsoft.com/detail/9p0m94cdcj6q" };
+  const ownUtd = { name: "Uptodown", platform: "android", link: "https://vinaflash-h-c-ti-ng-anh.vi.uptodown.com/android" };
+  assert.deepEqual(withDefaultStores([]), [MICROSOFT_STORE, UPTODOWN_STORE]);
+  assert.deepEqual(withDefaultStores([other]), [MICROSOFT_STORE, UPTODOWN_STORE, other]);
+  assert.deepEqual(withDefaultStores([ownMs]), [UPTODOWN_STORE, ownMs]);
+  assert.deepEqual(withDefaultStores([ownUtd]), [MICROSOFT_STORE, ownUtd]);
+  assert.deepEqual(withDefaultStores([ownMs, ownUtd]), [ownMs, ownUtd]);
 });
 
 test("cả máy chủ lẫn GitHub đều lỗi thì trang vẫn mở được", async () => {

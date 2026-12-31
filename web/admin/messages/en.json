@@ -2201,6 +2201,7 @@
         "step": "Step {number}",
         "picture": "Illustrations only. Your screen may look slightly different, and the labels in the pictures are in Vietnamese.",
         "android": {
+          "store": "You can get it from <b>Uptodown</b>, or download the APK file directly from this page by following these steps.",
           "s1": "Tap the download button, wait for it to finish, then open the file.",
           "s2": "If the phone asks about installing apps from your browser, choose <b>Settings</b>, allow the browser you are using, then go back.",
           "s3": "Tap <b>Install</b>. If Play Protect offers to scan the file, let it.",

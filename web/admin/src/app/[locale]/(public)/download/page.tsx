@@ -71,7 +71,7 @@ export default async function DownloadPage({ searchParams }: Props) {
   const check = (command: string) => <div className="space-y-2 pt-2"><h3 className="font-extrabold">{t("check.title")}</h3><p>{t("check.text")}</p><Command>{command}</Command></div>;
   const fileOf = (platform: PublicPlatform, fallback: string) => latestOf(site.releases, platform)?.files[0]?.name ?? fallback;
   const guides = [
-    { platform: "android" as const, body: <><Steps items={[t("guide.android.s1"), t.rich("guide.android.s2", { b }), t.rich("guide.android.s3", { b })]} /><p>{t("guide.android.update")}</p></> },
+    { platform: "android" as const, body: <><p>{t.rich("guide.android.store", { b })}</p><Steps items={[t("guide.android.s1"), t.rich("guide.android.s2", { b }), t.rich("guide.android.s3", { b })]} /><p>{t("guide.android.update")}</p></> },
     { platform: "windows" as const, body: <><p>{t.rich("guide.windows.store", { b })}</p><Steps items={[t("guide.windows.s1"), t.rich("guide.windows.s2", { b }), t.rich("guide.windows.s3", { b })]} />{check(`Get-FileHash .\\${fileOf("windows", "VinaFlash-Setup.exe")}`)}</> },
     { platform: "macos" as const, body: <>
       <p>{t("guide.mac.need")}</p>
