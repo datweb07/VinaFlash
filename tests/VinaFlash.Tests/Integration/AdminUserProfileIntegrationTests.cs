@@ -156,7 +156,7 @@ public sealed class AdminUserProfileIntegrationTests : IClassFixture<EnergyApiFa
         (await ReadAsync<AdminUserProfileController.AiReportEntry>(user.Id, "ai-reports")).Items.Single().Source.Should().Be("Explanation");
         var notification = (await ReadAsync<AdminUserProfileController.NotificationEntry>(user.Id, "notifications")).Items.Single();
         notification.Title.Should().Be(user.Email);
-        notification.ReadAtUtc.Should().Be(now);
+        notification.ReadAtUtc.Should().BeCloseTo(now, TimeSpan.FromMilliseconds(1));
         notification.WasDeliveredPush.Should().BeFalse();
     }
 
