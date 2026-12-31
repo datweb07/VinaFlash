@@ -16,7 +16,13 @@ namespace VinaFlash.Tests.Integration;
 
 public sealed class AccountLockClock : IDateTimeProvider
 {
-    public DateTime UtcNow { get; set; } = DateTime.UtcNow;
+    public static DateTime NowMicroseconds()
+    {
+        var now = DateTime.UtcNow;
+        return new DateTime(now.Ticks - (now.Ticks % TimeSpan.TicksPerMicrosecond), DateTimeKind.Utc);
+    }
+
+    public DateTime UtcNow { get; set; } = NowMicroseconds();
 }
 
 public sealed class TimedAccountLockApiFactory : VinaFlashApiFactory
@@ -40,7 +46,7 @@ public sealed class TimedAccountLockIntegrationTests : IClassFixture<TimedAccoun
     public TimedAccountLockIntegrationTests(TimedAccountLockApiFactory factory)
     {
         _factory = factory;
-        _factory.Clock.UtcNow = DateTime.UtcNow;
+        _factory.Clock.UtcNow = AccountLockClock.NowMicroseconds();
     }
 
     private static string Path(Guid id) => $"/api/admin/users/{id}/lock-until";
