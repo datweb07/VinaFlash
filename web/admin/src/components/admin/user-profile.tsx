@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
+import { FormDialog, useOnceKey } from "@/components/ui/dialog";
 import { useTranslations } from "next-intl";
 import { type Column, DataTable, QueryView } from "@/components/ui/data-table";
-import { Badge, Card, Select } from "@/components/ui/primitives";
+import { Badge, Button, Card, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { Stat } from "@/components/ui/stat";
 import { TabPanel, Tabs } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, sendJson } from "@/lib/api-client";
 import { useFmt } from "@/lib/format";
 import { useLabels } from "@/lib/labels";
 import type {
@@ -20,7 +21,7 @@ import { UserRestrictions } from "./user-restrictions";
 import { AccountLock } from "./user-actions";
 
 const TABS = ["restrictions", "wallet", "plan", "energy", "inventory", "learning", "reports", "notifications", "audit"] as const;
-type ProfileTab = Exclude<(typeof TABS)[number], "restrictions">;
+type ProfileTab = Exclude<(typeof TABS)[number], "restrictions" | "inventory">;
 type HistoryView = "attempts" | "activity" | "received" | "sent" | "aiReports";
 const ENDPOINTS = { wallet: "wallet-transactions", plan: "plan-periods", energy: "energy-transactions", inventory: "inventory", learning: "learning", reports: "reports", notifications: "notifications", audit: "audit" } as const;
 const base = (id: string) => `api/admin/users/${id}/profile`;
@@ -52,7 +53,7 @@ export function UserProfile({ id }: { id: string }) {
             </div>
           ) : undefined
         }>
-          {tab === "restrictions" ? <UserRestrictions {...props} /> : <History key={`${id}-${tab}-${view}`} {...props} tab={tab} view={view} now={snapshot.data?.serverUtc} />}
+          {tab === "restrictions" ? <UserRestrictions {...props} /> : tab === "inventory" ? <InventoryManagement key={id} {...props} onAudit={() => set({ tab: "audit", view: "" })} /> : <History key={`${id}-${tab}-${view}`} {...props} tab={tab} view={view} now={snapshot.data?.serverUtc} />}
         </Card>
       </TabPanel>
     </>
@@ -93,6 +94,123 @@ function HistoryTable<T extends { id: string }>({ id, section, title, page, onPa
   });
   return <DataTable label={title} query={query} rows={query.data?.items} rowKey={(r) => r.id} columns={columns} empty={{ title: empty }}
     paging={{ page, pages: query.data?.totalPages ?? 0, total: query.data?.totalCount ?? 0, onPage }} />;
+}
+
+type InventoryAction = { action: "grant" | "update" | "revoke"; row?: UserInventoryEntry };
+type InventoryCatalogItem = { id: string; code: string; name: string; isActive: boolean; maxOwnedQuantity: number | null };
+
+function InventoryManagement({ id, page, onPage, onAudit }: { id: string; page: number; onPage: (page: number) => void; onAudit: () => void }) {
+  const t = useTranslations("admin.inventoryManagement");
+  const profile = useTranslations("admin.userProfile");
+  const fmt = useFmt();
+  const { values, set } = useUrlState({ inventoryStatus: "all", inventorySearch: "" });
+  const status = ["all", "available", "expired", "empty"].includes(values.inventoryStatus) ? values.inventoryStatus : "all";
+  const [dialog, setDialog] = React.useState<InventoryAction | null>(null);
+  const query = useQuery({
+    queryKey: ["user", id, "profile", "inventory", page, status, values.inventorySearch],
+    queryFn: ({ signal }) => apiFetch<PagedResult<UserInventoryEntry>>(`${base(id)}/inventory?${new URLSearchParams({
+      page: String(page), pageSize: "20", status, search: values.inventorySearch,
+    })}`, { signal }),
+    refetchInterval: 10_000,
+  });
+  return <div className="space-y-4">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <p className="max-w-3xl text-sm leading-relaxed text-[var(--web-soft)]">{t("hint")}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" onClick={onAudit}>{t("history")}</Button>
+        <Button size="sm" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>{t("reload")}</Button>
+        <Button size="sm" onClick={() => setDialog({ action: "grant" })}>{t("grant")}</Button>
+      </div>
+    </div>
+    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_240px]">
+      <Field label={t("search")}><Input type="search" value={values.inventorySearch} maxLength={100} onChange={(e) => set({ inventorySearch: e.target.value })} /></Field>
+      <Field label={profile("status")}><Select value={status} onChange={(e) => set({ inventoryStatus: e.target.value })}>
+        {(["all", "available", "expired", "empty"] as const).map((key) => <option key={key} value={key}>{t(key)}</option>)}
+      </Select></Field>
+    </div>
+    <DataTable label={profile("inventory")} query={query} rows={query.data?.items} rowKey={(r) => r.id} empty={{ title: t("noResults") }}
+      paging={{ page, pages: query.data?.totalPages ?? 0, total: query.data?.totalCount ?? 0, onPage }} columns={[
+        { key: "name", header: profile("item"), cell: (r) => <><p className="font-bold break-words">{r.name || profile("unavailableItem")}</p><p className={textClass}>{r.code}</p>{!r.shopItemActive && <p className={textClass}>{profile("shopHidden")}</p>}</> },
+        { key: "category", header: profile("category"), cell: (r) => {
+          const key = `categories.${r.category}` as Parameters<typeof profile>[0];
+          return profile.has(key) ? profile(key) : profile("unknown");
+        } },
+        { key: "quantity", header: profile("quantity"), right: true, cell: (r) => fmt.num(r.quantity) },
+        { key: "expiry", header: profile("expiry"), cell: (r) => r.expiresAtUtc ? fmt.dateTime(r.expiresAtUtc) : profile("noExpiry") },
+        { key: "status", header: profile("status"), cell: (r) => {
+          const state = r.isDeleted || r.quantity <= 0 ? "empty" : r.shopItemDeleted ? "unavailable" : r.expiresAtUtc && new Date(r.expiresAtUtc).getTime() <= new Date(r.serverUtc).getTime() ? "expired" : "available";
+          return <Badge tone={state === "available" ? "success" : "neutral"}>{t(state)}</Badge>;
+        } },
+        { key: "actions", header: profile("action"), cell: (r) => <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" disabled={r.shopItemDeleted || r.isDeleted} aria-label={t("updateItem", { name: r.name })} onClick={() => setDialog({ action: "update", row: r })}>{t("update")}</Button>
+          <Button size="sm" variant="outline" disabled={r.quantity <= 0} aria-label={t("revokeItem", { name: r.name })} onClick={() => setDialog({ action: "revoke", row: r })}>{t("revoke")}</Button>
+        </div> },
+      ]} />
+    <InventoryDialog key={`${id}-${dialog?.action}-${dialog?.row?.id}`} id={id} dialog={dialog} onClose={() => setDialog(null)} />
+  </div>;
+}
+
+function InventoryDialog({ id, dialog, onClose }: { id: string; dialog: InventoryAction | null; onClose: () => void }) {
+  const t = useTranslations("admin.inventoryManagement");
+  const profile = useTranslations("admin.userProfile");
+  const common = useTranslations("common");
+  const fmt = useFmt();
+  const granting = dialog?.action === "grant";
+  const revoking = dialog?.action === "revoke";
+  const row = dialog?.row;
+  const [search, setSearch] = React.useState("");
+  const [shopItemId, setShopItemId] = React.useState(row?.shopItemId ?? "");
+  const [quantity, setQuantity] = React.useState(String(revoking ? 0 : row?.quantity ?? 1));
+  const [mode, setMode] = React.useState(granting ? "catalog" : "keep");
+  const [customEnd, setCustomEnd] = React.useState("");
+  const [reason, setReason] = React.useState("");
+  const catalog = useQuery({ queryKey: ["economy", "shop-items"], enabled: granting,
+    queryFn: ({ signal }) => apiFetch<InventoryCatalogItem[]>("api/admin/economy/shop-items", { signal }) });
+  const selected = catalog.data?.find((item) => item.id === shopItemId);
+  const cap = granting ? selected?.maxOwnedQuantity : row?.maxOwnedQuantity;
+  const amount = Number(quantity);
+  const badQuantity = !quantity || !Number.isSafeInteger(amount) || amount < (granting ? 1 : 0) || amount > 1_000_000 ||
+    (cap != null && amount > cap && (granting || amount > (row?.quantity ?? 0)));
+  const end = new Date(customEnd);
+  const expiry = Number.isFinite(end.getTime()) ? end.toISOString() : "";
+  const badExpiry = mode === "custom" && (!expiry || end.getTime() <= Date.now());
+  const unchanged = !granting && !revoking && mode === "keep" && amount === row?.quantity;
+  const key = useOnceKey(id, dialog?.action, row?.id, row?.version, shopItemId, amount, mode, mode === "custom" ? expiry : null, reason.trim());
+  return <FormDialog open={dialog !== null} onClose={onClose} title={t(granting ? "grant" : revoking ? "revoke" : "update")}
+    submit={t(granting ? "confirmGrant" : revoking ? "confirmRevoke" : "confirmUpdate")} danger={revoking || (!granting && amount < (row?.quantity ?? 0))}
+    disabled={!shopItemId || (granting && (!selected || catalog.isError)) || badQuantity || badExpiry || unchanged || reason.trim().length < 5 || reason.trim().length > 300}
+    refresh={["user", "users", "audit", "economy"]} done={t("saved")}
+    run={() => sendJson(`${base(id)}/inventory${granting ? "/grant" : `/${row!.id}${revoking ? "/revoke" : ""}`}`, granting || revoking ? "POST" : "PUT", {
+      shopItemId, quantity: revoking ? 0 : amount, expiryMode: revoking ? "keep" : mode,
+      expiresAtUtc: mode === "custom" && !revoking ? expiry : null, reason: reason.trim(), idempotencyKey: key, version: row?.version,
+    })}>
+    <p className="text-sm leading-relaxed text-[var(--web-soft)]">{t(revoking ? "revokeHint" : "stackHint")}</p>
+    {granting ? <>
+      <Field label={t("searchCatalog")}><Input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setShopItemId(""); }} /></Field>
+      <QueryView query={catalog}>{(items) => <Field label={profile("item")} hint={t("catalogHint")}><Select value={shopItemId} onChange={(e) => setShopItemId(e.target.value)}>
+        <option value="">{t("choose")}</option>
+        {items.filter((item) => `${item.name} ${item.code}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())).map((item) =>
+          <option key={item.id} value={item.id}>{item.name} ({item.code}){item.isActive ? "" : ` (${profile("shopHidden")})`}</option>)}
+      </Select></Field>}</QueryView>
+    </> : row && <div className="rounded-xl bg-[var(--bg-surface-hover)] p-3 text-sm">
+      <p className="font-bold break-words">{row.name} ({row.code})</p>
+      <p>{t("before", { count: row.quantity, date: row.expiresAtUtc ? fmt.dateTime(row.expiresAtUtc) : profile("noExpiry") })}</p>
+      <p>{t("afterQuantity", { count: revoking ? 0 : amount })}</p>
+    </div>}
+    {!revoking && <>
+      <Field label={t(granting ? "grantQuantity" : "newQuantity")} hint={cap != null ? t("cap", { count: cap }) : t("quantityHint")} error={badQuantity && t("badQuantity")}>
+        <Input type="number" min={granting ? 1 : 0} max={1_000_000} step={1} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+      </Field>
+      <Field label={t("expiryMode")}><Select value={mode} onChange={(e) => setMode(e.target.value)}>
+        {granting && <option value="catalog">{t("catalogExpiry")}</option>}
+        <option value="keep">{t("keepExpiry")}</option><option value="none">{profile("noExpiry")}</option><option value="custom">{t("customExpiry")}</option>
+      </Select></Field>
+      {mode === "custom" && <Field label={t("endTime")} hint={t("localTime")} error={badExpiry && t("badExpiry")}>
+        <Input type="datetime-local" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} />
+      </Field>}
+    </>}
+    <Field label={common("reason")} hint={t("reasonHint")}><Textarea value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} /></Field>
+  </FormDialog>;
 }
 
 function History({ id, tab, view, page, onPage, now }: { id: string; tab: ProfileTab; view: HistoryView; page: number; onPage: (page: number) => void; now?: string }) {
@@ -136,16 +254,6 @@ function History({ id, tab, view, page, onPage, now }: { id: string; tab: Profil
       { key: "status", header: t("status"), cell: (r) => {
         const state = r.revokedAtUtc ? "revoked" : new Date(r.startsAtUtc).getTime() > new Date(now ?? Date.now()).getTime() ? "scheduled" : new Date(r.endsAtUtc).getTime() <= new Date(now ?? Date.now()).getTime() ? "ended" : "active";
         return <><Badge tone={state === "active" ? "success" : "neutral"}>{t(state)}</Badge>{r.revokedAtUtc && <p className={textClass}>{t("revokedAt", { date: fmt.dateTime(r.revokedAtUtc) })}</p>}</>;
-      } },
-    ]} />;
-    case "inventory": return <HistoryTable<UserInventoryEntry> {...common} empty={t("noInventory")} columns={[
-      { key: "name", header: t("item"), cell: (r) => <><p className="font-bold break-words">{r.name || t("unavailableItem")}</p>{!r.shopItemActive && <span className={textClass}>{t("shopHidden")}</span>}</> },
-      { key: "category", header: t("category"), cell: (r) => label("categories", r.category) },
-      { key: "quantity", header: t("quantity"), right: true, cell: (r) => fmt.num(r.quantity) },
-      { key: "expiry", header: t("expiry"), cell: (r) => r.expiresAtUtc ? at(r.expiresAtUtc) : t("noExpiry") },
-      { key: "status", header: t("status"), cell: (r) => {
-        const expired = r.expiresAtUtc && new Date(r.expiresAtUtc).getTime() <= new Date(now ?? Date.now()).getTime();
-        return <Badge tone={expired ? "neutral" : "success"}>{t(expired ? "expired" : "available")}</Badge>;
       } },
     ]} />;
     case "learning": return view === "activity" ? <HistoryTable<UserActivityEntry> {...common} section="activity" title={t("activity")} columns={[

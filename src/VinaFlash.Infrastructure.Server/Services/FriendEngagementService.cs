@@ -45,9 +45,10 @@ public sealed class FriendEngagementService : IFriendEngagementService
             .OrderBy(i => i.SortOrder)
             .ToListAsync(ct);
 
+        var now = _clock.UtcNow;
         var ownedMap = await _db.UserInventoryItems
             .AsNoTracking()
-            .Where(u => u.UserId == currentUserId && u.Quantity > 0)
+            .Where(u => u.UserId == currentUserId && u.Quantity > 0 && (u.ExpiresAtUtc == null || u.ExpiresAtUtc > now))
             .ToDictionaryAsync(u => u.ShopItemId, u => u.Quantity, ct);
 
         return giftItems.Select(i =>
@@ -102,7 +103,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
             .Where(c => senderIds.Contains(c.UserId))
             .ToDictionaryAsync(c => c.UserId, c => c.Username, ct);
 
-        var avatarOf = await _db.LoadAvatarsAsync(senderIds, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(senderIds, _clock.UtcNow, ct);
 
         return gifts.Select(g => ToInboxDto(
             g,
@@ -204,7 +205,8 @@ public sealed class FriendEngagementService : IFriendEngagementService
         if (request.UseInventoryIfAvailable)
         {
             var inv = await _db.UserInventoryItems
-                .FirstOrDefaultAsync(u => u.UserId == currentUserId && u.ShopItemId == giftShopItem.Id && u.Quantity > 0, ct);
+                .FirstOrDefaultAsync(u => u.UserId == currentUserId && u.ShopItemId == giftShopItem.Id && u.Quantity > 0 &&
+                    (u.ExpiresAtUtc == null || u.ExpiresAtUtc > now), ct);
             if (inv is not null)
             {
                 inv.Quantity -= 1;
@@ -315,8 +317,12 @@ public sealed class FriendEngagementService : IFriendEngagementService
             var targetShopItem = await _db.ShopItems.AsNoTracking().FirstOrDefaultAsync(i => i.Code == targetItemCode, ct);
             if (targetShopItem is not null)
             {
-                var inv = await _db.UserInventoryItems
+                var inv = await _db.UserInventoryItems.IgnoreQueryFilters()
                     .FirstOrDefaultAsync(u => u.UserId == currentUserId && u.ShopItemId == targetShopItem.Id, ct);
+                var available = inv is { IsDeleted: false, Quantity: > 0 } && (inv.ExpiresAtUtc is null || inv.ExpiresAtUtc > now);
+                var expiry = targetShopItem.DurationMinutes is { } minutes
+                    ? (available && inv!.ExpiresAtUtc > now ? inv.ExpiresAtUtc.Value : now).AddMinutes((double)minutes * gift.RewardAmount)
+                    : available ? inv!.ExpiresAtUtc : (DateTime?)null;
                 if (inv is null)
                 {
                     _db.UserInventoryItems.Add(new UserInventoryItem
@@ -324,13 +330,16 @@ public sealed class FriendEngagementService : IFriendEngagementService
                         UserId = currentUserId,
                         ShopItemId = targetShopItem.Id,
                         Quantity = gift.RewardAmount,
+                        ExpiresAtUtc = expiry,
                         CreatedAt = now,
                         UpdatedAt = now
                     });
                 }
                 else
                 {
-                    inv.Quantity += gift.RewardAmount;
+                    inv.Quantity = (available ? inv.Quantity : 0) + gift.RewardAmount;
+                    inv.ExpiresAtUtc = expiry;
+                    inv.IsDeleted = false;
                     inv.MarkUpdated(now);
                 }
             }
@@ -381,7 +390,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
             .AsNoTracking()
             .Where(c => friendIds.Contains(c.UserId))
             .ToDictionaryAsync(c => c.UserId, c => c.Username, ct);
-        var avatarOf = await _db.LoadAvatarsAsync(friendIds, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(friendIds, _clock.UtcNow, ct);
 
         var now = _clock.UtcNow;
         var myToday = _xpCalculator.ResolveLocalDate(now, timeZones.GetValueOrDefault(currentUserId, "Asia/Ho_Chi_Minh"));
@@ -581,7 +590,7 @@ public sealed class FriendEngagementService : IFriendEngagementService
         var usernames = await _db.UserProfileCustomizations.AsNoTracking()
             .Where(c => partnerIds.Contains(c.UserId))
             .ToDictionaryAsync(c => c.UserId, c => c.Username, ct);
-        var avatarOf = await _db.LoadAvatarsAsync(partnerIds, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(partnerIds, _clock.UtcNow, ct);
 
         return quests.Select(q =>
         {

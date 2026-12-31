@@ -1,6 +1,8 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Common;
 using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Energy;
@@ -38,7 +40,10 @@ public sealed class AdminUserProfileController : ControllerBase
     public sealed record WalletEntry(Guid Id, int Currency, int Amount, int BalanceAfter, string Reason, string? Note, DateTime CreatedAt);
     public sealed record EnergyEntry(Guid Id, int Amount, int BalanceAfter, string Reason, string? Note, DateTime CreatedAt);
     public sealed record Period(Guid Id, int Tier, int Source, DateTime StartsAtUtc, DateTime EndsAtUtc, DateTime? RevokedAtUtc, string? Note);
-    public sealed record InventoryEntry(Guid Id, string Name, int Category, int Quantity, DateTime? ExpiresAtUtc, bool ShopItemActive);
+    public sealed record InventoryEntry(Guid Id, Guid ShopItemId, string Code, string Name, int Category, int Quantity,
+        DateTime? ExpiresAtUtc, bool ShopItemActive, bool ShopItemDeleted, bool IsDeleted, int? MaxOwnedQuantity, string Version, DateTime ServerUtc);
+    public sealed record InventoryChangeRequest(Guid ShopItemId, int Quantity, string ExpiryMode, DateTimeOffset? ExpiresAtUtc,
+        string Reason, Guid IdempotencyKey, string? Version);
     public sealed record LearningEntry(Guid Id, Guid LessonId, string LessonTitle, int CorrectCount, int TotalQuestions,
         int XpAwarded, bool IsPassed, int DurationSeconds, DateTime CompletedAt);
     public sealed record ActivityEntry(Guid Id, DateOnly Date, int XpEarned, int LessonsCompleted, int CardsReviewed);
@@ -93,16 +98,145 @@ public sealed class AdminUserProfileController : ControllerBase
 
     [HttpGet("inventory")]
     [ProducesResponseType(typeof(PagedResult<InventoryEntry>), StatusCodes.Status200OK)]
-    public Task<IActionResult> Inventory(Guid id, int page = 1, int pageSize = 20, CancellationToken ct = default)
+    public async Task<IActionResult> Inventory(Guid id, int page = 1, int pageSize = 20, string status = "owned", string? search = null, CancellationToken ct = default)
     {
-        var query = from owned in _db.UserInventoryItems.AsNoTracking()
-                    where owned.UserId == id && !owned.IsDeleted && owned.Quantity > 0
-                    join item in _db.ShopItems.AsNoTracking().IgnoreQueryFilters() on owned.ShopItemId equals item.Id into items
-                    from item in items.DefaultIfEmpty()
-                    orderby owned.CreatedAt descending, owned.Id descending
-                    select new InventoryEntry(owned.Id, item == null ? "" : item.Name, item == null ? -1 : (int)item.Category,
-                        owned.Quantity, owned.ExpiresAtUtc, item != null && !item.IsDeleted && item.IsActive);
-        return PageAsync(id, query, page, pageSize, ct);
+        if (status is not ("owned" or "all" or "available" or "expired" or "empty")) return BadRequest();
+        var now = _clock.UtcNow;
+        var rows = from owned in _db.UserInventoryItems.AsNoTracking().IgnoreQueryFilters()
+                   where owned.UserId == id
+                   join item in _db.ShopItems.AsNoTracking().IgnoreQueryFilters() on owned.ShopItemId equals item.Id into items
+                   from item in items.DefaultIfEmpty()
+                   select new { Owned = owned, Item = item };
+        rows = status switch
+        {
+            "owned" => rows.Where(r => !r.Owned.IsDeleted && r.Owned.Quantity > 0),
+            "available" => rows.Where(r => !r.Owned.IsDeleted && r.Owned.Quantity > 0 &&
+                (r.Owned.ExpiresAtUtc == null || r.Owned.ExpiresAtUtc > now) && r.Item != null && !r.Item.IsDeleted),
+            "expired" => rows.Where(r => !r.Owned.IsDeleted && r.Owned.Quantity > 0 && r.Owned.ExpiresAtUtc <= now),
+            "empty" => rows.Where(r => r.Owned.IsDeleted || r.Owned.Quantity <= 0),
+            _ => rows
+        };
+        var term = search?.Trim().ToLowerInvariant() ?? "";
+        if (term.Length > 100) return BadRequest();
+        if (term.Length > 0) rows = rows.Where(r => r.Item != null && (r.Item.Name.ToLower().Contains(term) || r.Item.Code.ToLower().Contains(term)));
+        if (!await _db.Users.AsNoTracking().AnyAsync(u => u.Id == id, ct)) return NotFound();
+        pageSize = Math.Clamp(pageSize, 1, 100);
+        page = Math.Clamp(page, 1, int.MaxValue / pageSize);
+        var total = await rows.CountAsync(ct);
+        var result = await rows.OrderByDescending(r => r.Owned.UpdatedAt).ThenByDescending(r => r.Owned.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        return Ok(new PagedResult<InventoryEntry>(result.Select(r => new InventoryEntry(r.Owned.Id, r.Owned.ShopItemId,
+            r.Item?.Code ?? "", r.Item?.Name ?? "", r.Item is null ? -1 : (int)r.Item.Category, r.Owned.Quantity, r.Owned.ExpiresAtUtc,
+            r.Item is { IsDeleted: false, IsActive: true }, r.Item is null || r.Item.IsDeleted, r.Owned.IsDeleted,
+            r.Item?.MaxOwnedQuantity, InventoryVersion(r.Owned), now)).ToList(), page, pageSize, total, (int)Math.Ceiling((double)total / pageSize)));
+    }
+
+    [HttpPost("inventory/grant")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public Task<IActionResult> GrantInventory(Guid id, InventoryChangeRequest request, CancellationToken ct) =>
+        ChangeInventory(id, null, request, "USER_INVENTORY_GRANT", ct);
+
+    [HttpPut("inventory/{inventoryId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public Task<IActionResult> UpdateInventory(Guid id, Guid inventoryId, InventoryChangeRequest request, CancellationToken ct) =>
+        ChangeInventory(id, inventoryId, request, "USER_INVENTORY_UPDATE", ct);
+
+    [HttpPost("inventory/{inventoryId:guid}/revoke")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public Task<IActionResult> RevokeInventory(Guid id, Guid inventoryId, InventoryChangeRequest request, CancellationToken ct) =>
+        ChangeInventory(id, inventoryId, request, "USER_INVENTORY_REVOKE", ct);
+
+    private static string InventoryVersion(UserInventoryItem item) =>
+        $"{item.Quantity}:{item.ExpiresAtUtc?.Ticks}:{item.UpdatedAt.Ticks}:{item.IsDeleted}";
+
+    private async Task<IActionResult> ChangeInventory(Guid id, Guid? inventoryId, InventoryChangeRequest request, string action, CancellationToken ct)
+    {
+        var grant = action == "USER_INVENTORY_GRANT";
+        var revoke = action == "USER_INVENTORY_REVOKE";
+        var actor = User.GetUserId();
+        var reason = request.Reason?.Trim() ?? "";
+        var mode = request.ExpiryMode;
+        if (request.IdempotencyKey == Guid.Empty || reason.Length is < 5 or > 300 || request.ShopItemId == Guid.Empty ||
+            request.Quantity is < 0 or > 1_000_000 || (grant && request.Quantity == 0) ||
+            (!grant && string.IsNullOrEmpty(request.Version)) || (revoke && (request.Quantity != 0 || mode != "keep")) ||
+            mode is not ("keep" or "none" or "custom" or "catalog") || (!grant && mode == "catalog") ||
+            ((mode == "custom") != (request.ExpiresAtUtc is not null)))
+            return Problem(title: "INVALID_INVENTORY_CHANGE", detail: "Kiểm tra vật phẩm, số lượng, thời hạn, lý do và mã thao tác.", statusCode: 400);
+        var end = request.ExpiresAtUtc?.UtcDateTime;
+        var signature = JsonSerializer.Serialize(new { inventoryId, request.ShopItemId, request.Quantity, mode, end, reason, request.Version });
+        async Task<IActionResult?> Replay()
+        {
+            var audit = await _db.AuditLogs.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(a => a.Id == request.IdempotencyKey, ct);
+            if (audit is null) return null;
+            if (audit.Action == action && audit.EntityType == "User" && audit.EntityId == id.ToString() && audit.ActorUserId == actor && audit.MetadataJson is not null)
+            {
+                using var metadata = JsonDocument.Parse(audit.MetadataJson);
+                if (metadata.RootElement.TryGetProperty("request", out var original) && original.GetString() == signature) return NoContent();
+            }
+            return Problem(title: "INVENTORY_KEY_REUSED", detail: "Mã thao tác đã được dùng cho yêu cầu khác.", statusCode: 409);
+        }
+        IActionResult Changed() => Problem(title: "INVENTORY_CHANGED", detail: "Kho đồ vừa thay đổi. Tải lại và kiểm tra trước khi thao tác tiếp.", statusCode: 409);
+
+        return await _db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            _db.ChangeTracker.Clear();
+            if (await Replay() is { } replay) return replay;
+            if (!await _db.Users.AsNoTracking().AnyAsync(u => u.Id == id, ct)) return NotFound();
+            var now = _clock.UtcNow;
+            if (end <= now) return Problem(title: "INVALID_INVENTORY_EXPIRY", detail: "Thời hạn mới phải ở tương lai.", statusCode: 400);
+            var item = await _db.ShopItems.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(i => i.Id == request.ShopItemId, ct);
+            if (item is null || (item.IsDeleted && !revoke)) return Problem(title: "INVENTORY_ITEM_UNAVAILABLE", detail: "Vật phẩm đã bị xóa. Chỉ có thể thu hồi đồ đã sở hữu.", statusCode: 400);
+            var owned = await _db.UserInventoryItems.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.UserId == id && u.ShopItemId == item.Id, ct);
+            if (!grant && (owned is null || owned.Id != inventoryId)) return NotFound();
+            if (!grant && InventoryVersion(owned!) != request.Version) return await Replay() ?? Changed();
+            var before = new { quantity = owned?.Quantity ?? 0, expiresAtUtc = owned?.ExpiresAtUtc, isDeleted = owned?.IsDeleted ?? false };
+            var available = owned is { IsDeleted: false, Quantity: > 0 } && (owned.ExpiresAtUtc is null || owned.ExpiresAtUtc > now);
+            int quantity = grant ? (available ? owned!.Quantity : 0) + request.Quantity : request.Quantity;
+            var expiry = mode switch
+            {
+                "none" => null,
+                "custom" => end,
+                "catalog" when item.DurationMinutes is { } minutes => (available && owned!.ExpiresAtUtc > now ? owned.ExpiresAtUtc.Value : now).AddMinutes((double)minutes * request.Quantity),
+                "catalog" => available ? owned!.ExpiresAtUtc : null,
+                _ => owned?.ExpiresAtUtc
+            };
+            if (quantity > 1_000_000 || (item.MaxOwnedQuantity is { } max && quantity > max &&
+                (grant || quantity > before.quantity || (!available && (expiry is null || expiry > now)))))
+                return await Replay() ?? Problem(title: "INVENTORY_LIMIT_REACHED", detail: "Số lượng vượt giới hạn sở hữu của vật phẩm.", statusCode: 400);
+            if (grant && expiry <= now) return await Replay() ?? Problem(title: "INVALID_INVENTORY_EXPIRY", detail: "Không thể cấp đồ với thời hạn đã hết. Hãy chọn thời hạn mới.", statusCode: 400);
+            if (!grant && before.quantity == quantity && before.expiresAtUtc == expiry && !before.isDeleted)
+                return await Replay() ?? Problem(title: "INVENTORY_UNCHANGED", detail: "Chưa có thay đổi số lượng hoặc thời hạn.", statusCode: 400);
+            if (owned is null)
+            {
+                owned = new UserInventoryItem { UserId = id, ShopItemId = item.Id, CreatedAt = now };
+                _db.UserInventoryItems.Add(owned);
+            }
+            owned.Quantity = quantity;
+            owned.ExpiresAtUtc = expiry;
+            owned.IsDeleted = false;
+            owned.MarkUpdated(now);
+            _db.AuditLogs.Add(new AuditLog
+            {
+                Id = request.IdempotencyKey, ActorUserId = actor, Action = action, EntityType = "User", EntityId = id.ToString(),
+                CreatedAt = now, UpdatedAt = now, IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                MetadataJson = JsonSerializer.Serialize(new { request = signature, reason, name = item.Name, code = item.Code, shopItemId = item.Id,
+                    inventoryId = owned.Id, before, after = new { quantity = owned.Quantity, expiresAtUtc = owned.ExpiresAtUtc, isDeleted = owned.IsDeleted } })
+            });
+            try
+            {
+                await _db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex)
+            {
+                _db.ChangeTracker.Clear();
+                if (await Replay() is { } duplicate) return duplicate;
+                if (ex is DbUpdateConcurrencyException || (ex.Entries.Any(entry => entry.Entity is UserInventoryItem) &&
+                    (ex.InnerException is Npgsql.PostgresException { SqlState: "23505" } ||
+                     ex.InnerException?.Message.Contains("UNIQUE constraint failed: user_inventory_items.", StringComparison.Ordinal) == true))) return Changed();
+                throw;
+            }
+            return NoContent();
+        });
     }
 
     [HttpGet("learning")]

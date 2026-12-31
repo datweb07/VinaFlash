@@ -478,6 +478,10 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         {
             entity.ToTable("user_inventory_items");
             entity.HasKey(u => u.Id);
+            entity.Property(u => u.Quantity).IsConcurrencyToken();
+            entity.Property(u => u.ExpiresAtUtc).IsConcurrencyToken();
+            entity.Property(u => u.IsDeleted).IsConcurrencyToken();
+            entity.Property(u => u.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(u => new { u.UserId, u.ShopItemId }).IsUnique();
 
             entity.HasOne(u => u.ShopItem)

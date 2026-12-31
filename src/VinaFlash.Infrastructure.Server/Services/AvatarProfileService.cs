@@ -34,7 +34,7 @@ public sealed class AvatarProfileService : IAvatarProfileService
         var user = await _db.Users.AsNoTracking().FirstAsync(u => u.Id == userId, ct);
         var stats = await _progressService.GetOrCreateStatsAsync(userId, ct);
         var customization = await GetOrCreateCustomizationAsync(userId, ct);
-        var avatar = await GetOrCreateAvatarAsync(userId, ct);
+        await GetOrCreateAvatarAsync(userId, ct);
 
         int completedLessons = await _db.LessonAttempts
             .AsNoTracking()
@@ -43,15 +43,9 @@ public sealed class AvatarProfileService : IAvatarProfileService
             .Distinct()
             .CountAsync(ct);
 
-        string? titleName = null;
-        if (!string.IsNullOrWhiteSpace(customization.SelectedTitleCode))
-        {
-            titleName = await _db.ProfileTitles
-                .AsNoTracking()
-                .Where(t => t.Code == customization.SelectedTitleCode)
-                .Select(t => t.Name)
-                .FirstOrDefaultAsync(ct);
-        }
+        var now = _clock.UtcNow;
+        var avatarOf = await _db.LoadAvatarsAsync([userId], now, ct);
+        var titleOf = await _db.LoadTitlesAsync([userId], now, ct);
 
         var showcasedIds = ParseGuidList(customization.ShowcasedAchievementIdsJson);
         var showcasedBadges = showcasedIds.Count == 0
@@ -78,20 +72,23 @@ public sealed class AvatarProfileService : IAvatarProfileService
             LongestStreak: stats.LongestStreak,
             CompletedLessonsCount: completedLessons,
             EstimatedCefrBand: ProfileContentFilter.EstimateCefrBand(stats.TotalXp),
-            SelectedTitleCode: customization.SelectedTitleCode,
-            SelectedTitleName: titleName,
+            SelectedTitleCode: titleOf(userId).Code,
+            SelectedTitleName: titleOf(userId).Name,
             Visibility: customization.Visibility,
-            Avatar: ToConfigDto(avatar),
+            Avatar: avatarOf(userId),
             ShowcasedBadges: showcasedBadges);
     }
 
     public async Task<AvatarWardrobeDto> GetWardrobeAsync(Guid userId, CancellationToken ct = default)
     {
-        var avatar = await GetOrCreateAvatarAsync(userId, ct);
+        await GetOrCreateAvatarAsync(userId, ct);
         var customization = await GetOrCreateCustomizationAsync(userId, ct);
 
         var ownedShopCodes = await GetOwnedShopItemCodesAsync(userId, ct);
         var unlockedAchCodes = await GetUnlockedAchievementCodesAsync(userId, ct);
+        var avatarOf = await _db.LoadAvatarsAsync([userId], _clock.UtcNow, ct);
+        var equipped = avatarOf(userId);
+        var titleOf = await _db.LoadTitlesAsync([userId], _clock.UtcNow, ct);
 
         var allParts = await _db.AvatarParts
             .AsNoTracking()
@@ -103,11 +100,11 @@ public sealed class AvatarProfileService : IAvatarProfileService
         var partDtos = allParts.Select(p =>
         {
             bool unlocked = IsPartUnlocked(p, ownedShopCodes, unlockedAchCodes);
-            bool equipped = IsPartEquipped(p, avatar);
+            bool isEquipped = IsPartEquipped(p, equipped);
             return new AvatarPartDto(
                 p.Id, p.Code, p.Name, p.Layer, p.AssetKey,
                 p.PrimaryColorHex, p.SecondaryColorHex, p.UnlockSource, p.ShopItemCode,
-                unlocked, equipped);
+                unlocked, isEquipped);
         }).ToList();
 
         var allTitles = await _db.ProfileTitles
@@ -123,7 +120,7 @@ public sealed class AvatarProfileService : IAvatarProfileService
             t.UnlockSource,
             IsUnlocked: t.UnlockSource == AvatarUnlockSource.FreeDefault || t.IsDefault ||
                         (!string.IsNullOrWhiteSpace(t.ShopItemCode) && ownedShopCodes.Contains(t.ShopItemCode)),
-            IsSelected: string.Equals(t.Code, customization.SelectedTitleCode, StringComparison.OrdinalIgnoreCase))).ToList();
+            IsSelected: string.Equals(t.Code, titleOf(userId).Code, StringComparison.OrdinalIgnoreCase))).ToList();
 
         var unlockedBadges = await _db.UserAchievements
             .AsNoTracking()
@@ -139,7 +136,7 @@ public sealed class AvatarProfileService : IAvatarProfileService
         var showcasedIds = ParseGuidList(customization.ShowcasedAchievementIdsJson);
 
         return new AvatarWardrobeDto(
-            Equipped: ToConfigDto(avatar),
+            Equipped: equipped,
             Parts: partDtos,
             Titles: titleDtos,
             UnlockedBadges: unlockedBadges,
@@ -203,7 +200,8 @@ public sealed class AvatarProfileService : IAvatarProfileService
         avatar.MarkUpdated(_clock.UtcNow);
 
         await _db.SaveChangesAsync(ct);
-        return Result<AvatarConfigDto>.Success(ToConfigDto(avatar));
+        var avatarOf = await _db.LoadAvatarsAsync([userId], _clock.UtcNow, ct);
+        return Result<AvatarConfigDto>.Success(avatarOf(userId));
     }
 
     public async Task<Result<CharacterProfileDto>> UpdateProfileCustomizationAsync(
@@ -348,10 +346,11 @@ public sealed class AvatarProfileService : IAvatarProfileService
 
     private async Task<HashSet<string>> GetOwnedShopItemCodesAsync(Guid userId, CancellationToken ct)
     {
+        var now = _clock.UtcNow;
         var codes = await _db.UserInventoryItems
             .AsNoTracking()
             .Include(u => u.ShopItem)
-            .Where(u => u.UserId == userId && u.Quantity > 0 && u.ShopItem != null)
+            .Where(u => u.UserId == userId && u.Quantity > 0 && (u.ExpiresAtUtc == null || u.ExpiresAtUtc > now) && u.ShopItem != null)
             .Select(u => u.ShopItem!.Code)
             .ToListAsync(ct);
         return codes.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -382,7 +381,7 @@ public sealed class AvatarProfileService : IAvatarProfileService
         return false;
     }
 
-    private static bool IsPartEquipped(AvatarPart part, UserAvatar avatar) => part.Layer switch
+    private static bool IsPartEquipped(AvatarPart part, AvatarConfigDto avatar) => part.Layer switch
     {
         AvatarLayerType.Background => string.Equals(part.Code, avatar.BackgroundCode, StringComparison.OrdinalIgnoreCase),
         AvatarLayerType.Body => string.Equals(part.Code, avatar.BodyCode, StringComparison.OrdinalIgnoreCase),
@@ -393,15 +392,6 @@ public sealed class AvatarProfileService : IAvatarProfileService
         AvatarLayerType.Frame => string.Equals(part.Code, avatar.FrameCode ?? "frame_none", StringComparison.OrdinalIgnoreCase),
         _ => false
     };
-
-    private static AvatarConfigDto ToConfigDto(UserAvatar a) => new(
-        a.BackgroundCode,
-        a.BodyCode,
-        a.FaceCode,
-        a.HairCode,
-        a.HatCode,
-        a.AccessoryCode,
-        a.FrameCode);
 
     private static List<Guid> ParseGuidList(string? json)
     {

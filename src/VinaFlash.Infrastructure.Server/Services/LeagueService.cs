@@ -58,7 +58,7 @@ public sealed class LeagueService : ILeagueService
         var usernames = await _db.UserProfileCustomizations.AsNoTracking()
             .Where(c => allUserIds.Contains(c.UserId))
             .ToDictionaryAsync(c => c.UserId, c => c.Username, ct);
-        var avatarOf = await _db.LoadAvatarsAsync(allUserIds, ct);
+        var avatarOf = await _db.LoadAvatarsAsync(allUserIds, _clock.UtcNow, ct);
 
         var (promoCount, demoCount) = LeagueRulesEngine.ComputeZoneCounts(group.Tier, ranked.Count);
         int demoStartRank = demoCount > 0 ? ranked.Count - demoCount + 1 : 0;

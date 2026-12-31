@@ -130,7 +130,8 @@ public sealed class ProgressController : ControllerBase
 
         var userId = User.GetUserId();
         var stats = await _progressService.GetOrCreateStatsAsync(userId, ct);
-        var today = _xpCalculator.ResolveLocalDate(_clock.UtcNow, stats.TimeZoneId);
+        var now = _clock.UtcNow;
+        var today = _xpCalculator.ResolveLocalDate(now, stats.TimeZoneId);
         var first = new DateOnly(year, month, 1);
         var last = first.AddMonths(1).AddDays(-1);
 
@@ -143,7 +144,8 @@ public sealed class ProgressController : ControllerBase
             .Select(u => u.DateLocal)
             .ToListAsync(ct);
         var freezes = await _db.UserInventoryItems.AsNoTracking()
-            .Where(i => i.UserId == userId && i.ShopItem != null && i.ShopItem.Category == ShopItemCategory.StreakFreeze)
+            .Where(i => i.UserId == userId && i.Quantity > 0 && (i.ExpiresAtUtc == null || i.ExpiresAtUtc > now) &&
+                i.ShopItem != null && i.ShopItem.Category == ShopItemCategory.StreakFreeze)
             .SumAsync(i => i.Quantity, ct);
 
         return Ok(new StreakCalendarDto(year, month, studyDays, freezeDays,
