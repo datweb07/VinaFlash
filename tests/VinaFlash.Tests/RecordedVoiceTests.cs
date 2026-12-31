@@ -156,17 +156,19 @@ public sealed class RecordedVoiceTests
     [Fact]
     public async Task AFirstPressWhileTheListIsStillLoading_NeverLeadsToTwoVoices()
     {
-        // Máy chậm: danh sách giọng mở lâu hơn thời gian một câu chịu chờ câu trước
+        // Danh sách giọng mở lâu hơn thời gian một câu chịu chờ câu trước.
+        // Cho chờ hẳn 5 giây: để 300 ms như app thì máy CI nghẽn hết giờ thật, và phát luôn lúc đó là đúng ý (xem AStuckSpeaker)
+        var patience = TimeSpan.FromSeconds(5);
         var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var voice = new RecordedVoice(_device, _player, _gate, () => true, async () =>
         {
             await opened.Task;
             return await VoiceBook.ReadAsync(new MemoryStream(Encoding.UTF8.GetBytes(Index)));
-        });
-        _player.Length = 5000;
+        }, patience);
+        _player.Length = 60_000;
         var first = voice.SpeakAsync("good morning");
         var second = voice.SpeakAsync("good morning");
-        await Task.Delay(700);
+        await Task.Delay(patience + TimeSpan.FromMilliseconds(500));
         opened.SetResult();
         await _player.Started.WaitAsync(TimeSpan.FromSeconds(10));
 
