@@ -11,7 +11,8 @@ const DETAIL_FIELDS = ["title", "name", "displayname", "email", "reason", "note"
   "storagekey", "valuejson", "before", "after", "platform", "version", "weekkey", "tier", "days", "amount", "coins", "gems", "code", "feature", "store", "emergencydisabled",
   "setting", "on", "audience", "percent", "onat", "offat", "state", "announceat", "currentversion", "notesvi", "notesen", "minos", "testedos", "endson", "notevi", "noteen", "isbeta",
   "minimumversion", "nudge", "nudgevi", "nudgeen", "submittedon", "link", "autoannounce", "textvi", "texten", "startsatutc", "endsatutc", "rows",
-  "lessonpasscoins", "perfectlessonbonuscoins", "dailygoalcoins", "dailycoinearncap", "streakmilestonecoins", "streakmilestonegems", "achievementunlockgems"] as const;
+  "lessonpasscoins", "perfectlessonbonuscoins", "dailygoalcoins", "dailycoinearncap", "streakmilestonecoins", "streakmilestonegems", "achievementunlockgems",
+  "deltaamount", "currency", "periods", "confirmdisqualify", "removetext", "resolutionstatus", "credited", "ordercode", "gemsrevoked"] as const;
 type DetailField = (typeof DETAIL_FIELDS)[number];
 const isField = (key: string): key is DetailField => (DETAIL_FIELDS as readonly string[]).includes(key);
 
@@ -28,7 +29,7 @@ export function useLabels() {
     const plainValue = (field: string, value: unknown): string | null => {
       if (value === null || value === undefined || value === "") return null;
       if (typeof value === "boolean") return ["on", "isactive", "autoannounce", "emergencydisabled"].includes(field) ? common(value ? "on" : "off") : common(value ? "yes" : "no");
-      if (typeof value === "number") return field === "sizebytes" ? fmt.bytes(value) : field === "tier" ? find("tier", String(value)) : fmt.num(value);
+      if (typeof value === "number") return field === "sizebytes" ? fmt.bytes(value) : field === "tier" ? find("tier", String(value)) : field === "currency" ? find("currency", String(value)) : field === "resolutionstatus" ? find("reportStatus", String(value)) : fmt.num(value);
       if (Array.isArray(value)) return value.map((v) => find("role", String(v)) ?? String(v)).join(", ") || common("none");
       if (typeof value === "object") return null;
       const text = String(value);

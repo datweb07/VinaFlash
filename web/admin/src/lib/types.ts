@@ -79,6 +79,50 @@ export interface AdminUserDetail {
   }[];
 }
 
+export interface AdminUserProfile {
+  username: string;
+  lockReason: string | null;
+  lockoutEnd: string | null;
+  wallet: { coins: number; gems: number } | null;
+  plan: { tier: number; endsAtUtc: string | null; isTrial: boolean; unlimitedEnergy: boolean };
+  energyRules: { enabled: boolean; max: number; lessonCost: number };
+  energy: { balance: number; refilledOn: string; welcomeUntilUtc: string | null } | null;
+  serverUtc: string;
+}
+
+export interface UserWalletEntry {
+  id: string; currency: number; amount: number; balanceAfter: number; reason: string; note: string | null; createdAt: string;
+}
+export interface UserEnergyEntry {
+  id: string; amount: number; balanceAfter: number; reason: string; note: string | null; createdAt: string;
+}
+export interface UserPlanPeriod {
+  id: string; tier: number; source: number; startsAtUtc: string; endsAtUtc: string; revokedAtUtc: string | null; note: string | null;
+}
+export interface UserInventoryEntry {
+  id: string; name: string; category: number; quantity: number; expiresAtUtc: string | null; shopItemActive: boolean;
+}
+export interface UserLearningEntry {
+  id: string; lessonId: string; lessonTitle: string; correctCount: number; totalQuestions: number; xpAwarded: number;
+  isPassed: boolean; durationSeconds: number; completedAt: string;
+}
+export interface UserActivityEntry {
+  id: string; date: string; xpEarned: number; lessonsCompleted: number; cardsReviewed: number;
+}
+export interface UserReportEntry {
+  id: string; reporterUserId: string; reporterName: string; reportedUserId: string; reportedName: string;
+  reason: string; details: string | null; status: string; createdAt: string; reviewedAtUtc: string | null;
+}
+export interface UserAiReportEntry {
+  id: string; source: string; reason: string; aiText: string; askedText: string | null; status: string; createdAt: string; reviewedAtUtc: string | null;
+}
+export interface UserNotificationEntry {
+  id: string; category: string; title: string; body: string; wasDeliveredPush: boolean; sentAtUtc: string; readAtUtc: string | null;
+}
+export interface UserAuditEntry {
+  id: string; actorUserId: string; actorName: string; action: string; entityType: string; metadataJson: string | null; createdAt: string;
+}
+
 export interface AdminCourseListItem {
   id: string;
   slug: string;
