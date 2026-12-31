@@ -30,15 +30,17 @@ public sealed class RecordedVoice : ITextToSpeechService
     private readonly Func<bool> _wanted;
     private readonly Lazy<Task<VoiceBook>> _book;
     private readonly object _sync = new();
-    private readonly SemaphoreSlim _speaker = new(1, 1);
+    private readonly TimeSpan _patience;
+    private Task _leaving = Task.CompletedTask;
     private CancellationTokenSource? _turn;
     private bool _fromFile;
     private bool _marking;
 
     /// <param name="wanted">Người học đang chọn giọng tự nhiên.</param>
-    public RecordedVoice(ITextToSpeechService device, IClipPlayer player, SoundGate gate, Func<bool> wanted, Func<Task<VoiceBook>> open)
+    /// <param name="patience">Chờ câu trước rời loa tối đa bao lâu, mặc định 300 ms.</param>
+    public RecordedVoice(ITextToSpeechService device, IClipPlayer player, SoundGate gate, Func<bool> wanted, Func<Task<VoiceBook>> open, TimeSpan? patience = null)
     {
-        (_device, _player, _gate, _wanted) = (device, player, gate, wanted);
+        (_device, _player, _gate, _wanted, _patience) = (device, player, gate, wanted, patience ?? TimeSpan.FromMilliseconds(300));
         _book = new(() => Task.Run(async () =>
         {
             try
@@ -118,18 +120,31 @@ public sealed class RecordedVoice : ITextToSpeechService
         if (string.IsNullOrWhiteSpace(text) || _gate.IsListening) return;
         // Giành lượt trước khi tra danh sách, để câu bấm sau luôn thắng câu bấm trước
         using var mine = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var left = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task before;
         lock (_sync)
         {
             _turn?.Cancel();
             _turn = mine;
+            before = _leaving;
+            // Câu sau chờ câu này lẫn những câu trước nó còn chưa rời loa
+            _leaving = before.IsCompleted ? left.Task : Task.WhenAll(before, left.Task);
         }
 
-        bool alone = false;
         try
         {
-            // Câu trước vừa bị dừng còn cần một chút để rời loa; bộ đọc kẹt thì cũng không bắt người học chờ
-            alone = await _speaker.WaitAsync(300, mine.Token).ConfigureAwait(false);
-            var take = _wanted() ? (await _book.Value.ConfigureAwait(false)).Find(text, language, rate) : null;
+            // Lần đầu mở danh sách có thể lâu, đừng tính vào thời gian chờ loa
+            var take = _wanted() ? (await _book.Value.WaitAsync(mine.Token).ConfigureAwait(false)).Find(text, language, rate) : null;
+            try
+            {
+                // Câu trước vừa bị dừng còn cần một chút để rời loa
+                await before.WaitAsync(_patience, mine.Token).ConfigureAwait(false);
+            }
+            catch (TimeoutException)
+            {
+                // Bộ đọc kẹt thì cũng không bắt người học chờ
+            }
+
             if (take is not null && await PlayAsync(text.Trim(), rate < VoiceBook.SlowBelow, take, mine).ConfigureAwait(false)) return;
             lock (_sync)
             {
@@ -145,7 +160,7 @@ public sealed class RecordedVoice : ITextToSpeechService
         }
         finally
         {
-            if (alone) _speaker.Release();
+            left.SetResult();
             bool unfinished;
             lock (_sync)
             {

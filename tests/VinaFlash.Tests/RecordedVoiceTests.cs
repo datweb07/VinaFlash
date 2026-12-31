@@ -20,9 +20,9 @@ public sealed class RecordedVoiceTests
     private readonly ConcurrentQueue<SpokenPart?> _parts = new();
     private bool _natural = true;
 
-    private RecordedVoice Voice(string index = Index)
+    private RecordedVoice Voice(string index = Index, TimeSpan? patience = null)
     {
-        var voice = new RecordedVoice(_device, _player, _gate, () => _natural, () => VoiceBook.ReadAsync(new MemoryStream(Encoding.UTF8.GetBytes(index))));
+        var voice = new RecordedVoice(_device, _player, _gate, () => _natural, () => VoiceBook.ReadAsync(new MemoryStream(Encoding.UTF8.GetBytes(index))), patience);
         voice.Speaking += _parts.Enqueue;
         return voice;
     }
@@ -124,7 +124,8 @@ public sealed class RecordedVoiceTests
     public async Task HammeringTheButton_NeverPlaysTwoAtOnce()
     {
         _player.Length = _device.Length = 15;
-        var voice = Voice();
+        // Máy CI nghẽn có khi mất hơn 300 ms mới dừng xong câu cũ; ca kẹt loa có test riêng ở dưới
+        var voice = Voice(patience: TimeSpan.FromSeconds(20));
         var all = Enumerable.Range(0, 60).Select(async i =>
         {
             await Task.Delay(i * 3);
@@ -137,6 +138,45 @@ public sealed class RecordedVoiceTests
         (_player.Most + _device.Most).Should().BeGreaterThan(0);
         _gate.IsMuted.Should().BeFalse();
         _parts.Last().Should().BeNull();
+    }
+
+    [Fact]
+    public async Task AStuckSpeaker_DoesNotKeepTheLearnerWaiting()
+    {
+        _player.Length = _player.Leaving = 5000;
+        var voice = Voice();
+        var stuck = voice.SpeakAsync("good morning");
+        await _player.Started.WaitAsync(TimeSpan.FromSeconds(10));
+        var next = voice.SpeakAsync("Something new");
+        await _device.Started.WaitAsync(TimeSpan.FromSeconds(4));
+        stuck.IsCompleted.Should().BeFalse("câu cũ vẫn chưa rời loa");
+        await next.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    [Fact]
+    public async Task AFirstPressWhileTheListIsStillLoading_NeverLeadsToTwoVoices()
+    {
+        // Máy chậm: danh sách giọng mở lâu hơn thời gian một câu chịu chờ câu trước
+        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var voice = new RecordedVoice(_device, _player, _gate, () => true, async () =>
+        {
+            await opened.Task;
+            return await VoiceBook.ReadAsync(new MemoryStream(Encoding.UTF8.GetBytes(Index)));
+        });
+        _player.Length = 5000;
+        var first = voice.SpeakAsync("good morning");
+        var second = voice.SpeakAsync("good morning");
+        await Task.Delay(700);
+        opened.SetResult();
+        await _player.Started.WaitAsync(TimeSpan.FromSeconds(10));
+
+        // Câu đang phát cần một chút mới rời loa; câu mới phải đợi nó
+        _player.Leaving = 150;
+        var third = voice.SpeakAsync("good morning");
+        await _player.Started.WaitAsync(TimeSpan.FromSeconds(10));
+        voice.Stop();
+        await Task.WhenAll(first, second, third).WaitAsync(TimeSpan.FromSeconds(10));
+        _player.Most.Should().Be(1);
     }
 
     [Fact]
@@ -174,7 +214,7 @@ public sealed class RecordedVoiceTests
     {
         public ConcurrentQueue<string> Played { get; } = new();
         public SemaphoreSlim Started { get; } = new(0);
-        public int Length, Now, Most;
+        public int Length, Now, Most, Leaving;
         public bool Fail, FailAfterStart;
         public Task Until = Task.CompletedTask;
 
@@ -195,6 +235,7 @@ public sealed class RecordedVoiceTests
             }
             finally
             {
+                if (Leaving > 0) await Task.Delay(Leaving, CancellationToken.None);
                 Interlocked.Decrement(ref Now);
             }
         }
