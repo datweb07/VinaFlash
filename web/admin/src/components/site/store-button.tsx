@@ -8,9 +8,17 @@ const MicrosoftLogo = () => (
   </svg>
 );
 
+const UptodownLogo = () => (
+  <svg viewBox="0 0 32 32" className="h-6 w-6 shrink-0" aria-hidden>
+    <path fill="#00aad5" d="M16 1l4 4-4 4-4-4zm0 10l5 5 5-5 5 5-15 15L1 16l5-5 5 5z" />
+  </svg>
+);
+
 /** Nút sang trang của app trên một cửa hàng. */
 export const StoreButton = ({ store, label }: { store: SiteStore; label: string }) => (
   <a href={store.link} className={thick("plain", "px-8 py-4 text-lg")}>
-    {store.link.startsWith("https://apps.microsoft.com/") && <MicrosoftLogo />}{label}
+    {store.link.startsWith("https://apps.microsoft.com/") && <MicrosoftLogo />}
+    {/^https:\/\/(?:[^/]+\.)?uptodown\.com\//i.test(store.link) && <UptodownLogo />}
+    {label}
   </a>
 );

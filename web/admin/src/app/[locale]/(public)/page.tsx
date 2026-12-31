@@ -12,7 +12,7 @@ import { StoreButton } from "@/components/site/store-button";
 import { Trial } from "@/components/site/trial";
 import { Link } from "@/i18n/navigation";
 import { pageMeta } from "@/lib/seo";
-import { latestOf, MICROSOFT_STORE, platformOf } from "@/lib/platforms";
+import { latestOf, MICROSOFT_STORE, platformOf, UPTODOWN_STORE } from "@/lib/platforms";
 import { getSite } from "@/lib/site";
 import { SYSTEM_NAME } from "@/lib/system-name";
 import { cn } from "@/lib/utils";
@@ -105,6 +105,7 @@ export default async function HomePage() {
           <div className="mt-8 flex flex-col items-start gap-x-6 gap-y-4 lg:flex-row lg:flex-wrap lg:items-center">
             <Link href="/download" className={thick("green", "px-8 py-4 text-lg")}>{t(`get.${mine}`)}</Link>
             {mine === "windows" && <StoreButton store={MICROSOFT_STORE} label={labels("store", { name: MICROSOFT_STORE.name })} />}
+            {mine === "android" && <StoreButton store={UPTODOWN_STORE} label={labels("store", { name: UPTODOWN_STORE.name })} />}
             <Link href="/download" className={textLink}>{t("all")}</Link>
           </div>
           <p className="mt-5 text-[var(--web-soft)]">{t("free")}</p>

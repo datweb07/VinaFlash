@@ -2201,6 +2201,7 @@
         "step": "Bước {number}",
         "picture": "Hình vẽ minh họa, máy của bạn có thể khác một chút.",
         "android": {
+          "store": "Bạn có thể tải từ <b>Uptodown</b>, hoặc tải trực tiếp tệp APK trên trang này theo các bước sau.",
           "s1": "Bấm nút tải, chờ tải xong rồi mở tệp.",
           "s2": "Máy hỏi quyền cài ứng dụng từ trình duyệt thì chọn <b>Cài đặt</b>, bật cho đúng trình duyệt bạn đang dùng, rồi quay lại.",
           "s3": "Bấm <b>Cài đặt</b>. Nếu Play Protect muốn quét tệp thì cứ để máy quét.",

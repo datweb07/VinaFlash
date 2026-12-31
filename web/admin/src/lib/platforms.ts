@@ -10,9 +10,19 @@ export interface SiteStore { name: string; platform: string; link: string }
 /** Trang của app trên Microsoft Store. Ghi thẳng ở đây để nút luôn hiện, kể cả khi máy chủ đang ngủ. */
 export const MICROSOFT_STORE: SiteStore = { name: "Microsoft Store", platform: "windows", link: "https://apps.microsoft.com/store/detail/9P0M94CDCJ6Q?cid=DevShareMCLPCS" };
 
-/** Quản trị viên đã tự thêm đúng trang này ở mục Phiên bản thì dùng dòng của họ, không hiện hai nút. */
-export const withMicrosoftStore = (stores: SiteStore[]): SiteStore[] =>
-  stores.some((s) => /9P0M94CDCJ6Q/i.test(s.link)) ? stores : [MICROSOFT_STORE, ...stores];
+/** Trang của app trên Uptodown. Ghi thẳng ở đây để nút luôn hiện, kể cả khi máy chủ đang ngủ. */
+export const UPTODOWN_STORE: SiteStore = { name: "Uptodown", platform: "android", link: "https://vinaflash-h-c-ti-ng-anh.en.uptodown.com/android" };
+
+const DEFAULT_STORES: { store: SiteStore; match: RegExp }[] = [
+  { store: MICROSOFT_STORE, match: /9P0M94CDCJ6Q/i },
+  { store: UPTODOWN_STORE, match: /uptodown\.com/i },
+];
+
+/** Quản trị viên đã tự thêm đúng trang cửa hàng ở mục Phiên bản thì dùng dòng của họ, không hiện hai nút. */
+export const withDefaultStores = (stores: SiteStore[]): SiteStore[] => [
+  ...DEFAULT_STORES.filter(({ match }) => !stores.some((s) => match.test(s.link))).map(({ store }) => store),
+  ...stores,
+];
 
 export interface SiteBanner { textVi: string; textEn: string; link: string | null }
 export interface SiteInfo {
