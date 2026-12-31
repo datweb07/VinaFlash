@@ -6,7 +6,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { PageHead } from "@/components/admin/shell-parts";
 import { useUserActions } from "@/components/admin/user-actions";
-import { DataTable, QueryView } from "@/components/ui/data-table";
+import { UserProfile } from "@/components/admin/user-profile";
+import { QueryView } from "@/components/ui/data-table";
 import { FormDialog, useOnceKey } from "@/components/ui/dialog";
 import { Badge, Button, Card, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { RowMenu } from "@/components/ui/row-menu";
@@ -48,6 +49,7 @@ export default function UserDetailPage() {
             <div className="flex flex-wrap gap-2">
               <Badge tone={u.isLocked ? "error" : "success"}>{u.isLocked ? t("lockedNow") : t("active")}</Badge>
               {admin && <Badge tone="accent">{labels.role("Admin")}</Badge>}
+              <span className="text-sm text-[var(--web-soft)]">{t("lastActive")}: {fmt.dateTime(u.lastActiveAt)}</span>
             </div>
             <Card>
               <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -57,15 +59,7 @@ export default function UserDetailPage() {
                 <Stat label={t("cards")} value={fmt.num(u.totalCardsCount)} note={t("cardsNote", { decks: u.totalDecksCount, reviews: u.totalReviewsCount })} />
               </dl>
             </Card>
-            <Card title={t("recent")}>
-              <DataTable label={t("recent")} query={query} rows={u.recentAttempts} rowKey={(a) => a.id} empty={{ title: t("noAttempts") }} columns={[
-                { key: "lesson", header: t("lesson"), cell: (a) => <span className="font-bold">{a.lessonTitle}</span> },
-                { key: "result", header: t("result"), cell: (a) => <Badge tone={a.isPassed ? "success" : "warning"}>{a.isPassed ? t("passed") : t("notPassed")}</Badge> },
-                { key: "correct", header: t("correct"), right: true, sort: (a) => a.correctCount / Math.max(1, a.totalQuestions), cell: (a) => t("correctOf", { correct: a.correctCount, total: a.totalQuestions }) },
-                { key: "xp", header: t("xpGot"), right: true, sort: (a) => a.xpAwarded, cell: (a) => fmt.num(a.xpAwarded) },
-                { key: "at", header: t("when"), sort: (a) => a.completedAt, cell: (a) => <span className="text-[13px] text-[var(--web-soft)]">{fmt.dateTime(a.completedAt)}</span> },
-              ]} />
-            </Card>
+            <UserProfile key={id} id={id} />
             <GiveDialog key={giving ?? ""} kind={giving} user={u} onClose={() => setGiving(null)} />
           </>
         );
