@@ -108,7 +108,12 @@ public sealed class AdminModerationController : ControllerBase
                 reportedUser.LockoutEnabled = true;
                 // Đang bị khóa lâu hơn thì giữ nguyên, không rút ngắn
                 var until = DateTimeOffset.UtcNow.AddDays(Math.Clamp(request.LockDays, 1, 365));
-                if (reportedUser.LockoutEnd is null || reportedUser.LockoutEnd < until) reportedUser.LockoutEnd = until;
+                if (reportedUser.LockoutEnd is null || reportedUser.LockoutEnd < until)
+                {
+                    // Ghi chú xử lý là để quản trị viên đọc với nhau, nên người bị khóa chỉ thấy loại vi phạm
+                    if (!reportedUser.IsLocked) reportedUser.LockReason = ReasonOf(report.Reason);
+                    reportedUser.LockoutEnd = until;
+                }
             }
         }
 
@@ -121,6 +126,65 @@ public sealed class AdminModerationController : ControllerBase
             HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
 
         return Ok(new { report.Id, status = report.Status.ToString(), request.LockReportedUser });
+    }
+
+    private static string? ReasonOf(ReportReason reason) => reason switch
+    {
+        ReportReason.InappropriateName => "tên hiển thị không phù hợp",
+        ReportReason.Spam => "làm phiền người khác",
+        ReportReason.Harassment => "quấy rối người khác",
+        ReportReason.Cheating => "gian lận điểm",
+        _ => null
+    };
+
+    /// <summary>Câu AI viết bị người học báo. Đang chờ xếp trước.</summary>
+    [HttpGet("ai-reports")]
+    public async Task<IActionResult> ListAiReports(CancellationToken ct)
+    {
+        var reports = await _db.AiReports.AsNoTracking()
+            .OrderBy(r => r.Status == ReportStatus.Open ? 0 : 1).ThenByDescending(r => r.CreatedAt)
+            .Take(100).ToListAsync(ct);
+        var ids = reports.Select(r => r.UserId).Distinct().ToList();
+        var names = await _db.Users.AsNoTracking().Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
+        return Ok(reports.Select(r => new
+        {
+            r.Id, r.UserId, reporterName = names.GetValueOrDefault(r.UserId, "Unknown"),
+            source = r.Source.ToString(), reason = r.Reason.ToString(), r.AiText, r.AskedText,
+            status = r.Status.ToString(), r.CreatedAt, r.ReviewedAtUtc
+        }));
+    }
+
+    public sealed record ResolveAiReportRequest(string ActionNote, bool RemoveText = false);
+
+    /// <summary>Đóng báo cáo. <c>RemoveText</c>: lời giải thích dùng chung cho mọi người học thì bỏ đi, lần hỏi sau AI soạn lại.</summary>
+    [HttpPost("ai-reports/{reportId:guid}/resolve")]
+    public async Task<IActionResult> ResolveAiReport(Guid reportId, [FromBody] ResolveAiReportRequest request, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(request.ActionNote))
+        {
+            return Problem(title: "NOTE_REQUIRED", detail: "Bắt buộc ghi rõ ghi chú xử lý báo cáo.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var report = await _db.AiReports.FirstOrDefaultAsync(r => r.Id == reportId, ct);
+        if (report is null) return NotFound();
+        var now = _clock.UtcNow;
+        report.Status = request.RemoveText ? ReportStatus.ActionTaken : ReportStatus.Reviewed;
+        report.ReviewedByAdminId = User.GetUserId();
+        report.ReviewedAtUtc = now;
+        report.MarkUpdated(now);
+        if (request.RemoveText && report.Source == AiReportSource.Explanation)
+        {
+            // Xóa hẳn: dòng cũ còn đó thì khóa duy nhất không cho lưu lời giải mới
+            var shared = await _db.AiExplanations.IgnoreQueryFilters().Where(e => e.ExerciseId == report.SubjectId && e.TextVi == report.AiText).ToListAsync(ct);
+            _db.AiExplanations.RemoveRange(shared);
+        }
+
+        await _db.SaveChangesAsync(ct);
+        await _audit.RecordAsync(
+            User.GetUserId(), "MODERATION_AI_REPORT_RESOLVE", "AiReport", report.Id.ToString(),
+            new { source = report.Source.ToString(), request.RemoveText, note = request.ActionNote.Trim() },
+            HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
+        return Ok(new { report.Id, status = report.Status.ToString() });
     }
 
     public sealed record HideFeedEventRequest(string Reason);

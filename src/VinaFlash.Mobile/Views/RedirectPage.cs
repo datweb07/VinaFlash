@@ -10,7 +10,7 @@ public sealed class RedirectPage : ContentPage
     protected override void OnNavigatedTo(NavigatedToEventArgs args)
     {
         base.OnNavigatedTo(args);
-        Dispatcher.Dispatch(() => _ = Shell.Current.GoToAsync(_target));
+        Dispatcher.Dispatch(() => _ = AppShell.Main.GoToAsync(_target));
     }
 }
 

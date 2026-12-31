@@ -255,19 +255,19 @@ public partial class StatsViewModel : BaseViewModel
     [RelayCommand]
     private async Task GoToLearnAsync()
     {
-        await Shell.Current.GoToAsync("//learn");
+        await AppShell.Main.GoToAsync("//learn");
     }
 
     [RelayCommand]
     private async Task OpenQuestsAsync()
     {
-        await Shell.Current.GoToAsync("//quests");
+        await AppShell.Main.GoToAsync("//quests");
     }
 
     [RelayCommand]
     private async Task OpenLeaderboardAsync()
     {
-        await Shell.Current.GoToAsync("//league");
+        await AppShell.Main.GoToAsync("//league");
     }
 
     private void PopulateLocalGamification(LocalProfileStatsDto local)

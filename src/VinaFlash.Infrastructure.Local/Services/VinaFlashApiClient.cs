@@ -476,6 +476,9 @@ public sealed class VinaFlashApiClient : IApiClient
     public Task<Result<AiExplanationDto>> ExplainExerciseAsync(AiExplainRequest request, CancellationToken ct = default) =>
         SendAuthorizedAsync(HttpMethod.Post, "/api/ai-tutor/explain", request, ct, ReadNamedAsync<AiExplanationDto>);
 
+    public Task<Result<AiReportReceiptDto>> ReportAiAsync(CreateAiReportRequest request, CancellationToken ct = default) =>
+        SendAuthorizedAsync(HttpMethod.Post, "/api/ai-tutor/reports", request, ct, ReadNamedAsync<AiReportReceiptDto>);
+
     public Task<Result<AiTutorPracticeDrillDto>> GenerateAiTutorPracticeDrillAsync(Guid sessionId, CancellationToken ct = default) =>
         SendAuthorizedAsync<AiTutorPracticeDrillDto>(HttpMethod.Post, $"/api/ai-tutor/sessions/{sessionId}/practice-drill", body: null, expectBody: true, ct);
 

@@ -6,6 +6,7 @@ public partial class App : MauiWinUIApplication
     {
         if (VinaFlash.Mobile.Platforms.Windows.MainWindow.AnotherIsRunning()) Environment.Exit(0);
         this.InitializeComponent();
+        VinaFlash.Mobile.Platforms.Windows.CrashWatch.Start();
         UnhandledException += (_, e) => VinaFlash.Mobile.Services.CrashReports.Save(e.Exception, "windows");
 #if DEBUG || VF_LAB
         UnhandledException += (_, e) =>

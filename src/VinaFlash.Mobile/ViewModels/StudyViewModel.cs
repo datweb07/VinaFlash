@@ -328,9 +328,9 @@ public partial class StudyViewModel : BaseViewModel, IQueryAttributable
     private async Task FinishAsync()
     {
         _ttsService.Stop();
-        if (Shell.Current is not null)
+        if (AppShell.Main is not null)
         {
-            await Shell.Current.GoToAsync("..");
+            await AppShell.Main.GoToAsync("..");
         }
     }
 

@@ -64,7 +64,7 @@ public sealed class RoundButton : ContentView
         {
             _wave.Scale = 1 + 0.38 * Easing.CubicOut.Ease(t);
             _wave.Opacity = 0.75 * (1 - t);
-        }, rest: 1);
+        }, rest: 1, laps: 0);
     }
 
     private static void Refresh(BindableObject b, object _, object __) => ((RoundButton)b).Paint();

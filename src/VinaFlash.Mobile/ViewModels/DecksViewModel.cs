@@ -145,14 +145,14 @@ public partial class DecksViewModel : BaseViewModel
     [RelayCommand]
     private async Task StudyFeaturedDeckAsync()
     {
-        if (FeaturedDeck is null || Shell.Current is null) return;
-        await Shell.Current.GoToAsync($"{nameof(StudyPage)}?deckId={FeaturedDeck.Id}");
+        if (FeaturedDeck is null || AppShell.Main is null) return;
+        await AppShell.Main.GoToAsync($"{nameof(StudyPage)}?deckId={FeaturedDeck.Id}");
     }
 
     [RelayCommand]
     private async Task CreateDeckAsync()
     {
-        if (Shell.Current is null)
+        if (AppShell.Main is null)
         {
             return;
         }
@@ -202,18 +202,18 @@ public partial class DecksViewModel : BaseViewModel
     [RelayCommand]
     private async Task OpenDeckAsync(DeckItemViewModel? deck)
     {
-        if (deck is null || Shell.Current is null)
+        if (deck is null || AppShell.Main is null)
         {
             return;
         }
 
-        await Shell.Current.GoToAsync($"{nameof(DeckDetailPage)}?deckId={deck.Id}");
+        await AppShell.Main.GoToAsync($"{nameof(DeckDetailPage)}?deckId={deck.Id}");
     }
 
     [RelayCommand]
     private async Task DeleteDeckAsync(DeckItemViewModel? deck)
     {
-        if (deck is null || Shell.Current is null)
+        if (deck is null || AppShell.Main is null)
         {
             return;
         }

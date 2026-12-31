@@ -1,0 +1,2587 @@
+lần	loại	nội dung	nơi gọi
+3	Anim	chest  	
+2	Anim	chest event 	
+8	Anim	chest gold 	
+20	Anim	chest quest 	
+2	Anim	cup gold 	
+3	Anim	cup platinum 	
+3	Anim	cup silver 	
+61	Anim	flame  	
+993	Anim	flashy  	
+1	Anim	flashy  hat_conical	
+3	Anim	flashy  hat_khan	
+41	Anim	flashy  hat_santa	
+2	Anim	flashy goc 	
+7	Anim	flashy ngoc 	
+2	Anim	flashy sen 	
+114	Anim	flashy_more  	
+2	Anim	flashy_more ngoc 	
+27	Anim	flashy_outing  	
+990	Anim	flashy_props  	
+5	Anim	flashy_props ngoc 	
+6	Anim	gift  	
+6	Anim	medal bronze 	
+3	Anim	medal diamond 	
+4	Anim	medal gold 	
+3	Anim	medal silver 	
+7	Anim	shield  	
+8	Anim	storybook  	
+7	Celebrate	ChestOpeningPage	Program
+15	Celebrate	RewardCeremonyPage	
+7	Celebrate	RewardCeremonyPage	Program
+8	Clay	chest-event-00 chest-event-01 chest-event-02 chest-event-03 chest-event-04 chest-event-05 chest-event-06 chest-event-07 chest-event-08 chest-event-09 chest-even	
+2	Clay	chest-quest-00 chest-quest-01 chest-quest-02 chest-quest-03 chest-quest-04 chest-quest-05 chest-quest-06 chest-quest-07 chest-quest-08 chest-quest-09 chest-ques	
+1	Clay	cup-bronze	
+4	Clay	cup-gold	
+5	Clay	cup-silver	
+2	Clay	flame	
+4	Clay	gem	
+6	Dialog	Bạn sinh năm nào?|Trò chuyện với AI chỉ dành cho người đủ 18 tuổi, theo quy định của Google. Năm sinh chỉ dùng để biết bạn đủ tuổi.	AiConsent<Program
+2	Dialog	Cho Flashy hỏi AI nhé?|Câu bạn viết hoặc nói (đã thành chữ) được gửi tới Google để trả lời. App dùng gói miễn phí nên Google có thể dùng câu đó để cải thiện sản	AiConsent<Program
+38	Dialog	Cho phép dùng Micro|VinaFlash cần micro để nghe bạn đọc rồi hiện ra chữ máy nghe được. Giọng nói được xử lý ngay trên máy này, không gửi đi đâu. Chỉ Hộp giọng n	MicAccess<MauiSpeechRecognizer<HeardAsPage
+3	Dialog	Cho phép dùng Micro|VinaFlash cần micro để nghe bạn đọc rồi hiện ra chữ máy nghe được. Giọng nói được xử lý ngay trên máy này, không gửi đi đâu. Chỉ Hộp giọng n	MicAccess<MauiSpeechRecognizer<ISpeechRecognizer
+9	Dialog	Cho phép dùng Micro|VinaFlash cần micro để nghe bạn đọc rồi hiện ra chữ máy nghe được. Giọng nói được xử lý ngay trên máy này, không gửi đi đâu. Chỉ Hộp giọng n	MicAccess<VoiceBoxStore<VoiceBoxPage
+6	Dialog	Cho phép dùng Micro|Windows đang tắt quyền micro của VinaFlash. Bấm Mở Cài đặt để bật lại, hoặc gõ câu vừa đọc.	HeardAsPage<MauiSpeechRecognizer<Program
+2	Dialog	Chưa gửi được|Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	SocialPage<Program
+1	Dialog	Chưa gửi được|Kết bạn mới đang tạm nghỉ. Bạn bè hiện có không thay đổi.	VfDataPage`1<Program
+1	Dialog	Chưa gửi được|Thả cảm xúc đang tạm nghỉ. Bạn quay lại sau nhé.	SocialPage<Program
+2	Dialog	Chưa gửi được|Tài khoản cần hoạt động ít nhất 24 giờ trước khi gửi quà.	FriendEngagementPage<Program
+1	Dialog	Chưa gửi được|Tặng quà đang tạm nghỉ. Quà đã nhận vẫn mở được.	FriendEngagementPage<Program
+2	Dialog	Chưa hủy được|Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	PaymentPage<Program
+4	Dialog	Chưa lưu được|Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	FriendsPage<CrashWatch<Program
+1	Dialog	Chưa mua được|Cửa hàng đang tạm nghỉ. Xu và kim cương của bạn vẫn còn nguyên.	ShopPage<Program
+9	Dialog	Chưa mặc thử được|Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	SeasonalEventsPage<Program
+1	Dialog	Chưa mở được dùng thử|Hiện chưa mở dùng thử.	PlansPage<Program
+2	Dialog	Chưa mở được dùng thử|Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	PlansPage<Program
+2	Dialog	Chưa nhận được thưởng|Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	BadgesPage<Program
+3	Dialog	Chưa nhận được|Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	SeasonalEventsPage<Program
+2	Dialog	Chưa nhắc được|Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	FriendEngagementPage<Program
+3	Dialog	Chưa nhắc được|Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	QuestsPage<Program
+1	Dialog	Chưa nhắc được|Nhắc bạn học đang tạm nghỉ. Bạn quay lại sau nhé.	FriendEngagementPage<Program
+2	Dialog	Chưa tạo được đơn|Có chút trục trặc. Bạn thử lại sau ít phút nhé.	OrderFlow<Program
+2	Dialog	Chưa tạo được đơn|Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	OrderFlow<Program
+1	Dialog	Chưa tạo được đơn|Nạp kim cương đang tạm đóng. Đơn đã chuyển tiền vẫn được cộng đủ.	OrderFlow<Program
+1	Dialog	Chưa tạo được đơn|Pro và Max đang tạm ngừng bán. Gói bạn đang có vẫn dùng bình thường.	OrderFlow<Program
+2	Dialog	Chưa đăng xuất được|Kiểm tra kết nối mạng rồi thử lại nhé.	SettingsPage<Program
+2	Dialog	Chưa đổi được|Mạng chập chờn. Bấm đổi lại, bạn sẽ không bị trừ hai lần.	SeasonalEventsPage<Program
+1	Dialog	Chưa đổi được|Quầy đổi quà sự kiện đang tạm nghỉ. Điểm sự kiện của bạn vẫn còn nguyên.	SeasonalEventsPage<Program
+3	Dialog	Chặn người dùng|Khi chặn Muoi Kich Ban, hai bạn sẽ không thấy hồ sơ, không tìm thấy nhau và tự động hủy theo dõi/kết bạn.	PublicProfileViewModel<Program
+3	Dialog	Cây thông|10 kim cương. Bạn đã nhận.	SeasonalEventsPage<VfComponent<Program
+6	Dialog	Còn đơn đang chờ|Bạn đang có 3 đơn chờ chuyển tiền. Hoàn tất hoặc hủy bớt một đơn rồi tạo đơn mới nhé.	OrderFlow<Program
+210	Dialog	Giáng sinh An lành|Học mỗi ngày để thắp sáng thị trấn.	EventEntry<CrashWatch<Program
+19	Dialog	Giáng sinh An lành|Học mỗi ngày để thắp sáng thị trấn.	EventEntry<Program
+4	Dialog	Giới hạn thẻ mới / ngày|Nhập số từ mới tối đa mỗi ngày (1 - 200):	DeckDetailViewModel<VfOverlayPage<Motion
+4	Dialog	Hủy kết bạn|Bạn có chắc muốn hủy kết bạn với Muoi Kich Ban?	PublicProfileViewModel<Program
+1	Dialog	Hủy kết bạn|Hủy kết bạn với Minh An?	FriendsPage<VfDataPage`1<Program
+3	Dialog	Hủy kết bạn|Hủy kết bạn với Muoi Kich Ban?	FriendsPage<VfDataPage`1<Program
+2	Dialog	Hủy kết bạn|Hủy kết bạn với Đức?	FriendsPage<VfDataPage`1<Program
+4	Dialog	Hủy đơn này?|Nếu bạn đã chuyển tiền rồi thì đừng hủy, đơn sẽ xong sau ít phút.	PaymentPage<VfDataPage`1<Program
+1	Dialog	Mô tả (tùy chọn)|Ghi chú ngắn cho bộ thẻ này:	DecksViewModel<VfOverlayPage<Motion
+4	Dialog	Nâng lên Max?|7 ngày Pro còn lại đổi thành 3 ngày Max, cộng vào sau thời gian bạn mua. Gói Max dùng đến hết ngày 03/01/2028.	PlansPage<Program
+4	Dialog	Quên hết|Bông sẽ quên mọi điều đã nhớ về bạn. Không lấy lại được.	BongMemorySheet<Program
+4	Dialog	Sửa tên bộ thẻ|Tên bộ thẻ:	DeckDetailViewModel<CrashWatch<Program
+2	Dialog	Sửa tên bộ thẻ|Tên bộ thẻ:	DeckDetailViewModel<Program
+13	Dialog	Tạo bộ thẻ mới|Nhập tên bộ thẻ từ vựng:	DecksViewModel<Program
+1	Dialog	Xác nhận mua|Mua "Hộp Quà Tăng Tốc XP" với giá 120 xu?	ShopPage<VfDataPage`1<Program
+8	Dialog	Xác nhận mua|Mua "Khiên bảo vệ chuỗi" với giá 200 xu?	ShopPage<VfDataPage`1<Program
+2	Dialog	Xác nhận mua|Mua "Khung Sen Vàng" với giá 25 kim cương?	ShopPage<VfDataPage`1<Program
+1	Dialog	Xác nhận mua|Mua "Nón Lá VinaFlash" với giá 20 kim cương?	ShopPage<VfDataPage`1<Program
+7	Dialog	Xác nhận tặng quà|Gửi "Hộp Quà Tăng Tốc XP" tới Muoi Kich Ban? Trừ 120 xu từ ví.	FriendEngagementPage<VfDataPage`1<Program
+2	Dialog	Xóa bản thu này?|Bản thu sẽ mất hẳn, không lấy lại được.	VoiceBoxPage<Program
+5	Dialog	Xóa bộ thẻ?|Bạn có chắc muốn xóa bộ thẻ "Daily Communication" cùng 10 thẻ bên trong?	DecksViewModel<Program
+2	Dialog	Xóa bộ thẻ?|Bạn có chắc muốn xóa bộ thẻ "IELTS Core Vocabulary" cùng 10 thẻ bên trong?	DecksViewModel<Program
+2	Dialog	Xóa bộ thẻ?|Bạn có chắc muốn xóa bộ thẻ "Từ vựng đã học" cùng 2 thẻ bên trong?	DecksViewModel<Program
+1	Dialog	Xóa gói đã tải|Xóa "Gói tải về A2 - Giao tiếp & Công sở" khỏi bộ nhớ máy để giải phóng dung lượng?	RichContentLibraryViewModel<Program
+1	Dialog	Xóa thẻ từ vựng?|Bạn có chắc muốn xóa từ "clarify" khỏi bộ thẻ này?	DeckDetailViewModel<Program
+1	Dialog	Xóa thẻ từ vựng?|Bạn có chắc muốn xóa từ "ship oi" khỏi bộ thẻ này?	DeckDetailViewModel<Program
+4	Dialog	Xóa việc này?|Những câu bạn đã học cho việc này sẽ không còn trong danh sách.	EventPage<Program
+6	Dialog	Đèn cửa sổ|30 xu. Gom đủ 15 Bông Tuyết để mở.	SeasonalEventsPage<VfComponent<Program
+2	Dialog	Đăng nhập để nhận thưởng|Xu và kim cương được lưu vào tài khoản của bạn.	LearnPage<Program
+6	Dialog	Đăng xuất khỏi máy này?|Tiến độ đã lưu trên máy vẫn còn.	SettingsPage<Program
+6	Dialog	Đăng xuất mọi thiết bị?|Mọi điện thoại và máy tính đang đăng nhập tài khoản này, kể cả máy này, sẽ phải đăng nhập lại.	SettingsPage<Program
+7	Dialog	Đổi quà|Dùng 60 Bông Tuyết để đổi "Danh hiệu Bạn của Tuyết"?	SeasonalEventsPage<VfDataPage`1<Program
+76	Key	Enter	
+251	Key	Escape	
+4	Key	Four	
+13	Key	One	
+4	Key	Space	
+4	Key	Three	
+7	Key	Two	
+2	Page	AiTutorPage //learn/ai-tutor/roleplay	
+36	Page	AiTutorPage //learn/roleplay	
+1	Page	AiTutorPage //practice/ai-tutor/roleplay	
+5	Page	AuthPage //league/auth	
+5	Page	AuthPage //learn/ai-tutor/auth	
+180	Page	AuthPage //learn/auth	
+2	Page	AuthPage //learn/friends/auth	
+3	Page	AuthPage //learn/profile/auth	
+1	Page	AuthPage //learn/profile/cando/D_FAULT_VfSheetPage26/shop/auth	
+2	Page	AuthPage //learn/seasonal-events/auth	
+1	Page	AuthPage //learn/settings/auth	
+8	Page	AuthPage //learn/shop/auth	
+1	Page	AuthPage //learn/streak/auth	
+2	Page	AuthPage //learn/topup-history/auth	
+1	Page	AuthPage //practice/D_FAULT_VfSheetPage17/badges/auth	
+2	Page	AuthPage //practice/growing-stories/shop/auth	
+2	Page	AuthPage //practice/profile/character/shop/auth	
+5	Page	AuthPage //quests/auth	
+3	Page	AuthPage //quests/badges/auth	
+3	Page	AuthPage //quests/profile/auth	
+1	Page	AuthPage //quests/profile/settings/auth	
+3	Page	AuthPage //social/auth	
+1	Page	AuthPage //social/badges/auth	
+1	Page	AuthPage //social/shop/auth	
+44	Page	BadgesPage //learn/badges	
+1	Page	BadgesPage //learn/badges/badges	
+1	Page	BadgesPage //learn/badges/badges/badges	
+2	Page	BadgesPage //learn/profile/badges	
+6	Page	BadgesPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop/decks/shop/decks/shop/decks/shop/d	
+1	Page	BadgesPage //learn/profile/settings/shop/badges	
+1	Page	BadgesPage //learn/settings/badges	
+3	Page	BadgesPage //learn/shop/badges	
+2	Page	BadgesPage //learn/shop/topup/badges	
+2	Page	BadgesPage //practice/D_FAULT_VfSheetPage17/badges	
+3	Page	BadgesPage //practice/badges	
+1	Page	BadgesPage //practice/practice-center/badges	
+4	Page	BadgesPage //quests/badges	
+1	Page	BadgesPage //quests/stats/badges	
+65	Page	BadgesPage //social/badges	
+6	Page	BadgesPage //social/character/badges	
+3	Page	BadgesPage //social/character/decks/badges	
+6	Page	BadgesPage //social/decks/badges	
+7	Page	BadgesPage //social/friends/badges	
+3	Page	BadgesPage //social/friends/character/badges	
+2	Page	BadgesPage //social/friends/practice-center/badges	
+11	Page	BadgesPage //social/growing-stories/badges	
+1	Page	BadgesPage //social/growing-stories/decks/badges	
+1	Page	BadgesPage //social/growing-stories/notifications/badges	
+2	Page	BadgesPage //social/growing-stories/shop/badges	
+6	Page	BadgesPage //social/notifications/badges	
+1	Page	BadgesPage //social/notifications/decks/badges	
+1	Page	BadgesPage //social/notifications/profile/badges	
+2	Page	BadgesPage //social/notifications/settings/badges	
+2	Page	BadgesPage //social/notifications/shop/badges	
+3	Page	BadgesPage //social/notifications/sounds/badges	
+13	Page	BadgesPage //social/plans/badges	
+2	Page	BadgesPage //social/plans/growing-stories/badges	
+3	Page	BadgesPage //social/plans/profile/badges	
+1	Page	BadgesPage //social/plans/shop/badges	
+7	Page	BadgesPage //social/practice-center/badges	
+1	Page	BadgesPage //social/practice-center/character/badges	
+1	Page	BadgesPage //social/practice-center/settings/badges	
+2	Page	BadgesPage //social/practice-center/shop/badges	
+1	Page	BadgesPage //social/practice-center/stats/badges	
+5	Page	BadgesPage //social/profile/badges	
+8	Page	BadgesPage //social/profile/decks/badges	
+3	Page	BadgesPage //social/profile/growing-stories/badges	
+1	Page	BadgesPage //social/profile/settings/badges	
+1	Page	BadgesPage //social/profile/teach/badges	
+8	Page	BadgesPage //social/settings/badges	
+2	Page	BadgesPage //social/settings/notifications/badges	
+1	Page	BadgesPage //social/settings/teach/badges	
+11	Page	BadgesPage //social/shop/badges	
+1	Page	BadgesPage //social/shop/decks/badges	
+1	Page	BadgesPage //social/shop/notifications/badges	
+1	Page	BadgesPage //social/shop/practice-center/badges	
+3	Page	BadgesPage //social/shop/profile/badges	
+2	Page	BadgesPage //social/shop/stats/badges	
+1	Page	BadgesPage //social/shop/teach/badges	
+5	Page	BadgesPage //social/sounds/badges	
+1	Page	BadgesPage //social/sounds/character/badges	
+1	Page	BadgesPage //social/sounds/decks/badges	
+2	Page	BadgesPage //social/sounds/plans/badges	
+1	Page	BadgesPage //social/sounds/settings/badges	
+2	Page	BadgesPage //social/sounds/shop/badges	
+3	Page	BadgesPage //social/stats/badges	
+2	Page	BadgesPage //social/stats/character/badges	
+1	Page	BadgesPage //social/stats/friends/badges	
+2	Page	BadgesPage //social/stats/notifications/badges	
+2	Page	BadgesPage //social/streak/badges	
+1	Page	BadgesPage //social/streak/decks/badges	
+3	Page	BadgesPage //social/streak/practice-center/badges	
+2	Page	BadgesPage //social/streak/profile/badges	
+1	Page	BadgesPage //social/streak/settings/badges	
+1	Page	BadgesPage //social/streak/sounds/badges	
+1	Page	BadgesPage //social/streak/teach/badges	
+6	Page	BadgesPage //social/teach/badges	
+1	Page	BadgesPage //social/teach/decks/badges	
+2	Page	BadgesPage //social/teach/notifications/badges	
+2	Page	BadgesPage //social/teach/practice-center/badges	
+1	Page	BadgesPage //social/teach/settings/badges	
+2	Page	BadgesPage //social/teach/stats/badges	
+122	Page	BongPage //learn/ai-tutor	
+2	Page	BongPage //learn/ai-tutor/ai-tutor	
+20	Page	BongPage //practice/ai-tutor	
+58	Page	CanDoPage //learn/cando	
+3	Page	CanDoPage //learn/corner/cando	
+6	Page	CanDoPage //learn/profile/cando	
+3	Page	CanDoPage //practice/profile/cando	
+1	Page	CanDoPage //quests/profile/cando	
+28	Page	CapturePage //learn/capture	
+3	Page	CapturePage //learn/corner/capture	
+7	Page	CardEditorPage //learn/DeckDetailPage/CardEditorPage	
+1	Page	CharacterPage //league/profile/character	
+37	Page	CharacterPage //learn/character	
+8	Page	CharacterPage //learn/profile/character	
+1	Page	CharacterPage //learn/profile/settings/shop/badges/stats/streak/friends/plans/decks/practice-center/teach/growing-stories/sounds/character	
+3	Page	CharacterPage //practice/profile/character	
+1	Page	CharacterPage //quests/profile/character	
+1	Page	CharacterPage //social/badges/character	
+76	Page	CharacterPage //social/character	
+3	Page	CharacterPage //social/decks/character	
+1	Page	CharacterPage //social/decks/sounds/character	
+1	Page	CharacterPage //social/decks/teach/character	
+9	Page	CharacterPage //social/friends/character	
+1	Page	CharacterPage //social/friends/decks/character	
+1	Page	CharacterPage //social/friends/plans/character	
+1	Page	CharacterPage //social/friends/settings/character	
+1	Page	CharacterPage //social/growing-stories/character	
+1	Page	CharacterPage //social/growing-stories/decks/character	
+2	Page	CharacterPage //social/growing-stories/notifications/character	
+1	Page	CharacterPage //social/growing-stories/settings/character	
+1	Page	CharacterPage //social/growing-stories/shop/character	
+2	Page	CharacterPage //social/growing-stories/stats/character	
+1	Page	CharacterPage //social/growing-stories/teach/character	
+5	Page	CharacterPage //social/notifications/character	
+2	Page	CharacterPage //social/notifications/profile/character	
+1	Page	CharacterPage //social/notifications/streak/character	
+3	Page	CharacterPage //social/plans/badges/character	
+2	Page	CharacterPage //social/plans/character	
+1	Page	CharacterPage //social/plans/growing-stories/character	
+2	Page	CharacterPage //social/plans/notifications/character	
+2	Page	CharacterPage //social/plans/teach/character	
+11	Page	CharacterPage //social/practice-center/character	
+1	Page	CharacterPage //social/practice-center/friends/character	
+2	Page	CharacterPage //social/practice-center/settings/character	
+1	Page	CharacterPage //social/practice-center/teach/character	
+2	Page	CharacterPage //social/profile/growing-stories/character	
+1	Page	CharacterPage //social/profile/plans/character	
+1	Page	CharacterPage //social/profile/streak/character	
+4	Page	CharacterPage //social/settings/character	
+2	Page	CharacterPage //social/settings/decks/character	
+2	Page	CharacterPage //social/settings/practice-center/character	
+3	Page	CharacterPage //social/settings/sounds/character	
+1	Page	CharacterPage //social/settings/teach/character	
+3	Page	CharacterPage //social/shop/character	
+1	Page	CharacterPage //social/shop/decks/character	
+1	Page	CharacterPage //social/shop/friends/character	
+3	Page	CharacterPage //social/shop/plans/character	
+1	Page	CharacterPage //social/shop/settings/character	
+2	Page	CharacterPage //social/sounds/badges/character	
+7	Page	CharacterPage //social/sounds/character	
+5	Page	CharacterPage //social/stats/character	
+1	Page	CharacterPage //social/stats/shop/character	
+9	Page	CharacterPage //social/streak/character	
+2	Page	CharacterPage //social/streak/practice-center/character	
+2	Page	CharacterPage //social/streak/shop/character	
+8	Page	CharacterPage //social/teach/character	
+1	Page	CharacterPage //social/teach/practice-center/character	
+3	Page	CharacterPage //social/teach/settings/character	
+1	Page	CharacterPage //social/teach/shop/character	
+1	Page	CharacterPage //social/teach/streak/character	
+12	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage13	
+6	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage14	
+6	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage15	
+4	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage16	
+4	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage17	
+4	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage18	
+2	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage27	
+1	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage30	
+1	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage31	
+1	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage32	
+1	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage33	
+1	Page	ChestOpeningPage //learn/D_FAULT_ChestOpeningPage48	
+1	Page	ChestOpeningPage //learn/seasonal-events/D_FAULT_ChestOpeningPage14	
+3	Page	ChestOpeningPage //learn/seasonal-events/D_FAULT_ChestOpeningPage18	
+2	Page	ChestOpeningPage //learn/seasonal-events/D_FAULT_ChestOpeningPage20	
+1	Page	ChestOpeningPage //learn/seasonal-events/D_FAULT_ChestOpeningPage41	
+17	Page	ComebackPage //learn/comeback	
+45	Page	CornerPage //learn/corner	
+1	Page	CornerPage //practice/corner	
+26	Page	DeckDetailPage //learn/DeckDetailPage	
+4	Page	DeckDetailPage //learn/decks/DeckDetailPage	
+3	Page	DeckDetailPage //social/decks/DeckDetailPage	
+3	Page	DecksPage //league/decks	
+78	Page	DecksPage //learn/decks	
+1	Page	DecksPage //learn/lessonplayer/decks	
+1	Page	DecksPage //learn/profile/decks	
+5	Page	DecksPage //learn/profile/settings/decks	
+1	Page	DecksPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop/decks	
+1	Page	DecksPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop/decks/shop/decks	
+1	Page	DecksPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop/decks/shop/decks/shop/decks	
+3	Page	DecksPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop/decks/shop/decks/shop/decks/shop/de	
+1	Page	DecksPage //learn/profile/settings/shop/badges/stats/streak/friends/plans/decks	
+7	Page	DecksPage //learn/settings/decks	
+1	Page	DecksPage //learn/shop/badges/decks	
+3	Page	DecksPage //learn/shop/decks	
+1	Page	DecksPage //learn/streak/decks	
+15	Page	DecksPage //practice/decks	
+1	Page	DecksPage //practice/growing-stories/growing-story/D_FAULT_VfSheetPage22/decks	
+2	Page	DecksPage //quests/auth/decks	
+2	Page	DecksPage //quests/decks	
+1	Page	DecksPage //quests/profile/settings/decks	
+11	Page	DecksPage //social/badges/decks	
+3	Page	DecksPage //social/badges/profile/decks	
+2	Page	DecksPage //social/badges/settings/decks	
+2	Page	DecksPage //social/character/badges/decks	
+12	Page	DecksPage //social/character/decks	
+2	Page	DecksPage //social/character/growing-stories/decks	
+2	Page	DecksPage //social/character/plans/decks	
+2	Page	DecksPage //social/character/sounds/decks	
+3	Page	DecksPage //social/character/stats/decks	
+83	Page	DecksPage //social/decks	
+11	Page	DecksPage //social/friends/decks	
+2	Page	DecksPage //social/friends/growing-stories/decks	
+1	Page	DecksPage //social/friends/practice-center/decks	
+1	Page	DecksPage //social/growing-stories/character/decks	
+5	Page	DecksPage //social/growing-stories/decks	
+1	Page	DecksPage //social/growing-stories/settings/decks	
+1	Page	DecksPage //social/growing-stories/shop/decks	
+6	Page	DecksPage //social/notifications/decks	
+1	Page	DecksPage //social/notifications/growing-stories/decks	
+1	Page	DecksPage //social/notifications/profile/decks	
+5	Page	DecksPage //social/plans/decks	
+1	Page	DecksPage //social/plans/profile/decks	
+1	Page	DecksPage //social/plans/shop/decks	
+1	Page	DecksPage //social/practice-center/badges/decks	
+2	Page	DecksPage //social/practice-center/character/decks	
+1	Page	DecksPage //social/practice-center/shop/decks	
+1	Page	DecksPage //social/practice-center/stats/decks	
+18	Page	DecksPage //social/profile/decks	
+1	Page	DecksPage //social/profile/streak/decks	
+2	Page	DecksPage //social/settings/badges/decks	
+7	Page	DecksPage //social/settings/decks	
+3	Page	DecksPage //social/settings/friends/decks	
+1	Page	DecksPage //social/settings/profile/decks	
+2	Page	DecksPage //social/settings/stats/decks	
+5	Page	DecksPage //social/shop/decks	
+1	Page	DecksPage //social/shop/friends/decks	
+3	Page	DecksPage //social/shop/settings/decks	
+1	Page	DecksPage //social/shop/sounds/decks	
+1	Page	DecksPage //social/shop/streak/decks	
+1	Page	DecksPage //social/sounds/character/decks	
+7	Page	DecksPage //social/sounds/decks	
+1	Page	DecksPage //social/sounds/practice-center/decks	
+1	Page	DecksPage //social/sounds/profile/decks	
+1	Page	DecksPage //social/sounds/settings/decks	
+1	Page	DecksPage //social/sounds/shop/decks	
+1	Page	DecksPage //social/sounds/streak/decks	
+1	Page	DecksPage //social/stats/character/decks	
+3	Page	DecksPage //social/stats/decks	
+1	Page	DecksPage //social/stats/notifications/decks	
+1	Page	DecksPage //social/stats/teach/decks	
+2	Page	DecksPage //social/streak/decks	
+1	Page	DecksPage //social/streak/practice-center/decks	
+1	Page	DecksPage //social/streak/profile/decks	
+1	Page	DecksPage //social/streak/settings/decks	
+3	Page	DecksPage //social/teach/decks	
+3	Page	DecksPage //social/teach/notifications/decks	
+1	Page	DecksPage //social/teach/practice-center/decks	
+1	Page	DecksPage //social/teach/settings/decks	
+10	Page	DiaryPageView //learn/nghe-diary	
+5	Page	EventPage //learn/event	
+24	Page	EventPage //learn/events/event	
+3	Page	EventsPage //learn/corner/events	
+46	Page	EventsPage //learn/events	
+3	Page	FirstMinutePage //learn/corner/first-minute	
+44	Page	FirstMinutePage //learn/first-minute	
+1	Page	FirstMinutePage //practice/first-minute	
+57	Page	FriendEngagementPage //learn/friend-engagement	
+1	Page	FriendEngagementPage //learn/friends/public-profile/friend-engagement	
+1	Page	FriendEngagementPage //learn/streak/friend-engagement	
+3	Page	FriendEngagementPage //quests/friend-engagement	
+3	Page	FriendEngagementPage //social/friend-engagement	
+78	Page	FriendsPage //learn/friends	
+4	Page	FriendsPage //learn/profile/friends	
+1	Page	FriendsPage //learn/profile/settings/shop/badges/stats/streak/friends	
+2	Page	FriendsPage //learn/settings/friends	
+1	Page	FriendsPage //quests/profile/friends	
+4	Page	FriendsPage //social/badges/friends	
+1	Page	FriendsPage //social/badges/settings/friends	
+2	Page	FriendsPage //social/badges/shop/friends	
+1	Page	FriendsPage //social/character/decks/friends	
+6	Page	FriendsPage //social/character/friends	
+1	Page	FriendsPage //social/character/profile/friends	
+1	Page	FriendsPage //social/decks/character/friends	
+9	Page	FriendsPage //social/decks/friends	
+1	Page	FriendsPage //social/decks/growing-stories/friends	
+2	Page	FriendsPage //social/decks/notifications/friends	
+1	Page	FriendsPage //social/decks/streak/friends	
+2	Page	FriendsPage //social/decks/teach/friends	
+85	Page	FriendsPage //social/friends	
+3	Page	FriendsPage //social/growing-stories/badges/friends	
+4	Page	FriendsPage //social/growing-stories/friends	
+1	Page	FriendsPage //social/growing-stories/plans/friends	
+1	Page	FriendsPage //social/growing-stories/profile/friends	
+3	Page	FriendsPage //social/growing-stories/stats/friends	
+6	Page	FriendsPage //social/notifications/friends	
+4	Page	FriendsPage //social/notifications/growing-stories/friends	
+1	Page	FriendsPage //social/notifications/practice-center/friends	
+4	Page	FriendsPage //social/notifications/streak/friends	
+8	Page	FriendsPage //social/plans/friends	
+2	Page	FriendsPage //social/plans/growing-stories/friends	
+2	Page	FriendsPage //social/plans/teach/friends	
+3	Page	FriendsPage //social/practice-center/badges/friends	
+4	Page	FriendsPage //social/practice-center/friends	
+1	Page	FriendsPage //social/practice-center/shop/friends	
+1	Page	FriendsPage //social/practice-center/sounds/friends	
+5	Page	FriendsPage //social/profile/friends	
+2	Page	FriendsPage //social/profile/growing-stories/friends	
+1	Page	FriendsPage //social/profile/plans/friends	
+4	Page	FriendsPage //social/settings/friends	
+1	Page	FriendsPage //social/settings/growing-stories/friends	
+1	Page	FriendsPage //social/settings/practice-center/friends	
+1	Page	FriendsPage //social/settings/stats/friends	
+1	Page	FriendsPage //social/settings/teach/friends	
+1	Page	FriendsPage //social/shop/character/friends	
+1	Page	FriendsPage //social/shop/decks/friends	
+5	Page	FriendsPage //social/shop/friends	
+3	Page	FriendsPage //social/shop/growing-stories/friends	
+1	Page	FriendsPage //social/shop/practice-center/friends	
+1	Page	FriendsPage //social/sounds/badges/friends	
+3	Page	FriendsPage //social/sounds/decks/friends	
+8	Page	FriendsPage //social/sounds/friends	
+3	Page	FriendsPage //social/sounds/growing-stories/friends	
+2	Page	FriendsPage //social/sounds/practice-center/friends	
+1	Page	FriendsPage //social/sounds/settings/friends	
+6	Page	FriendsPage //social/sounds/shop/friends	
+2	Page	FriendsPage //social/stats/friends	
+1	Page	FriendsPage //social/stats/plans/friends	
+3	Page	FriendsPage //social/stats/settings/friends	
+1	Page	FriendsPage //social/stats/sounds/friends	
+1	Page	FriendsPage //social/stats/teach/friends	
+1	Page	FriendsPage //social/streak/badges/friends	
+1	Page	FriendsPage //social/streak/character/friends	
+5	Page	FriendsPage //social/streak/friends	
+1	Page	FriendsPage //social/streak/growing-stories/friends	
+1	Page	FriendsPage //social/teach/badges/friends	
+1	Page	FriendsPage //social/teach/character/friends	
+4	Page	FriendsPage //social/teach/friends	
+2	Page	FriendsPage //social/teach/growing-stories/friends	
+1	Page	FriendsPage //social/teach/profile/friends	
+2	Page	FriendsPage //social/teach/settings/friends	
+3	Page	GrowingStoriesPage //learn/corner/growing-stories	
+22	Page	GrowingStoriesPage //learn/growing-stories	
+1	Page	GrowingStoriesPage //learn/profile/settings/shop/badges/stats/streak/friends/plans/decks/practice-center/teach/growing-stories	
+1	Page	GrowingStoriesPage //learn/rich-content/growing-stories	
+7	Page	GrowingStoriesPage //practice/growing-stories	
+6	Page	GrowingStoriesPage //social/badges/growing-stories	
+2	Page	GrowingStoriesPage //social/badges/streak/growing-stories	
+8	Page	GrowingStoriesPage //social/character/growing-stories	
+2	Page	GrowingStoriesPage //social/character/sounds/growing-stories	
+5	Page	GrowingStoriesPage //social/decks/growing-stories	
+1	Page	GrowingStoriesPage //social/decks/plans/growing-stories	
+1	Page	GrowingStoriesPage //social/decks/practice-center/growing-stories	
+3	Page	GrowingStoriesPage //social/decks/sounds/growing-stories	
+1	Page	GrowingStoriesPage //social/friends/decks/growing-stories	
+6	Page	GrowingStoriesPage //social/friends/growing-stories	
+1	Page	GrowingStoriesPage //social/friends/plans/growing-stories	
+1	Page	GrowingStoriesPage //social/friends/profile/growing-stories	
+1	Page	GrowingStoriesPage //social/friends/sounds/growing-stories	
+60	Page	GrowingStoriesPage //social/growing-stories	
+1	Page	GrowingStoriesPage //social/notifications/badges/growing-stories	
+1	Page	GrowingStoriesPage //social/notifications/character/growing-stories	
+8	Page	GrowingStoriesPage //social/notifications/growing-stories	
+2	Page	GrowingStoriesPage //social/plans/friends/growing-stories	
+6	Page	GrowingStoriesPage //social/plans/growing-stories	
+1	Page	GrowingStoriesPage //social/plans/profile/growing-stories	
+1	Page	GrowingStoriesPage //social/practice-center/badges/growing-stories	
+2	Page	GrowingStoriesPage //social/practice-center/character/growing-stories	
+4	Page	GrowingStoriesPage //social/practice-center/growing-stories	
+3	Page	GrowingStoriesPage //social/practice-center/notifications/growing-stories	
+1	Page	GrowingStoriesPage //social/practice-center/settings/growing-stories	
+1	Page	GrowingStoriesPage //social/practice-center/teach/growing-stories	
+1	Page	GrowingStoriesPage //social/profile/decks/growing-stories	
+11	Page	GrowingStoriesPage //social/profile/growing-stories	
+1	Page	GrowingStoriesPage //social/profile/plans/growing-stories	
+2	Page	GrowingStoriesPage //social/profile/sounds/growing-stories	
+1	Page	GrowingStoriesPage //social/profile/teach/growing-stories	
+3	Page	GrowingStoriesPage //social/settings/decks/growing-stories	
+11	Page	GrowingStoriesPage //social/settings/growing-stories	
+1	Page	GrowingStoriesPage //social/settings/plans/growing-stories	
+1	Page	GrowingStoriesPage //social/settings/practice-center/growing-stories	
+3	Page	GrowingStoriesPage //social/settings/stats/growing-stories	
+2	Page	GrowingStoriesPage //social/settings/teach/growing-stories	
+2	Page	GrowingStoriesPage //social/shop/badges/growing-stories	
+1	Page	GrowingStoriesPage //social/shop/friends/growing-stories	
+4	Page	GrowingStoriesPage //social/shop/growing-stories	
+2	Page	GrowingStoriesPage //social/shop/notifications/growing-stories	
+1	Page	GrowingStoriesPage //social/shop/plans/growing-stories	
+1	Page	GrowingStoriesPage //social/shop/practice-center/growing-stories	
+1	Page	GrowingStoriesPage //social/shop/settings/growing-stories	
+1	Page	GrowingStoriesPage //social/shop/stats/growing-stories	
+2	Page	GrowingStoriesPage //social/shop/streak/growing-stories	
+3	Page	GrowingStoriesPage //social/sounds/character/growing-stories	
+4	Page	GrowingStoriesPage //social/sounds/growing-stories	
+1	Page	GrowingStoriesPage //social/sounds/notifications/growing-stories	
+1	Page	GrowingStoriesPage //social/sounds/plans/growing-stories	
+3	Page	GrowingStoriesPage //social/sounds/profile/growing-stories	
+1	Page	GrowingStoriesPage //social/sounds/stats/growing-stories	
+2	Page	GrowingStoriesPage //social/sounds/teach/growing-stories	
+1	Page	GrowingStoriesPage //social/stats/badges/growing-stories	
+1	Page	GrowingStoriesPage //social/stats/friends/growing-stories	
+2	Page	GrowingStoriesPage //social/stats/growing-stories	
+1	Page	GrowingStoriesPage //social/stats/notifications/growing-stories	
+1	Page	GrowingStoriesPage //social/stats/plans/growing-stories	
+1	Page	GrowingStoriesPage //social/stats/practice-center/growing-stories	
+1	Page	GrowingStoriesPage //social/stats/shop/growing-stories	
+3	Page	GrowingStoriesPage //social/streak/friends/growing-stories	
+8	Page	GrowingStoriesPage //social/streak/growing-stories	
+2	Page	GrowingStoriesPage //social/streak/profile/growing-stories	
+2	Page	GrowingStoriesPage //social/streak/settings/growing-stories	
+1	Page	GrowingStoriesPage //social/teach/character/growing-stories	
+2	Page	GrowingStoriesPage //social/teach/friends/growing-stories	
+6	Page	GrowingStoriesPage //social/teach/growing-stories	
+1	Page	GrowingStoriesPage //social/teach/practice-center/growing-stories	
+1	Page	GrowingStoriesPage //social/teach/shop/growing-stories	
+1	Page	GrowingStoriesPage //social/teach/stats/growing-stories	
+1	Page	GrowingStoriesPage //social/teach/streak/growing-stories	
+11	Page	GrowingStoryPage //learn/growing-stories/growing-story	
+7	Page	GrowingStoryPage //learn/growing-story	
+4	Page	GrowingStoryPage //practice/growing-stories/growing-story	
+3	Page	HeardAsPage //learn/corner/heard-as	
+144	Page	HeardAsPage //learn/heard-as	
+1	Page	InvitePage //learn/friends/invite	
+7	Page	InvitePage //learn/invite	
+1813	Page	LeaguePage //league	
+2	Page	LeaguePage //league/auth	
+2	Page	LeaguePage //league/profile	
+1	Page	LeaguePage //league/shop	
+4607	Page	LearnPage //learn	
+1	Page	LearnPage //learn/auth	
+3	Page	LearnPage //learn/growing-stories	
+4	Page	LearnPage //learn/profile/settings/decks/shop/stats	
+1	Page	LearnPage //learn/settings/decks	
+1	Page	LearnPage //learn/shop/badges	
+5	Page	LearnPage //learn/stats	
+2	Page	LearnPage //learn/streak	
+1	Page	LearnPage //learn/unit-guide	
+1	Page	LessonPlayerPage //learn/D_FAULT_VfDialogPage18/lessonplayer	
+62	Page	LessonPlayerPage //learn/D_FAULT_VfSheetPage18/lessonplayer	
+552	Page	LessonPlayerPage //learn/lessonplayer	
+4	Page	LessonPlayerPage //learn/onboarding/lessonplayer	
+7	Page	LicensesPage //learn/licenses	
+55	Page	NotificationSettingsPage //learn/notifications	
+1	Page	NotificationSettingsPage //learn/profile/settings/shop/badges/stats/streak/friends/plans/decks/practice-center/teach/growing-stories/sounds/character/notificati	
+7	Page	NotificationSettingsPage //learn/settings/notifications	
+3	Page	NotificationSettingsPage //social/badges/growing-stories/notifications	
+7	Page	NotificationSettingsPage //social/badges/notifications	
+2	Page	NotificationSettingsPage //social/badges/plans/notifications	
+1	Page	NotificationSettingsPage //social/badges/shop/notifications	
+1	Page	NotificationSettingsPage //social/badges/sounds/notifications	
+1	Page	NotificationSettingsPage //social/badges/stats/notifications	
+1	Page	NotificationSettingsPage //social/character/badges/notifications	
+2	Page	NotificationSettingsPage //social/character/decks/notifications	
+3	Page	NotificationSettingsPage //social/character/friends/notifications	
+1	Page	NotificationSettingsPage //social/character/notifications	
+2	Page	NotificationSettingsPage //social/character/shop/notifications	
+1	Page	NotificationSettingsPage //social/decks/badges/notifications	
+5	Page	NotificationSettingsPage //social/decks/notifications	
+3	Page	NotificationSettingsPage //social/decks/profile/notifications	
+1	Page	NotificationSettingsPage //social/decks/settings/notifications	
+1	Page	NotificationSettingsPage //social/decks/shop/notifications	
+1	Page	NotificationSettingsPage //social/decks/stats/notifications	
+4	Page	NotificationSettingsPage //social/friends/notifications	
+1	Page	NotificationSettingsPage //social/friends/plans/notifications	
+2	Page	NotificationSettingsPage //social/friends/practice-center/notifications	
+1	Page	NotificationSettingsPage //social/growing-stories/badges/notifications	
+3	Page	NotificationSettingsPage //social/growing-stories/notifications	
+3	Page	NotificationSettingsPage //social/growing-stories/shop/notifications	
+81	Page	NotificationSettingsPage //social/notifications	
+2	Page	NotificationSettingsPage //social/plans/badges/notifications	
+6	Page	NotificationSettingsPage //social/plans/notifications	
+1	Page	NotificationSettingsPage //social/plans/profile/notifications	
+2	Page	NotificationSettingsPage //social/plans/settings/notifications	
+1	Page	NotificationSettingsPage //social/plans/sounds/notifications	
+1	Page	NotificationSettingsPage //social/practice-center/badges/notifications	
+1	Page	NotificationSettingsPage //social/practice-center/character/notifications	
+3	Page	NotificationSettingsPage //social/practice-center/notifications	
+3	Page	NotificationSettingsPage //social/practice-center/profile/notifications	
+1	Page	NotificationSettingsPage //social/profile/decks/notifications	
+7	Page	NotificationSettingsPage //social/profile/notifications	
+3	Page	NotificationSettingsPage //social/profile/settings/notifications	
+1	Page	NotificationSettingsPage //social/profile/shop/notifications	
+1	Page	NotificationSettingsPage //social/profile/sounds/notifications	
+1	Page	NotificationSettingsPage //social/profile/stats/notifications	
+2	Page	NotificationSettingsPage //social/settings/badges/notifications	
+1	Page	NotificationSettingsPage //social/settings/character/notifications	
+6	Page	NotificationSettingsPage //social/settings/notifications	
+2	Page	NotificationSettingsPage //social/settings/practice-center/notifications	
+1	Page	NotificationSettingsPage //social/settings/sounds/notifications	
+7	Page	NotificationSettingsPage //social/shop/notifications	
+1	Page	NotificationSettingsPage //social/shop/practice-center/notifications	
+1	Page	NotificationSettingsPage //social/shop/profile/notifications	
+1	Page	NotificationSettingsPage //social/sounds/badges/notifications	
+1	Page	NotificationSettingsPage //social/sounds/character/notifications	
+2	Page	NotificationSettingsPage //social/sounds/notifications	
+1	Page	NotificationSettingsPage //social/sounds/practice-center/notifications	
+1	Page	NotificationSettingsPage //social/sounds/profile/notifications	
+1	Page	NotificationSettingsPage //social/sounds/shop/notifications	
+1	Page	NotificationSettingsPage //social/stats/decks/notifications	
+6	Page	NotificationSettingsPage //social/stats/notifications	
+1	Page	NotificationSettingsPage //social/stats/plans/notifications	
+2	Page	NotificationSettingsPage //social/stats/practice-center/notifications	
+3	Page	NotificationSettingsPage //social/stats/shop/notifications	
+2	Page	NotificationSettingsPage //social/streak/character/notifications	
+1	Page	NotificationSettingsPage //social/streak/friends/notifications	
+1	Page	NotificationSettingsPage //social/streak/growing-stories/notifications	
+1	Page	NotificationSettingsPage //social/streak/practice-center/notifications	
+3	Page	NotificationSettingsPage //social/streak/settings/notifications	
+1	Page	NotificationSettingsPage //social/streak/shop/notifications	
+4	Page	NotificationSettingsPage //social/teach/character/notifications	
+1	Page	NotificationSettingsPage //social/teach/friends/notifications	
+7	Page	NotificationSettingsPage //social/teach/notifications	
+1	Page	OnboardingPage //learn/D_FAULT_VfSheetPage13/onboarding	
+16	Page	OnboardingPage //learn/onboarding	
+2	Page	PairPage //learn/corner/pair	
+15	Page	PairPage //learn/pair	
+15	Page	PasswordPage //learn/password	
+1	Page	PasswordPage //learn/settings/password	
+5	Page	PaymentPage //learn/plans/payment	
+1	Page	PaymentPage //learn/shop/topup/payment	
+1	Page	PaymentPage //learn/topup-history/payment	
+23	Page	PaymentPage //learn/topup/payment	
+1	Page	PaymentPage //practice/shop/topup/payment	
+33	Page	PersonalizationPage //learn/personalization	
+1	Page	PersonalizationPage //learn/profile/personalization	
+3	Page	PhaoPage //learn/corner/phao	
+17	Page	PhaoPage //learn/phao	
+10	Page	PlacementTestPage //learn/placement	
+60	Page	PlansPage //learn/plans	
+1	Page	PlansPage //learn/profile/plans	
+1	Page	PlansPage //learn/profile/settings/shop/badges/stats/streak/friends/plans	
+1	Page	PlansPage //social/badges/notifications/plans	
+4	Page	PlansPage //social/badges/plans	
+2	Page	PlansPage //social/badges/settings/plans	
+3	Page	PlansPage //social/character/growing-stories/plans	
+7	Page	PlansPage //social/character/plans	
+1	Page	PlansPage //social/character/settings/plans	
+4	Page	PlansPage //social/character/sounds/plans	
+1	Page	PlansPage //social/decks/character/plans	
+4	Page	PlansPage //social/decks/friends/plans	
+1	Page	PlansPage //social/decks/notifications/plans	
+2	Page	PlansPage //social/decks/plans	
+1	Page	PlansPage //social/decks/teach/plans	
+1	Page	PlansPage //social/friends/character/plans	
+1	Page	PlansPage //social/friends/growing-stories/plans	
+1	Page	PlansPage //social/friends/notifications/plans	
+5	Page	PlansPage //social/friends/plans	
+2	Page	PlansPage //social/friends/shop/plans	
+3	Page	PlansPage //social/friends/sounds/plans	
+2	Page	PlansPage //social/growing-stories/plans	
+1	Page	PlansPage //social/growing-stories/sounds/plans	
+3	Page	PlansPage //social/growing-stories/stats/plans	
+1	Page	PlansPage //social/notifications/badges/plans	
+1	Page	PlansPage //social/notifications/decks/plans	
+2	Page	PlansPage //social/notifications/friends/plans	
+3	Page	PlansPage //social/notifications/plans	
+2	Page	PlansPage //social/notifications/practice-center/plans	
+1	Page	PlansPage //social/notifications/profile/plans	
+2	Page	PlansPage //social/notifications/stats/plans	
+84	Page	PlansPage //social/plans	
+1	Page	PlansPage //social/practice-center/friends/plans	
+7	Page	PlansPage //social/practice-center/plans	
+3	Page	PlansPage //social/practice-center/teach/plans	
+2	Page	PlansPage //social/profile/decks/plans	
+1	Page	PlansPage //social/profile/friends/plans	
+2	Page	PlansPage //social/profile/growing-stories/plans	
+3	Page	PlansPage //social/profile/notifications/plans	
+3	Page	PlansPage //social/profile/plans	
+1	Page	PlansPage //social/profile/practice-center/plans	
+1	Page	PlansPage //social/profile/streak/plans	
+1	Page	PlansPage //social/settings/decks/plans	
+2	Page	PlansPage //social/settings/growing-stories/plans	
+2	Page	PlansPage //social/settings/notifications/plans	
+2	Page	PlansPage //social/settings/plans	
+1	Page	PlansPage //social/settings/sounds/plans	
+1	Page	PlansPage //social/shop/badges/plans	
+1	Page	PlansPage //social/shop/notifications/plans	
+6	Page	PlansPage //social/shop/plans	
+1	Page	PlansPage //social/shop/practice-center/plans	
+1	Page	PlansPage //social/shop/sounds/plans	
+7	Page	PlansPage //social/sounds/plans	
+2	Page	PlansPage //social/sounds/shop/plans	
+10	Page	PlansPage //social/stats/plans	
+1	Page	PlansPage //social/stats/practice-center/plans	
+1	Page	PlansPage //social/streak/badges/plans	
+1	Page	PlansPage //social/streak/character/plans	
+3	Page	PlansPage //social/streak/growing-stories/plans	
+1	Page	PlansPage //social/streak/settings/plans	
+1	Page	PlansPage //social/streak/shop/plans	
+2	Page	PlansPage //social/teach/badges/plans	
+1	Page	PlansPage //social/teach/notifications/plans	
+6	Page	PlansPage //social/teach/plans	
+1	Page	PlansPage //social/teach/settings/plans	
+27	Page	PracticeCenterPage //learn/practice-center	
+1	Page	PracticeCenterPage //learn/profile/settings/shop/badges/stats/streak/friends/plans/decks/practice-center	
+15	Page	PracticeCenterPage //practice/practice-center	
+1	Page	PracticeCenterPage //social/character/badges/practice-center	
+1	Page	PracticeCenterPage //social/character/notifications/practice-center	
+6	Page	PracticeCenterPage //social/character/practice-center	
+1	Page	PracticeCenterPage //social/character/profile/practice-center	
+1	Page	PracticeCenterPage //social/character/sounds/practice-center	
+1	Page	PracticeCenterPage //social/decks/friends/practice-center	
+4	Page	PracticeCenterPage //social/decks/practice-center	
+4	Page	PracticeCenterPage //social/decks/profile/practice-center	
+2	Page	PracticeCenterPage //social/decks/settings/practice-center	
+2	Page	PracticeCenterPage //social/decks/sounds/practice-center	
+3	Page	PracticeCenterPage //social/friends/decks/practice-center	
+3	Page	PracticeCenterPage //social/friends/notifications/practice-center	
+12	Page	PracticeCenterPage //social/friends/practice-center	
+1	Page	PracticeCenterPage //social/friends/streak/practice-center	
+1	Page	PracticeCenterPage //social/growing-stories/decks/practice-center	
+1	Page	PracticeCenterPage //social/growing-stories/friends/practice-center	
+1	Page	PracticeCenterPage //social/growing-stories/practice-center	
+3	Page	PracticeCenterPage //social/growing-stories/profile/practice-center	
+1	Page	PracticeCenterPage //social/growing-stories/shop/practice-center	
+2	Page	PracticeCenterPage //social/notifications/badges/practice-center	
+1	Page	PracticeCenterPage //social/notifications/character/practice-center	
+3	Page	PracticeCenterPage //social/notifications/decks/practice-center	
+8	Page	PracticeCenterPage //social/notifications/practice-center	
+1	Page	PracticeCenterPage //social/notifications/settings/practice-center	
+3	Page	PracticeCenterPage //social/plans/badges/practice-center	
+2	Page	PracticeCenterPage //social/plans/decks/practice-center	
+4	Page	PracticeCenterPage //social/plans/practice-center	
+67	Page	PracticeCenterPage //social/practice-center	
+1	Page	PracticeCenterPage //social/profile/friends/practice-center	
+1	Page	PracticeCenterPage //social/profile/practice-center	
+1	Page	PracticeCenterPage //social/profile/stats/practice-center	
+1	Page	PracticeCenterPage //social/settings/growing-stories/practice-center	
+10	Page	PracticeCenterPage //social/settings/practice-center	
+3	Page	PracticeCenterPage //social/settings/sounds/practice-center	
+1	Page	PracticeCenterPage //social/settings/streak/practice-center	
+1	Page	PracticeCenterPage //social/shop/decks/practice-center	
+1	Page	PracticeCenterPage //social/shop/friends/practice-center	
+8	Page	PracticeCenterPage //social/shop/practice-center	
+1	Page	PracticeCenterPage //social/sounds/badges/practice-center	
+1	Page	PracticeCenterPage //social/sounds/notifications/practice-center	
+4	Page	PracticeCenterPage //social/sounds/practice-center	
+2	Page	PracticeCenterPage //social/sounds/shop/practice-center	
+4	Page	PracticeCenterPage //social/stats/practice-center	
+1	Page	PracticeCenterPage //social/stats/streak/practice-center	
+3	Page	PracticeCenterPage //social/stats/teach/practice-center	
+1	Page	PracticeCenterPage //social/streak/character/practice-center	
+1	Page	PracticeCenterPage //social/streak/decks/practice-center	
+9	Page	PracticeCenterPage //social/streak/practice-center	
+1	Page	PracticeCenterPage //social/streak/profile/practice-center	
+3	Page	PracticeCenterPage //social/teach/badges/practice-center	
+6	Page	PracticeCenterPage //social/teach/practice-center	
+3	Page	PracticeCenterPage //social/teach/sounds/practice-center	
+1896	Page	PracticePage //practice	
+1	Page	PracticePage //practice/D_FAULT_VfDialogPage14	
+1	Page	PracticePage //practice/D_FAULT_VfSheetPage16	
+1	Page	PracticePage //practice/D_FAULT_VfSheetPage31	
+1	Page	PracticePage //practice/ai-tutor	
+1	Page	PracticePage //practice/ai-tutor/roleplay/stats	
+1	Page	PracticePage //practice/corner	
+1	Page	PracticePage //practice/decks	
+1	Page	PracticePage //practice/first-minute	
+1	Page	PracticePage //practice/growing-stories	
+3	Page	PracticePage //practice/practice-center	
+1	Page	PracticePage //practice/profile	
+2	Page	PracticePage //practice/rich-content	
+1	Page	PracticePage //practice/shadowing	
+1	Page	PracticePage //practice/sounds	
+1	Page	PracticePage //practice/stats	
+1	Page	PracticePage //practice/teach	
+23	Page	PrivacyCompliancePage //learn/privacy-compliance	
+9	Page	ProfilePage //league/profile	
+1	Page	ProfilePage //learn/auth/profile	
+85	Page	ProfilePage //learn/profile	
+1	Page	ProfilePage //learn/profile/profile	
+1	Page	ProfilePage //learn/profile/profile/profile	
+1	Page	ProfilePage //learn/profile/profile/profile/profile	
+1	Page	ProfilePage //learn/profile/profile/profile/profile/profile	
+1	Page	ProfilePage //learn/profile/profile/profile/profile/profile/profile	
+1	Page	ProfilePage //learn/profile/profile/profile/profile/profile/profile/profile	
+1	Page	ProfilePage //learn/profile/profile/profile/profile/profile/profile/profile/profile	
+1	Page	ProfilePage //learn/profile/profile/profile/profile/profile/profile/profile/profile/profile	
+1	Page	ProfilePage //learn/profile/profile/profile/profile/profile/profile/profile/profile/profile/profile	
+1	Page	ProfilePage //learn/profile/settings/profile	
+1	Page	ProfilePage //learn/profile/settings/profile/settings/profile	
+1	Page	ProfilePage //learn/profile/settings/profile/settings/profile/settings/profile	
+1	Page	ProfilePage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile	
+1	Page	ProfilePage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile	
+20	Page	ProfilePage //practice/profile	
+15	Page	ProfilePage //quests/profile	
+6	Page	ProfilePage //social/badges/decks/profile	
+1	Page	ProfilePage //social/badges/friends/profile	
+6	Page	ProfilePage //social/badges/profile	
+1	Page	ProfilePage //social/badges/sounds/profile	
+3	Page	ProfilePage //social/badges/streak/profile	
+1	Page	ProfilePage //social/badges/teach/profile	
+2	Page	ProfilePage //social/character/badges/profile	
+1	Page	ProfilePage //social/character/decks/profile	
+8	Page	ProfilePage //social/character/profile	
+2	Page	ProfilePage //social/decks/badges/profile	
+1	Page	ProfilePage //social/decks/friends/profile	
+1	Page	ProfilePage //social/decks/notifications/profile	
+2	Page	ProfilePage //social/decks/practice-center/profile	
+8	Page	ProfilePage //social/decks/profile	
+2	Page	ProfilePage //social/decks/shop/profile	
+1	Page	ProfilePage //social/friends/badges/profile	
+3	Page	ProfilePage //social/friends/decks/profile	
+5	Page	ProfilePage //social/friends/profile	
+1	Page	ProfilePage //social/friends/shop/profile	
+1	Page	ProfilePage //social/friends/sounds/profile	
+2	Page	ProfilePage //social/growing-stories/decks/profile	
+4	Page	ProfilePage //social/growing-stories/profile	
+2	Page	ProfilePage //social/growing-stories/sounds/profile	
+1	Page	ProfilePage //social/notifications/decks/profile	
+3	Page	ProfilePage //social/notifications/friends/profile	
+7	Page	ProfilePage //social/notifications/profile	
+3	Page	ProfilePage //social/notifications/settings/profile	
+2	Page	ProfilePage //social/notifications/sounds/profile	
+3	Page	ProfilePage //social/notifications/teach/profile	
+8	Page	ProfilePage //social/plans/profile	
+3	Page	ProfilePage //social/plans/settings/profile	
+2	Page	ProfilePage //social/practice-center/growing-stories/profile	
+2	Page	ProfilePage //social/practice-center/plans/profile	
+6	Page	ProfilePage //social/practice-center/profile	
+80	Page	ProfilePage //social/profile	
+3	Page	ProfilePage //social/settings/badges/profile	
+2	Page	ProfilePage //social/settings/profile	
+1	Page	ProfilePage //social/settings/sounds/profile	
+2	Page	ProfilePage //social/shop/plans/profile	
+7	Page	ProfilePage //social/shop/profile	
+1	Page	ProfilePage //social/shop/sounds/profile	
+1	Page	ProfilePage //social/sounds/friends/profile	
+5	Page	ProfilePage //social/sounds/profile	
+1	Page	ProfilePage //social/sounds/streak/profile	
+1	Page	ProfilePage //social/stats/decks/profile	
+1	Page	ProfilePage //social/stats/growing-stories/profile	
+3	Page	ProfilePage //social/stats/plans/profile	
+3	Page	ProfilePage //social/stats/profile	
+2	Page	ProfilePage //social/stats/sounds/profile	
+2	Page	ProfilePage //social/streak/character/profile	
+6	Page	ProfilePage //social/streak/profile	
+1	Page	ProfilePage //social/teach/character/profile	
+1	Page	ProfilePage //social/teach/growing-stories/profile	
+1	Page	ProfilePage //social/teach/plans/profile	
+1	Page	ProfilePage //social/teach/practice-center/profile	
+2	Page	ProfilePage //social/teach/profile	
+2	Page	ProfilePage //social/teach/shop/profile	
+21	Page	PublicProfilePage //learn/friends/public-profile	
+1	Page	PublicProfilePage //learn/public-profile	
+1861	Page	QuestsPage //quests	
+1	Page	QuestsPage //quests/friend-engagement	
+1	Page	QuestsPage //quests/profile	
+2	Page	QuestsPage //quests/seasonal-events	
+2	Page	RealEarPage //learn/corner/real-ear	
+13	Page	RealEarPage //learn/real-ear	
+1	Page	RedirectPage //learn/leaderboard	
+2	Page	RewardCeremonyPage //league/D_FAULT_RewardCeremonyPage15	
+2	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage13	
+2	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage14	
+2	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage15	
+4	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage16	
+3	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage17	
+3	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage18	
+3	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage19	
+3	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage20	
+3	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage21	
+3	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage22	
+3	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage23	
+3	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage24	
+3	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage25	
+3	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage26	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage27	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage28	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage29	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage34	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage35	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage36	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage37	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage38	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage39	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage40	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage41	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage42	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage43	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage44	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage45	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage46	
+1	Page	RewardCeremonyPage //learn/D_FAULT_RewardCeremonyPage47	
+2	Page	RewardCeremonyPage //learn/badges/D_FAULT_RewardCeremonyPage17	
+1	Page	RewardCeremonyPage //learn/badges/D_FAULT_RewardCeremonyPage211	
+1	Page	RewardCeremonyPage //learn/badges/D_FAULT_RewardCeremonyPage77	
+3	Page	RewardCeremonyPage //learn/seasonal-events/D_FAULT_RewardCeremonyPage16	
+4	Page	RewardCeremonyPage //learn/shop/D_FAULT_RewardCeremonyPage15	
+1	Page	RewardCeremonyPage //learn/shop/D_FAULT_RewardCeremonyPage58	
+1	Page	RewardCeremonyPage //learn/shop/D_FAULT_RewardCeremonyPage63	
+1	Page	RewardCeremonyPage //learn/shop/badges/D_FAULT_RewardCeremonyPage18	
+1	Page	RewardCeremonyPage //learn/shop/topup/badges/D_FAULT_RewardCeremonyPage19	
+30	Page	RichContentLibraryPage //learn/rich-content	
+2	Page	RichContentLibraryPage //practice/rich-content	
+2	Page	SeasonalEventsPage //learn/notifications/seasonal-events	
+128	Page	SeasonalEventsPage //learn/seasonal-events	
+1	Page	SeasonalEventsPage //learn/settings/notifications/seasonal-events	
+3	Page	SeasonalEventsPage //quests/seasonal-events	
+1	Page	SettingsPage //learn/D_FAULT_VfSheetPage15/settings	
+10	Page	SettingsPage //learn/profile/settings	
+1	Page	SettingsPage //learn/profile/settings/profile/settings	
+1	Page	SettingsPage //learn/profile/settings/profile/settings/profile/settings	
+1	Page	SettingsPage //learn/profile/settings/profile/settings/profile/settings/profile/settings	
+1	Page	SettingsPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings	
+1	Page	SettingsPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings	
+104	Page	SettingsPage //learn/settings	
+10	Page	SettingsPage //learn/settings/settings	
+1	Page	SettingsPage //learn/settings/settings/settings	
+1	Page	SettingsPage //learn/settings/settings/settings/settings	
+1	Page	SettingsPage //learn/settings/settings/settings/settings/settings	
+1	Page	SettingsPage //learn/settings/settings/settings/settings/settings/settings	
+1	Page	SettingsPage //learn/settings/settings/settings/settings/settings/settings/settings	
+1	Page	SettingsPage //learn/settings/settings/settings/settings/settings/settings/settings/settings	
+1	Page	SettingsPage //learn/settings/settings/settings/settings/settings/settings/settings/settings/settings	
+1	Page	SettingsPage //learn/settings/settings/settings/settings/settings/settings/settings/settings/settings/settings	
+6	Page	SettingsPage //practice/profile/settings	
+3	Page	SettingsPage //quests/profile/settings	
+3	Page	SettingsPage //social/badges/notifications/settings	
+1	Page	SettingsPage //social/badges/profile/settings	
+7	Page	SettingsPage //social/badges/settings	
+1	Page	SettingsPage //social/character/decks/settings	
+3	Page	SettingsPage //social/character/practice-center/settings	
+4	Page	SettingsPage //social/character/profile/settings	
+1	Page	SettingsPage //social/character/settings	
+1	Page	SettingsPage //social/decks/badges/settings	
+1	Page	SettingsPage //social/decks/friends/settings	
+1	Page	SettingsPage //social/decks/growing-stories/settings	
+1	Page	SettingsPage //social/decks/practice-center/settings	
+1	Page	SettingsPage //social/decks/profile/settings	
+7	Page	SettingsPage //social/decks/settings	
+1	Page	SettingsPage //social/decks/streak/settings	
+3	Page	SettingsPage //social/friends/badges/settings	
+3	Page	SettingsPage //social/friends/character/settings	
+1	Page	SettingsPage //social/friends/growing-stories/settings	
+1	Page	SettingsPage //social/friends/practice-center/settings	
+4	Page	SettingsPage //social/friends/settings	
+1	Page	SettingsPage //social/friends/teach/settings	
+2	Page	SettingsPage //social/growing-stories/badges/settings	
+3	Page	SettingsPage //social/growing-stories/settings	
+1	Page	SettingsPage //social/notifications/badges/settings	
+1	Page	SettingsPage //social/notifications/character/settings	
+1	Page	SettingsPage //social/notifications/friends/settings	
+2	Page	SettingsPage //social/notifications/practice-center/settings	
+9	Page	SettingsPage //social/notifications/settings	
+2	Page	SettingsPage //social/plans/character/settings	
+1	Page	SettingsPage //social/plans/decks/settings	
+1	Page	SettingsPage //social/plans/notifications/settings	
+9	Page	SettingsPage //social/plans/settings	
+1	Page	SettingsPage //social/plans/shop/settings	
+1	Page	SettingsPage //social/plans/sounds/settings	
+2	Page	SettingsPage //social/plans/stats/settings	
+3	Page	SettingsPage //social/plans/teach/settings	
+2	Page	SettingsPage //social/practice-center/growing-stories/settings	
+2	Page	SettingsPage //social/practice-center/plans/settings	
+4	Page	SettingsPage //social/practice-center/settings	
+2	Page	SettingsPage //social/practice-center/streak/settings	
+1	Page	SettingsPage //social/practice-center/teach/settings	
+1	Page	SettingsPage //social/profile/friends/settings	
+4	Page	SettingsPage //social/profile/settings	
+2	Page	SettingsPage //social/profile/shop/settings	
+3	Page	SettingsPage //social/profile/stats/settings	
+2	Page	SettingsPage //social/profile/streak/settings	
+82	Page	SettingsPage //social/settings	
+1	Page	SettingsPage //social/shop/badges/settings	
+1	Page	SettingsPage //social/shop/decks/settings	
+1	Page	SettingsPage //social/shop/notifications/settings	
+10	Page	SettingsPage //social/shop/settings	
+6	Page	SettingsPage //social/sounds/settings	
+3	Page	SettingsPage //social/sounds/shop/settings	
+1	Page	SettingsPage //social/sounds/streak/settings	
+1	Page	SettingsPage //social/stats/badges/settings	
+3	Page	SettingsPage //social/stats/plans/settings	
+2	Page	SettingsPage //social/stats/profile/settings	
+3	Page	SettingsPage //social/stats/settings	
+1	Page	SettingsPage //social/stats/shop/settings	
+1	Page	SettingsPage //social/stats/teach/settings	
+1	Page	SettingsPage //social/streak/friends/settings	
+1	Page	SettingsPage //social/streak/practice-center/settings	
+9	Page	SettingsPage //social/streak/settings	
+1	Page	SettingsPage //social/streak/sounds/settings	
+1	Page	SettingsPage //social/streak/stats/settings	
+1	Page	SettingsPage //social/teach/decks/settings	
+1	Page	SettingsPage //social/teach/friends/settings	
+3	Page	SettingsPage //social/teach/growing-stories/settings	
+1	Page	SettingsPage //social/teach/notifications/settings	
+10	Page	SettingsPage //social/teach/settings	
+3	Page	SettingsPage //social/teach/stats/settings	
+3	Page	SettingsPage //social/teach/streak/settings	
+19	Page	ShadowingPage //learn/shadowing	
+1	Page	ShadowingPage //practice/shadowing	
+2	Page	ShopPage //league/shop	
+2	Page	ShopPage //learn/character/shop	
+2	Page	ShopPage //learn/profile/cando/D_FAULT_VfSheetPage26/shop	
+1	Page	ShopPage //learn/profile/character/shop	
+4	Page	ShopPage //learn/profile/settings/decks/shop	
+1	Page	ShopPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop	
+1	Page	ShopPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop/decks/shop	
+1	Page	ShopPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop/decks/shop/decks/shop	
+1	Page	ShopPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop/decks/shop/decks/shop/decks/shop	
+2	Page	ShopPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop/decks/shop/decks/shop/decks/shop/dec	
+1	Page	ShopPage //learn/profile/settings/shop	
+1	Page	ShopPage //learn/settings/decks/stats/shop	
+129	Page	ShopPage //learn/shop	
+1	Page	ShopPage //learn/shop/shop	
+1	Page	ShopPage //learn/shop/shop/shop	
+1	Page	ShopPage //learn/shop/shop/shop/shop	
+1	Page	ShopPage //learn/shop/shop/shop/shop/shop	
+1	Page	ShopPage //learn/shop/shop/shop/shop/shop/shop	
+1	Page	ShopPage //learn/shop/shop/shop/shop/shop/shop/shop	
+1	Page	ShopPage //learn/shop/shop/shop/shop/shop/shop/shop/shop	
+1	Page	ShopPage //learn/shop/shop/shop/shop/shop/shop/shop/shop/shop	
+1	Page	ShopPage //learn/shop/shop/shop/shop/shop/shop/shop/shop/shop/shop	
+5	Page	ShopPage //learn/streak/shop	
+1	Page	ShopPage //practice/decks/shop	
+3	Page	ShopPage //practice/growing-stories/shop	
+3	Page	ShopPage //practice/profile/character/shop	
+6	Page	ShopPage //practice/shop	
+4	Page	ShopPage //quests/shop	
+1	Page	ShopPage //social/badges/decks/shop	
+3	Page	ShopPage //social/badges/friends/shop	
+3	Page	ShopPage //social/badges/growing-stories/shop	
+2	Page	ShopPage //social/badges/plans/shop	
+3	Page	ShopPage //social/badges/shop	
+1	Page	ShopPage //social/badges/sounds/shop	
+2	Page	ShopPage //social/badges/streak/shop	
+4	Page	ShopPage //social/character/decks/shop	
+1	Page	ShopPage //social/character/friends/shop	
+2	Page	ShopPage //social/character/growing-stories/shop	
+1	Page	ShopPage //social/character/practice-center/shop	
+4	Page	ShopPage //social/character/shop	
+1	Page	ShopPage //social/character/sounds/shop	
+1	Page	ShopPage //social/decks/settings/shop	
+6	Page	ShopPage //social/decks/shop	
+3	Page	ShopPage //social/decks/stats/shop	
+2	Page	ShopPage //social/friends/badges/shop	
+1	Page	ShopPage //social/friends/practice-center/shop	
+3	Page	ShopPage //social/friends/shop	
+1	Page	ShopPage //social/friends/sounds/shop	
+1	Page	ShopPage //social/friends/teach/shop	
+2	Page	ShopPage //social/growing-stories/badges/shop	
+1	Page	ShopPage //social/growing-stories/practice-center/shop	
+10	Page	ShopPage //social/growing-stories/shop	
+1	Page	ShopPage //social/growing-stories/streak/shop	
+1	Page	ShopPage //social/notifications/character/shop	
+2	Page	ShopPage //social/notifications/practice-center/shop	
+3	Page	ShopPage //social/notifications/shop	
+1	Page	ShopPage //social/plans/decks/shop	
+4	Page	ShopPage //social/plans/shop	
+1	Page	ShopPage //social/plans/streak/shop	
+1	Page	ShopPage //social/practice-center/profile/shop	
+4	Page	ShopPage //social/practice-center/shop	
+1	Page	ShopPage //social/practice-center/stats/shop	
+1	Page	ShopPage //social/profile/badges/shop	
+1	Page	ShopPage //social/profile/growing-stories/shop	
+3	Page	ShopPage //social/profile/notifications/shop	
+3	Page	ShopPage //social/profile/shop	
+1	Page	ShopPage //social/profile/sounds/shop	
+1	Page	ShopPage //social/settings/character/shop	
+1	Page	ShopPage //social/settings/plans/shop	
+3	Page	ShopPage //social/settings/shop	
+1	Page	ShopPage //social/settings/teach/shop	
+86	Page	ShopPage //social/shop	
+3	Page	ShopPage //social/sounds/plans/shop	
+17	Page	ShopPage //social/sounds/shop	
+1	Page	ShopPage //social/sounds/stats/shop	
+4	Page	ShopPage //social/sounds/teach/shop	
+7	Page	ShopPage //social/stats/shop	
+2	Page	ShopPage //social/stats/streak/shop	
+1	Page	ShopPage //social/streak/practice-center/shop	
+1	Page	ShopPage //social/streak/settings/shop	
+8	Page	ShopPage //social/streak/shop	
+1	Page	ShopPage //social/teach/character/shop	
+1	Page	ShopPage //social/teach/decks/shop	
+2	Page	ShopPage //social/teach/plans/shop	
+1	Page	ShopPage //social/teach/profile/shop	
+4	Page	ShopPage //social/teach/shop	
+1	Page	ShopPage //social/teach/sounds/shop	
+1	Page	ShopPage //social/teach/stats/shop	
+757	Page	SocialPage //social	
+1	Page	SocialPage //social/badges/character/sounds	
+6	Page	SocialPage //social/badges/decks/profile	
+1	Page	SocialPage //social/badges/decks/shop	
+2	Page	SocialPage //social/badges/decks/stats	
+1	Page	SocialPage //social/badges/decks/streak	
+1	Page	SocialPage //social/badges/decks/teach	
+1	Page	SocialPage //social/badges/friends/profile	
+3	Page	SocialPage //social/badges/friends/shop	
+3	Page	SocialPage //social/badges/growing-stories/notifications	
+3	Page	SocialPage //social/badges/growing-stories/shop	
+1	Page	SocialPage //social/badges/notifications/plans	
+3	Page	SocialPage //social/badges/notifications/settings	
+3	Page	SocialPage //social/badges/notifications/stats	
+2	Page	SocialPage //social/badges/plans/notifications	
+2	Page	SocialPage //social/badges/plans/shop	
+3	Page	SocialPage //social/badges/profile/decks	
+1	Page	SocialPage //social/badges/profile/settings	
+1	Page	SocialPage //social/badges/profile/stats	
+1	Page	SocialPage //social/badges/profile/streak	
+2	Page	SocialPage //social/badges/settings/decks	
+1	Page	SocialPage //social/badges/settings/friends	
+2	Page	SocialPage //social/badges/settings/plans	
+1	Page	SocialPage //social/badges/settings/sounds	
+1	Page	SocialPage //social/badges/settings/teach	
+2	Page	SocialPage //social/badges/shop/friends	
+1	Page	SocialPage //social/badges/shop/notifications	
+1	Page	SocialPage //social/badges/sounds/notifications	
+1	Page	SocialPage //social/badges/sounds/profile	
+1	Page	SocialPage //social/badges/sounds/shop	
+1	Page	SocialPage //social/badges/stats/notifications	
+2	Page	SocialPage //social/badges/streak/growing-stories	
+3	Page	SocialPage //social/badges/streak/profile	
+2	Page	SocialPage //social/badges/streak/shop	
+1	Page	SocialPage //social/badges/streak/stats	
+1	Page	SocialPage //social/badges/streak/teach	
+1	Page	SocialPage //social/badges/teach/profile	
+2	Page	SocialPage //social/character/badges/decks	
+1	Page	SocialPage //social/character/badges/notifications	
+1	Page	SocialPage //social/character/badges/practice-center	
+2	Page	SocialPage //social/character/badges/profile	
+3	Page	SocialPage //social/character/decks/badges	
+1	Page	SocialPage //social/character/decks/friends	
+2	Page	SocialPage //social/character/decks/notifications	
+1	Page	SocialPage //social/character/decks/profile	
+1	Page	SocialPage //social/character/decks/settings	
+4	Page	SocialPage //social/character/decks/shop	
+3	Page	SocialPage //social/character/friends/notifications	
+1	Page	SocialPage //social/character/friends/shop	
+1	Page	SocialPage //social/character/friends/sounds	
+2	Page	SocialPage //social/character/growing-stories/decks	
+3	Page	SocialPage //social/character/growing-stories/plans	
+2	Page	SocialPage //social/character/growing-stories/shop	
+1	Page	SocialPage //social/character/growing-stories/teach	
+1	Page	SocialPage //social/character/notifications/practice-center	
+2	Page	SocialPage //social/character/plans/decks	
+4	Page	SocialPage //social/character/plans/stats	
+1	Page	SocialPage //social/character/plans/streak	
+3	Page	SocialPage //social/character/practice-center/settings	
+1	Page	SocialPage //social/character/practice-center/shop	
+1	Page	SocialPage //social/character/practice-center/stats	
+1	Page	SocialPage //social/character/practice-center/teach	
+1	Page	SocialPage //social/character/profile/friends	
+1	Page	SocialPage //social/character/profile/practice-center	
+4	Page	SocialPage //social/character/profile/settings	
+1	Page	SocialPage //social/character/profile/sounds	
+1	Page	SocialPage //social/character/profile/teach	
+1	Page	SocialPage //social/character/settings/plans	
+2	Page	SocialPage //social/character/shop/notifications	
+2	Page	SocialPage //social/character/shop/sounds	
+2	Page	SocialPage //social/character/sounds/decks	
+2	Page	SocialPage //social/character/sounds/growing-stories	
+4	Page	SocialPage //social/character/sounds/plans	
+1	Page	SocialPage //social/character/sounds/practice-center	
+1	Page	SocialPage //social/character/sounds/shop	
+1	Page	SocialPage //social/character/sounds/teach	
+3	Page	SocialPage //social/character/stats/decks	
+1	Page	SocialPage //social/character/stats/sounds	
+2	Page	SocialPage //social/character/teach/stats	
+1	Page	SocialPage //social/decks/badges/notifications	
+2	Page	SocialPage //social/decks/badges/profile	
+1	Page	SocialPage //social/decks/badges/settings	
+2	Page	SocialPage //social/decks/badges/sounds	
+1	Page	SocialPage //social/decks/character/friends	
+1	Page	SocialPage //social/decks/character/plans	
+1	Page	SocialPage //social/decks/character/streak	
+4	Page	SocialPage //social/decks/friends/plans	
+1	Page	SocialPage //social/decks/friends/practice-center	
+1	Page	SocialPage //social/decks/friends/profile	
+1	Page	SocialPage //social/decks/friends/settings	
+2	Page	SocialPage //social/decks/friends/stats	
+1	Page	SocialPage //social/decks/growing-stories/friends	
+1	Page	SocialPage //social/decks/growing-stories/settings	
+3	Page	SocialPage //social/decks/growing-stories/streak	
+2	Page	SocialPage //social/decks/notifications/friends	
+1	Page	SocialPage //social/decks/notifications/plans	
+1	Page	SocialPage //social/decks/notifications/profile	
+1	Page	SocialPage //social/decks/notifications/streak	
+1	Page	SocialPage //social/decks/plans/growing-stories	
+1	Page	SocialPage //social/decks/plans/teach	
+1	Page	SocialPage //social/decks/practice-center/growing-stories	
+2	Page	SocialPage //social/decks/practice-center/profile	
+1	Page	SocialPage //social/decks/practice-center/settings	
+3	Page	SocialPage //social/decks/profile/notifications	
+4	Page	SocialPage //social/decks/profile/practice-center	
+1	Page	SocialPage //social/decks/profile/settings	
+1	Page	SocialPage //social/decks/settings/notifications	
+2	Page	SocialPage //social/decks/settings/practice-center	
+1	Page	SocialPage //social/decks/settings/shop	
+3	Page	SocialPage //social/decks/settings/streak	
+1	Page	SocialPage //social/decks/shop/notifications	
+2	Page	SocialPage //social/decks/shop/profile	
+3	Page	SocialPage //social/decks/shop/sounds	
+1	Page	SocialPage //social/decks/sounds/character	
+3	Page	SocialPage //social/decks/sounds/growing-stories	
+2	Page	SocialPage //social/decks/sounds/practice-center	
+1	Page	SocialPage //social/decks/sounds/teach	
+1	Page	SocialPage //social/decks/stats/notifications	
+3	Page	SocialPage //social/decks/stats/shop	
+1	Page	SocialPage //social/decks/stats/sounds	
+3	Page	SocialPage //social/decks/stats/streak	
+1	Page	SocialPage //social/decks/streak/friends	
+1	Page	SocialPage //social/decks/streak/settings	
+3	Page	SocialPage //social/decks/streak/teach	
+1	Page	SocialPage //social/decks/teach/character	
+2	Page	SocialPage //social/decks/teach/friends	
+1	Page	SocialPage //social/decks/teach/plans	
+1	Page	SocialPage //social/decks/teach/sounds	
+2	Page	SocialPage //social/friends	
+1	Page	SocialPage //social/friends/badges/profile	
+3	Page	SocialPage //social/friends/badges/settings	
+2	Page	SocialPage //social/friends/badges/shop	
+1	Page	SocialPage //social/friends/badges/teach	
+3	Page	SocialPage //social/friends/character/badges	
+1	Page	SocialPage //social/friends/character/plans	
+3	Page	SocialPage //social/friends/character/settings	
+1	Page	SocialPage //social/friends/character/sounds	
+1	Page	SocialPage //social/friends/character/streak	
+1	Page	SocialPage //social/friends/decks/character	
+1	Page	SocialPage //social/friends/decks/growing-stories	
+3	Page	SocialPage //social/friends/decks/practice-center	
+3	Page	SocialPage //social/friends/decks/profile	
+2	Page	SocialPage //social/friends/decks/stats	
+1	Page	SocialPage //social/friends/decks/streak	
+2	Page	SocialPage //social/friends/growing-stories/decks	
+1	Page	SocialPage //social/friends/growing-stories/plans	
+1	Page	SocialPage //social/friends/growing-stories/settings	
+1	Page	SocialPage //social/friends/growing-stories/sounds	
+1	Page	SocialPage //social/friends/growing-stories/teach	
+1	Page	SocialPage //social/friends/notifications/plans	
+3	Page	SocialPage //social/friends/notifications/practice-center	
+1	Page	SocialPage //social/friends/plans/character	
+1	Page	SocialPage //social/friends/plans/growing-stories	
+1	Page	SocialPage //social/friends/plans/notifications	
+2	Page	SocialPage //social/friends/plans/streak	
+2	Page	SocialPage //social/friends/practice-center/badges	
+1	Page	SocialPage //social/friends/practice-center/decks	
+2	Page	SocialPage //social/friends/practice-center/notifications	
+1	Page	SocialPage //social/friends/practice-center/settings	
+1	Page	SocialPage //social/friends/practice-center/shop	
+2	Page	SocialPage //social/friends/practice-center/sounds	
+1	Page	SocialPage //social/friends/practice-center/stats	
+2	Page	SocialPage //social/friends/practice-center/teach	
+1	Page	SocialPage //social/friends/profile/growing-stories	
+2	Page	SocialPage //social/friends/profile/sounds	
+1	Page	SocialPage //social/friends/profile/stats	
+1	Page	SocialPage //social/friends/profile/streak	
+1	Page	SocialPage //social/friends/settings/character	
+3	Page	SocialPage //social/friends/settings/stats	
+2	Page	SocialPage //social/friends/shop/plans	
+1	Page	SocialPage //social/friends/shop/profile	
+1	Page	SocialPage //social/friends/sounds/growing-stories	
+3	Page	SocialPage //social/friends/sounds/plans	
+1	Page	SocialPage //social/friends/sounds/profile	
+1	Page	SocialPage //social/friends/sounds/shop	
+1	Page	SocialPage //social/friends/sounds/streak	
+1	Page	SocialPage //social/friends/streak/practice-center	
+1	Page	SocialPage //social/friends/streak/stats	
+1	Page	SocialPage //social/friends/teach/settings	
+1	Page	SocialPage //social/friends/teach/shop	
+3	Page	SocialPage //social/growing-stories/badges/friends	
+1	Page	SocialPage //social/growing-stories/badges/notifications	
+2	Page	SocialPage //social/growing-stories/badges/settings	
+2	Page	SocialPage //social/growing-stories/badges/shop	
+2	Page	SocialPage //social/growing-stories/badges/streak	
+1	Page	SocialPage //social/growing-stories/badges/teach	
+1	Page	SocialPage //social/growing-stories/character/decks	
+1	Page	SocialPage //social/growing-stories/decks/badges	
+1	Page	SocialPage //social/growing-stories/decks/character	
+1	Page	SocialPage //social/growing-stories/decks/practice-center	
+2	Page	SocialPage //social/growing-stories/decks/profile	
+1	Page	SocialPage //social/growing-stories/friends/practice-center	
+3	Page	SocialPage //social/growing-stories/friends/stats	
+1	Page	SocialPage //social/growing-stories/notifications/badges	
+2	Page	SocialPage //social/growing-stories/notifications/character	
+1	Page	SocialPage //social/growing-stories/plans/friends	
+1	Page	SocialPage //social/growing-stories/plans/streak	
+1	Page	SocialPage //social/growing-stories/practice-center/shop	
+1	Page	SocialPage //social/growing-stories/profile/friends	
+3	Page	SocialPage //social/growing-stories/profile/practice-center	
+1	Page	SocialPage //social/growing-stories/settings/character	
+1	Page	SocialPage //social/growing-stories/settings/decks	
+1	Page	SocialPage //social/growing-stories/settings/stats	
+2	Page	SocialPage //social/growing-stories/shop/badges	
+1	Page	SocialPage //social/growing-stories/shop/character	
+1	Page	SocialPage //social/growing-stories/shop/decks	
+3	Page	SocialPage //social/growing-stories/shop/notifications	
+1	Page	SocialPage //social/growing-stories/shop/practice-center	
+1	Page	SocialPage //social/growing-stories/shop/sounds	
+1	Page	SocialPage //social/growing-stories/shop/teach	
+1	Page	SocialPage //social/growing-stories/sounds/plans	
+2	Page	SocialPage //social/growing-stories/sounds/profile	
+2	Page	SocialPage //social/growing-stories/sounds/stats	
+2	Page	SocialPage //social/growing-stories/stats/character	
+3	Page	SocialPage //social/growing-stories/stats/friends	
+3	Page	SocialPage //social/growing-stories/stats/plans	
+1	Page	SocialPage //social/growing-stories/streak/shop	
+1	Page	SocialPage //social/growing-stories/teach/character	
+1	Page	SocialPage //social/growing-stories/teach/stats	
+1	Page	SocialPage //social/notifications	
+1	Page	SocialPage //social/notifications/badges/growing-stories	
+1	Page	SocialPage //social/notifications/badges/plans	
+2	Page	SocialPage //social/notifications/badges/practice-center	
+1	Page	SocialPage //social/notifications/badges/settings	
+1	Page	SocialPage //social/notifications/badges/sounds	
+1	Page	SocialPage //social/notifications/character/growing-stories	
+1	Page	SocialPage //social/notifications/character/practice-center	
+1	Page	SocialPage //social/notifications/character/settings	
+1	Page	SocialPage //social/notifications/character/shop	
+1	Page	SocialPage //social/notifications/character/teach	
+1	Page	SocialPage //social/notifications/decks/badges	
+1	Page	SocialPage //social/notifications/decks/plans	
+3	Page	SocialPage //social/notifications/decks/practice-center	
+1	Page	SocialPage //social/notifications/decks/profile	
+2	Page	SocialPage //social/notifications/friends/plans	
+3	Page	SocialPage //social/notifications/friends/profile	
+1	Page	SocialPage //social/notifications/friends/settings	
+1	Page	SocialPage //social/notifications/growing-stories/decks	
+4	Page	SocialPage //social/notifications/growing-stories/friends	
+1	Page	SocialPage //social/notifications/growing-stories/sounds	
+2	Page	SocialPage //social/notifications/growing-stories/streak	
+1	Page	SocialPage //social/notifications/plans/stats	
+2	Page	SocialPage //social/notifications/plans/teach	
+1	Page	SocialPage //social/notifications/practice-center/friends	
+2	Page	SocialPage //social/notifications/practice-center/plans	
+2	Page	SocialPage //social/notifications/practice-center/settings	
+2	Page	SocialPage //social/notifications/practice-center/shop	
+1	Page	SocialPage //social/notifications/practice-center/sounds	
+1	Page	SocialPage //social/notifications/profile/badges	
+2	Page	SocialPage //social/notifications/profile/character	
+1	Page	SocialPage //social/notifications/profile/decks	
+1	Page	SocialPage //social/notifications/profile/plans	
+1	Page	SocialPage //social/notifications/profile/sounds	
+1	Page	SocialPage //social/notifications/profile/teach	
+2	Page	SocialPage //social/notifications/settings/badges	
+1	Page	SocialPage //social/notifications/settings/practice-center	
+3	Page	SocialPage //social/notifications/settings/profile	
+2	Page	SocialPage //social/notifications/settings/streak	
+1	Page	SocialPage //social/notifications/settings/teach	
+2	Page	SocialPage //social/notifications/shop/badges	
+1	Page	SocialPage //social/notifications/shop/sounds	
+3	Page	SocialPage //social/notifications/sounds/badges	
+2	Page	SocialPage //social/notifications/sounds/profile	
+2	Page	SocialPage //social/notifications/stats/plans	
+1	Page	SocialPage //social/notifications/stats/teach	
+1	Page	SocialPage //social/notifications/streak/character	
+4	Page	SocialPage //social/notifications/streak/friends	
+3	Page	SocialPage //social/notifications/teach/profile	
+3	Page	SocialPage //social/plans/badges/character	
+2	Page	SocialPage //social/plans/badges/notifications	
+3	Page	SocialPage //social/plans/badges/practice-center	
+1	Page	SocialPage //social/plans/badges/stats	
+4	Page	SocialPage //social/plans/badges/streak	
+2	Page	SocialPage //social/plans/character/settings	
+2	Page	SocialPage //social/plans/decks/practice-center	
+1	Page	SocialPage //social/plans/decks/settings	
+1	Page	SocialPage //social/plans/decks/shop	
+1	Page	SocialPage //social/plans/decks/teach	
+2	Page	SocialPage //social/plans/friends/growing-stories	
+4	Page	SocialPage //social/plans/friends/stats	
+1	Page	SocialPage //social/plans/friends/streak	
+1	Page	SocialPage //social/plans/friends/teach	
+2	Page	SocialPage //social/plans/growing-stories/badges	
+1	Page	SocialPage //social/plans/growing-stories/character	
+2	Page	SocialPage //social/plans/growing-stories/friends	
+1	Page	SocialPage //social/plans/growing-stories/teach	
+2	Page	SocialPage //social/plans/notifications/character	
+1	Page	SocialPage //social/plans/notifications/settings	
+3	Page	SocialPage //social/plans/notifications/streak	
+1	Page	SocialPage //social/plans/practice-center/sounds	
+3	Page	SocialPage //social/plans/practice-center/stats	
+3	Page	SocialPage //social/plans/profile/badges	
+1	Page	SocialPage //social/plans/profile/decks	
+1	Page	SocialPage //social/plans/profile/growing-stories	
+1	Page	SocialPage //social/plans/profile/notifications	
+2	Page	SocialPage //social/plans/profile/teach	
+2	Page	SocialPage //social/plans/settings/notifications	
+3	Page	SocialPage //social/plans/settings/profile	
+2	Page	SocialPage //social/plans/settings/sounds	
+2	Page	SocialPage //social/plans/settings/streak	
+1	Page	SocialPage //social/plans/shop/badges	
+1	Page	SocialPage //social/plans/shop/decks	
+1	Page	SocialPage //social/plans/shop/settings	
+1	Page	SocialPage //social/plans/shop/sounds	
+1	Page	SocialPage //social/plans/sounds/notifications	
+1	Page	SocialPage //social/plans/sounds/settings	
+1	Page	SocialPage //social/plans/sounds/stats	
+1	Page	SocialPage //social/plans/sounds/streak	
+1	Page	SocialPage //social/plans/sounds/teach	
+2	Page	SocialPage //social/plans/stats/settings	
+1	Page	SocialPage //social/plans/stats/streak	
+2	Page	SocialPage //social/plans/stats/teach	
+1	Page	SocialPage //social/plans/streak/shop	
+1	Page	SocialPage //social/plans/streak/sounds	
+2	Page	SocialPage //social/plans/teach/character	
+2	Page	SocialPage //social/plans/teach/friends	
+3	Page	SocialPage //social/plans/teach/settings	
+1	Page	SocialPage //social/practice-center/badges/decks	
+3	Page	SocialPage //social/practice-center/badges/friends	
+1	Page	SocialPage //social/practice-center/badges/growing-stories	
+1	Page	SocialPage //social/practice-center/badges/notifications	
+1	Page	SocialPage //social/practice-center/badges/teach	
+1	Page	SocialPage //social/practice-center/character/badges	
+2	Page	SocialPage //social/practice-center/character/decks	
+2	Page	SocialPage //social/practice-center/character/growing-stories	
+1	Page	SocialPage //social/practice-center/character/notifications	
+5	Page	SocialPage //social/practice-center/character/stats	
+1	Page	SocialPage //social/practice-center/friends/character	
+1	Page	SocialPage //social/practice-center/friends/plans	
+1	Page	SocialPage //social/practice-center/friends/sounds	
+1	Page	SocialPage //social/practice-center/friends/stats	
+2	Page	SocialPage //social/practice-center/growing-stories/profile	
+2	Page	SocialPage //social/practice-center/growing-stories/settings	
+3	Page	SocialPage //social/practice-center/notifications/growing-stories	
+2	Page	SocialPage //social/practice-center/plans/profile	
+2	Page	SocialPage //social/practice-center/plans/settings	
+3	Page	SocialPage //social/practice-center/plans/sounds	
+3	Page	SocialPage //social/practice-center/profile/notifications	
+1	Page	SocialPage //social/practice-center/profile/shop	
+1	Page	SocialPage //social/practice-center/profile/sounds	
+1	Page	SocialPage //social/practice-center/profile/teach	
+1	Page	SocialPage //social/practice-center/settings/badges	
+2	Page	SocialPage //social/practice-center/settings/character	
+1	Page	SocialPage //social/practice-center/settings/growing-stories	
+2	Page	SocialPage //social/practice-center/shop/badges	
+1	Page	SocialPage //social/practice-center/shop/decks	
+1	Page	SocialPage //social/practice-center/shop/friends	
+1	Page	SocialPage //social/practice-center/sounds/friends	
+1	Page	SocialPage //social/practice-center/stats/badges	
+1	Page	SocialPage //social/practice-center/stats/decks	
+1	Page	SocialPage //social/practice-center/stats/shop	
+2	Page	SocialPage //social/practice-center/streak/settings	
+3	Page	SocialPage //social/practice-center/streak/teach	
+1	Page	SocialPage //social/practice-center/teach/character	
+1	Page	SocialPage //social/practice-center/teach/growing-stories	
+3	Page	SocialPage //social/practice-center/teach/plans	
+1	Page	SocialPage //social/practice-center/teach/settings	
+2	Page	SocialPage //social/practice-center/teach/streak	
+1	Page	SocialPage //social/profile	
+1	Page	SocialPage //social/profile/badges/shop	
+3	Page	SocialPage //social/profile/badges/sounds	
+1	Page	SocialPage //social/profile/badges/streak	
+8	Page	SocialPage //social/profile/decks/badges	
+1	Page	SocialPage //social/profile/decks/growing-stories	
+1	Page	SocialPage //social/profile/decks/notifications	
+2	Page	SocialPage //social/profile/decks/plans	
+2	Page	SocialPage //social/profile/decks/sounds	
+4	Page	SocialPage //social/profile/decks/stats	
+1	Page	SocialPage //social/profile/friends/plans	
+1	Page	SocialPage //social/profile/friends/practice-center	
+1	Page	SocialPage //social/profile/friends/settings	
+3	Page	SocialPage //social/profile/growing-stories/badges	
+2	Page	SocialPage //social/profile/growing-stories/character	
+2	Page	SocialPage //social/profile/growing-stories/friends	
+2	Page	SocialPage //social/profile/growing-stories/plans	
+1	Page	SocialPage //social/profile/growing-stories/shop	
+1	Page	SocialPage //social/profile/growing-stories/teach	
+3	Page	SocialPage //social/profile/notifications/plans	
+3	Page	SocialPage //social/profile/notifications/shop	
+1	Page	SocialPage //social/profile/notifications/teach	
+1	Page	SocialPage //social/profile/plans/character	
+1	Page	SocialPage //social/profile/plans/friends	
+1	Page	SocialPage //social/profile/plans/growing-stories	
+1	Page	SocialPage //social/profile/practice-center/plans	
+1	Page	SocialPage //social/profile/settings/badges	
+3	Page	SocialPage //social/profile/settings/notifications	
+1	Page	SocialPage //social/profile/shop/notifications	
+2	Page	SocialPage //social/profile/shop/settings	
+2	Page	SocialPage //social/profile/sounds/growing-stories	
+1	Page	SocialPage //social/profile/sounds/notifications	
+1	Page	SocialPage //social/profile/sounds/shop	
+1	Page	SocialPage //social/profile/stats/notifications	
+1	Page	SocialPage //social/profile/stats/practice-center	
+3	Page	SocialPage //social/profile/stats/settings	
+1	Page	SocialPage //social/profile/streak/character	
+1	Page	SocialPage //social/profile/streak/decks	
+1	Page	SocialPage //social/profile/streak/plans	
+2	Page	SocialPage //social/profile/streak/settings	
+1	Page	SocialPage //social/profile/teach/badges	
+1	Page	SocialPage //social/profile/teach/growing-stories	
+1	Page	SocialPage //social/profile/teach/stats	
+2	Page	SocialPage //social/settings/badges/decks	
+2	Page	SocialPage //social/settings/badges/notifications	
+3	Page	SocialPage //social/settings/badges/profile	
+1	Page	SocialPage //social/settings/badges/sounds	
+1	Page	SocialPage //social/settings/character/notifications	
+1	Page	SocialPage //social/settings/character/shop	
+2	Page	SocialPage //social/settings/character/sounds	
+2	Page	SocialPage //social/settings/decks/character	
+3	Page	SocialPage //social/settings/decks/growing-stories	
+1	Page	SocialPage //social/settings/decks/teach	
+3	Page	SocialPage //social/settings/friends/decks	
+1	Page	SocialPage //social/settings/friends/streak	
+1	Page	SocialPage //social/settings/growing-stories/friends	
+2	Page	SocialPage //social/settings/growing-stories/plans	
+1	Page	SocialPage //social/settings/growing-stories/practice-center	
+3	Page	SocialPage //social/settings/growing-stories/stats	
+4	Page	SocialPage //social/settings/growing-stories/streak	
+2	Page	SocialPage //social/settings/notifications/badges	
+2	Page	SocialPage //social/settings/notifications/plans	
+1	Page	SocialPage //social/settings/notifications/stats	
+1	Page	SocialPage //social/settings/notifications/teach	
+1	Page	SocialPage //social/settings/plans/growing-stories	
+1	Page	SocialPage //social/settings/plans/shop	
+2	Page	SocialPage //social/settings/practice-center/character	
+1	Page	SocialPage //social/settings/practice-center/friends	
+1	Page	SocialPage //social/settings/practice-center/growing-stories	
+2	Page	SocialPage //social/settings/practice-center/notifications	
+3	Page	SocialPage //social/settings/practice-center/streak	
+1	Page	SocialPage //social/settings/practice-center/teach	
+1	Page	SocialPage //social/settings/profile/decks	
+1	Page	SocialPage //social/settings/profile/streak	
+2	Page	SocialPage //social/settings/shop/stats	
+1	Page	SocialPage //social/settings/shop/streak	
+3	Page	SocialPage //social/settings/sounds/character	
+1	Page	SocialPage //social/settings/sounds/notifications	
+1	Page	SocialPage //social/settings/sounds/plans	
+3	Page	SocialPage //social/settings/sounds/practice-center	
+1	Page	SocialPage //social/settings/sounds/profile	
+2	Page	SocialPage //social/settings/stats/decks	
+1	Page	SocialPage //social/settings/stats/friends	
+3	Page	SocialPage //social/settings/stats/growing-stories	
+1	Page	SocialPage //social/settings/streak/practice-center	
+1	Page	SocialPage //social/settings/teach/badges	
+1	Page	SocialPage //social/settings/teach/character	
+1	Page	SocialPage //social/settings/teach/friends	
+2	Page	SocialPage //social/settings/teach/growing-stories	
+1	Page	SocialPage //social/settings/teach/shop	
+3	Page	SocialPage //social/settings/teach/sounds	
+2	Page	SocialPage //social/shop/badges/growing-stories	
+1	Page	SocialPage //social/shop/badges/plans	
+1	Page	SocialPage //social/shop/badges/settings	
+2	Page	SocialPage //social/shop/badges/streak	
+5	Page	SocialPage //social/shop/badges/teach	
+1	Page	SocialPage //social/shop/character/friends	
+1	Page	SocialPage //social/shop/character/streak	
+1	Page	SocialPage //social/shop/character/teach	
+1	Page	SocialPage //social/shop/decks/badges	
+1	Page	SocialPage //social/shop/decks/character	
+1	Page	SocialPage //social/shop/decks/friends	
+1	Page	SocialPage //social/shop/decks/practice-center	
+1	Page	SocialPage //social/shop/decks/settings	
+1	Page	SocialPage //social/shop/friends/character	
+1	Page	SocialPage //social/shop/friends/decks	
+1	Page	SocialPage //social/shop/friends/growing-stories	
+1	Page	SocialPage //social/shop/friends/practice-center	
+1	Page	SocialPage //social/shop/friends/sounds	
+3	Page	SocialPage //social/shop/growing-stories/friends	
+1	Page	SocialPage //social/shop/growing-stories/sounds	
+1	Page	SocialPage //social/shop/notifications/badges	
+2	Page	SocialPage //social/shop/notifications/growing-stories	
+1	Page	SocialPage //social/shop/notifications/plans	
+1	Page	SocialPage //social/shop/notifications/settings	
+2	Page	SocialPage //social/shop/notifications/sounds	
+3	Page	SocialPage //social/shop/plans/character	
+1	Page	SocialPage //social/shop/plans/growing-stories	
+2	Page	SocialPage //social/shop/plans/profile	
+1	Page	SocialPage //social/shop/practice-center/badges	
+1	Page	SocialPage //social/shop/practice-center/friends	
+1	Page	SocialPage //social/shop/practice-center/growing-stories	
+1	Page	SocialPage //social/shop/practice-center/notifications	
+1	Page	SocialPage //social/shop/practice-center/plans	
+1	Page	SocialPage //social/shop/practice-center/stats	
+2	Page	SocialPage //social/shop/practice-center/teach	
+3	Page	SocialPage //social/shop/profile/badges	
+1	Page	SocialPage //social/shop/profile/notifications	
+2	Page	SocialPage //social/shop/profile/stats	
+1	Page	SocialPage //social/shop/settings/character	
+3	Page	SocialPage //social/shop/settings/decks	
+1	Page	SocialPage //social/shop/settings/growing-stories	
+4	Page	SocialPage //social/shop/settings/sounds	
+1	Page	SocialPage //social/shop/settings/streak	
+1	Page	SocialPage //social/shop/sounds/decks	
+1	Page	SocialPage //social/shop/sounds/plans	
+1	Page	SocialPage //social/shop/sounds/profile	
+1	Page	SocialPage //social/shop/sounds/streak	
+1	Page	SocialPage //social/shop/sounds/teach	
+2	Page	SocialPage //social/shop/stats/badges	
+1	Page	SocialPage //social/shop/stats/growing-stories	
+1	Page	SocialPage //social/shop/stats/sounds	
+1	Page	SocialPage //social/shop/stats/teach	
+1	Page	SocialPage //social/shop/streak/decks	
+2	Page	SocialPage //social/shop/streak/growing-stories	
+1	Page	SocialPage //social/shop/teach/badges	
+1	Page	SocialPage //social/shop/teach/sounds	
+2	Page	SocialPage //social/sounds/badges/character	
+1	Page	SocialPage //social/sounds/badges/friends	
+1	Page	SocialPage //social/sounds/badges/notifications	
+1	Page	SocialPage //social/sounds/badges/practice-center	
+1	Page	SocialPage //social/sounds/character/badges	
+1	Page	SocialPage //social/sounds/character/decks	
+3	Page	SocialPage //social/sounds/character/growing-stories	
+1	Page	SocialPage //social/sounds/character/notifications	
+1	Page	SocialPage //social/sounds/character/streak	
+1	Page	SocialPage //social/sounds/decks/badges	
+3	Page	SocialPage //social/sounds/decks/friends	
+3	Page	SocialPage //social/sounds/decks/teach	
+1	Page	SocialPage //social/sounds/friends/profile	
+7	Page	SocialPage //social/sounds/friends/stats	
+3	Page	SocialPage //social/sounds/growing-stories/friends	
+1	Page	SocialPage //social/sounds/growing-stories/teach	
+1	Page	SocialPage //social/sounds/notifications/growing-stories	
+1	Page	SocialPage //social/sounds/notifications/practice-center	
+2	Page	SocialPage //social/sounds/plans/badges	
+1	Page	SocialPage //social/sounds/plans/growing-stories	
+3	Page	SocialPage //social/sounds/plans/shop	
+1	Page	SocialPage //social/sounds/plans/streak	
+1	Page	SocialPage //social/sounds/practice-center/decks	
+2	Page	SocialPage //social/sounds/practice-center/friends	
+1	Page	SocialPage //social/sounds/practice-center/notifications	
+1	Page	SocialPage //social/sounds/profile/decks	
+3	Page	SocialPage //social/sounds/profile/growing-stories	
+1	Page	SocialPage //social/sounds/profile/notifications	
+1	Page	SocialPage //social/sounds/settings/badges	
+1	Page	SocialPage //social/sounds/settings/decks	
+1	Page	SocialPage //social/sounds/settings/friends	
+3	Page	SocialPage //social/sounds/settings/streak	
+2	Page	SocialPage //social/sounds/shop/badges	
+1	Page	SocialPage //social/sounds/shop/decks	
+6	Page	SocialPage //social/sounds/shop/friends	
+1	Page	SocialPage //social/sounds/shop/notifications	
+2	Page	SocialPage //social/sounds/shop/plans	
+2	Page	SocialPage //social/sounds/shop/practice-center	
+3	Page	SocialPage //social/sounds/shop/settings	
+1	Page	SocialPage //social/sounds/stats/growing-stories	
+1	Page	SocialPage //social/sounds/stats/shop	
+1	Page	SocialPage //social/sounds/stats/streak	
+1	Page	SocialPage //social/sounds/streak/decks	
+1	Page	SocialPage //social/sounds/streak/profile	
+1	Page	SocialPage //social/sounds/streak/settings	
+2	Page	SocialPage //social/sounds/teach/growing-stories	
+4	Page	SocialPage //social/sounds/teach/shop	
+1	Page	SocialPage //social/stats/badges/growing-stories	
+1	Page	SocialPage //social/stats/badges/settings	
+1	Page	SocialPage //social/stats/badges/teach	
+2	Page	SocialPage //social/stats/character/badges	
+1	Page	SocialPage //social/stats/character/decks	
+2	Page	SocialPage //social/stats/character/teach	
+1	Page	SocialPage //social/stats/decks/notifications	
+1	Page	SocialPage //social/stats/decks/profile	
+1	Page	SocialPage //social/stats/decks/streak	
+1	Page	SocialPage //social/stats/friends/badges	
+1	Page	SocialPage //social/stats/friends/growing-stories	
+1	Page	SocialPage //social/stats/growing-stories/profile	
+1	Page	SocialPage //social/stats/growing-stories/teach	
+2	Page	SocialPage //social/stats/notifications/badges	
+1	Page	SocialPage //social/stats/notifications/decks	
+1	Page	SocialPage //social/stats/notifications/growing-stories	
+1	Page	SocialPage //social/stats/notifications/streak	
+1	Page	SocialPage //social/stats/notifications/teach	
+1	Page	SocialPage //social/stats/plans/friends	
+1	Page	SocialPage //social/stats/plans/growing-stories	
+1	Page	SocialPage //social/stats/plans/notifications	
+3	Page	SocialPage //social/stats/plans/profile	
+3	Page	SocialPage //social/stats/plans/settings	
+1	Page	SocialPage //social/stats/plans/sounds	
+1	Page	SocialPage //social/stats/practice-center/growing-stories	
+2	Page	SocialPage //social/stats/practice-center/notifications	
+1	Page	SocialPage //social/stats/practice-center/plans	
+2	Page	SocialPage //social/stats/profile/settings	
+1	Page	SocialPage //social/stats/profile/teach	
+3	Page	SocialPage //social/stats/settings/friends	
+1	Page	SocialPage //social/stats/shop/character	
+1	Page	SocialPage //social/stats/shop/growing-stories	
+3	Page	SocialPage //social/stats/shop/notifications	
+1	Page	SocialPage //social/stats/shop/settings	
+1	Page	SocialPage //social/stats/shop/sounds	
+1	Page	SocialPage //social/stats/sounds/friends	
+2	Page	SocialPage //social/stats/sounds/profile	
+1	Page	SocialPage //social/stats/sounds/teach	
+1	Page	SocialPage //social/stats/streak/practice-center	
+2	Page	SocialPage //social/stats/streak/shop	
+1	Page	SocialPage //social/stats/teach/decks	
+1	Page	SocialPage //social/stats/teach/friends	
+3	Page	SocialPage //social/stats/teach/practice-center	
+1	Page	SocialPage //social/stats/teach/settings	
+1	Page	SocialPage //social/stats/teach/sounds	
+1	Page	SocialPage //social/streak/badges/friends	
+1	Page	SocialPage //social/streak/badges/plans	
+1	Page	SocialPage //social/streak/character/friends	
+2	Page	SocialPage //social/streak/character/notifications	
+1	Page	SocialPage //social/streak/character/plans	
+1	Page	SocialPage //social/streak/character/practice-center	
+2	Page	SocialPage //social/streak/character/profile	
+2	Page	SocialPage //social/streak/character/stats	
+1	Page	SocialPage //social/streak/decks/badges	
+1	Page	SocialPage //social/streak/decks/practice-center	
+3	Page	SocialPage //social/streak/friends/growing-stories	
+1	Page	SocialPage //social/streak/friends/notifications	
+1	Page	SocialPage //social/streak/friends/settings	
+1	Page	SocialPage //social/streak/growing-stories/friends	
+1	Page	SocialPage //social/streak/growing-stories/notifications	
+3	Page	SocialPage //social/streak/growing-stories/plans	
+3	Page	SocialPage //social/streak/growing-stories/stats	
+3	Page	SocialPage //social/streak/practice-center/badges	
+2	Page	SocialPage //social/streak/practice-center/character	
+1	Page	SocialPage //social/streak/practice-center/decks	
+1	Page	SocialPage //social/streak/practice-center/notifications	
+1	Page	SocialPage //social/streak/practice-center/settings	
+1	Page	SocialPage //social/streak/practice-center/shop	
+2	Page	SocialPage //social/streak/profile/badges	
+1	Page	SocialPage //social/streak/profile/decks	
+2	Page	SocialPage //social/streak/profile/growing-stories	
+1	Page	SocialPage //social/streak/profile/practice-center	
+1	Page	SocialPage //social/streak/settings/badges	
+1	Page	SocialPage //social/streak/settings/decks	
+2	Page	SocialPage //social/streak/settings/growing-stories	
+3	Page	SocialPage //social/streak/settings/notifications	
+1	Page	SocialPage //social/streak/settings/plans	
+1	Page	SocialPage //social/streak/settings/shop	
+2	Page	SocialPage //social/streak/shop/character	
+1	Page	SocialPage //social/streak/shop/notifications	
+1	Page	SocialPage //social/streak/shop/plans	
+1	Page	SocialPage //social/streak/shop/sounds	
+3	Page	SocialPage //social/streak/shop/teach	
+1	Page	SocialPage //social/streak/sounds/badges	
+1	Page	SocialPage //social/streak/sounds/settings	
+2	Page	SocialPage //social/streak/sounds/teach	
+1	Page	SocialPage //social/streak/stats/settings	
+1	Page	SocialPage //social/streak/stats/teach	
+1	Page	SocialPage //social/streak/teach/badges	
+1	Page	SocialPage //social/teach/badges/friends	
+2	Page	SocialPage //social/teach/badges/plans	
+3	Page	SocialPage //social/teach/badges/practice-center	
+1	Page	SocialPage //social/teach/character/friends	
+1	Page	SocialPage //social/teach/character/growing-stories	
+4	Page	SocialPage //social/teach/character/notifications	
+1	Page	SocialPage //social/teach/character/profile	
+1	Page	SocialPage //social/teach/character/shop	
+1	Page	SocialPage //social/teach/decks/badges	
+1	Page	SocialPage //social/teach/decks/settings	
+1	Page	SocialPage //social/teach/decks/shop	
+2	Page	SocialPage //social/teach/friends/growing-stories	
+1	Page	SocialPage //social/teach/friends/notifications	
+1	Page	SocialPage //social/teach/friends/settings	
+2	Page	SocialPage //social/teach/growing-stories/friends	
+1	Page	SocialPage //social/teach/growing-stories/profile	
+3	Page	SocialPage //social/teach/growing-stories/settings	
+2	Page	SocialPage //social/teach/notifications/badges	
+3	Page	SocialPage //social/teach/notifications/decks	
+1	Page	SocialPage //social/teach/notifications/plans	
+1	Page	SocialPage //social/teach/notifications/settings	
+1	Page	SocialPage //social/teach/plans/profile	
+2	Page	SocialPage //social/teach/plans/shop	
+1	Page	SocialPage //social/teach/plans/sounds	
+2	Page	SocialPage //social/teach/plans/stats	
+2	Page	SocialPage //social/teach/practice-center/badges	
+1	Page	SocialPage //social/teach/practice-center/character	
+1	Page	SocialPage //social/teach/practice-center/decks	
+1	Page	SocialPage //social/teach/practice-center/growing-stories	
+1	Page	SocialPage //social/teach/practice-center/profile	
+1	Page	SocialPage //social/teach/profile/friends	
+1	Page	SocialPage //social/teach/profile/shop	
+1	Page	SocialPage //social/teach/settings/badges	
+3	Page	SocialPage //social/teach/settings/character	
+1	Page	SocialPage //social/teach/settings/decks	
+2	Page	SocialPage //social/teach/settings/friends	
+1	Page	SocialPage //social/teach/settings/plans	
+2	Page	SocialPage //social/teach/settings/streak	
+1	Page	SocialPage //social/teach/shop/character	
+1	Page	SocialPage //social/teach/shop/growing-stories	
+2	Page	SocialPage //social/teach/shop/profile	
+3	Page	SocialPage //social/teach/sounds/practice-center	
+1	Page	SocialPage //social/teach/sounds/shop	
+2	Page	SocialPage //social/teach/stats/badges	
+1	Page	SocialPage //social/teach/stats/growing-stories	
+3	Page	SocialPage //social/teach/stats/settings	
+1	Page	SocialPage //social/teach/stats/shop	
+1	Page	SocialPage //social/teach/streak/character	
+1	Page	SocialPage //social/teach/streak/growing-stories	
+3	Page	SocialPage //social/teach/streak/settings	
+1	Page	SocialPage //social/teach/streak/stats	
+8	Page	SoundQuizPage //learn/sound-quiz	
+2	Page	SoundQuizPage //learn/sounds/sound-quiz	
+1	Page	SoundsPage //learn/profile/settings/shop/badges/stats/streak/friends/plans/decks/practice-center/teach/growing-stories/sounds	
+23	Page	SoundsPage //learn/sounds	
+1	Page	SoundsPage //practice/sounds	
+1	Page	SoundsPage //social/badges/character/sounds	
+1	Page	SoundsPage //social/badges/settings/sounds	
+3	Page	SoundsPage //social/badges/sounds	
+2	Page	SoundsPage //social/character/friends/sounds	
+1	Page	SoundsPage //social/character/profile/sounds	
+2	Page	SoundsPage //social/character/shop/sounds	
+11	Page	SoundsPage //social/character/sounds	
+1	Page	SoundsPage //social/character/stats/sounds	
+2	Page	SoundsPage //social/decks/badges/sounds	
+3	Page	SoundsPage //social/decks/shop/sounds	
+7	Page	SoundsPage //social/decks/sounds	
+1	Page	SoundsPage //social/decks/stats/sounds	
+1	Page	SoundsPage //social/decks/teach/sounds	
+1	Page	SoundsPage //social/friends/character/sounds	
+1	Page	SoundsPage //social/friends/growing-stories/sounds	
+2	Page	SoundsPage //social/friends/practice-center/sounds	
+2	Page	SoundsPage //social/friends/profile/sounds	
+7	Page	SoundsPage //social/friends/sounds	
+1	Page	SoundsPage //social/growing-stories/shop/sounds	
+5	Page	SoundsPage //social/growing-stories/sounds	
+1	Page	SoundsPage //social/notifications/badges/sounds	
+1	Page	SoundsPage //social/notifications/growing-stories/sounds	
+1	Page	SoundsPage //social/notifications/practice-center/sounds	
+1	Page	SoundsPage //social/notifications/profile/sounds	
+1	Page	SoundsPage //social/notifications/shop/sounds	
+5	Page	SoundsPage //social/notifications/sounds	
+1	Page	SoundsPage //social/plans/practice-center/sounds	
+2	Page	SoundsPage //social/plans/settings/sounds	
+1	Page	SoundsPage //social/plans/shop/sounds	
+5	Page	SoundsPage //social/plans/sounds	
+1	Page	SoundsPage //social/plans/streak/sounds	
+1	Page	SoundsPage //social/practice-center/friends/sounds	
+3	Page	SoundsPage //social/practice-center/plans/sounds	
+1	Page	SoundsPage //social/practice-center/profile/sounds	
+1	Page	SoundsPage //social/practice-center/sounds	
+3	Page	SoundsPage //social/profile/badges/sounds	
+2	Page	SoundsPage //social/profile/decks/sounds	
+4	Page	SoundsPage //social/profile/sounds	
+1	Page	SoundsPage //social/settings/badges/sounds	
+2	Page	SoundsPage //social/settings/character/sounds	
+9	Page	SoundsPage //social/settings/sounds	
+3	Page	SoundsPage //social/settings/teach/sounds	
+1	Page	SoundsPage //social/shop/friends/sounds	
+1	Page	SoundsPage //social/shop/growing-stories/sounds	
+2	Page	SoundsPage //social/shop/notifications/sounds	
+4	Page	SoundsPage //social/shop/settings/sounds	
+5	Page	SoundsPage //social/shop/sounds	
+1	Page	SoundsPage //social/shop/stats/sounds	
+1	Page	SoundsPage //social/shop/teach/sounds	
+84	Page	SoundsPage //social/sounds	
+1	Page	SoundsPage //social/stats/plans/sounds	
+1	Page	SoundsPage //social/stats/shop/sounds	
+4	Page	SoundsPage //social/stats/sounds	
+1	Page	SoundsPage //social/stats/teach/sounds	
+1	Page	SoundsPage //social/streak/shop/sounds	
+4	Page	SoundsPage //social/streak/sounds	
+1	Page	SoundsPage //social/teach/plans/sounds	
+4	Page	SoundsPage //social/teach/sounds	
+1	Page	StatsPage //league/stats	
+1	Page	StatsPage //learn/lessonplayer/stats	
+4	Page	StatsPage //learn/profile/settings/decks/shop/stats	
+1	Page	StatsPage //learn/profile/settings/shop/badges/stats	
+2	Page	StatsPage //learn/settings/decks/stats	
+1	Page	StatsPage //learn/shop/stats	
+34	Page	StatsPage //learn/stats	
+1	Page	StatsPage //practice/ai-tutor/roleplay/stats	
+2	Page	StatsPage //practice/profile/stats	
+1	Page	StatsPage //practice/shop/topup/stats	
+2	Page	StatsPage //practice/stats	
+3	Page	StatsPage //quests/stats	
+2	Page	StatsPage //social/badges/decks/stats	
+3	Page	StatsPage //social/badges/notifications/stats	
+1	Page	StatsPage //social/badges/profile/stats	
+1	Page	StatsPage //social/badges/stats	
+1	Page	StatsPage //social/badges/streak/stats	
+4	Page	StatsPage //social/character/plans/stats	
+1	Page	StatsPage //social/character/practice-center/stats	
+4	Page	StatsPage //social/character/stats	
+2	Page	StatsPage //social/character/teach/stats	
+2	Page	StatsPage //social/decks/friends/stats	
+8	Page	StatsPage //social/decks/stats	
+2	Page	StatsPage //social/friends/decks/stats	
+1	Page	StatsPage //social/friends/practice-center/stats	
+1	Page	StatsPage //social/friends/profile/stats	
+3	Page	StatsPage //social/friends/settings/stats	
+1	Page	StatsPage //social/friends/streak/stats	
+3	Page	StatsPage //social/growing-stories/friends/stats	
+1	Page	StatsPage //social/growing-stories/settings/stats	
+2	Page	StatsPage //social/growing-stories/sounds/stats	
+8	Page	StatsPage //social/growing-stories/stats	
+1	Page	StatsPage //social/growing-stories/teach/stats	
+1	Page	StatsPage //social/notifications/plans/stats	
+3	Page	StatsPage //social/notifications/stats	
+1	Page	StatsPage //social/plans/badges/stats	
+4	Page	StatsPage //social/plans/friends/stats	
+3	Page	StatsPage //social/plans/practice-center/stats	
+1	Page	StatsPage //social/plans/sounds/stats	
+5	Page	StatsPage //social/plans/stats	
+5	Page	StatsPage //social/practice-center/character/stats	
+1	Page	StatsPage //social/practice-center/friends/stats	
+3	Page	StatsPage //social/practice-center/stats	
+4	Page	StatsPage //social/profile/decks/stats	
+5	Page	StatsPage //social/profile/stats	
+1	Page	StatsPage //social/profile/teach/stats	
+3	Page	StatsPage //social/settings/growing-stories/stats	
+1	Page	StatsPage //social/settings/notifications/stats	
+2	Page	StatsPage //social/settings/shop/stats	
+6	Page	StatsPage //social/settings/stats	
+1	Page	StatsPage //social/shop/practice-center/stats	
+2	Page	StatsPage //social/shop/profile/stats	
+5	Page	StatsPage //social/shop/stats	
+7	Page	StatsPage //social/sounds/friends/stats	
+3	Page	StatsPage //social/sounds/stats	
+62	Page	StatsPage //social/stats	
+2	Page	StatsPage //social/streak/character/stats	
+3	Page	StatsPage //social/streak/growing-stories/stats	
+2	Page	StatsPage //social/streak/stats	
+2	Page	StatsPage //social/teach/plans/stats	
+7	Page	StatsPage //social/teach/stats	
+1	Page	StatsPage //social/teach/streak/stats	
+1	Page	StreakPage //learn/D_FAULT_VfSheetPage16/streak	
+6	Page	StreakPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop/decks/shop/decks/shop/decks/shop/d	
+1	Page	StreakPage //learn/profile/settings/shop/badges/stats/streak	
+75	Page	StreakPage //learn/streak	
+1	Page	StreakPage //learn/streak/streak	
+1	Page	StreakPage //learn/unit-guide/streak	
+1	Page	StreakPage //practice/decks/streak	
+1	Page	StreakPage //practice/profile/streak	
+1	Page	StreakPage //social/badges/decks/streak	
+1	Page	StreakPage //social/badges/profile/streak	
+9	Page	StreakPage //social/badges/streak	
+1	Page	StreakPage //social/character/plans/streak	
+1	Page	StreakPage //social/decks/character/streak	
+3	Page	StreakPage //social/decks/growing-stories/streak	
+1	Page	StreakPage //social/decks/notifications/streak	
+3	Page	StreakPage //social/decks/settings/streak	
+3	Page	StreakPage //social/decks/stats/streak	
+5	Page	StreakPage //social/decks/streak	
+1	Page	StreakPage //social/friends/character/streak	
+1	Page	StreakPage //social/friends/decks/streak	
+2	Page	StreakPage //social/friends/plans/streak	
+1	Page	StreakPage //social/friends/profile/streak	
+1	Page	StreakPage //social/friends/sounds/streak	
+2	Page	StreakPage //social/friends/streak	
+2	Page	StreakPage //social/growing-stories/badges/streak	
+1	Page	StreakPage //social/growing-stories/plans/streak	
+1	Page	StreakPage //social/growing-stories/streak	
+2	Page	StreakPage //social/notifications/growing-stories/streak	
+2	Page	StreakPage //social/notifications/settings/streak	
+5	Page	StreakPage //social/notifications/streak	
+4	Page	StreakPage //social/plans/badges/streak	
+1	Page	StreakPage //social/plans/friends/streak	
+3	Page	StreakPage //social/plans/notifications/streak	
+2	Page	StreakPage //social/plans/settings/streak	
+1	Page	StreakPage //social/plans/sounds/streak	
+1	Page	StreakPage //social/plans/stats/streak	
+2	Page	StreakPage //social/plans/streak	
+5	Page	StreakPage //social/practice-center/streak	
+2	Page	StreakPage //social/practice-center/teach/streak	
+1	Page	StreakPage //social/profile/badges/streak	
+5	Page	StreakPage //social/profile/streak	
+1	Page	StreakPage //social/settings/friends/streak	
+4	Page	StreakPage //social/settings/growing-stories/streak	
+3	Page	StreakPage //social/settings/practice-center/streak	
+1	Page	StreakPage //social/settings/profile/streak	
+1	Page	StreakPage //social/settings/shop/streak	
+1	Page	StreakPage //social/settings/streak	
+2	Page	StreakPage //social/shop/badges/streak	
+1	Page	StreakPage //social/shop/character/streak	
+1	Page	StreakPage //social/shop/profile/streak	
+1	Page	StreakPage //social/shop/settings/streak	
+1	Page	StreakPage //social/shop/sounds/streak	
+3	Page	StreakPage //social/shop/streak	
+1	Page	StreakPage //social/sounds/character/streak	
+1	Page	StreakPage //social/sounds/plans/streak	
+3	Page	StreakPage //social/sounds/settings/streak	
+1	Page	StreakPage //social/sounds/stats/streak	
+3	Page	StreakPage //social/sounds/streak	
+1	Page	StreakPage //social/stats/decks/streak	
+1	Page	StreakPage //social/stats/notifications/streak	
+3	Page	StreakPage //social/stats/streak	
+65	Page	StreakPage //social/streak	
+2	Page	StreakPage //social/teach/settings/streak	
+6	Page	StreakPage //social/teach/streak	
+1	Page	StudyPage //league/decks/StudyPage	
+7	Page	StudyPage //learn/decks/StudyPage	
+1	Page	StudyPage //learn/settings/decks/StudyPage	
+3	Page	StudyPage //practice/decks/StudyPage	
+1	Page	StudyPage //quests/decks/StudyPage	
+3	Page	TeachPage //learn/corner/teach	
+6	Page	TeachPage //learn/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/profile/settings/shop/decks/shop/decks/shop/decks/shop/de	
+1	Page	TeachPage //learn/profile/settings/shop/badges/stats/streak/friends/plans/decks/practice-center/teach	
+35	Page	TeachPage //learn/teach	
+9	Page	TeachPage //practice/teach	
+1	Page	TeachPage //social/badges/decks/teach	
+1	Page	TeachPage //social/badges/settings/teach	
+1	Page	TeachPage //social/badges/streak/teach	
+1	Page	TeachPage //social/badges/teach	
+1	Page	TeachPage //social/character/growing-stories/teach	
+1	Page	TeachPage //social/character/practice-center/teach	
+1	Page	TeachPage //social/character/profile/teach	
+1	Page	TeachPage //social/character/sounds/teach	
+2	Page	TeachPage //social/character/teach	
+1	Page	TeachPage //social/decks/plans/teach	
+1	Page	TeachPage //social/decks/sounds/teach	
+3	Page	TeachPage //social/decks/streak/teach	
+5	Page	TeachPage //social/decks/teach	
+1	Page	TeachPage //social/friends/badges/teach	
+1	Page	TeachPage //social/friends/growing-stories/teach	
+2	Page	TeachPage //social/friends/practice-center/teach	
+2	Page	TeachPage //social/friends/teach	
+1	Page	TeachPage //social/growing-stories/badges/teach	
+1	Page	TeachPage //social/growing-stories/shop/teach	
+2	Page	TeachPage //social/growing-stories/teach	
+1	Page	TeachPage //social/notifications/character/teach	
+2	Page	TeachPage //social/notifications/plans/teach	
+1	Page	TeachPage //social/notifications/profile/teach	
+1	Page	TeachPage //social/notifications/settings/teach	
+1	Page	TeachPage //social/notifications/stats/teach	
+3	Page	TeachPage //social/notifications/teach	
+1	Page	TeachPage //social/plans/decks/teach	
+1	Page	TeachPage //social/plans/friends/teach	
+1	Page	TeachPage //social/plans/growing-stories/teach	
+2	Page	TeachPage //social/plans/profile/teach	
+1	Page	TeachPage //social/plans/sounds/teach	
+2	Page	TeachPage //social/plans/stats/teach	
+7	Page	TeachPage //social/plans/teach	
+1	Page	TeachPage //social/practice-center/badges/teach	
+1	Page	TeachPage //social/practice-center/profile/teach	
+3	Page	TeachPage //social/practice-center/streak/teach	
+8	Page	TeachPage //social/practice-center/teach	
+1	Page	TeachPage //social/profile/growing-stories/teach	
+1	Page	TeachPage //social/profile/notifications/teach	
+3	Page	TeachPage //social/profile/teach	
+1	Page	TeachPage //social/settings/decks/teach	
+1	Page	TeachPage //social/settings/notifications/teach	
+1	Page	TeachPage //social/settings/practice-center/teach	
+9	Page	TeachPage //social/settings/teach	
+5	Page	TeachPage //social/shop/badges/teach	
+1	Page	TeachPage //social/shop/character/teach	
+2	Page	TeachPage //social/shop/practice-center/teach	
+1	Page	TeachPage //social/shop/sounds/teach	
+1	Page	TeachPage //social/shop/stats/teach	
+2	Page	TeachPage //social/shop/teach	
+3	Page	TeachPage //social/sounds/decks/teach	
+1	Page	TeachPage //social/sounds/growing-stories/teach	
+6	Page	TeachPage //social/sounds/teach	
+1	Page	TeachPage //social/stats/badges/teach	
+2	Page	TeachPage //social/stats/character/teach	
+1	Page	TeachPage //social/stats/growing-stories/teach	
+1	Page	TeachPage //social/stats/notifications/teach	
+1	Page	TeachPage //social/stats/profile/teach	
+1	Page	TeachPage //social/stats/sounds/teach	
+7	Page	TeachPage //social/stats/teach	
+3	Page	TeachPage //social/streak/shop/teach	
+2	Page	TeachPage //social/streak/sounds/teach	
+1	Page	TeachPage //social/streak/stats/teach	
+1	Page	TeachPage //social/streak/teach	
+79	Page	TeachPage //social/teach	
+2	Page	TopUpHistoryPage //learn/plans/topup-history	
+15	Page	TopUpHistoryPage //learn/topup-history	
+5	Page	TopUpHistoryPage //learn/topup/topup-history	
+4	Page	TopUpPage //learn/shop/topup	
+59	Page	TopUpPage //learn/topup	
+6	Page	TopUpPage //practice/shop/topup	
+1	Page	TopUpPage //social/shop/topup	
+17	Page	UnitGuidePage //learn/unit-guide	
+6	Page	VfDialogPage //learn/D_FAULT_VfDialogPage13	
+164	Page	VfDialogPage //learn/D_FAULT_VfDialogPage14	
+2	Page	VfDialogPage //learn/D_FAULT_VfDialogPage15	
+2	Page	VfDialogPage //learn/D_FAULT_VfDialogPage18	
+4	Page	VfDialogPage //learn/DeckDetailPage/D_FAULT_VfDialogPage15	
+3	Page	VfDialogPage //learn/DeckDetailPage/D_FAULT_VfDialogPage16	
+1	Page	VfDialogPage //learn/DeckDetailPage/D_FAULT_VfDialogPage17	
+1	Page	VfDialogPage //learn/DeckDetailPage/D_FAULT_VfDialogPage18	
+1	Page	VfDialogPage //learn/DeckDetailPage/D_FAULT_VfDialogPage19	
+1	Page	VfDialogPage //learn/DeckDetailPage/D_FAULT_VfDialogPage21	
+2	Page	VfDialogPage //learn/ai-tutor/D_FAULT_VfSheetPage17/D_FAULT_VfDialogPage18	
+2	Page	VfDialogPage //learn/ai-tutor/D_FAULT_VfSheetPage17/D_FAULT_VfDialogPage19	
+2	Page	VfDialogPage //learn/badges/D_FAULT_VfDialogPage16	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage179	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage181	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage185	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage190	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage192	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage196	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage21	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage26	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage27	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage64	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage65	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage66	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage67	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage69	
+1	Page	VfDialogPage //learn/decks/D_FAULT_VfDialogPage70	
+2	Page	VfDialogPage //learn/events/event/D_FAULT_VfDialogPage16	
+2	Page	VfDialogPage //learn/events/event/D_FAULT_VfDialogPage17	
+1	Page	VfDialogPage //learn/friend-engagement/D_FAULT_VfDialogPage14	
+1	Page	VfDialogPage //learn/friend-engagement/D_FAULT_VfDialogPage15	
+1	Page	VfDialogPage //learn/friend-engagement/D_FAULT_VfDialogPage17	
+4	Page	VfDialogPage //learn/friend-engagement/D_FAULT_VfDialogPage19	
+2	Page	VfDialogPage //learn/friend-engagement/D_FAULT_VfDialogPage20	
+1	Page	VfDialogPage //learn/friends/D_FAULT_VfDialogPage112	
+1	Page	VfDialogPage //learn/friends/D_FAULT_VfDialogPage114	
+4	Page	VfDialogPage //learn/friends/D_FAULT_VfDialogPage14	
+4	Page	VfDialogPage //learn/friends/D_FAULT_VfDialogPage16	
+1	Page	VfDialogPage //learn/friends/D_FAULT_VfDialogPage23	
+4	Page	VfDialogPage //learn/friends/public-profile/D_FAULT_VfDialogPage16	
+3	Page	VfDialogPage //learn/friends/public-profile/D_FAULT_VfDialogPage17	
+18	Page	VfDialogPage //learn/heard-as/D_FAULT_VfDialogPage14	
+2	Page	VfDialogPage //learn/heard-as/D_FAULT_VfDialogPage15	
+10	Page	VfDialogPage //learn/heard-as/D_FAULT_VfDialogPage16	
+2	Page	VfDialogPage //learn/heard-as/D_FAULT_VfDialogPage17	
+3	Page	VfDialogPage //learn/heard-as/D_FAULT_VfDialogPage18	
+1	Page	VfDialogPage //learn/heard-as/D_FAULT_VfDialogPage19	
+3	Page	VfDialogPage //learn/heard-as/D_FAULT_VfDialogPage20	
+3	Page	VfDialogPage //learn/heard-as/D_FAULT_VfDialogPage22	
+2	Page	VfDialogPage //learn/heard-as/D_FAULT_VfDialogPage24	
+1	Page	VfDialogPage //learn/plans/D_FAULT_VfDialogPage23	
+1	Page	VfDialogPage //learn/plans/D_FAULT_VfDialogPage27	
+1	Page	VfDialogPage //learn/plans/D_FAULT_VfDialogPage30	
+3	Page	VfDialogPage //learn/plans/D_FAULT_VfDialogPage33	
+2	Page	VfDialogPage //learn/plans/D_FAULT_VfDialogPage34	
+1	Page	VfDialogPage //learn/plans/D_FAULT_VfDialogPage41	
+1	Page	VfDialogPage //learn/plans/D_FAULT_VfDialogPage44	
+1	Page	VfDialogPage //learn/plans/D_FAULT_VfDialogPage79	
+1	Page	VfDialogPage //learn/plans/D_FAULT_VfDialogPage82	
+1	Page	VfDialogPage //learn/plans/D_FAULT_VfDialogPage84	
+1	Page	VfDialogPage //learn/plans/D_FAULT_VfDialogPage87	
+1	Page	VfDialogPage //learn/rich-content/D_FAULT_VfDialogPage51	
+2	Page	VfDialogPage //learn/roleplay/D_FAULT_VfDialogPage16	
+1	Page	VfDialogPage //learn/roleplay/D_FAULT_VfDialogPage166	
+1	Page	VfDialogPage //learn/roleplay/D_FAULT_VfDialogPage168	
+1	Page	VfDialogPage //learn/roleplay/D_FAULT_VfDialogPage50	
+1	Page	VfDialogPage //learn/roleplay/D_FAULT_VfDialogPage52	
+1	Page	VfDialogPage //learn/roleplay/D_FAULT_VfDialogPage56	
+1	Page	VfDialogPage //learn/roleplay/D_FAULT_VfDialogPage58	
+1	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage124	
+1	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage126	
+1	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage128	
+1	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage130	
+1	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage132	
+1	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage14	
+4	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage15	
+1	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage18	
+6	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage19	
+1	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage20	
+2	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage22	
+2	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage23	
+2	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage24	
+2	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage25	
+1	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage31	
+1	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage32	
+1	Page	VfDialogPage //learn/seasonal-events/D_FAULT_VfDialogPage388	
+4	Page	VfDialogPage //learn/settings/D_FAULT_VfDialogPage16	
+2	Page	VfDialogPage //learn/settings/D_FAULT_VfDialogPage17	
+3	Page	VfDialogPage //learn/settings/D_FAULT_VfDialogPage18	
+2	Page	VfDialogPage //learn/settings/D_FAULT_VfDialogPage20	
+3	Page	VfDialogPage //learn/settings/D_FAULT_VfDialogPage21	
+1	Page	VfDialogPage //learn/settings/decks/D_FAULT_VfDialogPage15	
+2	Page	VfDialogPage //learn/settings/decks/D_FAULT_VfDialogPage16	
+1	Page	VfDialogPage //learn/shadowing/D_FAULT_VfDialogPage107	
+1	Page	VfDialogPage //learn/shadowing/D_FAULT_VfDialogPage112	
+1	Page	VfDialogPage //learn/shadowing/D_FAULT_VfDialogPage352	
+5	Page	VfDialogPage //learn/shop/D_FAULT_VfDialogPage14	
+1	Page	VfDialogPage //learn/shop/D_FAULT_VfDialogPage15	
+1	Page	VfDialogPage //learn/shop/D_FAULT_VfDialogPage37	
+1	Page	VfDialogPage //learn/shop/D_FAULT_VfDialogPage57	
+1	Page	VfDialogPage //learn/shop/D_FAULT_VfDialogPage60	
+1	Page	VfDialogPage //learn/shop/D_FAULT_VfDialogPage62	
+1	Page	VfDialogPage //learn/shop/decks/D_FAULT_VfDialogPage22	
+1	Page	VfDialogPage //learn/topup/D_FAULT_VfDialogPage19	
+2	Page	VfDialogPage //learn/topup/D_FAULT_VfDialogPage27	
+2	Page	VfDialogPage //learn/topup/D_FAULT_VfDialogPage31	
+2	Page	VfDialogPage //learn/topup/payment/D_FAULT_VfDialogPage17	
+2	Page	VfDialogPage //learn/topup/payment/D_FAULT_VfDialogPage18	
+2	Page	VfDialogPage //learn/topup/payment/D_FAULT_VfDialogPage19	
+9	Page	VfDialogPage //learn/voice-box/D_FAULT_VfDialogPage14	
+1	Page	VfDialogPage //learn/voice-box/D_FAULT_VfDialogPage15	
+1	Page	VfDialogPage //learn/voice-box/D_FAULT_VfDialogPage99	
+1	Page	VfDialogPage //practice/decks/D_FAULT_VfDialogPage14	
+1	Page	VfDialogPage //practice/decks/D_FAULT_VfDialogPage22	
+1	Page	VfDialogPage //practice/decks/D_FAULT_VfDialogPage23	
+3	Page	VfDialogPage //quests/D_FAULT_VfDialogPage13	
+1	Page	VfDialogPage //quests/auth/decks/D_FAULT_VfDialogPage31	
+3	Page	VfDialogPage //social/D_FAULT_VfDialogPage21	
+1	Page	VfDialogPage //social/decks/DeckDetailPage/D_FAULT_VfDialogPage29	
+19	Page	VfSheetPage //learn/D_FAULT_VfSheetPage13	
+5	Page	VfSheetPage //learn/D_FAULT_VfSheetPage14	
+3	Page	VfSheetPage //learn/D_FAULT_VfSheetPage15	
+5	Page	VfSheetPage //learn/D_FAULT_VfSheetPage16	
+63	Page	VfSheetPage //learn/D_FAULT_VfSheetPage18	
+1	Page	VfSheetPage //learn/D_FAULT_VfSheetPage19	
+1	Page	VfSheetPage //learn/D_FAULT_VfSheetPage20	
+2	Page	VfSheetPage //learn/D_FAULT_VfSheetPage26	
+1	Page	VfSheetPage //learn/D_FAULT_VfSheetPage29	
+1	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage15	
+1	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage156	
+1	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage157	
+1	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage159	
+12	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage16	
+11	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage17	
+1	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage30	
+1	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage32	
+1	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage36	
+1	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage54	
+1	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage55	
+1	Page	VfSheetPage //learn/ai-tutor/D_FAULT_VfSheetPage57	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage235	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage237	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage240	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage242	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage245	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage247	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage250	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage252	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage255	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage257	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage260	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage262	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage265	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage267	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage373	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage376	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage395	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage88	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage90	
+1	Page	VfSheetPage //learn/cando/D_FAULT_VfSheetPage92	
+1	Page	VfSheetPage //learn/capture/D_FAULT_VfSheetPage271	
+1	Page	VfSheetPage //learn/capture/D_FAULT_VfSheetPage273	
+1	Page	VfSheetPage //learn/capture/D_FAULT_VfSheetPage275	
+1	Page	VfSheetPage //learn/capture/D_FAULT_VfSheetPage277	
+1	Page	VfSheetPage //learn/capture/D_FAULT_VfSheetPage279	
+1	Page	VfSheetPage //learn/capture/D_FAULT_VfSheetPage84	
+1	Page	VfSheetPage //learn/capture/D_FAULT_VfSheetPage86	
+3	Page	VfSheetPage //learn/events/event/D_FAULT_VfSheetPage15	
+1	Page	VfSheetPage //learn/events/event/D_FAULT_VfSheetPage30	
+4	Page	VfSheetPage //learn/friend-engagement/D_FAULT_VfSheetPage18	
+6	Page	VfSheetPage //learn/friends/public-profile/D_FAULT_VfSheetPage15	
+2	Page	VfSheetPage //learn/growing-stories/growing-story/D_FAULT_VfSheetPage15	
+1	Page	VfSheetPage //learn/growing-stories/growing-story/D_FAULT_VfSheetPage26	
+1	Page	VfSheetPage //learn/growing-stories/growing-story/D_FAULT_VfSheetPage27	
+1	Page	VfSheetPage //learn/growing-stories/growing-story/D_FAULT_VfSheetPage28	
+6	Page	VfSheetPage //learn/lessonplayer/D_FAULT_VfSheetPage14	
+3	Page	VfSheetPage //learn/lessonplayer/D_FAULT_VfSheetPage16	
+1	Page	VfSheetPage //learn/lessonplayer/D_FAULT_VfSheetPage17	
+1	Page	VfSheetPage //learn/lessonplayer/D_FAULT_VfSheetPage19	
+1	Page	VfSheetPage //learn/lessonplayer/D_FAULT_VfSheetPage21	
+3	Page	VfSheetPage //learn/practice-center/D_FAULT_VfSheetPage14	
+3	Page	VfSheetPage //learn/practice-center/D_FAULT_VfSheetPage15	
+1	Page	VfSheetPage //learn/practice-center/D_FAULT_VfSheetPage16	
+2	Page	VfSheetPage //learn/profile/D_FAULT_VfSheetPage14	
+1	Page	VfSheetPage //learn/profile/cando/D_FAULT_VfSheetPage24	
+2	Page	VfSheetPage //learn/profile/cando/D_FAULT_VfSheetPage26	
+2	Page	VfSheetPage //learn/roleplay/D_FAULT_VfSheetPage17	
+7	Page	VfSheetPage //learn/seasonal-events/D_FAULT_VfSheetPage18	
+1	Page	VfSheetPage //learn/seasonal-events/D_FAULT_VfSheetPage19	
+8	Page	VfSheetPage //learn/shop/D_FAULT_VfSheetPage16	
+1	Page	VfSheetPage //learn/shop/D_FAULT_VfSheetPage17	
+1	Page	VfSheetPage //practice/D_FAULT_VfSheetPage17	
+4	Page	VfSheetPage //practice/ai-tutor/D_FAULT_VfSheetPage16	
+1	Page	VfSheetPage //practice/growing-stories/growing-story/D_FAULT_VfSheetPage15	
+1	Page	VfSheetPage //practice/growing-stories/growing-story/D_FAULT_VfSheetPage17	
+2	Page	VfSheetPage //practice/growing-stories/growing-story/D_FAULT_VfSheetPage22	
+1	Page	VfSheetPage //quests/profile/cando/D_FAULT_VfSheetPage31	
+2	Page	VoiceBoxPage //learn/corner/voice-box	
+47	Page	VoiceBoxPage //learn/voice-box	
+6	Sheet	Bình cạn rồi	EnergySheet<CrashWatch<Program
+2	Sheet	Bình cạn rồi	EnergySheet<Program
+8	Sheet	Bình năng lượng mới	EnergySheet<Program
+2	Sheet	Bông	BongPage<VfIconButton<Program
+14	Sheet	Bông	BongPage<VfIconButton<VfComponent
+4	Sheet	Bông nhớ gì	BongMemorySheet<Program
+5	Sheet	Chào hỏi theo buổi	CanDoPage<Program
+3	Sheet	Chào hỏi theo buổi	CanDoPage<VfComponent<Program
+6	Sheet	Chọn lý do báo cáo	PublicProfileViewModel<Program
+4	Sheet	Chủ đề	PracticeCenterPage<Program
+138	Sheet	Có gì mới	AppUpdates<CrashWatch<Program
+7	Sheet	Có gì mới	AppUpdates<Program
+2	Sheet	Cảm ơn và xin lỗi	CanDoPage<Program
+2	Sheet	Cần cập nhật để học tiếp	AppUpdates<VfOverlayPage<Motion
+2	Sheet	Giới thiệu người nhà	CanDoPage<Program
+4	Sheet	Gửi cho ai?	FriendEngagementPage<VfDataPage`1<Program
+2	Sheet	Hỏi thăm sức khỏe	CanDoPage<Program
+2	Sheet	Hỏi và nói tuổi	CanDoPage<Program
+9	Sheet	Khung Sen Vàng	ShopPage<VfDataPage`1<Program
+3	Sheet	Nghĩa của câu	GrowingStoryPage<CrashWatch<Program
+5	Sheet	Nghĩa của câu	GrowingStoryPage<Program
+2	Sheet	Nghỉ một lát nhé?	LeaveLessonSheet<LessonPlayerViewModel<LessonPlayerPage
+8	Sheet	Nghỉ một lát nhé?	LeaveLessonSheet<LessonPlayerViewModel<VfComponent
+8	Sheet	Ngôi sao trên đỉnh	SeasonalEventsPage<Program
+2	Sheet	Nhìn lại cuộc trò chuyện	AiTutorPage<AiTutorViewModel<Program
+2	Sheet	Nói mình từ đâu tới	CanDoPage<Program
+2	Sheet	Nói tên mình	CanDoPage<Program
+1	Sheet	Năng lượng	EnergySheet<CrashWatch<Program
+18	Sheet	Năng lượng	EnergySheet<Program
+1	Sheet	Rủ bạn đi chơi	CanDoPage<Program
+3	Sheet	Sửa lỗi theo chủ đề	PracticeCenterViewModel<Program
+4	Sheet	Thêm câu riêng	EventPage<Program
+2	Sheet	Trình bày trước mọi người	CanDoPage<Program
+13	Sheet	Vì sao báo câu này?	AiReporting<BongViewModel<BongPage
+2	Sheet	Vì sao mình sai?	AskFlashySheet<LessonPlayerPage<Program
+2	Sheet	Áo của Flashy	FlashyOutfit<VfComponent<ListRow
+7	Sheet	Đổi phím tắt	CapturePage<Program
+46	Sound	AllDone all_done	
+18	Sound	Almost almost	
+35	Sound	Badge badge	
+10	Sound	CardFlip card_flip	
+15	Sound	CardFlip card_flip_b	
+11	Sound	CardFlip card_flip_c	
+13	Sound	CardThrow card_throw	
+16	Sound	CardThrow card_throw_b	
+47	Sound	ChestOpen chest_open	
+49	Sound	ChestShake chest_shake	
+27	Sound	Coin coin	
+22	Sound	Coin coin_b	
+21	Sound	Coin coin_c	
+1	Sound	Combo10 combo_10	
+328	Sound	Combo5 combo_5	
+307	Sound	Correct correct	
+302	Sound	Correct correct_b	
+314	Sound	Correct correct_c	
+596	Sound	Correct2 correct_2	
+527	Sound	Correct3 correct_3	
+424	Sound	Correct4 correct_4	
+399	Sound	Correct5 correct_5	
+597	Sound	CountTick count_tick	
+603	Sound	CountTick count_tick_b	
+611	Sound	CountTick count_tick_c	
+16	Sound	DressUp dress_up	
+10	Sound	EnergyFill energy_fill	
+11	Sound	EnergySpend energy_spend	
+18	Sound	EventLight event_light	
+3	Sound	Forget forget	
+9	Sound	Gem gem	
+4	Sound	GiftSend gift_send	
+1	Sound	Good good	
+8	Sound	LeagueUp league_up	
+432	Sound	LessonDone lesson_done	
+170	Sound	LessonPerfect lesson_perfect	
+7	Sound	Locked locked	
+4	Sound	Message message	
+12	Sound	Purchase purchase	
+9	Sound	Reaction reaction	
+5	Sound	Recall1 recall_1	
+5	Sound	Recall2 recall_2	
+3	Sound	Recall3 recall_3	
+3	Sound	Recall4 recall_4	
+7	Sound	Recall5 recall_5	
+1	Sound	RecordStart record_start	
+1	Sound	RecordStop record_stop	
+172	Sound	Redo redo	
+252	Sound	SheetClose sheet_close	
+280	Sound	SheetOpen sheet_open	
+478	Sound	Stat1 stat_1	
+475	Sound	Stat2 stat_2	
+475	Sound	Stat3 stat_3	
+20	Sound	StreakIgnite streak_ignite	
+5	Sound	StreakMilestone streak_milestone	
+2	Sound	TapSoft tap_soft	
+3	Sound	TapSoft tap_soft_b	
+4	Sound	TapSoft tap_soft_c	
+4	Sound	TapSoft tap_soft_d	
+41	Sound	Toggle toggle	
+996	Sound	WordSnap word_snap	
+974	Sound	WordSnap word_snap_b	
+979	Sound	WordSnap word_snap_c	
+1027	Sound	WordSnap word_snap_d	
+749	Sound	Wrong wrong	
+1	Toast	+5 năng lượng	GuestPractice<Program
+2	Toast	Bạn gửi báo cáo trên trang góp ý vừa mở nhé.	AiReporting<Program
+3	Toast	Bạn viết đủ bốn chữ số nhé, ví dụ 1998.	AiConsent<VfOverlayPage<Motion
+3	Toast	Bạn đã chặn Muoi Kich Ban.	PublicProfileViewModel<Program
+327	Toast	Cùng làm lại câu sai nhé. Phần này không tính điểm, chỉ để nhớ lâu hơn.	LessonPlayerPage<LessonPlayerViewModel<Motion
+2	Toast	Cùng làm lại câu sai nhé. Phần này không tính điểm, chỉ để nhớ lâu hơn.	LessonPlayerPage<LessonPlayerViewModel<Program
+1	Toast	Danh hiệu Bạn của Tuyết đã có trong Tùy chỉnh nhân vật.	VfDataPage`1<SeasonalEventsPage<CrashWatch
+3	Toast	Danh hiệu Bạn của Tuyết đã có trong Tùy chỉnh nhân vật.	VfDataPage`1<SeasonalEventsPage<Program
+5	Toast	Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	AiReporting<Program
+2	Toast	Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	BongMemorySheet<Program
+3	Toast	Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	EnergySheet<Program
+1	Toast	Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	VfPage<StreakPage<CrashWatch
+1	Toast	Không có kết nối mạng. Kiểm tra rồi thử lại nhé.	VfPage<StreakPage<Program
+2	Toast	Kiểm tra kết nối rồi thử lại nhé.	VfDataPage`1<PaymentPage<Program
+14	Toast	Micro chưa được bật. Khi sẵn sàng bạn bấm lại nút micro, hoặc gõ câu vừa đọc.	VfPage<HeardAsPage<MauiSpeechRecognizer
+6	Toast	Micro vừa bị ngắt giữa chừng. Bạn cắm lại rồi đọc lại câu này nhé.	VfPage<HeardAsPage<MauiSpeechRecognizer
+1	Toast	Micro đang tắt tiếng. Trên nhiều laptop có một phím bật tắt micro ở hàng phím trên cùng.	VfPage<HeardAsPage<MauiSpeechRecognizer
+3	Toast	Muoi Kich Ban sẽ thấy quà trong hộp của mình.	VfDataPage`1<FriendEngagementPage<Program
+12	Toast	Máy chưa có micro nào. Bạn cắm micro hoặc tai nghe có micro rồi thử lại, hoặc gõ câu vừa đọc.	VfPage<HeardAsPage<MauiSpeechRecognizer
+6	Toast	Một app khác đang giữ micro. Bạn đóng app gọi điện hoặc thu âm rồi thử lại nhé.	VfPage<HeardAsPage<MauiSpeechRecognizer
+2	Toast	Ngân hàng chưa báo tiền tới. Mình vẫn đang chờ giúp bạn.	VfDataPage`1<PaymentPage<Program
+6	Toast	Windows đang tắt quyền micro của VinaFlash. Bấm Mở Cài đặt để bật lại, hoặc gõ câu vừa đọc.	VfPage<HeardAsPage<VfOverlayPage
+4	Toast	Windows đang tắt quyền micro của VinaFlash. Bấm Mở Cài đặt để bật lại, hoặc gõ câu vừa đọc.	VfPage<VoiceBoxPage<VoiceBoxStore
+2	Toast	Đã bỏ các câu nghe trong bài này. Điểm không bị ảnh hưởng.	LessonPlayerViewModel<Program
+3	Toast	Đã chép	BongPage<VfComponent<Program
+2	Toast	Đã chép mã đơn VF5C5EUJGMUE	TopUpSupport<TopUpHistoryPage<VfDataPage`1
+1	Toast	Đã chép mã đơn VFB95W8L45DU	TopUpSupport<TopUpHistoryPage<VfDataPage`1
+1	Toast	Đã chép: Ngân hàng	VfDataPage`1<PaymentPage<Program
+1	Toast	Đã chép: Người nhận	VfDataPage`1<PaymentPage<Program
+1	Toast	Đã chép: Nội dung chuyển khoản	VfDataPage`1<PaymentPage<Program
+1	Toast	Đã chép: Số tiền	VfDataPage`1<PaymentPage<Program
+1	Toast	Đã chép: Số tài khoản	VfDataPage`1<PaymentPage<Program
+2	Toast	Đã ghi 1 câu bạn dùng thật	VfPage<EventPage<CrashWatch
+2	Toast	Đã ghi 1 câu bạn dùng thật	VfPage<EventPage<Program
+8	Toast	Đã ghi thêm một lần dùng thật	VfPage<CanDoPage<VfOverlayPage
+6	Toast	Đã gửi báo cáo. Cảm ơn bạn!	AiReporting<Program
+1	Toast	Đã gửi lời mời. Chờ Lan Học Thử đồng ý nhé.	VfDataPage`1<SocialPage<CrashWatch
+1	Toast	Đã gửi lời nhắc học nhẹ nhàng tới bạn của bạn!	VfDataPage`1<FriendEngagementPage<Program
+1	Toast	Đã lưu 12 từ vào thẻ ôn	VfPage<GrowingStoryPage<Program
+1	Toast	Đã lưu mã QR vào Ảnh, thư mục VinaFlash	VfDataPage`1<PaymentPage<Program
+2	Toast	Đã lưu mã QR vào Ảnh, thư mục VinaFlash	VfDataPage`1<PaymentPage<QrFiles
+1	Toast	Đã lưu thu-luu.wav	VfPage<VoiceBoxPage<Program
+3	Toast	Đã lưu vào thẻ ôn	VfPage<GrowingStoryPage<CrashWatch
+5	Toast	Đã lưu vào thẻ ôn	VfPage<GrowingStoryPage<Program
+2	Toast	Đã mặc đồ mới	CeremonyLauncher<RewardCeremonyPage<Motion
+2	Toast	Đã mở dùng thử. Học thoải mái nhé!	VfDataPage`1<PlansPage<Program
+2	Toast	Đã nhận 50 xu và 5 kim cương	VfDataPage`1<LeaguePage<RewardCeremonyPage
+2	Toast	Đã sao chép. Gửi mã này cho bạn của bạn nhé.	VfDataPage`1<InvitePage<Program
+1	Toast	Đã thêm every day vào thẻ	BongViewModel<Program
+2	Toast	Đã thêm kind vào thẻ	BongViewModel<Program
+4	Toast	Đã trả lại 15 năng lượng	LessonPlayerViewModel<Program
+4	Toast	Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.	VfPage<PasswordPage<Program
+1	Voice	a-year-has-twelve-months-n-79b01f	
+2	Voice	age-n-3bd75b	
+1	Voice	airport-n-70237f	
+1	Voice	answer-n-bca924	
+1	Voice	apple-n-4d6bd4	
+1	Voice	are-you-ready-to-order-n-47f213	
+1	Voice	are-you-thirsty-n-14ae9f	
+1	Voice	banana-n-a15dfd	
+1	Voice	blue-n-524a95	
+1	Voice	book-n-3fa92c	
+1	Voice	breakfast-n-813f55	
+1	Voice	bus-n-a33787	
+1	Voice	call-n-a95783	
+1	Voice	can-i-have-a-receipt-n-c3cd51	
+1	Voice	can-i-have-the-room-key-n-f5d81d	
+1	Voice	can-i-try-it-on-n-99dc61	
+1	Voice	can-we-move-the-meeting-n-c51b9e	
+1	Voice	can-you-help-me-with-this-n-63f0c6	
+1	Voice	card-n-2701c7	
+1	Voice	cash-n-10a4c5	
+2	Voice	cheap-n-23fdc2	
+1	Voice	coffee-n-95265b	
+1	Voice	color-n-eab762	
+1	Voice	computer-n-d58b07	
+2	Voice	country-n-867898	
+2	Voice	do-you-have-a-brother-n-56b805	
+1	Voice	do-you-have-it-in-blue-n-4bbb4a	
+1	Voice	doctor-n-df94ce	
+2	Voice	dress-n-48432b	
+1	Voice	farmer-n-749562	
+2	Voice	father-n-5659e0	
+2	Voice	fine-n-ff9546	
+1	Voice	football-n-86bfca	
+2	Voice	friday-n-dfd6e2	
+2	Voice	from-n-564b46	
+1	Voice	go-straight-and-turn-left-n-b2c0c2	
+4	Voice	good-evening-everyone-n-6b6fbb	
+2	Voice	good-evening-n-f5b0ec	
+2	Voice	good-morning-mr-nam-n-2243d0	
+651	Voice	good-morning-n-c1a55d	
+5	Voice	good-night-and-sleep-well-n-38f144	
+2	Voice	grandfather-n-916986	
+2	Voice	grandmother-n-004b49	
+2	Voice	great-n-db450d	
+1	Voice	he-did-not-answer-the-phone-n-352cc2	
+1	Voice	head-n-7ef3bb	
+1	Voice	headache-n-9ea461	
+8	Voice	hello-n-c072be	
+1	Voice	hello-s-64e527	
+2	Voice	her-aunt-lives-near-us-n-6e78d8	
+1	Voice	hospital-n-94e942	
+1	Voice	hotel-n-071039	
+4	Voice	hour-n-874924	
+2	Voice	house-n-4fdd8a	
+1	Voice	how-much-are-these-oranges-n-987820	
+1	Voice	how-much-is-a-room-per-night-n-39032d	
+1	Voice	hundred-n-83fbd2	
+1	Voice	hungry-n-f3ee35	
+2	Voice	i-am-a-teacher-n-89896f	
+2	Voice	i-am-fine-thank-you-n-e80f6a	
+2	Voice	i-am-from-vietnam-n-2acf3b	
+2	Voice	i-am-sorry-i-am-late-n-a7e314	
+1	Voice	i-can-swim-very-well-n-4cf7c6	
+1	Voice	i-do-not-have-enough-money-n-273fba	
+1	Voice	i-do-not-like-spicy-food-n-3a366d	
+2	Voice	i-drink-coffee-every-morning-n-934dba	
+1	Voice	i-feel-sick-today-n-41b83a	
+2	Voice	i-have-a-headache-n-df666f	
+1	Voice	i-have-fifteen-pens-n-991f51	
+2	Voice	i-like-cool-weather-n-6ce00c	
+4	Voice	i-love-my-family-n-dcc0cf	
+1	Voice	i-often-listen-to-music-at-n-n-2d790a	
+1	Voice	i-want-to-be-an-engineer-n-0ebf17	
+1	Voice	i-will-check-my-schedule-n-39b1b7	
+1	Voice	i-will-pay-in-cash-n-8253f2	
+1	Voice	i-will-send-you-an-email-n-0df5af	
+1	Voice	i-would-like-a-bowl-of-pho-n-d70137	
+1	Voice	is-it-far-from-here-n-901f75	
+2	Voice	it-is-seven-o-clock-n-ac5207	
+2	Voice	it-takes-half-an-hour-n-fc8a36	
+1	Voice	kilo-n-d75d4e	
+2	Voice	kitchen-n-35f399	
+1	Voice	left-n-1a7b6d	
+1	Voice	let-us-go-together-n-b2dafa	
+1	Voice	market-n-9721b6	
+1	Voice	medicine-n-325c34	
+1	Voice	meeting-n-e0be12	
+1	Voice	menu-n-73ab72	
+1	Voice	message-n-660f82	
+1	Voice	milk-n-370b71	
+2	Voice	monday-n-c2451d	
+1	Voice	money-n-ff758f	
+2	Voice	month-n-811442	
+2	Voice	mother-n-34e809	
+1	Voice	movie-n-d572f0	
+1	Voice	music-n-518bb0	
+1	Voice	my-birthday-is-in-may-n-d59396	
+1	Voice	my-computer-does-not-work-n-9cd379	
+2	Voice	my-father-is-tall-and-strong-n-b99d67	
+1	Voice	my-flight-is-at-nine-n-4778af	
+4	Voice	my-n-53478b	
+2	Voice	my-name-is-mai-n-f27dea	
+4	Voice	my-parents-are-still-young-n-e9071c	
+2	Voice	my-uncle-has-a-farm-n-148874	
+2	Voice	name-n-0ac11e	
+1	Voice	night-n-ad7229	
+1	Voice	noodles-n-d9ba8b	
+1	Voice	office-n-5e602b	
+2	Voice	old-n-7fcd20	
+1	Voice	one-kilo-of-fish-please-n-a9c9b1	
+1	Voice	order-n-2525a6	
+11	Voice	parents-n-7e6a11	
+1	Voice	park-n-f0c966	
+2	Voice	pen-n-312d27	
+1	Voice	plan-n-d47e1c	
+2	Voice	please-close-the-window-n-40a8fd	
+2	Voice	please-count-to-twenty-n-48ce1b	
+1	Voice	please-leave-a-message-n-7173ea	
+2	Voice	price-n-e52d65	
+1	Voice	put-on-your-hat-n-c799b8	
+1	Voice	rest-n-0342bb	
+1	Voice	rice-n-ef7264	
+1	Voice	right-n-0aec4c	
+1	Voice	room-n-183c6f	
+1	Voice	school-n-813d0c	
+2	Voice	see-you-next-week-n-697f7b	
+1	Voice	she-goes-to-school-by-bike-n-2e69e4	
+1	Voice	shirt-n-a330a4	
+2	Voice	short-n-8d2b88	
+2	Voice	sister-n-50bc62	
+2	Voice	sorry-n-d83a6f	
+1	Voice	stomach-n-f17dee	
+1	Voice	sunny-n-0ebcae	
+1	Voice	swim-n-88e327	
+1	Voice	take-this-medicine-after-mea-n-800ad8	
+2	Voice	tall-n-2ac680	
+2	Voice	teacher-n-520eb6	
+1	Voice	tet-is-in-spring-n-897bfa	
+2	Voice	thank-you-n-bc0e4e	
+1	Voice	that-is-too-expensive-n-39dc30	
+1	Voice	the-bus-stop-is-over-there-n-2bab41	
+2	Voice	the-cat-is-under-the-table-n-2dae3f	
+1	Voice	the-flight-is-delayed-n-b2b00d	
+2	Voice	the-park-is-near-my-house-n-779383	
+1	Voice	there-is-nothing-left-s-489457	
+1	Voice	thirsty-n-912516	
+1	Voice	this-cake-is-too-sweet-n-0e233c	
+2	Voice	this-is-my-friend-hoa-n-db3baf	
+1	Voice	this-soup-is-too-salty-n-b77e50	
+4	Voice	three-n-bce419	
+1	Voice	ticket-n-8b2b59	
+2	Voice	time-n-5908f4	
+2	Voice	today-is-tuesday-n-bd5490	
+1	Voice	together-n-6f3af2	
+1	Voice	train-n-f8215e	
+2	Voice	twelve-n-278fee	
+1	Voice	wake-up-n-fa9de7	
+1	Voice	water-n-aeec2d	
+2	Voice	we-are-happy-to-be-here-n-770af1	
+2	Voice	we-eat-in-the-kitchen-n-1c5e8d	
+1	Voice	we-have-dinner-at-seven-n-25ae03	
+1	Voice	weather-n-cc85a3	
+1	Voice	what-do-you-do-in-the-mornin-n-13fea6	
+1	Voice	what-time-is-breakfast-n-c56acf	
+1	Voice	where-do-i-pay-n-f4bed7	
+1	Voice	which-team-do-you-like-n-ce50dd	
+2	Voice	window-n-174774	
+1	Voice	would-you-like-to-see-a-movi-n-a867fb	
+3	Voice	year-n-fccca9	
+2	Voice	you-are-very-welcome-n-cfeefa	

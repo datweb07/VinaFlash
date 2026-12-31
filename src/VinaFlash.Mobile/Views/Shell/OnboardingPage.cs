@@ -132,7 +132,7 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
 
             case Step.Save:
                 Heading(FlashyMood.Celebrate, AppStrings.SaveTitle, AppStrings.SaveBody);
-                Primary(AppStrings.SignUp, () => _ = Shell.Current.GoToAsync("auth?mode=register"));
+                Primary(AppStrings.SignUp, () => _ = AppShell.Main.GoToAsync("auth?mode=register"));
                 Choice(AppStrings.Later, () => Show(Step.Reminder));
                 break;
 
@@ -167,14 +167,14 @@ public sealed class OnboardingPage : ContentPage, IQueryAttributable
                     ? $"first-minute?lesson={lesson.Id}" : $"lessonplayer?lessonId={lesson.Id}";
         }
 
-        await Shell.Current.GoToAsync("..");
-        if (route.Length > 0) await Shell.Current.GoToAsync(route);
+        await AppShell.Main.GoToAsync("..");
+        if (route.Length > 0) await AppShell.Main.GoToAsync(route);
     }
 
     private async Task FinishAsync()
     {
         _preferences.PendingFirstLessonPrompt = false;
-        await Shell.Current.GoToAsync("..");
+        await AppShell.Main.GoToAsync("..");
     }
 
     /// <summary>Flashy đứng yên một chỗ suốt các bước, chỉ đổi phản ứng theo câu hỏi.</summary>

@@ -121,7 +121,7 @@ public sealed class HeardAsPage : RoundPage
                 if (HeardWords.WordsOnly && (result.ErrorCode == "CANCELLED" || (HeardWords.IsMicTrouble(result) && result.ErrorCode is not ("MICROPHONE_PERMISSION_DENIED" or "MIC_MISSING"))))
                 {
                     // Không phải lỗi đọc: giữ nguyên lượt này để thử lại. Bấm Bỏ qua thì trang đã sang từ khác rồi
-                    if (Shell.Current.CurrentPage != this || talk.Window is null) return;
+                    if (AppShell.Main.CurrentPage != this || talk.Window is null) return;
                     Toast(result.ErrorMessage ?? AppStrings.MayChuaNgheRo, ToastTone.Error);
                     Speak(set, words, at, attempt, heard, last);
                     return;
@@ -136,6 +136,8 @@ public sealed class HeardAsPage : RoundPage
                     return;
                 }
 
+                // Đã nghe xong: để nguyên chữ "Máy đang nghe" dưới bảng kết quả thì người học tưởng micro còn mở
+                if (HeardWords.WordsOnly) talk.IsVisible = level.IsVisible = stop.IsVisible = false;
                 var verdict = HeardAs.Judge(set, word, result.IsSuccess ? result.Alternatives is { Count: > 0 } many ? many : [result.Transcript] : []);
                 if (verdict.Result == HeardResult.Right)
                 {
@@ -182,7 +184,7 @@ public sealed class HeardAsPage : RoundPage
         var row = new Grid { ColumnSpacing = DesignTokens.Space12, ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
         row.Add(new FlashyView(72, verdict.Result == HeardResult.Unclear ? FlashyMood.Think : FlashyMood.Wave) { VerticalOptions = LayoutOptions.Start });
         row.Add(body, 1);
-        SemanticScreenReader.Default.Announce(verdict.Result == HeardResult.Unclear ? AppStrings.MayChuaNgheRo : string.Format(AppStrings.MayNgheThanhFormat, verdict.Text));
+        Announcer.Say(verdict.Result == HeardResult.Unclear ? AppStrings.MayChuaNgheRo : string.Format(AppStrings.MayNgheThanhFormat, verdict.Text));
         return new SurfaceCard { Content = row };
     }
 

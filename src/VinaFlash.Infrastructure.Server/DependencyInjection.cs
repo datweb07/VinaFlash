@@ -156,6 +156,7 @@ public static class DependencyInjection
         services.AddHttpClient<IAiTutor, VinaFlash.Infrastructure.Server.Services.HttpAiTutorProvider>()
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15), PooledConnectionIdleTimeout = TimeSpan.FromMinutes(10), ConnectTimeout = TimeSpan.FromSeconds(5) })
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+        services.AddScoped<VinaFlash.Infrastructure.Server.Services.AiReportService>();
         services.AddScoped<IAiTutorService, VinaFlash.Infrastructure.Server.Services.AiTutorService>();
         services.AddScoped<VinaFlash.Infrastructure.Server.Services.IAgeGuard, VinaFlash.Infrastructure.Server.Services.AgeGuard>();
         services.AddSingleton<VinaFlash.Application.Interfaces.IEmailSender, VinaFlash.Infrastructure.Server.Services.BrevoEmailSender>();

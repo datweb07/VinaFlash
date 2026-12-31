@@ -244,6 +244,7 @@ public sealed class AdminUsersController : ControllerBase
 
         var now = _clock.UtcNow;
         user.IsLocked = true;
+        user.LockReason = Clean(request?.Reason);
 
         // Thu hồi toàn bộ refresh token đang hoạt động
         var activeTokens = await _db.RefreshTokens
@@ -270,6 +271,7 @@ public sealed class AdminUsersController : ControllerBase
         if (user is null) return NotFound();
 
         user.IsLocked = false;
+        user.LockReason = null;
         user.LockoutEnd = null;
         await _db.SaveChangesAsync(ct);
         _accountStatus.Invalidate(id);

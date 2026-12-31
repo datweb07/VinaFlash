@@ -120,7 +120,7 @@ public sealed class FirstMinutePage : RoundPage, IQueryAttributable
 
     private void Leave() => Safely.Run(async () =>
     {
-        await Shell.Current.GoToAsync("..");
-        if (_next is not null) await Shell.Current.GoToAsync(_next);
+        await AppShell.Main.GoToAsync("..");
+        if (_next is not null) await AppShell.Main.GoToAsync(_next);
     });
 }

@@ -111,13 +111,19 @@
                                         <components:SpokenLabel Sentence="{Binding Content}" FontSize="{StaticResource FontBody}" />
 
                                         <!-- Nút nghe giọng mẫu TTS cho câu của AI Gia sư -->
-                                        <components:OutlinedButton
-                                            IsVisible="{Binding IsAssistant}"
-                                            Text="{x:Static strings:AppStrings.NghePhatAm}"
-                                            IsCompact="True"
-                                            HorizontalOptions="Start"
-                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AiTutorViewModel}}, Path=PlayAssistantTtsCommand}"
-                                            CommandParameter="{Binding Content}" />
+                                        <FlexLayout IsVisible="{Binding CanAct}" Wrap="Wrap" JustifyContent="SpaceBetween" AlignItems="Center">
+                                            <components:OutlinedButton
+                                                Text="{x:Static strings:AppStrings.NghePhatAm}"
+                                                IsCompact="True"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AiTutorViewModel}}, Path=PlayAssistantTtsCommand}"
+                                                CommandParameter="{Binding Content}" />
+                                            <!-- Câu do AI viết thì phải báo được -->
+                                            <components:OutlinedButton
+                                                Text="{x:Static strings:AppStrings.BaoAiNut}"
+                                                IsCompact="True" IsTextOnly="True"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AiTutorViewModel}}, Path=ReportAiCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </FlexLayout>
 
                                         <!-- Từ mới trong câu, chạm để cất vào bộ thẻ -->
                                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Words}" Spacing="6">

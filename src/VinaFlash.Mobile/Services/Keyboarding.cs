@@ -10,23 +10,60 @@ public interface IKeyTarget
     bool OnKey(LessonKey key, bool typing);
 }
 
-/// <summary>Nơi mọi nền tảng đưa phím về. Đang có hộp thoại hay bảng đáy thì chỉ Esc có tác dụng: đóng lớp đó.</summary>
+/// <summary>Nơi mọi nền tảng đưa phím về. Đang có hộp thoại hay bảng đáy thì chỉ Esc có tác dụng: đóng lớp đó. Trên Windows, Esc ở trang thường là quay lại.</summary>
 public static class Keyboarding
 {
     public static bool Press(LessonKey key, bool typing)
     {
-        if (Shell.Current is not { } shell) return false;
+        if (AppShell.Main is not { } shell) return false;
+        LabSeen.Note("Key", $"{key}");
         if (shell.Navigation.ModalStack.LastOrDefault() is { } top)
         {
             if (top is IKeyTarget layer && layer.OnKey(key, typing)) return true;
             return key == LessonKey.Escape ? top.SendBackButtonPressed() : key == LessonKey.Enter && !typing && Go(Seen(top));
         }
 
-        return shell.CurrentPage is IKeyTarget page ? page.OnKey(key, typing) : shell.CurrentPage is { } other && Answer(other, key, typing);
+        if (shell.CurrentPage is IKeyTarget page ? page.OnKey(key, typing) : shell.CurrentPage is { } other && Answer(other, key, typing)) return true;
+        return key == LessonKey.Escape && OperatingSystem.IsWindows() && Leave(shell);
+    }
+
+    /// <summary>Esc trên trang thường: đang gõ thì rời ô nhập trước, bấm lần nữa mới quay lại, để không mất chữ vì lỡ tay.</summary>
+    private static bool Leave(Shell shell)
+    {
+        if (shell.CurrentPage is not { } page) return false;
+        if (Typing(page) is { } box)
+        {
+#if WINDOWS
+            Platforms.Windows.WindowsKeys.LetGo(box);
+#else
+            box.Unfocus();
+#endif
+            return true;
+        }
+
+        return shell.SendBackButtonPressed();
+    }
+
+    /// <summary>
+    /// Windows báo "chữ đã đổi" trễ một nhịp, nên gõ liền hoặc để trình giữ mật khẩu gõ hộ rồi Enter ngay thì trang còn thấy ô trống.
+    /// Chờ một nhịp rồi mới nộp.
+    /// </summary>
+    public static Task SettleAsync() => OperatingSystem.IsWindows() ? Task.Delay(80) : Task.CompletedTask;
+
+    /// <summary>Ô đang có con trỏ. Null nếu không gõ ở đâu.</summary>
+    public static InputView? Typing(IVisualTreeElement parent)
+    {
+        foreach (var child in parent.GetVisualChildren())
+        {
+            if (child is InputView { IsFocused: true } box) return box;
+            if (Typing(child) is { } inside) return inside;
+        }
+
+        return null;
     }
 
     /// <summary>Đang có hộp thoại, bảng đáy hoặc màn ăn mừng phủ lên trang.</summary>
-    public static bool HasLayer => Shell.Current?.Navigation.ModalStack.Count > 0;
+    public static bool HasLayer => AppShell.Main?.Navigation.ModalStack.Count > 0;
 
     /// <summary>
     /// Câu gõ chữ vừa hiện trên máy tính: con trỏ nằm sẵn trong ô để gõ được ngay, khỏi phải với chuột.
@@ -39,7 +76,7 @@ public static class Keyboarding
         for (int i = 0; i < 10; i++)
         {
             await Task.Delay(100);
-            if (HasLayer || Shell.Current?.CurrentPage != page) return;
+            if (HasLayer || AppShell.Main?.CurrentPage != page) return;
             if (Box(page) is { } box && (box.IsFocused || box.Focus())) return;
         }
     }

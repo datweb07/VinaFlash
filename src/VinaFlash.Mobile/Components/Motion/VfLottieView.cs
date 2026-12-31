@@ -12,7 +12,7 @@ public interface IVfAnimationView
     /// <summary>Phát một đoạn tới hết rồi đứng ở khung cuối.</summary>
     Task PlayAsync(string segment, CancellationToken skip = default);
 
-    /// <summary>Lặp một đoạn cho tới khi phát đoạn khác.</summary>
+    /// <summary>Lặp một đoạn cho tới khi phát đoạn khác; trên Windows thì nghỉ sau một lúc.</summary>
     void Loop(string segment);
 
     /// <summary><paramref name="rests"/>: chạy một lúc rồi đứng yên, cho hình chỉ để trang trí.</summary>
@@ -80,16 +80,16 @@ public sealed class VfLottieView : SKLottieView, IVfAnimationView
         await Motion.RunAsync(this, "lottie", s.Frames / _fps * 1000, t => Seek(s, t), Easing.Linear, skip);
     }
 
-    public void Loop(string segment) => Loop(segment, rests: false);
+    public void Loop(string segment) => Safely.Run(() => LoopAsync(segment, null));
 
     public void Loop(string segment, bool rests) => Safely.Run(() => LoopAsync(segment, rests));
 
-    private async Task LoopAsync(string segment, bool rests)
+    private async Task LoopAsync(string segment, bool? rests)
     {
         int request = ++_request;
         if (await FindAsync(segment) is not { } s || _request != request) return;
         double length = s.Frames / _fps * 1000;
-        Motion.Loop(this, "lottie", length, t => Seek(s, t), laps: rests ? Motion.Laps(length) : 0);
+        Motion.Loop(this, "lottie", length, t => Seek(s, t), laps: rests is { } said ? said ? Motion.Laps(length) : 0 : null);
     }
 
     public void Hold(string segment) => Safely.Run(() => HoldAsync(segment));
@@ -141,6 +141,7 @@ public sealed class VfLottieView : SKLottieView, IVfAnimationView
 
     private static Task<ClipData> LoadAsync(string file, string palette, string part = "") => Cache.GetOrAdd($"{file}|{palette}|{part}", async _ =>
     {
+        LabSeen.Note("Anim", $"{file} {palette} {part}");
         await using var stream = await FileSystem.OpenAppPackageFileAsync($"anim/{file}.json");
         using var reader = new StreamReader(stream, Encoding.UTF8);
         string text = await reader.ReadToEndAsync();

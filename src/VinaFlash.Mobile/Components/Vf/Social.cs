@@ -196,6 +196,14 @@ public sealed class AvatarBubble : VfComponent
         }
 
         var description = empty ? AppStrings.MoiThemBan : Streak > 0 ? string.Format(AppStrings.ChuoiChungNgayFormat, DisplayName, Streak) : DisplayName!;
+        // Chỉ để nhìn thì đừng làm nút: phím Tab khỏi dừng ở chỗ bấm không có gì, và chuột bấm xuyên xuống hàng bên dưới
+        if (!empty && Command is null && OperatingSystem.IsWindows())
+        {
+            content.HorizontalOptions = LayoutOptions.Center;
+            content.InputTransparent = true;
+            return content;
+        }
+
         var bubble = Tappable(content, description, () => Execute(Command, CommandParameter));
         bubble.HorizontalOptions = LayoutOptions.Center;
         return bubble;

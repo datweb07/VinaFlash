@@ -19,7 +19,7 @@ VinaFlash is an app for learning English.
 - **Technical:** IP address in server logs and security logs.
 - **Energy and plans:** energy used and added, and your current plan (type, start date, end date).
 - **Buying gems or a plan (if you do):** the package chosen, amount, order code, time, transaction code and transfer note as reported by the bank. We do not receive your bank password or card number.
-- **AI (if it is turned on and you agree):** what you write or say, converted to text; short things Bông remembers about you (you can view, delete or turn this off in the app); wrong answers you ask about; and the AI's replies. An explanation of an exercise is stored and shared with other learners, without any information about who asked.
+- **AI (if it is turned on and you agree):** what you write or say, converted to text; short things Bông remembers about you (you can view, delete or turn this off in the app); wrong answers you ask about; and the AI's replies. An explanation of an exercise is stored and shared with other learners, without any information about who asked. When you tap **Báo câu này** (report this message), we store the AI message, what you had just said to it, the reason and your account ID so we can review it; reports are deleted when you delete your account.
 
 If you are not signed in, your progress stays only on your device.
 

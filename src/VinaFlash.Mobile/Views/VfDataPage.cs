@@ -79,6 +79,11 @@ public abstract class VfDataPage<T> : ContentPage where T : class
     {
     }
 
+    /// <summary>Gỡ lớp phủ khi trang chuyển sang trống, lỗi hay lời mời khách: để lại thì nút của dữ liệu cũ vẫn bấm được.</summary>
+    protected virtual void Undecorate(Grid root)
+    {
+    }
+
     /// <summary>Gán vào StyleId của một hàng để hàng đó không bị chừa lề.</summary>
     protected const string Bleed = "bleed";
 
@@ -179,7 +184,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
         var rows = Rows(data).ToList();
         if (rows.Count == 0)
         {
-            ShowState(FlashyMood.Think, AppStrings.ChuaCoGiODay, AppStrings.HocThemMotBaiRoiQuay, AppStrings.DiHoc, () => Shell.Current.GoToAsync("//learn"));
+            ShowState(FlashyMood.Think, AppStrings.ChuaCoGiODay, AppStrings.HocThemMotBaiRoiQuay, AppStrings.DiHoc, () => AppShell.Main.GoToAsync("//learn"));
             return;
         }
 
@@ -239,11 +244,12 @@ public abstract class VfDataPage<T> : ContentPage where T : class
 
     private void ShowGuest()
     {
+        Undecorate(_root);
         _top.IsVisible = false;
         _header.IsVisible = true;
         _list = null;
         var (title, text, peek, mood) = Guest;
-        SetBody(new GuestGate(title, text, peek, mood, () => Shell.Current.GoToAsync("auth"), () => Shell.Current.GoToAsync("auth?mode=register"))
+        SetBody(new GuestGate(title, text, peek, mood, () => AppShell.Main.GoToAsync("auth"), () => AppShell.Main.GoToAsync("auth?mode=register"))
         {
             Padding = new Thickness(0, 0, 0, _bottom > 32 ? 104 : 0)
         });
@@ -251,6 +257,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
 
     private void ShowState(FlashyMood mood, string title, string description, string? action, Func<Task>? onAction)
     {
+        Undecorate(_root);
         _top.IsVisible = false;
         _header.IsVisible = true; // trạng thái trống và lỗi luôn có nút quay lại
         _list = null;
@@ -273,22 +280,9 @@ public abstract class VfDataPage<T> : ContentPage where T : class
 
     private View Skeleton()
     {
-        var stack = (VerticalStackLayout)PageBones.For(Shape);
-        stack.StyleId = Bones;
-        _ = ExplainSlowAsync(stack);
-        return stack;
-    }
-
-    /// <summary>Máy chủ ngủ có thể mất cả phút mới dậy: chờ lâu thì nói một câu để không tưởng app treo.</summary>
-    private static async Task ExplainSlowAsync(VerticalStackLayout stack)
-    {
-        await Task.Delay(TimeSpan.FromSeconds(6));
-        if (stack.Parent is null) return;
-        var note = Styled(AppStrings.ChoThemChut, "VfCaption");
-        note.HorizontalTextAlignment = TextAlignment.Center;
-        note.Opacity = 0;
-        stack.Add(note);
-        await Motion.Fade(note, 1);
+        var bones = PageBones.For(Shape);
+        bones.StyleId = Bones;
+        return bones;
     }
 
     // Tách theo tài khoản để đăng nhập tài khoản khác không thấy dữ liệu cũ
@@ -330,6 +324,7 @@ public abstract class VfDataPage<T> : ContentPage where T : class
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
             var item = new OutlinedButton { Text = text, IsCompact = true, Command = new Command(() => select(key)) };
             item.Pick(key == selected);
+            if (items.Length > 3) item.Tighten();
             grid.Add(item, grid.ColumnDefinitions.Count - 1);
         }
 

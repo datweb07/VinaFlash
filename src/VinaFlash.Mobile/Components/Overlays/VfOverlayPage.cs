@@ -103,9 +103,9 @@ public abstract class VfOverlayPage : ContentPage
         {
             _ = Motion.Fade(_scrim, 0, MotionTokens.Exit);
             await HideCardAsync();
-            if (Shell.Current?.Navigation.ModalStack.Contains(this) == true)
+            if (AppShell.Main?.Navigation.ModalStack.Contains(this) == true)
             {
-                await Shell.Current.Navigation.PopModalAsync(animated: false);
+                await AppShell.Main.Navigation.PopModalAsync(animated: false);
             }
         }
         finally

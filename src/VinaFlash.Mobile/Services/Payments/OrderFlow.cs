@@ -15,7 +15,7 @@ public static class OrderFlow
     public static async Task CreateAsync(IApiClient api, IVfDialogService dialogs, Guid productId, Dictionary<Guid, string> keys)
     {
         // Bấm Mua liên tiếp: cú chạm sau rơi vào trang đang trượt đi, lúc đơn đầu đã mở
-        if (Shell.Current.CurrentPage is Views.PaymentPage) return;
+        if (AppShell.Main.CurrentPage is Views.PaymentPage) return;
         if (!keys.TryGetValue(productId, out var key)) keys[productId] = key = Guid.NewGuid().ToString("N");
         var order = await api.CreatePaymentOrderAsync(new CreatePaymentOrderRequest(productId, key));
         bool unknown = order.ErrorCode == "NETWORK_ERROR" || order.ErrorCode?.StartsWith("HTTP_5", StringComparison.Ordinal) == true;
@@ -23,13 +23,13 @@ public static class OrderFlow
         if (order.Value is { } created)
         {
             PendingTopUp.Remember(created.Id);
-            await Shell.Current.GoToAsync($"payment?order={created.Id:N}");
+            await AppShell.Main.GoToAsync($"payment?order={created.Id:N}");
             return;
         }
 
         if (order.ErrorCode == "TOO_MANY_PENDING" || order.ErrorMessage?.Contains('3') == true && order.ErrorCode == "HTTP_409")
         {
-            if (await dialogs.ConfirmAsync(AppStrings.DonConCho, AppStrings.DonConChoMoTa, AppStrings.XemDon, AppStrings.Later)) await Shell.Current.GoToAsync("topup-history");
+            if (await dialogs.ConfirmAsync(AppStrings.DonConCho, AppStrings.DonConChoMoTa, AppStrings.XemDon, AppStrings.Later)) await AppShell.Main.GoToAsync("topup-history");
             return;
         }
 

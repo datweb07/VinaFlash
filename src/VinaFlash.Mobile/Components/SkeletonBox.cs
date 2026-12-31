@@ -35,7 +35,7 @@ public sealed class SkeletonBox : ContentView
             StrokeShape = new RoundRectangle { CornerRadius = DesignTokens.RadiusCard }
         };
         AutomationProperties.SetIsInAccessibleTree(this, false);
-        Motion.Loop(band, "sweep", Sweep, t => band.TranslationX = -Band + (Math.Max(Width, 0) + Band) * Math.Min(1, t * 1.5));
+        Motion.Loop(band, "sweep", Sweep, t => band.TranslationX = -Band + (Math.Max(Width, 0) + Band) * Math.Min(1, t * 1.5), laps: 0);
     }
 
     /// <summary>Bo góc theo hình thật: ảnh đại diện tròn, dòng chữ bo nhẹ.</summary>

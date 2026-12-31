@@ -24,7 +24,7 @@ public partial class RichContentLibraryPage : ContentPage, IQueryAttributable
         _viewModel = viewModel;
         BindingContext = _viewModel;
         GrowingRow.IsVisible = IPlatformApplication.Current!.Services.GetRequiredService<Services.Learner.LearnerGate>().IsOn(VinaFlash.Application.Learner.LearnerFeatures.GrowingStory);
-        GrowingRow.Command = new Command(() => _ = Shell.Current.GoToAsync("growing-stories"));
+        GrowingRow.Command = new Command(() => _ = AppShell.Main.GoToAsync("growing-stories"));
         _viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(_viewModel.ActiveTab)) Safely.Run(async () => await Lookup.HideSoftInputAsync(CancellationToken.None)); // rời thẻ từ điển thì cất bàn phím

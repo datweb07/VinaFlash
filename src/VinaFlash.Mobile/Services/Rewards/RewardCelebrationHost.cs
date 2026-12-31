@@ -66,13 +66,13 @@ public sealed class RewardCelebrationHost : IRewardCelebrationHost
         await _presentLock.WaitAsync();
         try
         {
-            // Đảm bảo Shell.Current đã sẵn sàng (tránh race lúc app vừa khởi động)
-            for (int attempt = 0; attempt < 20 && Shell.Current is null; attempt++)
+            // Đảm bảo AppShell.Main đã sẵn sàng (tránh race lúc app vừa khởi động)
+            for (int attempt = 0; attempt < 20 && AppShell.Main is null; attempt++)
             {
                 await Task.Delay(100);
             }
 
-            if (Shell.Current is null)
+            if (AppShell.Main is null)
             {
                 return;
             }

@@ -76,13 +76,15 @@ public abstract class ClayView : SKCanvasView, IVfAnimationView
         await Motion.RunAsync(this, "clay", length, t => Show(segment, t), Easing.Linear, skip);
     }
 
-    public void Loop(string segment) => Loop(segment, rests: false);
+    public void Loop(string segment) => Repeat(segment, null);
 
-    public void Loop(string segment, bool rests) => Safely.Run(async () =>
+    public void Loop(string segment, bool rests) => Repeat(segment, rests);
+
+    private void Repeat(string segment, bool? rests) => Safely.Run(async () =>
     {
         int request = ++_request;
         await _loading;
-        if (_request == request && Milliseconds(segment) is > 0 and var length) Motion.Loop(this, "clay", length, t => Show(segment, t), laps: rests ? Motion.Laps(length) : 0);
+        if (_request == request && Milliseconds(segment) is > 0 and var length) Motion.Loop(this, "clay", length, t => Show(segment, t), laps: rests is { } said ? said ? Motion.Laps(length) : 0 : null);
     });
 
     public void Hold(string segment)
@@ -112,6 +114,7 @@ public abstract class ClayView : SKCanvasView, IVfAnimationView
             }
 
             // Giải nén trước ở luồng nền để khung đầu tiên không khựng
+            LabSeen.Note("Clay", string.Join(' ', _files));
             _images = await Task.Run(() => data.Select(bytes =>
             {
                 using var packed = SKImage.FromEncodedData(bytes);

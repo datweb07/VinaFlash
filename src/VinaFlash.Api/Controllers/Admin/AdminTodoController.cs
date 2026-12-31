@@ -33,7 +33,7 @@ public sealed class AdminTodoController(AppDbContext db, IFeatureAdminService fe
 
         return Ok(new Todo(
             await db.Lessons.CountAsync(l => l.Status == ContentStatus.InReview, ct),
-            await db.UserReports.CountAsync(r => r.Status == ReportStatus.Open, ct),
+            await db.UserReports.CountAsync(r => r.Status == ReportStatus.Open, ct) + await db.AiReports.CountAsync(r => r.Status == ReportStatus.Open, ct),
             await db.XpAnomalyFlags.CountAsync(f => f.Status == AnomalyFlagStatus.Open, ct),
             await db.PaymentEvents.CountAsync(e => e.NeedsAttention, ct) + await db.PaymentOrders.CountAsync(o => o.Status == PaymentOrderStatus.NeedsReview, ct),
             failing,

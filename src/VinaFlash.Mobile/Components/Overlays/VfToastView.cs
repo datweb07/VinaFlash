@@ -102,7 +102,7 @@ internal sealed class VfToastView : ContentView
 #endif
         toast.Dismissed += () => page.RemoveLogicalChild(toast);
         toast.Loaded += (_, _) => Safely.Run(() => toast.RunAsync());
-        SemanticScreenReader.Default.Announce(message);
+        Announcer.Say(message);
         return toast;
     }
 

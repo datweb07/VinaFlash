@@ -12,19 +12,39 @@ public sealed class VoiceBoxPage : RoundPage
 {
     private readonly VoiceBoxStore _box = Service<VoiceBoxStore>();
     private CancellationTokenSource? _recording;
+    // Bản vừa thu mà chưa bấm Giữ: rời trang là xóa
+    private string? _unkept;
+    private bool _left;
 
     public VoiceBoxPage() : base(AppStrings.HopGiongNoi) => Safely.Run(OpenAsync);
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        // Lúc này Shell vẫn báo đang ở trang này, nên phải tự nhớ là đã rời đi
+        _left = OperatingSystem.IsWindows();
         _recording?.Cancel();
         if (VoiceBoxStore.Works) _box.StopPlaying();
+        if (_left && _recording is null) DropUnkept();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _left = false;
+    }
+
+    private void DropUnkept()
+    {
+        if (_unkept is not { } file) return;
+        _unkept = null;
+        VoiceBoxStore.Discard(file);
     }
 
     private async Task OpenAsync()
     {
         if (!VoiceBoxStore.Works || ShowClosed(LearnerFeatures.VoiceBox)) return;
+        if (OperatingSystem.IsWindows()) VoiceBoxStore.Sweep(await _box.ListAsync());
         await _box.CountAsync(finished: false);
         await HomeAsync();
     }
@@ -97,7 +117,7 @@ public sealed class VoiceBoxPage : RoundPage
     {
 #if WINDOWS
         // Bảng chia sẻ của Windows không có chỗ nào để lưu thành tệp
-        var window = (Microsoft.UI.Xaml.Window)Shell.Current.Window.Handler!.PlatformView!;
+        var window = (Microsoft.UI.Xaml.Window)AppShell.Main.Window.Handler!.PlatformView!;
         var picker = new Microsoft.Windows.Storage.Pickers.FileSavePicker(window.AppWindow.Id)
         {
             SuggestedFileName = $"VinaFlash {clip.Date:yyyy-MM-dd}",
@@ -132,6 +152,7 @@ public sealed class VoiceBoxPage : RoundPage
             return;
         }
 
+        _unkept = file;
         var stop = _recording = new CancellationTokenSource();
         bool leaving = false;
         var left = Centered(string.Format(AppStrings.ConGiayFormat, VoiceBox.Seconds), "VfHeading");
@@ -147,14 +168,14 @@ public sealed class VoiceBoxPage : RoundPage
         }
         catch (OperationCanceledException)
         {
-            leaving = Shell.Current.CurrentPage != this;
+            leaving = _left || AppShell.Main.CurrentPage != this;
         }
 
         _recording = null;
         await _box.StopAsync();
         if (leaving)
         {
-            VoiceBoxStore.Discard(file); // rời trang giữa chừng thì không giữ bản thu dở
+            DropUnkept(); // rời trang giữa chừng thì không giữ bản thu dở
             return;
         }
 
@@ -165,6 +186,7 @@ public sealed class VoiceBoxPage : RoundPage
                 Text = AppStrings.GiuBanNay,
                 Command = Safely.Command(async () =>
                 {
+                    _unkept = null;
                     await _box.KeepAsync(slot, file);
                     await _box.CountAsync(finished: true);
                     await HomeAsync();

@@ -47,7 +47,7 @@ public sealed class EffectsLabPage : VfPage
     {
         base.OnDisappearing();
         // Rời phòng thử thì tốc độ trở lại bình thường (mở rương là trang phủ lên nên vẫn giữ)
-        if (Shell.Current?.Navigation.ModalStack.Count == 0) Motion.Speed = 1;
+        if (AppShell.Main?.Navigation.ModalStack.Count == 0) Motion.Speed = 1;
     }
 
     // ---------------------------------------------------------------- Mẫu mở rương
@@ -89,7 +89,7 @@ public sealed class EffectsLabPage : VfPage
         for (int i = 1; i <= 30; i++)
         {
             var page = new ChestOpeningPage(new ChestSkin(), () => Task.FromResult(new ChestClaim<ChestLoot>(new ChestLoot(5, 1))), _sound, _haptic, new ChestWallet(1, 1));
-            await Shell.Current.Navigation.PushModalAsync(page, animated: false);
+            await AppShell.Main.Navigation.PushModalAsync(page, animated: false);
             await page.PlayOnceAsync();
             if (i % 10 != 0) continue;
             await Task.Delay(300);
@@ -150,9 +150,9 @@ public sealed class EffectsLabPage : VfPage
         Buttons(
             ("Mở khóa bài", async () =>
             {
-                await Shell.Current.GoToAsync("//learn");
+                await AppShell.Main.GoToAsync("//learn");
                 await Task.Delay(900);
-                LabScript.UnlockNext((ViewModels.LearnViewModel)Shell.Current.CurrentPage.BindingContext);
+                LabScript.UnlockNext((ViewModels.LearnViewModel)AppShell.Main.CurrentPage.BindingContext);
             }),
             ("Thả cảm xúc", () => _ = bar.OpenAsync()),
             ("Flashy vỗ cánh", () => refresh.IsRefreshing = !refresh.IsRefreshing),

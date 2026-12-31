@@ -140,7 +140,7 @@ public sealed class RewardCeremonyPage : ContentPage, ICelebration<bool>
         _started = true;
         _sound.Preload();
         await Motion.ShownAsync(_root);
-        SemanticScreenReader.Default.Announce($"{_script.Title}. {_script.Subtitle}");
+        Announcer.Say($"{_script.Title}. {_script.Subtitle}");
         _ = Motion.Fade(_root, 1, MotionTokens.Standard);
         await _script.Stage.ReadyAsync();
         if (Motion.Reduced)
@@ -212,7 +212,7 @@ public sealed class RewardCeremonyPage : ContentPage, ICelebration<bool>
             _error.Text = error;
             _error.IsVisible = true;
             _action.Text = AppStrings.ThuLai2;
-            SemanticScreenReader.Default.Announce(error);
+            Announcer.Say(error);
         }
         finally
         {
@@ -246,7 +246,7 @@ public sealed class RewardCeremonyPage : ContentPage, ICelebration<bool>
         try
         {
             await Motion.Fade(_root, 0, MotionTokens.Exit);
-            if (Shell.Current?.Navigation.ModalStack.Contains(this) == true) await Shell.Current.Navigation.PopModalAsync(animated: false);
+            if (AppShell.Main?.Navigation.ModalStack.Contains(this) == true) await AppShell.Main.Navigation.PopModalAsync(animated: false);
         }
         finally
         {

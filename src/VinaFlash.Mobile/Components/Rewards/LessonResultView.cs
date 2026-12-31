@@ -64,7 +64,7 @@ public sealed class LessonResultView : Grid, IResultStage
         _slot.Content = _slide;
         SkipOnTap(_slide);
         await Motion.ShownAsync(_slide);
-        SemanticScreenReader.Default.Announce(_slide.Spoken);
+        Announcer.Say(_slide.Spoken);
         await _slide.PlayAsync(skip);
         // Hoạt họa đã xong mà máy chủ chưa trả lời: cho thấy app đang chờ, không để màn hình đứng im
         if (screen is SummaryScreen && !_plan.IsCompleted) ShowButton(waiting: true);

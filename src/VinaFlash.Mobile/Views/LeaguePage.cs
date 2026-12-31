@@ -49,7 +49,7 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
         {
             rows.Add(() => Card(
                 Styled(AppStrings.Hoc1BaiDeVaoGiai, "VfHeading"),
-                Action(AppStrings.DiHoc, () => Shell.Current.GoToAsync("//learn"))));
+                Action(AppStrings.DiHoc, () => AppShell.Main.GoToAsync("//learn"))));
             return rows;
         }
 
@@ -72,17 +72,21 @@ public sealed class LeaguePage : VfDataPage<LeagueOverviewDto>
             rows.Add(() => Card(
                 Styled(AppStrings.BanLaNguoiDauTien, "VfHeading"),
                 Styled(AppStrings.BanLaNguoiDauTienGiaiThich, "VfCaption"),
-                Action(AppStrings.MoiBanCungHoc, () => Shell.Current.GoToAsync("invite"), ComponentTone.Accent)));
+                Action(AppStrings.MoiBanCungHoc, () => AppShell.Main.GoToAsync("invite"), ComponentTone.Accent)));
         }
 
         return rows;
     }
 
-    protected override void Decorate(LeagueOverviewDto data, Grid root, CollectionView list)
+    protected override void Undecorate(Grid root)
     {
         if (_pinned is not null) root.Remove(_pinned);
         _pinned = null;
+    }
 
+    protected override void Decorate(LeagueOverviewDto data, Grid root, CollectionView list)
+    {
+        Undecorate(root);
         if (_list != list)
         {
             _list = list;

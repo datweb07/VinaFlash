@@ -97,7 +97,9 @@ public partial class AnswerOption : ContentView
     }
 
     private void Describe() => SemanticProperties.SetDescription(TouchLayer,
-        StatusLabel.IsVisible ? $"{Text}, {StatusLabel.Text}" : Text);
+        StatusLabel.IsVisible ? $"{Text}, {StatusLabel.Text}"
+        // Người dùng trình đọc màn hình Windows cũng cần biết mình vừa chọn ô nào trước khi bấm Kiểm tra
+        : State == AnswerOptionState.Selected && OperatingSystem.IsWindows() ? Text + AppStrings.DangChon : Text);
 
     private void ApplyState()
     {

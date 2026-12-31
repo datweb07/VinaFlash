@@ -6,7 +6,7 @@ API trỏ vào đây bằng AiTutor__BaseUrl=http://host.docker.internal:8099 v�
 Đổi cách cư xử: GET /dat?kieu=cham            mọi mô hình
                 GET /dat?kieu=loi500&model=gemini-helium   một mô hình
                 GET /dat?kieu=nhanh&noi=Câu+tiếng+Anh   Bông đáp đúng câu này
-Các kiểu: nhanh, cham, cut_som, cut_giua, rong, het_phut, het_ngay, loi500, treo, dai, vua
+Các kiểu: nhanh, mat (404, mô hình đã bị khai tử), cham, cut_som, cut_giua, rong, het_phut, het_ngay, loi500, treo, dai, vua
 GET /xem trả về các lượt đã gọi.
 """
 import json
@@ -92,6 +92,8 @@ class Google(BaseHTTPRequestHandler):
         da_goi.append({"luc": time.time(), "model": model, "kieu": k, "hoi": hoi})
         if k == "loi500":
             return self._json(503, {"error": {"code": 503, "status": "UNAVAILABLE"}})
+        if k == "mat":
+            return self._json(404, {"error": {"code": 404, "status": "NOT_FOUND", "message": f"models/{model} is not found"}})
         if k in ("het_phut", "het_ngay"):
             ten = "PerDay" if k == "het_ngay" else "PerMinute"
             return self._json(429, {"error": {"code": 429, "details": [{"violations": [{"quotaId": f"GenerateRequests{ten}PerProjectPerModel-FreeTier"}]}, {"retryDelay": "20s"}]}})

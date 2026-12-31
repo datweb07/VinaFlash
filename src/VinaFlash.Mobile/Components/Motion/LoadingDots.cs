@@ -52,7 +52,7 @@ public sealed class LoadingDots : HorizontalStackLayout
                     _dots[i].TranslationY = -5 * wave;
                     _dots[i].Opacity = 0.55 + 0.45 * wave;
                 }
-            });
+            }, laps: 0);
         }
     }
 }

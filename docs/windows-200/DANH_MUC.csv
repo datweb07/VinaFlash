@@ -1,0 +1,1462 @@
+﻿mã mục,loại,tên,chỗ khai báo,ca thử
+TR-DeckDetailPage,Trang,DeckDetailPage,AppShell.xaml.cs,THAY-TR-DeckDetailPage
+TR-CardEditorPage,Trang,CardEditorPage,AppShell.xaml.cs,HOP-the THAY-TR-CardEditorPage
+TR-StudyPage,Trang,StudyPage,AppShell.xaml.cs,NL-khach-on THAY-TR-StudyPage
+TR-lessonplayer,Trang,lessonplayer,AppShell.xaml.cs,H-48-bai MUOI-bai_hoc MUOI-mat_mang NO-U29 ROI-Alt+F4 ROI-Esc ROI-X ROI-tat-han THAY-TR-lessonplayer
+TR-placement,Trang,placement,AppShell.xaml.cs,THAY-TR-placement
+TR-shop,Trang,shop,AppShell.xaml.cs,MUOI-cua_hang NGUOI-mua-goi THAY-TR-shop THEM-mua_ao
+TR-topup,Trang,topup,AppShell.xaml.cs,MUOI-nap_tien THAY-TR-topup TT-bam-10 TT-chu-ky TT-cung-luc-5 TT-da-huy TT-don-nguoi-khac TT-goi-large TT-goi-max-30 TT-goi-max-365 TT-goi-medium TT-goi-pro-30 TT-goi-pro-365 TT-goi-small TT-gui-lai-5 TT-hai-lan TT-het-goi TT-het-han TT-nd-lan TT-qt-doi-gia TT-qt-gan TT-qt-hoan TT-qt-tat TT-qua-gio TT-qua-so-don TT-sai-nd TT-thieu TT-thieu-bu TT-thieu-nd TT-thua
+TR-topup-history,Trang,topup-history,AppShell.xaml.cs,THAY-TR-topup-history TTUI-tien-vao-luc-roi-trang
+TR-payment,Trang,payment,AppShell.xaml.cs,MUOI-nap_tien NGUOI-mua-goi THAY-TR-payment TT-bam-10 TT-chu-ky TT-cung-luc-5 TT-da-huy TT-don-nguoi-khac TT-goi-large TT-goi-max-30 TT-goi-max-365 TT-goi-medium TT-goi-pro-30 TT-goi-pro-365 TT-goi-small TT-gui-lai-5 TT-hai-lan TT-het-goi TT-het-han TT-nd-lan TT-qt-doi-gia TT-qt-gan TT-qt-hoan TT-qt-tat TT-qua-gio TT-qua-so-don TT-sai-nd TT-thieu TT-thieu-bu TT-thieu-nd TT-thua
+TR-plans,Trang,plans,AppShell.xaml.cs,NGUOI-mua-goi NO-U04 THAY-TR-plans
+TR-shadowing,Trang,shadowing,AppShell.xaml.cs,THAY-TR-shadowing
+TR-sounds,Trang,sounds,AppShell.xaml.cs,THAY-TR-sounds
+TR-unit-guide,Trang,unit-guide,AppShell.xaml.cs,THAY-TR-unit-guide THEM-huong_dan
+TR-sound-quiz,Trang,sound-quiz,AppShell.xaml.cs,THAY-TR-sound-quiz
+TR-practice-center,Trang,practice-center,AppShell.xaml.cs,THAY-TR-practice-center THEM-loi_sai
+TR-character,Trang,character,AppShell.xaml.cs,A11Y-dang-chon THAY-TR-character
+TR-friends,Trang,friends,AppShell.xaml.cs,THAY-TR-friends
+TR-invite,Trang,invite,AppShell.xaml.cs,THAY-TR-invite THEM-ma_qr
+TR-public-profile,Trang,public-profile,AppShell.xaml.cs,THAY-TR-public-profile THEM-ho_so_ban TK-ho-so
+TR-friend-engagement,Trang,friend-engagement,AppShell.xaml.cs,THAY-TR-friend-engagement
+TR-seasonal-events,Trang,seasonal-events,AppShell.xaml.cs,CHIN-90-ngay HOP-su-kien THAY-TR-seasonal-events
+TR-personalization,Trang,personalization,AppShell.xaml.cs,A11Y-dang-chon THAY-TR-personalization
+TR-rich-content,Trang,rich-content,AppShell.xaml.cs,A11Y-dang-chon THAY-TR-rich-content
+TR-notifications,Trang,notifications,AppShell.xaml.cs,A11Y-dang-chon THAY-TR-notifications
+TR-ai-tutor,Trang,ai-tutor,AppShell.xaml.cs,AI-cua-duoi-18 AI-cua-khach AI-cua-nam-sinh AI-cuoc-moi AI-hong-cham AI-hong-cut_giua AI-hong-cut_som AI-hong-dai AI-hong-het_ngay AI-hong-het_phut AI-hong-loi500 AI-hong-mat-mang AI-hong-rong AI-quay-lai BN-Bong CN-ai.speaking MUOI-bong NO-BG20 NO-hang-cho-ai S-ba-mo-hinh-404 S-bao-cau THAY-TR-ai-tutor THEM-chen_tieng_viet
+TR-roleplay,Trang,roleplay,AppShell.xaml.cs,AI-nhap-vai CN-ai.tutor THAY-TR-roleplay
+TR-privacy-compliance,Trang,privacy-compliance,AppShell.xaml.cs,THAY-TR-privacy-compliance THEM-xoa_tai_khoan
+TR-decks,Trang,decks,AppShell.xaml.cs,MUOI-on_the THAY-TR-decks
+TR-stats,Trang,stats,AppShell.xaml.cs,MUOI-on_the THAY-TR-stats
+TR-profile,Trang,profile,AppShell.xaml.cs,NO-U20 S-hoso-dangnhap THAY-TR-profile THEM-qua_tai_khoan_moi
+TR-settings,Trang,settings,AppShell.xaml.cs,MUOI-cai_dat NO-hop-Store THAY-TR-settings
+TR-licenses,Trang,licenses,AppShell.xaml.cs,THAY-TR-licenses THEM-giay_phep
+TR-auth,Trang,auth,AppShell.xaml.cs,MUOI-dang_ky_moi NGUOI-moi-tinh S-go-enter S-hoso-dangnhap S-khoa THAY-TR-auth
+TR-password,Trang,password,AppShell.xaml.cs,THAY-TR-password TK-doi-mat-khau TK-quen
+TR-streak,Trang,streak,AppShell.xaml.cs,A11Y-dang-chon THAY-TR-streak THEM-khien_giu_chuoi
+TR-onboarding,Trang,onboarding,AppShell.xaml.cs,EXE-cap-nhat G-nang-1.4.1 G-nang-1.6.0 G-nang-1.7.0 MUOI-chao_mung NGUOI-moi-tinh THAY-TR-onboarding THEM-cai_moi_8_lan
+TR-badges,Trang,badges,AppShell.xaml.cs,HOP-huy-hieu THAY-TR-badges
+TR-growing-stories,Trang,growing-stories,AppShell.xaml.cs,THAY-TR-growing-stories
+TR-growing-story,Trang,growing-story,AppShell.xaml.cs,GOC-truyen THAY-TR-growing-story
+TR-events,Trang,events,AppShell.xaml.cs,GOC-viec THAY-TR-events
+TR-event,Trang,event,AppShell.xaml.cs,GOC-viec THAY-TR-event THEM-doi_qua_su_kien
+TR-phao,Trang,phao,AppShell.xaml.cs,THAY-TR-phao THEM-phao
+TR-cando,Trang,cando,AppShell.xaml.cs,THAY-TR-cando THEM-so_lam_duoc
+TR-capture,Trang,capture,AppShell.xaml.cs,PT-bat-chu PT-bat-chu-song-song THAY-TR-capture
+TR-first-minute,Trang,first-minute,AppShell.xaml.cs,THAY-TR-first-minute THEM-tu_da_biet
+TR-heard-as,Trang,heard-as,AppShell.xaml.cs,AM-doi-thiet-bi MIC-busy MIC-denied MIC-lost MIC-ma-khong-co MIC-micro-that MIC-nghe-that NO-khong-giong-Anh THAY-TR-heard-as
+TR-real-ear,Trang,real-ear,AppShell.xaml.cs,THAY-TR-real-ear
+TR-comeback,Trang,comeback,AppShell.xaml.cs,NO-X15 THAY-TR-comeback
+TR-voice-box,Trang,voice-box,AppShell.xaml.cs,GOC-hop-giong THAY-TR-voice-box
+TR-pair,Trang,pair,AppShell.xaml.cs,THAY-TR-pair
+TR-corner,Trang,corner,AppShell.xaml.cs,THAY-TR-corner
+TR-teach,Trang,teach,AppShell.xaml.cs,THAY-TR-teach
+TR-nghe-diary,Trang,nghe-diary,AppShell.xaml.cs,THAY-TR-nghe-diary
+TAB-learn,Tab,learn,AppShell.xaml,AM-doi-thiet-bi BN-2-gio BN-40-trang BN-CPU-yen CHEO-170-voi-may-chu-200 CHEO-190-voi-may-chu-200 CHEO-200-voi-may-chu-190 CHIN-90-ngay G-ba-bai G-mat-mang G-mic G-mic-tu-choi G-mo-20 LOAN-01 LOAN-02 LOAN-03 LOAN-04 LOAN-05 LOAN-06 LOAN-07 LOAN-08 LOAN-09 LOAN-10 LOAN-11 LOAN-12 LOAN-13 LOAN-14 LOAN-15 LOAN-16 LOAN-17 LOAN-18 LOAN-19 LOAN-20 LOI-cham LOI-treo NGUOI-ban-phim NGUOI-hang-ngay NGUOI-mang-yeu NGUOI-moi-tinh NO-U30 NO-X16 NO-may-sach NO-ngu-thuc NO-qua-nua-dem SEN-cho SEN-hinh SEN-luong SEN-nhip SEN-nut SEN-viec THAY-TAB-learn THEM-mo_20_lan THEM-phien_lau TROY-ten-nut
+TAB-practice,Tab,practice,AppShell.xaml,BN-CPU-yen NGUOI-hang-ngay THAY-TAB-practice VO-aac VO-aac-giong VO-du VO-giong VO-giong-media VO-media
+TAB-quests,Tab,quests,AppShell.xaml,A11Y-anh-khong-phai-nut BN-CPU-yen NGUOI-hang-ngay NO-qua-nua-dem THAY-TAB-quests
+TAB-league,Tab,league,AppShell.xaml,A11Y-anh-khong-phai-nut BN-CPU-yen CHIN-90-ngay NGUOI-mang-yeu THAY-TAB-league
+TAB-social,Tab,social,AppShell.xaml,A11Y-anh-khong-phai-nut BN-CPU-yen THAY-TAB-social
+LP-AskFlashySheet-ViSaoSai,Bảng đáy,Vì sao mình sai?,AskFlashySheet.cs:35,CN-ai.explain THAY-LP-AskFlashySheet-ViSaoSai
+LP-EventEntry-Later,Hộp hỏi,Để sau,EventEntry.cs:50,HOP-gioi-thieu
+LP-MicAccess-CapQuyenMicroDeLuyenNoi,Hộp hỏi,Cho phép dùng Micro,MicAccess.cs:20,THAY-LP-MicAccess-CapQuyenMicroDeLuyenNoi
+LP-AiConsent-BongCanTuoi,Hộp nhập,Bạn sinh năm nào?,AiConsent.cs:41,THAY-LP-AiConsent-BongCanTuoi
+LP-AiConsent-BongNamSinhSai,Thông báo ngắn,"Bạn viết đủ bốn chữ số nhé, ví dụ 1998.",AiConsent.cs:44,THAY-LP-AiConsent-BongNamSinhSai
+LP-AiConsent-DongYAi,Hộp hỏi,Cho Flashy hỏi AI nhé?,AiConsent.cs:49,THAY-LP-AiConsent-DongYAi
+LP-AiReporting-BaoAiHoi,Hộp chọn,Vì sao báo câu này?,AiReporting.cs:27,THAY-LP-AiReporting-BaoAiHoi
+LP-AiReporting-BaoAiDaGui,Thông báo ngắn,Đã gửi báo cáo. Cảm ơn bạn!,AiReporting.cs:41,THAY-LP-AiReporting-BaoAiDaGui
+LP-AiReporting-BaoAiQuaWeb,Thông báo ngắn,Bạn gửi báo cáo trên trang góp ý vừa mở nhé.,AiReporting.cs:49,AI-bao-loi THAY-LP-AiReporting-BaoAiQuaWeb
+LP-AiReporting-BaoAiChuaGui,Thông báo ngắn,Chưa gửi được báo cáo. Bạn thử lại sau nhé.,AiReporting.cs:53,AI-bao-loi
+LP-EnergySheet-HetNangLuong,Bảng đáy,Bình cạn rồi,EnergySheet.cs:62,NL-can-binh THAY-LP-EnergySheet-HetNangLuong NL-can-binh
+LP-EnergySheet-BanThuLaiSau,Thông báo ngắn,Bạn thử lại sau.,EnergySheet.cs:83,NL-can-binh NL-can-binh
+LP-EnergySheet-NangLuongGioiThieu,Bảng đáy,Bình năng lượng mới,EnergySheet.cs:129,THAY-LP-EnergySheet-NangLuongGioiThieu NL-can-binh
+LP-EnergySheet-NghiMotLat,Bảng đáy,Nghỉ một lát nhé?,EnergySheet.cs:189,NL-can-binh
+LP-GuestPractice-CongNangLuongFormat,Thông báo ngắn,+{0} năng lượng,GuestPractice.cs:16,NL-khach-on THAY-LP-GuestPractice-CongNangLuongFormat
+LP-OrderFlow-DonConCho,Hộp hỏi,Còn đơn đang chờ,OrderFlow.cs:32,THAY-LP-OrderFlow-DonConCho TTUI-ba-don
+LP-OrderFlow-ChuaTaoDuocDon,Hộp báo,Chưa tạo được đơn,OrderFlow.cs:36,THAY-LP-OrderFlow-ChuaTaoDuocDon TTUI-loi-tao-don
+LP-TopUpServices-DaChepMaDonFormat,Thông báo ngắn,Đã chép mã đơn {0},TopUpServices.cs:132,TTUI-ho-tro
+LP-TopUpServices-L142,Thông báo ngắn,L142,TopUpServices.cs:142,TTUI-ho-tro
+LP-FlashyOutfit-AoCuaFlashy,Bảng đáy,Áo của Flashy,FlashyOutfit.cs:48,HOP-ao-flashy THAY-LP-FlashyOutfit-AoCuaFlashy
+LP-CeremonyLauncher-DaMacDoMoi,Thông báo ngắn,Đã mặc đồ mới,CeremonyLauncher.cs:51,HOP-mac-do-moi THAY-LP-CeremonyLauncher-DaMacDoMoi
+LP-CeremonyLauncher-L77,Màn ăn mừng,L77,CeremonyLauncher.cs:77,HOP-mac-do-moi
+LP-ChestLauncher-L138,Màn ăn mừng,L138,ChestLauncher.cs:138,HOP-chung
+LP-MauiSpeechRecognizer-CapQuyenMicroDeLuyenNoi,Hộp hỏi,Cho phép dùng Micro,MauiSpeechRecognizer.cs:269,THAY-LP-MauiSpeechRecognizer-CapQuyenMicroDeLuyenNoi
+LP-AppUpdates-CanCapNhatMoiHoc,Bảng đáy,Cần cập nhật để học tiếp,AppUpdates.cs:189,HOP-bat-buoc THAY-LP-AppUpdates-CanCapNhatMoiHoc
+LP-AppUpdates-CoGiMoi,Bảng đáy,Có gì mới,AppUpdates.cs:198,EXE-cap-nhat G-nang-1.4.1 G-nang-1.6.0 G-nang-1.7.0 THAY-LP-AppUpdates-CoGiMoi
+LP-VfDialogService-L87,Bảng đáy,L87,VfDialogService.cs:87,HOP-chung
+LP-BongViewModel-BongVuaLuuFormat,Thông báo ngắn,Đã thêm {0} vào thẻ,BongViewModel.cs:909,AI-chep-luu-tu THAY-LP-BongViewModel-BongVuaLuuFormat
+LP-DeckDetailViewModel-XoaTheTuVung,Hộp hỏi,Xóa thẻ từ vựng?,DeckDetailViewModel.cs:156,HOP-the THAY-LP-DeckDetailViewModel-XoaTheTuVung
+LP-DeckDetailViewModel-SuaTenBoThe,Hộp nhập,Sửa tên bộ thẻ,DeckDetailViewModel.cs:194,HOP-bo_the THAY-LP-DeckDetailViewModel-SuaTenBoThe
+LP-DeckDetailViewModel-GioiHanTheMoiNgay,Hộp nhập,Giới hạn thẻ mới / ngày,DeckDetailViewModel.cs:206,HOP-bo_the THAY-LP-DeckDetailViewModel-GioiHanTheMoiNgay
+LP-DecksViewModel-TaoBoTheMoi,Hộp nhập,Tạo bộ thẻ mới,DecksViewModel.cs:160,THAY-LP-DecksViewModel-TaoBoTheMoi
+LP-DecksViewModel-MoTaTuyChon,Hộp nhập,Mô tả (tùy chọn),DecksViewModel.cs:172,HOP-bo_moi THAY-LP-DecksViewModel-MoTaTuyChon
+LP-DecksViewModel-XoaBoThe,Hộp hỏi,Xóa bộ thẻ?,DecksViewModel.cs:221,THAY-LP-DecksViewModel-XoaBoThe
+LP-LessonPlayerViewModel-DaTraLaiNangLuongFormat,Thông báo ngắn,Đã trả lại {0} năng lượng,LessonPlayerViewModel.cs:489,NL-tra-lai THAY-LP-LessonPlayerViewModel-DaTraLaiNangLuongFormat HOC-bo-cau
+LP-LessonPlayerViewModel-L922,Thông báo ngắn,L922,LessonPlayerViewModel.cs:922,HOC-bo-cau
+LP-PracticeCenterViewModel-SuaLoiTheoChuDe,Hộp chọn,Sửa lỗi theo chủ đề,PracticeCenterViewModel.cs:365,HOP-chu-de THAY-LP-PracticeCenterViewModel-SuaLoiTheoChuDe
+LP-PublicProfileViewModel-HuyKetBan,Hộp hỏi,Hủy kết bạn,PublicProfileViewModel.cs:150,THAY-LP-PublicProfileViewModel-HuyKetBan TK-ho-so
+LP-PublicProfileViewModel-ChanNguoiDung,Hộp hỏi,Chặn người dùng,PublicProfileViewModel.cs:208,THAY-LP-PublicProfileViewModel-ChanNguoiDung TK-ho-so
+LP-PublicProfileViewModel-L226,Thông báo ngắn,L226,PublicProfileViewModel.cs:226,THAY-LP-PublicProfileViewModel-L226 TK-ho-so
+LP-PublicProfileViewModel-ChonLyDoBaoCao,Hộp chọn,Chọn lý do báo cáo,PublicProfileViewModel.cs:234,THAY-LP-PublicProfileViewModel-ChonLyDoBaoCao TK-ho-so
+LP-RichContentLibraryViewModel-XoaGoiDaTai,Hộp hỏi,Xóa gói đã tải,RichContentLibraryViewModel.cs:555,THAY-LP-RichContentLibraryViewModel-XoaGoiDaTai
+LP-AiTutorPage-DaLuuVaoBoThe,Thông báo ngắn,Đã cất vào bộ thẻ đã học,AiTutorPage.xaml.cs:74,AI-nhap-vai
+LP-AiTutorPage-TongKetTroChuyen,Bảng đáy,Nhìn lại cuộc trò chuyện,AiTutorPage.xaml.cs:79,AI-nhap-vai S-ba-mo-hinh-404 THAY-LP-AiTutorPage-TongKetTroChuyen
+LP-BadgesPage-ChuaNhanDuocThuong,Hộp báo,Chưa nhận được thưởng,BadgesPage.cs:150,HOP-huy-hieu THAY-LP-BadgesPage-ChuaNhanDuocThuong
+LP-BongMemorySheet-BongKhongMoLen,Thông báo ngắn,Bông chưa thức được. Bạn thử lại nhé.,BongMemorySheet.cs:23,AI-tri-nho
+LP-BongMemorySheet-BongTriNho,Bảng đáy,Bông nhớ gì,BongMemorySheet.cs:28,THAY-LP-BongMemorySheet-BongTriNho
+LP-BongMemorySheet-BongTriNhoBat,Hộp hỏi,Cho Bông nhớ,BongMemorySheet.cs:53,AI-tri-nho
+LP-BongMemorySheet-BongQuenHet,Hộp hỏi,Quên hết,BongMemorySheet.cs:64,AI-tri-nho THAY-LP-BongMemorySheet-BongQuenHet
+LP-BongPage-BongDaChep,Thông báo ngắn,Đã chép,BongPage.cs:507,AI-chep-luu-tu THAY-LP-BongPage-BongDaChep
+LP-BongPage-Bong,Bảng đáy,Bông,BongPage.cs:592,AI-bang-them
+LP-FriendEngagementPage-GuiChoAi,Hộp chọn,Gửi cho ai?,FriendEngagementPage.cs:183,HOP-ban-be THAY-LP-FriendEngagementPage-GuiChoAi
+LP-FriendEngagementPage-XacNhanTangQua,Hộp hỏi,Xác nhận tặng quà,FriendEngagementPage.cs:212,THAY-LP-FriendEngagementPage-XacNhanTangQua
+LP-FriendEngagementPage-ChuaGuiDuoc,Hộp báo,Chưa gửi được,FriendEngagementPage.cs:232,THAY-LP-FriendEngagementPage-ChuaGuiDuoc
+LP-FriendEngagementPage-SeThayQuaTrongHopCuaFormat,Thông báo ngắn,{0} sẽ thấy quà trong hộp của mình.,FriendEngagementPage.cs:239,HOP-ban-be THAY-LP-FriendEngagementPage-SeThayQuaTrongHopCuaFormat
+LP-FriendEngagementPage-ChuaNhacDuoc,Thông báo ngắn,Chưa nhắc được,FriendEngagementPage.cs:254,HOP-ban-be
+LP-FriendsPage-ChuaLuuDuoc,Hộp báo,Chưa lưu được,FriendsPage.cs:258,HOP-ban-be THAY-LP-FriendsPage-ChuaLuuDuoc
+LP-FriendsPage-HuyKetBan,Hộp hỏi,Hủy kết bạn,FriendsPage.cs:291,HOP-ban-be THAY-LP-FriendsPage-HuyKetBan
+LP-InvitePage-DaSaoChep,Thông báo ngắn,Đã sao chép,InvitePage.cs:45,THAY-LP-InvitePage-DaSaoChep
+LP-LeaguePage-DaNhanXuKimCuongFormat,Thông báo ngắn,Đã nhận {0} xu và {1} kim cương,LeaguePage.cs:182,HOP-giai-thuong THAY-LP-LeaguePage-DaNhanXuKimCuongFormat
+LP-CanDoPage-GhiMotLan,Thông báo ngắn,Đã ghi thêm một lần dùng thật,CanDoPage.cs:96,THAY-LP-CanDoPage-GhiMotLan
+LP-CanDoPage-L123,Bảng đáy,L123,CanDoPage.cs:123,THAY-LP-CanDoPage-L123
+LP-CapturePage-DoiPhimTat,Bảng đáy,Đổi phím tắt,CapturePage.cs:71,THAY-LP-CapturePage-DoiPhimTat
+LP-EventPage-DungDuocFormat,Thông báo ngắn,Đã ghi {0} câu bạn dùng thật,EventPage.cs:243,GOC-viec-qua THAY-LP-EventPage-DungDuocFormat
+LP-EventPage-ThemCauRieng,Bảng đáy,Thêm câu riêng,EventPage.cs:252,GOC-viec THAY-LP-EventPage-ThemCauRieng
+LP-EventPage-XoaViecNayHoi,Hộp hỏi,Xóa việc này?,EventPage.cs:284,GOC-viec THAY-LP-EventPage-XoaViecNayHoi
+LP-GrowingStoryPage-NghiaCuaCau,Bảng đáy,Nghĩa của câu,GrowingStoryPage.cs:117,GOC-truyen THAY-LP-GrowingStoryPage-NghiaCuaCau
+LP-GrowingStoryPage-DaLuuTu,Thông báo ngắn,Đã lưu vào thẻ ôn,GrowingStoryPage.cs:140,GOC-truyen THAY-LP-GrowingStoryPage-DaLuuTu
+LP-GrowingStoryPage-DaLuuTuFormat,Thông báo ngắn,Đã lưu {0} từ vào thẻ ôn,GrowingStoryPage.cs:174,GOC-truyen THAY-LP-GrowingStoryPage-DaLuuTuFormat
+LP-HeardAsPage-MayChuaNgheRo,Thông báo ngắn,Máy chưa nghe rõ,HeardAsPage.cs:125,MIC-busy MIC-lost MIC-ma-khong-co MIC-denied
+LP-HeardAsPage-CapQuyenMicroDeLuyenNoi,Hộp hỏi,Cho phép dùng Micro,HeardAsPage.cs:131,MIC-de-sau THAY-LP-HeardAsPage-CapQuyenMicroDeLuyenNoi MIC-denied
+LP-VoiceBoxPage-DaLuuTepFormat,Thông báo ngắn,Đã lưu {0},VoiceBoxPage.cs:129,GOC-luu-tep THAY-LP-VoiceBoxPage-DaLuuTepFormat
+LP-VoiceBoxPage-XoaBanThuHoi,Hộp hỏi,Xóa bản thu này?,VoiceBoxPage.cs:137,GOC-hop-giong THAY-LP-VoiceBoxPage-XoaBanThuHoi
+LP-VoiceBoxPage-KhongTheKhoiDongGhiAm,Thông báo ngắn,Không thể khởi động ghi âm tạm thời. Hãy kiểm tra quyền Micro.,VoiceBoxPage.cs:151,GOC-hop-giong
+LP-LearnPage-DangNhapDeNhanThuong,Hộp hỏi,Đăng nhập để nhận thưởng,LearnPage.cs:502,HOP-ruong-khach THAY-LP-LearnPage-DangNhapDeNhanThuong
+LP-LearnPage-ChuaMoDuocRuong,Hộp báo,Chưa mở được rương,LearnPage.cs:517,KAD-LearnPage-ChuaMoDuocRuong
+LP-LessonPlayerPage-CungLamLaiCauSai,Thông báo ngắn,Cùng làm lại câu sai nhé,LessonPlayerPage.xaml.cs:118,THAY-LP-LessonPlayerPage-CungLamLaiCauSai
+LP-PaymentPage-DaChepFormat,Thông báo ngắn,Đã chép: {0},PaymentPage.cs:225,THAY-LP-PaymentPage-DaChepFormat TTUI-qr
+LP-PaymentPage-DaLuuMaQrMayTinh,Thông báo ngắn,"Đã lưu mã QR vào Ảnh, thư mục VinaFlash",PaymentPage.cs:237,THAY-LP-PaymentPage-DaLuuMaQrMayTinh TTUI-luu-qr
+LP-PaymentPage-KiemTraKetNoiRoiThu,Thông báo ngắn,Kiểm tra kết nối rồi thử lại nhé.,PaymentPage.cs:244,THAY-LP-PaymentPage-KiemTraKetNoiRoiThu TTUI-toi-da-chuyen
+LP-PaymentPage-TienChuaToi,Thông báo ngắn,Ngân hàng chưa báo tiền tới. Mình vẫn đang chờ giúp bạn.,PaymentPage.cs:245,THAY-LP-PaymentPage-TienChuaToi TTUI-toi-da-chuyen
+LP-PaymentPage-HuyDonHoi,Hộp hỏi,Hủy đơn này?,PaymentPage.cs:250,THAY-LP-PaymentPage-HuyDonHoi TTUI-huy
+LP-PaymentPage-ChuaHuyDuoc,Hộp báo,Chưa hủy được,PaymentPage.cs:259,THAY-LP-PaymentPage-ChuaHuyDuoc TTUI-huy
+LP-PaymentPage-ChonNganHang,Bảng đáy,Chọn ngân hàng,PaymentPage.cs:297,KAD-LP-PaymentPage-ChonNganHang
+LP-PaymentPage-QuetTuAnh,Hộp hỏi,Quét từ ảnh,PaymentPage.cs:313,KAD-LP-PaymentPage-QuetTuAnh
+LP-PaymentPage-ChuaMoDuocApp,Hộp báo,Chưa mở được,PaymentPage.cs:317,KAD-LP-PaymentPage-ChuaMoDuocApp
+LP-PlansPage-ChuaMoDuocDungThu,Hộp báo,Chưa mở được dùng thử,PlansPage.cs:180,THAY-LP-PlansPage-ChuaMoDuocDungThu TTUI-loi-tao-don
+LP-PlansPage-DungThuXong,Thông báo ngắn,Đã mở dùng thử. Học thoải mái nhé!,PlansPage.cs:186,THAY-LP-PlansPage-DungThuXong
+LP-PlansPage-ChuaTaoDuocDon,Hộp báo,Chưa tạo được đơn,PlansPage.cs:203,TTUI-loi-tao-don
+LP-PlansPage-NangCapHoi,Hộp hỏi,Nâng lên Max?,PlansPage.cs:207,THAY-LP-PlansPage-NangCapHoi
+LP-PracticeCenterPage-ChuDe,Bảng đáy,Chủ đề,PracticeCenterPage.xaml.cs:107,HOP-chu-de THAY-LP-PracticeCenterPage-ChuDe
+LP-QuestsPage-ChuaNhacDuoc,Thông báo ngắn,Chưa nhắc được,QuestsPage.cs:178,HOP-nhac-quest
+LP-SeasonalEventsPage-BanDaNhan,Hộp báo,Bạn đã nhận.,SeasonalEventsPage.cs:309,HOP-su-kien
+LP-SeasonalEventsPage-ChuaMacThuDuoc,Hộp báo,Chưa mặc thử được,SeasonalEventsPage.cs:437,HOP-mac-thu THAY-LP-SeasonalEventsPage-ChuaMacThuDuoc
+LP-SeasonalEventsPage-XemThuTrenNhanVatCua,Bảng đáy,Xem thử trên nhân vật của bạn,SeasonalEventsPage.cs:461,HOP-mac-thu
+LP-SeasonalEventsPage-ChuaNhanDuoc,Hộp báo,Chưa nhận được,SeasonalEventsPage.cs:497,HOP-su-kien THAY-LP-SeasonalEventsPage-ChuaNhanDuoc
+LP-SeasonalEventsPage-DoiQua2,Hộp hỏi,Đổi quà,SeasonalEventsPage.cs:534,THAY-LP-SeasonalEventsPage-DoiQua2
+LP-SeasonalEventsPage-ChuaDoiDuoc,Hộp báo,Chưa đổi được,SeasonalEventsPage.cs:554,HOP-su-kien THAY-LP-SeasonalEventsPage-ChuaDoiDuoc
+LP-SeasonalEventsPage-DaCoTrongTuyChinhNhanFormat,Thông báo ngắn,{0} đã có trong Tùy chỉnh nhân vật.,SeasonalEventsPage.cs:564,THAY-LP-SeasonalEventsPage-DaCoTrongTuyChinhNhanFormat
+LP-PasswordPage-DaDoiMatKhau,Thông báo ngắn,Đã đổi mật khẩu,PasswordPage.cs:105,THAY-LP-PasswordPage-DaDoiMatKhau TK-doi-mat-khau
+LP-PasswordPage-DaDatMatKhauMoi,Thông báo ngắn,Đã đặt mật khẩu mới,PasswordPage.cs:132,KAD-Password-DaDat
+LP-SettingsPage-ChuaLuuDuoc,Hộp báo,Chưa lưu được,SettingsPage.cs:99,LOI-429 LOI-500 LOI-html LOI-jsonla LOI-ngat LOI-rong
+LP-SettingsPage-DangXuatMoiThietBi2,Hộp hỏi,Đăng xuất mọi thiết bị?,SettingsPage.cs:295,THAY-LP-SettingsPage-DangXuatMoiThietBi2 TK-dang-xuat-moi-may
+LP-SettingsPage-ChuaDangXuatDuoc,Hộp báo,Chưa đăng xuất được,SettingsPage.cs:305,THAY-LP-SettingsPage-ChuaDangXuatDuoc TK-dang-xuat-moi-may
+LP-SettingsPage-SignOutQuestion,Hộp hỏi,Đăng xuất khỏi máy này?,SettingsPage.cs:318,THAY-LP-SettingsPage-SignOutQuestion TK-dang-xuat
+LP-StreakPage-BanThuLaiSau,Thông báo ngắn,Bạn thử lại sau.,StreakPage.cs:127,HOP-sua-chuoi
+LP-ShopPage-XemThuTrenNhanVatCua,Bảng đáy,Xem thử trên nhân vật của bạn,ShopPage.cs:157,HOP-xem-thu
+LP-ShopPage-XacNhanMua,Hộp hỏi,Xác nhận mua,ShopPage.cs:171,THAY-LP-ShopPage-XacNhanMua
+LP-ShopPage-ChuaMuaDuoc,Hộp báo,Chưa mua được,ShopPage.cs:204,THAY-LP-ShopPage-ChuaMuaDuoc
+LP-SocialPage-ChuaGuiDuoc,Hộp báo,Chưa gửi được,SocialPage.cs:254,HOP-ban-be THAY-LP-SocialPage-ChuaGuiDuoc
+LP-SocialPage-DaGuiLoiMoi,Thông báo ngắn,Đã gửi lời mời,SocialPage.cs:304,HOP-moi-ban THAY-LP-SocialPage-DaGuiLoiMoi
+LP-VfDataPage-KiemTraKetNoiMangRoi,Hộp báo,Kiểm tra kết nối mạng rồi thử lại nhé.,VfDataPage.cs:349,LOI-429 LOI-500 LOI-html LOI-jsonla LOI-ngat LOI-rong
+BT-MultipleChoice,Dạng bài,MultipleChoice,ExerciseType.cs,H-48-bai MUOI-bai_hoc
+BT-TranslateEnToVi,Dạng bài,TranslateEnToVi,ExerciseType.cs,H-48-bai
+BT-TranslateViToEn,Dạng bài,TranslateViToEn,ExerciseType.cs,H-48-bai
+BT-WordOrder,Dạng bài,WordOrder,ExerciseType.cs,H-48-bai MUOI-bai_hoc
+BT-FillBlank,Dạng bài,FillBlank,ExerciseType.cs,H-48-bai MUOI-bai_hoc
+BT-ListenAndType,Dạng bài,ListenAndType,ExerciseType.cs,H-48-bai
+BT-ListenChoose,Dạng bài,ListenChoose,ExerciseType.cs,H-48-bai
+BT-MatchPairs,Dạng bài,MatchPairs,ExerciseType.cs,H-48-bai MUOI-bai_hoc
+BT-Speaking,Dạng bài,Speaking,ExerciseType.cs,H-48-bai
+BT-ErrorCorrection,Dạng bài,ErrorCorrection,ExerciseType.cs,BT-ErrorCorrection
+BT-GuidedTranslation,Dạng bài,GuidedTranslation,ExerciseType.cs,BT-GuidedTranslation
+AT-TapSoft,Hiệu ứng tiếng,tap_soft,SoundEffects.cs,AM-tung-tieng THAY-AT-TapSoft
+AT-WordSnap,Hiệu ứng tiếng,word_snap,SoundEffects.cs,AM-tung-tieng THAY-AT-WordSnap
+AT-CountTick,Hiệu ứng tiếng,count_tick,SoundEffects.cs,AM-tung-tieng THAY-AT-CountTick
+AT-Coin,Hiệu ứng tiếng,coin,SoundEffects.cs,AM-tung-tieng THAY-AT-Coin
+AT-Gem,Hiệu ứng tiếng,gem,SoundEffects.cs,AM-tung-tieng THAY-AT-Gem
+AT-Correct,Hiệu ứng tiếng,correct,SoundEffects.cs,AM-tung-tieng THAY-AT-Correct VO-aac VO-aac-giong VO-du VO-giong VO-giong-media VO-media
+AT-Correct2,Hiệu ứng tiếng,correct_2,SoundEffects.cs,AM-tung-tieng THAY-AT-Correct2
+AT-Correct3,Hiệu ứng tiếng,correct_3,SoundEffects.cs,AM-tung-tieng THAY-AT-Correct3
+AT-Correct4,Hiệu ứng tiếng,correct_4,SoundEffects.cs,AM-tung-tieng THAY-AT-Correct4
+AT-Correct5,Hiệu ứng tiếng,correct_5,SoundEffects.cs,AM-tung-tieng THAY-AT-Correct5
+AT-Almost,Hiệu ứng tiếng,almost,SoundEffects.cs,AM-tung-tieng THAY-AT-Almost
+AT-Wrong,Hiệu ứng tiếng,wrong,SoundEffects.cs,AM-tung-tieng THAY-AT-Wrong
+AT-ChestShake,Hiệu ứng tiếng,chest_shake,SoundEffects.cs,AM-tung-tieng THAY-AT-ChestShake
+AT-Combo5,Hiệu ứng tiếng,combo_5,SoundEffects.cs,AM-tung-tieng THAY-AT-Combo5
+AT-Combo10,Hiệu ứng tiếng,combo_10,SoundEffects.cs,AM-tung-tieng THAY-AT-Combo10
+AT-ChestOpen,Hiệu ứng tiếng,chest_open,SoundEffects.cs,AM-tung-tieng THAY-AT-ChestOpen
+AT-StreakIgnite,Hiệu ứng tiếng,streak_ignite,SoundEffects.cs,AM-tung-tieng THAY-AT-StreakIgnite
+AT-StreakMilestone,Hiệu ứng tiếng,streak_milestone,SoundEffects.cs,AM-tung-tieng THAY-AT-StreakMilestone
+AT-Badge,Hiệu ứng tiếng,badge,SoundEffects.cs,AM-tung-tieng THAY-AT-Badge
+AT-LeagueUp,Hiệu ứng tiếng,league_up,SoundEffects.cs,AM-tung-tieng THAY-AT-LeagueUp
+AT-EventLight,Hiệu ứng tiếng,event_light,SoundEffects.cs,AM-tung-tieng THAY-AT-EventLight
+AT-EnergySpend,Hiệu ứng tiếng,energy_spend,SoundEffects.cs,AM-tung-tieng THAY-AT-EnergySpend
+AT-EnergyFill,Hiệu ứng tiếng,energy_fill,SoundEffects.cs,AM-tung-tieng THAY-AT-EnergyFill
+AT-Redo,Hiệu ứng tiếng,redo,SoundEffects.cs,AM-tung-tieng THAY-AT-Redo
+AT-CardFlip,Hiệu ứng tiếng,card_flip,SoundEffects.cs,AM-tung-tieng THAY-AT-CardFlip
+AT-CardThrow,Hiệu ứng tiếng,card_throw,SoundEffects.cs,AM-tung-tieng THAY-AT-CardThrow
+AT-SheetOpen,Hiệu ứng tiếng,sheet_open,SoundEffects.cs,AM-tung-tieng THAY-AT-SheetOpen
+AT-SheetClose,Hiệu ứng tiếng,sheet_close,SoundEffects.cs,AM-tung-tieng THAY-AT-SheetClose
+AT-Toggle,Hiệu ứng tiếng,toggle,SoundEffects.cs,AM-tung-tieng THAY-AT-Toggle
+AT-Locked,Hiệu ứng tiếng,locked,SoundEffects.cs,AM-tung-tieng THAY-AT-Locked
+AT-Reaction,Hiệu ứng tiếng,reaction,SoundEffects.cs,AM-tung-tieng THAY-AT-Reaction
+AT-RecordStart,Hiệu ứng tiếng,record_start,SoundEffects.cs,AM-tung-tieng THAY-AT-RecordStart
+AT-RecordStop,Hiệu ứng tiếng,record_stop,SoundEffects.cs,AM-tung-tieng THAY-AT-RecordStop
+AT-Message,Hiệu ứng tiếng,message,SoundEffects.cs,AM-tung-tieng THAY-AT-Message
+AT-Good,Hiệu ứng tiếng,good,SoundEffects.cs,AM-tung-tieng THAY-AT-Good
+AT-Purchase,Hiệu ứng tiếng,purchase,SoundEffects.cs,AM-tung-tieng THAY-AT-Purchase
+AT-DressUp,Hiệu ứng tiếng,dress_up,SoundEffects.cs,AM-tung-tieng THAY-AT-DressUp
+AT-GiftSend,Hiệu ứng tiếng,gift_send,SoundEffects.cs,AM-tung-tieng THAY-AT-GiftSend
+AT-Recall1,Hiệu ứng tiếng,recall_1,SoundEffects.cs,AM-tung-tieng THAY-AT-Recall1
+AT-Recall2,Hiệu ứng tiếng,recall_2,SoundEffects.cs,AM-tung-tieng THAY-AT-Recall2
+AT-Recall3,Hiệu ứng tiếng,recall_3,SoundEffects.cs,AM-tung-tieng THAY-AT-Recall3
+AT-Recall4,Hiệu ứng tiếng,recall_4,SoundEffects.cs,AM-tung-tieng THAY-AT-Recall4
+AT-Recall5,Hiệu ứng tiếng,recall_5,SoundEffects.cs,AM-tung-tieng THAY-AT-Recall5
+AT-Forget,Hiệu ứng tiếng,forget,SoundEffects.cs,AM-tung-tieng THAY-AT-Forget
+AT-Stat1,Hiệu ứng tiếng,stat_1,SoundEffects.cs,AM-tung-tieng THAY-AT-Stat1
+AT-Stat2,Hiệu ứng tiếng,stat_2,SoundEffects.cs,AM-tung-tieng THAY-AT-Stat2
+AT-Stat3,Hiệu ứng tiếng,stat_3,SoundEffects.cs,AM-tung-tieng THAY-AT-Stat3
+AT-AllDone,Hiệu ứng tiếng,all_done,SoundEffects.cs,AM-tung-tieng THAY-AT-AllDone
+AT-LessonDone,Hiệu ứng tiếng,lesson_done,SoundEffects.cs,AM-tung-tieng THAY-AT-LessonDone
+AT-LessonPerfect,Hiệu ứng tiếng,lesson_perfect,SoundEffects.cs,AM-tung-tieng THAY-AT-LessonPerfect
+TEPAM-all_done,Tệp tiếng,all_done.ogg,Raw/sfx,THAY-TEPAM-all_done
+TEPAM-almost,Tệp tiếng,almost.ogg,Raw/sfx,THAY-TEPAM-almost
+TEPAM-badge,Tệp tiếng,badge.ogg,Raw/sfx,THAY-TEPAM-badge
+TEPAM-card_flip,Tệp tiếng,card_flip.ogg,Raw/sfx,THAY-TEPAM-card_flip
+TEPAM-card_flip_b,Tệp tiếng,card_flip_b.ogg,Raw/sfx,THAY-TEPAM-card_flip_b
+TEPAM-card_flip_c,Tệp tiếng,card_flip_c.ogg,Raw/sfx,THAY-TEPAM-card_flip_c
+TEPAM-card_throw,Tệp tiếng,card_throw.ogg,Raw/sfx,THAY-TEPAM-card_throw
+TEPAM-card_throw_b,Tệp tiếng,card_throw_b.ogg,Raw/sfx,THAY-TEPAM-card_throw_b
+TEPAM-chest_open,Tệp tiếng,chest_open.ogg,Raw/sfx,THAY-TEPAM-chest_open
+TEPAM-chest_shake,Tệp tiếng,chest_shake.ogg,Raw/sfx,THAY-TEPAM-chest_shake
+TEPAM-coin,Tệp tiếng,coin.ogg,Raw/sfx,THAY-TEPAM-coin
+TEPAM-coin_b,Tệp tiếng,coin_b.ogg,Raw/sfx,THAY-TEPAM-coin_b
+TEPAM-coin_c,Tệp tiếng,coin_c.ogg,Raw/sfx,THAY-TEPAM-coin_c
+TEPAM-combo_10,Tệp tiếng,combo_10.ogg,Raw/sfx,THAY-TEPAM-combo_10
+TEPAM-combo_5,Tệp tiếng,combo_5.ogg,Raw/sfx,THAY-TEPAM-combo_5
+TEPAM-correct,Tệp tiếng,correct.ogg,Raw/sfx,THAY-TEPAM-correct
+TEPAM-correct_2,Tệp tiếng,correct_2.ogg,Raw/sfx,THAY-TEPAM-correct_2
+TEPAM-correct_3,Tệp tiếng,correct_3.ogg,Raw/sfx,THAY-TEPAM-correct_3
+TEPAM-correct_4,Tệp tiếng,correct_4.ogg,Raw/sfx,THAY-TEPAM-correct_4
+TEPAM-correct_5,Tệp tiếng,correct_5.ogg,Raw/sfx,THAY-TEPAM-correct_5
+TEPAM-correct_b,Tệp tiếng,correct_b.ogg,Raw/sfx,THAY-TEPAM-correct_b
+TEPAM-correct_c,Tệp tiếng,correct_c.ogg,Raw/sfx,THAY-TEPAM-correct_c
+TEPAM-count_tick,Tệp tiếng,count_tick.ogg,Raw/sfx,THAY-TEPAM-count_tick
+TEPAM-count_tick_b,Tệp tiếng,count_tick_b.ogg,Raw/sfx,THAY-TEPAM-count_tick_b
+TEPAM-count_tick_c,Tệp tiếng,count_tick_c.ogg,Raw/sfx,THAY-TEPAM-count_tick_c
+TEPAM-dress_up,Tệp tiếng,dress_up.ogg,Raw/sfx,THAY-TEPAM-dress_up
+TEPAM-energy_fill,Tệp tiếng,energy_fill.ogg,Raw/sfx,THAY-TEPAM-energy_fill
+TEPAM-energy_spend,Tệp tiếng,energy_spend.ogg,Raw/sfx,THAY-TEPAM-energy_spend
+TEPAM-event_light,Tệp tiếng,event_light.ogg,Raw/sfx,THAY-TEPAM-event_light
+TEPAM-forget,Tệp tiếng,forget.ogg,Raw/sfx,THAY-TEPAM-forget
+TEPAM-gem,Tệp tiếng,gem.ogg,Raw/sfx,THAY-TEPAM-gem
+TEPAM-gift_send,Tệp tiếng,gift_send.ogg,Raw/sfx,THAY-TEPAM-gift_send
+TEPAM-good,Tệp tiếng,good.ogg,Raw/sfx,THAY-TEPAM-good
+TEPAM-league_up,Tệp tiếng,league_up.ogg,Raw/sfx,THAY-TEPAM-league_up
+TEPAM-lesson_done,Tệp tiếng,lesson_done.ogg,Raw/sfx,THAY-TEPAM-lesson_done
+TEPAM-lesson_perfect,Tệp tiếng,lesson_perfect.ogg,Raw/sfx,THAY-TEPAM-lesson_perfect
+TEPAM-locked,Tệp tiếng,locked.ogg,Raw/sfx,THAY-TEPAM-locked
+TEPAM-message,Tệp tiếng,message.ogg,Raw/sfx,THAY-TEPAM-message
+TEPAM-purchase,Tệp tiếng,purchase.ogg,Raw/sfx,THAY-TEPAM-purchase
+TEPAM-reaction,Tệp tiếng,reaction.ogg,Raw/sfx,THAY-TEPAM-reaction
+TEPAM-recall_1,Tệp tiếng,recall_1.ogg,Raw/sfx,THAY-TEPAM-recall_1
+TEPAM-recall_2,Tệp tiếng,recall_2.ogg,Raw/sfx,THAY-TEPAM-recall_2
+TEPAM-recall_3,Tệp tiếng,recall_3.ogg,Raw/sfx,THAY-TEPAM-recall_3
+TEPAM-recall_4,Tệp tiếng,recall_4.ogg,Raw/sfx,THAY-TEPAM-recall_4
+TEPAM-recall_5,Tệp tiếng,recall_5.ogg,Raw/sfx,THAY-TEPAM-recall_5
+TEPAM-record_start,Tệp tiếng,record_start.ogg,Raw/sfx,THAY-TEPAM-record_start
+TEPAM-record_stop,Tệp tiếng,record_stop.ogg,Raw/sfx,THAY-TEPAM-record_stop
+TEPAM-redo,Tệp tiếng,redo.ogg,Raw/sfx,THAY-TEPAM-redo
+TEPAM-sheet_close,Tệp tiếng,sheet_close.ogg,Raw/sfx,THAY-TEPAM-sheet_close
+TEPAM-sheet_open,Tệp tiếng,sheet_open.ogg,Raw/sfx,THAY-TEPAM-sheet_open
+TEPAM-stat_1,Tệp tiếng,stat_1.ogg,Raw/sfx,THAY-TEPAM-stat_1
+TEPAM-stat_2,Tệp tiếng,stat_2.ogg,Raw/sfx,THAY-TEPAM-stat_2
+TEPAM-stat_3,Tệp tiếng,stat_3.ogg,Raw/sfx,THAY-TEPAM-stat_3
+TEPAM-streak_ignite,Tệp tiếng,streak_ignite.ogg,Raw/sfx,THAY-TEPAM-streak_ignite
+TEPAM-streak_milestone,Tệp tiếng,streak_milestone.ogg,Raw/sfx,THAY-TEPAM-streak_milestone
+TEPAM-tap_soft,Tệp tiếng,tap_soft.ogg,Raw/sfx,THAY-TEPAM-tap_soft
+TEPAM-tap_soft_b,Tệp tiếng,tap_soft_b.ogg,Raw/sfx,THAY-TEPAM-tap_soft_b
+TEPAM-tap_soft_c,Tệp tiếng,tap_soft_c.ogg,Raw/sfx,THAY-TEPAM-tap_soft_c
+TEPAM-tap_soft_d,Tệp tiếng,tap_soft_d.ogg,Raw/sfx,THAY-TEPAM-tap_soft_d
+TEPAM-toggle,Tệp tiếng,toggle.ogg,Raw/sfx,THAY-TEPAM-toggle
+TEPAM-word_snap,Tệp tiếng,word_snap.ogg,Raw/sfx,THAY-TEPAM-word_snap
+TEPAM-word_snap_b,Tệp tiếng,word_snap_b.ogg,Raw/sfx,THAY-TEPAM-word_snap_b
+TEPAM-word_snap_c,Tệp tiếng,word_snap_c.ogg,Raw/sfx,THAY-TEPAM-word_snap_c
+TEPAM-word_snap_d,Tệp tiếng,word_snap_d.ogg,Raw/sfx,THAY-TEPAM-word_snap_d
+TEPAM-wrong,Tệp tiếng,wrong.ogg,Raw/sfx,THAY-TEPAM-wrong
+GI-a-year-has-twelve-months-n-79b01f,Giọng đọc,a-year-has-twelve-months-n-79b01f.aac,Raw/voice,THAY-GI-a-year-has-twelve-months-n-79b01f GIONG-1040
+GI-age-n-3bd75b,Giọng đọc,age-n-3bd75b.aac,Raw/voice,THAY-GI-age-n-3bd75b GIONG-1040
+GI-age-s-0509e5,Giọng đọc,age-s-0509e5.aac,Raw/voice,GIONG-1040
+GI-agree-n-45e1b9,Giọng đọc,agree-n-45e1b9.aac,Raw/voice,GIONG-1040
+GI-agree-s-49e403,Giọng đọc,agree-s-49e403.aac,Raw/voice,GIONG-1040
+GI-airport-n-70237f,Giọng đọc,airport-n-70237f.aac,Raw/voice,THAY-GI-airport-n-70237f GIONG-1040
+GI-airport-s-c5d6f2,Giọng đọc,airport-s-c5d6f2.aac,Raw/voice,GIONG-1040
+GI-answer-n-bca924,Giọng đọc,answer-n-bca924.aac,Raw/voice,THAY-GI-answer-n-bca924 GIONG-1040
+GI-answer-s-a2b4a1,Giọng đọc,answer-s-a2b4a1.aac,Raw/voice,GIONG-1040
+GI-apple-n-4d6bd4,Giọng đọc,apple-n-4d6bd4.aac,Raw/voice,THAY-GI-apple-n-4d6bd4 GIONG-1040
+GI-apple-s-8a0205,Giọng đọc,apple-s-8a0205.aac,Raw/voice,GIONG-1040
+GI-appointment-n-6515b1,Giọng đọc,appointment-n-6515b1.aac,Raw/voice,GIONG-1040
+GI-appointment-s-fac661,Giọng đọc,appointment-s-fac661.aac,Raw/voice,GIONG-1040
+GI-are-you-ready-to-order-g-42f368,Giọng đọc,are-you-ready-to-order-g-42f368.aac,Raw/voice,GIONG-1040
+GI-are-you-ready-to-order-n-47f213,Giọng đọc,are-you-ready-to-order-n-47f213.aac,Raw/voice,THAY-GI-are-you-ready-to-order-n-47f213 GIONG-1040
+GI-are-you-ready-to-order-s-276f50,Giọng đọc,are-you-ready-to-order-s-276f50.aac,Raw/voice,GIONG-1040
+GI-are-you-thirsty-n-14ae9f,Giọng đọc,are-you-thirsty-n-14ae9f.aac,Raw/voice,THAY-GI-are-you-thirsty-n-14ae9f GIONG-1040
+GI-are-you-thirsty-s-91b0a2,Giọng đọc,are-you-thirsty-s-91b0a2.aac,Raw/voice,GIONG-1040
+GI-aunt-n-6abcbf,Giọng đọc,aunt-n-6abcbf.aac,Raw/voice,GIONG-1040
+GI-aunt-s-ab6cd9,Giọng đọc,aunt-s-ab6cd9.aac,Raw/voice,GIONG-1040
+GI-baby-n-015bc1,Giọng đọc,baby-n-015bc1.aac,Raw/voice,GIONG-1040
+GI-baby-s-afca8e,Giọng đọc,baby-s-afca8e.aac,Raw/voice,GIONG-1040
+GI-bag-n-6909b1,Giọng đọc,bag-n-6909b1.aac,Raw/voice,GIONG-1040
+GI-bag-s-0ecc2b,Giọng đọc,bag-s-0ecc2b.aac,Raw/voice,GIONG-1040
+GI-banana-n-a15dfd,Giọng đọc,banana-n-a15dfd.aac,Raw/voice,THAY-GI-banana-n-a15dfd GIONG-1040
+GI-banana-s-dafb3a,Giọng đọc,banana-s-dafb3a.aac,Raw/voice,GIONG-1040
+GI-bananas-are-good-for-you-n-3f462a,Giọng đọc,bananas-are-good-for-you-n-3f462a.aac,Raw/voice,GIONG-1040
+GI-bank-n-26f5dc,Giọng đọc,bank-n-26f5dc.aac,Raw/voice,GIONG-1040
+GI-bank-s-c7ea51,Giọng đọc,bank-s-c7ea51.aac,Raw/voice,GIONG-1040
+GI-beautiful-n-efe5c0,Giọng đọc,beautiful-n-efe5c0.aac,Raw/voice,GIONG-1040
+GI-beautiful-s-1942bc,Giọng đọc,beautiful-s-1942bc.aac,Raw/voice,GIONG-1040
+GI-bedroom-n-3d47ab,Giọng đọc,bedroom-n-3d47ab.aac,Raw/voice,GIONG-1040
+GI-bedroom-s-54e6df,Giọng đọc,bedroom-s-54e6df.aac,Raw/voice,GIONG-1040
+GI-bill-n-579e4c,Giọng đọc,bill-n-579e4c.aac,Raw/voice,GIONG-1040
+GI-bill-s-ea5f65,Giọng đọc,bill-s-ea5f65.aac,Raw/voice,GIONG-1040
+GI-birthday-n-99d6f5,Giọng đọc,birthday-n-99d6f5.aac,Raw/voice,GIONG-1040
+GI-birthday-s-7c73ad,Giọng đọc,birthday-s-7c73ad.aac,Raw/voice,GIONG-1040
+GI-blue-n-524a95,Giọng đọc,blue-n-524a95.aac,Raw/voice,THAY-GI-blue-n-524a95 GIONG-1040
+GI-blue-s-de5d5f,Giọng đọc,blue-s-de5d5f.aac,Raw/voice,GIONG-1040
+GI-book-n-3fa92c,Giọng đọc,book-n-3fa92c.aac,Raw/voice,THAY-GI-book-n-3fa92c GIONG-1040
+GI-book-s-500e0e,Giọng đọc,book-s-500e0e.aac,Raw/voice,GIONG-1040
+GI-boss-n-18126a,Giọng đọc,boss-n-18126a.aac,Raw/voice,GIONG-1040
+GI-boss-s-fb321a,Giọng đọc,boss-s-fb321a.aac,Raw/voice,GIONG-1040
+GI-bread-n-7a3f01,Giọng đọc,bread-n-7a3f01.aac,Raw/voice,GIONG-1040
+GI-bread-s-01709f,Giọng đọc,bread-s-01709f.aac,Raw/voice,GIONG-1040
+GI-breakfast-is-ready-n-585e4b,Giọng đọc,breakfast-is-ready-n-585e4b.aac,Raw/voice,GIONG-1040
+GI-breakfast-n-813f55,Giọng đọc,breakfast-n-813f55.aac,Raw/voice,THAY-GI-breakfast-n-813f55 GIONG-1040
+GI-breakfast-s-86cf17,Giọng đọc,breakfast-s-86cf17.aac,Raw/voice,GIONG-1040
+GI-brother-n-8e828b,Giọng đọc,brother-n-8e828b.aac,Raw/voice,GIONG-1040
+GI-brother-s-5be2eb,Giọng đọc,brother-s-5be2eb.aac,Raw/voice,GIONG-1040
+GI-bus-n-a33787,Giọng đọc,bus-n-a33787.aac,Raw/voice,THAY-GI-bus-n-a33787 GIONG-1040
+GI-bus-s-9616da,Giọng đọc,bus-s-9616da.aac,Raw/voice,GIONG-1040
+GI-busy-n-f621f5,Giọng đọc,busy-n-f621f5.aac,Raw/voice,GIONG-1040
+GI-busy-s-07cddb,Giọng đọc,busy-s-07cddb.aac,Raw/voice,GIONG-1040
+GI-buy-n-f8a259,Giọng đọc,buy-n-f8a259.aac,Raw/voice,GIONG-1040
+GI-buy-s-40aefb,Giọng đọc,buy-s-40aefb.aac,Raw/voice,GIONG-1040
+GI-c-mon-we-re-gonna-miss-the-b-g-2e491a,Giọng đọc,c-mon-we-re-gonna-miss-the-b-g-2e491a.aac,Raw/voice,GIONG-1040
+GI-c-mon-we-re-gonna-miss-the-b-n-225527,Giọng đọc,c-mon-we-re-gonna-miss-the-b-n-225527.aac,Raw/voice,GIONG-1040
+GI-call-me-tonight-n-c474b5,Giọng đọc,call-me-tonight-n-c474b5.aac,Raw/voice,GIONG-1040
+GI-call-n-a95783,Giọng đọc,call-n-a95783.aac,Raw/voice,THAY-GI-call-n-a95783 GIONG-1040
+GI-call-s-bf33c7,Giọng đọc,call-s-bf33c7.aac,Raw/voice,GIONG-1040
+GI-can-i-borrow-a-pen-n-772416,Giọng đọc,can-i-borrow-a-pen-n-772416.aac,Raw/voice,GIONG-1040
+GI-can-i-call-you-later-n-cd6d16,Giọng đọc,can-i-call-you-later-n-cd6d16.aac,Raw/voice,GIONG-1040
+GI-can-i-have-a-larger-size-n-4d8f4f,Giọng đọc,can-i-have-a-larger-size-n-4d8f4f.aac,Raw/voice,GIONG-1040
+GI-can-i-have-a-larger-size-s-c76dae,Giọng đọc,can-i-have-a-larger-size-s-c76dae.aac,Raw/voice,GIONG-1040
+GI-can-i-have-a-receipt-n-c3cd51,Giọng đọc,can-i-have-a-receipt-n-c3cd51.aac,Raw/voice,THAY-GI-can-i-have-a-receipt-n-c3cd51 GIONG-1040
+GI-can-i-have-a-receipt-s-24ed91,Giọng đọc,can-i-have-a-receipt-s-24ed91.aac,Raw/voice,GIONG-1040
+GI-can-i-have-some-water-n-fb3d60,Giọng đọc,can-i-have-some-water-n-fb3d60.aac,Raw/voice,GIONG-1040
+GI-can-i-have-the-room-key-n-f5d81d,Giọng đọc,can-i-have-the-room-key-n-f5d81d.aac,Raw/voice,THAY-GI-can-i-have-the-room-key-n-f5d81d GIONG-1040
+GI-can-i-have-the-room-key-s-923d4c,Giọng đọc,can-i-have-the-room-key-s-923d4c.aac,Raw/voice,GIONG-1040
+GI-can-i-pay-by-card-n-4ca01b,Giọng đọc,can-i-pay-by-card-n-4ca01b.aac,Raw/voice,GIONG-1040
+GI-can-i-see-the-menu-n-9674c7,Giọng đọc,can-i-see-the-menu-n-9674c7.aac,Raw/voice,GIONG-1040
+GI-can-i-try-it-on-n-99dc61,Giọng đọc,can-i-try-it-on-n-99dc61.aac,Raw/voice,THAY-GI-can-i-try-it-on-n-99dc61 GIONG-1040
+GI-can-i-try-it-on-s-a17447,Giọng đọc,can-i-try-it-on-s-a17447.aac,Raw/voice,GIONG-1040
+GI-can-i-use-a-card-n-c0446a,Giọng đọc,can-i-use-a-card-n-c0446a.aac,Raw/voice,GIONG-1040
+GI-can-we-move-the-meeting-n-c51b9e,Giọng đọc,can-we-move-the-meeting-n-c51b9e.aac,Raw/voice,THAY-GI-can-we-move-the-meeting-n-c51b9e GIONG-1040
+GI-can-we-move-the-meeting-s-eabb73,Giọng đọc,can-we-move-the-meeting-s-eabb73.aac,Raw/voice,GIONG-1040
+GI-can-you-help-me-with-this-n-63f0c6,Giọng đọc,can-you-help-me-with-this-n-63f0c6.aac,Raw/voice,THAY-GI-can-you-help-me-with-this-n-63f0c6 GIONG-1040
+GI-can-you-help-me-with-this-s-34446d,Giọng đọc,can-you-help-me-with-this-s-34446d.aac,Raw/voice,GIONG-1040
+GI-can-you-say-that-again-n-8461a6,Giọng đọc,can-you-say-that-again-n-8461a6.aac,Raw/voice,GIONG-1040
+GI-can-you-say-that-again-s-8ec15e,Giọng đọc,can-you-say-that-again-s-8ec15e.aac,Raw/voice,GIONG-1040
+GI-can-you-turn-it-off-g-a5ebee,Giọng đọc,can-you-turn-it-off-g-a5ebee.aac,Raw/voice,GIONG-1040
+GI-can-you-turn-it-off-n-b406e1,Giọng đọc,can-you-turn-it-off-n-b406e1.aac,Raw/voice,GIONG-1040
+GI-can-you-turn-it-off-s-a35dbb,Giọng đọc,can-you-turn-it-off-s-a35dbb.aac,Raw/voice,GIONG-1040
+GI-can-you-turnitoff-g-32d66f,Giọng đọc,can-you-turnitoff-g-32d66f.aac,Raw/voice,GIONG-1040
+GI-can-you-turnitoff-n-9431d7,Giọng đọc,can-you-turnitoff-n-9431d7.aac,Raw/voice,GIONG-1040
+GI-card-n-2701c7,Giọng đọc,card-n-2701c7.aac,Raw/voice,THAY-GI-card-n-2701c7 GIONG-1040
+GI-card-s-0e539f,Giọng đọc,card-s-0e539f.aac,Raw/voice,GIONG-1040
+GI-cash-n-10a4c5,Giọng đọc,cash-n-10a4c5.aac,Raw/voice,THAY-GI-cash-n-10a4c5 GIONG-1040
+GI-cash-s-8654a7,Giọng đọc,cash-s-8654a7.aac,Raw/voice,GIONG-1040
+GI-change-n-8480af,Giọng đọc,change-n-8480af.aac,Raw/voice,GIONG-1040
+GI-change-s-ddd294,Giọng đọc,change-s-ddd294.aac,Raw/voice,GIONG-1040
+GI-cheap-n-23fdc2,Giọng đọc,cheap-n-23fdc2.aac,Raw/voice,THAY-GI-cheap-n-23fdc2 GIONG-1040
+GI-cheap-s-df930c,Giọng đọc,cheap-s-df930c.aac,Raw/voice,GIONG-1040
+GI-check-the-schedule-n-ed72d9,Giọng đọc,check-the-schedule-n-ed72d9.aac,Raw/voice,GIONG-1040
+GI-check-your-email-n-e3f8f3,Giọng đọc,check-your-email-n-e3f8f3.aac,Raw/voice,GIONG-1040
+GI-child-n-06efa9,Giọng đọc,child-n-06efa9.aac,Raw/voice,GIONG-1040
+GI-child-s-7bd403,Giọng đọc,child-s-7bd403.aac,Raw/voice,GIONG-1040
+GI-city-n-c81d7f,Giọng đọc,city-n-c81d7f.aac,Raw/voice,GIONG-1040
+GI-city-s-73a980,Giọng đọc,city-s-73a980.aac,Raw/voice,GIONG-1040
+GI-coffee-n-95265b,Giọng đọc,coffee-n-95265b.aac,Raw/voice,THAY-GI-coffee-n-95265b GIONG-1040
+GI-coffee-s-5ccc31,Giọng đọc,coffee-s-5ccc31.aac,Raw/voice,GIONG-1040
+GI-cold-n-0f1205,Giọng đọc,cold-n-0f1205.aac,Raw/voice,GIONG-1040
+GI-cold-s-83d2ea,Giọng đọc,cold-s-83d2ea.aac,Raw/voice,GIONG-1040
+GI-colleague-n-801bf4,Giọng đọc,colleague-n-801bf4.aac,Raw/voice,GIONG-1040
+GI-colleague-s-0f8117,Giọng đọc,colleague-s-0f8117.aac,Raw/voice,GIONG-1040
+GI-color-n-eab762,Giọng đọc,color-n-eab762.aac,Raw/voice,THAY-GI-color-n-eab762 GIONG-1040
+GI-color-s-30beb4,Giọng đọc,color-s-30beb4.aac,Raw/voice,GIONG-1040
+GI-come-on-we-are-going-to-miss-g-5b4cdb,Giọng đọc,come-on-we-are-going-to-miss-g-5b4cdb.aac,Raw/voice,GIONG-1040
+GI-come-on-we-are-going-to-miss-n-83a712,Giọng đọc,come-on-we-are-going-to-miss-n-83a712.aac,Raw/voice,GIONG-1040
+GI-come-on-we-are-going-to-miss-s-082419,Giọng đọc,come-on-we-are-going-to-miss-s-082419.aac,Raw/voice,GIONG-1040
+GI-computer-n-d58b07,Giọng đọc,computer-n-d58b07.aac,Raw/voice,THAY-GI-computer-n-d58b07 GIONG-1040
+GI-computer-s-dcbec7,Giọng đọc,computer-s-dcbec7.aac,Raw/voice,GIONG-1040
+GI-corner-n-47172e,Giọng đọc,corner-n-47172e.aac,Raw/voice,GIONG-1040
+GI-corner-s-f94875,Giọng đọc,corner-s-f94875.aac,Raw/voice,GIONG-1040
+GI-could-you-say-that-again-g-bfe66b,Giọng đọc,could-you-say-that-again-g-bfe66b.aac,Raw/voice,GIONG-1040
+GI-could-you-say-that-again-n-9e8f47,Giọng đọc,could-you-say-that-again-n-9e8f47.aac,Raw/voice,GIONG-1040
+GI-could-you-say-that-again-s-dcdb65,Giọng đọc,could-you-say-that-again-s-dcdb65.aac,Raw/voice,GIONG-1040
+GI-couldja-say-that-again-g-f162a2,Giọng đọc,couldja-say-that-again-g-f162a2.aac,Raw/voice,GIONG-1040
+GI-couldja-say-that-again-n-21fd3f,Giọng đọc,couldja-say-that-again-n-21fd3f.aac,Raw/voice,GIONG-1040
+GI-country-n-867898,Giọng đọc,country-n-867898.aac,Raw/voice,THAY-GI-country-n-867898 GIONG-1040
+GI-country-s-a42ca1,Giọng đọc,country-s-a42ca1.aac,Raw/voice,GIONG-1040
+GI-cousin-n-da7c37,Giọng đọc,cousin-n-da7c37.aac,Raw/voice,GIONG-1040
+GI-cousin-s-730690,Giọng đọc,cousin-s-730690.aac,Raw/voice,GIONG-1040
+GI-d-you-wanna-come-with-us-g-31a084,Giọng đọc,d-you-wanna-come-with-us-g-31a084.aac,Raw/voice,GIONG-1040
+GI-d-you-wanna-come-with-us-n-2e4b23,Giọng đọc,d-you-wanna-come-with-us-n-2e4b23.aac,Raw/voice,GIONG-1040
+GI-da-nang-is-a-big-city-n-f4789f,Giọng đọc,da-nang-is-a-big-city-n-f4789f.aac,Raw/voice,GIONG-1040
+GI-deadline-n-e89eac,Giọng đọc,deadline-n-e89eac.aac,Raw/voice,GIONG-1040
+GI-deadline-s-c63a8a,Giọng đọc,deadline-s-c63a8a.aac,Raw/voice,GIONG-1040
+GI-delicious-n-dde5fc,Giọng đọc,delicious-n-dde5fc.aac,Raw/voice,GIONG-1040
+GI-delicious-s-e94639,Giọng đọc,delicious-s-e94639.aac,Raw/voice,GIONG-1040
+GI-did-you-eat-yet-g-8889a5,Giọng đọc,did-you-eat-yet-g-8889a5.aac,Raw/voice,GIONG-1040
+GI-did-you-eat-yet-n-47e5c6,Giọng đọc,did-you-eat-yet-n-47e5c6.aac,Raw/voice,GIONG-1040
+GI-did-you-eat-yet-s-ebd171,Giọng đọc,did-you-eat-yet-s-ebd171.aac,Raw/voice,GIONG-1040
+GI-didja-eat-yet-g-3d255a,Giọng đọc,didja-eat-yet-g-3d255a.aac,Raw/voice,GIONG-1040
+GI-didja-eat-yet-n-88e4dc,Giọng đọc,didja-eat-yet-n-88e4dc.aac,Raw/voice,GIONG-1040
+GI-do-not-be-late-n-fe6a0b,Giọng đọc,do-not-be-late-n-fe6a0b.aac,Raw/voice,GIONG-1040
+GI-do-not-forget-your-keys-g-c98e90,Giọng đọc,do-not-forget-your-keys-g-c98e90.aac,Raw/voice,GIONG-1040
+GI-do-not-forget-your-keys-n-aae108,Giọng đọc,do-not-forget-your-keys-n-aae108.aac,Raw/voice,GIONG-1040
+GI-do-not-forget-your-keys-s-93085f,Giọng đọc,do-not-forget-your-keys-s-93085f.aac,Raw/voice,GIONG-1040
+GI-do-you-have-a-brother-n-56b805,Giọng đọc,do-you-have-a-brother-n-56b805.aac,Raw/voice,THAY-GI-do-you-have-a-brother-n-56b805 GIONG-1040
+GI-do-you-have-a-brother-s-e06f31,Giọng đọc,do-you-have-a-brother-s-e06f31.aac,Raw/voice,GIONG-1040
+GI-do-you-have-it-in-blue-n-4bbb4a,Giọng đọc,do-you-have-it-in-blue-n-4bbb4a.aac,Raw/voice,THAY-GI-do-you-have-it-in-blue-n-4bbb4a GIONG-1040
+GI-do-you-have-it-in-blue-s-39bc15,Giọng đọc,do-you-have-it-in-blue-s-39bc15.aac,Raw/voice,GIONG-1040
+GI-do-you-need-a-bag-n-5d52b7,Giọng đọc,do-you-need-a-bag-n-5d52b7.aac,Raw/voice,GIONG-1040
+GI-do-you-play-any-sports-n-57e444,Giọng đọc,do-you-play-any-sports-n-57e444.aac,Raw/voice,GIONG-1040
+GI-do-you-want-milk-in-your-cof-n-158a97,Giọng đọc,do-you-want-milk-in-your-cof-n-158a97.aac,Raw/voice,GIONG-1040
+GI-do-you-want-milk-in-your-cof-s-99b7a5,Giọng đọc,do-you-want-milk-in-your-cof-s-99b7a5.aac,Raw/voice,GIONG-1040
+GI-do-you-want-to-come-with-us-g-4185db,Giọng đọc,do-you-want-to-come-with-us-g-4185db.aac,Raw/voice,GIONG-1040
+GI-do-you-want-to-come-with-us-n-a31dc0,Giọng đọc,do-you-want-to-come-with-us-n-a31dc0.aac,Raw/voice,GIONG-1040
+GI-do-you-want-to-come-with-us-s-1dcfc3,Giọng đọc,do-you-want-to-come-with-us-s-1dcfc3.aac,Raw/voice,GIONG-1040
+GI-doctor-n-df94ce,Giọng đọc,doctor-n-df94ce.aac,Raw/voice,THAY-GI-doctor-n-df94ce GIONG-1040
+GI-doctor-s-ab3c50,Giọng đọc,doctor-s-ab3c50.aac,Raw/voice,GIONG-1040
+GI-don-forget-yer-keys-g-752829,Giọng đọc,don-forget-yer-keys-g-752829.aac,Raw/voice,GIONG-1040
+GI-don-forget-yer-keys-n-ca44ee,Giọng đọc,don-forget-yer-keys-n-ca44ee.aac,Raw/voice,GIONG-1040
+GI-dress-n-48432b,Giọng đọc,dress-n-48432b.aac,Raw/voice,THAY-GI-dress-n-48432b GIONG-1040
+GI-dress-s-8f3877,Giọng đọc,dress-s-8f3877.aac,Raw/voice,GIONG-1040
+GI-eat-more-vegetables-n-85003c,Giọng đọc,eat-more-vegetables-n-85003c.aac,Raw/voice,GIONG-1040
+GI-email-n-ef263c,Giọng đọc,email-n-ef263c.aac,Raw/voice,GIONG-1040
+GI-email-s-db28ad,Giọng đọc,email-s-db28ad.aac,Raw/voice,GIONG-1040
+GI-engineer-n-126a91,Giọng đọc,engineer-n-126a91.aac,Raw/voice,GIONG-1040
+GI-engineer-s-d1cdd7,Giọng đọc,engineer-s-d1cdd7.aac,Raw/voice,GIONG-1040
+GI-every-day-n-71ab54,Giọng đọc,every-day-n-71ab54.aac,Raw/voice,GIONG-1040
+GI-every-day-s-da7929,Giọng đọc,every-day-s-da7929.aac,Raw/voice,GIONG-1040
+GI-expensive-n-4acfd7,Giọng đọc,expensive-n-4acfd7.aac,Raw/voice,GIONG-1040
+GI-expensive-s-d2f105,Giọng đọc,expensive-s-d2f105.aac,Raw/voice,GIONG-1040
+GI-eyes-n-e3c0b1,Giọng đọc,eyes-n-e3c0b1.aac,Raw/voice,GIONG-1040
+GI-eyes-s-a78e70,Giọng đọc,eyes-s-a78e70.aac,Raw/voice,GIONG-1040
+GI-farmer-n-749562,Giọng đọc,farmer-n-749562.aac,Raw/voice,THAY-GI-farmer-n-749562 GIONG-1040
+GI-farmer-s-30d5a8,Giọng đọc,farmer-s-30d5a8.aac,Raw/voice,GIONG-1040
+GI-father-n-5659e0,Giọng đọc,father-n-5659e0.aac,Raw/voice,THAY-GI-father-n-5659e0 GIONG-1040
+GI-father-s-79bb06,Giọng đọc,father-s-79bb06.aac,Raw/voice,GIONG-1040
+GI-favorite-n-f19fc3,Giọng đọc,favorite-n-f19fc3.aac,Raw/voice,GIONG-1040
+GI-favorite-s-d9d842,Giọng đọc,favorite-s-d9d842.aac,Raw/voice,GIONG-1040
+GI-fever-n-e3a97c,Giọng đọc,fever-n-e3a97c.aac,Raw/voice,GIONG-1040
+GI-fever-s-dc1f6c,Giọng đọc,fever-s-dc1f6c.aac,Raw/voice,GIONG-1040
+GI-fine-n-ff9546,Giọng đọc,fine-n-ff9546.aac,Raw/voice,THAY-GI-fine-n-ff9546 GIONG-1040
+GI-fine-s-fdd512,Giọng đọc,fine-s-fdd512.aac,Raw/voice,GIONG-1040
+GI-fish-n-216001,Giọng đọc,fish-n-216001.aac,Raw/voice,GIONG-1040
+GI-fish-s-868832,Giọng đọc,fish-s-868832.aac,Raw/voice,GIONG-1040
+GI-flight-n-f7ef43,Giọng đọc,flight-n-f7ef43.aac,Raw/voice,GIONG-1040
+GI-flight-s-430fc2,Giọng đọc,flight-s-430fc2.aac,Raw/voice,GIONG-1040
+GI-football-is-popular-n-85acac,Giọng đọc,football-is-popular-n-85acac.aac,Raw/voice,GIONG-1040
+GI-football-n-86bfca,Giọng đọc,football-n-86bfca.aac,Raw/voice,THAY-GI-football-n-86bfca GIONG-1040
+GI-football-s-d767ad,Giọng đọc,football-s-d767ad.aac,Raw/voice,GIONG-1040
+GI-fresh-n-9e3549,Giọng đọc,fresh-n-9e3549.aac,Raw/voice,GIONG-1040
+GI-fresh-s-7a7b95,Giọng đọc,fresh-s-7a7b95.aac,Raw/voice,GIONG-1040
+GI-friday-n-dfd6e2,Giọng đọc,friday-n-dfd6e2.aac,Raw/voice,THAY-GI-friday-n-dfd6e2 GIONG-1040
+GI-friday-s-6cfc25,Giọng đọc,friday-s-6cfc25.aac,Raw/voice,GIONG-1040
+GI-friend-n-b1ab44,Giọng đọc,friend-n-b1ab44.aac,Raw/voice,GIONG-1040
+GI-friend-s-219df1,Giọng đọc,friend-s-219df1.aac,Raw/voice,GIONG-1040
+GI-from-n-564b46,Giọng đọc,from-n-564b46.aac,Raw/voice,THAY-GI-from-n-564b46 GIONG-1040
+GI-from-s-f3a6ef,Giọng đọc,from-s-f3a6ef.aac,Raw/voice,GIONG-1040
+GI-get-some-rest-and-you-will-b-n-f7a06f,Giọng đọc,get-some-rest-and-you-will-b-n-f7a06f.aac,Raw/voice,GIONG-1040
+GI-get-some-rest-and-you-will-b-s-6e5d40,Giọng đọc,get-some-rest-and-you-will-b-s-6e5d40.aac,Raw/voice,GIONG-1040
+GI-gimme-a-minute-please-g-681358,Giọng đọc,gimme-a-minute-please-g-681358.aac,Raw/voice,GIONG-1040
+GI-gimme-a-minute-please-n-0c3e77,Giọng đọc,gimme-a-minute-please-n-0c3e77.aac,Raw/voice,GIONG-1040
+GI-give-me-a-minute-please-g-6a7b26,Giọng đọc,give-me-a-minute-please-g-6a7b26.aac,Raw/voice,GIONG-1040
+GI-give-me-a-minute-please-n-f4619e,Giọng đọc,give-me-a-minute-please-n-f4619e.aac,Raw/voice,GIONG-1040
+GI-give-me-a-minute-please-s-903ca2,Giọng đọc,give-me-a-minute-please-s-903ca2.aac,Raw/voice,GIONG-1040
+GI-go-straight-ahead-n-0c9b9c,Giọng đọc,go-straight-ahead-n-0c9b9c.aac,Raw/voice,GIONG-1040
+GI-go-straight-and-turn-left-n-b2c0c2,Giọng đọc,go-straight-and-turn-left-n-b2c0c2.aac,Raw/voice,THAY-GI-go-straight-and-turn-left-n-b2c0c2 GIONG-1040
+GI-go-straight-and-turn-left-s-9591ee,Giọng đọc,go-straight-and-turn-left-s-9591ee.aac,Raw/voice,GIONG-1040
+GI-go-straight-and-turn-right-g-4fcab2,Giọng đọc,go-straight-and-turn-right-g-4fcab2.aac,Raw/voice,GIONG-1040
+GI-go-straight-and-turn-right-n-017bab,Giọng đọc,go-straight-and-turn-right-n-017bab.aac,Raw/voice,GIONG-1040
+GI-go-straight-and-turn-right-s-86bad3,Giọng đọc,go-straight-and-turn-right-s-86bad3.aac,Raw/voice,GIONG-1040
+GI-go-straight-n-turn-right-g-293283,Giọng đọc,go-straight-n-turn-right-g-293283.aac,Raw/voice,GIONG-1040
+GI-go-straight-n-turn-right-n-bbfdf0,Giọng đọc,go-straight-n-turn-right-n-bbfdf0.aac,Raw/voice,GIONG-1040
+GI-good-afternoon-everyone-n-89b93b,Giọng đọc,good-afternoon-everyone-n-89b93b.aac,Raw/voice,GIONG-1040
+GI-good-afternoon-n-e810ad,Giọng đọc,good-afternoon-n-e810ad.aac,Raw/voice,GIONG-1040
+GI-good-afternoon-s-fef18a,Giọng đọc,good-afternoon-s-fef18a.aac,Raw/voice,GIONG-1040
+GI-good-evening-everyone-n-6b6fbb,Giọng đọc,good-evening-everyone-n-6b6fbb.aac,Raw/voice,THAY-GI-good-evening-everyone-n-6b6fbb GIONG-1040
+GI-good-evening-everyone-s-1cfc76,Giọng đọc,good-evening-everyone-s-1cfc76.aac,Raw/voice,GIONG-1040
+GI-good-evening-n-f5b0ec,Giọng đọc,good-evening-n-f5b0ec.aac,Raw/voice,THAY-GI-good-evening-n-f5b0ec GIONG-1040
+GI-good-evening-s-6be2dd,Giọng đọc,good-evening-s-6be2dd.aac,Raw/voice,GIONG-1040
+GI-good-evening-sir-n-82b234,Giọng đọc,good-evening-sir-n-82b234.aac,Raw/voice,GIONG-1040
+GI-good-morning-mr-nam-n-2243d0,Giọng đọc,good-morning-mr-nam-n-2243d0.aac,Raw/voice,THAY-GI-good-morning-mr-nam-n-2243d0 GIONG-1040
+GI-good-morning-mr-nam-s-8734d1,Giọng đọc,good-morning-mr-nam-s-8734d1.aac,Raw/voice,GIONG-1040
+GI-good-morning-n-c1a55d,Giọng đọc,good-morning-n-c1a55d.aac,Raw/voice,THAY-GI-good-morning-n-c1a55d GIONG-1040
+GI-good-morning-s-f91a74,Giọng đọc,good-morning-s-f91a74.aac,Raw/voice,GIONG-1040
+GI-good-morning-teacher-n-874005,Giọng đọc,good-morning-teacher-n-874005.aac,Raw/voice,GIONG-1040
+GI-good-night-and-sleep-well-n-38f144,Giọng đọc,good-night-and-sleep-well-n-38f144.aac,Raw/voice,THAY-GI-good-night-and-sleep-well-n-38f144 GIONG-1040
+GI-good-night-mom-n-0e96ab,Giọng đọc,good-night-mom-n-0e96ab.aac,Raw/voice,GIONG-1040
+GI-good-night-n-61ab23,Giọng đọc,good-night-n-61ab23.aac,Raw/voice,GIONG-1040
+GI-good-night-s-32c384,Giọng đọc,good-night-s-32c384.aac,Raw/voice,GIONG-1040
+GI-goodbye-have-a-nice-day-n-9a66e8,Giọng đọc,goodbye-have-a-nice-day-n-9a66e8.aac,Raw/voice,GIONG-1040
+GI-goodbye-have-a-nice-day-s-4d2345,Giọng đọc,goodbye-have-a-nice-day-s-4d2345.aac,Raw/voice,GIONG-1040
+GI-goodbye-n-eaf668,Giọng đọc,goodbye-n-eaf668.aac,Raw/voice,GIONG-1040
+GI-goodbye-s-0390dd,Giọng đọc,goodbye-s-0390dd.aac,Raw/voice,GIONG-1040
+GI-goodbye-see-you-n-5dc809,Giọng đọc,goodbye-see-you-n-5dc809.aac,Raw/voice,GIONG-1040
+GI-grandfather-n-916986,Giọng đọc,grandfather-n-916986.aac,Raw/voice,THAY-GI-grandfather-n-916986 GIONG-1040
+GI-grandfather-s-48485a,Giọng đọc,grandfather-s-48485a.aac,Raw/voice,GIONG-1040
+GI-grandmother-n-004b49,Giọng đọc,grandmother-n-004b49.aac,Raw/voice,THAY-GI-grandmother-n-004b49 GIONG-1040
+GI-grandmother-s-4e6c33,Giọng đọc,grandmother-s-4e6c33.aac,Raw/voice,GIONG-1040
+GI-great-n-db450d,Giọng đọc,great-n-db450d.aac,Raw/voice,THAY-GI-great-n-db450d GIONG-1040
+GI-great-s-b6f11e,Giọng đọc,great-s-b6f11e.aac,Raw/voice,GIONG-1040
+GI-green-n-0ed509,Giọng đọc,green-n-0ed509.aac,Raw/voice,GIONG-1040
+GI-green-s-59e725,Giọng đọc,green-s-59e725.aac,Raw/voice,GIONG-1040
+GI-hair-n-4b0323,Giọng đọc,hair-n-4b0323.aac,Raw/voice,GIONG-1040
+GI-hair-s-854c77,Giọng đọc,hair-s-854c77.aac,Raw/voice,GIONG-1040
+GI-half-n-86aa53,Giọng đọc,half-n-86aa53.aac,Raw/voice,GIONG-1040
+GI-half-s-a7ca6e,Giọng đọc,half-s-a7ca6e.aac,Raw/voice,GIONG-1040
+GI-happy-n-0dfb4d,Giọng đọc,happy-n-0dfb4d.aac,Raw/voice,GIONG-1040
+GI-happy-new-year-n-d719e5,Giọng đọc,happy-new-year-n-d719e5.aac,Raw/voice,GIONG-1040
+GI-happy-s-a1bb8a,Giọng đọc,happy-s-a1bb8a.aac,Raw/voice,GIONG-1040
+GI-hat-n-e5907f,Giọng đọc,hat-n-e5907f.aac,Raw/voice,GIONG-1040
+GI-hat-s-35a10b,Giọng đọc,hat-s-35a10b.aac,Raw/voice,GIONG-1040
+GI-have-a-nice-weekend-n-451fb2,Giọng đọc,have-a-nice-weekend-n-451fb2.aac,Raw/voice,GIONG-1040
+GI-he-did-not-answer-the-phone-n-352cc2,Giọng đọc,he-did-not-answer-the-phone-n-352cc2.aac,Raw/voice,THAY-GI-he-did-not-answer-the-phone-n-352cc2 GIONG-1040
+GI-he-did-not-answer-the-phone-s-77ae15,Giọng đọc,he-did-not-answer-the-phone-s-77ae15.aac,Raw/voice,GIONG-1040
+GI-he-does-not-eat-meat-n-4682ce,Giọng đọc,he-does-not-eat-meat-n-4682ce.aac,Raw/voice,GIONG-1040
+GI-he-has-brown-eyes-n-b14ef2,Giọng đọc,he-has-brown-eyes-n-b14ef2.aac,Raw/voice,GIONG-1040
+GI-he-is-an-engineer-n-d94b0b,Giọng đọc,he-is-an-engineer-n-d94b0b.aac,Raw/voice,GIONG-1040
+GI-he-is-from-a-small-village-n-85a0ef,Giọng đọc,he-is-from-a-small-village-n-85a0ef.aac,Raw/voice,GIONG-1040
+GI-he-is-from-a-small-village-s-2f81c3,Giọng đọc,he-is-from-a-small-village-s-2f81c3.aac,Raw/voice,GIONG-1040
+GI-he-is-tired-n-5be103,Giọng đọc,he-is-tired-n-5be103.aac,Raw/voice,GIONG-1040
+GI-he-is-very-tall-n-23e43c,Giọng đọc,he-is-very-tall-n-23e43c.aac,Raw/voice,GIONG-1040
+GI-he-rides-his-motorbike-to-sc-n-0fdaae,Giọng đọc,he-rides-his-motorbike-to-sc-n-0fdaae.aac,Raw/voice,GIONG-1040
+GI-he-runs-in-the-park-n-7e4e05,Giọng đọc,he-runs-in-the-park-n-7e4e05.aac,Raw/voice,GIONG-1040
+GI-he-used-to-live-here-g-32ff50,Giọng đọc,he-used-to-live-here-g-32ff50.aac,Raw/voice,GIONG-1040
+GI-he-used-to-live-here-n-b46111,Giọng đọc,he-used-to-live-here-n-b46111.aac,Raw/voice,GIONG-1040
+GI-he-used-to-live-here-s-04646c,Giọng đọc,he-used-to-live-here-s-04646c.aac,Raw/voice,GIONG-1040
+GI-he-useta-live-here-g-b8bd6d,Giọng đọc,he-useta-live-here-g-b8bd6d.aac,Raw/voice,GIONG-1040
+GI-he-useta-live-here-n-b3e04a,Giọng đọc,he-useta-live-here-n-b3e04a.aac,Raw/voice,GIONG-1040
+GI-he-wears-a-white-shirt-n-c13b57,Giọng đọc,he-wears-a-white-shirt-n-c13b57.aac,Raw/voice,GIONG-1040
+GI-head-n-7ef3bb,Giọng đọc,head-n-7ef3bb.aac,Raw/voice,THAY-GI-head-n-7ef3bb GIONG-1040
+GI-head-s-75071e,Giọng đọc,head-s-75071e.aac,Raw/voice,GIONG-1040
+GI-headache-n-9ea461,Giọng đọc,headache-n-9ea461.aac,Raw/voice,THAY-GI-headache-n-9ea461 GIONG-1040
+GI-headache-s-76e47a,Giọng đọc,headache-s-76e47a.aac,Raw/voice,GIONG-1040
+GI-healthy-n-bf5fc0,Giọng đọc,healthy-n-bf5fc0.aac,Raw/voice,GIONG-1040
+GI-healthy-s-dfc836,Giọng đọc,healthy-s-dfc836.aac,Raw/voice,GIONG-1040
+GI-hello-how-are-you-n-4d1248,Giọng đọc,hello-how-are-you-n-4d1248.aac,Raw/voice,GIONG-1040
+GI-hello-lan-n-dd7a4a,Giọng đọc,hello-lan-n-dd7a4a.aac,Raw/voice,GIONG-1040
+GI-hello-n-c072be,Giọng đọc,hello-n-c072be.aac,Raw/voice,THAY-GI-hello-n-c072be GIONG-1040
+GI-hello-s-64e527,Giọng đọc,hello-s-64e527.aac,Raw/voice,THAY-GI-hello-s-64e527 GIONG-1040
+GI-her-aunt-lives-near-us-n-6e78d8,Giọng đọc,her-aunt-lives-near-us-n-6e78d8.aac,Raw/voice,THAY-GI-her-aunt-lives-near-us-n-6e78d8 GIONG-1040
+GI-her-aunt-lives-near-us-s-9304e2,Giọng đọc,her-aunt-lives-near-us-s-9304e2.aac,Raw/voice,GIONG-1040
+GI-her-hair-is-black-n-aeee7c,Giọng đọc,her-hair-is-black-n-aeee7c.aac,Raw/voice,GIONG-1040
+GI-here-is-the-menu-n-c0a65b,Giọng đọc,here-is-the-menu-n-c0a65b.aac,Raw/voice,GIONG-1040
+GI-here-is-your-change-n-405078,Giọng đọc,here-is-your-change-n-405078.aac,Raw/voice,GIONG-1040
+GI-here-is-your-key-n-7829ba,Giọng đọc,here-is-your-key-n-7829ba.aac,Raw/voice,GIONG-1040
+GI-his-stomach-is-full-n-7665b1,Giọng đọc,his-stomach-is-full-n-7665b1.aac,Raw/voice,GIONG-1040
+GI-homework-n-82f750,Giọng đọc,homework-n-82f750.aac,Raw/voice,GIONG-1040
+GI-homework-s-0cdd38,Giọng đọc,homework-s-0cdd38.aac,Raw/voice,GIONG-1040
+GI-hospital-n-94e942,Giọng đọc,hospital-n-94e942.aac,Raw/voice,THAY-GI-hospital-n-94e942 GIONG-1040
+GI-hospital-s-fefa61,Giọng đọc,hospital-s-fefa61.aac,Raw/voice,GIONG-1040
+GI-hot-n-f215eb,Giọng đọc,hot-n-f215eb.aac,Raw/voice,GIONG-1040
+GI-hot-s-94a256,Giọng đọc,hot-s-94a256.aac,Raw/voice,GIONG-1040
+GI-hotel-n-071039,Giọng đọc,hotel-n-071039.aac,Raw/voice,THAY-GI-hotel-n-071039 GIONG-1040
+GI-hotel-s-06cdd4,Giọng đọc,hotel-s-06cdd4.aac,Raw/voice,GIONG-1040
+GI-hour-n-874924,Giọng đọc,hour-n-874924.aac,Raw/voice,THAY-GI-hour-n-874924 GIONG-1040
+GI-hour-s-2fc50b,Giọng đọc,hour-s-2fc50b.aac,Raw/voice,GIONG-1040
+GI-house-n-4fdd8a,Giọng đọc,house-n-4fdd8a.aac,Raw/voice,THAY-GI-house-n-4fdd8a GIONG-1040
+GI-house-s-307455,Giọng đọc,house-s-307455.aac,Raw/voice,GIONG-1040
+GI-how-are-you-today-n-f0f123,Giọng đọc,how-are-you-today-n-f0f123.aac,Raw/voice,GIONG-1040
+GI-how-can-i-get-to-the-station-n-ad668e,Giọng đọc,how-can-i-get-to-the-station-n-ad668e.aac,Raw/voice,GIONG-1040
+GI-how-do-you-spell-it-n-5f0622,Giọng đọc,how-do-you-spell-it-n-5f0622.aac,Raw/voice,GIONG-1040
+GI-how-is-it-going-g-001706,Giọng đọc,how-is-it-going-g-001706.aac,Raw/voice,GIONG-1040
+GI-how-is-it-going-n-afaf2c,Giọng đọc,how-is-it-going-n-afaf2c.aac,Raw/voice,GIONG-1040
+GI-how-is-it-going-s-1d16b4,Giọng đọc,how-is-it-going-s-1d16b4.aac,Raw/voice,GIONG-1040
+GI-how-many-books-do-you-have-n-6643db,Giọng đọc,how-many-books-do-you-have-n-6643db.aac,Raw/voice,GIONG-1040
+GI-how-much-are-these-oranges-n-987820,Giọng đọc,how-much-are-these-oranges-n-987820.aac,Raw/voice,THAY-GI-how-much-are-these-oranges-n-987820 GIONG-1040
+GI-how-much-are-these-oranges-s-e141e2,Giọng đọc,how-much-are-these-oranges-s-e141e2.aac,Raw/voice,GIONG-1040
+GI-how-much-d-i-owe-ya-g-79751d,Giọng đọc,how-much-d-i-owe-ya-g-79751d.aac,Raw/voice,GIONG-1040
+GI-how-much-d-i-owe-ya-n-db9336,Giọng đọc,how-much-d-i-owe-ya-n-db9336.aac,Raw/voice,GIONG-1040
+GI-how-much-do-i-owe-you-g-b6d74f,Giọng đọc,how-much-do-i-owe-you-g-b6d74f.aac,Raw/voice,GIONG-1040
+GI-how-much-do-i-owe-you-n-32bb3e,Giọng đọc,how-much-do-i-owe-you-n-32bb3e.aac,Raw/voice,GIONG-1040
+GI-how-much-do-i-owe-you-s-b809f8,Giọng đọc,how-much-do-i-owe-you-s-b809f8.aac,Raw/voice,GIONG-1040
+GI-how-much-is-a-room-per-night-n-39032d,Giọng đọc,how-much-is-a-room-per-night-n-39032d.aac,Raw/voice,THAY-GI-how-much-is-a-room-per-night-n-39032d GIONG-1040
+GI-how-much-is-a-room-per-night-s-3cd86c,Giọng đọc,how-much-is-a-room-per-night-s-3cd86c.aac,Raw/voice,GIONG-1040
+GI-how-much-is-this-n-955e7d,Giọng đọc,how-much-is-this-n-955e7d.aac,Raw/voice,GIONG-1040
+GI-how-old-are-you-n-a5eb08,Giọng đọc,how-old-are-you-n-a5eb08.aac,Raw/voice,GIONG-1040
+GI-how-s-it-goin-g-881a18,Giọng đọc,how-s-it-goin-g-881a18.aac,Raw/voice,GIONG-1040
+GI-how-s-it-goin-n-081d4e,Giọng đọc,how-s-it-goin-n-081d4e.aac,Raw/voice,GIONG-1040
+GI-hue-food-is-spicy-n-5326da,Giọng đọc,hue-food-is-spicy-n-5326da.aac,Raw/voice,GIONG-1040
+GI-hue-is-often-rainy-n-efc380,Giọng đọc,hue-is-often-rainy-n-efc380.aac,Raw/voice,GIONG-1040
+GI-hundred-n-83fbd2,Giọng đọc,hundred-n-83fbd2.aac,Raw/voice,THAY-GI-hundred-n-83fbd2 GIONG-1040
+GI-hundred-s-32502e,Giọng đọc,hundred-s-32502e.aac,Raw/voice,GIONG-1040
+GI-hungry-n-f3ee35,Giọng đọc,hungry-n-f3ee35.aac,Raw/voice,THAY-GI-hungry-n-f3ee35 GIONG-1040
+GI-hungry-s-7589bf,Giọng đọc,hungry-s-7589bf.aac,Raw/voice,GIONG-1040
+GI-i-agree-with-you-n-f44b8e,Giọng đọc,i-agree-with-you-n-f44b8e.aac,Raw/voice,GIONG-1040
+GI-i-am-a-little-tired-n-3dc3b3,Giọng đọc,i-am-a-little-tired-n-3dc3b3.aac,Raw/voice,GIONG-1040
+GI-i-am-a-teacher-n-89896f,Giọng đọc,i-am-a-teacher-n-89896f.aac,Raw/voice,THAY-GI-i-am-a-teacher-n-89896f GIONG-1040
+GI-i-am-a-teacher-s-a410e6,Giọng đọc,i-am-a-teacher-s-a410e6.aac,Raw/voice,GIONG-1040
+GI-i-am-busy-now-n-360ded,Giọng đọc,i-am-busy-now-n-360ded.aac,Raw/voice,GIONG-1040
+GI-i-am-fine-n-1a38a8,Giọng đọc,i-am-fine-n-1a38a8.aac,Raw/voice,GIONG-1040
+GI-i-am-fine-thank-you-n-e80f6a,Giọng đọc,i-am-fine-thank-you-n-e80f6a.aac,Raw/voice,THAY-GI-i-am-fine-thank-you-n-e80f6a GIONG-1040
+GI-i-am-fine-thank-you-s-874a40,Giọng đọc,i-am-fine-thank-you-s-874a40.aac,Raw/voice,GIONG-1040
+GI-i-am-from-hue-n-213045,Giọng đọc,i-am-from-hue-n-213045.aac,Raw/voice,GIONG-1040
+GI-i-am-from-vietnam-n-2acf3b,Giọng đọc,i-am-from-vietnam-n-2acf3b.aac,Raw/voice,THAY-GI-i-am-from-vietnam-n-2acf3b GIONG-1040
+GI-i-am-from-vietnam-s-1cf746,Giọng đọc,i-am-from-vietnam-s-1cf746.aac,Raw/voice,GIONG-1040
+GI-i-am-going-to-grab-a-coffee-g-3b6aac,Giọng đọc,i-am-going-to-grab-a-coffee-g-3b6aac.aac,Raw/voice,GIONG-1040
+GI-i-am-going-to-grab-a-coffee-n-6b802f,Giọng đọc,i-am-going-to-grab-a-coffee-n-6b802f.aac,Raw/voice,GIONG-1040
+GI-i-am-going-to-grab-a-coffee-s-eeac69,Giọng đọc,i-am-going-to-grab-a-coffee-s-eeac69.aac,Raw/voice,GIONG-1040
+GI-i-am-hungry-n-f63a8e,Giọng đọc,i-am-hungry-n-f63a8e.aac,Raw/voice,GIONG-1040
+GI-i-am-looking-for-a-shirt-n-c51bbf,Giọng đọc,i-am-looking-for-a-shirt-n-c51bbf.aac,Raw/voice,GIONG-1040
+GI-i-am-not-going-to-say-anythi-g-f68c74,Giọng đọc,i-am-not-going-to-say-anythi-g-f68c74.aac,Raw/voice,GIONG-1040
+GI-i-am-not-going-to-say-anythi-n-70c76b,Giọng đọc,i-am-not-going-to-say-anythi-n-70c76b.aac,Raw/voice,GIONG-1040
+GI-i-am-not-going-to-say-anythi-s-a23695,Giọng đọc,i-am-not-going-to-say-anythi-s-a23695.aac,Raw/voice,GIONG-1040
+GI-i-am-out-of-milk-g-7204a7,Giọng đọc,i-am-out-of-milk-g-7204a7.aac,Raw/voice,GIONG-1040
+GI-i-am-out-of-milk-n-7786c0,Giọng đọc,i-am-out-of-milk-n-7786c0.aac,Raw/voice,GIONG-1040
+GI-i-am-out-of-milk-s-bd567d,Giọng đọc,i-am-out-of-milk-s-bd567d.aac,Raw/voice,GIONG-1040
+GI-i-am-sorry-i-am-late-n-a7e314,Giọng đọc,i-am-sorry-i-am-late-n-a7e314.aac,Raw/voice,THAY-GI-i-am-sorry-i-am-late-n-a7e314 GIONG-1040
+GI-i-am-sorry-i-am-late-s-e2c55e,Giọng đọc,i-am-sorry-i-am-late-s-e2c55e.aac,Raw/voice,GIONG-1040
+GI-i-am-ten-minutes-late-n-b40a0b,Giọng đọc,i-am-ten-minutes-late-n-b40a0b.aac,Raw/voice,GIONG-1040
+GI-i-am-twenty-years-old-n-d17023,Giọng đọc,i-am-twenty-years-old-n-d17023.aac,Raw/voice,GIONG-1040
+GI-i-am-twenty-years-old-s-a5943d,Giọng đọc,i-am-twenty-years-old-s-a5943d.aac,Raw/voice,GIONG-1040
+GI-i-am-very-hungry-now-n-22379b,Giọng đọc,i-am-very-hungry-now-n-22379b.aac,Raw/voice,GIONG-1040
+GI-i-buy-fish-here-n-3df1b9,Giọng đọc,i-buy-fish-here-n-3df1b9.aac,Raw/voice,GIONG-1040
+GI-i-buy-fresh-bread-n-7e2723,Giọng đọc,i-buy-fresh-bread-n-7e2723.aac,Raw/voice,GIONG-1040
+GI-i-can-swim-n-cd7ee9,Giọng đọc,i-can-swim-n-cd7ee9.aac,Raw/voice,GIONG-1040
+GI-i-can-swim-very-well-n-4cf7c6,Giọng đọc,i-can-swim-very-well-n-4cf7c6.aac,Raw/voice,THAY-GI-i-can-swim-very-well-n-4cf7c6 GIONG-1040
+GI-i-can-swim-very-well-s-a56e57,Giọng đọc,i-can-swim-very-well-s-a56e57.aac,Raw/voice,GIONG-1040
+GI-i-could-not-find-it-g-051b60,Giọng đọc,i-could-not-find-it-g-051b60.aac,Raw/voice,GIONG-1040
+GI-i-could-not-find-it-n-b25f0d,Giọng đọc,i-could-not-find-it-n-b25f0d.aac,Raw/voice,GIONG-1040
+GI-i-could-not-find-it-s-8662d0,Giọng đọc,i-could-not-find-it-s-8662d0.aac,Raw/voice,GIONG-1040
+GI-i-couldn-find-it-g-26c022,Giọng đọc,i-couldn-find-it-g-26c022.aac,Raw/voice,GIONG-1040
+GI-i-couldn-find-it-n-139dd4,Giọng đọc,i-couldn-find-it-n-139dd4.aac,Raw/voice,GIONG-1040
+GI-i-do-my-homework-n-9a47f7,Giọng đọc,i-do-my-homework-n-9a47f7.aac,Raw/voice,GIONG-1040
+GI-i-do-not-have-enough-money-n-273fba,Giọng đọc,i-do-not-have-enough-money-n-273fba.aac,Raw/voice,THAY-GI-i-do-not-have-enough-money-n-273fba GIONG-1040
+GI-i-do-not-have-enough-money-s-ed0915,Giọng đọc,i-do-not-have-enough-money-s-ed0915.aac,Raw/voice,GIONG-1040
+GI-i-do-not-know-where-he-is-g-6e464c,Giọng đọc,i-do-not-know-where-he-is-g-6e464c.aac,Raw/voice,GIONG-1040
+GI-i-do-not-know-where-he-is-n-53eea8,Giọng đọc,i-do-not-know-where-he-is-n-53eea8.aac,Raw/voice,GIONG-1040
+GI-i-do-not-know-where-he-is-s-e9a563,Giọng đọc,i-do-not-know-where-he-is-s-e9a563.aac,Raw/voice,GIONG-1040
+GI-i-do-not-like-spicy-food-n-3a366d,Giọng đọc,i-do-not-like-spicy-food-n-3a366d.aac,Raw/voice,THAY-GI-i-do-not-like-spicy-food-n-3a366d GIONG-1040
+GI-i-do-not-like-spicy-food-s-737b45,Giọng đọc,i-do-not-like-spicy-food-s-737b45.aac,Raw/voice,GIONG-1040
+GI-i-do-not-understand-this-les-n-ad47a1,Giọng đọc,i-do-not-understand-this-les-n-ad47a1.aac,Raw/voice,GIONG-1040
+GI-i-do-not-understand-this-les-s-ab326d,Giọng đọc,i-do-not-understand-this-les-s-ab326d.aac,Raw/voice,GIONG-1040
+GI-i-do-not-work-on-sunday-n-c08fd2,Giọng đọc,i-do-not-work-on-sunday-n-c08fd2.aac,Raw/voice,GIONG-1040
+GI-i-drink-coffee-every-morning-n-934dba,Giọng đọc,i-drink-coffee-every-morning-n-934dba.aac,Raw/voice,THAY-GI-i-drink-coffee-every-morning-n-934dba GIONG-1040
+GI-i-drink-coffee-every-morning-s-511340,Giọng đọc,i-drink-coffee-every-morning-s-511340.aac,Raw/voice,GIONG-1040
+GI-i-drink-water-n-07e485,Giọng đọc,i-drink-water-n-07e485.aac,Raw/voice,GIONG-1040
+GI-i-dunno-where-he-is-g-beff7b,Giọng đọc,i-dunno-where-he-is-g-beff7b.aac,Raw/voice,GIONG-1040
+GI-i-dunno-where-he-is-n-bbd19d,Giọng đọc,i-dunno-where-he-is-n-bbd19d.aac,Raw/voice,GIONG-1040
+GI-i-eat-a-banana-n-68eea5,Giọng đọc,i-eat-a-banana-n-68eea5.aac,Raw/voice,GIONG-1040
+GI-i-eat-bread-for-breakfast-n-471626,Giọng đọc,i-eat-bread-for-breakfast-n-471626.aac,Raw/voice,GIONG-1040
+GI-i-feel-great-today-n-ab44d1,Giọng đọc,i-feel-great-today-n-ab44d1.aac,Raw/voice,GIONG-1040
+GI-i-feel-sick-today-n-41b83a,Giọng đọc,i-feel-sick-today-n-41b83a.aac,Raw/voice,THAY-GI-i-feel-sick-today-n-41b83a GIONG-1040
+GI-i-feel-sick-today-s-64c767,Giọng đọc,i-feel-sick-today-s-64c767.aac,Raw/voice,GIONG-1040
+GI-i-go-to-the-market-every-day-n-20e2a0,Giọng đọc,i-go-to-the-market-every-day-n-20e2a0.aac,Raw/voice,GIONG-1040
+GI-i-go-to-work-by-bus-n-e69a31,Giọng đọc,i-go-to-work-by-bus-n-e69a31.aac,Raw/voice,GIONG-1040
+GI-i-got-your-message-n-78ab72,Giọng đọc,i-got-your-message-n-78ab72.aac,Raw/voice,GIONG-1040
+GI-i-have-a-headache-n-df666f,Giọng đọc,i-have-a-headache-n-df666f.aac,Raw/voice,THAY-GI-i-have-a-headache-n-df666f GIONG-1040
+GI-i-have-a-headache-s-9de13d,Giọng đọc,i-have-a-headache-s-9de13d.aac,Raw/voice,GIONG-1040
+GI-i-have-a-reservation-n-d3a367,Giọng đọc,i-have-a-reservation-n-d3a367.aac,Raw/voice,GIONG-1040
+GI-i-have-an-appointment-n-83d73c,Giọng đọc,i-have-an-appointment-n-83d73c.aac,Raw/voice,GIONG-1040
+GI-i-have-fifteen-pens-n-991f51,Giọng đọc,i-have-fifteen-pens-n-991f51.aac,Raw/voice,THAY-GI-i-have-fifteen-pens-n-991f51 GIONG-1040
+GI-i-have-fifteen-pens-s-941f6d,Giọng đọc,i-have-fifteen-pens-s-941f6d.aac,Raw/voice,GIONG-1040
+GI-i-have-got-to-go-now-g-22c4b9,Giọng đọc,i-have-got-to-go-now-g-22c4b9.aac,Raw/voice,GIONG-1040
+GI-i-have-got-to-go-now-n-39270f,Giọng đọc,i-have-got-to-go-now-n-39270f.aac,Raw/voice,GIONG-1040
+GI-i-have-got-to-go-now-s-85ba33,Giọng đọc,i-have-got-to-go-now-s-85ba33.aac,Raw/voice,GIONG-1040
+GI-i-have-no-money-n-edafe6,Giọng đọc,i-have-no-money-n-edafe6.aac,Raw/voice,GIONG-1040
+GI-i-have-one-brother-n-4def41,Giọng đọc,i-have-one-brother-n-4def41.aac,Raw/voice,GIONG-1040
+GI-i-have-three-books-n-ae74cd,Giọng đọc,i-have-three-books-n-ae74cd.aac,Raw/voice,GIONG-1040
+GI-i-like-cool-weather-n-6ce00c,Giọng đọc,i-like-cool-weather-n-6ce00c.aac,Raw/voice,THAY-GI-i-like-cool-weather-n-6ce00c GIONG-1040
+GI-i-like-cool-weather-s-03edd5,Giọng đọc,i-like-cool-weather-s-03edd5.aac,Raw/voice,GIONG-1040
+GI-i-like-green-n-87ddb1,Giọng đọc,i-like-green-n-87ddb1.aac,Raw/voice,GIONG-1040
+GI-i-like-mangoes-very-much-n-e0b3a1,Giọng đọc,i-like-mangoes-very-much-n-e0b3a1.aac,Raw/voice,GIONG-1040
+GI-i-like-winter-the-most-n-9f3998,Giọng đọc,i-like-winter-the-most-n-9f3998.aac,Raw/voice,GIONG-1040
+GI-i-live-in-hanoi-n-7e2ea0,Giọng đọc,i-live-in-hanoi-n-7e2ea0.aac,Raw/voice,GIONG-1040
+GI-i-ll-meetcha-at-the-station-g-ac321f,Giọng đọc,i-ll-meetcha-at-the-station-g-ac321f.aac,Raw/voice,GIONG-1040
+GI-i-ll-meetcha-at-the-station-n-c275cf,Giọng đọc,i-ll-meetcha-at-the-station-n-c275cf.aac,Raw/voice,GIONG-1040
+GI-i-lost-my-passport-n-8d70a6,Giọng đọc,i-lost-my-passport-n-8d70a6.aac,Raw/voice,GIONG-1040
+GI-i-love-music-n-7ea4f2,Giọng đọc,i-love-music-n-7ea4f2.aac,Raw/voice,GIONG-1040
+GI-i-love-my-family-n-dcc0cf,Giọng đọc,i-love-my-family-n-dcc0cf.aac,Raw/voice,THAY-GI-i-love-my-family-n-dcc0cf GIONG-1040
+GI-i-love-my-family-s-cbe2c0,Giọng đọc,i-love-my-family-s-cbe2c0.aac,Raw/voice,GIONG-1040
+GI-i-m-gonna-grab-a-coffee-g-7285e8,Giọng đọc,i-m-gonna-grab-a-coffee-g-7285e8.aac,Raw/voice,GIONG-1040
+GI-i-m-gonna-grab-a-coffee-n-d2d77e,Giọng đọc,i-m-gonna-grab-a-coffee-n-d2d77e.aac,Raw/voice,GIONG-1040
+GI-i-m-not-gonna-say-anything-g-cebd2b,Giọng đọc,i-m-not-gonna-say-anything-g-cebd2b.aac,Raw/voice,GIONG-1040
+GI-i-m-not-gonna-say-anything-n-2aaaa8,Giọng đọc,i-m-not-gonna-say-anything-n-2aaaa8.aac,Raw/voice,GIONG-1040
+GI-i-m-outta-milk-g-5531d7,Giọng đọc,i-m-outta-milk-g-5531d7.aac,Raw/voice,GIONG-1040
+GI-i-m-outta-milk-n-2d7607,Giọng đọc,i-m-outta-milk-n-2d7607.aac,Raw/voice,GIONG-1040
+GI-i-might-be-a-li-l-late-g-6c98ac,Giọng đọc,i-might-be-a-li-l-late-g-6c98ac.aac,Raw/voice,GIONG-1040
+GI-i-might-be-a-li-l-late-n-01bb1d,Giọng đọc,i-might-be-a-li-l-late-n-01bb1d.aac,Raw/voice,GIONG-1040
+GI-i-might-be-a-little-late-g-1e2429,Giọng đọc,i-might-be-a-little-late-g-1e2429.aac,Raw/voice,GIONG-1040
+GI-i-might-be-a-little-late-n-3a6d2f,Giọng đọc,i-might-be-a-little-late-n-3a6d2f.aac,Raw/voice,GIONG-1040
+GI-i-might-be-a-little-late-s-4aff7d,Giọng đọc,i-might-be-a-little-late-s-4aff7d.aac,Raw/voice,GIONG-1040
+GI-i-need-a-bag-n-bd73ba,Giọng đọc,i-need-a-bag-n-bd73ba.aac,Raw/voice,GIONG-1040
+GI-i-need-a-large-one-n-af4df7,Giọng đọc,i-need-a-large-one-n-af4df7.aac,Raw/voice,GIONG-1040
+GI-i-need-to-talk-to-you-g-3904db,Giọng đọc,i-need-to-talk-to-you-g-3904db.aac,Raw/voice,GIONG-1040
+GI-i-need-to-talk-to-you-n-89693c,Giọng đọc,i-need-to-talk-to-you-n-89693c.aac,Raw/voice,GIONG-1040
+GI-i-need-to-talk-to-you-s-51ebf7,Giọng đọc,i-need-to-talk-to-you-s-51ebf7.aac,Raw/voice,GIONG-1040
+GI-i-needa-talk-to-ya-g-b87295,Giọng đọc,i-needa-talk-to-ya-g-b87295.aac,Raw/voice,GIONG-1040
+GI-i-needa-talk-to-ya-n-2ba511,Giọng đọc,i-needa-talk-to-ya-n-2ba511.aac,Raw/voice,GIONG-1040
+GI-i-often-listen-to-music-at-n-n-2d790a,Giọng đọc,i-often-listen-to-music-at-n-n-2d790a.aac,Raw/voice,THAY-GI-i-often-listen-to-music-at-n-n-2d790a GIONG-1040
+GI-i-often-listen-to-music-at-n-s-c53285,Giọng đọc,i-often-listen-to-music-at-n-s-c53285.aac,Raw/voice,GIONG-1040
+GI-i-pay-in-cash-n-73409f,Giọng đọc,i-pay-in-cash-n-73409f.aac,Raw/voice,GIONG-1040
+GI-i-read-every-day-n-088c0e,Giọng đọc,i-read-every-day-n-088c0e.aac,Raw/voice,GIONG-1040
+GI-i-rest-on-sunday-n-a25c52,Giọng đọc,i-rest-on-sunday-n-a25c52.aac,Raw/voice,GIONG-1040
+GI-i-ride-a-motorbike-n-c114d4,Giọng đọc,i-ride-a-motorbike-n-c114d4.aac,Raw/voice,GIONG-1040
+GI-i-sleep-at-ten-n-455ae6,Giọng đọc,i-sleep-at-ten-n-455ae6.aac,Raw/voice,GIONG-1040
+GI-i-study-every-week-n-c43abf,Giọng đọc,i-study-every-week-n-c43abf.aac,Raw/voice,GIONG-1040
+GI-i-ve-gotta-go-now-g-103986,Giọng đọc,i-ve-gotta-go-now-g-103986.aac,Raw/voice,GIONG-1040
+GI-i-ve-gotta-go-now-n-84c78d,Giọng đọc,i-ve-gotta-go-now-n-84c78d.aac,Raw/voice,GIONG-1040
+GI-i-visit-my-grandparents-on-s-n-f92321,Giọng đọc,i-visit-my-grandparents-on-s-n-f92321.aac,Raw/voice,GIONG-1040
+GI-i-wait-for-one-hour-n-5b6acb,Giọng đọc,i-wait-for-one-hour-n-5b6acb.aac,Raw/voice,GIONG-1040
+GI-i-wake-up-at-six-n-9639e7,Giọng đọc,i-wake-up-at-six-n-9639e7.aac,Raw/voice,GIONG-1040
+GI-i-wake-up-early-n-16d1be,Giọng đọc,i-wake-up-early-n-16d1be.aac,Raw/voice,GIONG-1040
+GI-i-want-orange-juice-n-a9dbf7,Giọng đọc,i-want-orange-juice-n-a9dbf7.aac,Raw/voice,GIONG-1040
+GI-i-want-to-be-an-engineer-n-0ebf17,Giọng đọc,i-want-to-be-an-engineer-n-0ebf17.aac,Raw/voice,THAY-GI-i-want-to-be-an-engineer-n-0ebf17 GIONG-1040
+GI-i-want-to-be-an-engineer-s-5c6261,Giọng đọc,i-want-to-be-an-engineer-s-5c6261.aac,Raw/voice,GIONG-1040
+GI-i-want-to-buy-a-bag-n-f9394a,Giọng đọc,i-want-to-buy-a-bag-n-f9394a.aac,Raw/voice,GIONG-1040
+GI-i-want-to-buy-this-shirt-n-e354b1,Giọng đọc,i-want-to-buy-this-shirt-n-e354b1.aac,Raw/voice,GIONG-1040
+GI-i-want-to-make-an-appointmen-n-10cb30,Giọng đọc,i-want-to-make-an-appointmen-n-10cb30.aac,Raw/voice,GIONG-1040
+GI-i-will-check-my-schedule-n-39b1b7,Giọng đọc,i-will-check-my-schedule-n-39b1b7.aac,Raw/voice,THAY-GI-i-will-check-my-schedule-n-39b1b7 GIONG-1040
+GI-i-will-check-my-schedule-s-3efc37,Giọng đọc,i-will-check-my-schedule-s-3efc37.aac,Raw/voice,GIONG-1040
+GI-i-will-meet-you-at-the-stati-g-98147d,Giọng đọc,i-will-meet-you-at-the-stati-g-98147d.aac,Raw/voice,GIONG-1040
+GI-i-will-meet-you-at-the-stati-n-1405ef,Giọng đọc,i-will-meet-you-at-the-stati-n-1405ef.aac,Raw/voice,GIONG-1040
+GI-i-will-meet-you-at-the-stati-s-980a34,Giọng đọc,i-will-meet-you-at-the-stati-s-980a34.aac,Raw/voice,GIONG-1040
+GI-i-will-pay-in-cash-n-8253f2,Giọng đọc,i-will-pay-in-cash-n-8253f2.aac,Raw/voice,THAY-GI-i-will-pay-in-cash-n-8253f2 GIONG-1040
+GI-i-will-pay-in-cash-s-3a916f,Giọng đọc,i-will-pay-in-cash-s-3a916f.aac,Raw/voice,GIONG-1040
+GI-i-will-send-you-an-email-n-0df5af,Giọng đọc,i-will-send-you-an-email-n-0df5af.aac,Raw/voice,THAY-GI-i-will-send-you-an-email-n-0df5af GIONG-1040
+GI-i-will-send-you-an-email-s-5ea202,Giọng đọc,i-will-send-you-an-email-s-5ea202.aac,Raw/voice,GIONG-1040
+GI-i-will-take-the-green-one-n-4b1c0d,Giọng đọc,i-will-take-the-green-one-n-4b1c0d.aac,Raw/voice,GIONG-1040
+GI-i-work-at-the-post-office-n-6fbc91,Giọng đọc,i-work-at-the-post-office-n-6fbc91.aac,Raw/voice,GIONG-1040
+GI-i-work-from-home-n-fc375a,Giọng đọc,i-work-from-home-n-fc375a.aac,Raw/voice,GIONG-1040
+GI-i-work-in-an-office-n-83de9a,Giọng đọc,i-work-in-an-office-n-83de9a.aac,Raw/voice,GIONG-1040
+GI-i-would-have-helped-you-g-d9a3c5,Giọng đọc,i-would-have-helped-you-g-d9a3c5.aac,Raw/voice,GIONG-1040
+GI-i-would-have-helped-you-n-0a2688,Giọng đọc,i-would-have-helped-you-n-0a2688.aac,Raw/voice,GIONG-1040
+GI-i-would-have-helped-you-s-690611,Giọng đọc,i-would-have-helped-you-s-690611.aac,Raw/voice,GIONG-1040
+GI-i-would-like-a-bowl-of-pho-n-d70137,Giọng đọc,i-would-like-a-bowl-of-pho-n-d70137.aac,Raw/voice,THAY-GI-i-would-like-a-bowl-of-pho-n-d70137 GIONG-1040
+GI-i-would-like-a-bowl-of-pho-s-417adb,Giọng đọc,i-would-like-a-bowl-of-pho-s-417adb.aac,Raw/voice,GIONG-1040
+GI-i-woulda-helped-you-g-a05ae8,Giọng đọc,i-woulda-helped-you-g-a05ae8.aac,Raw/voice,GIONG-1040
+GI-i-woulda-helped-you-n-af12c2,Giọng đọc,i-woulda-helped-you-n-af12c2.aac,Raw/voice,GIONG-1040
+GI-is-he-at-home-g-5aefc1,Giọng đọc,is-he-at-home-g-5aefc1.aac,Raw/voice,GIONG-1040
+GI-is-he-at-home-n-af2740,Giọng đọc,is-he-at-home-n-af2740.aac,Raw/voice,GIONG-1040
+GI-is-he-at-home-s-819fe2,Giọng đọc,is-he-at-home-s-819fe2.aac,Raw/voice,GIONG-1040
+GI-is-it-far-from-here-n-901f75,Giọng đọc,is-it-far-from-here-n-901f75.aac,Raw/voice,THAY-GI-is-it-far-from-here-n-901f75 GIONG-1040
+GI-is-it-far-from-here-s-9149d6,Giọng đọc,is-it-far-from-here-s-9149d6.aac,Raw/voice,GIONG-1040
+GI-it-costs-one-hundred-dollars-n-f78c15,Giọng đọc,it-costs-one-hundred-dollars-n-f78c15.aac,Raw/voice,GIONG-1040
+GI-it-is-cold-at-night-n-021b87,Giọng đọc,it-is-cold-at-night-n-021b87.aac,Raw/voice,GIONG-1040
+GI-it-is-going-to-rain-n-d7291c,Giọng đọc,it-is-going-to-rain-n-d7291c.aac,Raw/voice,GIONG-1040
+GI-it-is-going-to-rain-s-292056,Giọng đọc,it-is-going-to-rain-s-292056.aac,Raw/voice,GIONG-1040
+GI-it-is-half-past-six-n-d5438f,Giọng đọc,it-is-half-past-six-n-d5438f.aac,Raw/voice,GIONG-1040
+GI-it-is-kind-of-cold-today-g-b4e9eb,Giọng đọc,it-is-kind-of-cold-today-g-b4e9eb.aac,Raw/voice,GIONG-1040
+GI-it-is-kind-of-cold-today-n-d65a55,Giọng đọc,it-is-kind-of-cold-today-n-d65a55.aac,Raw/voice,GIONG-1040
+GI-it-is-kind-of-cold-today-s-88ebcc,Giọng đọc,it-is-kind-of-cold-today-s-88ebcc.aac,Raw/voice,GIONG-1040
+GI-it-is-on-your-right-n-77a154,Giọng đọc,it-is-on-your-right-n-77a154.aac,Raw/voice,GIONG-1040
+GI-it-is-seven-o-clock-n-ac5207,Giọng đọc,it-is-seven-o-clock-n-ac5207.aac,Raw/voice,THAY-GI-it-is-seven-o-clock-n-ac5207 GIONG-1040
+GI-it-is-seven-o-clock-s-a2a6f7,Giọng đọc,it-is-seven-o-clock-s-a2a6f7.aac,Raw/voice,GIONG-1040
+GI-it-is-sunny-today-n-23fe6c,Giọng đọc,it-is-sunny-today-n-23fe6c.aac,Raw/voice,GIONG-1040
+GI-it-is-very-hot-today-n-b40d3b,Giọng đọc,it-is-very-hot-today-n-b40d3b.aac,Raw/voice,GIONG-1040
+GI-it-s-kinda-cold-today-g-6c876a,Giọng đọc,it-s-kinda-cold-today-g-6c876a.aac,Raw/voice,GIONG-1040
+GI-it-s-kinda-cold-today-n-463d0a,Giọng đọc,it-s-kinda-cold-today-n-463d0a.aac,Raw/voice,GIONG-1040
+GI-it-takes-half-an-hour-n-fc8a36,Giọng đọc,it-takes-half-an-hour-n-fc8a36.aac,Raw/voice,THAY-GI-it-takes-half-an-hour-n-fc8a36 GIONG-1040
+GI-it-takes-half-an-hour-s-68a0bf,Giọng đọc,it-takes-half-an-hour-s-68a0bf.aac,Raw/voice,GIONG-1040
+GI-izzy-at-home-g-fb9aea,Giọng đọc,izzy-at-home-g-fb9aea.aac,Raw/voice,GIONG-1040
+GI-izzy-at-home-n-bbae80,Giọng đọc,izzy-at-home-n-bbae80.aac,Raw/voice,GIONG-1040
+GI-juice-n-bcf105,Giọng đọc,juice-n-bcf105.aac,Raw/voice,GIONG-1040
+GI-juice-s-a44a0b,Giọng đọc,juice-s-a44a0b.aac,Raw/voice,GIONG-1040
+GI-keep-the-receipt-n-a2f0df,Giọng đọc,keep-the-receipt-n-a2f0df.aac,Raw/voice,GIONG-1040
+GI-key-n-46fd21,Giọng đọc,key-n-46fd21.aac,Raw/voice,GIONG-1040
+GI-key-s-fadbd4,Giọng đọc,key-s-fadbd4.aac,Raw/voice,GIONG-1040
+GI-kilo-n-d75d4e,Giọng đọc,kilo-n-d75d4e.aac,Raw/voice,THAY-GI-kilo-n-d75d4e GIONG-1040
+GI-kilo-s-4b2fd9,Giọng đọc,kilo-s-4b2fd9.aac,Raw/voice,GIONG-1040
+GI-kitchen-n-35f399,Giọng đọc,kitchen-n-35f399.aac,Raw/voice,THAY-GI-kitchen-n-35f399 GIONG-1040
+GI-kitchen-s-c87d1a,Giọng đọc,kitchen-s-c87d1a.aac,Raw/voice,GIONG-1040
+GI-large-n-17ccac,Giọng đọc,large-n-17ccac.aac,Raw/voice,GIONG-1040
+GI-large-s-6af09c,Giọng đọc,large-s-6af09c.aac,Raw/voice,GIONG-1040
+GI-late-n-9555f9,Giọng đọc,late-n-9555f9.aac,Raw/voice,GIONG-1040
+GI-late-s-a53ad4,Giọng đọc,late-s-a53ad4.aac,Raw/voice,GIONG-1040
+GI-left-n-1a7b6d,Giọng đọc,left-n-1a7b6d.aac,Raw/voice,THAY-GI-left-n-1a7b6d GIONG-1040
+GI-left-s-b07f66,Giọng đọc,left-s-b07f66.aac,Raw/voice,GIONG-1040
+GI-lemme-check-my-phone-g-f85d1c,Giọng đọc,lemme-check-my-phone-g-f85d1c.aac,Raw/voice,GIONG-1040
+GI-lemme-check-my-phone-n-11d731,Giọng đọc,lemme-check-my-phone-n-11d731.aac,Raw/voice,GIONG-1040
+GI-lesson-n-ea88d2,Giọng đọc,lesson-n-ea88d2.aac,Raw/voice,GIONG-1040
+GI-lesson-s-50bbca,Giọng đọc,lesson-s-50bbca.aac,Raw/voice,GIONG-1040
+GI-let-me-check-my-phone-g-ef58ee,Giọng đọc,let-me-check-my-phone-g-ef58ee.aac,Raw/voice,GIONG-1040
+GI-let-me-check-my-phone-n-d91182,Giọng đọc,let-me-check-my-phone-n-d91182.aac,Raw/voice,GIONG-1040
+GI-let-me-check-my-phone-s-04310f,Giọng đọc,let-me-check-my-phone-s-04310f.aac,Raw/voice,GIONG-1040
+GI-let-us-go-together-n-b2dafa,Giọng đọc,let-us-go-together-n-b2dafa.aac,Raw/voice,THAY-GI-let-us-go-together-n-b2dafa GIONG-1040
+GI-let-us-go-together-s-66820d,Giọng đọc,let-us-go-together-s-66820d.aac,Raw/voice,GIONG-1040
+GI-let-us-play-n-d66194,Giọng đọc,let-us-play-n-d66194.aac,Raw/voice,GIONG-1040
+GI-let-us-study-together-n-6859fd,Giọng đọc,let-us-study-together-n-6859fd.aac,Raw/voice,GIONG-1040
+GI-let-us-take-a-taxi-n-0601e3,Giọng đọc,let-us-take-a-taxi-n-0601e3.aac,Raw/voice,GIONG-1040
+GI-live-n-212966,Giọng đọc,live-n-212966.aac,Raw/voice,GIONG-1040
+GI-live-s-6b5ca1,Giọng đọc,live-s-6b5ca1.aac,Raw/voice,GIONG-1040
+GI-luggage-n-0d1709,Giọng đọc,luggage-n-0d1709.aac,Raw/voice,GIONG-1040
+GI-luggage-s-c41a16,Giọng đọc,luggage-s-c41a16.aac,Raw/voice,GIONG-1040
+GI-mango-n-a70dbc,Giọng đọc,mango-n-a70dbc.aac,Raw/voice,GIONG-1040
+GI-mango-s-ce388e,Giọng đọc,mango-s-ce388e.aac,Raw/voice,GIONG-1040
+GI-mangoes-are-sweet-n-764ede,Giọng đọc,mangoes-are-sweet-n-764ede.aac,Raw/voice,GIONG-1040
+GI-market-n-9721b6,Giọng đọc,market-n-9721b6.aac,Raw/voice,THAY-GI-market-n-9721b6 GIONG-1040
+GI-market-s-1c59b7,Giọng đọc,market-s-1c59b7.aac,Raw/voice,GIONG-1040
+GI-may-i-see-your-passport-n-5ea97a,Giọng đọc,may-i-see-your-passport-n-5ea97a.aac,Raw/voice,GIONG-1040
+GI-may-is-my-favorite-month-n-cfc094,Giọng đọc,may-is-my-favorite-month-n-cfc094.aac,Raw/voice,GIONG-1040
+GI-meat-n-9f2089,Giọng đọc,meat-n-9f2089.aac,Raw/voice,GIONG-1040
+GI-meat-s-c20061,Giọng đọc,meat-s-c20061.aac,Raw/voice,GIONG-1040
+GI-medicine-n-325c34,Giọng đọc,medicine-n-325c34.aac,Raw/voice,THAY-GI-medicine-n-325c34 GIONG-1040
+GI-medicine-s-57d0ec,Giọng đọc,medicine-s-57d0ec.aac,Raw/voice,GIONG-1040
+GI-meet-me-at-the-station-n-3a8ee6,Giọng đọc,meet-me-at-the-station-n-3a8ee6.aac,Raw/voice,GIONG-1040
+GI-meet-n-c90c84,Giọng đọc,meet-n-c90c84.aac,Raw/voice,GIONG-1040
+GI-meet-s-d55849,Giọng đọc,meet-s-d55849.aac,Raw/voice,GIONG-1040
+GI-meeting-n-e0be12,Giọng đọc,meeting-n-e0be12.aac,Raw/voice,THAY-GI-meeting-n-e0be12 GIONG-1040
+GI-meeting-s-eada69,Giọng đọc,meeting-s-eada69.aac,Raw/voice,GIONG-1040
+GI-menu-n-73ab72,Giọng đọc,menu-n-73ab72.aac,Raw/voice,THAY-GI-menu-n-73ab72 GIONG-1040
+GI-menu-s-07733f,Giọng đọc,menu-s-07733f.aac,Raw/voice,GIONG-1040
+GI-message-n-660f82,Giọng đọc,message-n-660f82.aac,Raw/voice,THAY-GI-message-n-660f82 GIONG-1040
+GI-message-s-cb7a39,Giọng đọc,message-s-cb7a39.aac,Raw/voice,GIONG-1040
+GI-milk-n-370b71,Giọng đọc,milk-n-370b71.aac,Raw/voice,THAY-GI-milk-n-370b71 GIONG-1040
+GI-milk-s-7e61c7,Giọng đọc,milk-s-7e61c7.aac,Raw/voice,GIONG-1040
+GI-minute-n-93b43f,Giọng đọc,minute-n-93b43f.aac,Raw/voice,GIONG-1040
+GI-minute-s-95015f,Giọng đọc,minute-s-95015f.aac,Raw/voice,GIONG-1040
+GI-mom-is-in-the-kitchen-n-96dc88,Giọng đọc,mom-is-in-the-kitchen-n-96dc88.aac,Raw/voice,GIONG-1040
+GI-monday-is-busy-n-e01ed1,Giọng đọc,monday-is-busy-n-e01ed1.aac,Raw/voice,GIONG-1040
+GI-monday-n-c2451d,Giọng đọc,monday-n-c2451d.aac,Raw/voice,THAY-GI-monday-n-c2451d GIONG-1040
+GI-monday-s-b6ce24,Giọng đọc,monday-s-b6ce24.aac,Raw/voice,GIONG-1040
+GI-money-n-ff758f,Giọng đọc,money-n-ff758f.aac,Raw/voice,THAY-GI-money-n-ff758f GIONG-1040
+GI-money-s-f194f3,Giọng đọc,money-s-f194f3.aac,Raw/voice,GIONG-1040
+GI-month-n-811442,Giọng đọc,month-n-811442.aac,Raw/voice,THAY-GI-month-n-811442 GIONG-1040
+GI-month-s-520ee4,Giọng đọc,month-s-520ee4.aac,Raw/voice,GIONG-1040
+GI-mother-n-34e809,Giọng đọc,mother-n-34e809.aac,Raw/voice,THAY-GI-mother-n-34e809 GIONG-1040
+GI-mother-s-fd5abe,Giọng đọc,mother-s-fd5abe.aac,Raw/voice,GIONG-1040
+GI-motorbike-n-5ad24b,Giọng đọc,motorbike-n-5ad24b.aac,Raw/voice,GIONG-1040
+GI-motorbike-s-0682d6,Giọng đọc,motorbike-s-0682d6.aac,Raw/voice,GIONG-1040
+GI-movie-n-d572f0,Giọng đọc,movie-n-d572f0.aac,Raw/voice,THAY-GI-movie-n-d572f0 GIONG-1040
+GI-movie-s-334448,Giọng đọc,movie-s-334448.aac,Raw/voice,GIONG-1040
+GI-music-n-518bb0,Giọng đọc,music-n-518bb0.aac,Raw/voice,THAY-GI-music-n-518bb0 GIONG-1040
+GI-music-s-e64928,Giọng đọc,music-s-e64928.aac,Raw/voice,GIONG-1040
+GI-my-aunt-is-a-nurse-n-1e1e5c,Giọng đọc,my-aunt-is-a-nurse-n-1e1e5c.aac,Raw/voice,GIONG-1040
+GI-my-bedroom-is-clean-n-917c70,Giọng đọc,my-bedroom-is-clean-n-917c70.aac,Raw/voice,GIONG-1040
+GI-my-birthday-is-in-may-n-d59396,Giọng đọc,my-birthday-is-in-may-n-d59396.aac,Raw/voice,THAY-GI-my-birthday-is-in-may-n-d59396 GIONG-1040
+GI-my-birthday-is-in-may-s-49da14,Giọng đọc,my-birthday-is-in-may-s-49da14.aac,Raw/voice,GIONG-1040
+GI-my-boss-is-very-friendly-n-e77132,Giọng đọc,my-boss-is-very-friendly-n-e77132.aac,Raw/voice,GIONG-1040
+GI-my-city-is-very-beautiful-n-39e804,Giọng đọc,my-city-is-very-beautiful-n-39e804.aac,Raw/voice,GIONG-1040
+GI-my-colleague-is-helpful-n-cade69,Giọng đọc,my-colleague-is-helpful-n-cade69.aac,Raw/voice,GIONG-1040
+GI-my-computer-does-not-work-n-9cd379,Giọng đọc,my-computer-does-not-work-n-9cd379.aac,Raw/voice,THAY-GI-my-computer-does-not-work-n-9cd379 GIONG-1040
+GI-my-computer-does-not-work-s-ba6d8b,Giọng đọc,my-computer-does-not-work-s-ba6d8b.aac,Raw/voice,GIONG-1040
+GI-my-computer-is-slow-n-e81d37,Giọng đọc,my-computer-is-slow-n-e81d37.aac,Raw/voice,GIONG-1040
+GI-my-cousin-is-very-funny-n-7d3643,Giọng đọc,my-cousin-is-very-funny-n-7d3643.aac,Raw/voice,GIONG-1040
+GI-my-father-is-a-doctor-n-a03e66,Giọng đọc,my-father-is-a-doctor-n-a03e66.aac,Raw/voice,GIONG-1040
+GI-my-father-is-a-farmer-n-20775c,Giọng đọc,my-father-is-a-farmer-n-20775c.aac,Raw/voice,GIONG-1040
+GI-my-father-is-at-work-n-359b15,Giọng đọc,my-father-is-at-work-n-359b15.aac,Raw/voice,GIONG-1040
+GI-my-father-is-tall-and-strong-n-b99d67,Giọng đọc,my-father-is-tall-and-strong-n-b99d67.aac,Raw/voice,THAY-GI-my-father-is-tall-and-strong-n-b99d67 GIONG-1040
+GI-my-father-is-tall-and-strong-s-0a7a07,Giọng đọc,my-father-is-tall-and-strong-s-0a7a07.aac,Raw/voice,GIONG-1040
+GI-my-flight-is-at-nine-n-4778af,Giọng đọc,my-flight-is-at-nine-n-4778af.aac,Raw/voice,THAY-GI-my-flight-is-at-nine-n-4778af GIONG-1040
+GI-my-flight-is-at-nine-s-b58e37,Giọng đọc,my-flight-is-at-nine-s-b58e37.aac,Raw/voice,GIONG-1040
+GI-my-grandfather-is-old-n-a3f559,Giọng đọc,my-grandfather-is-old-n-a3f559.aac,Raw/voice,GIONG-1040
+GI-my-grandmother-is-very-kind-n-3e38ef,Giọng đọc,my-grandmother-is-very-kind-n-3e38ef.aac,Raw/voice,GIONG-1040
+GI-my-grandmother-tells-stories-n-3d6f07,Giọng đọc,my-grandmother-tells-stories-n-3d6f07.aac,Raw/voice,GIONG-1040
+GI-my-head-hurts-n-606faf,Giọng đọc,my-head-hurts-n-606faf.aac,Raw/voice,GIONG-1040
+GI-my-luggage-is-heavy-n-12d8aa,Giọng đọc,my-luggage-is-heavy-n-12d8aa.aac,Raw/voice,GIONG-1040
+GI-my-mother-cooks-chicken-soup-n-66972b,Giọng đọc,my-mother-cooks-chicken-soup-n-66972b.aac,Raw/voice,GIONG-1040
+GI-my-mother-cooks-chicken-soup-s-e2edfa,Giọng đọc,my-mother-cooks-chicken-soup-s-e2edfa.aac,Raw/voice,GIONG-1040
+GI-my-mother-cooks-well-n-4b28fb,Giọng đọc,my-mother-cooks-well-n-4b28fb.aac,Raw/voice,GIONG-1040
+GI-my-n-53478b,Giọng đọc,my-n-53478b.aac,Raw/voice,THAY-GI-my-n-53478b GIONG-1040
+GI-my-name-is-mai-n-f27dea,Giọng đọc,my-name-is-mai-n-f27dea.aac,Raw/voice,THAY-GI-my-name-is-mai-n-f27dea GIONG-1040
+GI-my-name-is-mai-s-d1e50f,Giọng đọc,my-name-is-mai-s-d1e50f.aac,Raw/voice,GIONG-1040
+GI-my-name-is-minh-n-7d7625,Giọng đọc,my-name-is-minh-n-7d7625.aac,Raw/voice,GIONG-1040
+GI-my-parents-are-at-home-n-2083f7,Giọng đọc,my-parents-are-at-home-n-2083f7.aac,Raw/voice,GIONG-1040
+GI-my-parents-are-still-young-n-e9071c,Giọng đọc,my-parents-are-still-young-n-e9071c.aac,Raw/voice,THAY-GI-my-parents-are-still-young-n-e9071c GIONG-1040
+GI-my-parents-are-still-young-s-89f41a,Giọng đọc,my-parents-are-still-young-s-89f41a.aac,Raw/voice,GIONG-1040
+GI-my-phone-is-new-n-b341de,Giọng đọc,my-phone-is-new-n-b341de.aac,Raw/voice,GIONG-1040
+GI-my-phone-number-is-new-n-28edcd,Giọng đọc,my-phone-number-is-new-n-28edcd.aac,Raw/voice,GIONG-1040
+GI-my-s-bbb294,Giọng đọc,my-s-bbb294.aac,Raw/voice,GIONG-1040
+GI-my-school-is-big-n-f31b38,Giọng đọc,my-school-is-big-n-f31b38.aac,Raw/voice,GIONG-1040
+GI-my-shoes-are-black-n-1493b2,Giọng đọc,my-shoes-are-black-n-1493b2.aac,Raw/voice,GIONG-1040
+GI-my-sister-is-ten-n-3884e7,Giọng đọc,my-sister-is-ten-n-3884e7.aac,Raw/voice,GIONG-1040
+GI-my-sister-is-very-pretty-n-96e0c1,Giọng đọc,my-sister-is-very-pretty-n-96e0c1.aac,Raw/voice,GIONG-1040
+GI-my-sister-is-very-pretty-s-ec3131,Giọng đọc,my-sister-is-very-pretty-s-ec3131.aac,Raw/voice,GIONG-1040
+GI-my-stomach-hurts-n-4aef7a,Giọng đọc,my-stomach-hurts-n-4aef7a.aac,Raw/voice,GIONG-1040
+GI-my-teacher-is-young-n-606bfa,Giọng đọc,my-teacher-is-young-n-606bfa.aac,Raw/voice,GIONG-1040
+GI-my-uncle-has-a-farm-n-148874,Giọng đọc,my-uncle-has-a-farm-n-148874.aac,Raw/voice,THAY-GI-my-uncle-has-a-farm-n-148874 GIONG-1040
+GI-my-uncle-has-a-farm-s-f7eb91,Giọng đọc,my-uncle-has-a-farm-s-f7eb91.aac,Raw/voice,GIONG-1040
+GI-my-uncle-lives-in-hue-n-eebce3,Giọng đọc,my-uncle-lives-in-hue-n-eebce3.aac,Raw/voice,GIONG-1040
+GI-my-village-is-small-n-113af7,Giọng đọc,my-village-is-small-n-113af7.aac,Raw/voice,GIONG-1040
+GI-name-n-0ac11e,Giọng đọc,name-n-0ac11e.aac,Raw/voice,THAY-GI-name-n-0ac11e GIONG-1040
+GI-name-s-46408b,Giọng đọc,name-s-46408b.aac,Raw/voice,GIONG-1040
+GI-nice-to-meet-you-n-27e99c,Giọng đọc,nice-to-meet-you-n-27e99c.aac,Raw/voice,GIONG-1040
+GI-night-n-ad7229,Giọng đọc,night-n-ad7229.aac,Raw/voice,THAY-GI-night-n-ad7229 GIONG-1040
+GI-night-s-a2b27d,Giọng đọc,night-s-a2b27d.aac,Raw/voice,GIONG-1040
+GI-noodles-n-d9ba8b,Giọng đọc,noodles-n-d9ba8b.aac,Raw/voice,THAY-GI-noodles-n-d9ba8b GIONG-1040
+GI-noodles-s-1b9cd6,Giọng đọc,noodles-s-1b9cd6.aac,Raw/voice,GIONG-1040
+GI-number-n-ed25fd,Giọng đọc,number-n-ed25fd.aac,Raw/voice,GIONG-1040
+GI-number-s-74aa44,Giọng đọc,number-s-74aa44.aac,Raw/voice,GIONG-1040
+GI-nurse-n-ed973d,Giọng đọc,nurse-n-ed973d.aac,Raw/voice,GIONG-1040
+GI-nurse-s-3382a9,Giọng đọc,nurse-s-3382a9.aac,Raw/voice,GIONG-1040
+GI-office-n-5e602b,Giọng đọc,office-n-5e602b.aac,Raw/voice,THAY-GI-office-n-5e602b GIONG-1040
+GI-office-s-a31dca,Giọng đọc,office-s-a31dca.aac,Raw/voice,GIONG-1040
+GI-old-n-7fcd20,Giọng đọc,old-n-7fcd20.aac,Raw/voice,THAY-GI-old-n-7fcd20 GIONG-1040
+GI-old-s-30a7c5,Giọng đọc,old-s-30a7c5.aac,Raw/voice,GIONG-1040
+GI-one-kilo-of-fish-please-n-a9c9b1,Giọng đọc,one-kilo-of-fish-please-n-a9c9b1.aac,Raw/voice,THAY-GI-one-kilo-of-fish-please-n-a9c9b1 GIONG-1040
+GI-one-kilo-of-fish-please-s-a7fd5c,Giọng đọc,one-kilo-of-fish-please-s-a7fd5c.aac,Raw/voice,GIONG-1040
+GI-open-the-window-please-n-2211eb,Giọng đọc,open-the-window-please-n-2211eb.aac,Raw/voice,GIONG-1040
+GI-open-your-book-n-3d9a27,Giọng đọc,open-your-book-n-3d9a27.aac,Raw/voice,GIONG-1040
+GI-open-your-book-please-n-b44aa1,Giọng đọc,open-your-book-please-n-b44aa1.aac,Raw/voice,GIONG-1040
+GI-orange-n-61f893,Giọng đọc,orange-n-61f893.aac,Raw/voice,GIONG-1040
+GI-orange-s-2e9ee6,Giọng đọc,orange-s-2e9ee6.aac,Raw/voice,GIONG-1040
+GI-oranges-are-healthy-n-3d5adc,Giọng đọc,oranges-are-healthy-n-3d5adc.aac,Raw/voice,GIONG-1040
+GI-order-n-2525a6,Giọng đọc,order-n-2525a6.aac,Raw/voice,THAY-GI-order-n-2525a6 GIONG-1040
+GI-order-s-c84aac,Giọng đọc,order-s-c84aac.aac,Raw/voice,GIONG-1040
+GI-our-house-is-small-n-b0e9f0,Giọng đọc,our-house-is-small-n-b0e9f0.aac,Raw/voice,GIONG-1040
+GI-our-teacher-is-kind-n-05c4d3,Giọng đọc,our-teacher-is-kind-n-05c4d3.aac,Raw/voice,GIONG-1040
+GI-our-team-won-n-5634a5,Giọng đọc,our-team-won-n-5634a5.aac,Raw/voice,GIONG-1040
+GI-parents-n-7e6a11,Giọng đọc,parents-n-7e6a11.aac,Raw/voice,THAY-GI-parents-n-7e6a11 GIONG-1040
+GI-parents-s-e87719,Giọng đọc,parents-s-e87719.aac,Raw/voice,GIONG-1040
+GI-park-n-f0c966,Giọng đọc,park-n-f0c966.aac,Raw/voice,THAY-GI-park-n-f0c966 GIONG-1040
+GI-park-s-261b0b,Giọng đọc,park-s-261b0b.aac,Raw/voice,GIONG-1040
+GI-passport-n-289865,Giọng đọc,passport-n-289865.aac,Raw/voice,GIONG-1040
+GI-passport-s-27ac2a,Giọng đọc,passport-s-27ac2a.aac,Raw/voice,GIONG-1040
+GI-pay-n-841a98,Giọng đọc,pay-n-841a98.aac,Raw/voice,GIONG-1040
+GI-pay-s-5fc087,Giọng đọc,pay-s-5fc087.aac,Raw/voice,GIONG-1040
+GI-pen-n-312d27,Giọng đọc,pen-n-312d27.aac,Raw/voice,THAY-GI-pen-n-312d27 GIONG-1040
+GI-pen-s-0b42d6,Giọng đọc,pen-s-0b42d6.aac,Raw/voice,GIONG-1040
+GI-pharmacy-n-aee0e1,Giọng đọc,pharmacy-n-aee0e1.aac,Raw/voice,GIONG-1040
+GI-pharmacy-s-c4350b,Giọng đọc,pharmacy-s-c4350b.aac,Raw/voice,GIONG-1040
+GI-pho-is-a-famous-vietnamese-d-n-849b06,Giọng đọc,pho-is-a-famous-vietnamese-d-n-849b06.aac,Raw/voice,GIONG-1040
+GI-pho-is-my-favorite-food-n-f6d860,Giọng đọc,pho-is-my-favorite-food-n-f6d860.aac,Raw/voice,GIONG-1040
+GI-phone-n-b2d36a,Giọng đọc,phone-n-b2d36a.aac,Raw/voice,GIONG-1040
+GI-phone-s-573fe8,Giọng đọc,phone-s-573fe8.aac,Raw/voice,GIONG-1040
+GI-pick-it-up-at-five-g-6ddefc,Giọng đọc,pick-it-up-at-five-g-6ddefc.aac,Raw/voice,GIONG-1040
+GI-pick-it-up-at-five-n-70716d,Giọng đọc,pick-it-up-at-five-n-70716d.aac,Raw/voice,GIONG-1040
+GI-pick-it-up-at-five-s-c41779,Giọng đọc,pick-it-up-at-five-s-c41779.aac,Raw/voice,GIONG-1040
+GI-pickitup-at-five-g-02b4df,Giọng đọc,pickitup-at-five-g-02b4df.aac,Raw/voice,GIONG-1040
+GI-pickitup-at-five-n-e032c9,Giọng đọc,pickitup-at-five-n-e032c9.aac,Raw/voice,GIONG-1040
+GI-plan-n-d47e1c,Giọng đọc,plan-n-d47e1c.aac,Raw/voice,THAY-GI-plan-n-d47e1c GIONG-1040
+GI-plan-s-a0adbd,Giọng đọc,plan-s-a0adbd.aac,Raw/voice,GIONG-1040
+GI-play-n-e14ab4,Giọng đọc,play-n-e14ab4.aac,Raw/voice,GIONG-1040
+GI-play-s-b8380f,Giọng đọc,play-s-b8380f.aac,Raw/voice,GIONG-1040
+GI-please-answer-me-n-20e378,Giọng đọc,please-answer-me-n-20e378.aac,Raw/voice,GIONG-1040
+GI-please-close-the-window-n-40a8fd,Giọng đọc,please-close-the-window-n-40a8fd.aac,Raw/voice,THAY-GI-please-close-the-window-n-40a8fd GIONG-1040
+GI-please-close-the-window-s-89bd8f,Giọng đọc,please-close-the-window-s-89bd8f.aac,Raw/voice,GIONG-1040
+GI-please-count-to-twenty-n-48ce1b,Giọng đọc,please-count-to-twenty-n-48ce1b.aac,Raw/voice,THAY-GI-please-count-to-twenty-n-48ce1b GIONG-1040
+GI-please-count-to-twenty-s-c5197a,Giọng đọc,please-count-to-twenty-s-c5197a.aac,Raw/voice,GIONG-1040
+GI-please-leave-a-message-n-7173ea,Giọng đọc,please-leave-a-message-n-7173ea.aac,Raw/voice,THAY-GI-please-leave-a-message-n-7173ea GIONG-1040
+GI-please-leave-a-message-s-35ca2e,Giọng đọc,please-leave-a-message-s-35ca2e.aac,Raw/voice,GIONG-1040
+GI-please-n-421511,Giọng đọc,please-n-421511.aac,Raw/voice,GIONG-1040
+GI-please-s-dafe90,Giọng đọc,please-s-dafe90.aac,Raw/voice,GIONG-1040
+GI-please-sit-down-n-b27987,Giọng đọc,please-sit-down-n-b27987.aac,Raw/voice,GIONG-1040
+GI-post-office-n-364768,Giọng đọc,post-office-n-364768.aac,Raw/voice,GIONG-1040
+GI-post-office-s-727ed6,Giọng đọc,post-office-s-727ed6.aac,Raw/voice,GIONG-1040
+GI-price-n-e52d65,Giọng đọc,price-n-e52d65.aac,Raw/voice,THAY-GI-price-n-e52d65 GIONG-1040
+GI-price-s-5496a8,Giọng đọc,price-s-5496a8.aac,Raw/voice,GIONG-1040
+GI-put-on-your-hat-n-c799b8,Giọng đọc,put-on-your-hat-n-c799b8.aac,Raw/voice,THAY-GI-put-on-your-hat-n-c799b8 GIONG-1040
+GI-put-on-your-hat-s-617b93,Giọng đọc,put-on-your-hat-s-617b93.aac,Raw/voice,GIONG-1040
+GI-rainy-n-7a9135,Giọng đọc,rainy-n-7a9135.aac,Raw/voice,GIONG-1040
+GI-rainy-s-6c1162,Giọng đọc,rainy-s-6c1162.aac,Raw/voice,GIONG-1040
+GI-receipt-n-c9d016,Giọng đọc,receipt-n-c9d016.aac,Raw/voice,GIONG-1040
+GI-receipt-s-995889,Giọng đọc,receipt-s-995889.aac,Raw/voice,GIONG-1040
+GI-report-n-c01b3f,Giọng đọc,report-n-c01b3f.aac,Raw/voice,GIONG-1040
+GI-report-s-b8ed32,Giọng đọc,report-s-b8ed32.aac,Raw/voice,GIONG-1040
+GI-reservation-n-30cf0d,Giọng đọc,reservation-n-30cf0d.aac,Raw/voice,GIONG-1040
+GI-reservation-s-07b95c,Giọng đọc,reservation-s-07b95c.aac,Raw/voice,GIONG-1040
+GI-rest-n-0342bb,Giọng đọc,rest-n-0342bb.aac,Raw/voice,THAY-GI-rest-n-0342bb GIONG-1040
+GI-rest-s-bd31d0,Giọng đọc,rest-s-bd31d0.aac,Raw/voice,GIONG-1040
+GI-rice-n-ef7264,Giọng đọc,rice-n-ef7264.aac,Raw/voice,THAY-GI-rice-n-ef7264 GIONG-1040
+GI-rice-s-3b01bf,Giọng đọc,rice-s-3b01bf.aac,Raw/voice,GIONG-1040
+GI-right-n-0aec4c,Giọng đọc,right-n-0aec4c.aac,Raw/voice,THAY-GI-right-n-0aec4c GIONG-1040
+GI-right-s-590d82,Giọng đọc,right-s-590d82.aac,Raw/voice,GIONG-1040
+GI-room-n-183c6f,Giọng đọc,room-n-183c6f.aac,Raw/voice,THAY-GI-room-n-183c6f GIONG-1040
+GI-room-s-2ae180,Giọng đọc,room-s-2ae180.aac,Raw/voice,GIONG-1040
+GI-run-n-5e376a,Giọng đọc,run-n-5e376a.aac,Raw/voice,GIONG-1040
+GI-run-s-202b1a,Giọng đọc,run-s-202b1a.aac,Raw/voice,GIONG-1040
+GI-schedule-n-43dfd9,Giọng đọc,schedule-n-43dfd9.aac,Raw/voice,GIONG-1040
+GI-schedule-s-0d3849,Giọng đọc,schedule-s-0d3849.aac,Raw/voice,GIONG-1040
+GI-school-n-813d0c,Giọng đọc,school-n-813d0c.aac,Raw/voice,THAY-GI-school-n-813d0c GIONG-1040
+GI-school-s-52305e,Giọng đọc,school-s-52305e.aac,Raw/voice,GIONG-1040
+GI-see-you-next-week-n-697f7b,Giọng đọc,see-you-next-week-n-697f7b.aac,Raw/voice,THAY-GI-see-you-next-week-n-697f7b GIONG-1040
+GI-see-you-next-week-s-ff1c0f,Giọng đọc,see-you-next-week-s-ff1c0f.aac,Raw/voice,GIONG-1040
+GI-see-you-on-friday-n-3171f6,Giọng đọc,see-you-on-friday-n-3171f6.aac,Raw/voice,GIONG-1040
+GI-send-me-the-report-n-0550ab,Giọng đọc,send-me-the-report-n-0550ab.aac,Raw/voice,GIONG-1040
+GI-she-goes-to-school-by-bike-n-2e69e4,Giọng đọc,she-goes-to-school-by-bike-n-2e69e4.aac,Raw/voice,THAY-GI-she-goes-to-school-by-bike-n-2e69e4 GIONG-1040
+GI-she-goes-to-school-by-bike-s-19efc7,Giọng đọc,she-goes-to-school-by-bike-s-19efc7.aac,Raw/voice,GIONG-1040
+GI-she-has-a-fever-n-78b47e,Giọng đọc,she-has-a-fever-n-78b47e.aac,Raw/voice,GIONG-1040
+GI-she-has-long-black-hair-n-a8ba51,Giọng đọc,she-has-long-black-hair-n-a8ba51.aac,Raw/voice,GIONG-1040
+GI-she-has-to-work-on-sunday-g-af60ef,Giọng đọc,she-has-to-work-on-sunday-g-af60ef.aac,Raw/voice,GIONG-1040
+GI-she-has-to-work-on-sunday-n-29e0f0,Giọng đọc,she-has-to-work-on-sunday-n-29e0f0.aac,Raw/voice,GIONG-1040
+GI-she-has-to-work-on-sunday-s-aedcd6,Giọng đọc,she-has-to-work-on-sunday-s-aedcd6.aac,Raw/voice,GIONG-1040
+GI-she-hasta-work-on-sunday-g-3d4c95,Giọng đọc,she-hasta-work-on-sunday-g-3d4c95.aac,Raw/voice,GIONG-1040
+GI-she-hasta-work-on-sunday-n-7b7628,Giọng đọc,she-hasta-work-on-sunday-n-7b7628.aac,Raw/voice,GIONG-1040
+GI-she-is-a-good-student-n-bcc1be,Giọng đọc,she-is-a-good-student-n-bcc1be.aac,Raw/voice,GIONG-1040
+GI-she-is-my-friend-n-4ff204,Giọng đọc,she-is-my-friend-n-4ff204.aac,Raw/voice,GIONG-1040
+GI-she-is-short-n-acf0df,Giọng đọc,she-is-short-n-acf0df.aac,Raw/voice,GIONG-1040
+GI-she-is-wearing-a-red-dress-n-4b11e4,Giọng đọc,she-is-wearing-a-red-dress-n-4b11e4.aac,Raw/voice,GIONG-1040
+GI-she-works-at-a-hospital-n-b05c82,Giọng đọc,she-works-at-a-hospital-n-b05c82.aac,Raw/voice,GIONG-1040
+GI-shirt-n-a330a4,Giọng đọc,shirt-n-a330a4.aac,Raw/voice,THAY-GI-shirt-n-a330a4 GIONG-1040
+GI-shirt-s-d0d0fd,Giọng đọc,shirt-s-d0d0fd.aac,Raw/voice,GIONG-1040
+GI-shoes-n-1a5c88,Giọng đọc,shoes-n-1a5c88.aac,Raw/voice,GIONG-1040
+GI-shoes-s-150461,Giọng đọc,shoes-s-150461.aac,Raw/voice,GIONG-1040
+GI-short-n-8d2b88,Giọng đọc,short-n-8d2b88.aac,Raw/voice,THAY-GI-short-n-8d2b88 GIONG-1040
+GI-short-s-817c77,Giọng đọc,short-s-817c77.aac,Raw/voice,GIONG-1040
+GI-show-me-your-ticket-n-28eb83,Giọng đọc,show-me-your-ticket-n-28eb83.aac,Raw/voice,GIONG-1040
+GI-sick-n-379539,Giọng đọc,sick-n-379539.aac,Raw/voice,GIONG-1040
+GI-sick-s-0fc129,Giọng đọc,sick-s-0fc129.aac,Raw/voice,GIONG-1040
+GI-sister-n-50bc62,Giọng đọc,sister-n-50bc62.aac,Raw/voice,THAY-GI-sister-n-50bc62 GIONG-1040
+GI-sister-s-927f4c,Giọng đọc,sister-s-927f4c.aac,Raw/voice,GIONG-1040
+GI-sleep-n-e9da39,Giọng đọc,sleep-n-e9da39.aac,Raw/voice,GIONG-1040
+GI-sleep-s-a49c7f,Giọng đọc,sleep-s-a49c7f.aac,Raw/voice,GIONG-1040
+GI-small-n-65ad2a,Giọng đọc,small-n-65ad2a.aac,Raw/voice,GIONG-1040
+GI-small-s-39fdb7,Giọng đọc,small-s-39fdb7.aac,Raw/voice,GIONG-1040
+GI-sorry-i-am-late-n-e691c3,Giọng đọc,sorry-i-am-late-n-e691c3.aac,Raw/voice,GIONG-1040
+GI-sorry-n-d83a6f,Giọng đọc,sorry-n-d83a6f.aac,Raw/voice,THAY-GI-sorry-n-d83a6f GIONG-1040
+GI-sorry-s-956abf,Giọng đọc,sorry-s-956abf.aac,Raw/voice,GIONG-1040
+GI-soup-n-622db5,Giọng đọc,soup-n-622db5.aac,Raw/voice,GIONG-1040
+GI-soup-s-9ef6da,Giọng đọc,soup-s-9ef6da.aac,Raw/voice,GIONG-1040
+GI-spicy-n-d1355e,Giọng đọc,spicy-n-d1355e.aac,Raw/voice,GIONG-1040
+GI-spicy-s-352123,Giọng đọc,spicy-s-352123.aac,Raw/voice,GIONG-1040
+GI-station-n-fc1b7d,Giọng đọc,station-n-fc1b7d.aac,Raw/voice,GIONG-1040
+GI-station-s-ba1b33,Giọng đọc,station-s-ba1b33.aac,Raw/voice,GIONG-1040
+GI-stay-healthy-n-837c63,Giọng đọc,stay-healthy-n-837c63.aac,Raw/voice,GIONG-1040
+GI-stomach-n-f17dee,Giọng đọc,stomach-n-f17dee.aac,Raw/voice,THAY-GI-stomach-n-f17dee GIONG-1040
+GI-stomach-s-c56369,Giọng đọc,stomach-s-c56369.aac,Raw/voice,GIONG-1040
+GI-stop-at-the-corner-n-cc835a,Giọng đọc,stop-at-the-corner-n-cc835a.aac,Raw/voice,GIONG-1040
+GI-straight-n-ad61e6,Giọng đọc,straight-n-ad61e6.aac,Raw/voice,GIONG-1040
+GI-straight-s-5396c8,Giọng đọc,straight-s-5396c8.aac,Raw/voice,GIONG-1040
+GI-street-n-4dc91f,Giọng đọc,street-n-4dc91f.aac,Raw/voice,GIONG-1040
+GI-street-s-dd13bd,Giọng đọc,street-s-dd13bd.aac,Raw/voice,GIONG-1040
+GI-student-n-689cdd,Giọng đọc,student-n-689cdd.aac,Raw/voice,GIONG-1040
+GI-student-s-1c7cd1,Giọng đọc,student-s-1c7cd1.aac,Raw/voice,GIONG-1040
+GI-summer-is-very-hot-n-4db429,Giọng đọc,summer-is-very-hot-n-4db429.aac,Raw/voice,GIONG-1040
+GI-summer-n-4ecc9e,Giọng đọc,summer-n-4ecc9e.aac,Raw/voice,GIONG-1040
+GI-summer-s-ba50bb,Giọng đọc,summer-s-ba50bb.aac,Raw/voice,GIONG-1040
+GI-sunday-n-f26e0a,Giọng đọc,sunday-n-f26e0a.aac,Raw/voice,GIONG-1040
+GI-sunday-s-dae581,Giọng đọc,sunday-s-dae581.aac,Raw/voice,GIONG-1040
+GI-sunny-n-0ebcae,Giọng đọc,sunny-n-0ebcae.aac,Raw/voice,THAY-GI-sunny-n-0ebcae GIONG-1040
+GI-sunny-s-8e7cce,Giọng đọc,sunny-s-8e7cce.aac,Raw/voice,GIONG-1040
+GI-sweet-n-5c3c96,Giọng đọc,sweet-n-5c3c96.aac,Raw/voice,GIONG-1040
+GI-sweet-s-8cedcc,Giọng đọc,sweet-s-8cedcc.aac,Raw/voice,GIONG-1040
+GI-swim-n-88e327,Giọng đọc,swim-n-88e327.aac,Raw/voice,THAY-GI-swim-n-88e327 GIONG-1040
+GI-swim-s-e31108,Giọng đọc,swim-s-e31108.aac,Raw/voice,GIONG-1040
+GI-table-n-4c40f3,Giọng đọc,table-n-4c40f3.aac,Raw/voice,GIONG-1040
+GI-table-s-395423,Giọng đọc,table-s-395423.aac,Raw/voice,GIONG-1040
+GI-take-this-medicine-after-mea-n-800ad8,Giọng đọc,take-this-medicine-after-mea-n-800ad8.aac,Raw/voice,THAY-GI-take-this-medicine-after-mea-n-800ad8 GIONG-1040
+GI-take-this-medicine-after-mea-s-0370fb,Giọng đọc,take-this-medicine-after-mea-s-0370fb.aac,Raw/voice,GIONG-1040
+GI-take-this-medicine-n-4a747f,Giọng đọc,take-this-medicine-n-4a747f.aac,Raw/voice,GIONG-1040
+GI-tall-n-2ac680,Giọng đọc,tall-n-2ac680.aac,Raw/voice,THAY-GI-tall-n-2ac680 GIONG-1040
+GI-tall-s-cbc212,Giọng đọc,tall-s-cbc212.aac,Raw/voice,GIONG-1040
+GI-taxi-n-f71723,Giọng đọc,taxi-n-f71723.aac,Raw/voice,GIONG-1040
+GI-taxi-s-188e58,Giọng đọc,taxi-s-188e58.aac,Raw/voice,GIONG-1040
+GI-tea-n-400b3b,Giọng đọc,tea-n-400b3b.aac,Raw/voice,GIONG-1040
+GI-tea-s-8f4a58,Giọng đọc,tea-s-8f4a58.aac,Raw/voice,GIONG-1040
+GI-teacher-n-520eb6,Giọng đọc,teacher-n-520eb6.aac,Raw/voice,THAY-GI-teacher-n-520eb6 GIONG-1040
+GI-teacher-s-82d141,Giọng đọc,teacher-s-82d141.aac,Raw/voice,GIONG-1040
+GI-team-n-b5610e,Giọng đọc,team-n-b5610e.aac,Raw/voice,GIONG-1040
+GI-team-s-d9232f,Giọng đọc,team-s-d9232f.aac,Raw/voice,GIONG-1040
+GI-tell-him-i-will-be-late-g-bcc919,Giọng đọc,tell-him-i-will-be-late-g-bcc919.aac,Raw/voice,GIONG-1040
+GI-tell-him-i-will-be-late-n-267806,Giọng đọc,tell-him-i-will-be-late-n-267806.aac,Raw/voice,GIONG-1040
+GI-tell-him-i-will-be-late-s-cb8142,Giọng đọc,tell-him-i-will-be-late-s-cb8142.aac,Raw/voice,GIONG-1040
+GI-tell-im-i-ll-be-late-g-736af3,Giọng đọc,tell-im-i-ll-be-late-g-736af3.aac,Raw/voice,GIONG-1040
+GI-tell-im-i-ll-be-late-n-62c532,Giọng đọc,tell-im-i-ll-be-late-n-62c532.aac,Raw/voice,GIONG-1040
+GI-tet-is-in-spring-n-897bfa,Giọng đọc,tet-is-in-spring-n-897bfa.aac,Raw/voice,THAY-GI-tet-is-in-spring-n-897bfa GIONG-1040
+GI-tet-is-in-spring-s-6c4e04,Giọng đọc,tet-is-in-spring-s-6c4e04.aac,Raw/voice,GIONG-1040
+GI-thank-you-for-your-help-n-f11143,Giọng đọc,thank-you-for-your-help-n-f11143.aac,Raw/voice,GIONG-1040
+GI-thank-you-n-bc0e4e,Giọng đọc,thank-you-n-bc0e4e.aac,Raw/voice,THAY-GI-thank-you-n-bc0e4e GIONG-1040
+GI-thank-you-s-14be3b,Giọng đọc,thank-you-s-14be3b.aac,Raw/voice,GIONG-1040
+GI-thank-you-very-much-n-aeba29,Giọng đọc,thank-you-very-much-n-aeba29.aac,Raw/voice,GIONG-1040
+GI-thanks-fer-havin-us-g-20036d,Giọng đọc,thanks-fer-havin-us-g-20036d.aac,Raw/voice,GIONG-1040
+GI-thanks-fer-havin-us-n-a30de9,Giọng đọc,thanks-fer-havin-us-n-a30de9.aac,Raw/voice,GIONG-1040
+GI-thanks-for-having-us-g-0c085e,Giọng đọc,thanks-for-having-us-g-0c085e.aac,Raw/voice,GIONG-1040
+GI-thanks-for-having-us-n-51bc84,Giọng đọc,thanks-for-having-us-n-51bc84.aac,Raw/voice,GIONG-1040
+GI-thanks-for-having-us-s-e9953d,Giọng đọc,thanks-for-having-us-s-e9953d.aac,Raw/voice,GIONG-1040
+GI-that-is-too-expensive-n-39dc30,Giọng đọc,that-is-too-expensive-n-39dc30.aac,Raw/voice,THAY-GI-that-is-too-expensive-n-39dc30 GIONG-1040
+GI-that-is-too-expensive-s-9e2833,Giọng đọc,that-is-too-expensive-s-9e2833.aac,Raw/voice,GIONG-1040
+GI-the-airport-is-large-n-4c5e3f,Giọng đọc,the-airport-is-large-n-4c5e3f.aac,Raw/voice,GIONG-1040
+GI-the-baby-is-one-month-old-n-7dc229,Giọng đọc,the-baby-is-one-month-old-n-7dc229.aac,Raw/voice,GIONG-1040
+GI-the-baby-is-sleeping-n-cfd50d,Giọng đọc,the-baby-is-sleeping-n-cfd50d.aac,Raw/voice,GIONG-1040
+GI-the-bank-is-closed-n-87e021,Giọng đọc,the-bank-is-closed-n-87e021.aac,Raw/voice,GIONG-1040
+GI-the-bill-please-n-422127,Giọng đọc,the-bill-please-n-422127.aac,Raw/voice,GIONG-1040
+GI-the-book-is-on-the-table-n-65a1ef,Giọng đọc,the-book-is-on-the-table-n-65a1ef.aac,Raw/voice,GIONG-1040
+GI-the-boss-is-busy-n-39f4f6,Giọng đọc,the-boss-is-busy-n-39f4f6.aac,Raw/voice,GIONG-1040
+GI-the-boy-is-sick-n-b2d986,Giọng đọc,the-boy-is-sick-n-b2d986.aac,Raw/voice,GIONG-1040
+GI-the-bus-is-full-n-da867d,Giọng đọc,the-bus-is-full-n-da867d.aac,Raw/voice,GIONG-1040
+GI-the-bus-stop-is-over-there-n-2bab41,Giọng đọc,the-bus-stop-is-over-there-n-2bab41.aac,Raw/voice,THAY-GI-the-bus-stop-is-over-there-n-2bab41 GIONG-1040
+GI-the-bus-stop-is-over-there-s-6ea7db,Giọng đọc,the-bus-stop-is-over-there-s-6ea7db.aac,Raw/voice,GIONG-1040
+GI-the-car-is-expensive-n-a9ec9e,Giọng đọc,the-car-is-expensive-n-a9ec9e.aac,Raw/voice,GIONG-1040
+GI-the-cat-is-under-the-table-n-2dae3f,Giọng đọc,the-cat-is-under-the-table-n-2dae3f.aac,Raw/voice,THAY-GI-the-cat-is-under-the-table-n-2dae3f GIONG-1040
+GI-the-cat-is-under-the-table-s-9eb400,Giọng đọc,the-cat-is-under-the-table-s-9eb400.aac,Raw/voice,GIONG-1040
+GI-the-child-can-read-n-f496f7,Giọng đọc,the-child-can-read-n-f496f7.aac,Raw/voice,GIONG-1040
+GI-the-coffee-is-strong-n-482a75,Giọng đọc,the-coffee-is-strong-n-482a75.aac,Raw/voice,GIONG-1040
+GI-the-deadline-is-monday-n-dc7ed7,Giọng đọc,the-deadline-is-monday-n-dc7ed7.aac,Raw/voice,GIONG-1040
+GI-the-doctor-is-here-n-d093e0,Giọng đọc,the-doctor-is-here-n-d093e0.aac,Raw/voice,GIONG-1040
+GI-the-dog-is-thirsty-n-3b54c8,Giọng đọc,the-dog-is-thirsty-n-3b54c8.aac,Raw/voice,GIONG-1040
+GI-the-farmer-grows-rice-n-03a2eb,Giọng đọc,the-farmer-grows-rice-n-03a2eb.aac,Raw/voice,GIONG-1040
+GI-the-fish-is-fresh-n-7d39a7,Giọng đọc,the-fish-is-fresh-n-7d39a7.aac,Raw/voice,GIONG-1040
+GI-the-flight-is-delayed-n-b2b00d,Giọng đọc,the-flight-is-delayed-n-b2b00d.aac,Raw/voice,THAY-GI-the-flight-is-delayed-n-b2b00d GIONG-1040
+GI-the-flight-is-delayed-s-8bf101,Giọng đọc,the-flight-is-delayed-s-8bf101.aac,Raw/voice,GIONG-1040
+GI-the-flight-is-on-time-n-acd319,Giọng đọc,the-flight-is-on-time-n-acd319.aac,Raw/voice,GIONG-1040
+GI-the-food-here-is-delicious-n-ce4bca,Giọng đọc,the-food-here-is-delicious-n-ce4bca.aac,Raw/voice,GIONG-1040
+GI-the-food-is-delicious-n-7b32ed,Giọng đọc,the-food-is-delicious-n-7b32ed.aac,Raw/voice,GIONG-1040
+GI-the-hospital-is-far-from-her-n-48a497,Giọng đọc,the-hospital-is-far-from-her-n-48a497.aac,Raw/voice,GIONG-1040
+GI-the-hospital-is-far-from-her-s-91a468,Giọng đọc,the-hospital-is-far-from-her-s-91a468.aac,Raw/voice,GIONG-1040
+GI-the-hotel-is-clean-n-408884,Giọng đọc,the-hotel-is-clean-n-408884.aac,Raw/voice,GIONG-1040
+GI-the-market-opens-early-n-58dc8a,Giọng đọc,the-market-opens-early-n-58dc8a.aac,Raw/voice,GIONG-1040
+GI-the-meeting-has-been-moved-t-g-d10dc1,Giọng đọc,the-meeting-has-been-moved-t-g-d10dc1.aac,Raw/voice,GIONG-1040
+GI-the-meeting-has-been-moved-t-n-711d26,Giọng đọc,the-meeting-has-been-moved-t-n-711d26.aac,Raw/voice,GIONG-1040
+GI-the-meeting-has-been-moved-t-s-1182be,Giọng đọc,the-meeting-has-been-moved-t-s-1182be.aac,Raw/voice,GIONG-1040
+GI-the-meeting-is-short-n-534a48,Giọng đọc,the-meeting-is-short-n-534a48.aac,Raw/voice,GIONG-1040
+GI-the-meeting-s-been-moved-to-g-454f76,Giọng đọc,the-meeting-s-been-moved-to-g-454f76.aac,Raw/voice,GIONG-1040
+GI-the-meeting-s-been-moved-to-n-eda55c,Giọng đọc,the-meeting-s-been-moved-to-n-eda55c.aac,Raw/voice,GIONG-1040
+GI-the-meeting-starts-at-ten-n-b9980c,Giọng đọc,the-meeting-starts-at-ten-n-b9980c.aac,Raw/voice,GIONG-1040
+GI-the-milk-is-fresh-n-6c3fce,Giọng đọc,the-milk-is-fresh-n-6c3fce.aac,Raw/voice,GIONG-1040
+GI-the-movie-is-long-n-a50c42,Giọng đọc,the-movie-is-long-n-a50c42.aac,Raw/voice,GIONG-1040
+GI-the-nurse-helps-us-n-e63f0a,Giọng đọc,the-nurse-helps-us-n-e63f0a.aac,Raw/voice,GIONG-1040
+GI-the-office-is-on-floor-two-n-165511,Giọng đọc,the-office-is-on-floor-two-n-165511.aac,Raw/voice,GIONG-1040
+GI-the-park-is-near-my-house-n-779383,Giọng đọc,the-park-is-near-my-house-n-779383.aac,Raw/voice,THAY-GI-the-park-is-near-my-house-n-779383 GIONG-1040
+GI-the-park-is-near-my-house-s-dbe873,Giọng đọc,the-park-is-near-my-house-s-dbe873.aac,Raw/voice,GIONG-1040
+GI-the-pharmacy-is-open-n-0e5fd7,Giọng đọc,the-pharmacy-is-open-n-0e5fd7.aac,Raw/voice,GIONG-1040
+GI-the-post-office-is-old-n-605293,Giọng đọc,the-post-office-is-old-n-605293.aac,Raw/voice,GIONG-1040
+GI-the-price-is-good-n-b776ae,Giọng đọc,the-price-is-good-n-b776ae.aac,Raw/voice,GIONG-1040
+GI-the-sky-is-blue-n-eb49cb,Giọng đọc,the-sky-is-blue-n-eb49cb.aac,Raw/voice,GIONG-1040
+GI-the-soup-is-salty-n-ba4c3d,Giọng đọc,the-soup-is-salty-n-ba4c3d.aac,Raw/voice,GIONG-1040
+GI-the-tea-is-hot-n-5c9397,Giọng đọc,the-tea-is-hot-n-5c9397.aac,Raw/voice,GIONG-1040
+GI-the-train-is-fast-n-9327ab,Giọng đọc,the-train-is-fast-n-9327ab.aac,Raw/voice,GIONG-1040
+GI-the-waiter-is-friendly-n-c435ee,Giọng đọc,the-waiter-is-friendly-n-c435ee.aac,Raw/voice,GIONG-1040
+GI-the-weather-is-nice-n-ea9550,Giọng đọc,the-weather-is-nice-n-ea9550.aac,Raw/voice,GIONG-1040
+GI-there-are-three-rooms-n-474e06,Giọng đọc,there-are-three-rooms-n-474e06.aac,Raw/voice,GIONG-1040
+GI-there-are-twenty-students-n-3adaaf,Giọng đọc,there-are-twenty-students-n-3adaaf.aac,Raw/voice,GIONG-1040
+GI-there-is-nothing-left-g-25aeb0,Giọng đọc,there-is-nothing-left-g-25aeb0.aac,Raw/voice,GIONG-1040
+GI-there-is-nothing-left-n-e43f21,Giọng đọc,there-is-nothing-left-n-e43f21.aac,Raw/voice,GIONG-1040
+GI-there-is-nothing-left-s-489457,Giọng đọc,there-is-nothing-left-s-489457.aac,Raw/voice,THAY-GI-there-is-nothing-left-s-489457 GIONG-1040
+GI-there-s-nothin-left-g-12417c,Giọng đọc,there-s-nothin-left-g-12417c.aac,Raw/voice,GIONG-1040
+GI-there-s-nothin-left-n-c338ba,Giọng đọc,there-s-nothin-left-n-c338ba.aac,Raw/voice,GIONG-1040
+GI-these-noodles-are-hot-n-2a8353,Giọng đọc,these-noodles-are-hot-n-2a8353.aac,Raw/voice,GIONG-1040
+GI-these-trousers-are-long-n-f75004,Giọng đọc,these-trousers-are-long-n-f75004.aac,Raw/voice,GIONG-1040
+GI-they-are-happy-n-708116,Giọng đọc,they-are-happy-n-708116.aac,Raw/voice,GIONG-1040
+GI-they-run-every-day-n-0bf1ce,Giọng đọc,they-run-every-day-n-0bf1ce.aac,Raw/voice,GIONG-1040
+GI-thirsty-n-912516,Giọng đọc,thirsty-n-912516.aac,Raw/voice,THAY-GI-thirsty-n-912516 GIONG-1040
+GI-thirsty-s-7e54cb,Giọng đọc,thirsty-s-7e54cb.aac,Raw/voice,GIONG-1040
+GI-this-apple-is-red-n-8cb4b1,Giọng đọc,this-apple-is-red-n-8cb4b1.aac,Raw/voice,GIONG-1040
+GI-this-cake-is-sweet-n-ba1e48,Giọng đọc,this-cake-is-sweet-n-ba1e48.aac,Raw/voice,GIONG-1040
+GI-this-cake-is-too-sweet-n-0e233c,Giọng đọc,this-cake-is-too-sweet-n-0e233c.aac,Raw/voice,THAY-GI-this-cake-is-too-sweet-n-0e233c GIONG-1040
+GI-this-cake-is-too-sweet-s-50f685,Giọng đọc,this-cake-is-too-sweet-s-50f685.aac,Raw/voice,GIONG-1040
+GI-this-dress-is-new-n-86af28,Giọng đọc,this-dress-is-new-n-86af28.aac,Raw/voice,GIONG-1040
+GI-this-hat-is-cheap-n-8ca96f,Giọng đọc,this-hat-is-cheap-n-8ca96f.aac,Raw/voice,GIONG-1040
+GI-this-house-is-old-n-7e71b9,Giọng đọc,this-house-is-old-n-7e71b9.aac,Raw/voice,GIONG-1040
+GI-this-is-a-good-plan-n-b2b477,Giọng đọc,this-is-a-good-plan-n-b2b477.aac,Raw/voice,GIONG-1040
+GI-this-is-my-bag-n-f2d578,Giọng đọc,this-is-my-bag-n-f2d578.aac,Raw/voice,GIONG-1040
+GI-this-is-my-friend-hoa-n-db3baf,Giọng đọc,this-is-my-friend-hoa-n-db3baf.aac,Raw/voice,THAY-GI-this-is-my-friend-hoa-n-db3baf GIONG-1040
+GI-this-is-my-friend-hoa-s-62b14f,Giọng đọc,this-is-my-friend-hoa-s-62b14f.aac,Raw/voice,GIONG-1040
+GI-this-is-my-mother-n-9f9bba,Giọng đọc,this-is-my-mother-n-9f9bba.aac,Raw/voice,GIONG-1040
+GI-this-juice-is-very-sweet-n-d3ef43,Giọng đọc,this-juice-is-very-sweet-n-d3ef43.aac,Raw/voice,GIONG-1040
+GI-this-lesson-is-easy-n-6e4d44,Giọng đọc,this-lesson-is-easy-n-6e4d44.aac,Raw/voice,GIONG-1040
+GI-this-market-is-very-crowded-n-873d92,Giọng đọc,this-market-is-very-crowded-n-873d92.aac,Raw/voice,GIONG-1040
+GI-this-market-is-very-crowded-s-7a12ec,Giọng đọc,this-market-is-very-crowded-s-7a12ec.aac,Raw/voice,GIONG-1040
+GI-this-size-is-small-n-153bb4,Giọng đọc,this-size-is-small-n-153bb4.aac,Raw/voice,GIONG-1040
+GI-this-soup-is-too-salty-n-b77e50,Giọng đọc,this-soup-is-too-salty-n-b77e50.aac,Raw/voice,THAY-GI-this-soup-is-too-salty-n-b77e50 GIONG-1040
+GI-this-soup-is-too-salty-s-607487,Giọng đọc,this-soup-is-too-salty-s-607487.aac,Raw/voice,GIONG-1040
+GI-this-street-is-quiet-n-4b51be,Giọng đọc,this-street-is-quiet-n-4b51be.aac,Raw/voice,GIONG-1040
+GI-three-n-bce419,Giọng đọc,three-n-bce419.aac,Raw/voice,THAY-GI-three-n-bce419 GIONG-1040
+GI-three-s-4df7ac,Giọng đọc,three-s-4df7ac.aac,Raw/voice,GIONG-1040
+GI-ticket-n-8b2b59,Giọng đọc,ticket-n-8b2b59.aac,Raw/voice,THAY-GI-ticket-n-8b2b59 GIONG-1040
+GI-ticket-s-e37f89,Giọng đọc,ticket-s-e37f89.aac,Raw/voice,GIONG-1040
+GI-time-n-5908f4,Giọng đọc,time-n-5908f4.aac,Raw/voice,THAY-GI-time-n-5908f4 GIONG-1040
+GI-time-s-a0d60f,Giọng đọc,time-s-a0d60f.aac,Raw/voice,GIONG-1040
+GI-tired-n-0a7250,Giọng đọc,tired-n-0a7250.aac,Raw/voice,GIONG-1040
+GI-tired-s-f9969c,Giọng đọc,tired-s-f9969c.aac,Raw/voice,GIONG-1040
+GI-today-is-my-birthday-n-674080,Giọng đọc,today-is-my-birthday-n-674080.aac,Raw/voice,GIONG-1040
+GI-today-is-sunny-n-939b86,Giọng đọc,today-is-sunny-n-939b86.aac,Raw/voice,GIONG-1040
+GI-today-is-tuesday-n-bd5490,Giọng đọc,today-is-tuesday-n-bd5490.aac,Raw/voice,THAY-GI-today-is-tuesday-n-bd5490 GIONG-1040
+GI-today-is-tuesday-s-5c3f93,Giọng đọc,today-is-tuesday-s-5c3f93.aac,Raw/voice,GIONG-1040
+GI-today-n-675159,Giọng đọc,today-n-675159.aac,Raw/voice,GIONG-1040
+GI-today-s-12a4fb,Giọng đọc,today-s-12a4fb.aac,Raw/voice,GIONG-1040
+GI-together-n-6f3af2,Giọng đọc,together-n-6f3af2.aac,Raw/voice,THAY-GI-together-n-6f3af2 GIONG-1040
+GI-together-s-bf210d,Giọng đọc,together-s-bf210d.aac,Raw/voice,GIONG-1040
+GI-train-n-f8215e,Giọng đọc,train-n-f8215e.aac,Raw/voice,THAY-GI-train-n-f8215e GIONG-1040
+GI-train-s-400b02,Giọng đọc,train-s-400b02.aac,Raw/voice,GIONG-1040
+GI-travel-n-5801b7,Giọng đọc,travel-n-5801b7.aac,Raw/voice,GIONG-1040
+GI-travel-s-5d08ce,Giọng đọc,travel-s-5d08ce.aac,Raw/voice,GIONG-1040
+GI-trousers-n-755f6f,Giọng đọc,trousers-n-755f6f.aac,Raw/voice,GIONG-1040
+GI-trousers-s-b15f38,Giọng đọc,trousers-s-b15f38.aac,Raw/voice,GIONG-1040
+GI-turn-left-here-n-b39a40,Giọng đọc,turn-left-here-n-b39a40.aac,Raw/voice,GIONG-1040
+GI-turn-right-at-the-corner-n-9dea36,Giọng đọc,turn-right-at-the-corner-n-9dea36.aac,Raw/voice,GIONG-1040
+GI-twelve-n-278fee,Giọng đọc,twelve-n-278fee.aac,Raw/voice,THAY-GI-twelve-n-278fee GIONG-1040
+GI-twelve-s-27dd3a,Giọng đọc,twelve-s-27dd3a.aac,Raw/voice,GIONG-1040
+GI-twenty-n-cb94a3,Giọng đọc,twenty-n-cb94a3.aac,Raw/voice,GIONG-1040
+GI-twenty-s-87d5f2,Giọng đọc,twenty-s-87d5f2.aac,Raw/voice,GIONG-1040
+GI-two-kilos-of-rice-please-n-803c75,Giọng đọc,two-kilos-of-rice-please-n-803c75.aac,Raw/voice,GIONG-1040
+GI-uncle-n-edc61f,Giọng đọc,uncle-n-edc61f.aac,Raw/voice,GIONG-1040
+GI-uncle-s-9a9ab7,Giọng đọc,uncle-s-9a9ab7.aac,Raw/voice,GIONG-1040
+GI-vegetable-n-bb9b6a,Giọng đọc,vegetable-n-bb9b6a.aac,Raw/voice,GIONG-1040
+GI-vegetable-s-d6cdb8,Giọng đọc,vegetable-s-d6cdb8.aac,Raw/voice,GIONG-1040
+GI-vietnam-is-my-country-n-dd3dbe,Giọng đọc,vietnam-is-my-country-n-dd3dbe.aac,Raw/voice,GIONG-1040
+GI-village-n-57ab3b,Giọng đọc,village-n-57ab3b.aac,Raw/voice,GIONG-1040
+GI-village-s-53e618,Giọng đọc,village-s-53e618.aac,Raw/voice,GIONG-1040
+GI-wait-a-minute-n-bc169c,Giọng đọc,wait-a-minute-n-bc169c.aac,Raw/voice,GIONG-1040
+GI-waiter-n-b529c5,Giọng đọc,waiter-n-b529c5.aac,Raw/voice,GIONG-1040
+GI-waiter-s-2265fe,Giọng đọc,waiter-s-2265fe.aac,Raw/voice,GIONG-1040
+GI-wake-up-n-fa9de7,Giọng đọc,wake-up-n-fa9de7.aac,Raw/voice,THAY-GI-wake-up-n-fa9de7 GIONG-1040
+GI-wake-up-s-19086d,Giọng đọc,wake-up-s-19086d.aac,Raw/voice,GIONG-1040
+GI-water-n-aeec2d,Giọng đọc,water-n-aeec2d.aac,Raw/voice,THAY-GI-water-n-aeec2d GIONG-1040
+GI-water-s-a09a1a,Giọng đọc,water-s-a09a1a.aac,Raw/voice,GIONG-1040
+GI-we-are-happy-to-be-here-n-770af1,Giọng đọc,we-are-happy-to-be-here-n-770af1.aac,Raw/voice,THAY-GI-we-are-happy-to-be-here-n-770af1 GIONG-1040
+GI-we-are-happy-to-be-here-s-18abee,Giọng đọc,we-are-happy-to-be-here-s-18abee.aac,Raw/voice,GIONG-1040
+GI-we-eat-in-the-kitchen-n-1c5e8d,Giọng đọc,we-eat-in-the-kitchen-n-1c5e8d.aac,Raw/voice,THAY-GI-we-eat-in-the-kitchen-n-1c5e8d GIONG-1040
+GI-we-eat-in-the-kitchen-s-fd8b12,Giọng đọc,we-eat-in-the-kitchen-s-fd8b12.aac,Raw/voice,GIONG-1040
+GI-we-eat-rice-every-day-n-929c0a,Giọng đọc,we-eat-rice-every-day-n-929c0a.aac,Raw/voice,GIONG-1040
+GI-we-have-a-lot-of-time-g-2e6568,Giọng đọc,we-have-a-lot-of-time-g-2e6568.aac,Raw/voice,GIONG-1040
+GI-we-have-a-lot-of-time-n-8525bc,Giọng đọc,we-have-a-lot-of-time-n-8525bc.aac,Raw/voice,GIONG-1040
+GI-we-have-a-lot-of-time-s-1b203a,Giọng đọc,we-have-a-lot-of-time-s-1b203a.aac,Raw/voice,GIONG-1040
+GI-we-have-dinner-at-seven-n-25ae03,Giọng đọc,we-have-dinner-at-seven-n-25ae03.aac,Raw/voice,THAY-GI-we-have-dinner-at-seven-n-25ae03 GIONG-1040
+GI-we-have-dinner-at-seven-s-9731b7,Giọng đọc,we-have-dinner-at-seven-s-9731b7.aac,Raw/voice,GIONG-1040
+GI-we-need-some-vegetables-n-5ea94f,Giọng đọc,we-need-some-vegetables-n-5ea94f.aac,Raw/voice,GIONG-1040
+GI-we-need-some-vegetables-s-2d5c74,Giọng đọc,we-need-some-vegetables-s-2d5c74.aac,Raw/voice,GIONG-1040
+GI-we-stay-for-one-night-n-701a72,Giọng đọc,we-stay-for-one-night-n-701a72.aac,Raw/voice,GIONG-1040
+GI-we-travel-in-june-n-c5100c,Giọng đọc,we-travel-in-june-n-c5100c.aac,Raw/voice,GIONG-1040
+GI-we-ve-got-lotsa-time-g-7dabb3,Giọng đọc,we-ve-got-lotsa-time-g-7dabb3.aac,Raw/voice,GIONG-1040
+GI-we-ve-got-lotsa-time-n-05cab3,Giọng đọc,we-ve-got-lotsa-time-n-05cab3.aac,Raw/voice,GIONG-1040
+GI-we-walk-in-the-park-n-e9a8fd,Giọng đọc,we-walk-in-the-park-n-e9a8fd.aac,Raw/voice,GIONG-1040
+GI-wear-a-hat-today-n-393a2b,Giọng đọc,wear-a-hat-today-n-393a2b.aac,Raw/voice,GIONG-1040
+GI-weather-n-cc85a3,Giọng đọc,weather-n-cc85a3.aac,Raw/voice,THAY-GI-weather-n-cc85a3 GIONG-1040
+GI-weather-s-79d1b8,Giọng đọc,weather-s-79d1b8.aac,Raw/voice,GIONG-1040
+GI-week-n-63a431,Giọng đọc,week-n-63a431.aac,Raw/voice,GIONG-1040
+GI-week-s-c27e62,Giọng đọc,week-s-c27e62.aac,Raw/voice,GIONG-1040
+GI-weekend-n-2e517c,Giọng đọc,weekend-n-2e517c.aac,Raw/voice,GIONG-1040
+GI-weekend-s-24f3e4,Giọng đọc,weekend-s-24f3e4.aac,Raw/voice,GIONG-1040
+GI-welcome-n-6d817e,Giọng đọc,welcome-n-6d817e.aac,Raw/voice,GIONG-1040
+GI-welcome-s-dd784b,Giọng đọc,welcome-s-dd784b.aac,Raw/voice,GIONG-1040
+GI-whaddaya-wanna-eat-g-ef81c5,Giọng đọc,whaddaya-wanna-eat-g-ef81c5.aac,Raw/voice,GIONG-1040
+GI-whaddaya-wanna-eat-n-52c7ab,Giọng đọc,whaddaya-wanna-eat-n-52c7ab.aac,Raw/voice,GIONG-1040
+GI-what-are-you-doing-this-week-n-a34153,Giọng đọc,what-are-you-doing-this-week-n-a34153.aac,Raw/voice,GIONG-1040
+GI-what-are-you-doing-tonight-g-1c76c4,Giọng đọc,what-are-you-doing-tonight-g-1c76c4.aac,Raw/voice,GIONG-1040
+GI-what-are-you-doing-tonight-n-9755de,Giọng đọc,what-are-you-doing-tonight-n-9755de.aac,Raw/voice,GIONG-1040
+GI-what-are-you-doing-tonight-s-dc9ed0,Giọng đọc,what-are-you-doing-tonight-s-dc9ed0.aac,Raw/voice,GIONG-1040
+GI-what-color-is-it-n-fa58b2,Giọng đọc,what-color-is-it-n-fa58b2.aac,Raw/voice,GIONG-1040
+GI-what-day-is-it-today-n-ea89d4,Giọng đọc,what-day-is-it-today-n-ea89d4.aac,Raw/voice,GIONG-1040
+GI-what-do-you-do-in-the-mornin-n-13fea6,Giọng đọc,what-do-you-do-in-the-mornin-n-13fea6.aac,Raw/voice,THAY-GI-what-do-you-do-in-the-mornin-n-13fea6 GIONG-1040
+GI-what-do-you-do-in-the-mornin-s-32219f,Giọng đọc,what-do-you-do-in-the-mornin-s-32219f.aac,Raw/voice,GIONG-1040
+GI-what-do-you-do-n-8ece15,Giọng đọc,what-do-you-do-n-8ece15.aac,Raw/voice,GIONG-1040
+GI-what-do-you-want-to-eat-g-6a0e88,Giọng đọc,what-do-you-want-to-eat-g-6a0e88.aac,Raw/voice,GIONG-1040
+GI-what-do-you-want-to-eat-n-086d1d,Giọng đọc,what-do-you-want-to-eat-n-086d1d.aac,Raw/voice,GIONG-1040
+GI-what-do-you-want-to-eat-s-ab26f9,Giọng đọc,what-do-you-want-to-eat-s-ab26f9.aac,Raw/voice,GIONG-1040
+GI-what-does-she-look-like-n-60c1e9,Giọng đọc,what-does-she-look-like-n-60c1e9.aac,Raw/voice,GIONG-1040
+GI-what-is-the-deadline-n-a8cea0,Giọng đọc,what-is-the-deadline-n-a8cea0.aac,Raw/voice,GIONG-1040
+GI-what-is-the-matter-n-0815cf,Giọng đọc,what-is-the-matter-n-0815cf.aac,Raw/voice,GIONG-1040
+GI-what-is-the-weather-like-n-e15f87,Giọng đọc,what-is-the-weather-like-n-e15f87.aac,Raw/voice,GIONG-1040
+GI-what-is-your-age-n-c462e1,Giọng đọc,what-is-your-age-n-c462e1.aac,Raw/voice,GIONG-1040
+GI-what-is-your-name-n-5cbbbe,Giọng đọc,what-is-your-name-n-5cbbbe.aac,Raw/voice,GIONG-1040
+GI-what-is-your-phone-number-n-651b4c,Giọng đọc,what-is-your-phone-number-n-651b4c.aac,Raw/voice,GIONG-1040
+GI-what-size-do-you-wear-n-b0e650,Giọng đọc,what-size-do-you-wear-n-b0e650.aac,Raw/voice,GIONG-1040
+GI-what-time-does-it-close-g-874ab8,Giọng đọc,what-time-does-it-close-g-874ab8.aac,Raw/voice,GIONG-1040
+GI-what-time-does-it-close-n-88554c,Giọng đọc,what-time-does-it-close-n-88554c.aac,Raw/voice,GIONG-1040
+GI-what-time-does-it-close-s-571c40,Giọng đọc,what-time-does-it-close-s-571c40.aac,Raw/voice,GIONG-1040
+GI-what-time-is-breakfast-n-c56acf,Giọng đọc,what-time-is-breakfast-n-c56acf.aac,Raw/voice,THAY-GI-what-time-is-breakfast-n-c56acf GIONG-1040
+GI-what-time-is-breakfast-s-940a7c,Giọng đọc,what-time-is-breakfast-s-940a7c.aac,Raw/voice,GIONG-1040
+GI-what-time-is-it-n-c00cb8,Giọng đọc,what-time-is-it-n-c00cb8.aac,Raw/voice,GIONG-1040
+GI-what-time-is-it-now-n-71996d,Giọng đọc,what-time-is-it-now-n-71996d.aac,Raw/voice,GIONG-1040
+GI-what-time-s-it-close-g-95188f,Giọng đọc,what-time-s-it-close-g-95188f.aac,Raw/voice,GIONG-1040
+GI-what-time-s-it-close-n-b81fed,Giọng đọc,what-time-s-it-close-n-b81fed.aac,Raw/voice,GIONG-1040
+GI-whatcha-doin-tonight-g-b98c58,Giọng đọc,whatcha-doin-tonight-g-b98c58.aac,Raw/voice,GIONG-1040
+GI-whatcha-doin-tonight-n-ef98db,Giọng đọc,whatcha-doin-tonight-n-ef98db.aac,Raw/voice,GIONG-1040
+GI-when-does-the-train-leave-n-1807cb,Giọng đọc,when-does-the-train-leave-n-1807cb.aac,Raw/voice,GIONG-1040
+GI-when-does-the-train-leave-s-eac176,Giọng đọc,when-does-the-train-leave-s-eac176.aac,Raw/voice,GIONG-1040
+GI-when-is-your-birthday-n-b06891,Giọng đọc,when-is-your-birthday-n-b06891.aac,Raw/voice,GIONG-1040
+GI-where-are-you-from-n-60d965,Giọng đọc,where-are-you-from-n-60d965.aac,Raw/voice,GIONG-1040
+GI-where-do-i-pay-n-f4bed7,Giọng đọc,where-do-i-pay-n-f4bed7.aac,Raw/voice,THAY-GI-where-do-i-pay-n-f4bed7 GIONG-1040
+GI-where-do-i-pay-s-70bbf0,Giọng đọc,where-do-i-pay-s-70bbf0.aac,Raw/voice,GIONG-1040
+GI-where-is-the-bank-n-50c948,Giọng đọc,where-is-the-bank-n-50c948.aac,Raw/voice,GIONG-1040
+GI-where-is-the-check-in-counte-n-d2f4ae,Giọng đọc,where-is-the-check-in-counte-n-d2f4ae.aac,Raw/voice,GIONG-1040
+GI-which-team-do-you-like-n-ce50dd,Giọng đọc,which-team-do-you-like-n-ce50dd.aac,Raw/voice,THAY-GI-which-team-do-you-like-n-ce50dd GIONG-1040
+GI-which-team-do-you-like-s-218195,Giọng đọc,which-team-do-you-like-s-218195.aac,Raw/voice,GIONG-1040
+GI-window-n-174774,Giọng đọc,window-n-174774.aac,Raw/voice,THAY-GI-window-n-174774 GIONG-1040
+GI-window-s-a29ae5,Giọng đọc,window-s-a29ae5.aac,Raw/voice,GIONG-1040
+GI-winter-is-cold-in-hanoi-n-2d5932,Giọng đọc,winter-is-cold-in-hanoi-n-2d5932.aac,Raw/voice,GIONG-1040
+GI-winter-n-fa6221,Giọng đọc,winter-n-fa6221.aac,Raw/voice,GIONG-1040
+GI-winter-s-915443,Giọng đọc,winter-s-915443.aac,Raw/voice,GIONG-1040
+GI-work-n-25600c,Giọng đọc,work-n-25600c.aac,Raw/voice,GIONG-1040
+GI-work-s-8e2ce1,Giọng đọc,work-s-8e2ce1.aac,Raw/voice,GIONG-1040
+GI-would-you-like-a-bag-g-71441d,Giọng đọc,would-you-like-a-bag-g-71441d.aac,Raw/voice,GIONG-1040
+GI-would-you-like-a-bag-n-42ec4d,Giọng đọc,would-you-like-a-bag-n-42ec4d.aac,Raw/voice,GIONG-1040
+GI-would-you-like-a-bag-s-a0b9a8,Giọng đọc,would-you-like-a-bag-s-a0b9a8.aac,Raw/voice,GIONG-1040
+GI-would-you-like-fish-or-chick-g-983b0f,Giọng đọc,would-you-like-fish-or-chick-g-983b0f.aac,Raw/voice,GIONG-1040
+GI-would-you-like-fish-or-chick-n-69e0b6,Giọng đọc,would-you-like-fish-or-chick-n-69e0b6.aac,Raw/voice,GIONG-1040
+GI-would-you-like-fish-or-chick-s-e36188,Giọng đọc,would-you-like-fish-or-chick-s-e36188.aac,Raw/voice,GIONG-1040
+GI-would-you-like-tea-n-069a15,Giọng đọc,would-you-like-tea-n-069a15.aac,Raw/voice,GIONG-1040
+GI-would-you-like-to-see-a-movi-n-a867fb,Giọng đọc,would-you-like-to-see-a-movi-n-a867fb.aac,Raw/voice,THAY-GI-would-you-like-to-see-a-movi-n-a867fb GIONG-1040
+GI-would-you-like-to-see-a-movi-s-bef2b6,Giọng đọc,would-you-like-to-see-a-movi-s-bef2b6.aac,Raw/voice,GIONG-1040
+GI-wouldja-like-a-bag-g-4f2407,Giọng đọc,wouldja-like-a-bag-g-4f2407.aac,Raw/voice,GIONG-1040
+GI-wouldja-like-a-bag-n-1816e9,Giọng đọc,wouldja-like-a-bag-n-1816e9.aac,Raw/voice,GIONG-1040
+GI-wouldja-like-fish-er-chicken-g-5e4361,Giọng đọc,wouldja-like-fish-er-chicken-g-5e4361.aac,Raw/voice,GIONG-1040
+GI-wouldja-like-fish-er-chicken-n-c3f48d,Giọng đọc,wouldja-like-fish-er-chicken-n-c3f48d.aac,Raw/voice,GIONG-1040
+GI-y-ready-to-order-g-2bb9ac,Giọng đọc,y-ready-to-order-g-2bb9ac.aac,Raw/voice,GIONG-1040
+GI-y-ready-to-order-n-eab4ea,Giọng đọc,y-ready-to-order-n-eab4ea.aac,Raw/voice,GIONG-1040
+GI-year-n-fccca9,Giọng đọc,year-n-fccca9.aac,Raw/voice,THAY-GI-year-n-fccca9 GIONG-1040
+GI-year-s-6f89f6,Giọng đọc,year-s-6f89f6.aac,Raw/voice,GIONG-1040
+GI-yer-flight-s-been-delayed-g-74020d,Giọng đọc,yer-flight-s-been-delayed-g-74020d.aac,Raw/voice,GIONG-1040
+GI-yer-flight-s-been-delayed-n-d1dc55,Giọng đọc,yer-flight-s-been-delayed-n-d1dc55.aac,Raw/voice,GIONG-1040
+GI-you-are-very-welcome-n-cfeefa,Giọng đọc,you-are-very-welcome-n-cfeefa.aac,Raw/voice,THAY-GI-you-are-very-welcome-n-cfeefa GIONG-1040
+GI-you-are-very-welcome-s-d04245,Giọng đọc,you-are-very-welcome-s-d04245.aac,Raw/voice,GIONG-1040
+GI-you-are-welcome-n-c46592,Giọng đọc,you-are-welcome-n-c46592.aac,Raw/voice,GIONG-1040
+GI-you-hafta-see-this-g-400ce9,Giọng đọc,you-hafta-see-this-g-400ce9.aac,Raw/voice,GIONG-1040
+GI-you-hafta-see-this-n-8126fe,Giọng đọc,you-hafta-see-this-n-8126fe.aac,Raw/voice,GIONG-1040
+GI-you-have-to-see-this-g-1f4ab3,Giọng đọc,you-have-to-see-this-g-1f4ab3.aac,Raw/voice,GIONG-1040
+GI-you-have-to-see-this-n-6590b3,Giọng đọc,you-have-to-see-this-n-6590b3.aac,Raw/voice,GIONG-1040
+GI-you-have-to-see-this-s-3e109f,Giọng đọc,you-have-to-see-this-s-3e109f.aac,Raw/voice,GIONG-1040
+GI-you-need-some-rest-n-4485ca,Giọng đọc,you-need-some-rest-n-4485ca.aac,Raw/voice,GIONG-1040
+GI-you-should-have-called-me-g-167aeb,Giọng đọc,you-should-have-called-me-g-167aeb.aac,Raw/voice,GIONG-1040
+GI-you-should-have-called-me-n-09a1d2,Giọng đọc,you-should-have-called-me-n-09a1d2.aac,Raw/voice,GIONG-1040
+GI-you-should-have-called-me-s-d16cd4,Giọng đọc,you-should-have-called-me-s-d16cd4.aac,Raw/voice,GIONG-1040
+GI-you-should-see-a-doctor-n-054682,Giọng đọc,you-should-see-a-doctor-n-054682.aac,Raw/voice,GIONG-1040
+GI-you-shoulda-called-me-g-7da656,Giọng đọc,you-shoulda-called-me-g-7da656.aac,Raw/voice,GIONG-1040
+GI-you-shoulda-called-me-n-e35bae,Giọng đọc,you-shoulda-called-me-n-e35bae.aac,Raw/voice,GIONG-1040
+GI-young-n-0069c3,Giọng đọc,young-n-0069c3.aac,Raw/voice,GIONG-1040
+GI-young-s-1e0894,Giọng đọc,young-s-1e0894.aac,Raw/voice,GIONG-1040
+GI-your-dress-is-beautiful-n-510630,Giọng đọc,your-dress-is-beautiful-n-510630.aac,Raw/voice,GIONG-1040
+GI-your-flight-has-been-delayed-g-a1ab70,Giọng đọc,your-flight-has-been-delayed-g-a1ab70.aac,Raw/voice,GIONG-1040
+GI-your-flight-has-been-delayed-n-8340d6,Giọng đọc,your-flight-has-been-delayed-n-8340d6.aac,Raw/voice,GIONG-1040
+GI-your-flight-has-been-delayed-s-19d120,Giọng đọc,your-flight-has-been-delayed-s-19d120.aac,Raw/voice,GIONG-1040
+GI-your-n-40e02f,Giọng đọc,your-n-40e02f.aac,Raw/voice,GIONG-1040
+GI-your-room-is-ready-n-cf3810,Giọng đọc,your-room-is-ready-n-cf3810.aac,Raw/voice,GIONG-1040
+GI-your-s-a8c0d5,Giọng đọc,your-s-a8c0d5.aac,Raw/voice,GIONG-1040
+HH-chest,Hoạt họa,chest.json,Raw/anim,MU-an-mung THAY-HH-chest
+HH-cup,Hoạt họa,cup.json,Raw/anim,MU-an-mung THAY-HH-cup
+HH-flame,Hoạt họa,flame.json,Raw/anim,THAY-HH-flame
+HH-flashy,Hoạt họa,flashy.json,Raw/anim,THAY-HH-flashy
+HH-flashy_more,Hoạt họa,flashy_more.json,Raw/anim,THAY-HH-flashy_more
+HH-flashy_outing,Hoạt họa,flashy_outing.json,Raw/anim,THAY-HH-flashy_outing
+HH-flashy_props,Hoạt họa,flashy_props.json,Raw/anim,THAY-HH-flashy_props
+HH-gift,Hoạt họa,gift.json,Raw/anim,THAY-HH-gift
+HH-medal,Hoạt họa,medal.json,Raw/anim,MU-an-mung THAY-HH-medal
+HH-shield,Hoạt họa,shield.json,Raw/anim,THAY-HH-shield
+HH-storybook,Hoạt họa,storybook.json,Raw/anim,THAY-HH-storybook
+HH-wallet,Hoạt họa,wallet.json,Raw/anim,MU-an-mung
+3D-chest-event-00,Hình 3D,chest-event-00.webp,Raw/clay,THAY-3D-chest-event-00 MU-an-mung
+3D-chest-event-01,Hình 3D,chest-event-01.webp,Raw/clay,THAY-3D-chest-event-01 MU-an-mung
+3D-chest-event-02,Hình 3D,chest-event-02.webp,Raw/clay,THAY-3D-chest-event-02 MU-an-mung
+3D-chest-event-03,Hình 3D,chest-event-03.webp,Raw/clay,THAY-3D-chest-event-03 MU-an-mung
+3D-chest-event-04,Hình 3D,chest-event-04.webp,Raw/clay,THAY-3D-chest-event-04 MU-an-mung
+3D-chest-event-05,Hình 3D,chest-event-05.webp,Raw/clay,THAY-3D-chest-event-05 MU-an-mung
+3D-chest-event-06,Hình 3D,chest-event-06.webp,Raw/clay,THAY-3D-chest-event-06 MU-an-mung
+3D-chest-event-07,Hình 3D,chest-event-07.webp,Raw/clay,THAY-3D-chest-event-07 MU-an-mung
+3D-chest-event-08,Hình 3D,chest-event-08.webp,Raw/clay,THAY-3D-chest-event-08 MU-an-mung
+3D-chest-event-09,Hình 3D,chest-event-09.webp,Raw/clay,THAY-3D-chest-event-09 MU-an-mung
+3D-chest-event-10,Hình 3D,chest-event-10.webp,Raw/clay,MU-an-mung
+3D-chest-event-11,Hình 3D,chest-event-11.webp,Raw/clay,MU-an-mung
+3D-chest-event-12,Hình 3D,chest-event-12.webp,Raw/clay,MU-an-mung
+3D-chest-event-13,Hình 3D,chest-event-13.webp,Raw/clay,MU-an-mung
+3D-chest-event-14,Hình 3D,chest-event-14.webp,Raw/clay,MU-an-mung
+3D-chest-event-15,Hình 3D,chest-event-15.webp,Raw/clay,MU-an-mung
+3D-chest-gold-00,Hình 3D,chest-gold-00.webp,Raw/clay,MU-an-mung
+3D-chest-gold-01,Hình 3D,chest-gold-01.webp,Raw/clay,MU-an-mung
+3D-chest-gold-02,Hình 3D,chest-gold-02.webp,Raw/clay,MU-an-mung
+3D-chest-gold-03,Hình 3D,chest-gold-03.webp,Raw/clay,MU-an-mung
+3D-chest-gold-04,Hình 3D,chest-gold-04.webp,Raw/clay,MU-an-mung
+3D-chest-gold-05,Hình 3D,chest-gold-05.webp,Raw/clay,MU-an-mung
+3D-chest-gold-06,Hình 3D,chest-gold-06.webp,Raw/clay,MU-an-mung
+3D-chest-gold-07,Hình 3D,chest-gold-07.webp,Raw/clay,MU-an-mung
+3D-chest-gold-08,Hình 3D,chest-gold-08.webp,Raw/clay,MU-an-mung
+3D-chest-gold-09,Hình 3D,chest-gold-09.webp,Raw/clay,MU-an-mung
+3D-chest-gold-10,Hình 3D,chest-gold-10.webp,Raw/clay,MU-an-mung
+3D-chest-gold-11,Hình 3D,chest-gold-11.webp,Raw/clay,MU-an-mung
+3D-chest-gold-12,Hình 3D,chest-gold-12.webp,Raw/clay,MU-an-mung
+3D-chest-gold-13,Hình 3D,chest-gold-13.webp,Raw/clay,MU-an-mung
+3D-chest-gold-14,Hình 3D,chest-gold-14.webp,Raw/clay,MU-an-mung
+3D-chest-gold-15,Hình 3D,chest-gold-15.webp,Raw/clay,MU-an-mung
+3D-chest-quest-00,Hình 3D,chest-quest-00.webp,Raw/clay,THAY-3D-chest-quest-00 MU-an-mung
+3D-chest-quest-01,Hình 3D,chest-quest-01.webp,Raw/clay,THAY-3D-chest-quest-01 MU-an-mung
+3D-chest-quest-02,Hình 3D,chest-quest-02.webp,Raw/clay,THAY-3D-chest-quest-02 MU-an-mung
+3D-chest-quest-03,Hình 3D,chest-quest-03.webp,Raw/clay,THAY-3D-chest-quest-03 MU-an-mung
+3D-chest-quest-04,Hình 3D,chest-quest-04.webp,Raw/clay,THAY-3D-chest-quest-04 MU-an-mung
+3D-chest-quest-05,Hình 3D,chest-quest-05.webp,Raw/clay,THAY-3D-chest-quest-05 MU-an-mung
+3D-chest-quest-06,Hình 3D,chest-quest-06.webp,Raw/clay,THAY-3D-chest-quest-06 MU-an-mung
+3D-chest-quest-07,Hình 3D,chest-quest-07.webp,Raw/clay,THAY-3D-chest-quest-07 MU-an-mung
+3D-chest-quest-08,Hình 3D,chest-quest-08.webp,Raw/clay,THAY-3D-chest-quest-08 MU-an-mung
+3D-chest-quest-09,Hình 3D,chest-quest-09.webp,Raw/clay,THAY-3D-chest-quest-09 MU-an-mung
+3D-chest-quest-10,Hình 3D,chest-quest-10.webp,Raw/clay,MU-an-mung
+3D-chest-quest-11,Hình 3D,chest-quest-11.webp,Raw/clay,MU-an-mung
+3D-chest-quest-12,Hình 3D,chest-quest-12.webp,Raw/clay,MU-an-mung
+3D-chest-quest-13,Hình 3D,chest-quest-13.webp,Raw/clay,MU-an-mung
+3D-chest-quest-14,Hình 3D,chest-quest-14.webp,Raw/clay,MU-an-mung
+3D-chest-quest-15,Hình 3D,chest-quest-15.webp,Raw/clay,MU-an-mung
+3D-cup-bronze,Hình 3D,cup-bronze.webp,Raw/clay,THAY-3D-cup-bronze MU-an-mung
+3D-cup-diamond,Hình 3D,cup-diamond.webp,Raw/clay,MU-an-mung
+3D-cup-gold,Hình 3D,cup-gold.webp,Raw/clay,THAY-3D-cup-gold MU-an-mung
+3D-cup-platinum,Hình 3D,cup-platinum.webp,Raw/clay,MU-an-mung
+3D-cup-silver,Hình 3D,cup-silver.webp,Raw/clay,THAY-3D-cup-silver MU-an-mung
+3D-flame,Hình 3D,flame.webp,Raw/clay,MU-an-mung THAY-3D-flame
+3D-gem,Hình 3D,gem.webp,Raw/clay,MU-an-mung THAY-3D-gem
+CN-learn.teach,Công tắc tính năng,Teach,LearnerSync.cs,CN-learn.teach CN-bat-lai
+CN-learn.stories,Công tắc tính năng,GrowingStory,LearnerSync.cs,CN-learn.stories CN-bat-lai
+CN-learn.events,Công tắc tính năng,RealEvent,LearnerSync.cs,CN-learn.events CN-bat-lai
+CN-learn.cando,Công tắc tính năng,CanDo,LearnerSync.cs,CN-learn.cando CN-bat-lai
+CN-learn.capture,Công tắc tính năng,Capture,LearnerSync.cs,CN-learn.capture CN-bat-lai
+CN-learn.first,Công tắc tính năng,FirstMinute,LearnerSync.cs,CN-learn.first CN-bat-lai
+CN-learn.heard,Công tắc tính năng,HeardAs,LearnerSync.cs,CN-learn.heard CN-bat-lai
+CN-learn.ear,Công tắc tính năng,RealEar,LearnerSync.cs,CN-learn.ear CN-bat-lai
+CN-learn.comeback,Công tắc tính năng,Comeback,LearnerSync.cs,CN-learn.comeback CN-bat-lai
+CN-learn.voicebox,Công tắc tính năng,VoiceBox,LearnerSync.cs,CN-learn.voicebox CN-bat-lai
+CN-learn.pair,Công tắc tính năng,TwoPlayers,LearnerSync.cs,CN-learn.pair CN-bat-lai
+CN-ai.mixed,Công tắc tính năng,MixedChat,LearnerSync.cs,CN-ai.mixed
+CN-ai.tutor,Công tắc tính năng,AiTutor,FeatureCatalog.cs,CN-ai.tutor
+CN-ai.explain,Công tắc tính năng,AiExplain,FeatureCatalog.cs,CN-ai.explain
+CN-ai.speaking,Công tắc tính năng,AiSpeaking,FeatureCatalog.cs,CN-ai.speaking
+CN-energy,Công tắc tính năng,Energy,FeatureCatalog.cs,CN-energy
+CN-hearts,Công tắc tính năng,Hearts,FeatureCatalog.cs,CN-hearts
+CN-money.topup,Công tắc tính năng,TopUp,FeatureCatalog.cs,CN-money.topup
+CN-money.plans,Công tắc tính năng,Plans,FeatureCatalog.cs,CN-money.plans
+CN-money.trial,Công tắc tính năng,Trial,FeatureCatalog.cs,CN-money.trial
+CN-shop.items,Công tắc tính năng,ShopItems,FeatureCatalog.cs,CN-shop.items
+CN-shop.events,Công tắc tính năng,ShopEvents,FeatureCatalog.cs,CN-shop.events
+CN-social.invites,Công tắc tính năng,Invites,FeatureCatalog.cs,CN-social.invites
+CN-social.gifts,Công tắc tính năng,Gifts,FeatureCatalog.cs,CN-social.gifts
+CN-social.nudges,Công tắc tính năng,Nudges,FeatureCatalog.cs,CN-social.nudges
+CN-social.reactions,Công tắc tính năng,Reactions,FeatureCatalog.cs,CN-social.reactions
+CN-push,Công tắc tính năng,Push,FeatureCatalog.cs,KAD-CN-push
+CN-signup,Công tắc tính năng,SignUp,FeatureCatalog.cs,CN-signup
+CN-web.feedback,Công tắc tính năng,WebFeedback,FeatureCatalog.cs,KAD-CN-web.feedback
+CN-web.trial,Công tắc tính năng,WebTrial,FeatureCatalog.cs,KAD-CN-web.trial
+PT-One,Phím tắt,One,LessonKeys.cs,HOP-phim_so THAY-PT-One
+PT-Two,Phím tắt,Two,LessonKeys.cs,HOP-phim_so THAY-PT-Two
+PT-Three,Phím tắt,Three,LessonKeys.cs,HOP-phim_so THAY-PT-Three
+PT-Four,Phím tắt,Four,LessonKeys.cs,HOP-phim_so THAY-PT-Four
+PT-Enter,Phím tắt,Enter,LessonKeys.cs,S-go-enter THAY-PT-Enter
+PT-Space,Phím tắt,Space,LessonKeys.cs,THAY-PT-Space
+PT-Escape,Phím tắt,Escape,LessonKeys.cs,S-esc-go THAY-PT-Escape
+PT-Tab,Phím tắt,"Tab, Shift+Tab, phím mũi tên",Platforms/Windows,S-bang-truot
+PT-BatChu,Phím tắt,Ctrl+Alt+phím chọn: tra chữ,Platforms/Windows,NO-X08 PT-bat-chu PT-bat-chu-song-song
+CD-vf_haptic_enabled,Cài đặt,HapticEnabled,AppExperienceServices.cs,KAD-CD-vf_haptic_enabled
+CD-vf_sound_enabled,Cài đặt,SoundEnabled,AppExperienceServices.cs,CD-vf_sound_enabled
+CD-vf_reduce_motion_enabled,Cài đặt,ReduceMotionEnabled,AppExperienceServices.cs,CD-vf_reduce_motion_enabled
+CD-vf_natural_voice,Cài đặt,NaturalVoice,AppExperienceServices.cs,CD-vf_natural_voice
+CD-vf_event_results,Cài đặt,ShowEventResults,AppExperienceServices.cs,CD-vf_event_results
+CD-vf_onboarding_done,Cài đặt,OnboardingCompleted,AppExperienceServices.cs,CD-nhac-hoc
+CD-vf_first_lesson_prompt,Cài đặt,PendingFirstLessonPrompt,AppExperienceServices.cs,CD-nhac-hoc
+CD-vf_learn_reason,Cài đặt,LearnReason,AppExperienceServices.cs,CD-nhac-hoc
+CD-vf_high_contrast,Cài đặt,HighContrastEnabled,AppExperienceServices.cs,CD-vf_high_contrast
+CD-vf_reminder_enabled,Cài đặt,DailyReminderEnabled,AppExperienceServices.cs,CD-nhac-hoc
+CD-vf_reminder_time,Cài đặt,DailyReminderTime,AppExperienceServices.cs,CD-nhac-hoc
+CD-vf_hearts_enabled,Cài đặt,HeartsEnabled,AppExperienceServices.cs,CN-hearts
+CD-vf_last_freeze_shown,Cài đặt,LastFreezeShown,AppExperienceServices.cs,CD-khien
+CD-vf_speaking_enabled,Cài đặt,SpeakingEnabled,AppExperienceServices.cs,CD-vf_speaking_enabled
+LOI-Offline,Câu báo lỗi,Không có kết nối mạng. Kiểm tra rồi thử lại nhé.,UserMessageMapper.cs,LOI-ngat
+LOI-Trouble,Câu báo lỗi,Có chút trục trặc. Bạn thử lại sau ít phút nhé.,UserMessageMapper.cs,LOI-500 LOI-html LOI-jsonla LOI-rong
+LOI-SignInAgain,Câu báo lỗi,Bạn đăng nhập lại để tiếp tục nhé.,UserMessageMapper.cs,LOI-401
+LOI-SignIn,Câu báo lỗi,Bạn đăng nhập để dùng phần này nhé.,UserMessageMapper.cs,LOI-401
+LOI-TooMany,Câu báo lỗi,Bạn thử hơi nhiều lần. Đợi ít phút rồi thử lại.,UserMessageMapper.cs,LOI-429

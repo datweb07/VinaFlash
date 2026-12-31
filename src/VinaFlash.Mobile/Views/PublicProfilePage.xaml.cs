@@ -12,7 +12,7 @@ public partial class PublicProfilePage : ContentPage
     public PublicProfilePage(PublicProfileViewModel viewModel)
     {
         InitializeComponent();
-        GiftRow.Command = Safely.Command(async () => await Shell.Current.GoToAsync("friend-engagement"));
+        GiftRow.Command = Safely.Command(async () => await AppShell.Main.GoToAsync("friend-engagement"));
         _viewModel = viewModel;
         BindingContext = _viewModel;
 

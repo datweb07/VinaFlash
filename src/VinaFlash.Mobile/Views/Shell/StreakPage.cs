@@ -202,7 +202,7 @@ public sealed class StreakPage : VfPage
     {
         string usual = note.Text;
         note.Text = AppStrings.KhienDaGiuChuoi;
-        SemanticScreenReader.Default.Announce(note.Text);
+        Announcer.Say(note.Text);
         var shield = new VfLottieView("shield") { WidthRequest = 170, HeightRequest = 170 };
         flame.Opacity = 0;
         hero.Add(shield);
@@ -223,6 +223,7 @@ public sealed class StreakPage : VfPage
     {
         Text = text,
         IsCompact = true,
+        IsChoice = true,
         Tone = selected ? ComponentTone.Accent : ComponentTone.Neutral,
         Command = Safely.Command(async () =>
         {

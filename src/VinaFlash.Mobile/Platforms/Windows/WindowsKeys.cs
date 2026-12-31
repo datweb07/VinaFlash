@@ -19,6 +19,7 @@ internal static class WindowsKeys
         if (window.Handler?.PlatformView is not Microsoft.UI.Xaml.Window { Content: FrameworkElement root }) return;
         root.PreviewKeyDown += OnKey;
         root.GotFocus += Reveal;
+        LayerFocus.Keep(root);
         root.LayoutUpdated += Calm;
         if (window.Page is Shell shell) shell.Navigated += (_, _) => _walking = false;
 
@@ -87,12 +88,62 @@ internal static class WindowsKeys
         if (InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(CoreVirtualKeyStates.Down)) return;
         var focused = FocusManager.GetFocusedElement(root.XamlRoot);
         bool typing = focused is TextBox or PasswordBox or RichEditBox;
+        if (typing && key == LessonKey.Enter) Flush(focused as TextBox);
         bool press = !typing && key is LessonKey.Enter or LessonKey.Space && focused is Control;
+        // Bảng chỉ có chữ thì bàn phím vẫn ở nút vừa mở nó: Enter ở đó mở chồng thêm bảng nữa
+        if (press && focused is Control under && LayerFocus.IsLeftBehind(under))
+        {
+            Keyboarding.Press(key, typing);
+            e.Handled = true;
+            return;
+        }
+
         // Người dùng đi bằng phím Tab tới một nút: Enter và dấu cách phải bấm đúng nút đó
         if (press && _walking && focused is Control { FocusState: FocusState.Keyboard }) return;
         // Trang vừa mở, hoặc nút vừa bấm bằng chuột đã biến mất, thì Windows tự trao bàn phím cho một nút khác, thường là "Quay lại":
         // người dùng không chọn nút đó nên không được bấm hộ
         if (Keyboarding.Press(key, typing) || press && !Keyboarding.HasLayer) e.Handled = true;
+    }
+
+    /// <summary>
+    /// Windows báo "chữ đã đổi" trễ một nhịp. Gõ nhanh rồi Enter ngay thì trang còn giữ câu trả lời thiếu mấy chữ cuối và chấm sai,
+    /// nên chép thẳng chữ đang thấy trong ô trước khi nộp.
+    /// </summary>
+    private static void Flush(TextBox? box)
+    {
+        var page = AppShell.Main?.Navigation.ModalStack.LastOrDefault() ?? AppShell.Main?.CurrentPage;
+        if (box is null || page is null || Keyboarding.Typing(page) is not { IsReadOnly: false } input || input.Handler?.PlatformView != box) return;
+        if (input is Entry { IsPassword: true } || input.Text == box.Text || string.IsNullOrEmpty(input.Text) && box.Text.Length == 0) return;
+        input.Text = box.Text;
+    }
+
+    /// <summary>
+    /// Rời ô nhập mà không nhảy sang ô kế tiếp: cách của MAUI là tắt ô một thoáng, Windows liền trao bàn phím cho ô sau,
+    /// nên trang có ba ô thì phải bấm Esc bốn lần mới quay lại được.
+    /// </summary>
+    internal static void LetGo(InputView input)
+    {
+        DependencyObject? up = input.Handler?.PlatformView as DependencyObject;
+        while (up is not null and not ScrollViewer { Name: not "ContentElement" }) up = VisualTreeHelper.GetParent(up);
+        if (up is not ScrollViewer { IsTabStop: false } rest)
+        {
+            input.Unfocus();
+            return;
+        }
+
+        rest.UseSystemFocusVisuals = false;
+        rest.IsTabStop = true;
+        rest.LostFocus += Done;
+        if (rest.Focus(FocusState.Programmatic)) return;
+        rest.LostFocus -= Done;
+        rest.IsTabStop = false;
+        input.Unfocus();
+
+        void Done(object sender, RoutedEventArgs e)
+        {
+            rest.LostFocus -= Done;
+            rest.IsTabStop = false;
+        }
     }
 
     private static LessonKey? Read(VirtualKey key) => key switch

@@ -20,6 +20,10 @@ public sealed class AiTutorMessageItem
     public Guid Id { get; init; }
     public bool IsUser { get; init; }
     public bool IsAssistant => !IsUser;
+
+    /// <summary>Câu của AI còn nghe và báo được; câu đã báo thì chỉ còn dòng chữ thay thế.</summary>
+    public bool CanAct => IsAssistant && !IsHidden;
+    public bool IsHidden { get; init; }
     public string SenderLabel { get; init; } = string.Empty;
     public string Content { get; init; } = string.Empty;
     public bool UsedVoiceInput { get; init; }
@@ -272,7 +276,7 @@ public sealed partial class AiTutorViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private Task OpenPlansAsync() => Shell.Current.GoToAsync("plans");
+    private Task OpenPlansAsync() => AppShell.Main.GoToAsync("plans");
 
     [RelayCommand]
     private async Task SaveWordAsync(AiTutorWordDto? word)
@@ -473,16 +477,17 @@ public sealed partial class AiTutorViewModel : BaseViewModel
         // Máy chủ bản cũ trả mỗi tin hai lần sau khi gửi
         foreach (var msg in session.Messages.DistinctBy(m => m.Id))
         {
-            bool isUser = msg.Role == AiTutorRole.User;
+            bool isUser = msg.Role == AiTutorRole.User, hidden = !isUser && Services.AiReporting.IsHidden(msg.Id);
             Messages.Add(new AiTutorMessageItem
             {
                 Id = msg.Id,
                 IsUser = isUser,
                 SenderLabel = isUser ? (msg.UsedVoiceInput ? AppStrings.BanGiongNoi : AppStrings.Ban) : session.PersonaName,
-                Content = msg.Content,
+                IsHidden = hidden,
+                Content = hidden ? AppStrings.BaoAiDaAn : msg.Content,
                 UsedVoiceInput = msg.UsedVoiceInput,
-                Correction = msg.Correction,
-                Words = msg.Words ?? [],
+                Correction = hidden ? null : msg.Correction,
+                Words = hidden ? [] : msg.Words ?? [],
                 TimeText = msg.CreatedAtUtc.ToLocalTime().ToString("HH:mm")
             });
         }
@@ -493,6 +498,15 @@ public sealed partial class AiTutorViewModel : BaseViewModel
 
         HasCorrections = Messages.Any(m => m.HasCorrection);
         Updated?.Invoke();
+    }
+
+    /// <summary>Báo một câu AI viết; gửi được thì câu đó ẩn đi.</summary>
+    [RelayCommand]
+    private async Task ReportAiAsync(AiTutorMessageItem? said)
+    {
+        if (said is not { CanAct: true } || !await Services.AiReporting.AskAsync(said.Id)) return;
+        _tts.Stop();
+        if (ActiveSession is { } session) BindSession(session);
     }
 
     private void BindDrill(AiTutorPracticeDrillDto drill)

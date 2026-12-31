@@ -93,7 +93,7 @@ public sealed class CastView : GraphicsView
             return;
         }
 
-        if (part.Length == 0) Motion.Loop(this, "mouth", Syllable * 2, t => Open(Math.Abs(Math.Sin(t * 2 * Math.PI)) * 0.8));
+        if (part.Length == 0) Motion.Loop(this, "mouth", Syllable * 2, t => Open(Math.Abs(Math.Sin(t * 2 * Math.PI)) * 0.8), laps: 0);
         else _ = Motion.RunAsync(this, "mouth", Math.Clamp(part.Length * 45, Syllable, 420), t => Open(Math.Sin(t * Math.PI)), Easing.Linear);
     }
 

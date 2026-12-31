@@ -76,7 +76,9 @@ public sealed class MauiSoundEffectService : ISoundEffectService
                     if (voice != mix.Voice) _player.SetVolume(voice, volume);
                 }
 
-                _player.Play(mix.Voice, _shuffle.Next(effect), mix.Volumes[mix.Voice]);
+                string file = _shuffle.Next(effect);
+                LabSeen.Note("Sound", $"{effect} {file}");
+                _player.Play(mix.Voice, file, mix.Volumes[mix.Voice]);
                 _gate.NotePlaying(SoundCatalog.Get(effect).Milliseconds, Environment.TickCount64);
 #if DEBUG || VF_LAB
                 if (Environment.GetEnvironmentVariable("VF_LOG") is { Length: > 0 } log)

@@ -31,13 +31,13 @@
               ColumnSpacing="8"
               Padding="16,0,16,10">
             <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.ProfileSkills}" IsCompact="True"
-                                       Tone="{Binding OverviewTabTone}"
+                                       Tone="{Binding OverviewTabTone}" IsChoice="True"
                                        Command="{Binding SelectTabCommand}" CommandParameter="Overview" />
             <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.MucTieu}" IsCompact="True"
-                                       Tone="{Binding GoalTabTone}"
+                                       Tone="{Binding GoalTabTone}" IsChoice="True"
                                        Command="{Binding SelectTabCommand}" CommandParameter="Goal" />
             <components:OutlinedButton Grid.Column="2" Text="{x:Static strings:AppStrings.KiemTra20}" IsCompact="True"
-                                       Tone="{Binding PlacementTabTone}"
+                                       Tone="{Binding PlacementTabTone}" IsChoice="True"
                                        Command="{Binding SelectTabCommand}" CommandParameter="Placement" />
         </Grid>
 

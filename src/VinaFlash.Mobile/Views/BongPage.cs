@@ -301,7 +301,7 @@ public sealed class BongPage : ContentPage, IWidePage
         _notice.IsVisible = _talk.Notice is not null;
         _settings.IsVisible = _talk.MicBlocked;
         ((View)_notice.Parent).IsVisible = _notice.IsVisible || _settings.IsVisible;
-        if (_talk.Notice is { } said) SemanticScreenReader.Announce(said);
+        if (_talk.Notice is { } said) Announcer.Say(said);
     }
 
     private void ShowMic()
@@ -421,7 +421,7 @@ public sealed class BongPage : ContentPage, IWidePage
             }
 
             if (changed is null or nameof(BongLine.Fix) or nameof(BongLine.Words)) More();
-            if (changed is null or nameof(BongLine.Meaning) or nameof(BongLine.ShowsMeaning) or nameof(BongLine.IsPlaying) or nameof(BongLine.IsBroken) or nameof(BongLine.IsDone)) Tools();
+            if (changed is null or nameof(BongLine.Meaning) or nameof(BongLine.ShowsMeaning) or nameof(BongLine.IsPlaying) or nameof(BongLine.IsBroken) or nameof(BongLine.IsDone) or nameof(BongLine.IsHidden)) Tools();
         }
 
         void More()
@@ -445,7 +445,11 @@ public sealed class BongPage : ContentPage, IWidePage
         {
             if (line.IsBroken && again is null) tools.Insert(0, again = new OutlinedButton { Text = AppStrings.BongThuLai, IsCompact = true, Tone = ComponentTone.Warning, Command = _talk.ResendCommand, CommandParameter = line });
             if (again is not null) again.IsVisible = line.IsBroken;
-            if (!line.IsMine && line.IsDone)
+            if (line.IsHidden)
+            {
+                foreach (var tool in tools.OfType<View>()) tool.IsVisible = false;
+            }
+            else if (!line.IsMine && line.IsDone)
             {
                 if (listen is null)
                 {
@@ -453,6 +457,11 @@ public sealed class BongPage : ContentPage, IWidePage
                     tools.Add(Tool(VfIcons.SpeakerSlow, AppStrings.BongDocCham, () => _talk.PlaySlowlyCommand.Execute(line)));
                     tools.Add(TextTool(AppStrings.BongChep, () => Safely.Run(() => CopyAsync(line.Text)), out var copy));
                     textTools.Add(copy);
+                    if (line.Id is not null)
+                    {
+                        tools.Add(TextTool(AppStrings.BaoAiNut, () => Safely.Run(() => _talk.ReportAsync(line)), out var report));
+                        textTools.Add(report);
+                    }
                 }
 
                 (listen.IconSource, listen.Description) = line.IsPlaying ? (VfIcons.Close, AppStrings.BongDungDoc) : (VfIcons.Speaker, AppStrings.BongDocLai);
@@ -460,7 +469,7 @@ public sealed class BongPage : ContentPage, IWidePage
                 {
                     if (meant is null)
                     {
-                        tools.Insert(tools.Count - 1, meant = TextTool(AppStrings.BongXemNghia, () => line.ShowsMeaning = !line.ShowsMeaning, out meantWords));
+                        tools.Insert(tools.IndexOf(listen) + 2, meant = TextTool(AppStrings.BongXemNghia, () => line.ShowsMeaning = !line.ShowsMeaning, out meantWords));
                         textTools.Add(meantWords);
                     }
 
@@ -526,7 +535,7 @@ public sealed class BongPage : ContentPage, IWidePage
         stack.Add(Styled(_talk.DoorText, "VfBody", center: _talk.Door != BongDoor.Consent));
 
         var knock = _talk.KnockCommand;
-        var learn = new Command(() => _ = Shell.Current.GoToAsync("//learn"));
+        var learn = new Command(() => _ = AppShell.Main.GoToAsync("//learn"));
         switch (_talk.Door)
         {
             case BongDoor.BirthYear:
@@ -545,10 +554,10 @@ public sealed class BongPage : ContentPage, IWidePage
                 break;
             case BongDoor.Consent:
                 stack.Add(new PrimaryButton { Text = AppStrings.DongYAiNut, Command = knock });
-                stack.Add(new OutlinedButton { Text = AppStrings.Later, IsTextOnly = true, Command = new Command(() => _ = Shell.Current.GoToAsync("..")) });
+                stack.Add(new OutlinedButton { Text = AppStrings.Later, IsTextOnly = true, Command = new Command(() => _ = AppShell.Main.GoToAsync("..")) });
                 break;
             case BongDoor.MyWeek when Service<PlanStore>().Sells:
-                stack.Add(new PrimaryButton { Text = AppStrings.BongXemGoi, Command = new Command(() => _ = Shell.Current.GoToAsync("plans")) });
+                stack.Add(new PrimaryButton { Text = AppStrings.BongXemGoi, Command = new Command(() => _ = AppShell.Main.GoToAsync("plans")) });
                 stack.Add(new OutlinedButton { Text = AppStrings.BongHocBai, Command = learn });
                 break;
             case BongDoor.TooYoung or BongDoor.MyTurns or BongDoor.MyWeek or BongDoor.AppTurns:
@@ -579,7 +588,7 @@ public sealed class BongPage : ContentPage, IWidePage
         }
 
         if (_talk.HasMemory && _talk.Door is not (BongDoor.SignIn or BongDoor.TooYoung or BongDoor.Offline)) rows.Add(Choice(VfIcons.BongMemory, AppStrings.BongTriNho, () => new BongMemorySheet().ShowAsync()));
-        rows.Add(Choice(VfIcons.Tutor, AppStrings.BongNhapVai, () => Shell.Current.GoToAsync("roleplay")));
+        rows.Add(Choice(VfIcons.Tutor, AppStrings.BongNhapVai, () => AppShell.Main.GoToAsync("roleplay")));
         await overlay.SheetAsync(AppStrings.Bong, null, rows);
 
         // Bảng đóng hẳn rồi mới mở micro: lúc bảng còn trên màn thì trang chưa ở trước mặt, micro mở ra là bị đóng lại

@@ -71,7 +71,7 @@ public sealed class PlansPage : VfDataPage<PlanCatalogDto>
             Question(AppStrings.HdTuDong, AppStrings.HdTuDongTraLoi),
             Question(AppStrings.HdHetHan, AppStrings.HdHetHanTraLoi),
             Question(AppStrings.HdHoanTien, AppStrings.HdHoanTienTraLoi)));
-        rows.Add(() => Action(AppStrings.LichSuNap, () => Shell.Current.GoToAsync("topup-history"), ComponentTone.Neutral));
+        rows.Add(() => Action(AppStrings.LichSuNap, () => AppShell.Main.GoToAsync("topup-history"), ComponentTone.Neutral));
         return rows;
     }
 

@@ -44,11 +44,12 @@ public sealed class EventEntry : ContentView
         string key = $"event_intro_{item.EventId:N}";
         if (item.EndsAtUtc <= DateTime.UtcNow || Preferences.Default.Get(key, false)) return;
         var dialogs = IPlatformApplication.Current?.Services.GetService<IVfDialogService>();
-        if (dialogs is null) return;
+        // Dữ liệu về muộn khi người học đã vào bài hoặc đang có hộp khác: để lần sau hãy giới thiệu
+        if (dialogs is null || AppShell.Main is not { CurrentPage: Views.LearnPage, Navigation.ModalStack.Count: 0 }) return;
         Preferences.Default.Set(key, true);
         if (await dialogs.ConfirmAsync(item.Name, item.Theme.BannerSubtitle, "Xem ngay", AppStrings.Later))
         {
-            await Shell.Current.GoToAsync("seasonal-events");
+            await AppShell.Main.GoToAsync("seasonal-events");
         }
     }
 
@@ -70,7 +71,7 @@ public sealed class EventEntry : ContentView
         IsVisible = active.Count > 0;
         if (active.Count == 0) return;
 
-        var open = new Command(() => _ = Shell.Current.GoToAsync("seasonal-events"));
+        var open = new Command(() => _ = AppShell.Main.GoToAsync("seasonal-events"));
         var stack = new VerticalStackLayout { Spacing = 8 };
         foreach (var item in active)
         {

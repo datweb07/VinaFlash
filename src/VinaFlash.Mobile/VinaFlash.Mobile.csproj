@@ -21,7 +21,7 @@
 		<ApplicationId>com.vinaflash.mobile</ApplicationId>
 
 		<!-- Nơi duy nhất ghi phiên bản. Thẻ git (vX.Y.Z), tên tệp cài, MSIX và mục báo bản mới đều lấy từ đây. ApplicationVersion do CI đặt theo số lần chạy. -->
-		<ApplicationDisplayVersion>1.9.0</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>2.0.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
@@ -198,6 +198,22 @@
 		<ProjectReference Include="..\VinaFlash.Infrastructure.Local\VinaFlash.Infrastructure.Local.csproj" />
 	</ItemGroup>
 
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<ApplicationManifest>Platforms\Windows\app.manifest</ApplicationManifest>
+	</PropertyGroup>
+
+	<!-- Bộ kiểm của Microsoft Store không nhận ảnh biểu tượng quá 200 KB; hai ảnh này chỉ dành cho độ phóng 400%, Windows tự lấy cỡ dưới -->
+	<Target Name="VfDropHugeTile" AfterTargets="ResizetizeImages" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<ItemGroup>
+			<ContentWithTargetPath Remove="@(ContentWithTargetPath)" Condition="'%(Filename)' == 'appiconLargeTile.scale-400'" />
+		</ItemGroup>
+	</Target>
+	<Target Name="VfDropHugeSplash" AfterTargets="ProcessMauiSplashScreens" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<ItemGroup>
+			<ContentWithTargetPath Remove="@(ContentWithTargetPath)" Condition="'%(Filename)' == 'splashSplashScreen.scale-400'" />
+		</ItemGroup>
+	</Target>
+
 	<!-- Trên Windows, thư mục dữ liệu lấy tên từ Package.appxmanifest chứ không từ Company. Bản Dev phải có thư mục riêng, nếu không nó mở dữ liệu của bản đang dùng -->
 	<Target Name="VfDevOwnDataFolder" AfterTargets="_MauiGetAssemblyAttributesFromAppxManifest" Condition="'$(VfDev)' == 'true'">
 		<ItemGroup>
@@ -213,6 +229,8 @@
 			<_RootEnvFile>$(MSBuildThisFileDirectory)..\..\.env</_RootEnvFile>
 			<_ResolvedApiBaseUrl>$(API_BASE_URL)</_ResolvedApiBaseUrl>
 			<_SentryDsn Condition="'$(VfDev)' != 'true'">$(SENTRY_DSN)</_SentryDsn>
+			<!-- Bản thử chỉ gửi tới máy nhận giả ở localhost, không bao giờ tới Sentry thật -->
+			<_SentryDsn Condition="'$(VfDev)' == 'true'">$(VF_SENTRY_THU)</_SentryDsn>
 		</PropertyGroup>
 		<PropertyGroup Condition="'$(_ResolvedApiBaseUrl)' == '' And Exists('$(_RootEnvFile)')">
 			<_EnvContent>$([System.IO.File]::ReadAllText('$(_RootEnvFile)'))</_EnvContent>

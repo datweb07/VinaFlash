@@ -30,10 +30,15 @@ public sealed class ProfilePage : VfPage
         Safely.Run(() => ReloadAsync());
     }
 
+    // Tài khoản mà trang đang hiện. Khách là Guid.Empty
+    private Guid? _shownFor;
+    private int _turn;
+
     private async Task ReloadAsync()
     {
-        // Lần đầu chưa có gì để xem: hiện khung xương thay vì màn trắng trong lúc chờ mạng
-        if (Body.Count == 0 || Body[0] is EmptyState)
+        var who = (await Service<ITokenStorageService>().GetCachedUserAsync())?.Id ?? Guid.Empty;
+        // Chưa có gì để xem, hoặc vừa đăng nhập, đăng xuất: hiện khung xương trong lúc chờ mạng, đừng để lại trang của người trước
+        if (Body.Count == 0 || Body[0] is EmptyState || _shownFor != who)
         {
             Body.Clear();
             var bones = PageBones.For(PageShape.Profile);
@@ -41,13 +46,16 @@ public sealed class ProfilePage : VfPage
             Body.Add(bones);
         }
 
+        _shownFor = who;
+        int turn = ++_turn;
         try
         {
-            await LoadAsync();
+            await LoadAsync(turn);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex);
+            if (turn != _turn) return;
             Body.Clear();
             Body.Add(new EmptyState
             {
@@ -60,7 +68,7 @@ public sealed class ProfilePage : VfPage
         }
     }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(int turn)
     {
         var tokens = Service<ITokenStorageService>();
         var api = Service<IApiClient>();
@@ -72,11 +80,15 @@ public sealed class ProfilePage : VfPage
         var learned = decks.FirstOrDefault(d => d.Name == VinaFlash.Infrastructure.Local.Repositories.SqliteLearningRepository.LearnedVocabularyDeckName);
         int words = learned is null ? 0 : (await Service<ICardRepository>().GetByDeckIdAsync(learned.Id)).Count;
 
-        var profile = signedIn ? (await api.GetMyCharacterProfileAsync()).Value : null;
-        var friends = signedIn ? (await api.GetFriendsAsync()).Value : null;
-        var league = signedIn ? (await api.GetMyLeagueOverviewAsync()).Value : null;
-        var badges = signedIn ? (await api.GetAchievementsV2Async()).Value : null;
-        var streaks = signedIn ? (await api.GetFriendStreaksAsync()).Value : null;
+        // Hỏi cùng lúc: hỏi lần lượt thì trang chờ gấp năm lần
+        var (profileTask, friendsTask, leagueTask, badgesTask, streaksTask) = signedIn
+            ? (api.GetMyCharacterProfileAsync(), api.GetFriendsAsync(), api.GetMyLeagueOverviewAsync(), api.GetAchievementsV2Async(), api.GetFriendStreaksAsync())
+            : default;
+        if (signedIn) await Task.WhenAll(profileTask!, friendsTask!, leagueTask!, badgesTask!, streaksTask!);
+        var (profile, friends, league, badges, streaks) = signedIn
+            ? (profileTask!.Result.Value, friendsTask!.Result.Value, leagueTask!.Result.Value, badgesTask!.Result.Value, streaksTask!.Result.Value)
+            : default;
+        if (turn != _turn) return; // đã có lượt tải mới hơn
 
         Body.Clear();
 

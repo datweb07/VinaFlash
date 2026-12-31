@@ -126,29 +126,29 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
     [RelayCommand]
     private async Task AddCardAsync()
     {
-        if (Shell.Current is null || _deckId == Guid.Empty)
+        if (AppShell.Main is null || _deckId == Guid.Empty)
         {
             return;
         }
 
-        await Shell.Current.GoToAsync($"{nameof(CardEditorPage)}?deckId={_deckId}");
+        await AppShell.Main.GoToAsync($"{nameof(CardEditorPage)}?deckId={_deckId}");
     }
 
     [RelayCommand]
     private async Task EditCardAsync(Card? card)
     {
-        if (card is null || Shell.Current is null)
+        if (card is null || AppShell.Main is null)
         {
             return;
         }
 
-        await Shell.Current.GoToAsync($"{nameof(CardEditorPage)}?deckId={_deckId}&cardId={card.Id}");
+        await AppShell.Main.GoToAsync($"{nameof(CardEditorPage)}?deckId={_deckId}&cardId={card.Id}");
     }
 
     [RelayCommand]
     private async Task DeleteCardAsync(Card? card)
     {
-        if (card is null || Shell.Current is null)
+        if (card is null || AppShell.Main is null)
         {
             return;
         }
@@ -180,7 +180,7 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
     [RelayCommand]
     private async Task EditDeckSettingsAsync()
     {
-        if (Shell.Current is null || _deckId == Guid.Empty)
+        if (AppShell.Main is null || _deckId == Guid.Empty)
         {
             return;
         }
@@ -224,12 +224,12 @@ public partial class DeckDetailViewModel : BaseViewModel, IQueryAttributable
     [RelayCommand]
     private async Task StartStudyAsync()
     {
-        if (Shell.Current is null || _deckId == Guid.Empty)
+        if (AppShell.Main is null || _deckId == Guid.Empty)
         {
             return;
         }
 
-        await Shell.Current.GoToAsync($"{nameof(StudyPage)}?deckId={_deckId}");
+        await AppShell.Main.GoToAsync($"{nameof(StudyPage)}?deckId={_deckId}");
     }
 
     private void ApplySearchFilter()

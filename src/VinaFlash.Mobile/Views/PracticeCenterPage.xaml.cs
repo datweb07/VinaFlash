@@ -61,7 +61,7 @@ public partial class PracticeCenterPage : ContentPage, IQueryAttributable
 
     private async Task OnAnswerCheckedAsync(AnswerReport report)
     {
-        SemanticScreenReader.Default.Announce($"{report.Title}. {report.Message}");
+        Announcer.Say($"{report.Title}. {report.Message}");
         _ = Feedback.ShowAsync(report);
         SessionProgress.Tone = report.Combo.IsHot ? ComponentTone.Warning : ComponentTone.Success;
         _ = _combo.ShowAsync(report.Combo);

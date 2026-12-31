@@ -42,7 +42,7 @@ public partial class RewardPlaygroundPage : ContentPage
                 _preferences.ReduceMotionEnabled = ReduceMotionToggle.IsToggled;
         };
 
-        BackButton.Command = new Command(async () => await Shell.Current.GoToAsync(".."));
+        BackButton.Command = new Command(async () => await AppShell.Main.GoToAsync(".."));
         FullComboButton.Command = new Command(async () => await RunFullComboAsync());
         BtnLesson.Command = new Command(async () => await EnqueueAndRefreshAsync(RewardEvent.LessonCompleted("Bài 1: Chào hỏi", 100, 24)));
         BtnXp.Command = new Command(async () => await EnqueueAndRefreshAsync(RewardEvent.XpGained(25)));
@@ -65,7 +65,7 @@ public partial class RewardPlaygroundPage : ContentPage
     {
         base.OnAppearing();
 #if !DEBUG && !VF_LAB
-        _ = Shell.Current.GoToAsync("..");
+        _ = AppShell.Main.GoToAsync("..");
         return;
 #else
         RefreshTelemetry();

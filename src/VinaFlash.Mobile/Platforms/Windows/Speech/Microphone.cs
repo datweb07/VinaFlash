@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using VinaFlash.Application.Effects;
 using static VinaFlash.Mobile.Platforms.Windows.Wasapi;
 
 namespace VinaFlash.Mobile.Platforms.Windows.Speech;
@@ -40,6 +41,8 @@ internal sealed class Microphone : IDisposable
     private readonly CancellationTokenSource _closing = new();
     private readonly object _sync = new();
     private readonly Queue<short> _ready = new();
+    private int _turnOfDevice;
+    private bool _followsDefault;
     private IAudioClient? _client;
     private IAudioCaptureClient? _capture;
 
@@ -113,6 +116,8 @@ internal sealed class Microphone : IDisposable
 #endif
         lock (_sync)
         {
+            _turnOfDevice = DefaultDevices.Mic.Turn;
+            _followsDefault = id is null && extra == 0;
             var devices = (IMMDeviceEnumerator)new MMDeviceEnumerator();
             var device = default(IMMDevice);
 #if VF_DEV || VF_LAB
@@ -148,7 +153,19 @@ internal sealed class Microphone : IDisposable
             lock (_sync)
             {
                 if (_capture is null) return false;
-                Drain();
+                try
+                {
+                    // Vừa cắm tai nghe có micro: nghe tiếp bằng cái mới, phần đã thu vẫn giữ
+                    if (_followsDefault && DefaultDevices.Mic.Turn != _turnOfDevice) throw new MicException(MicProblem.Lost, "default changed");
+                    Drain();
+                }
+                catch (MicException ex) when (_followsDefault && ex.Problem == MicProblem.Lost)
+                {
+                    Reopen();
+                    asked = Environment.TickCount64;
+                    continue;
+                }
+
                 if (_ready.Count >= frame.Length)
                 {
                     for (int i = 0; i < frame.Length; i++) frame[i] = _ready.Dequeue();
@@ -170,6 +187,28 @@ internal sealed class Microphone : IDisposable
         }
 
         return false;
+    }
+
+    /// <summary>Micro đang dùng bị rút hoặc không còn là micro mặc định. Không còn cái nào thì ném như lúc rút trước đây.</summary>
+    private void Reopen()
+    {
+        Release();
+        var retry = new DeviceRetry();
+        retry.Worked();
+        while (true)
+        {
+            try
+            {
+                Start();
+                return;
+            }
+            catch (Exception ex) when (ex is MicException or COMException or InvalidCastException)
+            {
+                Release();
+                if (retry.Failed() is not { } wait || _closing.IsCancellationRequested) throw new MicException(MicProblem.Lost, ex.GetType().Name);
+                _closing.Token.WaitHandle.WaitOne(wait); // app thu nhỏ giữa lúc chờ thì thôi ngay, không giữ luồng giao diện
+            }
+        }
     }
 
     private void Drain()
@@ -195,15 +234,17 @@ internal sealed class Microphone : IDisposable
         }
 
         _closing.Cancel();
-        lock (_sync)
-        {
-            if (_client is null) return;
-            _client.Stop();
-            // Nhả ngay chứ không đợi dọn bộ nhớ: biểu tượng micro trên thanh tác vụ phải tắt theo
-            if (_capture is not null) Marshal.FinalReleaseComObject(_capture);
-            Marshal.FinalReleaseComObject(_client);
-            (_capture, _client) = (null, null);
-        }
+        lock (_sync) Release();
+    }
+
+    private void Release()
+    {
+        if (_client is null) return;
+        _client.Stop();
+        // Nhả ngay chứ không đợi dọn bộ nhớ: biểu tượng micro trên thanh tác vụ phải tắt theo
+        if (_capture is not null) Marshal.FinalReleaseComObject(_capture);
+        Marshal.FinalReleaseComObject(_client);
+        (_capture, _client) = (null, null);
     }
 
     private static void Check(int result, bool missing = false)

@@ -4,6 +4,7 @@ using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Validators;
 using VinaFlash.Mobile.Components;
 using VinaFlash.Mobile.Resources.Strings;
+using VinaFlash.Mobile.Services;
 
 namespace VinaFlash.Mobile.Views;
 
@@ -41,7 +42,11 @@ public sealed class AuthPage : VfPage, IQueryAttributable
 
         _name.Completed += (_, _) => _email.Focus();
         _email.Completed += (_, _) => _password.Focus();
-        _password.Completed += (_, _) => Safely.Run(SubmitAsync);
+        _password.Completed += (_, _) => Safely.Run(async () =>
+        {
+            await Keyboarding.SettleAsync();
+            await SubmitAsync();
+        });
 
         Body.Add(_nameBox);
         _emailBox = Labeled(AppStrings.Email, _email);
@@ -131,7 +136,7 @@ public sealed class AuthPage : VfPage, IQueryAttributable
         _error.IsVisible = false;
         using var asking = _asking = new CancellationTokenSource(TimeSpan.FromMinutes(10));
         Arrange();
-        SemanticScreenReader.Announce(AppStrings.GoogleDangCho);
+        Announcer.Say(AppStrings.GoogleDangCho);
         try
         {
             var proof = GoogleProof.Create();
@@ -286,7 +291,7 @@ public sealed class AuthPage : VfPage, IQueryAttributable
     {
         _error.Text = message;
         _error.IsVisible = true;
-        SemanticScreenReader.Announce(message);
+        Announcer.Say(message);
     }
 
     private static Entry Field(string placeholder, Keyboard? keyboard = null, bool password = false)

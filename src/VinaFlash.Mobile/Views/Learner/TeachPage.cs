@@ -198,7 +198,7 @@ public sealed class TeachPage : RoundPage
         async Task FoundAsync()
         {
             foreach (int i in turn.Spot) ((Grid)words.Children[i]).Children[0] = Word(turn.Words[i], ComponentTone.Error);
-            SemanticScreenReader.Default.Announce(string.Format(AppStrings.ChoSaiLaFormat, string.Join(' ', turn.Spot.Order().Select(i => turn.Words[i]))));
+            Announcer.Say(string.Format(AppStrings.ChoSaiLaFormat, string.Join(' ', turn.Spot.Order().Select(i => turn.Words[i]))));
             await Task.Delay(700);
             AskFix(turn);
         }

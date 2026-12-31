@@ -9,10 +9,12 @@ import shutil
 import vf
 from chung import *
 
-EXE = ROOT / "src/VinaFlash.Mobile/obj/relcheck/w/VinaFlash.Mobile.exe"
-DATA = Path(os.environ["LOCALAPPDATA"]) / "VinaFlashDev"
+# Chạy nhiều bản thử cùng lúc: mỗi bản một thư mục (VF_KHO là đoạn chữ riêng trong đường dẫn) và một nơi để dữ liệu
+KHO = os.environ.get("VF_KHO", "relcheck")
+EXE = Path(os.environ.get("VF_EXE") or ROOT / "src/VinaFlash.Mobile/obj/relcheck/w/VinaFlash.Mobile.exe")
+DATA = Path(os.environ["LOCALAPPDATA"]) / os.environ.get("VF_DATA", "VinaFlashDev")
 if EXE.exists():  # thiếu -p:VfDev=true thì app thử mở nhầm dữ liệu của bản đang dùng
-    assert b"VinaFlashDev" in EXE.with_suffix(".dll").read_bytes(), "Đây không phải bản Dev: build lại với -p:VfDev=true"
+    assert DATA.name.encode() in EXE.with_suffix(".dll").read_bytes(), "Đây không phải bản Dev: build lại với -p:VfDev=true"
 
 
 _may = []  # một PowerShell sống suốt buổi thử: mở mới cho mỗi lần bấm thì chậm gấp mấy lần
@@ -67,7 +69,7 @@ vf.shot, vf.crashes = picture, lambda: [] if ui("ls") != ["KHONG CHAY"] else ["�
 
 def start(clear=False):
     subprocess.run(["powershell", "-NoProfile", "-Command",
-                    "Get-Process VinaFlash.Mobile -EA SilentlyContinue | ? { $_.Path -like '*relcheck*' } | Stop-Process -Force"])
+                    f"Get-Process VinaFlash.Mobile -EA SilentlyContinue | ? {{ $_.Path -like '*{KHO}*' }} | Stop-Process -Force"])
     time.sleep(1)
     if clear and DATA.exists():
         shutil.rmtree(DATA)

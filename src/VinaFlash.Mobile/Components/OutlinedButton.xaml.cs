@@ -21,7 +21,27 @@ public partial class OutlinedButton : ContentView
         set => SetValue(IsContentProperty, value);
     }
 
-    private void ApplyText() => InnerButton.Text = IsContent ? Text : ButtonCase.Apply(Text);
+    private void ApplyText()
+    {
+        InnerButton.Text = IsContent ? Text : ButtonCase.Apply(Text);
+        SayChoice();
+    }
+
+    /// <summary>Đặt trong XAML cho nút thuộc nhóm chọn một có màu gắn theo dữ liệu, xem <see cref="Pick"/>.</summary>
+    public static readonly BindableProperty IsChoiceProperty = BindableProperty.Create(
+        nameof(IsChoice), typeof(bool), typeof(OutlinedButton), false,
+        propertyChanged: (b, _, _) => ((OutlinedButton)b).SayChoice());
+
+    public bool IsChoice
+    {
+        get => (bool)GetValue(IsChoiceProperty);
+        set => SetValue(IsChoiceProperty, value);
+    }
+
+    private void SayChoice()
+    {
+        if (IsChoice && OperatingSystem.IsWindows()) SemanticProperties.SetDescription(this, Tone == ComponentTone.Neutral ? Text : Text + AppStrings.DangChon);
+    }
 
     public static readonly BindableProperty IconSourceProperty = BindableProperty.Create(
         nameof(IconSource), typeof(ImageSource), typeof(OutlinedButton));
@@ -118,6 +138,7 @@ public partial class OutlinedButton : ContentView
 
     private void ApplyAppearance()
     {
+        SayChoice();
         var canvas = ThemeTokenHelper.Themed("Canvas");
         var defaultBorder = ThemeTokenHelper.Themed("Border");
         var secondaryText = ThemeTokenHelper.Themed("SecondaryText");
@@ -152,6 +173,12 @@ public partial class OutlinedButton : ContentView
         ShadowLayer.HeightRequest = faceHeight;
         ShadowLayer.BackgroundColor = toneBorder;
         ShadowLayer.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(radius) };
+    }
+
+    /// <summary>Hàng bốn nút trở lên ở cửa sổ hẹp: bớt lề hai bên để chữ không bị cắt.</summary>
+    public void Tighten()
+    {
+        if (OperatingSystem.IsWindows()) InnerButton.Padding = new Thickness(DesignTokens.Space4, 0);
     }
 
     /// <summary>Nút trong một nhóm chọn một: màu cho người nhìn, chữ "đang chọn" cho người nghe trình đọc màn hình.</summary>

@@ -1,0 +1,613 @@
+bài|câu|dạng|cách trả lời|app chấm|đã khóa câu|câu hỏi|lời app
+0|0|MultipleChoice|wrong|Wrong|True|Chọn nghĩa đúng của "hello" |Đáp án: xin chào
+0|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+0|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+0|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "chào buổi chiều"? |
+0|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt Hello, how are you?|
+0|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Chào buổi sáng, ông Nam.|
+0|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+0|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+0|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+0|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Chúc ngủ ngon.|Đáp án: Good night and sleep well.
+0|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+0|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+0|12|MultipleChoice|lại right|Correct|True|Chọn nghĩa đúng của "hello" |
+1|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "name" |
+1|1|ListenChoose|wrong|Wrong|True|Nghe và chọn từ bạn nghe được |Đáp án: my
+1|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+1|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "của bạn"? |
+1|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt What is your name?|
+1|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tên tôi là Mai.|
+1|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+1|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+1|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+1|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Rất vui được gặp bạn.|Đáp án: Nice to meet you.
+1|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+1|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+1|12|ListenChoose|lại right|Correct|True|Nghe và chọn từ bạn nghe được |
+2|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "fine" |
+2|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+2|2|MatchPairs|wrong|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+2|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "mệt"? |
+2|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt How are you today?|
+2|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi khỏe, cảm ơn bạn.|
+2|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+2|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+2|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+2|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Tôi hơi mệt.|Đáp án: I am a little tired.
+2|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+2|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+3|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "from" |
+3|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+3|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+3|3|MultipleChoice|wrong|Wrong|True|Từ nào có nghĩa là "thành phố"? |Đáp án: city
+3|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt Where are you from?|
+3|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi đến từ Việt Nam.|
+3|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+3|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+3|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+3|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Thành phố của tôi rất đẹp.|Đáp án: My city is very beautiful.
+3|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+3|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+3|12|MultipleChoice|lại right|Correct|True|Từ nào có nghĩa là "thành phố"? |
+4|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "thank you" |
+4|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+4|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+4|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "làm ơn"? |
+4|4|TranslateEnToVi|wrong|Wrong|True|Dịch sang tiếng Việt Thank you very much.|Đáp án: Cảm ơn bạn rất nhiều.
+4|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Xin lỗi tôi đến muộn.|
+4|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+4|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+4|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+4|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Không có chi đâu.|Đáp án: You are very welcome.
+4|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+4|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+4|12|TranslateEnToVi|lại right|Correct|True|Dịch sang tiếng Việt Thank you very much.|
+5|0|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+5|1|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "welcome" |
+5|2|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+5|3|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt My name is Mai.|
+5|4|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Chúng tôi vui khi được ở đây.|
+5|5|FillBlank|wrong|Wrong|True|Điền từ thích hợp vào chỗ trống |Đáp án: live
+5|6|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+5|7|ListenAndType|almost|Almost|True|Nghe và gõ lại câu tiếng Anh |Đáp án: Good morning, Mr. Nam.
+5|8|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "gặp"? |
+5|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Bạn đến từ đâu?|Đáp án: Where are you from?
+5|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+5|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+5|12|FillBlank|lại right|Correct|True|Điền từ thích hợp vào chỗ trống |
+6|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "father" |
+6|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+6|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+6|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "anh trai, em trai"? |
+6|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt This is my mother.|
+6|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi yêu gia đình tôi.|
+6|6|FillBlank|wrong|Wrong|True|Điền từ thích hợp vào chỗ trống |Đáp án: two
+6|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+6|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+6|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Bố tôi đang đi làm.|Đáp án: My father is at work.
+6|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+6|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+6|12|FillBlank|lại right|Correct|True|Điền từ thích hợp vào chỗ trống |
+7|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "grandfather" |
+7|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+7|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+7|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "chú, bác, cậu"? |
+7|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt My grandmother is very kind.|
+7|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Chú tôi có một trang trại.|
+7|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+7|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+7|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+7|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Tôi thăm ông bà vào Chủ nhật.|Đáp án: I visit my grandparents on Sunday.
+7|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+7|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+8|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "age" |
+8|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+8|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+8|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "trẻ"? |
+8|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt How old are you?|
+8|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi hai mươi tuổi.|
+8|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+8|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+8|8|ListenAndType|wrong|Wrong|True|Nghe và gõ lại câu tiếng Anh |Đáp án: My parents are still young.
+8|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Em bé được một tháng tuổi.|Đáp án: The baby is one month old.
+8|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+8|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+8|12|ListenAndType|lại right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+9|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "tall" |
+9|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+9|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+9|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "tóc"? |
+9|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt She has long black hair.|
+9|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Bố tôi cao và khỏe.|
+9|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+9|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+9|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+9|9|TranslateViToEn|wrong|Wrong|True|Dịch sang tiếng Anh Cô ấy trông như thế nào?|Đáp án: What does she look like?
+9|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+9|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+9|12|TranslateViToEn|lại right|Correct|True|Dịch sang tiếng Anh Cô ấy trông như thế nào?|
+10|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "house" |
+10|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+10|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+10|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "phòng ngủ"? |
+10|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt There are three rooms.|
+10|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Con mèo ở dưới bàn.|
+10|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+10|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+10|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+10|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Làm ơn đóng cửa sổ.|Đáp án: Please close the window.
+10|10|ListenChoose|wrong|Wrong|True|Nghe và chọn câu bạn nghe được |Đáp án: The cat is under the table.
+10|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+10|12|ListenChoose|lại right|Correct|True|Nghe và chọn câu bạn nghe được |
+11|0|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+11|1|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "window" |
+11|2|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+11|3|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt My uncle has a farm.|
+11|4|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Bố mẹ tôi vẫn còn trẻ.|
+11|5|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+11|6|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+11|7|ListenAndType|almost|Almost|True|Nghe và gõ lại câu tiếng Anh |Đáp án: I love my family.
+11|8|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "anh chị em họ"? |
+11|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Cô ấy có mái tóc đen dài.|Đáp án: She has long black hair.
+11|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+11|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+12|0|MultipleChoice|wrong|Wrong|True|Chọn nghĩa đúng của "three" |Đáp án: ba
+12|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+12|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+12|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "hai mươi"? |
+12|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt How many books do you have?|
+12|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi có mười lăm cây bút.|
+12|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+12|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+12|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+12|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Số điện thoại của tôi là số mới.|Đáp án: My phone number is new.
+12|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+12|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+12|12|MultipleChoice|lại right|Correct|True|Chọn nghĩa đúng của "three" |
+13|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "time" |
+13|1|ListenChoose|wrong|Wrong|True|Nghe và chọn từ bạn nghe được |Đáp án: hour
+13|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+13|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "phút"? |
+13|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt What time is it now?|
+13|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Bây giờ là bảy giờ.|
+13|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+13|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+13|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+13|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Tôi muộn mười phút.|Đáp án: I am ten minutes late.
+13|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+13|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+13|12|ListenChoose|lại right|Correct|True|Nghe và chọn từ bạn nghe được |
+14|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "Monday" |
+14|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+14|2|MatchPairs|wrong|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+14|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "Chủ nhật"? |
+14|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt What day is it today?|
+14|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Hôm nay là thứ Ba.|
+14|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+14|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+14|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+14|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Tôi không làm việc vào Chủ nhật.|Đáp án: I do not work on Sunday.
+14|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+14|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+15|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "month" |
+15|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+15|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+15|3|MultipleChoice|wrong|Wrong|True|Từ nào có nghĩa là "sinh nhật"? |Đáp án: birthday
+15|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt When is your birthday?|
+15|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Sinh nhật tôi vào tháng Năm.|
+15|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+15|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+15|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+15|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Tôi thích mùa đông nhất.|Đáp án: I like winter the most.
+15|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+15|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+15|12|MultipleChoice|lại right|Correct|True|Từ nào có nghĩa là "sinh nhật"? |
+16|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "wake up" |
+16|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+16|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+16|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "làm việc"? |
+16|4|TranslateEnToVi|wrong|Wrong|True|Dịch sang tiếng Việt I wake up at six.|Đáp án: Tôi thức dậy lúc sáu giờ.
+16|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Cô ấy đi học bằng xe đạp.|
+16|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+16|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+16|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+16|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Chúng tôi ăn tối lúc bảy giờ.|Đáp án: We have dinner at seven.
+16|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+16|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+16|12|TranslateEnToVi|lại right|Correct|True|Dịch sang tiếng Việt I wake up at six.|
+17|0|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+17|1|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "every day" |
+17|2|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+17|3|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt It is seven o'clock.|
+17|4|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Hẹn gặp bạn tuần sau.|
+17|5|FillBlank|wrong|Wrong|True|Điền từ thích hợp vào chỗ trống |Đáp án: in
+17|6|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+17|7|ListenAndType|almost|Almost|True|Nghe và gõ lại câu tiếng Anh |Đáp án: I have fifteen pens.
+17|8|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "muộn"? |
+17|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Sinh nhật bạn là khi nào?|Đáp án: When is your birthday?
+17|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+17|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+17|12|FillBlank|lại right|Correct|True|Điền từ thích hợp vào chỗ trống |
+18|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "water" |
+18|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+18|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+18|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "trà"? |
+18|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt Can I have some water?|
+18|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Sáng nào tôi cũng uống cà phê.|
+18|6|FillBlank|wrong|Wrong|True|Điền từ thích hợp vào chỗ trống |Đáp án: likes
+18|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+18|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+18|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Nước ép này rất ngọt.|Đáp án: This juice is very sweet.
+18|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+18|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+18|12|FillBlank|lại right|Correct|True|Điền từ thích hợp vào chỗ trống |
+19|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "rice" |
+19|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+19|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+19|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "bánh mì"? |
+19|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt I eat bread for breakfast.|
+19|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Canh này mặn quá.|
+19|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+19|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+19|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+19|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Phở là món ăn Việt Nam nổi tiếng.|Đáp án: Pho is a famous Vietnamese dish.
+19|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+19|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+20|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "apple" |
+20|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+20|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+20|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "quả cam"? |
+20|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt I like mangoes very much.|
+20|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Chúng ta cần ít rau.|
+20|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+20|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+20|8|ListenAndType|wrong|Wrong|True|Nghe và gõ lại câu tiếng Anh |Đáp án: How much are these oranges?
+20|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Chuối tốt cho sức khỏe.|Đáp án: Bananas are good for you.
+20|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+20|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+20|12|ListenAndType|lại right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+21|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "menu" |
+21|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+21|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+21|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "hóa đơn"? |
+21|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt Can I see the menu?|
+21|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Cho tôi một tô phở.|
+21|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+21|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+21|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+21|9|TranslateViToEn|wrong|Wrong|True|Dịch sang tiếng Anh Đồ ăn ở đây rất ngon.|Đáp án: The food here is delicious.
+21|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+21|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+21|12|TranslateViToEn|lại right|Correct|True|Dịch sang tiếng Anh Đồ ăn ở đây rất ngon.|
+22|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "hungry" |
+22|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+22|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+22|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "ngọt"? |
+22|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt I am very hungry now.|
+22|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi không thích đồ cay.|
+22|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+22|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+22|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+22|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Cái bánh này ngọt quá.|Đáp án: This cake is too sweet.
+22|10|ListenChoose|wrong|Wrong|True|Nghe và chọn câu bạn nghe được |Đáp án: I do not like spicy food.
+22|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+22|12|ListenChoose|lại right|Correct|True|Nghe và chọn câu bạn nghe được |
+23|0|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+23|1|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "favorite" |
+23|2|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+23|3|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt This soup is too salty.|
+23|4|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Mấy quả cam này bao nhiêu tiền?|
+23|5|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+23|6|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+23|7|ListenAndType|almost|Almost|True|Nghe và gõ lại câu tiếng Anh |Đáp án: I drink coffee every morning.
+23|8|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "canh, súp"? |
+23|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Cho tôi xem thực đơn được không?|Đáp án: Can I see the menu?
+23|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+23|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+24|0|MultipleChoice|wrong|Wrong|True|Chọn nghĩa đúng của "price" |Đáp án: giá
+24|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+24|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+24|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "đắt"? |
+24|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt How much is this?|
+24|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Cái đó đắt quá.|
+24|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+24|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+24|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+24|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Tôi muốn mua cái áo này.|Đáp án: I want to buy this shirt.
+24|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+24|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+24|12|MultipleChoice|lại right|Correct|True|Chọn nghĩa đúng của "price" |
+25|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "shirt" |
+25|1|ListenChoose|wrong|Wrong|True|Nghe và chọn từ bạn nghe được |Đáp án: dress
+25|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+25|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "quần dài"? |
+25|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt I am looking for a shirt.|
+25|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi mặc thử được không?|
+25|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+25|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+25|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+25|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Cô ấy đang mặc váy đỏ.|Đáp án: She is wearing a red dress.
+25|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+25|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+25|12|ListenChoose|lại right|Correct|True|Nghe và chọn từ bạn nghe được |
+26|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "color" |
+26|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+26|2|MatchPairs|wrong|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+26|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "xanh lá"? |
+26|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt What size do you wear?|
+26|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Cái này có màu xanh dương không?|
+26|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+26|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+26|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+26|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Tôi lấy cái màu xanh lá.|Đáp án: I will take the green one.
+26|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+26|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+27|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "market" |
+27|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+27|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+27|3|MultipleChoice|wrong|Wrong|True|Từ nào có nghĩa là "tươi"? |Đáp án: fresh
+27|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt I go to the market every day.|
+27|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Cho tôi một cân cá.|
+27|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+27|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+27|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+27|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Bạn có cần túi không?|Đáp án: Do you need a bag?
+27|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+27|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+27|12|MultipleChoice|lại right|Correct|True|Từ nào có nghĩa là "tươi"? |
+28|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "cash" |
+28|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+28|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+28|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "trả tiền"? |
+28|4|TranslateEnToVi|wrong|Wrong|True|Dịch sang tiếng Việt Can I pay by card?|Đáp án: Tôi trả bằng thẻ được không?
+28|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi sẽ trả tiền mặt.|
+28|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+28|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+28|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+28|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Cho tôi xin biên lai được không?|Đáp án: Can I have a receipt?
+28|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+28|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+28|12|TranslateEnToVi|lại right|Correct|True|Dịch sang tiếng Việt Can I pay by card?|
+29|0|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+29|1|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "receipt" |
+29|2|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+29|3|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt Can I try it on?|
+29|4|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Cho tôi cỡ lớn hơn được không?|
+29|5|FillBlank|wrong|Wrong|True|Điền từ thích hợp vào chỗ trống |Đáp án: fresh
+29|6|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+29|7|ListenAndType|almost|Almost|True|Nghe và gõ lại câu tiếng Anh |Đáp án: That is too expensive.
+29|8|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "mũ, nón"? |
+29|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Ngày nào tôi cũng đi chợ.|Đáp án: I go to the market every day.
+29|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+29|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+29|12|FillBlank|lại right|Correct|True|Điền từ thích hợp vào chỗ trống |
+30|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "school" |
+30|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+30|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+30|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "ngân hàng"? |
+30|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt Where is the bank?|
+30|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Công viên ở gần nhà tôi.|
+30|6|FillBlank|wrong|Wrong|True|Điền từ thích hợp vào chỗ trống |Đáp án: next
+30|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+30|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+30|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Tôi làm việc ở bưu điện.|Đáp án: I work at the post office.
+30|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+30|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+30|12|FillBlank|lại right|Correct|True|Điền từ thích hợp vào chỗ trống |
+31|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "left" |
+31|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+31|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+31|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "đi thẳng"? |
+31|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt How can I get to the station?|
+31|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Đi thẳng rồi rẽ trái.|
+31|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+31|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+31|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+31|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Rẽ phải ở góc đường.|Đáp án: Turn right at the corner.
+31|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+31|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+32|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "bus" |
+32|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+32|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+32|3|MultipleChoice|right|Correct|True|Từ nào chỉ loại xe bạn gọi để đi riêng và trả tiền theo quãng đường? |
+32|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt I go to work by bus.|
+32|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Khi nào tàu chạy?|
+32|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+32|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+32|8|ListenAndType|wrong|Wrong|True|Nghe và gõ lại câu tiếng Anh |Đáp án: The bus stop is over there.
+32|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Anh ấy đi xe máy đến trường.|Đáp án: He rides his motorbike to school.
+32|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+32|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+32|12|ListenAndType|lại right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+33|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "airport" |
+33|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+33|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+33|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "hộ chiếu"? |
+33|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt May I see your passport?|
+33|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Chuyến bay của tôi lúc chín giờ.|
+33|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+33|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+33|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+33|9|TranslateViToEn|wrong|Wrong|True|Dịch sang tiếng Anh Quầy làm thủ tục ở đâu?|Đáp án: Where is the check-in counter?
+33|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+33|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+33|12|TranslateViToEn|lại right|Correct|True|Dịch sang tiếng Anh Quầy làm thủ tục ở đâu?|
+34|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "hotel" |
+34|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+34|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+34|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "chìa khóa"? |
+34|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt I have a reservation.|
+34|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Phòng một đêm giá bao nhiêu?|
+34|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+34|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+34|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+34|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Cho tôi xin chìa khóa phòng.|Đáp án: Can I have the room key?
+34|10|ListenChoose|wrong|Wrong|True|Nghe và chọn câu bạn nghe được |Đáp án: How much is a room per night?
+34|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+34|12|ListenChoose|lại right|Correct|True|Nghe và chọn câu bạn nghe được |
+35|0|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+35|1|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "night" |
+35|2|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+35|3|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt Go straight and turn left.|
+35|4|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Trạm xe buýt ở đằng kia.|
+35|5|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+35|6|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+35|7|ListenAndType|almost|Almost|True|Nghe và gõ lại câu tiếng Anh |Đáp án: The park is near my house.
+35|8|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "đường phố"? |
+35|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Cho tôi xem hộ chiếu của bạn.|Đáp án: May I see your passport?
+35|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+35|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+36|0|MultipleChoice|wrong|Wrong|True|Chọn nghĩa đúng của "teacher" |Đáp án: giáo viên
+36|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+36|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+36|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "kỹ sư"? |
+36|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt What do you do?|
+36|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi là giáo viên.|
+36|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+36|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+36|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+36|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Bố tôi là nông dân.|Đáp án: My father is a farmer.
+36|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+36|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+36|12|MultipleChoice|lại right|Correct|True|Chọn nghĩa đúng của "teacher" |
+37|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "book" |
+37|1|ListenChoose|wrong|Wrong|True|Nghe và chọn từ bạn nghe được |Đáp án: pen
+37|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+37|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "bài học"? |
+37|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt Open your book, please.|
+37|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Bạn nói lại được không?|
+37|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+37|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+37|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+37|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Từ đó đánh vần thế nào?|Đáp án: How do you spell it?
+37|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+37|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+37|12|ListenChoose|lại right|Correct|True|Nghe và chọn từ bạn nghe được |
+38|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "office" |
+38|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+38|2|MatchPairs|wrong|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+38|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "đồng nghiệp"? |
+38|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt I work in an office.|
+38|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Máy tính của tôi bị hỏng.|
+38|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+38|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+38|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+38|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Sếp tôi rất thân thiện.|Đáp án: My boss is very friendly.
+38|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+38|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+39|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "meeting" |
+39|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+39|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+39|3|MultipleChoice|wrong|Wrong|True|Từ nào có nghĩa là "lịch trình"? |Đáp án: schedule
+39|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt The meeting starts at ten.|
+39|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Chúng ta dời cuộc họp được không?|
+39|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+39|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+39|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+39|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Hạn chót là khi nào?|Đáp án: What is the deadline?
+39|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+39|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+39|12|MultipleChoice|lại right|Correct|True|Từ nào có nghĩa là "lịch trình"? |
+40|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "call" |
+40|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+40|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+40|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "thư điện tử"? |
+40|4|TranslateEnToVi|wrong|Wrong|True|Dịch sang tiếng Việt Can I call you later?|Đáp án: Lát nữa tôi gọi cho bạn được không?
+40|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi sẽ gửi email cho bạn.|
+40|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+40|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+40|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+40|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Vui lòng để lại lời nhắn.|Đáp án: Please leave a message.
+40|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+40|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+40|12|TranslateEnToVi|lại right|Correct|True|Dịch sang tiếng Việt Can I call you later?|
+41|0|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+41|1|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "answer" |
+41|2|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+41|3|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt Can you say that again?|
+41|4|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Bạn giúp tôi việc này được không?|
+41|5|FillBlank|wrong|Wrong|True|Điền từ thích hợp vào chỗ trống |Đáp án: with
+41|6|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+41|7|ListenAndType|almost|Almost|True|Nghe và gõ lại câu tiếng Anh |Đáp án: I am a teacher.
+41|8|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "học sinh"? |
+41|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Cuộc họp bắt đầu lúc mười giờ.|Đáp án: The meeting starts at ten.
+41|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+41|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+41|12|FillBlank|lại right|Correct|True|Điền từ thích hợp vào chỗ trống |
+42|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "head" |
+42|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+42|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+42|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "sốt"? |
+42|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt What is the matter?|
+42|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi bị đau đầu.|
+42|6|FillBlank|wrong|Wrong|True|Điền từ thích hợp vào chỗ trống |Đáp án: has
+42|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+42|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+42|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Tôi bị đau bụng.|Đáp án: My stomach hurts.
+42|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+42|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+42|12|FillBlank|lại right|Correct|True|Điền từ thích hợp vào chỗ trống |
+43|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "medicine" |
+43|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+43|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+43|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "hiệu thuốc"? |
+43|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt You should see a doctor.|
+43|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Uống thuốc này sau bữa ăn.|
+43|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+43|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+43|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+43|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Tôi muốn đặt lịch hẹn.|Đáp án: I want to make an appointment.
+43|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+43|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+44|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "weather" |
+44|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+44|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+44|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "mưa"? |
+44|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt What is the weather like?|
+44|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Trời sắp mưa.|
+44|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+44|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+44|8|ListenAndType|wrong|Wrong|True|Nghe và gõ lại câu tiếng Anh |Đáp án: I like cool weather.
+44|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Hôm nay trời rất nóng.|Đáp án: It is very hot today.
+44|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+44|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+44|12|ListenAndType|lại right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+45|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "football" |
+45|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+45|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+45|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "chạy bộ"? |
+45|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt Do you play any sports?|
+45|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi bơi rất giỏi.|
+45|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+45|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+45|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+45|9|TranslateViToEn|wrong|Wrong|True|Dịch sang tiếng Anh Anh ấy chạy bộ trong công viên.|Đáp án: He runs in the park.
+45|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+45|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+45|12|TranslateViToEn|lại right|Correct|True|Dịch sang tiếng Anh Anh ấy chạy bộ trong công viên.|
+46|0|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "movie" |
+46|1|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+46|2|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+46|3|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "du lịch"? |
+46|4|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt What are you doing this weekend?|
+46|5|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Bạn có muốn đi xem phim không?|
+46|6|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+46|7|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+46|8|ListenAndType|right|Correct|True|Nghe và gõ lại câu tiếng Anh |
+46|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Tôi thường nghe nhạc buổi tối.|Đáp án: I often listen to music at night.
+46|10|ListenChoose|wrong|Wrong|True|Nghe và chọn câu bạn nghe được |Đáp án: Would you like to see a movie?
+46|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+46|12|ListenChoose|lại right|Correct|True|Nghe và chọn câu bạn nghe được |
+47|0|MatchPairs|right|Correct|True|Ghép từ tiếng Anh với nghĩa tiếng Việt |
+47|1|MultipleChoice|right|Correct|True|Chọn nghĩa đúng của "together" |
+47|2|ListenChoose|right|Correct|True|Nghe và chọn từ bạn nghe được |
+47|3|TranslateEnToVi|right|Correct|True|Dịch sang tiếng Việt Take this medicine after meals.|
+47|4|WordOrder|right|Correct|True|Sắp xếp các từ thành câu hoàn chỉnh Tôi thích trời mát.|
+47|5|FillBlank|right|Correct|True|Điền từ thích hợp vào chỗ trống |
+47|6|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)
+47|7|ListenAndType|almost|Almost|True|Nghe và gõ lại câu tiếng Anh |Đáp án: I have a headache.
+47|8|MultipleChoice|right|Correct|True|Từ nào có nghĩa là "khỏe mạnh"? |
+47|9|TranslateViToEn|almost|Almost|True|Dịch sang tiếng Anh Bạn có chơi môn thể thao nào không?|Đáp án: Do you play any sports?
+47|10|ListenChoose|right|Correct|True|Nghe và chọn câu bạn nghe được |
+47|11|Speaking|right|Correct|True|Đọc to câu sau |Phát âm rất tự nhiên và rõ ràng! (100%)

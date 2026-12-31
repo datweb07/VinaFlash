@@ -170,7 +170,7 @@ public sealed class AppUpdates
     /// <summary>Đợi tới khi người dùng đứng ở trang chính và không có gì phủ lên: không chen vào bài học hay lúc trả tiền.</summary>
     private static async Task QuietAsync()
     {
-        while (!await MainThread.InvokeOnMainThreadAsync(() => Shell.Current is { CurrentPage: not null, Navigation: { NavigationStack.Count: <= 1, ModalStack.Count: 0 } }))
+        while (!await MainThread.InvokeOnMainThreadAsync(() => AppShell.Main is { CurrentPage: not null, Navigation: { NavigationStack.Count: <= 1, ModalStack.Count: 0 } }))
         {
             await Task.Delay(700);
         }

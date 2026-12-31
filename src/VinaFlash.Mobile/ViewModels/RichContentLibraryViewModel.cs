@@ -251,7 +251,7 @@ public partial class RichContentLibraryViewModel : BaseViewModel
     public string ErrorAction => NeedsSignIn ? AppStrings.DangNhap : AppStrings.ThuLai2;
 
     [RelayCommand]
-    private Task FixErrorAsync() => NeedsSignIn ? Shell.Current.GoToAsync("auth") : LoadAsync();
+    private Task FixErrorAsync() => NeedsSignIn ? AppShell.Main.GoToAsync("auth") : LoadAsync();
 
     [RelayCommand]
     public async Task LoadAsync()
@@ -575,6 +575,6 @@ public partial class RichContentLibraryViewModel : BaseViewModel
             CloseStoryReader();
             return;
         }
-        await Shell.Current.GoToAsync("..");
+        await AppShell.Main.GoToAsync("..");
     }
 }

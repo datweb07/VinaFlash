@@ -24,7 +24,7 @@ public sealed class ProfileButton : VfComponent
         View face = _mine.Current is { } avatar ? new AvatarView(avatar, 38) : Icon(VfIcons.Guest, 32);
         face.HorizontalOptions = face.VerticalOptions = LayoutOptions.Center;
         return Tappable(new Grid { WidthRequest = 48, HeightRequest = 48, Children = { face } }, AppStrings.Profile,
-            () => _ = Shell.Current.GoToAsync("profile"));
+            () => _ = AppShell.Main.GoToAsync("profile"));
     }
 
     protected override View BuildSkeleton() => Block(38, 38, 999);

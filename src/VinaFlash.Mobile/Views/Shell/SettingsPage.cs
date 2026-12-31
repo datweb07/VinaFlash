@@ -200,7 +200,7 @@ public sealed class SettingsPage : VfPage
                 : !asked ? AppStrings.KhongKiemTraDuoc
                 : updates.IsStoreManaged ? AppStrings.BanNayDoCuaHang
                 : AppStrings.DangDungBanMoiNhat;
-            SemanticScreenReader.Default.Announce(_updateResult.Text);
+            Announcer.Say(_updateResult.Text);
             await updates.OfferNowAsync();
         }
         finally

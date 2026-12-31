@@ -30,7 +30,7 @@ public sealed class LessonGate(IEnergyClient energy)
             _passes[lessonId] = pass;
             try
             {
-                await Shell.Current.GoToAsync($"lessonplayer?lessonId={lessonId}");
+                await AppShell.Main.GoToAsync($"lessonplayer?lessonId={lessonId}");
                 return true;
             }
             catch

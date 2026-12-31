@@ -187,7 +187,7 @@ def api(method, path, body=None, token=None, raw=False):
 
 
 def sql(query):
-    r = subprocess.run(["docker", "exec", "-i", DB, "sh", "-c", 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -At -F "|"'],
+    r = subprocess.run(["docker", "exec", "-i", DB, "sh", "-c", 'psql -U "${POSTGRES_USER:-postgres}" -d "${POSTGRES_DB:-vinaflash}" -v ON_ERROR_STOP=1 -At -F "|"'],
                        input=query.encode(), capture_output=True)
     if r.returncode:
         raise RuntimeError(r.stderr.decode("utf-8", "replace"))

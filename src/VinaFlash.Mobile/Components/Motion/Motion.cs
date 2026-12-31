@@ -71,9 +71,13 @@ public static class Motion
     /// Lặp đều cho tới khi gọi <see cref="Stop"/>. View chưa hiện hoặc bị gỡ thì đứng yên ở <paramref name="rest"/>,
     /// hiện lại thì chạy tiếp; app xuống nền thì tạm dừng. Giảm chuyển động: không bao giờ lặp.
     /// </summary>
-    /// <remarks><paramref name="laps"/> lớn hơn 0 thì chạy đủ số vòng rồi nghỉ ở <paramref name="rest"/>; lần sau view hiện lại sẽ chạy tiếp.</remarks>
-    public static void Loop(VisualElement view, string name, double milliseconds, Action<double> step, double rest = 0, int laps = 0)
+    /// <remarks>
+    /// <paramref name="laps"/> lớn hơn 0 thì chạy đủ số vòng rồi nghỉ ở <paramref name="rest"/>; lần sau view hiện lại sẽ chạy tiếp.
+    /// Bằng 0 là không nghỉ, chỉ dành cho thứ sẽ tự hết: đang tải, đang nói, đang chờ mở rương. Bỏ trống là hoạt họa chờ, xem <see cref="Idle"/>.
+    /// </remarks>
+    public static void Loop(VisualElement view, string name, double milliseconds, Action<double> step, double rest = 0, int? laps = null)
     {
+        int most = laps ?? Idle(milliseconds);
         Stop(view, name, settle: false);
         if (!Loops.TryGetValue(view, out var loops))
         {
@@ -122,7 +126,7 @@ public static class Motion
                 (_, cancelled) => { if (cancelled || rested) Finish(view, name, run, true); },
                 () =>
                 {
-                    rested = laps > 0 && ++done >= laps;
+                    rested = most > 0 && ++done >= most;
                     return !run.Replaced && !rested;
                 });
         }
@@ -267,6 +271,17 @@ public static class Motion
 
     /// <summary>Số vòng để hoạt họa chờ nghỉ sau <see cref="MotionTokens.IdleRest"/>.</summary>
     public static int Laps(double milliseconds) => Math.Max(1, (int)Math.Ceiling(MotionTokens.IdleRest / Math.Max(1, milliseconds)));
+
+    /// <summary>
+    /// Hoạt họa chờ trên Windows phải nghỉ: một vòng lặp duy nhất cũng bắt cả cửa sổ vẽ lại 60 lần mỗi giây,
+    /// máy để yên mà quạt vẫn quay. Nền tảng khác giữ cách chạy cũ.
+    /// </summary>
+    private static int Idle(double milliseconds) =>
+#if WINDOWS
+        Laps(milliseconds);
+#else
+        0;
+#endif
 
     /// <summary>Rương sẵn sàng: lắc hai nhịp ngắn rồi nghỉ, lặp lại.</summary>
     public static void WiggleLoop(VisualElement view, double degrees = 7, double milliseconds = 1600) =>

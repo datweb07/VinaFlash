@@ -1,3 +1,4 @@
+using VinaFlash.Application.DTOs;
 using VinaFlash.Application.Services;
 using VinaFlash.Domain.Entities;
 using VinaFlash.Domain.Enums;
@@ -130,6 +131,24 @@ public class ReviewQueueServiceTests
 
         stats.ReviewedTodayCount.Should().Be(0);
         stats.CurrentStreakDays.Should().Be(2);
+    }
+
+    /// <summary>0 giờ 10 ngày 31/12 ở Việt Nam vẫn là 17 giờ 10 ngày 30/12 theo giờ quốc tế.</summary>
+    [Fact]
+    public void JustAfterMidnightInVietnam_IsAlreadyTheNewDay()
+    {
+        var now = new DateTime(2026, 12, 30, 17, 10, 0, DateTimeKind.Utc);
+        var logs = new[]
+        {
+            new ReviewLog { Rating = ReviewRating.Good, ReviewedAt = now.AddMinutes(-5) },
+            new ReviewLog { Rating = ReviewRating.Good, ReviewedAt = now.AddMinutes(-30) }
+        };
+
+        _service.BuildDailyActivity(logs, 7, now).TakeLast(2).Should().Equal(new DailyActivityDto(new DateOnly(2026, 12, 30), 1, 1), new DailyActivityDto(new DateOnly(2026, 12, 31), 1, 1));
+        var stats = _service.CalculateStats(logs, now);
+        stats.ReviewedTodayCount.Should().Be(1);
+        stats.CurrentStreakDays.Should().Be(2);
+        ReviewQueueService.StartOfDay(now).Should().Be(new DateTime(2026, 12, 30, 17, 0, 0, DateTimeKind.Utc));
     }
 
     [Fact]

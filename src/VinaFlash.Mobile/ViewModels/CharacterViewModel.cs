@@ -396,10 +396,10 @@ public sealed partial class CharacterViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task OpenShopAsync() => await Shell.Current.GoToAsync("shop");
+    private async Task OpenShopAsync() => await AppShell.Main.GoToAsync("shop");
 
     [RelayCommand]
-    private async Task GoBackAsync() => await Shell.Current.GoToAsync("..");
+    private async Task GoBackAsync() => await AppShell.Main.GoToAsync("..");
 
     private void ApplyPreview(AvatarConfigDto config)
     {

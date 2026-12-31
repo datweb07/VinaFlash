@@ -164,7 +164,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         content.Add(BottomFade()); // dưới nút nhảy, để nút không bị mờ
         content.Add(_jump);
         // Nghé đứng góc trái, đối diện nút về bài đang học
-        _teach = VfComponent.Touchable(_nghe, AppStrings.DayNghe, () => _ = Shell.Current.GoToAsync("teach"));
+        _teach = VfComponent.Touchable(_nghe, AppStrings.DayNghe, () => _ = AppShell.Main.GoToAsync("teach"));
         (_teach.HorizontalOptions, _teach.VerticalOptions, _teach.IsVisible, _teach.Margin) = (LayoutOptions.Start, LayoutOptions.End, false, new Thickness(16, 0, 0, 104));
         content.Add(_teach);
         content.SizeChanged += (_, _) => PlaceNghe();
@@ -248,7 +248,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         Safely.Run(RefreshEnergyAsync);
         if (!_startCurrent)
         {
-            if (_viewModel.Items.Any(i => i.Node.IsCompleted) && Shell.Current?.CurrentPage == this) await EnergySheet.IntroduceAsync();
+            if (_viewModel.Items.Any(i => i.Node.IsCompleted) && AppShell.Main?.CurrentPage == this) await EnergySheet.IntroduceAsync();
             return;
         }
 
@@ -275,7 +275,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
                 BackgroundColor = ThemeTokenHelper.Themed("SurfaceElevated"), Stroke = new SolidColorBrush(ThemeTokenHelper.Themed("Border")),
                 Content = new HorizontalStackLayout { Spacing = 8, Children = { new Image { Source = VfIcons.Rescue, WidthRequest = 28, HeightRequest = 28, VerticalOptions = LayoutOptions.Center }, label } }
             };
-            _phao.Content = VfComponent.Touchable(pill, ask ? $"{text} {situation.Title}" : string.Format(AppStrings.PhaoChoFormat, situation.Title), () => _ = Shell.Current.GoToAsync(ask ? $"event?id={next.Key}" : $"phao?id={next.Key}"));
+            _phao.Content = VfComponent.Touchable(pill, ask ? $"{text} {situation.Title}" : string.Format(AppStrings.PhaoChoFormat, situation.Title), () => _ = AppShell.Main.GoToAsync(ask ? $"event?id={next.Key}" : $"phao?id={next.Key}"));
         }
 
         await MyEvents.RefreshAsync(events);
@@ -336,7 +336,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
     /// <summary>Diễn cảnh mở khóa khi trang thật sự đang ở trước mặt người học; chưa thì để dành lần quay lại.</summary>
     private async Task PlayUnlockAsync()
     {
-        if (_viewModel.PendingUnlock is null || Shell.Current?.CurrentPage != this || Navigation.ModalStack.Count > 0) return;
+        if (_viewModel.PendingUnlock is null || AppShell.Main?.CurrentPage != this || Navigation.ModalStack.Count > 0) return;
         if (_cells.FirstOrDefault(c => c.CanUnlock && c.IsLoaded) is not { } cell) return;
         _viewModel.PendingUnlock = null;
         await cell.UnlockAsync();
@@ -428,7 +428,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
 #endif
     }
 
-    private Task ShowGuideAsync() => _visibleUnit is { } unit ? Shell.Current.GoToAsync($"unit-guide?unit={unit.UnitId}") : Task.CompletedTask;
+    private Task ShowGuideAsync() => _visibleUnit is { } unit ? AppShell.Main.GoToAsync($"unit-guide?unit={unit.UnitId}") : Task.CompletedTask;
 
     /// <summary>Ruột khung nhỏ khi chạm một nút đã mở: bài học, ôn chương hoặc rương.</summary>
     private View Popup(RoadItem item)
@@ -439,7 +439,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             RoadNodeKind.Lesson => (node.Title,
                 $"{string.Format(AppStrings.ChuongBaiFormat, node.UnitNumber, node.Index, node.Count)}\n{string.Format(AppStrings.ThuongXpFormat, node.XpReward)}{(node.IsSkipped ? "\n" + AppStrings.BaiBoQuaVanHocDuoc : "")}",
                 Priced(node.IsCompleted ? AppStrings.HocLai : AppStrings.BatDau, CostOf(node)), null),
-            RoadNodeKind.Review => ($"{node.Title} {node.UnitNumber}", AppStrings.OnLaiCauHoiCuaRieng, AppStrings.OnNgay, () => Shell.Current.GoToAsync($"practice-center?unit={node.UnitId}")),
+            RoadNodeKind.Review => ($"{node.Title} {node.UnitNumber}", AppStrings.OnLaiCauHoiCuaRieng, AppStrings.OnNgay, () => AppShell.Main.GoToAsync($"practice-center?unit={node.UnitId}")),
             _ when item.ChestOpened => ($"{node.Title} {node.UnitNumber}", AppStrings.BanDaNhanThuongRuongNay, null, null),
             _ => ($"{node.Title} {node.UnitNumber}", AppStrings.BanDaHocXongChuongMo, AppStrings.MoRuong, (Func<Task>?)(() => OpenChestAsync(node.UnitId)))
         });
@@ -501,7 +501,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
             {
                 if (await dialogs.ConfirmAsync(AppStrings.DangNhapDeNhanThuong, AppStrings.XuVaKimCuongDuocLuu, AppStrings.SignIn, AppStrings.Later))
                 {
-                    await Shell.Current.GoToAsync("auth");
+                    await AppShell.Main.GoToAsync("auth");
                 }
 
                 return;
@@ -520,7 +520,7 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
 
     private static T Service<T>() where T : notnull => IPlatformApplication.Current!.Services.GetRequiredService<T>();
 
-    private static Command Go(string route) => new(() => _ = Shell.Current.GoToAsync(route));
+    private static Command Go(string route) => new(() => _ = AppShell.Main.GoToAsync(route));
 
     private static View Stat(string description, string route, params View[] parts)
     {
@@ -563,19 +563,19 @@ public sealed class LearnPage : ContentPage, IQueryAttributable
         var token = await services.GetRequiredService<ITokenStorageService>().GetAccessTokenAsync();
         WidgetStateBridge.UpdateWidgetSnapshot(stats.CurrentStreak, stats.TodayXp, stats.DailyGoalXp, stats.StreakValidThroughLocal);
 
-        if (Shell.Current.CurrentPage is { } shown && shown != this) return;
+        if (AppShell.Main.CurrentPage is { } shown && shown != this) return;
         if (FirstRunPolicy.ShouldShowOnboarding(preferences.OnboardingCompleted, !string.IsNullOrWhiteSpace(token), stats.TotalXp))
         {
-            await Shell.Current.GoToAsync("onboarding");
+            await AppShell.Main.GoToAsync("onboarding");
         }
         else if (FirstRunPolicy.ShouldShowAfterFirstLesson(preferences.PendingFirstLessonPrompt, stats.TotalXp))
         {
-            await Shell.Current.GoToAsync("onboarding?mode=after");
+            await AppShell.Main.GoToAsync("onboarding?mode=after");
         }
         else if (services.GetRequiredService<Services.Learner.LearnerGate>().IsOn(VinaFlash.Application.Learner.LearnerFeatures.Comeback)
             && await services.GetRequiredService<VinaFlash.Application.Learner.Comeback.ComebackService>().ShouldWelcomeAsync())
         {
-            await Shell.Current.GoToAsync("comeback");
+            await AppShell.Main.GoToAsync("comeback");
         }
     }
 }

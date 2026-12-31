@@ -145,6 +145,32 @@ public sealed class ReleaseIntegrationTests : IAsyncLifetime
         (await LatestAsync()).Should().BeEquivalentTo(new LatestIn141("1.11.0", null, ["android"]), "app cũ không gửi tên hệ máy sẽ tự so với danh sách này");
     }
 
+    /// <summary>2.0.0 chỉ phát hành cho Windows: Android, macOS và iOS giữ bản cũ trên trang tải và không bị báo có bản mới.</summary>
+    [Fact]
+    public async Task AWindowsOnlyVersion_IsOfferedOnlyToWindows()
+    {
+        _factory.GitHub.Releases.Clear();
+        _factory.GitHub.Releases.AddRange([
+            ("2.0.0", ["VinaFlash-Setup-x64-2.0.0.exe", "SHA256SUMS.txt"]),
+            ("1.9.0", ["VinaFlash-android-arm64-1.9.0.apk", "VinaFlash-android-universal-1.9.0.apk", "VinaFlash-Setup-x64-1.9.0.exe",
+                "VinaFlash-macos-universal-1.9.0.dmg", "VinaFlash-ios-unsigned-1.9.0.ipa", "SHA256SUMS.txt"])]);
+        await BoardAsync();
+
+        (await AskAsync("windows", "1.9.0")).Version.Should().Be("2.0.0");
+        foreach (string platform in new[] { "android", "macos", "ios" })
+        {
+            (await AskAsync(platform, "1.9.0")).Version.Should().Be("1.9.0", platform);
+        }
+
+        (await LatestAsync()).Platforms.Should().BeEquivalentTo(["windows"], "app đời cũ đọc danh sách này để biết bản mới có dành cho mình không");
+        var site = (await _app.GetFromJsonAsync<SiteController.SiteInfo>("/api/site"))!;
+        site.Releases!.First(r => r.Platform == "windows").Version.Should().Be("2.0.0");
+        foreach (string platform in new[] { "android", "macos", "ios" })
+        {
+            site.Releases!.First(r => r.Platform == platform).Version.Should().Be("1.9.0", platform);
+        }
+    }
+
     [Fact]
     public async Task RecallingEverything_MakesTheAppsSilent()
     {

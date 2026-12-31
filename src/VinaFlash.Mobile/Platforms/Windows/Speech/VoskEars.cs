@@ -46,6 +46,9 @@ internal static class VoskEars
     /// </summary>
     private static Model Load()
     {
+        // Thư viện toán bên trong giữ sẵn một vùng nhớ lớn cho mỗi nhân của máy, tới lúc tắt app mới trả.
+        // Nghe một người nói chỉ cần một luồng. Phải đặt trước lệnh đầu tiên gọi vào thư viện
+        Environment.SetEnvironmentVariable("OPENBLAS_NUM_THREADS", "1");
         Vosk.Vosk.SetLogLevel(-1);
         string before = Environment.CurrentDirectory;
         Environment.CurrentDirectory = Folder;

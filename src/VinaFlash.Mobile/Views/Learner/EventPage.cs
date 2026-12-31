@@ -238,8 +238,9 @@ public sealed class EventPage : RoundPage, IQueryAttributable
     {
         await _events.SaveAsync(_id, _event with { Closed = true, Used = [.. used] });
         SyncSoon();
+        // Về rồi mới báo: dòng báo đi theo trang đang mở
+        await AppShell.Main.GoToAsync("..");
         if (used.Count > 0) Toast(string.Format(AppStrings.DungDuocFormat, used.Count));
-        Go("..");
     }
 
     // ----- Câu riêng và xóa -----

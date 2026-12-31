@@ -101,7 +101,7 @@
                                         <DataTemplate x:DataType="vm:AvatarLayerTabItem">
                                             <components:OutlinedButton Text="{Binding Title}"
                                                                        IsCompact="True"
-                                                                       Tone="{Binding Tone}"
+                                                                       Tone="{Binding Tone}" IsChoice="True"
                                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CharacterViewModel}}, Path=SelectLayerCommand}"
                                                                        CommandParameter="{Binding .}" />
                                         </DataTemplate>
@@ -144,7 +144,7 @@
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="{x:Static strings:AppStrings.DisplayName}" Style="{StaticResource VfLabel}" />
                                 <Border Style="{StaticResource InputWrapperStyle}">
-                                    <Entry Style="{StaticResource FormEntryStyle}"
+                                    <Entry SemanticProperties.Description="{OnPlatform WinUI={x:Static strings:AppStrings.DisplayName}}" Style="{StaticResource FormEntryStyle}"
                                            Placeholder="{x:Static strings:AppStrings.ViDuMinhAnh}"
                                            Text="{Binding DisplayNameInput}" />
                                 </Border>
@@ -153,7 +153,7 @@
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="{x:Static strings:AppStrings.TenNguoiDungChuThuongSo}" Style="{StaticResource VfLabel}" />
                                 <Border Style="{StaticResource InputWrapperStyle}">
-                                    <Entry Style="{StaticResource FormEntryStyle}"
+                                    <Entry SemanticProperties.Description="{OnPlatform WinUI={x:Static strings:AppStrings.TenNguoiDungChuThuongSo}}" Style="{StaticResource FormEntryStyle}"
                                            components:KeyboardLanguage.English="True" Placeholder="minh_anh_2026"
                                            Text="{Binding UsernameInput}" />
                                 </Border>
@@ -193,7 +193,7 @@
                                                 Margin="0,0,8,8"
                                                 Text="{Binding Title}"
                                                 IsCompact="True"
-                                                Tone="{Binding Tone}"
+                                                Tone="{Binding Tone}" IsChoice="True"
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CharacterViewModel}}, Path=ToggleShowcaseBadgeCommand}"
                                                 CommandParameter="{Binding .}" />
                                         </DataTemplate>

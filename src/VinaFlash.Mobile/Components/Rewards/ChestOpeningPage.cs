@@ -43,6 +43,8 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     private readonly GraphicsView _rays;
     private readonly ParticleView _sparks;
     private readonly ChestSkin _skin;
+    private readonly Grid _stage = new() { InputTransparent = true };
+    private readonly VerticalStackLayout _heading;
     private readonly View? _sender;
     private readonly Label _title;
     private readonly Label _hint;
@@ -53,6 +55,8 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     private readonly (Border Pill, Image Icon, Label Number) _coins;
     private readonly (Border Pill, Image Icon, Label Number) _gems;
     private ChestLoot? _loot;
+    private double _sink;
+    private double _shrink = 1;
     private bool _waiting;
     private bool _canRetry = true;
 
@@ -67,7 +71,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
             var result = await claim();
             _canRetry = result.CanRetry;
             // Đọc kết quả ngay khi có, không bắt người dùng trình đọc màn hình chờ hoạt họa
-            if (result.Reward is { } loot) SemanticScreenReader.Default.Announce(string.Format(AppStrings.BanNhanDuocFormat, Describe(loot)));
+            if (result.Reward is { } loot) Announcer.Say(string.Format(AppStrings.BanNhanDuocFormat, Describe(loot)));
             return result;
         });
 
@@ -116,7 +120,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         };
         if (wallet is not null) SemanticProperties.SetDescription(bar, string.Format(AppStrings.ViCuaBanFormat, wallet.Coins, wallet.Gems));
 
-        var heading = new VerticalStackLayout
+        _heading = new VerticalStackLayout
         {
             Spacing = DesignTokens.Space8,
             VerticalOptions = LayoutOptions.Start,
@@ -140,7 +144,8 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
             Children = { _continue, _later }
         };
 
-        foreach (View layer in new View[] { _rays, _chest, _sparks, heading, bar, _touch, actions }) _root.Add(layer);
+        foreach (View layer in new View[] { _rays, _chest, _sparks }) _stage.Add(layer);
+        foreach (View layer in new View[] { _stage, _heading, bar, _touch, actions }) _root.Add(layer);
         if (skin.Sender is { } sender)
         {
             var from = Line("VfHeading", string.Format(AppStrings.QuaTuFormat, sender));
@@ -158,7 +163,44 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         }
 
         Content = _root;
+        if (OperatingSystem.IsWindows()) _root.SizeChanged += (_, _) => FitShortWindow();
     }
+
+    /// <summary>
+    /// Cửa sổ thấp trên máy tính: đồng xu bay lên đè vào dòng chữ. Dời rương xuống giữa dòng chữ và nút,
+    /// hết chỗ thì thu nhỏ. Màn hình cao thì giữ nguyên.
+    /// </summary>
+    private void FitShortWindow()
+    {
+        double height = _root.Height, width = _root.Width;
+        if (height <= 0 || width <= 0) return;
+        bool isShort = height < 640, isNarrow = width < 640;
+        // Cửa sổ rộng thì ví nằm hẳn bên phải, tiêu đề lên sát mép trên được
+        _heading.Margin = new Thickness(DesignTokens.Space24, isShort ? isNarrow ? 64 : DesignTokens.Space24 : 88, DesignTokens.Space24, 0);
+        const double up = ItemRise + 46, down = 112, actions = 100, titles = 76;
+        double top = _heading.Margin.Top + titles;
+        _shrink = Math.Clamp((height - actions - top) / (up + down), 0.45, 1);
+        _sink = Math.Max(0, top + up * _shrink - height / 2);
+        _stage.Scale = _shrink;
+        _stage.TranslationY = _sink;
+        if (_sender is not null)
+        {
+            // Dưới rương không còn chỗ cho người gửi thì đứng sang trái
+            bool aside = height < 740;
+            _sender.TranslationX = aside ? isNarrow ? -132 : -240 : 0;
+            _sender.TranslationY = _sink + (aside ? 0 : ChestSize / 2 + 56);
+        }
+
+        foreach (var item in _items)
+        {
+            if (item.View.AnimationIsRunning("rise")) continue;
+            item.View.TranslationY = Lift(ItemRise);
+            item.View.Scale = item.View.Opacity > 0 ? _shrink : item.View.Scale;
+        }
+    }
+
+    /// <summary>Độ cao của một món quà so với giữa màn hình, tính cả phần rương đã dời.</summary>
+    private double Lift(double rise) => _sink - rise * _shrink;
 
     public Task<ChestLoot?> ResultTask => _result.Task;
 
@@ -206,7 +248,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         await _motion.PlayAsync("anticipate", skip);
     }
 
-    void IChestStage<ChestLoot>.KeepShaking() => _motion.Loop("shake_loop");
+    void IChestStage<ChestLoot>.KeepShaking() => _motion.Loop("shake_loop", rests: false);
 
     async Task IChestStage<ChestLoot>.OpenAsync(CancellationToken skip)
     {
@@ -257,7 +299,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
             // Không có ví trên màn hình: quà thu nhỏ rồi biến mất, dòng chữ vẫn ghi đủ đã nhận gì
             await Task.WhenAll(_items.Select(i => Motion.RunAsync(i.View, "leave", MotionTokens.Standard, t =>
             {
-                i.View.Scale = 1 - t;
+                i.View.Scale = _shrink * (1 - t);
                 i.View.Opacity = 1 - t;
             }, Easing.CubicIn, skip)));
         }
@@ -287,7 +329,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         if (_canRetry) message = $"{message.TrimEnd('.')}. {AppStrings.ChamDeThuLai}";
         else _touch.IsVisible = false;
         Say(message);
-        SemanticScreenReader.Default.Announce(message);
+        Announcer.Say(message);
         _later.IsVisible = true;
         await _motion.PlayAsync("refuse");
         if (_sequence.Phase == ChestPhase.Refused) _motion.Loop("idle_ready");
@@ -338,21 +380,22 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     }
 
     /// <summary>Quà bay lên từ miệng rương, vượt đà rồi rơi nhẹ về chỗ, xoay lắc một chút.</summary>
-    private static Task RiseAsync(View item, double x, CancellationToken skip)
+    private Task RiseAsync(View item, double x, CancellationToken skip)
     {
         if (Motion.Reduced)
         {
             item.TranslationX = x;
-            item.TranslationY = -ItemRise;
+            item.TranslationY = Lift(ItemRise);
+            item.Scale = _shrink;
             return Motion.Fade(item, 1);
         }
 
         return Motion.RunAsync(item, "rise", 480, t =>
         {
             item.Opacity = Math.Min(1, t * 5);
-            item.Scale = Motion.Keys(t, (0, 0.3), (0.5, 1.12), (0.78, 0.96), (1, 1));
+            item.Scale = _shrink * Motion.Keys(t, (0, 0.3), (0.5, 1.12), (0.78, 0.96), (1, 1));
             item.TranslationX = x * Easing.CubicOut.Ease(t);
-            item.TranslationY = -Motion.Keys(t, (0, 10), (0.55, ItemRise + 26), (0.82, ItemRise - 6), (1, ItemRise));
+            item.TranslationY = Lift(Motion.Keys(t, (0, 10), (0.55, ItemRise + 26), (0.82, ItemRise - 6), (1, ItemRise)));
             item.Rotation = Motion.Keys(t, (0, x < 0 ? 14 : -14), (0.55, x < 0 ? -7 : 7), (1, 0));
         }, Easing.Linear, skip);
     }
@@ -360,6 +403,8 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
     private async Task FlyHomeAsync(double x, string image, int amount, bool gem, ChestWallet wallet, CancellationToken skip)
     {
         var target = gem ? _gems : _coins;
+        // Đã chạm để xem nhanh thì khỏi thả hình bay: thêm rồi gỡ ngay làm Windows bỏ vẽ luôn hình cùng tệp đang nằm trên màn hình
+        if (skip.IsCancellationRequested) return;
         var steps = CoinFlight.Steps(gem ? wallet.Gems : wallet.Coins, amount);
         var (dx, dy) = OffsetFromCenter(target.Icon);
         var flights = new List<Task>();
@@ -373,11 +418,12 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
 
         async Task OneAsync(int walletNow, int index)
         {
+            if (skip.IsCancellationRequested) return;
             var piece = new Image
             {
                 Source = image, WidthRequest = 36, HeightRequest = 36, InputTransparent = true,
                 HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center,
-                TranslationX = x, TranslationY = -ItemRise - 14
+                TranslationX = x, TranslationY = Lift(ItemRise + 14)
             };
             AutomationProperties.SetIsInAccessibleTree(piece, false);
             _root.Insert(_root.IndexOf(_touch), piece);
@@ -484,7 +530,7 @@ public sealed class ChestOpeningPage : ContentPage, ICelebration<ChestLoot?>, IC
         try
         {
             await Motion.Fade(_root, 0, MotionTokens.Exit);
-            if (Shell.Current?.Navigation.ModalStack.Contains(this) == true) await Shell.Current.Navigation.PopModalAsync(animated: false);
+            if (AppShell.Main?.Navigation.ModalStack.Contains(this) == true) await AppShell.Main.Navigation.PopModalAsync(animated: false);
         }
         finally
         {

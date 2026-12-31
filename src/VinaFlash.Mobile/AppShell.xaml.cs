@@ -5,6 +5,12 @@ namespace VinaFlash.Mobile;
 
 public partial class AppShell : Shell
 {
+    /// <summary>
+    /// Khung chính của app. Không dùng Shell.Current: khi cửa sổ Bắt chữ trên Windows đang ở trên cùng thì nó ném lỗi
+    /// ở mọi việc đang chạy của cửa sổ chính. Máy chỉ có một cửa sổ thì hai cách như nhau.
+    /// </summary>
+    public static Shell Main => Microsoft.Maui.Controls.Application.Current?.Windows.Select(w => w.Page).OfType<Shell>().FirstOrDefault()!;
+
     public AppShell()
     {
         InitializeComponent();

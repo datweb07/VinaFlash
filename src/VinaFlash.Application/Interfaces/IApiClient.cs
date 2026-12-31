@@ -174,6 +174,8 @@ public interface IApiClient
     Task<Result<bool>> ForgetAiMemoryAsync(Guid? id, CancellationToken ct = default);
     Task<Result<AiTutorTurnResponse>> SendAiTutorMessageAsync(Guid sessionId, SendAiTutorMessageRequest request, CancellationToken ct = default);
     Task<Result<AiExplanationDto>> ExplainExerciseAsync(AiExplainRequest request, CancellationToken ct = default);
+    /// <summary>Báo một câu AI viết là không ổn. Máy chủ cũ chưa có đường này thì mã lỗi không phải mã của báo cáo.</summary>
+    Task<Result<AiReportReceiptDto>> ReportAiAsync(CreateAiReportRequest request, CancellationToken ct = default);
     Task<Result<AiTutorPracticeDrillDto>> GenerateAiTutorPracticeDrillAsync(Guid sessionId, CancellationToken ct = default);
 
     // Privacy & Compliance (Giai đoạn 17)

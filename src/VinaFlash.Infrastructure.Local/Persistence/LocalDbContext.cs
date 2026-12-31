@@ -1,5 +1,6 @@
 using VinaFlash.Infrastructure.Local.Persistence.Models;
 using SQLite;
+using VinaFlash.Application.Learner;
 
 namespace VinaFlash.Infrastructure.Local.Persistence;
 
@@ -180,6 +181,45 @@ public sealed class LocalDbContext : IAsyncDisposable
             }
 
             return true;
+        }
+        finally
+        {
+            _ownerLock.Release();
+        }
+    }
+
+    /// <summary>
+    /// Xóa hẳn dữ liệu của một tài khoản khỏi máy: phần đang dùng nếu máy đang giữ dữ liệu của người đó, và tệp đã cất riêng.
+    /// Nội dung khóa học không thuộc về ai nên để nguyên.
+    /// </summary>
+    /// <returns>Các dòng riêng của máy (<c>device</c>) vừa xóa, để nơi gọi xóa nốt những tệp mà chúng trỏ tới.</returns>
+    public async Task<IReadOnlyList<Repositories.LearnerItemRecord>> ForgetAsync(Guid userId, CancellationToken ct = default)
+    {
+        const string onDevice = "SELECT * FROM \"LearnerItems\" WHERE Kind = ?";
+        var conn = await GetConnectionAsync(ct).ConfigureAwait(false);
+        await _ownerLock.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var gone = new List<Repositories.LearnerItemRecord>();
+            string kept = KeepPath(userId);
+            if (File.Exists(kept))
+            {
+                var old = new SQLiteAsyncConnection(kept);
+                gone.AddRange(await old.QueryAsync<Repositories.LearnerItemRecord>(onDevice, LearnerKinds.Device).ConfigureAwait(false));
+                await old.CloseAsync().ConfigureAwait(false);
+                File.Delete(kept);
+            }
+
+            if ((await conn.FindAsync<DeviceOwnerRecord>(1).ConfigureAwait(false))?.UserId != userId) return gone;
+            gone.AddRange(await conn.QueryAsync<Repositories.LearnerItemRecord>(onDevice, LearnerKinds.Device).ConfigureAwait(false));
+            await conn.RunInTransactionAsync(db =>
+            {
+                foreach (string table in PersonalTables.Concat(CacheTables)) db.Execute($"DELETE FROM main.\"{table}\"");
+                db.DeleteAll<DeviceOwnerRecord>();
+            }).ConfigureAwait(false);
+            // SQLite chỉ đánh dấu chỗ trống, chữ cũ vẫn đọc được trong tệp cho tới khi ghi đè
+            await conn.ExecuteAsync("VACUUM").ConfigureAwait(false);
+            return gone;
         }
         finally
         {

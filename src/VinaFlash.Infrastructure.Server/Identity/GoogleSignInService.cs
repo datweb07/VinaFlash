@@ -190,7 +190,7 @@ public sealed class GoogleSignInService : IGoogleSignInService
 
     private async Task<Result<AuthResponse>?> RefusalAsync(AppUser user)
     {
-        if (user.IsLockedNow()) return Fail(Refused, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
+        if (user.IsLockedNow()) return Fail(Refused, user.LockMessage(isOwner: true));
         // Tài khoản quản trị chỉ vào bằng mật khẩu, để lộ tài khoản Google không kéo theo lộ quyền quản trị
         return await _users.IsInRoleAsync(user, AppRoles.Admin) ? Fail(Refused, "Tài khoản quản trị chỉ đăng nhập bằng email và mật khẩu.") : null;
     }

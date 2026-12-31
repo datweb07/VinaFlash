@@ -68,7 +68,7 @@ public abstract class RoundPage : VfPage
         _next = next;
         Ring(right);
         string title = right ? _praise.Next() : _comfort.Next();
-        SemanticScreenReader.Default.Announce(title);
+        Announcer.Say(title);
         return _feedback.ShowAsync(new AnswerReport(right ? AnswerOutcome.Correct : AnswerOutcome.Wrong, new ComboStep(0, ComboMoment.None, SoundEffect.Correct, false), title, message, explanation));
     }
 
