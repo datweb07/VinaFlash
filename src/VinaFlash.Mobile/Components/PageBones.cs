@@ -19,7 +19,12 @@ public static class PageBones
         foreach (var view in Parts(shape)) page.Add(view);
         SemanticProperties.SetDescription(page, AppStrings.Loading);
         long made = Environment.TickCount64;
-        page.Loaded += (_, _) => Safely.Run(AppearAsync);
+        bool explained = false;
+        page.Loaded += (_, _) =>
+        {
+            Safely.Run(AppearAsync);
+            Safely.Run(ExplainSlowAsync);
+        };
         return page;
 
         async Task AppearAsync()
@@ -34,6 +39,19 @@ public static class PageBones
 
             await Task.Delay(left);
             if (page.Parent is not null) await Motion.Fade(page, 1);
+        }
+
+        // Máy chủ ngủ có thể mất cả phút mới dậy: chờ lâu thì nói một câu để không tưởng app treo.
+        // Câu nằm đầu khung vì khung dài hơn cửa sổ thì cuối khung bị khuất
+        async Task ExplainSlowAsync()
+        {
+            await Task.Delay(TimeSpan.FromSeconds(6));
+            if (!page.IsLoaded || !page.IsVisible || explained) return;
+            explained = true;
+            var note = new Label { Text = AppStrings.ChoThemChut, HorizontalTextAlignment = TextAlignment.Center, Opacity = 0 };
+            note.SetDynamicResource(VisualElement.StyleProperty, "VfCaption");
+            page.Insert(0, note);
+            await Motion.Fade(note, 1);
         }
     }
 

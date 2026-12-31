@@ -13,7 +13,7 @@ internal static class LabFit
 
     public static async Task<List<string>> CheckAsync(double scale)
     {
-        var page = Shell.Current.Navigation.ModalStack.LastOrDefault() ?? Shell.Current.CurrentPage;
+        var page = AppShell.Main.Navigation.ModalStack.LastOrDefault() ?? AppShell.Main.CurrentPage;
         if (scale != 1)
         {
             foreach (var label in All(page).OfType<Label>().Where(l => l.FontAutoScalingEnabled && !Scaled.TryGetValue(l, out _)))

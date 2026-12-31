@@ -58,9 +58,11 @@ public sealed class ShopPage : VfDataPage<ShopData>
         }
 
         await Service<ILocalWalletRepository>().SaveSnapshotAsync(wallet.Value);
-        var wardrobe = await Api.GetAvatarWardrobeAsync();
+        var (wardrobeTask, topUpTask) = (Api.GetAvatarWardrobeAsync(), Api.GetTopUpCatalogAsync());
+        await Task.WhenAll(wardrobeTask, topUpTask);
+        var wardrobe = wardrobeTask.Result;
         // Máy chủ cũ chưa có phần nạp, hoặc chủ app chưa bật: không hiện lối vào
-        bool canTopUp = (await Api.GetTopUpCatalogAsync()).Value?.Enabled == true;
+        bool canTopUp = topUpTask.Result.Value?.Enabled == true;
         return Result<ShopData>.Success(new ShopData(wallet.Value, [.. catalog.Value], wardrobe.Value?.Equipped, canTopUp));
     }
 
@@ -70,7 +72,7 @@ public sealed class ShopPage : VfDataPage<ShopData>
         if (data.Items.Count == 0) return rows;
 
         rows.Add(() => Balance(data.Wallet));
-        if (data.CanTopUp && ThisDevice.MaySell) rows.Add(() => Action(AppStrings.NapKimCuong, () => Shell.Current.GoToAsync("topup"), ComponentTone.Accent));
+        if (data.CanTopUp && ThisDevice.MaySell) rows.Add(() => Action(AppStrings.NapKimCuong, () => AppShell.Main.GoToAsync("topup"), ComponentTone.Accent));
 
         foreach (var (title, categories) in Groups)
         {

@@ -10,8 +10,14 @@ namespace VinaFlash.Mobile.Platforms.Windows.Speech;
 /// Giọng đọc nhiều câu nối nhau trên Windows: bộ đọc có sẵn tạo tiếng, app tự phát ra loa.
 /// Nhờ giữ dữ liệu tiếng nên biết đang đọc tới từ nào và miệng Bông mở bao nhiêu.
 /// </summary>
-internal sealed class WindowsVoice
+/// <param name="firstRate">Tần số của câu đầu, để loa mở sẵn khỏi phải mở lại.</param>
+internal sealed class WindowsVoice(int firstRate)
 {
+    // Lazy tạo lớp này bằng hàm dựng không tham số
+    public WindowsVoice() : this(16000)
+    {
+    }
+
     /// <summary>Đủ dày để máy bận không đứt tiếng, đủ mỏng để ngắt lời là im ngay.</summary>
     private const long Buffer = 400_000;
 
@@ -32,10 +38,11 @@ internal sealed class WindowsVoice
 
     private readonly object _sync = new();
     private readonly LinkedList<Clip> _clips = [];
-    private readonly SpeechSynthesizer _maker = new();
+    // Tạo lúc cần: loa phát được tệp thu sẵn cả trên máy không có bộ đọc nào
+    private SpeechSynthesizer? _maker;
     private readonly SemaphoreSlim _making = new(1, 1);
     private bool _running;
-    private int _rate = 16000;
+    private int _rate = firstRate;
     private long _usedAt;
     private Task _last = Task.CompletedTask;
 
@@ -53,9 +60,24 @@ internal sealed class WindowsVoice
 
     public bool Use(string language, double rate, double pitch)
     {
+        try
+        {
+            return Choose(language, rate, pitch);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message); // Windows thiếu bộ đọc
+            return false;
+        }
+    }
+
+    private bool Choose(string language, double rate, double pitch)
+    {
+        MissingParts.Check("giong");
         var voice = SpeechSynthesizer.AllVoices.Where(v => v.Language.StartsWith(language[..2], StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(v => v.Language.Equals(language, StringComparison.OrdinalIgnoreCase)).ThenByDescending(v => v.Gender == VoiceGender.Female).FirstOrDefault();
         if (voice is null) return false;
+        _maker ??= new SpeechSynthesizer();
         if (_maker.Voice.Id != voice.Id) _maker.Voice = voice;
         _maker.Options.SpeakingRate = Math.Clamp(rate, 0.5, 3);
         _maker.Options.AudioPitch = Math.Clamp(pitch, 0, 2);
@@ -70,7 +92,7 @@ internal sealed class WindowsVoice
         try
         {
             Wake();
-            using var stream = await _maker.SynthesizeTextToStreamAsync(text).AsTask(ct).ConfigureAwait(false);
+            using var stream = await _maker!.SynthesizeTextToStreamAsync(text).AsTask(ct).ConfigureAwait(false);
             var words = new List<(double, int, int)>();
             foreach (var cue in stream.TimedMetadataTracks.SelectMany(t => t.Cues).OfType<SpeechCue>())
             {
@@ -149,11 +171,12 @@ internal sealed class WindowsVoice
 
     private void Run()
     {
-        try
+        var retry = new DeviceRetry();
+        while (true)
         {
-            while (true)
+            try
             {
-                Pour();
+                Pour(retry);
                 lock (_sync)
                 {
                     if (_clips.Count > 0 || Environment.TickCount64 - _usedAt < KeepOpenMs) continue;
@@ -161,18 +184,26 @@ internal sealed class WindowsVoice
                     return;
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            // Không có loa hoặc vừa rút tai nghe: bỏ các câu đang chờ, chữ vẫn còn trên màn hình
-            System.Diagnostics.Debug.WriteLine(ex.Message);
-            Silence();
-            lock (_sync) _running = false;
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.Message);
+                if (retry.Failed() is { } wait)
+                {
+                    Thread.Sleep(wait); // vừa rút tai nghe, Windows đang chọn loa khác: câu đang đọc còn nguyên chỗ dở
+                    continue;
+                }
+
+                // Không có loa: bỏ các câu đang chờ, chữ vẫn còn trên màn hình
+                Silence();
+                lock (_sync) _running = false;
+                return;
+            }
         }
     }
 
-    private void Pour()
+    private void Pour(DeviceRetry retry)
     {
+        int turnOfDevice = DefaultDevices.Speaker.Turn;
         Check(((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(Render, 0, out var device));
         var kind = typeof(IAudioClient).GUID;
         Check(device.Activate(ref kind, 23, 0, out object opened));
@@ -191,13 +222,20 @@ internal sealed class WindowsVoice
             speaker = (IAudioRenderClient)render;
             var mix = new short[size];
             bool started = false;
-            while (Environment.TickCount64 - Volatile.Read(ref _usedAt) < KeepOpenMs)
+            while (DefaultDevices.Speaker.Turn == turnOfDevice && Environment.TickCount64 - Volatile.Read(ref _usedAt) < KeepOpenMs)
             {
                 Check(client.GetCurrentPadding(out int waiting));
                 int room = size - waiting;
                 if (room > 0)
                 {
-                    if (!Fill(mix.AsSpan(0, room), rate, out bool otherRate) && otherRate && waiting == 0) break;
+                    if (!Fill(mix.AsSpan(0, room), rate, out bool otherRate) && otherRate)
+                    {
+                        // Câu tới có tần số khác: đợi loa rút hết rồi mở lại. Rót thêm im lặng thì loa không bao giờ cạn và câu đó im mãi
+                        if (waiting == 0 || !started) break;
+                        turn.WaitOne(20);
+                        continue;
+                    }
+
                     Check(speaker.GetBuffer(room, out nint data));
                     Marshal.Copy(mix, 0, data, room);
                     Check(speaker.ReleaseBuffer(room, 0));
@@ -205,6 +243,7 @@ internal sealed class WindowsVoice
 
                 if (!started) Check(client.Start());
                 started = true;
+                retry.Worked();
                 turn.WaitOne(100);
             }
 

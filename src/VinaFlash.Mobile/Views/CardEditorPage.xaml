@@ -26,7 +26,7 @@
             <VerticalStackLayout Spacing="6">
                 <Label Text="{x:Static strings:AppStrings.TuVungTiengAnh}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}">
-                    <Entry Style="{StaticResource FormEntryStyle}"
+                    <Entry SemanticProperties.Description="{OnPlatform WinUI={x:Static strings:AppStrings.TuVungTiengAnh}}" Style="{StaticResource FormEntryStyle}"
                            components:KeyboardLanguage.English="True" Placeholder="{x:Static strings:AppStrings.ViDuResilient}"
                            Text="{Binding FrontText}" />
                 </Border>
@@ -35,7 +35,7 @@
             <VerticalStackLayout Spacing="6">
                 <Label Text="{x:Static strings:AppStrings.NghiaTiengViet}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}">
-                    <Entry Style="{StaticResource FormEntryStyle}"
+                    <Entry SemanticProperties.Description="{OnPlatform WinUI={x:Static strings:AppStrings.NghiaTiengViet}}" Style="{StaticResource FormEntryStyle}"
                            Placeholder="{x:Static strings:AppStrings.ViDuKienCuongCoKha}"
                            Text="{Binding BackText}" />
                 </Border>
@@ -44,7 +44,7 @@
             <VerticalStackLayout Spacing="6">
                 <Label Text="{x:Static strings:AppStrings.PhienAm}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}">
-                    <Entry Style="{StaticResource FormEntryStyle}"
+                    <Entry SemanticProperties.Description="{OnPlatform WinUI={x:Static strings:AppStrings.PhienAm}}" Style="{StaticResource FormEntryStyle}"
                            components:KeyboardLanguage.English="True" Placeholder="{x:Static strings:AppStrings.ViDuRZLJ}"
                            Text="{Binding Phonetic}" />
                 </Border>
@@ -53,7 +53,7 @@
             <VerticalStackLayout Spacing="6">
                 <Label Text="{x:Static strings:AppStrings.CauViDu}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}" Padding="12,8">
-                    <Editor Style="{StaticResource FormEditorStyle}"
+                    <Editor SemanticProperties.Description="{OnPlatform WinUI={x:Static strings:AppStrings.CauViDu}}" Style="{StaticResource FormEditorStyle}"
                             components:KeyboardLanguage.English="True" Placeholder="{x:Static strings:AppStrings.ViDuSmallBusinessesProvedResilient}"
                             Text="{Binding ExampleSentence}" />
                 </Border>
@@ -62,7 +62,7 @@
             <VerticalStackLayout Spacing="6">
                 <Label Text="{x:Static strings:AppStrings.GhiChu}" Style="{StaticResource VfLabel}" />
                 <Border Style="{StaticResource InputWrapperStyle}" Padding="12,8">
-                    <Editor Style="{StaticResource FormEditorStyle}"
+                    <Editor SemanticProperties.Description="{OnPlatform WinUI={x:Static strings:AppStrings.GhiChu}}" Style="{StaticResource FormEditorStyle}"
                             Placeholder="{x:Static strings:AppStrings.TuLoaiCollocationHoacMeoNho}"
                             Text="{Binding Notes}" />
                 </Border>

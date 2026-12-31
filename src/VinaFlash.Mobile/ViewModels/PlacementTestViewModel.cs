@@ -212,7 +212,7 @@ public sealed partial class PlacementTestViewModel : BaseViewModel
         {
             var choice = new SubmitPlacementRequest(_courseId, _questions.Count, _correctCount, skipAhead);
             await _learningRepository.ApplyPlacementAsync(choice);
-            await Shell.Current.GoToAsync("..");
+            await AppShell.Main.GoToAsync("..");
 
             // Gửi được thì gửi ngay; khách hoặc mất mạng thì lần đồng bộ sau sẽ gửi
             bool sent = skipAhead

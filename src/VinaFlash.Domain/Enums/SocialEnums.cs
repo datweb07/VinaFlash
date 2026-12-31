@@ -23,3 +23,19 @@ public enum ReportStatus
     Dismissed = 2,
     ActionTaken = 3
 }
+
+/// <summary>Câu AI bị báo nằm ở đâu.</summary>
+public enum AiReportSource
+{
+    Bong = 0,
+    Roleplay = 1,
+    Explanation = 2
+}
+
+public enum AiReportReason
+{
+    Offensive = 0,
+    Harmful = 1,
+    Wrong = 2,
+    Other = 3
+}

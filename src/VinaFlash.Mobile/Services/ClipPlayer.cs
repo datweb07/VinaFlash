@@ -44,7 +44,7 @@ public sealed class ClipPlayer : IClipPlayer
         }
     }
 #elif WINDOWS
-    private readonly Lazy<Platforms.Windows.Speech.WindowsVoice> _speaker = new();
+    private readonly Lazy<Platforms.Windows.Speech.WindowsVoice> _speaker = new(() => new Platforms.Windows.Speech.WindowsVoice((int)Platforms.Windows.Speech.ClipReader.Rate));
 
     public void Prepare() => _ = Task.Run(() => _speaker.Value.Wake());
 
@@ -58,6 +58,7 @@ public sealed class ClipPlayer : IClipPlayer
         {
             speaker.Queue(samples, rate, started);
             await speaker.EmptyAsync(ct).ConfigureAwait(false);
+            LabSeen.Note("Voice", file);
             return true;
         }
         catch (OperationCanceledException)

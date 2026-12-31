@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using VinaFlash.Application.Effects;
 using VinaFlash.Mobile.Platforms.Windows;
 using static VinaFlash.Mobile.Platforms.Windows.Wasapi;
 
@@ -97,34 +98,44 @@ internal sealed class SoundPlayer : ISoundPlayer
 
     private void Run()
     {
-        try
+        var retry = new DeviceRetry();
+        while (true)
         {
-            while (true)
+            try
             {
-                Pour();
+                Pour(retry);
                 lock (_sync)
                 {
-                    // Có tiếng mới đúng lúc vừa trả loa
+                    // Có tiếng mới đúng lúc vừa trả loa, hoặc vừa đổi sang loa khác
                     if (_voices.Count > 0 || Environment.TickCount64 - _usedAt < KeepOpenMs) continue;
                     _running = false;
                     return;
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            // Không có loa, hoặc vừa rút tai nghe: bỏ các tiếng đang kêu, lần sau mở lại theo thiết bị mới
-            System.Diagnostics.Debug.WriteLine(ex.Message);
-            lock (_sync)
+            catch (Exception ex)
             {
-                _voices.Clear();
-                _running = false;
+                System.Diagnostics.Debug.WriteLine(ex.Message);
+                if (retry.Failed() is { } wait)
+                {
+                    Thread.Sleep(wait); // vừa rút tai nghe, Windows đang chọn loa khác
+                    continue;
+                }
+
+                // Không có loa: bỏ các tiếng đang kêu, lần sau mở lại theo thiết bị mới
+                lock (_sync)
+                {
+                    _voices.Clear();
+                    _running = false;
+                }
+
+                return;
             }
         }
     }
 
-    private void Pour()
+    private void Pour(DeviceRetry retry)
     {
+        int turnOfDevice = DefaultDevices.Speaker.Turn;
         Check(((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(Render, 0, out var device));
         var kind = typeof(IAudioClient).GUID;
         Check(device.Activate(ref kind, 23, 0, out object opened));
@@ -142,7 +153,7 @@ internal sealed class SoundPlayer : ISoundPlayer
             speaker = (IAudioRenderClient)render;
             var mix = new short[size];
             bool started = false;
-            while (Environment.TickCount64 - Volatile.Read(ref _usedAt) < KeepOpenMs)
+            while (DefaultDevices.Speaker.Turn == turnOfDevice && Environment.TickCount64 - Volatile.Read(ref _usedAt) < KeepOpenMs)
             {
                 Check(client.GetCurrentPadding(out int waiting));
                 int room = size - waiting;
@@ -157,6 +168,7 @@ internal sealed class SoundPlayer : ISoundPlayer
                 if (!started) Check(client.Start());
                 if (!started) Note("speaker open");
                 started = true;
+                retry.Worked();
                 turn.WaitOne(100);
             }
 

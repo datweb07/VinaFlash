@@ -14,7 +14,12 @@ public enum BongDoing { Idle, Listening, Thinking, Talking, Asleep }
 public sealed class BongView : GraphicsView
 {
     /// <summary>Đứng yên chừng này giây thì chán, rồi ngủ gật, rồi thôi vẽ.</summary>
+#if WINDOWS
+    // Màn Bông hay được để mở bên cạnh lúc làm việc khác: nửa phút không ai nói gì là thôi vẽ hẳn
+    private const double BoredAfter = 14, SleepyAfter = 22, StopAfter = 28;
+#else
     private const double BoredAfter = 45, SleepyAfter = 90, StopAfter = 100;
+#endif
 
     private const double SwapSeconds = 0.2;
 
@@ -122,7 +127,7 @@ public sealed class BongView : GraphicsView
             return;
         }
 
-        Motion.Loop(this, "bong", 60_000, _ => Frame());
+        Motion.Loop(this, "bong", 60_000, _ => Frame(), laps: 0);
     }
 
     /// <summary>Giảm chuyển động: Bông đứng yên, chỉ miệng cử động khi đang nói để biết tiếng từ đâu ra.</summary>

@@ -34,10 +34,17 @@ public sealed class VfOverlayService : IVfOverlayService
     private readonly List<VfOverlayPage> _open = [];
     private VfToastView? _toast;
 
-    public Task<bool> DialogAsync(VfDialogPage dialog) => ShowAsync(dialog);
+    public Task<bool> DialogAsync(VfDialogPage dialog)
+    {
+        LabSeen.Note("Dialog", dialog.Key);
+        return ShowAsync(dialog);
+    }
 
-    public Task SheetAsync(string title, string? subtitle, View content, bool locked = false) =>
-        MainThread.InvokeOnMainThreadAsync(() => ShowAsync(new VfSheetPage(title, subtitle, content) { IsLocked = locked }));
+    public Task SheetAsync(string title, string? subtitle, View content, bool locked = false)
+    {
+        LabSeen.Note("Sheet", title);
+        return MainThread.InvokeOnMainThreadAsync(() => ShowAsync(new VfSheetPage(title, subtitle, content) { IsLocked = locked }));
+    }
 
     public Task CloseSheetAsync() => MainThread.InvokeOnMainThreadAsync(async () =>
     {
@@ -58,7 +65,7 @@ public sealed class VfOverlayService : IVfOverlayService
     /// </summary>
     private void ForgetLost()
     {
-        var stack = Shell.Current?.Navigation.ModalStack;
+        var stack = AppShell.Main?.Navigation.ModalStack;
         foreach (var page in _open.Where(o => o.IsShown && stack?.Contains(o) != true).ToList())
         {
             _open.Remove(page);
@@ -66,27 +73,32 @@ public sealed class VfOverlayService : IVfOverlayService
         }
     }
 
-    public void Toast(string message, ToastTone tone = ToastTone.Success) => MainThread.BeginInvokeOnMainThread(() =>
+    public void Toast(string message, ToastTone tone = ToastTone.Success)
     {
-        if (Shell.Current is not { } shell) return;
-        var page = shell.Navigation.ModalStack.LastOrDefault() ?? shell.CurrentPage;
-        if (page is null) return;
-        _ = _toast?.DismissAsync();
-        _toast = VfToastView.Show(page, message, tone);
-    });
+        LabSeen.Note("Toast", message);
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            if (AppShell.Main is not { } shell) return;
+            var page = shell.Navigation.ModalStack.LastOrDefault() ?? shell.CurrentPage;
+            if (page is null) return;
+            _ = _toast?.DismissAsync();
+            _toast = VfToastView.Show(page, message, tone);
+        });
+    }
 
     public async Task<TResult?> CelebrateAsync<TResult>(Func<ICelebration<TResult>> create)
     {
         await _celebrating.WaitAsync();
         try
         {
-            if (Shell.Current is null) return default;
+            if (AppShell.Main is null) return default;
             var page = await MainThread.InvokeOnMainThreadAsync(async () =>
             {
                 var celebration = create();
-                await Shell.Current.Navigation.PushModalAsync((Page)celebration, animated: false);
+                await AppShell.Main.Navigation.PushModalAsync((Page)celebration, animated: false);
                 return celebration;
             });
+            LabSeen.Note("Celebrate", page.GetType().Name);
             return await FinishAsync((Page)page, page.ResultTask);
         }
         finally
@@ -125,11 +137,11 @@ public sealed class VfOverlayService : IVfOverlayService
     {
         ForgetLost();
         bool duplicate = _open.Any(o => o.GetType() == page.GetType() && (page is VfSheetPage || o.Key == page.Key));
-        if (Shell.Current is null || duplicate) return false;
+        if (AppShell.Main is null || duplicate) return false;
         _open.Add(page);
         try
         {
-            await Shell.Current.Navigation.PushModalAsync(page, animated: false);
+            await AppShell.Main.Navigation.PushModalAsync(page, animated: false);
             page.IsShown = true;
             return await FinishAsync(page, page.Result);
         }

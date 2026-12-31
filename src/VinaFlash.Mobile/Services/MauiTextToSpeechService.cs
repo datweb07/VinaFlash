@@ -143,7 +143,8 @@ public sealed class MauiTextToSpeechService : ITextToSpeechService, IDisposable
         {
             // Bị ngắt lời
 #if WINDOWS
-            _windows.Value.Silence();
+            // Câu mới đã giành lượt thì chính nó dọn hàng, đừng xóa nhầm câu của nó
+            lock (_sync) if (_activeCts is null || _activeCts == mine) _windows.Value.Silence();
 #endif
         }
         catch (Exception ex)
@@ -221,6 +222,10 @@ public sealed class MauiTextToSpeechService : ITextToSpeechService, IDisposable
                 && await _android.Value.SpeakAsync(text, languageCode, rate, pitch, (at, length) => Speaking?.Invoke(new SpokenPart(text, slow, at, length)), linkedCts.Token).ConfigureAwait(false)) return;
 #elif VF_APPLE
             if (await _apple.Value.SpeakAsync(text, languageCode, rate, pitch, (at, length) => Speaking?.Invoke(new SpokenPart(text, slow, at, length)), linkedCts.Token).ConfigureAwait(false)) return;
+#elif WINDOWS
+            // Tự phát ra loa: không cần bộ phát nhạc của Windows (bản N không có) và theo kịp khi đổi tai nghe
+            if (await SpeakOnWindowsAsync(text, slow, languageCode, rate, pitch, linkedCts.Token).ConfigureAwait(false)) return;
+            Platforms.Windows.Speech.MissingParts.Check("media");
 #endif
             var locale = await ResolveLocaleAsync(languageCode).ConfigureAwait(false);
             var options = new SpeechOptions
@@ -249,6 +254,32 @@ public sealed class MauiTextToSpeechService : ITextToSpeechService, IDisposable
             if (last) Speaking?.Invoke(null);
         }
     }
+
+#if WINDOWS
+    private async Task<bool> SpeakOnWindowsAsync(string text, bool slow, string language, float rate, float pitch, CancellationToken ct)
+    {
+        var speaker = _windows.Value;
+        speaker.Silence();
+        if (!speaker.Use(language, rate, pitch)) return false;
+        try
+        {
+            if (!await speaker.QueueAsync(text, () => { }, (at, length) => Speaking?.Invoke(new SpokenPart(text, slow, at, length)), ct).ConfigureAwait(false)) return false;
+            await speaker.EmptyAsync(ct).ConfigureAwait(false);
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            // Câu mới đã giành lượt thì chính nó dọn hàng, đừng xóa nhầm câu của nó
+            lock (_sync) if (_activeCts is null || _activeCts.Token == ct) speaker.Silence();
+            throw;
+        }
+        catch (Exception ex) when (ex is not TimeoutException)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message);
+            return false;
+        }
+    }
+#endif
 
     public void Stop()
     {

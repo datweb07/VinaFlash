@@ -50,8 +50,13 @@ public static class AskFlashySheet
                 bones.IsVisible = true;
                 var reply = await AiConsent.WithAsync(() => api.ExplainExerciseAsync(new AiExplainRequest(exercise.Id, answer, question)));
                 bones.IsVisible = false;
-                talk.Add(Line(reply.Value?.TextVi ?? reply.UserMessage(AppStrings.BanThuLaiSau), "VfBody"));
-                if (reply.Value is not { } done) return;
+                if (reply.Value is not { } done)
+                {
+                    talk.Add(Line(reply.UserMessage(AppStrings.BanThuLaiSau), "VfBody"));
+                    return;
+                }
+
+                talk.Add(Said(done.TextVi, question));
                 _ = flashy.PlayAsync(FlashyMood.Encourage);
                 ask.IsVisible = done.Quota.TurnsRemainingToday > 0;
                 left.Text = string.Format(AppStrings.ConLuotHomNayFormat, done.Quota.TurnsRemainingToday, done.Quota.DailyTurnLimit);
@@ -60,6 +65,34 @@ public static class AskFlashySheet
             {
                 busy = false;
             }
+        }
+
+        // Bảng này đang mở nên không mở thêm bảng chọn lý do được: các lý do xổ ra ngay dưới câu
+        View Said(string text, string? question)
+        {
+            var words = Line(text, "VfBody");
+            var why = new VerticalStackLayout { Spacing = DesignTokens.Space8, IsVisible = false };
+            var report = new OutlinedButton { Text = AppStrings.BaoAiNut, IsCompact = true, IsTextOnly = true, HorizontalOptions = LayoutOptions.Start };
+            report.Command = new Command(() => why.IsVisible = !why.IsVisible);
+            why.Add(Line(AppStrings.BaoAiHoi, "VfLabel"));
+            foreach (var (reason, label) in AiReporting.Reasons)
+            {
+                why.Add(new OutlinedButton
+                {
+                    Text = label, IsCompact = true, Tone = ComponentTone.Accent,
+                    Command = Safely.Command(async () =>
+                    {
+                        why.IsEnabled = false;
+                        bool sent = await AiReporting.SendAsync(new CreateAiReportRequest(reason, ExerciseId: exercise.Id, Text: text, Asked: question ?? answer));
+                        why.IsEnabled = true;
+                        if (!sent) return;
+                        words.Text = AppStrings.BaoAiDaAn;
+                        report.IsVisible = why.IsVisible = false;
+                    })
+                });
+            }
+
+            return new VerticalStackLayout { Spacing = DesignTokens.Space4, Children = { words, report, why } };
         }
     }
 

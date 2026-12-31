@@ -113,7 +113,7 @@ public sealed class SoundQuizPage : VfPage
         _bar.Tone = step.IsHot ? ComponentTone.Warning : ComponentTone.Success;
         _bar.Progress = (double)(_index + 1) / _round.Count;
         string title = correct ? _praise.Next() : _comfort.Next();
-        SemanticScreenReader.Default.Announce(title);
+        Announcer.Say(title);
         _ = _comboLayer.ShowAsync(step);
         await _feedback.ShowAsync(new AnswerReport(correct ? AnswerOutcome.Correct : AnswerOutcome.Wrong, step, title,
             correct ? string.Empty : string.Format(AppStrings.DapAnFormat, Current.Spoken), correct ? string.Empty : $"/{Current.Sound.Symbol}/ {Current.Sound.Tip}"));

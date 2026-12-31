@@ -57,7 +57,7 @@ public sealed class SqliteReviewLogRepository : IReviewLogRepository
         CancellationToken ct = default)
     {
         var conn = await _dbContext.GetConnectionAsync(ct).ConfigureAwait(false);
-        var startOfDay = new DateTime(utcNow.Year, utcNow.Month, utcNow.Day, 0, 0, 0, DateTimeKind.Utc);
+        var startOfDay = VinaFlash.Application.Services.ReviewQueueService.StartOfDay(utcNow);
         var endOfDay = startOfDay.AddDays(1);
 
         // Lấy danh sách CardId thuộc deckId

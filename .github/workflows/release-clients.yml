@@ -1,7 +1,7 @@
 name: Release Installers (Android, Windows, macOS, iOS, stores)
 
 # Bản phát hành chính thức. Phiên bản lấy từ ApplicationDisplayVersion trong VinaFlash.Mobile.csproj; thẻ git phải trùng.
-# Phát hành riêng Android: chạy tay (Run workflow) và chọn "Chỉ Android". Gắn thẻ thì luôn dựng đủ mọi hệ máy.
+# Phát hành riêng một hệ máy: chạy tay (Run workflow) và chọn "Chỉ Android" hoặc "Chỉ Windows". Gắn thẻ thì luôn dựng đủ mọi hệ máy.
 # Thiếu khóa ký thì DỪNG: bản ký khóa khác không cài đè được lên máy người dùng.
 
 on:
@@ -15,6 +15,10 @@ on:
         default: false
       only_android:
         description: "Chỉ Android: Windows, macOS và iOS giữ bản cũ"
+        type: boolean
+        default: false
+      only_windows:
+        description: "Chỉ Windows: Android, macOS và iOS giữ bản cũ"
         type: boolean
         default: false
 
@@ -61,12 +65,20 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
           API: ${{ vars.API_BASE_URL }}
+          ONLY_ANDROID: ${{ inputs.only_android }}
+          ONLY_WINDOWS: ${{ inputs.only_windows }}
         run: |
+          if [ "$ONLY_ANDROID" = "true" ] && [ "$ONLY_WINDOWS" = "true" ]; then
+            echo "::error::Chỉ chọn một trong hai: Chỉ Android hoặc Chỉ Windows."
+            exit 1
+          fi
           missing=""
-          [ -n "$KEYSTORE" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
-          [ -n "$STORE_PASS" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
-          [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
-          [ -n "$KEY_PASS" ] || missing="$missing ANDROID_KEY_PASSWORD"
+          if [ "$ONLY_WINDOWS" != "true" ]; then
+            [ -n "$KEYSTORE" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
+            [ -n "$STORE_PASS" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+            [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
+            [ -n "$KEY_PASS" ] || missing="$missing ANDROID_KEY_PASSWORD"
+          fi
           [ -n "$API" ] || missing="$missing API_BASE_URL(Variables)"
           if [ -n "$missing" ]; then
             echo "::error::Không phát hành vì thiếu:$missing. Xem docs/BIEN_MOI_TRUONG.md, mục GitHub Actions."
@@ -85,6 +97,7 @@ jobs:
   build-android-apk:
     name: Build Android (.apk)
     needs: resolve-version
+    if: ${{ !inputs.only_windows }}
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.resolve-version.outputs.version }}
@@ -294,7 +307,7 @@ jobs:
   build-macos-dmg:
     name: Build macOS (.dmg)
     needs: resolve-version
-    if: ${{ !inputs.only_android }}
+    if: ${{ !inputs.only_android && !inputs.only_windows }}
     runs-on: macos-26
     timeout-minutes: 75
     env:
@@ -354,7 +367,7 @@ jobs:
   build-ios-unsigned:
     name: Build iOS (.ipa chưa ký, người dùng tự ký)
     needs: resolve-version
-    if: ${{ !inputs.only_android }}
+    if: ${{ !inputs.only_android && !inputs.only_windows }}
     runs-on: macos-26
     timeout-minutes: 75
     env:
@@ -390,7 +403,7 @@ jobs:
     name: Build App Store package (.ipa) and send to TestFlight
     needs: resolve-version
     # Chỉ chạy khi đã có đủ khóa của Apple. Gửi tới TestFlight, việc nộp duyệt vẫn làm tay trong App Store Connect.
-    if: ${{ !inputs.only_android && needs.resolve-version.outputs.appstore == 'true' }}
+    if: ${{ !inputs.only_android && !inputs.only_windows && needs.resolve-version.outputs.appstore == 'true' }}
     runs-on: macos-26
     timeout-minutes: 75
 
@@ -430,7 +443,7 @@ jobs:
   publish-release:
     name: Publish GitHub Release
     needs: [ resolve-version, build-android-apk, build-windows-exe, build-macos-dmg, build-ios-unsigned ]
-    if: ${{ !cancelled() && needs.build-android-apk.result == 'success' && (inputs.only_android || needs.build-windows-exe.result == 'success') }}
+    if: ${{ !cancelled() && (inputs.only_windows || needs.build-android-apk.result == 'success') && (inputs.only_android || needs.build-windows-exe.result == 'success') }}
     runs-on: ubuntu-latest
 
     steps:
@@ -446,7 +459,7 @@ jobs:
         run: |
           sha256sum VinaFlash-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          for kind in ${{ inputs.only_android && ' ' || 'dmg ipa' }}; do
+          for kind in ${{ (inputs.only_android || inputs.only_windows) && ' ' || 'dmg ipa' }}; do
             ls *."$kind" >/dev/null 2>&1 || echo "::warning::Bản phát hành này không có tệp .$kind vì phần dựng tương ứng bị hỏng."
           done
 

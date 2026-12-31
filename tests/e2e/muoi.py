@@ -54,7 +54,7 @@ def ve_trang_hoc():
         have = ids()
         if "nut_RoadCell" in have:
             return later()
-        for q in ("Tiếp tục", "Xong", "Để sau", "Nhận", "Mở rương", "Tuyệt vời", "Tắt"):
+        for q in ("Tiếp tục", "Xong", "Để sau", "Nhận", "Mở rương", "Tuyệt vời", "Đã hiểu", "Tắt"):
             if q in words():
                 press(q, 1.0)
                 break
@@ -86,11 +86,11 @@ def dang_ky():
     return row[0][0]
 
 
-LUU = Path(os.environ["TEMP"]) / "vinaflash-da-hoc"
+LUU = Path(os.environ["TEMP"]) / ("vinaflash-da-hoc" + ("" if KHO == "relcheck" else "-" + KHO))
 
 
 def tat():
-    subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Process VinaFlash.Mobile -EA SilentlyContinue | ? { $_.Path -like '*relcheck*' } | Stop-Process -Force"])
+    subprocess.run(["powershell", "-NoProfile", "-Command", f"Get-Process VinaFlash.Mobile -EA SilentlyContinue | ? {{ $_.Path -like '*{KHO}*' }} | Stop-Process -Force"])
     time.sleep(0.7)
 
 

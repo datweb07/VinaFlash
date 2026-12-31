@@ -362,7 +362,7 @@ public partial class PersonalizationViewModel : BaseViewModel
     private void RequestShareCard() => ShareCardRequested?.Invoke(this, EventArgs.Empty);
 
     [RelayCommand]
-    private async Task OpenPracticeCenterAsync() => await Shell.Current.GoToAsync("practice-center");
+    private async Task OpenPracticeCenterAsync() => await AppShell.Main.GoToAsync("practice-center");
 
     [RelayCommand]
     private async Task OpenDecayLessonAsync(LessonDecayReminderDto? reminder)
@@ -372,7 +372,7 @@ public partial class PersonalizationViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task GoBackAsync() => await Shell.Current.GoToAsync("..");
+    private async Task GoBackAsync() => await AppShell.Main.GoToAsync("..");
 
     private void RefreshGoalTopics()
     {

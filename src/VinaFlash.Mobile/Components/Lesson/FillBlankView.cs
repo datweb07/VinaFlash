@@ -150,7 +150,7 @@ public sealed class FillBlankView : ContentView
             fill.Put(slot.Blank, token);
             slot.Refresh();
         }, () => slot.Word);
-        SemanticScreenReader.Default.Announce(string.Format(AppStrings.DaDienTuFormat, token.Word));
+        Announcer.Say(string.Format(AppStrings.DaDienTuFormat, token.Word));
     }
 
     private void Take(int index, bool fly, bool announce = true)
@@ -162,7 +162,7 @@ public sealed class FillBlankView : ContentView
             fill.Take(slot.Blank, quiet: !announce);
             slot.Refresh();
         }, () => _bank?.Children.OfType<WordTile>().FirstOrDefault(t => t.BindingContext == token));
-        if (announce) SemanticScreenReader.Default.Announce(string.Format(AppStrings.DaBoTuFormat, token.Word));
+        if (announce) Announcer.Say(string.Format(AppStrings.DaBoTuFormat, token.Word));
     }
 
     private void Move(VisualElement? from, string word, Action change, Func<VisualElement?> landing)

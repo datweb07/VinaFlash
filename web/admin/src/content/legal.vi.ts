@@ -20,7 +20,7 @@ VinaFlash là ứng dụng học tiếng Anh.
 - **Kỹ thuật:** địa chỉ IP trong nhật ký máy chủ và nhật ký bảo mật.
 - **Năng lượng và gói học:** số năng lượng đã dùng, đã cộng, và gói đang dùng (loại, ngày bắt đầu, ngày hết hạn).
 - **Mua kim cương hoặc gói học (nếu bạn dùng):** gói đã chọn, số tiền, mã đơn, thời điểm, mã giao dịch và nội dung chuyển khoản do ngân hàng báo. Chúng tôi không nhận mật khẩu ngân hàng hay số thẻ.
-- **AI (nếu được bật và bạn đồng ý):** câu bạn viết hoặc nói thành chữ, những điều ngắn Bông nhớ về bạn (xem, xóa hoặc tắt được trong app), câu trả lời làm sai mà bạn hỏi vì sao, và lời đáp của AI. Lời giải thích cho một câu bài tập được lưu dùng chung cho người khác, không kèm thông tin về người hỏi.
+- **AI (nếu được bật và bạn đồng ý):** câu bạn viết hoặc nói thành chữ, những điều ngắn Bông nhớ về bạn (xem, xóa hoặc tắt được trong app), câu trả lời làm sai mà bạn hỏi vì sao, và lời đáp của AI. Lời giải thích cho một câu bài tập được lưu dùng chung cho người khác, không kèm thông tin về người hỏi. Khi bạn bấm **Báo câu này**, chúng tôi lưu câu của AI, câu bạn vừa nói với nó, lý do và mã tài khoản để xem lại; báo cáo bị xóa khi bạn xóa tài khoản.
 
 Chưa đăng nhập thì tiến độ chỉ nằm trên máy của bạn.
 

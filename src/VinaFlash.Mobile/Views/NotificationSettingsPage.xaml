@@ -21,10 +21,10 @@
         <!-- 2. 2 Tab con -->
         <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8" Padding="16,0,16,10">
             <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.CaiDatNheNhang}" IsCompact="True"
-                                       Tone="{Binding SettingsTabTone}"
+                                       Tone="{Binding SettingsTabTone}" IsChoice="True"
                                        Command="{Binding SelectTabCommand}" CommandParameter="Settings" />
             <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.HopThongBao}" IsCompact="True"
-                                       Tone="{Binding HistoryTabTone}"
+                                       Tone="{Binding HistoryTabTone}" IsChoice="True"
                                        Command="{Binding SelectTabCommand}" CommandParameter="History" />
         </Grid>
 

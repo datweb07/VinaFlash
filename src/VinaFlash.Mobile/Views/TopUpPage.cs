@@ -35,7 +35,7 @@ public sealed class TopUpPage : VfDataPage<TopUpCatalogDto>
         double best = data.Packages.Count > 1 ? data.Packages.Min(p => (double)p.PriceVnd / p.Gems) : 0;
         foreach (var package in data.Packages) rows.Add(() => PackageCard(package, (double)package.PriceVnd / package.Gems == best));
         rows.Add(() => Card(Styled(AppStrings.HoanTien, "VfHeading"), Styled(AppStrings.HoanTienMoTa, "VfCaption")));
-        rows.Add(() => Action(AppStrings.LichSuNap, () => Shell.Current.GoToAsync("topup-history"), ComponentTone.Neutral));
+        rows.Add(() => Action(AppStrings.LichSuNap, () => AppShell.Main.GoToAsync("topup-history"), ComponentTone.Neutral));
         return rows;
     }
 
@@ -95,7 +95,7 @@ public sealed class TopUpHistoryPage : VfDataPage<TopUpHistory>
         var views = new List<View> { Line(PaymentPage.Goods(order, 36), text), Styled(PaymentPage.StatusText(order.Status), "VfLabel") };
         if (order.Status is PaymentOrderStatus.Pending or PaymentOrderStatus.Underpaid)
         {
-            views.Add(Action(AppStrings.TiepTucNap, () => Shell.Current.GoToAsync($"payment?order={order.Id:N}"), ComponentTone.Accent));
+            views.Add(Action(AppStrings.TiepTucNap, () => AppShell.Main.GoToAsync($"payment?order={order.Id:N}"), ComponentTone.Accent));
         }
 
         views.Add(Action(AppStrings.ToiCanHoTro, () => TopUpSupport.AskAsync(Api, Service<Services.IVfOverlayService>(), order.Code), ComponentTone.Neutral));

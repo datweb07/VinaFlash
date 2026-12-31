@@ -7,10 +7,16 @@ import { Turnstile } from "@/components/turnstile";
 import { ErrorNote, Field, Input, Textarea } from "@/components/ui/primitives";
 import { postPublic, usePublicError } from "@/lib/public-api";
 
+// App mở trang này kèm mã của câu AI bị báo khi máy chủ chưa nhận báo cáo thẳng từ app
+const neverChanges = () => () => {};
+const reportedId = () => new URLSearchParams(window.location.search).get("ai")?.match(/^[0-9a-f]{32}$/)?.[0] ?? "";
+
 export function FeedbackForm({ apiUrl, siteKey }: { apiUrl: string; siteKey: string }) {
   const t = useTranslations("site.feedback");
   const errorText = usePublicError();
-  const [message, setMessage] = React.useState("");
+  const reported = React.useSyncExternalStore(neverChanges, reportedId, () => "");
+  const [typed, setMessage] = React.useState<string | null>(null);
+  const message = typed ?? (reported && t("aiReport", { id: reported }));
   const [replyTo, setReplyTo] = React.useState("");
   const [token, setToken] = React.useState("");
   const [round, setRound] = React.useState(0);

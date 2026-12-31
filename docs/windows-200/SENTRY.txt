@@ -1,0 +1,78 @@
+### trong hàng đợi giao diện
+POST /api/7/envelope/
+Host: localhost:8098
+X-Sentry-Auth: Sentry sentry_version=7, sentry_client=vinaflash/1.0, sentry_key=khoathu
+Content-Type: application/x-sentry-envelope; charset=utf-8
+Content-Length: 825
+
+
+{"event_id":"24718d7f7fcd4367b5a8701513bfd77c","sent_at":"2026-12-30T16:49:48.128048Z","dsn":"http://khoathu@localhost:8098/7"}
+{"type":"event"}
+{"event_id":"24718d7f7fcd4367b5a8701513bfd77c","timestamp":"2026-12-30T16:49:48.1299724Z","platform":"csharp","level":"error","release":"vinaflash@2.0.0.1\u002B1","environment":"production","tags":{"where":"windows-queue","app":"winui"},"exception":{"values":[{"type":"System.InvalidOperationException","value":"Kh\u00F4ng m\u1EDF \u0111\u01B0\u1EE3c [t\u1EC7p]","stacktrace":{"frames":[{"function":"\u003CWatched\u003Eb__0","module":"VinaFlash.Mobile.Platforms.Windows.CrashWatch\u002B\u003C\u003Ec__DisplayClass2_0","in_app":true},{"function":"\u003CStart\u003Eb__42","module":"VinaFlash.Mobile.Views.DevTools.LabScript\u002B\u003C\u003Ec__DisplayClass1_1","in_app":true}]}}]}}
+
+=====
+### sau một lần chờ (await)
+POST /api/7/envelope/
+Host: localhost:8098
+X-Sentry-Auth: Sentry sentry_version=7, sentry_client=vinaflash/1.0, sentry_key=khoathu
+Content-Type: application/x-sentry-envelope; charset=utf-8
+Content-Length: 1491
+
+
+{"event_id":"93af98edc6e14568a11f59e92a1f4cec","sent_at":"2026-12-30T16:50:13.7720655Z","dsn":"http://khoathu@localhost:8098/7"}
+{"type":"event"}
+{"event_id":"93af98edc6e14568a11f59e92a1f4cec","timestamp":"2026-12-30T16:50:13.7721334Z","platform":"csharp","level":"error","release":"vinaflash@2.0.0.1\u002B1","environment":"production","tags":{"where":"windows","app":"winui"},"exception":{"values":[{"type":"System.InvalidOperationException","value":"Kh\u00F4ng m\u1EDF \u0111\u01B0\u1EE3c [t\u1EC7p]","stacktrace":{"frames":[{"function":"\u003CPost\u003Eb__0","module":"Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext\u002B\u003C\u003Ec__DisplayClass2_0","in_app":false},{"function":"\u003CPost\u003Eb__0","module":"VinaFlash.Mobile.Platforms.Windows.CrashWatch\u002BContext\u002B\u003C\u003Ec__DisplayClass2_0","in_app":true},{"function":"\u003CWatched\u003Eb__0","module":"VinaFlash.Mobile.Platforms.Windows.CrashWatch\u002B\u003C\u003Ec__DisplayClass2_0","in_app":true},{"function":"\u003CPost\u003Eb__1","module":"VinaFlash.Mobile.Platforms.Windows.CrashWatch\u002BContext\u002B\u003C\u003Ec__DisplayClass2_0","in_app":true},{"function":"\u003CThrowAsync\u003Eb__124_0","module":"System.Threading.Tasks.Task\u002B\u003C\u003Ec","in_app":false},{"function":"Throw","module":"System.Runtime.ExceptionServices.ExceptionDispatchInfo","in_app":false},{"function":"MoveNext","module":"VinaFlash.Mobile.Views.DevTools.LabScript\u002B\u003CLater\u003Ed__2","in_app":true}]}}]}}
+
+=====
+### trong việc hẹn giờ
+POST /api/7/envelope/
+Host: localhost:8098
+X-Sentry-Auth: Sentry sentry_version=7, sentry_client=vinaflash/1.0, sentry_key=khoathu
+Content-Type: application/x-sentry-envelope; charset=utf-8
+Content-Length: 826
+
+
+{"event_id":"2ac955b0c33947c39a1752829ae61e0a","sent_at":"2026-12-30T16:50:40.7099165Z","dsn":"http://khoathu@localhost:8098/7"}
+{"type":"event"}
+{"event_id":"2ac955b0c33947c39a1752829ae61e0a","timestamp":"2026-12-30T16:50:40.7118261Z","platform":"csharp","level":"error","release":"vinaflash@2.0.0.1\u002B1","environment":"production","tags":{"where":"windows-queue","app":"winui"},"exception":{"values":[{"type":"System.InvalidOperationException","value":"Kh\u00F4ng m\u1EDF \u0111\u01B0\u1EE3c [t\u1EC7p]","stacktrace":{"frames":[{"function":"\u003CWatched\u003Eb__0","module":"VinaFlash.Mobile.Platforms.Windows.CrashWatch\u002B\u003C\u003Ec__DisplayClass2_0","in_app":true},{"function":"\u003CStart\u003Eb__13","module":"VinaFlash.Mobile.Views.DevTools.LabScript\u002B\u003C\u003Ec__DisplayClass1_1","in_app":true}]}}]}}
+
+=====
+### trong sự kiện của WinUI
+POST /api/7/envelope/
+Host: localhost:8098
+X-Sentry-Auth: Sentry sentry_version=7, sentry_client=vinaflash/1.0, sentry_key=khoathu
+Content-Type: application/x-sentry-envelope; charset=utf-8
+Content-Length: 934
+
+
+{"event_id":"e2b288dfcaa043ffba30cfde26c6cd3a","sent_at":"2026-12-30T16:51:07.0474827Z","dsn":"http://khoathu@localhost:8098/7"}
+{"type":"event"}
+{"event_id":"e2b288dfcaa043ffba30cfde26c6cd3a","timestamp":"2026-12-30T16:51:07.0491212Z","platform":"csharp","level":"error","release":"vinaflash@2.0.0.1\u002B1","environment":"production","tags":{"where":"windows","app":"winui"},"exception":{"values":[{"type":"System.InvalidOperationException","value":"Kh\u00F4ng m\u1EDF \u0111\u01B0\u1EE3c [t\u1EC7p]","stacktrace":{"frames":[{"function":"Do_Abi_Invoke","module":"ABI.Microsoft.UI.Xaml.SizeChangedEventHandler","in_app":false},{"function":"\u003CGetEventInvoke\u003Eb__1_0","module":"WinRT._EventSource_global__Microsoft_UI_Xaml_SizeChangedEventHandler\u002BEventState","in_app":false},{"function":"\u003CStart\u003Eb__40","module":"VinaFlash.Mobile.Views.DevTools.LabScript\u002B\u003C\u003Ec__DisplayClass1_1","in_app":true}]}}]}}
+
+=====
+### ở luồng nền
+POST /api/7/envelope/
+Host: localhost:8098
+X-Sentry-Auth: Sentry sentry_version=7, sentry_client=vinaflash/1.0, sentry_key=khoathu
+Content-Type: application/x-sentry-envelope; charset=utf-8
+Content-Length: 752
+
+
+{"event_id":"dc2fa6c0617547ee9448cc6b611779a1","sent_at":"2026-12-30T16:51:33.1096904Z","dsn":"http://khoathu@localhost:8098/7"}
+{"type":"event"}
+{"event_id":"dc2fa6c0617547ee9448cc6b611779a1","timestamp":"2026-12-30T16:51:33.1122602Z","platform":"csharp","level":"error","release":"vinaflash@2.0.0.1\u002B1","environment":"production","tags":{"where":"domain","app":"winui"},"exception":{"values":[{"type":"System.InvalidOperationException","value":"Kh\u00F4ng m\u1EDF \u0111\u01B0\u1EE3c [t\u1EC7p]","stacktrace":{"frames":[{"function":"StartCallback","module":"System.Threading.Thread","in_app":false},{"function":"\u003CStart\u003Eb__12","module":"VinaFlash.Mobile.Views.DevTools.LabScript\u002B\u003C\u003Ec__DisplayClass1_1","in_app":true}]}}]}}
+
+=====
+### việc nền không ai đợi
+POST /api/7/envelope/
+Host: localhost:8098
+X-Sentry-Auth: Sentry sentry_version=7, sentry_client=vinaflash/1.0, sentry_key=khoathu
+Content-Type: application/x-sentry-envelope; charset=utf-8
+Content-Length: 1162
+
+
+{"event_id":"a877a42ca64342ff8e302662b23c0d1e","sent_at":"2026-12-30T16:52:00.0664808Z","dsn":"http://khoathu@localhost:8098/7"}
+{"type":"event"}
+{"event_id":"a877a42ca64342ff8e302662b23c0d1e","timestamp":"2026-12-30T16:52:00.070245Z","platform":"csharp","level":"error","release":"vinaflash@2.0.0.1\u002B1","environment":"production","tags":{"where":"task","app":"winui"},"exception":{"values":[{"type":"System.InvalidOperationException","value":"Kh\u00F4ng m\u1EDF \u0111\u01B0\u1EE3c [t\u1EC7p]","stacktrace":{"frames":[{"function":"ExecuteWithThreadLocal","module":"System.Threading.Tasks.Task","in_app":false},{"function":"RunFromThreadPoolDispatchLoop","module":"System.Threading.ExecutionContext","in_app":false},{"function":"Throw","module":"System.Runtime.ExceptionServices.ExceptionDispatchInfo","in_app":false},{"function":"RunFromThreadPoolDispatchLoop","module":"System.Threading.ExecutionContext","in_app":false},{"function":"InnerInvoke","module":"System.Threading.Tasks.Task\u00601","in_app":false},{"function":"\u003CStart\u003Eb__41","module":"VinaFlash.Mobile.Views.DevTools.LabScript\u002B\u003C\u003Ec__DisplayClass1_1","in_app":true}]}}]}}
+
+=====

@@ -84,7 +84,7 @@ public sealed class UnitGuidePage : VfPage, IQueryAttributable
             foreach (var word in words.Take(MostWords)) _content.Add(Spoken(word.FrontText, word.BackText, null, word.Phonetic, new WordPicture(word.FrontText, word.BackText, 56)));
         }
 
-        _content.Add(new PrimaryButton { Text = AppStrings.HocChuongNay, Margin = new Thickness(0, DesignTokens.Space8), Command = Safely.Command(() => Shell.Current.GoToAsync("..")) });
+        _content.Add(new PrimaryButton { Text = AppStrings.HocChuongNay, Margin = new Thickness(0, DesignTokens.Space8), Command = Safely.Command(() => AppShell.Main.GoToAsync("..")) });
         _ = Motion.StaggerIn(_content.Children.OfType<VisualElement>().Take(8));
     }
 

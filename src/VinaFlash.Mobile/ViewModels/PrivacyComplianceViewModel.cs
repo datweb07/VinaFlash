@@ -61,8 +61,11 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
     [ObservableProperty]
     private string _statusMessage = string.Empty;
 
-    public PrivacyComplianceViewModel(IApiClient apiClient, IHapticFeedbackService haptic)
+    private readonly LocalEraser _eraser;
+
+    public PrivacyComplianceViewModel(IApiClient apiClient, IHapticFeedbackService haptic, LocalEraser eraser)
     {
+        _eraser = eraser;
         _apiClient = apiClient;
         _haptic = haptic;
         Title = AppStrings.QuyenRiengTuDuLieu;
@@ -277,5 +280,6 @@ public sealed partial class PrivacyComplianceViewModel : BaseViewModel
         DeletionScheduleText = status.ScheduledAnonymizationAtUtc.HasValue
             ? string.Format(AppStrings.TaiKhoanDuKienDuocAnFormat, status.ScheduledAnonymizationAtUtc.Value.ToLocalTime())
             : string.Empty;
+        _ = _eraser.HearAsync(status.ScheduledAnonymizationAtUtc);
     }
 }

@@ -148,7 +148,7 @@ public static class EnergySheet
     private static async Task LeaveAsync(string route)
     {
         await Service<IVfOverlayService>().CloseSheetAsync();
-        await Shell.Current.GoToAsync(route);
+        await AppShell.Main.GoToAsync(route);
     }
 
     private static Label Line(string text, string style)

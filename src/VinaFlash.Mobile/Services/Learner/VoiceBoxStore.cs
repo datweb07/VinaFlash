@@ -104,6 +104,15 @@ public sealed class VoiceBoxStore(ILearnerStore store, SoundGate gate, IDateTime
         if (File.Exists(path)) File.Delete(path);
     }
 
+    /// <summary>App bị tắt giữa lúc thu thì tệp dở còn nằm lại, người học không thấy để xóa: dọn khi mở trang.</summary>
+    public static void Sweep(IReadOnlyList<VoiceClip> kept)
+    {
+        foreach (string path in Directory.GetFiles(Folder, "*.wav"))
+        {
+            if (kept.All(c => c.File != Path.GetFileName(path))) File.Delete(path);
+        }
+    }
+
     public async Task RemoveAsync(VoiceClip clip)
     {
         StopPlaying();

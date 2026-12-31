@@ -42,11 +42,11 @@ public partial class App : Microsoft.Maui.Controls.Application
     /// <summary>Mở trang theo lệnh từ ngoài app: thông báo, link mời, app ngân hàng gọi về.</summary>
     public static async Task OpenRouteAsync(string route)
     {
-        for (int i = 0; i < 40 && Shell.Current?.CurrentPage is null; i++) await Task.Delay(250);
-        if (Shell.Current is null) return;
+        for (int i = 0; i < 40 && AppShell.Main?.CurrentPage is null; i++) await Task.Delay(250);
+        if (AppShell.Main is null) return;
         // Chuyển trang khi còn lớp phủ thì Shell để lại một lớp trong suốt chặn mọi cú chạm. Đang buộc cập nhật thì ở yên đó
         if (!await IPlatformApplication.Current!.Services.GetRequiredService<IVfOverlayService>().CloseAllAsync()) return;
-        await Shell.Current.GoToAsync(route);
+        await AppShell.Main.GoToAsync(route);
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
@@ -90,9 +90,11 @@ public partial class App : Microsoft.Maui.Controls.Application
             Tidying.Cancel();
             _ = _autoSync.SyncNowSilentAsync();
             _ = RefreshHomeAsync();
+            Safely.Run(EraseAsync);
             Safely.Run(() => Services.Payments.PendingTopUp.ShowResultIfPaidAsync(IPlatformApplication.Current!.Services.GetRequiredService<IApiClient>()));
         };
         _ = WakeServerAsync();
+        Safely.Run(EraseAsync);
         Safely.Run(() => IPlatformApplication.Current!.Services.GetRequiredService<Services.Updates.AppUpdates>().StartAsync());
         window.Stopped += (_, _) =>
         {
@@ -124,6 +126,8 @@ public partial class App : Microsoft.Maui.Controls.Application
 
         return window;
     }
+
+    private static Task EraseAsync() => IPlatformApplication.Current!.Services.GetRequiredService<LocalEraser>().RunAsync();
 
     /// <summary>App ở nền thì không chuyển động, không kêu.</summary>
     private static void SetEffectsActive(bool active)

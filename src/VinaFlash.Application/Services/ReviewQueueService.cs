@@ -36,6 +36,12 @@ public sealed class ReviewQueueService : IReviewQueueService
         return dueCards.Concat(newCards).ToList();
     }
 
+    /// <summary>Ngày học tính theo giờ Việt Nam như chuỗi ngày và nhiệm vụ. Tính theo giờ quốc tế thì từ nửa đêm tới 7 giờ sáng vẫn là "hôm qua".</summary>
+    private static DateOnly Day(DateTime utc) => DateOnly.FromDateTime(utc.AddHours(7));
+
+    /// <summary>Lúc ngày học đang diễn ra bắt đầu, theo giờ quốc tế.</summary>
+    public static DateTime StartOfDay(DateTime utcNow) => DateTime.SpecifyKind(utcNow.AddHours(7).Date.AddHours(-7), DateTimeKind.Utc);
+
     public StudyStatsDto CalculateStats(IEnumerable<ReviewLog> logs, DateTime utcNow)
     {
         ArgumentNullException.ThrowIfNull(logs);
@@ -46,8 +52,8 @@ public sealed class ReviewQueueService : IReviewQueueService
             return new StudyStatsDto(0, 0, 0.0, 0);
         }
 
-        var todayDate = DateOnly.FromDateTime(utcNow);
-        int reviewedToday = activeLogs.Count(l => DateOnly.FromDateTime(l.ReviewedAt) == todayDate);
+        var todayDate = Day(utcNow);
+        int reviewedToday = activeLogs.Count(l => Day(l.ReviewedAt) == todayDate);
 
         // Tỷ lệ nhớ = số lượt không bấm Again (Hard/Good/Easy) / tổng số lượt ôn
         int rememberedCount = activeLogs.Count(l => l.Rating != ReviewRating.Again);
@@ -56,7 +62,7 @@ public sealed class ReviewQueueService : IReviewQueueService
         // Tính streak: nếu hôm nay đã học thì đếm lùi từ hôm nay;
         // nếu hôm nay chưa học nhưng hôm qua có học thì giữ streak tính đến hôm qua.
         var reviewDates = activeLogs
-            .Select(l => DateOnly.FromDateTime(l.ReviewedAt))
+            .Select(l => Day(l.ReviewedAt))
             .Distinct()
             .ToHashSet();
 
@@ -86,12 +92,12 @@ public sealed class ReviewQueueService : IReviewQueueService
             throw new ArgumentOutOfRangeException(nameof(days), "Days must be greater than 0.");
         }
 
-        var today = DateOnly.FromDateTime(utcNow);
+        var today = Day(utcNow);
         var startDate = today.AddDays(-(days - 1));
 
         var grouped = logs
             .Where(l => !l.IsDeleted)
-            .GroupBy(l => DateOnly.FromDateTime(l.ReviewedAt))
+            .GroupBy(l => Day(l.ReviewedAt))
             .ToDictionary(
                 g => g.Key,
                 g => (Total: g.Count(), Remembered: g.Count(x => x.Rating != ReviewRating.Again)));

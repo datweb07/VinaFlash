@@ -118,7 +118,7 @@ public partial class PublicProfileViewModel : BaseViewModel
                 // Chưa đăng nhập và không tìm thấy là hai chuyện khác nhau, mỗi chuyện có một việc nên làm
                 bool guest = await _apiClient.GetMyCharacterProfileAsync() is { IsSuccess: false, ErrorCode: "HTTP_401" or "UNAUTHORIZED" };
                 (MissingTitle, MissingText, MissingAction, _missing) = guest
-                    ? (AppStrings.KhachHoSo, AppStrings.KhachHoSo2, AppStrings.DangNhap, () => Shell.Current.GoToAsync("auth"))
+                    ? (AppStrings.KhachHoSo, AppStrings.KhachHoSo2, AppStrings.DangNhap, () => AppShell.Main.GoToAsync("auth"))
                     : (AppStrings.XemHoSoChuaDuoc, res.ErrorCode is "PROFILE_NOT_FOUND" or "HTTP_404" ? AppStrings.HoSoNayDangOChe : res.UserMessage(AppStrings.HoSoNayDangOChe), AppStrings.ThuLai2, (Func<Task>)LoadAsync);
                 return;
             }
@@ -222,14 +222,14 @@ public partial class PublicProfileViewModel : BaseViewModel
         }
 
         string done = string.Format(AppStrings.BanDaChanFormat, Profile.DisplayName);
-        await Shell.Current.GoToAsync("..");
+        await AppShell.Main.GoToAsync("..");
         _overlays.Toast(done);
     }
 
     [RelayCommand]
     private async Task ReportUserAsync()
     {
-        if (Profile is null || IsBusy || Shell.Current is null) return;
+        if (Profile is null || IsBusy || AppShell.Main is null) return;
 
         string? choice = await _dialogService.ChooseAsync(
             AppStrings.ChonLyDoBaoCao,
@@ -257,5 +257,5 @@ public partial class PublicProfileViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task GoBackAsync() => await Shell.Current.GoToAsync("..");
+    private async Task GoBackAsync() => await AppShell.Main.GoToAsync("..");
 }

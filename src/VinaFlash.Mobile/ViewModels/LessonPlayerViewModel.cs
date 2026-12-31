@@ -430,7 +430,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
             var pass = _gate.Take(lessonId) ?? await _energy.StartLessonAsync(lessonId);
             if (!pass.Allowed)
             {
-                await Shell.Current.GoToAsync("..");
+                await AppShell.Main.GoToAsync("..");
                 _ = EnergySheet.ShowAsync(ranOut: true);
                 return;
             }
@@ -475,10 +475,18 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     /// <summary>Bài hỏng hoặc chưa làm gì mà thoát: trả lại phần đã trừ ở lần vào này.</summary>
     private async Task GiveBackAsync(Guid lessonId, int charged)
     {
-        if (charged <= 0 || !await _energy.RefundAsync(lessonId)) return;
-        _charged = 0;
-        IPlatformApplication.Current?.Services.GetService<Services.IVfOverlayService>()?.Toast(string.Format(AppStrings.DaTraLaiNangLuongFormat, charged), Components.ToastTone.Info);
+        if (await RefundAsync(lessonId, charged)) SayGivenBack(charged);
     }
+
+    private async Task<bool> RefundAsync(Guid lessonId, int charged)
+    {
+        if (charged <= 0 || !await _energy.RefundAsync(lessonId)) return false;
+        _charged = 0;
+        return true;
+    }
+
+    private static void SayGivenBack(int charged) =>
+        IPlatformApplication.Current?.Services.GetService<Services.IVfOverlayService>()?.Toast(string.Format(AppStrings.DaTraLaiNangLuongFormat, charged), Components.ToastTone.Info);
 
     /// <summary>Thanh chỉ tiến khi một câu đã qua hẳn; câu sai phải làm lại xong mới tính.</summary>
     private double Travelled() => Math.Min(1, (double)(_settled + _redo.Settled) / _lesson!.Exercises.Count);
@@ -1585,6 +1593,7 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
     [RelayCommand]
     private async Task ExitLessonAsync()
     {
+        int givenBack = 0;
         if (!IsCompleted)
         {
             bool untouched = _answered == 0;
@@ -1596,11 +1605,14 @@ public sealed partial class LessonPlayerViewModel : BaseViewModel
                 if (!await LeaveLessonSheet.AskAsync(note)) return;
             }
 
-            if (untouched && Guid.TryParse(LessonIdString, out var id)) await GiveBackAsync(id, _charged);
+            int charged = _charged;
+            if (untouched && Guid.TryParse(LessonIdString, out var id) && await RefundAsync(id, charged)) givenBack = charged;
         }
 
         CleanupSpeakingSession();
-        await Shell.Current.GoToAsync("..");
+        await AppShell.Main.GoToAsync("..");
+        // Dòng báo nằm trên trang đang mở: báo trước khi về thì nó mất theo trang bài học
+        if (givenBack > 0) SayGivenBack(givenBack);
     }
 
 }

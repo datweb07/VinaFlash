@@ -48,7 +48,7 @@ public class MainActivity : MauiAppCompatActivity
         if (email is null && route is null && theme is null) return;
         Services.Safely.Run(async () =>
         {
-            for (int i = 0; i < 40 && Shell.Current?.CurrentPage is null; i++) await Task.Delay(250);
+            for (int i = 0; i < 40 && AppShell.Main?.CurrentPage is null; i++) await Task.Delay(250);
             if (theme is not null && Microsoft.Maui.Controls.Application.Current is { } app) app.UserAppTheme = theme == "dark" ? AppTheme.Dark : AppTheme.Light;
             if (email is not null && pass is not null) await Views.AuthPage.SignInForTestAsync(email, pass);
             if (route is not null) await App.OpenRouteAsync(route);
@@ -171,7 +171,7 @@ public class MainActivity : MauiAppCompatActivity
         if (string.IsNullOrEmpty(route)) return;
         Intent!.RemoveExtra("vf_route");
         new Android.OS.Handler(Android.OS.Looper.MainLooper!).PostDelayed(
-            () => _ = Shell.Current?.GoToAsync(route), 4000);
+            () => _ = AppShell.Main?.GoToAsync(route), 4000);
     }
 #endif
 }

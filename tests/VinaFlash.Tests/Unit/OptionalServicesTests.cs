@@ -77,13 +77,30 @@ public sealed class OptionalServicesTests
     public void ErrorReports_CarryNoPersonalData()
     {
         var reporter = new ErrorReporter("https://abc@o1.ingest.sentry.io/42", "app@1", "test", "api");
-        var error = new InvalidOperationException("Key (Email)=(lan@example.com) 'I go to bed' token eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 tài khoản 0123456789");
+        var error = new InvalidOperationException("Key (Email)=(lan@example.com) 'I go to bed' token eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 tài khoản 0123456789 ở C:\\Users\\Lan Nguyễn\\AppData\\Local\\vinaflash.db3");
 
         string envelope = reporter.Describe(error, "GET /api/users/{id}");
 
         reporter.IsConfigured.Should().BeTrue();
-        envelope.Should().NotContain("lan@example.com").And.NotContain("go to bed").And.NotContain("eyJhbGci").And.NotContain("0123456789");
+        envelope.Should().NotContain("lan@example.com").And.NotContain("go to bed").And.NotContain("eyJhbGci").And.NotContain("0123456789").And.NotContain("Lan Nguy").And.NotContain("Users");
         envelope.TrimEnd('\n').Split('\n').Should().HaveCount(3).And.OnlyContain(line => System.Text.Json.Nodes.JsonNode.Parse(line) != null);
+    }
+
+    [Fact]
+    public async Task ErrorReports_MayGoToAReceiverOnThisMachine()
+    {
+        using var listener = new System.Net.HttpListener();
+        listener.Prefixes.Add("http://localhost:18977/");
+        listener.Start();
+        var reporter = new ErrorReporter("http://abc@localhost:18977/42", "app@1", "test", "windows");
+        var arrived = listener.GetContextAsync();
+        var sending = reporter.SendAsync(reporter.Describe(new InvalidOperationException("hỏng"), "domain"));
+
+        // Chỉ xét báo cáo có tới đúng nơi: máy đang bận thì bên gửi có thể thôi chờ trước khi được trả lời
+        var request = await arrived.WaitAsync(TimeSpan.FromSeconds(30));
+        request.Request.Url!.AbsolutePath.Should().Be("/api/42/envelope/");
+        request.Response.Close();
+        await sending;
     }
 
     [Theory]

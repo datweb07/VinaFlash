@@ -85,11 +85,14 @@ public sealed class SocialService : ISocialService
         string qUpper = trimmed.ToUpperInvariant();
 
         var restrictedIds = _ageGuard.RestrictedUserIds();
+        var named = _db.Users.Where(u => !u.IsLocked && (u.DisplayName.Contains(trimmed) || u.DisplayName.ToLower().Contains(qLower))).Select(u => u.Id);
         var matches = await _db.UserProfileCustomizations
             .AsNoTracking()
             .Where(c => c.UserId != currentUserId &&
                         !restrictedIds.Contains(c.UserId) &&
-                        (c.Username.Contains(qLower) || c.FriendCode == qUpper))
+                        (c.Username.Contains(qLower) || c.FriendCode == qUpper
+                         // Tên hiển thị thường là tên thật: người để Riêng tư không bị tìm ra bằng tên này
+                         || (c.Visibility != ProfileVisibility.Private && (named.Contains(c.UserId)))))
             .OrderBy(c => c.Username)
             .Take(25)
             .ToListAsync(ct);

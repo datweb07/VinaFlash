@@ -25,8 +25,8 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
     public PasswordPage() : base(AppStrings.Password, back: true)
     {
         _submit = new PrimaryButton { Command = Safely.Command(async () => await SubmitAsync()) };
-        _email.Completed += (_, _) => Safely.Run(SubmitAsync);
-        _password.Completed += (_, _) => Safely.Run(SubmitAsync);
+        _email.Completed += (_, _) => Safely.Run(EnterAsync);
+        _password.Completed += (_, _) => Safely.Run(EnterAsync);
         _current.Completed += (_, _) => _password.Focus();
         _code.Completed += (_, _) => _password.Focus();
         Show(false);
@@ -75,6 +75,12 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
         }
     }
 
+    private async Task EnterAsync()
+    {
+        await Keyboarding.SettleAsync();
+        await SubmitAsync();
+    }
+
     private async Task SubmitAsync()
     {
         if (_submit.IsLoading) return;
@@ -95,7 +101,7 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
                 await Service<ITokenStorageService>().SaveSessionAsync(changed.Value);
                 PushRegistration.Sync();
                 _current.Text = _password.Text = string.Empty;
-                await Shell.Current.GoToAsync("..");
+                await AppShell.Main.GoToAsync("..");
                 Toast($"{AppStrings.DaDoiMatKhau}. {AppStrings.CacThietBiKhacDaDuoc}");
             }
             else if (!_codeSent)
@@ -122,7 +128,7 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
 
                 _code.Text = _password.Text = string.Empty;
                 _codeSent = false;
-                await Shell.Current.GoToAsync("..");
+                await AppShell.Main.GoToAsync("..");
                 Toast($"{AppStrings.DaDatMatKhauMoi}. {AppStrings.BanDangNhapLaiBangMat}");
             }
         }
@@ -135,7 +141,7 @@ public sealed class PasswordPage : VfPage, IQueryAttributable
     private void Fail(string? code, string? message)
     {
         _message.Text = UserMessageMapper.For(code, message, AppStrings.ChuaThucHienDuoc);
-        SemanticScreenReader.Announce(_message.Text);
+        Announcer.Say(_message.Text);
     }
 
     private static Entry Field(string placeholder, Keyboard? keyboard = null, bool password = false)

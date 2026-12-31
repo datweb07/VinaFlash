@@ -21,7 +21,7 @@ public sealed class CaptureView : VerticalStackLayout
         if (string.IsNullOrWhiteSpace(text))
         {
             Add(Styled(AppStrings.ChuaChepChuNao, "VfBody"));
-            SemanticScreenReader.Default.Announce(AppStrings.ChuaChepChuNao);
+            Announcer.Say(AppStrings.ChuaChepChuNao);
             return;
         }
 
@@ -32,7 +32,7 @@ public sealed class CaptureView : VerticalStackLayout
         if (found.Hits.Count == 0) Add(Styled(AppStrings.KhongThayTu, "VfBody"));
         foreach (var hit in found.Hits) Add(Hit(hit));
         if (found.More) Add(Styled(AppStrings.ConTuKhac, "VfCaption"));
-        SemanticScreenReader.Default.Announce(found.Hits.Count == 0 ? AppStrings.KhongThayTu : $"{found.Hits[0].Entry.Word}: {found.Hits[0].Entry.Short}");
+        Announcer.Say(found.Hits.Count == 0 ? AppStrings.KhongThayTu : $"{found.Hits[0].Entry.Word}: {found.Hits[0].Entry.Short}");
     }
 
     private SurfaceCard Hit(CaptureHit hit)
@@ -56,7 +56,8 @@ public sealed class CaptureView : VerticalStackLayout
                 {
                     save.IsEnabled = false;
                     save.Text = await _capture.SaveAsync(hit) ? AppStrings.DaLuuTu : AppStrings.DaCoTrongThe;
-                    SemanticScreenReader.Default.Announce(save.Text);
+                    SemanticProperties.SetDescription(save, $"{save.Text}: {hit.Entry.Word}");
+                    Announcer.Say(save.Text);
                     services.GetRequiredService<IAutoSyncCoordinator>().ScheduleSync();
                 })
             };

@@ -103,7 +103,7 @@ public partial class NotificationSettingsViewModel : BaseViewModel
 
     [RelayCommand]
     private static async Task OpenAsync(NotificationHistoryItemDto item) =>
-        await Shell.Current.GoToAsync(ReminderSchedule.RouteOf(item.Category));
+        await AppShell.Main.GoToAsync(ReminderSchedule.RouteOf(item.Category));
 
     [RelayCommand]
     private void SelectDailyCap(string capText)
@@ -204,5 +204,5 @@ public partial class NotificationSettingsViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task GoBackAsync() => await Shell.Current.GoToAsync("..");
+    private async Task GoBackAsync() => await AppShell.Main.GoToAsync("..");
 }

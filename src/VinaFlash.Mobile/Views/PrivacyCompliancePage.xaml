@@ -41,7 +41,7 @@
                     <VerticalStackLayout Spacing="4">
                         <Label Text="{x:Static strings:AppStrings.NamSinhBaoVeNguoiHoc}" Style="{StaticResource VfLabel}" />
                         <Border Style="{StaticResource InputWrapperStyle}">
-                            <Entry Style="{StaticResource FormEntryStyle}"
+                            <Entry SemanticProperties.Description="{OnPlatform WinUI={x:Static strings:AppStrings.NamSinhBaoVeNguoiHoc}}" Style="{StaticResource FormEntryStyle}"
                                    Keyboard="Numeric"
                                    Placeholder="{x:Static strings:AppStrings.ViDu2005}"
                                    Text="{Binding BirthYearText}" />

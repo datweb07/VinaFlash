@@ -131,6 +131,7 @@ public sealed class AdminMediaController : ControllerBase
             return Problem(title: "MEDIA_SIZE", detail: "Tệp gửi lên không khớp dung lượng đã báo.", statusCode: StatusCodes.Status400BadRequest);
         }
 
+        if (!FileKind.Matches(asset.ContentType, buffer.GetBuffer().AsSpan(0, (int)Math.Min(buffer.Length, 16)))) return WrongKind();
         buffer.Position = 0;
         try
         {
@@ -164,6 +165,11 @@ public sealed class AdminMediaController : ControllerBase
         var asset = await _db.MediaAssets.FirstOrDefaultAsync(m => m.Id == id, ct);
         if (asset is null) return NotFound();
 
+        using var buffer = new MemoryStream();
+        await Request.Body.CopyToAsync(buffer, ct);
+        if (!FileKind.Matches(asset.ContentType, buffer.GetBuffer().AsSpan(0, (int)Math.Min(buffer.Length, 16)))) return WrongKind();
+        buffer.Position = 0;
+
         var localDir = GetLocalMediaDirectory();
         Directory.CreateDirectory(localDir);
 
@@ -171,7 +177,7 @@ public sealed class AdminMediaController : ControllerBase
         var filePath = Path.Combine(localDir, $"{id}{ext}");
 
         await using var fs = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
-        await Request.Body.CopyToAsync(fs, ct);
+        await buffer.CopyToAsync(fs, ct);
 
         asset.SizeBytes = fs.Length;
         asset.MarkUpdated(_clock.UtcNow);
@@ -213,6 +219,9 @@ public sealed class AdminMediaController : ControllerBase
 
     /// <summary>Ổ đĩa của Render mất sạch mỗi lần triển khai hoặc ngủ dậy, nên chỉ máy dev mới được lưu tại chỗ.</summary>
     private bool IsLocalStorageAllowed => _environment.IsDevelopment() || _environment.IsEnvironment("Testing");
+
+    private ObjectResult WrongKind() => Problem(
+        title: "MEDIA_WRONG_KIND", detail: "Nội dung tệp không khớp với loại ảnh hoặc âm thanh đã khai. Hãy chọn đúng tệp gốc.", statusCode: StatusCodes.Status400BadRequest);
 
     private ObjectResult StorageNotConfigured() => Problem(
         title: "MEDIA_STORAGE_NOT_CONFIGURED",

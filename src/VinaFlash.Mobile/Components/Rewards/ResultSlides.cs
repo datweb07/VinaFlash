@@ -151,7 +151,7 @@ internal sealed class SummarySlide : ResultSlide
         if (old != screen.Xp) _ = Motion.CountUp(_xp.Value, old, screen.Xp, v => $"+{v}", skip: skip);
         if (screen.Coins + screen.Gems + screen.Energy == 0) return;
 
-        SemanticScreenReader.Default.Announce(string.Format(AppStrings.XuKimCuongFormat, screen.Coins, screen.Gems));
+        Announcer.Say(string.Format(AppStrings.XuKimCuongFormat, screen.Coins, screen.Gems));
         Play(screen.Coins > 0 ? SoundEffect.Coin : screen.Gems > 0 ? SoundEffect.Gem : SoundEffect.EnergySpend, skip);
         var pops = new List<Task>();
         foreach (var (icon, amount) in new (Func<View>, int)[] { (() => Coin(VfIcons.Coin), screen.Coins), (() => Coin(VfIcons.Gem), screen.Gems), (() => new GraphicsView { Drawable = new JarArt { Level = 1 }, WidthRequest = 32, HeightRequest = 32 }, screen.Energy) })

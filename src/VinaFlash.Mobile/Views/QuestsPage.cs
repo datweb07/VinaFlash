@@ -37,8 +37,9 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         }
 
         // Hai phần phụ: lỗi (chưa đủ tuổi, máy chủ cũ) thì chỉ ẩn phần đó
-        var friends = await Api.GetActiveFriendsQuestsAsync();
-        var events = await Api.GetActiveSeasonalEventsAsync();
+        var (friendsTask, eventsTask) = (Api.GetActiveFriendsQuestsAsync(), Api.GetActiveSeasonalEventsAsync());
+        await Task.WhenAll(friendsTask, eventsTask);
+        var (friends, events) = (friendsTask.Result, eventsTask.Result);
         return Result<QuestsData>.Success(new QuestsData(
             [.. quests.Value],
             [.. friends.Value ?? []],
@@ -58,7 +59,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
                 IconSource = VfIcons.Chest,
                 EventName = ev.Name,
                 EndsAtUtc = ev.EndsAtUtc,
-                Command = Safely.Command(async () => await Shell.Current.GoToAsync("seasonal-events"))
+                Command = Safely.Command(async () => await AppShell.Main.GoToAsync("seasonal-events"))
             });
         }
 
@@ -69,7 +70,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
             {
                 IconSource = VfIcons.AddFriend,
                 Title = AppStrings.MoiBanCungLamNhiemVu,
-                Command = Safely.Command(async () => await Shell.Current.GoToAsync("friend-engagement"))
+                Command = Safely.Command(async () => await AppShell.Main.GoToAsync("friend-engagement"))
             });
         }
         else
@@ -85,7 +86,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         {
             IconSource = VfIcons.Badges,
             Title = AppStrings.TuHuyHieu,
-            Command = Safely.Command(async () => await Shell.Current.GoToAsync("badges"))
+            Command = Safely.Command(async () => await AppShell.Main.GoToAsync("badges"))
         });
         return rows;
     }
@@ -163,7 +164,7 @@ public sealed class QuestsPage : VfDataPage<QuestsData>
         {
             var buttons = new Grid { ColumnSpacing = 8, ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)] };
             buttons.Add(Action(AppStrings.NhacNhe, () => NudgeAsync(quest.PartnerUserId), ComponentTone.Neutral));
-            buttons.Add(Action(AppStrings.TangQua, () => Shell.Current.GoToAsync("friend-engagement"), ComponentTone.Accent), 1);
+            buttons.Add(Action(AppStrings.TangQua, () => AppShell.Main.GoToAsync("friend-engagement"), ComponentTone.Accent), 1);
             views.Add(buttons);
         }
 

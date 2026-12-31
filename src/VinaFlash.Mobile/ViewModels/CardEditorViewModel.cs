@@ -185,9 +185,9 @@ public partial class CardEditorViewModel : BaseViewModel, IQueryAttributable
                 await _cardRepository.UpdateAsync(_existingCard);
             }
 
-            if (Shell.Current is not null)
+            if (AppShell.Main is not null)
             {
-                await Shell.Current.GoToAsync("..");
+                await AppShell.Main.GoToAsync("..");
             }
         }
         catch (Exception ex)
@@ -203,9 +203,9 @@ public partial class CardEditorViewModel : BaseViewModel, IQueryAttributable
     [RelayCommand]
     private async Task CancelAsync()
     {
-        if (Shell.Current is not null)
+        if (AppShell.Main is not null)
         {
-            await Shell.Current.GoToAsync("..");
+            await AppShell.Main.GoToAsync("..");
         }
     }
 

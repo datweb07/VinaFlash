@@ -51,10 +51,10 @@ public sealed class FriendEngagementPage : VfDataPage<GiftsData>, IQueryAttribut
             return Result<GiftsData>.Failure(inbox.ErrorCode ?? "ERROR", inbox.UserMessage(AppStrings.KhongTaiDuocHopQua));
         }
 
-        var catalog = await Api.GetGiftCatalogAsync();
-        var friends = await Api.GetFriendsAsync();
-        var streaks = await Api.GetFriendStreaksAsync();
-        var quests = await Api.GetActiveFriendsQuestsAsync();
+        // Hỏi cùng lúc cho nhanh
+        var (catalogTask, friendsTask, streaksTask, questsTask) = (Api.GetGiftCatalogAsync(), Api.GetFriendsAsync(), Api.GetFriendStreaksAsync(), Api.GetActiveFriendsQuestsAsync());
+        await Task.WhenAll(catalogTask, friendsTask, streaksTask, questsTask);
+        var (catalog, friends, streaks, quests) = (catalogTask.Result, friendsTask.Result, streaksTask.Result, questsTask.Result);
         return Result<GiftsData>.Success(new GiftsData(
             [.. inbox.Value ?? []], [.. catalog.Value ?? []], [.. friends.Value ?? []],
             [.. streaks.Value ?? []], [.. quests.Value ?? []]));

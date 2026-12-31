@@ -36,8 +36,8 @@ public sealed class SocialPage : VfDataPage<SocialData>
     {
         Children =
         {
-            new VfIconButton { IconSource = VfIcons.Reminder, Description = AppStrings.Notifications, Command = Safely.Command(async () => await Shell.Current.GoToAsync("notifications")) },
-            new VfIconButton { IconSource = VfIcons.AddFriend, Description = AppStrings.AddFriend, Command = Safely.Command(async () => await Shell.Current.GoToAsync("friends")) }
+            new VfIconButton { IconSource = VfIcons.Reminder, Description = AppStrings.Notifications, Command = Safely.Command(async () => await AppShell.Main.GoToAsync("notifications")) },
+            new VfIconButton { IconSource = VfIcons.AddFriend, Description = AppStrings.AddFriend, Command = Safely.Command(async () => await AppShell.Main.GoToAsync("friends")) }
         }
     };
 
@@ -50,11 +50,13 @@ public sealed class SocialPage : VfDataPage<SocialData>
         }
 
         // Các phần còn lại lỗi thì chỉ ẩn phần đó
-        var streaks = await Api.GetFriendStreaksAsync();
-        var gifts = await Api.GetGiftInboxAsync();
-        var requests = await Api.GetPendingFriendRequestsAsync();
-        var suggestions = await Api.GetFriendSuggestionsAsync();
-        var board = await Api.GetScopedLeaderboardAsync(LeaderboardScope.Friends, 5);
+        var streaksTask = Api.GetFriendStreaksAsync();
+        var giftsTask = Api.GetGiftInboxAsync();
+        var requestsTask = Api.GetPendingFriendRequestsAsync();
+        var suggestionsTask = Api.GetFriendSuggestionsAsync();
+        var boardTask = Api.GetScopedLeaderboardAsync(LeaderboardScope.Friends, 5);
+        await Task.WhenAll(streaksTask, giftsTask, requestsTask, suggestionsTask, boardTask);
+        var (streaks, gifts, requests, suggestions, board) = (streaksTask.Result, giftsTask.Result, requestsTask.Result, suggestionsTask.Result, boardTask.Result);
 
         return Result<SocialData>.Success(new SocialData(
             [.. streaks.Value ?? []],
@@ -86,7 +88,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
         {
             rows.Add(() => Card(
                 Styled(AppStrings.ChuaCoTinNao, "VfBody"),
-                Action(AppStrings.ThemBan, () => Shell.Current.GoToAsync("friends"))));
+                Action(AppStrings.ThemBan, () => AppShell.Main.GoToAsync("friends"))));
         }
 
         foreach (var item in data.Feed) rows.Add(() => FeedRow(item));
@@ -120,7 +122,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
         IconSource = icon,
         Title = title,
         BadgeCount = badge,
-        Command = Safely.Command(async () => await Shell.Current.GoToAsync(route))
+        Command = Safely.Command(async () => await AppShell.Main.GoToAsync(route))
     };
 
     // Luôn đủ 5 ô; ô trống là dấu cộng để mời thêm bạn
@@ -138,7 +140,7 @@ public sealed class SocialPage : VfDataPage<SocialData>
                 UserId = friend?.FriendUserId ?? Guid.Empty,
                 Avatar = friend?.Avatar,
                 Streak = friend?.EffectiveStreak ?? 0,
-                Command = Safely.Command(async () => await Shell.Current.GoToAsync(friend is null ? "friends" : "friend-engagement"))
+                Command = Safely.Command(async () => await AppShell.Main.GoToAsync(friend is null ? "friends" : "friend-engagement"))
             }, i);
         }
 

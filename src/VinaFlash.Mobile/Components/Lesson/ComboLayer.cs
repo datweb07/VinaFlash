@@ -61,7 +61,7 @@ public sealed class ComboLayer : Grid
         _ = CountAsync(step.Count);
         if (step.Moment is ComboMoment.None or ComboMoment.Broken) return;
         _text.Text = string.Format(AppStrings.CauLienFormat, step.Count);
-        SemanticScreenReader.Default.Announce(_text.Text);
+        Announcer.Say(_text.Text);
         var all = new List<Task> { ChipAsync() };
         if (!Motion.Reduced)
         {

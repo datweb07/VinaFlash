@@ -370,7 +370,7 @@ public sealed class RoadCell : ContentView
         };
         if (cell.RowDefinitions.Count > 0) Grid.SetRowSpan(hint, 2);
         cell.Add(hint);
-        SemanticScreenReader.Announce(text);
+        Announcer.Say(text);
         var services = IPlatformApplication.Current!.Services;
         services.GetService<ISoundEffectService>()?.Play(SoundEffect.Locked);
         services.GetService<IHapticFeedbackService>()?.Play(HapticEffect.Error);

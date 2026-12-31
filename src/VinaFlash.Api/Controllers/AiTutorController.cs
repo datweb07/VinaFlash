@@ -154,8 +154,22 @@ public sealed class AiTutorController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Báo một câu AI viết là không ổn. Không đòi tuổi hay đồng ý dùng AI: ai đã thấy câu đó đều báo được.</summary>
+    [HttpPost("reports")]
+    [ProducesResponseType(typeof(AiReportReceiptDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Report([FromBody] CreateAiReportRequest request, [FromServices] AiReportService reports, CancellationToken ct)
+    {
+        var result = await reports.CreateAsync(User.GetUserId(), request, ct);
+        return result.IsSuccess
+            ? Ok(result.Value)
+            : Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: StatusOf(result.ErrorCode));
+    }
+
     private static int StatusOf(string? code) => code switch
     {
+        "REPORT_LIMIT" => StatusCodes.Status429TooManyRequests,
+        "REPORT_SUBJECT_NOT_FOUND" => StatusCodes.Status404NotFound,
         "AI_TUTOR_DISABLED" or "AI_NETWORK_ERROR" or "AI_TIMEOUT" or "AI_PROVIDER_ERROR" or "AI_GLOBAL_BUDGET_CAP" => StatusCodes.Status503ServiceUnavailable,
         "AI_DAILY_QUOTA_EXCEEDED" => StatusCodes.Status429TooManyRequests,
         "AI_BUSY" => StatusCodes.Status409Conflict,

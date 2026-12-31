@@ -77,7 +77,7 @@ public partial class LessonPlayerPage : ContentPage, IKeyTarget
         // Hộp thoại hay rương phủ lên thì trang vẫn còn trong ngăn xếp; chỉ khi rời hẳn mới cho hàng đợi thưởng chạy tiếp
         Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(400), () =>
         {
-            if (Shell.Current?.Navigation.NavigationStack.Contains(this) != true) _ = _viewModel.ReleaseRewardsAsync();
+            if (AppShell.Main?.Navigation.NavigationStack.Contains(this) != true) _ = _viewModel.ReleaseRewardsAsync();
         });
     }
 
@@ -124,7 +124,7 @@ public partial class LessonPlayerPage : ContentPage, IKeyTarget
 
     private async Task OnAnswerCheckedAsync(AnswerReport report)
     {
-        SemanticScreenReader.Default.Announce($"{report.Title}. {report.Message}");
+        Announcer.Say($"{report.Title}. {report.Message}");
         Feedback.AskWhy = Services.Plans.PlanStore.MayAskAi && _viewModel.AskableAnswer is { } asked ? () => AskFlashySheet.ShowAsync(asked.Exercise, asked.Answer) : null;
         _ = Feedback.ShowAsync(report);
         LessonProgress.Tone = report.Combo.IsHot ? ComponentTone.Warning : ComponentTone.Success;

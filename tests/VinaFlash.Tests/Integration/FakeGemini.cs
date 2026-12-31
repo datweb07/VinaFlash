@@ -12,7 +12,7 @@ using VinaFlash.Infrastructure.Server.Services;
 
 namespace VinaFlash.Tests.Integration;
 
-public enum Gem { Good, Slow, CutEarly, CutLate, Empty, OnlyThoughts, TruncatedLate, MinuteLimit, DayLimit, Error500, Hang, Held }
+public enum Gem { Good, Slow, CutEarly, CutLate, Empty, OnlyThoughts, TruncatedLate, MinuteLimit, DayLimit, Error500, Withdrawn, BadKey, Hang, Held }
 
 /// <summary>Google giả, nói đúng khuôn trả lời theo dòng của Interactions API. Mỗi mô hình bảo sao làm vậy.</summary>
 public sealed class FakeGemini : HttpMessageHandler
@@ -37,6 +37,8 @@ public sealed class FakeGemini : HttpMessageHandler
         switch (act)
         {
             case Gem.Error500: return Json(HttpStatusCode.ServiceUnavailable, """{"error":{"code":503,"status":"UNAVAILABLE"}}""");
+            case Gem.Withdrawn: return Json(HttpStatusCode.NotFound, """{"error":{"code":404,"status":"NOT_FOUND"}}""");
+            case Gem.BadKey: return Json(HttpStatusCode.BadRequest, """{"error":{"code":400,"details":[{"reason":"API_KEY_INVALID"}]}}""");
             case Gem.MinuteLimit: return Json(HttpStatusCode.TooManyRequests, """{"error":{"code":429,"details":[{"violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]},{"retryDelay":"17s"}]}}""");
             case Gem.DayLimit: return Json(HttpStatusCode.TooManyRequests, """{"error":{"code":429,"details":[{"violations":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]},{"retryDelay":"17s"}]}}""");
         }

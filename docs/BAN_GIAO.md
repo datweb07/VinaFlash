@@ -64,7 +64,7 @@ App dùng thẳng database Neon, không có bản chép riêng ở nơi khác. L
 
 - Sửa vài câu: trang quản trị → **Khóa học**. Nút lưu tự kiểm lỗi (thiếu đáp án, trùng lựa chọn, đáp án lộ).
 - Sửa trong tệp gốc `Persistence/Seed/*.json`: tăng `DatabaseInitializer.SeedVersion`, nếu không database cũ không nhận.
-- 48 bài của khóa **Tiếng Anh nền tảng** chỉ hiện khi đã duyệt và xuất bản. Ngay khi khóa này xuất bản, màn Học chuyển sang nó.
+- 48 bài của khóa **Tiếng Anh nền tảng** nằm ở trạng thái chờ duyệt. App tới bản 2.0.0 chỉ hiện khóa 15 bài có sẵn trong gói; xuất bản khóa 48 bài **chưa** làm màn Học chuyển sang nó, phải sửa app trước.
 
 ## 7. Công tắc tắt mở
 

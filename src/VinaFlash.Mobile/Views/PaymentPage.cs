@@ -234,7 +234,7 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
 
     private async Task SaveAsync(PaymentOrderDto order, PaymentTransferDto transfer)
     {
-        if (await QrFiles.SaveAsync(transfer.QrPayload, order.Code)) Toast(AppStrings.DaLuuMaQr);
+        if (await QrFiles.SaveAsync(transfer.QrPayload, order.Code)) Toast(OperatingSystem.IsWindows() ? AppStrings.DaLuuMaQrMayTinh : AppStrings.DaLuuMaQr);
         else await QrFiles.ShareAsync(transfer.QrPayload, order.Code);
     }
 
@@ -337,7 +337,7 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
             Fact(AppStrings.MaDon, order.Code),
             Fact(AppStrings.SoTien, Vnd.Format(order.AmountVnd)),
             Fact(AppStrings.ThoiGian, $"{(order.PaidAtUtc ?? order.CreatedAtUtc).ToLocalTime():HH:mm dd/MM/yyyy}")),
-        () => Action(AppStrings.DenCuaHang, () => Shell.Current.GoToAsync("//learn/shop"), ComponentTone.Success),
+        () => Action(AppStrings.DenCuaHang, () => AppShell.Main.GoToAsync("//learn/shop"), ComponentTone.Success),
         () => Action(AppStrings.ToiCanHoTro, () => TopUpSupport.AskAsync(Api, Service<IVfOverlayService>(), order.Code), ComponentTone.Neutral)
     ];
 
@@ -350,7 +350,7 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
             Fact(AppStrings.SoTien, Vnd.Format(order.AmountVnd)),
             Fact(AppStrings.ThoiGian, $"{(order.PaidAtUtc ?? order.CreatedAtUtc).ToLocalTime():HH:mm dd/MM/yyyy}"),
             Styled(AppStrings.KhongTuDongTruTien, "VfCaption")),
-        () => Action(AppStrings.HocNgay, () => Shell.Current.GoToAsync("//learn"), ComponentTone.Success),
+        () => Action(AppStrings.HocNgay, () => AppShell.Main.GoToAsync("//learn"), ComponentTone.Success),
         () => Action(AppStrings.ToiCanHoTro, () => TopUpSupport.AskAsync(Api, Service<IVfOverlayService>(), order.Code), ComponentTone.Neutral)
     ];
 
@@ -421,7 +421,7 @@ public sealed class PaymentPage : VfDataPage<PaymentOrderDto>, IQueryAttributabl
         var rows = new List<Func<View>> { () => Note(title, text) };
         if (order.Status is PaymentOrderStatus.Expired or PaymentOrderStatus.Cancelled)
         {
-            rows.Add(() => Action(AppStrings.TaoDonMoi, () => Shell.Current.GoToAsync(".."), ComponentTone.Accent));
+            rows.Add(() => Action(AppStrings.TaoDonMoi, () => AppShell.Main.GoToAsync(".."), ComponentTone.Accent));
             rows.Add(() => Action(AppStrings.ToiDaChuyen, CheckNowAsync, ComponentTone.Neutral));
         }
 

@@ -606,11 +606,11 @@
   <data name="ChuaTuChoiDuoc" xml:space="preserve"><value>Chưa từ chối được</value></data>
   <data name="ThuHoi" xml:space="preserve"><value>Thu hồi</value></data>
   <data name="ChuaThuHoiDuoc" xml:space="preserve"><value>Chưa thu hồi được</value></data>
-  <data name="TenNguoiDungHoacMaKet" xml:space="preserve"><value>Tên người dùng hoặc mã kết bạn</value></data>
+  <data name="TenNguoiDungHoacMaKet" xml:space="preserve"><value>Tên bạn bè hoặc mã kết bạn</value></data>
   <data name="Tim" xml:space="preserve"><value>Tìm</value></data>
   <data name="ChuaTimDuoc" xml:space="preserve"><value>Chưa tìm được</value></data>
   <data name="KhongTimThayAi" xml:space="preserve"><value>Không tìm thấy ai</value></data>
-  <data name="KiemTraLaiTenNguoiDung" xml:space="preserve"><value>Kiểm tra lại tên người dùng hoặc mã kết bạn.</value></data>
+  <data name="KiemTraLaiTenNguoiDung" xml:space="preserve"><value>Kiểm tra lại tên hoặc mã kết bạn nhé. Người để hồ sơ Riêng tư chỉ tìm được bằng tên người dùng hoặc mã kết bạn.</value></data>
   <data name="MaCuaToi" xml:space="preserve"><value>Mã của tôi</value></data>
   <data name="DaLaBanBe" xml:space="preserve"><value>Đã là bạn bè</value></data>
   <data name="DangGuiLoiMoiChoBan" xml:space="preserve"><value>Đang gửi lời mời cho bạn</value></data>
@@ -862,7 +862,7 @@
   <data name="CauViDu" xml:space="preserve"><value>Câu ví dụ</value></data>
   <data name="ViDuSmallBusinessesProvedResilient" xml:space="preserve"><value>Ví dụ: Small businesses proved resilient during the downturn.</value></data>
   <data name="GhiChu" xml:space="preserve"><value>Ghi chú</value></data>
-  <data name="TuLoaiCollocationHoacMeoNho" xml:space="preserve"><value>Từ loại, collocation hoặc mẹo nhớ...</value></data>
+  <data name="TuLoaiCollocationHoacMeoNho" xml:space="preserve"><value>Từ loại, cụm từ hay đi cùng, mẹo nhớ...</value></data>
   <data name="NhanVatCuaToi" xml:space="preserve"><value>Nhân vật của tôi</value></data>
   <data name="MaKetBanFormat" xml:space="preserve"><value>Mã kết bạn: {0}</value></data>
   <data name="LuuNhanVat" xml:space="preserve"><value>Lưu nhân vật</value></data>
@@ -1010,7 +1010,7 @@
   <data name="NhapChinhXacXoaTaiKhoan" xml:space="preserve"><value>Nhập chính xác: XOA TAI KHOAN</value></data>
   <data name="YeuCauXoaTaiKhoan" xml:space="preserve"><value>Xóa tài khoản</value></data>
   <data name="ChinhSachBaoVeDuLieu" xml:space="preserve"><value>Chính sách dữ liệu</value></data>
-  <data name="KiemTienMuaHangFormat" xml:space="preserve"><value>Kiếm tiền / Mua hàng: {0}</value></data>
+  <data name="KiemTienMuaHangFormat" xml:space="preserve"><value>Mua hàng trong app: {0}</value></data>
   <data name="HoSoHocVien" xml:space="preserve"><value>Hồ sơ học viên</value></data>
   <data name="BaoCao" xml:space="preserve"><value>Báo cáo</value></data>
   <data name="BaiDaHoc" xml:space="preserve"><value>Bài đã học</value></data>
@@ -1210,6 +1210,7 @@
   <data name="HuyDonMoTa" xml:space="preserve"><value>Nếu bạn đã chuyển tiền rồi thì đừng hủy, đơn sẽ xong sau ít phút.</value></data>
   <data name="Chep" xml:space="preserve"><value>Chép</value></data>
   <data name="DaChepFormat" xml:space="preserve"><value>Đã chép: {0}</value></data>
+  <data name="DaLuuMaQrMayTinh" xml:space="preserve"><value>Đã lưu mã QR vào Ảnh, thư mục VinaFlash</value></data>
   <data name="DaLuuMaQr" xml:space="preserve"><value>Đã lưu mã QR vào thư viện ảnh</value></data>
   <data name="TienChuaToi" xml:space="preserve"><value>Ngân hàng chưa báo tiền tới. Mình vẫn đang chờ giúp bạn.</value></data>
   <data name="TimNganHang" xml:space="preserve"><value>Tìm ngân hàng</value></data>
@@ -1427,11 +1428,10 @@
   <data name="KhongKiemTraDuoc" xml:space="preserve"><value>Chưa kiểm tra được. Bạn xem lại mạng rồi thử lại nhé. Bài học vẫn dùng bình thường.</value></data>
   <data name="BanNayDoCuaHang" xml:space="preserve"><value>Bản này do cửa hàng ứng dụng cập nhật. Cửa hàng chưa có bản mới hơn.</value></data>
   <data name="CoGiMoi" xml:space="preserve"><value>Có gì mới</value></data>
-  <data name="CoGiMoiBan" xml:space="preserve"><value>1.9.0</value></data>
-  <data name="CoGiMoiNoiDung" xml:space="preserve"><value>Câu và từ trong bài học có giọng đọc mới, tự nhiên hơn, nghe được cả khi mất mạng.
-100 từ vựng có tranh minh họa.
-Câu làm sai trong bài học giờ vào Sổ lỗi sai để bạn ôn lại.
-Mở rương, lên hạng và mốc chuỗi ngày có hình và tiếng mới.</value></data>
+  <data name="CoGiMoiBan" xml:space="preserve"><value>2.0.0</value></data>
+  <data name="CoGiMoiNoiDung" xml:space="preserve"><value>Bài học có giọng đọc tự nhiên và tranh cho từ vựng, dùng được cả khi mất mạng.
+Trò chuyện tiếng Anh với Bông. Câu nào của AI không ổn, bạn bấm Báo câu này.
+App nhẹ máy hơn khi bạn để yên, bấm Esc là quay lại trang trước.</value></data>
   <data name="DeSau" xml:space="preserve"><value>Để sau</value></data>
   <data name="PhienBan" xml:space="preserve"><value>Phiên bản</value></data>
   <data name="DayNghe" xml:space="preserve"><value>Dạy Nghé</value></data>
@@ -1754,6 +1754,7 @@ Mở rương, lên hạng và mốc chuỗi ngày có hình và tiếng mới.</
   <data name="BongConLuotFormat" xml:space="preserve"><value>Còn {0} lượt hôm nay</value></data>
   <data name="BongMenu" xml:space="preserve"><value>Thêm</value></data>
   <data name="BongTroChuyenMoi" xml:space="preserve"><value>Trò chuyện mới</value></data>
+  <data name="BongVanCuocNay" xml:space="preserve"><value>Gói thử có một cuộc trò chuyện mỗi ngày, nên mình nói tiếp cuộc này nhé.</value></data>
   <data name="BongNhapVai" xml:space="preserve"><value>Nhập vai theo tình huống</value></data>
   <data name="BongTriNho" xml:space="preserve"><value>Bông nhớ gì</value></data>
   <data name="BongTriNhoMoTa" xml:space="preserve"><value>Bông ghi lại vài điều nhỏ bạn kể để lần sau hỏi thăm. Chỉ bạn xem được, xóa lúc nào cũng được. Những điều này được gửi kèm tới Google khi bạn trò chuyện.</value></data>
@@ -1807,4 +1808,13 @@ Không gửi tên, email hay tiếng nói của bạn. Tắt lại được tron
   <data name="BongXemGoi" xml:space="preserve"><value>Xem gói</value></data>
   <data name="BongBamDeNoi" xml:space="preserve"><value>Bấm để nói</value></data>
   <data name="BongLoiCu" xml:space="preserve"><value>Xem lời cũ</value></data>
+  <data name="BaoAiNut" xml:space="preserve"><value>Báo câu này</value></data>
+  <data name="BaoAiHoi" xml:space="preserve"><value>Vì sao báo câu này?</value></data>
+  <data name="BaoAiXucPham" xml:space="preserve"><value>Xúc phạm hoặc thô tục</value></data>
+  <data name="BaoAiGayHai" xml:space="preserve"><value>Có thể gây hại</value></data>
+  <data name="BaoAiSai" xml:space="preserve"><value>Sai kiến thức</value></data>
+  <data name="BaoAiDaGui" xml:space="preserve"><value>Đã gửi báo cáo. Cảm ơn bạn!</value></data>
+  <data name="BaoAiDaAn" xml:space="preserve"><value>Câu này đã được ẩn vì bạn đã báo.</value></data>
+  <data name="BaoAiChuaGui" xml:space="preserve"><value>Chưa gửi được báo cáo. Bạn thử lại sau nhé.</value></data>
+  <data name="BaoAiQuaWeb" xml:space="preserve"><value>Bạn gửi báo cáo trên trang góp ý vừa mở nhé.</value></data>
 </root>

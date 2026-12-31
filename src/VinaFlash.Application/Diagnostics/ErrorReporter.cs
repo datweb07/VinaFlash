@@ -25,9 +25,9 @@ public sealed partial class ErrorReporter
         (_release, _environment, _platform) = (release, environment, platform);
 
         // DSN có dạng https://<khóa công khai>@<máy chủ>/<mã dự án>
-        if (!Uri.TryCreate(_dsn, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps || uri.UserInfo.Length == 0) return;
+        if (!Uri.TryCreate(_dsn, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps && !uri.IsLoopback || uri.UserInfo.Length == 0) return;
         _key = uri.UserInfo.Split(':')[0];
-        _endpoint = new Uri($"https://{uri.Authority}/api/{uri.AbsolutePath.Trim('/')}/envelope/");
+        _endpoint = new Uri($"{uri.Scheme}://{uri.Authority}/api/{uri.AbsolutePath.Trim('/')}/envelope/");
     }
 
     public bool IsConfigured => _endpoint is not null;
@@ -76,6 +76,7 @@ public sealed partial class ErrorReporter
     public static string Clean(string text)
     {
         text = QuotedText().Replace(text, "'…'");
+        text = FilePath().Replace(text, "[tệp]"); // đường dẫn có tên người dùng Windows
         text = Email().Replace(text, "[email]");
         text = LongSecret().Replace(text, "[ẩn]");
         text = Digits().Replace(text, "[số]");
@@ -84,6 +85,9 @@ public sealed partial class ErrorReporter
 
     [GeneratedRegex("""(["'“‘]).*?["'”’]""", RegexOptions.Singleline)]
     private static partial Regex QuotedText();
+
+    [GeneratedRegex(@"(?<![A-Za-z])[A-Za-z]:\\[^\r\n:*?""<>|]+|/(?:data|home|Users|storage)/[^\r\n:*?""<>|]+")]
+    private static partial Regex FilePath();
 
     [GeneratedRegex(@"[^\s@]+@[^\s@]+")]
     private static partial Regex Email();

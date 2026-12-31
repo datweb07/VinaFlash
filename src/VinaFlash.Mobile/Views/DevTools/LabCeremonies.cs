@@ -65,7 +65,7 @@ internal static class LabCeremonies
     {
         var services = IPlatformApplication.Current!.Services;
         var page = new RewardCeremonyPage(Script(kind, server), services.GetRequiredService<ISoundEffectService>(), services.GetRequiredService<IHapticFeedbackService>());
-        await Shell.Current.Navigation.PushModalAsync(page, animated: false);
+        await AppShell.Main.Navigation.PushModalAsync(page, animated: false);
         return page;
     }
 
@@ -74,7 +74,7 @@ internal static class LabCeremonies
     {
         var services = IPlatformApplication.Current!.Services;
         int calls = 0;
-        await Shell.Current.Navigation.PushModalAsync(new ChestOpeningPage(new ChestSkin(palette), async () =>
+        await AppShell.Main.Navigation.PushModalAsync(new ChestOpeningPage(new ChestSkin(palette), async () =>
         {
             await Task.Delay(serverDelay);
             return broken && calls++ == 0 ? new ChestClaim<ChestLoot>(null, "Mạng đang chập chờn") : new ChestClaim<ChestLoot>(new ChestLoot(50, 5));
@@ -92,7 +92,7 @@ internal static class LabCeremonies
             await Task.Delay(serverDelay);
             return new ChestClaim<ChestLoot>(new ChestLoot(20, 0));
         }, services.GetRequiredService<ISoundEffectService>(), services.GetRequiredService<IHapticFeedbackService>(), wallet ? new ChestWallet(120, 8) : null);
-        await Shell.Current.Navigation.PushModalAsync(page, animated: false);
+        await AppShell.Main.Navigation.PushModalAsync(page, animated: false);
         return page;
     }
 

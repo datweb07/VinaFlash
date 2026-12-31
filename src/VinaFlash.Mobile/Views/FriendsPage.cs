@@ -61,8 +61,10 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
 
     protected override async Task<Result<FriendsData>> FetchAsync()
     {
-        var friends = await Api.GetFriendsAsync();
-        var privacy = await Api.GetPrivacySettingsAsync();
+        // Hỏi cùng lúc: hỏi lần lượt thì mạng hỏng phải chờ gấp đôi mới báo
+        var (friendsTask, privacyTask) = (Api.GetFriendsAsync(), Api.GetPrivacySettingsAsync());
+        await Task.WhenAll(friendsTask, privacyTask);
+        var (friends, privacy) = (friendsTask.Result, privacyTask.Result);
 
         // Dưới 16 tuổi vẫn phải chỉnh được quyền riêng tư
         if (friends.ErrorCode == "HTTP_403")
@@ -112,7 +114,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
     {
         var rows = new List<Func<View>>
         {
-            () => Action(AppStrings.MoiBanMaQr, () => Shell.Current.GoToAsync("invite"), ComponentTone.Accent)
+            () => Action(AppStrings.MoiBanMaQr, () => AppShell.Main.GoToAsync("invite"), ComponentTone.Accent)
         };
         if (data.Friends.Count == 0)
         {
@@ -162,7 +164,8 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
             () =>
             {
                 var entry = new Entry { Placeholder = AppStrings.TenNguoiDungHoacMaKet, Text = _query, MaxLength = 40, ReturnType = ReturnType.Search };
-                KeyboardLanguage.SetEnglish(entry, true); // tên người dùng không có dấu
+                entry.IsSpellCheckEnabled = entry.IsTextPredictionEnabled = false;
+                SemanticProperties.SetDescription(entry, AppStrings.TenNguoiDungHoacMaKet);
                 entry.TextChanged += (_, e) => _query = e.NewTextValue ?? string.Empty;
                 entry.Completed += (_, _) => Safely.Run(() => SearchAsync());
                 return Card(entry, Action(AppStrings.Tim, SearchAsync));
@@ -186,7 +189,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
             foreach (var user in _results) rows.Add(() => ResultRow(user));
         }
 
-        rows.Add(() => Action(AppStrings.MaCuaToi, () => Shell.Current.GoToAsync("invite"), ComponentTone.Accent));
+        rows.Add(() => Action(AppStrings.MaCuaToi, () => AppShell.Main.GoToAsync("invite"), ComponentTone.Accent));
         return rows;
     }
 
@@ -294,7 +297,7 @@ public sealed class FriendsPage : VfDataPage<FriendsData>, IQueryAttributable
     }
 
     private static Task OpenProfileAsync(string username) =>
-        Shell.Current.GoToAsync($"public-profile?username={Uri.EscapeDataString(username)}");
+        AppShell.Main.GoToAsync($"public-profile?username={Uri.EscapeDataString(username)}");
 
     private static View Person(AvatarConfigDto? avatar, string name, string username, string detail) => Line(
         new AvatarBubble { DisplayName = name, Avatar = avatar, Size = 48 },

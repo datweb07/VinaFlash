@@ -348,7 +348,7 @@ public sealed partial class ShadowingViewModel : BaseViewModel
     private async Task GoBackAsync()
     {
         Cleanup();
-        await Shell.Current.GoToAsync("..");
+        await AppShell.Main.GoToAsync("..");
     }
 
     public void Cleanup()

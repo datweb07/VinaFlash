@@ -37,10 +37,17 @@ public sealed class GeminiStream(HttpClient http, AiTutorOptions options, AiMode
             sink.Restart();
         }
 
-        return await budget.IsSpentAsync(ct)
-            ? Fail("AI_GLOBAL_BUDGET_CAP", "Hôm nay cả app đã dùng hết lượt trò chuyện miễn phí. Mai lại có lượt mới, bạn học bài khác nhé.", tried.Count)
+        if (await budget.IsSpentAsync(ct)) return Fail("AI_GLOBAL_BUDGET_CAP", "Hôm nay cả app đã dùng hết lượt trò chuyện miễn phí. Mai lại có lượt mới, bạn học bài khác nhé.", tried.Count);
+        // Google đã gỡ hết mô hình hoặc khóa không còn dùng được: đừng bảo người học gửi lại mãi
+        return await budget.IsGoneAsync(ct)
+            ? Fail("AI_TUTOR_DISABLED", "Bông đang nghỉ. Bạn học bài khác nhé, lượt này chưa bị trừ.", tried.Count)
             : Fail("AI_PROVIDER_ERROR", "AI đang bận. Bạn thử lại sau ít phút nhé, lượt này chưa bị trừ.", tried.Count);
     }
+
+    /// <summary>Mô hình không còn, hoặc khóa bị từ chối: gọi lại ngay cũng vậy.</summary>
+    private static bool IsGone(HttpStatusCode status, string body) =>
+        status is HttpStatusCode.NotFound or HttpStatusCode.Gone or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
+        || status == HttpStatusCode.BadRequest && body.Contains("API_KEY_INVALID", StringComparison.Ordinal);
 
     private static AiTutorProviderResponse Fail(string code, string message, int tries) =>
         new(false, string.Empty, null, 0, 0, "Gemini", code, message) { Tries = tries };
@@ -66,7 +73,7 @@ public sealed class GeminiStream(HttpClient http, AiTutorOptions options, AiMode
                 string body = await response.Content.ReadAsStringAsync(timer.Token);
                 return response.StatusCode == HttpStatusCode.TooManyRequests
                     ? new Attempt("limit", false, RestUntil: LimitEnds(body, now), Why: "429")
-                    : new Attempt("error", false, RestUntil: now + RestAfterFailure, Why: ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture));
+                    : new Attempt(IsGone(response.StatusCode, body) ? AiModelBudget.Gone : "error", false, RestUntil: now + RestAfterFailure, Why: ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture));
             }
 
             using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(timer.Token));

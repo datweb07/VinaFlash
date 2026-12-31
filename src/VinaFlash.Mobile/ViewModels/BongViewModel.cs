@@ -27,7 +27,13 @@ public sealed partial class BongLine : ObservableObject
     public bool Spoken { get; init; }
     public List<string> Sentences { get; } = [];
 
+    /// <summary>Mã trên máy chủ, có từ lúc nhận đủ lời.</summary>
+    public Guid? Id { get; set; }
+
     [ObservableProperty] private string _text = string.Empty;
+
+    /// <summary>Đã báo là không ổn: chữ được thay đi, không nghe lại hay chép được nữa.</summary>
+    [ObservableProperty] private bool _isHidden;
     [ObservableProperty] private string? _meaning;
     [ObservableProperty] private bool _showsMeaning;
     [ObservableProperty] private AiTutorCorrectionDto? _fix;
@@ -46,6 +52,14 @@ public sealed partial class BongLine : ObservableObject
     {
         Sentences.Add(sentence);
         Text = Text.Length == 0 ? sentence : $"{Text} {sentence}";
+    }
+
+    public void Hide()
+    {
+        Sentences.Clear();
+        (Meaning, Fix, Words, ShowsMeaning) = (null, null, [], false);
+        IsHidden = true;
+        Text = AppStrings.BaoAiDaAn;
     }
 }
 
@@ -140,9 +154,11 @@ public sealed partial class BongViewModel(
     {
         if (_here.IsCancellationRequested) _here = new CancellationTokenSource();
         voice.Prepare(Voice);
-        ears.Prepare();
+        // Windows: mô hình nghe tốn chừng 300 MB, nên chỉ nạp khi đã chắc vào được, không nạp cho người còn ở cửa
+        if (!OperatingSystem.IsWindows()) ears.Prepare();
         if (_session is not null && Door == BongDoor.None)
         {
+            if (OperatingSystem.IsWindows()) ears.Prepare();
             Rest();
             return;
         }
@@ -190,12 +206,14 @@ public sealed partial class BongViewModel(
             }
 
             Hear(quota);
-            if (DoorOf(quota) is var door and not BongDoor.None)
+            // Hết cuộc thử của tuần vẫn được nói nốt cuộc đang dở trong ngày: cứ hỏi máy chủ, máy chủ từ chối thì mới đóng cửa
+            if (DoorOf(quota) is var door and not BongDoor.None && !(door == BongDoor.MyWeek && quota.HasBong))
             {
                 Close(door, quota);
                 return false;
             }
 
+            if (OperatingSystem.IsWindows()) ears.Prepare();
             return await StartAsync(fresh: false, quota.HasBong, ct);
         }
         catch (OperationCanceledException)
@@ -304,6 +322,13 @@ public sealed partial class BongViewModel(
 
     private static void Fill(BongLine line, AiTutorMessageDto message)
     {
+        line.Id = message.Id;
+        if (!line.IsMine && AiReporting.IsHidden(message.Id))
+        {
+            line.Hide();
+            return;
+        }
+
         line.Meaning = message.MeaningVi;
         line.Fix = message.Correction;
         line.Words = message.Words ?? [];
@@ -316,9 +341,13 @@ public sealed partial class BongViewModel(
         Hush();
         IsHandsFree = false;
         IsBusy = true;
+        Notice = null;
+        var before = _session.Id;
         try
         {
-            await StartAsync(fresh: true, HasMemory, _here.Token);
+            // Gói thử mỗi ngày chỉ có một cuộc: máy chủ đưa lại đúng cuộc đang dở, phải nói ra kẻo nút như hỏng
+            if (await StartAsync(fresh: true, HasMemory, _here.Token) && _session?.Id == before && _session.Messages.Any(m => m.Role == AiTutorRole.User))
+                Notice = AppStrings.BongVanCuocNay;
         }
         catch (OperationCanceledException)
         {
@@ -423,7 +452,7 @@ public sealed partial class BongViewModel(
     {
         if (Door is BongDoor.SignIn)
         {
-            await Shell.Current.GoToAsync("auth");
+            await AppShell.Main.GoToAsync("auth");
             return;
         }
 
@@ -852,6 +881,14 @@ public sealed partial class BongViewModel(
         if (_saying != saying) return;
         _saying = null;
         if (!IsBusy && Doing == BongDoing.Talking) Rest();
+    }
+
+    /// <summary>Báo câu này không ổn; gửi được thì ẩn nó đi.</summary>
+    public async Task ReportAsync(BongLine line)
+    {
+        if (line.Id is not { } id || line.IsHidden || !await AiReporting.AskAsync(id)) return;
+        if (line.IsPlaying) Hush();
+        line.Hide();
     }
 
     private void Hush()

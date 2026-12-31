@@ -68,7 +68,7 @@ public sealed class AuthService : IAuthService
 
         if (user.IsLockedNow())
         {
-            return Result<AuthResponse>.Failure("ACCOUNT_LOCKED", "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
+            return Result<AuthResponse>.Failure("ACCOUNT_LOCKED", user.LockMessage(isOwner: await _userManager.CheckPasswordAsync(user, request.Password)));
         }
 
         var validPassword = await _userManager.CheckPasswordAsync(user, request.Password);
@@ -98,7 +98,7 @@ public sealed class AuthService : IAuthService
 
         if (existingToken.User.IsLockedNow())
         {
-            return Result<AuthResponse>.Failure("ACCOUNT_LOCKED", "Tài khoản của bạn đã bị khóa.");
+            return Result<AuthResponse>.Failure("ACCOUNT_LOCKED", existingToken.User.LockMessage(isOwner: true));
         }
 
         // Phát hiện tái sử dụng Refresh Token đã bị thu hồi (dấu hiệu bị đánh cắp token):

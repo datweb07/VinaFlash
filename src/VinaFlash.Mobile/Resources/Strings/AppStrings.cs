@@ -15,6 +15,11 @@ public static class AppStrings
     private static string Get(string key)
     {
         string text = Manager.GetString(key) ?? key;
+#if WINDOWS
+        // Máy tính dùng chuột là chính: "chạm" thành "bấm", trừ "chạm trần"
+        if (text.Contains("chạm", StringComparison.OrdinalIgnoreCase))
+            text = text.Replace("chạm trần", "đạt trần").Replace("Chạm", "Bấm").Replace("chạm", "bấm");
+#endif
         Keys.TryAdd(text, key);
         return text;
     }
@@ -1222,6 +1227,7 @@ public static class AppStrings
     public static string HuyDonMoTa => Get(nameof(HuyDonMoTa));
     public static string Chep => Get(nameof(Chep));
     public static string DaChepFormat => Get(nameof(DaChepFormat));
+    public static string DaLuuMaQrMayTinh => Get(nameof(DaLuuMaQrMayTinh));
     public static string DaLuuMaQr => Get(nameof(DaLuuMaQr));
     public static string TienChuaToi => Get(nameof(TienChuaToi));
     public static string TimNganHang => Get(nameof(TimNganHang));
@@ -1763,6 +1769,7 @@ public static class AppStrings
     public static string BongConLuotFormat => Get(nameof(BongConLuotFormat));
     public static string BongMenu => Get(nameof(BongMenu));
     public static string BongTroChuyenMoi => Get(nameof(BongTroChuyenMoi));
+    public static string BongVanCuocNay => Get(nameof(BongVanCuocNay));
     public static string BongNhapVai => Get(nameof(BongNhapVai));
     public static string BongTriNho => Get(nameof(BongTriNho));
     public static string BongTriNhoMoTa => Get(nameof(BongTriNhoMoTa));
@@ -1812,4 +1819,13 @@ public static class AppStrings
     public static string BongXemGoi => Get(nameof(BongXemGoi));
     public static string BongBamDeNoi => Get(nameof(BongBamDeNoi));
     public static string BongLoiCu => Get(nameof(BongLoiCu));
+    public static string BaoAiNut => Get(nameof(BaoAiNut));
+    public static string BaoAiHoi => Get(nameof(BaoAiHoi));
+    public static string BaoAiXucPham => Get(nameof(BaoAiXucPham));
+    public static string BaoAiGayHai => Get(nameof(BaoAiGayHai));
+    public static string BaoAiSai => Get(nameof(BaoAiSai));
+    public static string BaoAiDaGui => Get(nameof(BaoAiDaGui));
+    public static string BaoAiDaAn => Get(nameof(BaoAiDaAn));
+    public static string BaoAiChuaGui => Get(nameof(BaoAiChuaGui));
+    public static string BaoAiQuaWeb => Get(nameof(BaoAiQuaWeb));
 }

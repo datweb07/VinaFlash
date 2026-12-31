@@ -48,7 +48,7 @@ public sealed class ReviewsController : ControllerBase
         }
 
         var now = _clock.UtcNow;
-        var startOfDay = new DateTime(now.Year, now.Month, now.Day, 0, 0, 0, DateTimeKind.Utc);
+        var startOfDay = VinaFlash.Application.Services.ReviewQueueService.StartOfDay(now);
         var endOfDay = startOfDay.AddDays(1);
 
         var deckCardIds = deck.Cards.Select(c => c.Id).ToList();

@@ -27,7 +27,7 @@ public partial class AppDelegate
     public void OpenSettings(NSObject sender)
     {
         // Đang học dở hoặc đang có hộp thoại thì không chen ngang
-        if (Shell.Current is not { CurrentPage: not (Views.SettingsPage or Views.LessonPlayerPage), Navigation.ModalStack.Count: 0 }) return;
+        if (AppShell.Main is not { CurrentPage: not (Views.SettingsPage or Views.LessonPlayerPage), Navigation.ModalStack.Count: 0 }) return;
         App.OpenRoute("settings");
     }
 }

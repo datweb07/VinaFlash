@@ -167,7 +167,7 @@ public sealed class AppTabBar : VfComponent
         _switching = true;
         try
         {
-            while (_wanted is { } tab && Shell.Current is { } shell)
+            while (_wanted is { } tab && AppShell.Main is { } shell)
             {
                 _wanted = null;
                 var going = shell.GoToAsync(Tabs[(int)tab].Route);
@@ -269,7 +269,7 @@ public sealed class TabHeader : VfComponent
                 back.Clicked += (_, _) =>
                 {
                     if (BackCommand is { } command) Execute(command);
-                    else _ = Shell.Current.GoToAsync("..");
+                    else _ = AppShell.Main.GoToAsync("..");
                 };
                 leading = back;
             }

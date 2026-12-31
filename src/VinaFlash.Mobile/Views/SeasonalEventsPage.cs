@@ -119,10 +119,15 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
         return rows;
     }
 
-    protected override void Decorate(EventsData data, Grid root, CollectionView list)
+    protected override void Undecorate(Grid root)
     {
         if (_cta is not null) root.Remove(_cta);
         _cta = null;
+    }
+
+    protected override void Decorate(EventsData data, Grid root, CollectionView list)
+    {
+        Undecorate(root);
         if (data.Events.Count == 0 || !Running(Current(data))) return;
 
         _cta = new ContentView
@@ -130,7 +135,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             Padding = new Thickness(20, 12, 20, 24),
             VerticalOptions = LayoutOptions.End,
             Content = Action(string.Format(AppStrings.HocDeNhanFormat, Current(data).Summary.CurrencyName),
-                () => Shell.Current.GoToAsync("//learn?start=current"))
+                () => AppShell.Main.GoToAsync("//learn?start=current"))
         };
         _cta.SetDynamicResource(BackgroundColorProperty, "PageBackgroundColor");
         _cta.BackgroundColor = ThemeTokenHelper.Themed("Canvas");
@@ -176,7 +181,7 @@ public sealed class SeasonalEventsPage : VfDataPage<EventsData>
             Margin = new Thickness(16, 14),
             HorizontalOptions = LayoutOptions.Start,
             VerticalOptions = LayoutOptions.Start,
-            Command = new Command(() => _ = Shell.Current.GoToAsync(".."))
+            Command = new Command(() => _ = AppShell.Main.GoToAsync(".."))
         };
         SemanticProperties.SetDescription(close, AppStrings.Dong);
 

@@ -23,13 +23,13 @@
               ColumnSpacing="8"
               Padding="16,0,16,10">
             <components:OutlinedButton Grid.Column="0" Text="{x:Static strings:AppStrings.HoiThoai}" IsCompact="True"
-                                       Tone="{Binding StoriesTabTone}"
+                                       Tone="{Binding StoriesTabTone}" IsChoice="True"
                                        Command="{Binding SelectTabCommand}" CommandParameter="Stories" />
             <components:OutlinedButton Grid.Column="1" Text="{x:Static strings:AppStrings.TuDien}" IsCompact="True"
-                                       Tone="{Binding DictTabTone}"
+                                       Tone="{Binding DictTabTone}" IsChoice="True"
                                        Command="{Binding SelectTabCommand}" CommandParameter="Dictionary" />
             <components:OutlinedButton Grid.Column="2" Text="{x:Static strings:AppStrings.GoiDaTai}" IsCompact="True"
-                                       Tone="{Binding PacksTabTone}"
+                                       Tone="{Binding PacksTabTone}" IsChoice="True"
                                        Command="{Binding SelectTabCommand}" CommandParameter="Packs" />
         </Grid>
 

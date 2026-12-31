@@ -95,7 +95,7 @@ public sealed class AiModelBudget(IServiceScopeFactory scopes, IOptions<AiTutorO
         return null;
     }
 
-    private static bool Failed(string? outcome) => outcome is "error" or "slow" or "cut";
+    private static bool Failed(string? outcome) => outcome is "error" or "slow" or "cut" or Gone;
 
     private static bool IsFree(AiModelDay? row, AiModel model, DateTime now) =>
         model.PerDay > 0 && model.PerMinute > 0
@@ -148,6 +148,23 @@ public sealed class AiModelBudget(IServiceScopeFactory scopes, IOptions<AiTutorO
 
     /// <summary>Hỏng liên tiếp thì nghỉ lâu dần: mỗi lần thử lại một mô hình đang hỏng là một người học phải chờ thêm mấy giây.</summary>
     public static TimeSpan Rest(int failuresInARow, TimeSpan first) => failuresInARow <= 1 ? first : LongestRests[Math.Min(failuresInARow - 2, LongestRests.Length - 1)];
+
+    /// <summary>Kết quả của một lần gọi mà Google nói mô hình không còn hoặc khóa không dùng được.</summary>
+    public const string Gone = "gone";
+
+    /// <summary>Lần gọi gần nhất của mọi mô hình đều là <see cref="Gone"/>.</summary>
+    public async Task<bool> IsGoneAsync(CancellationToken ct = default)
+    {
+        if (Models.Count == 0) return false;
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        foreach (var model in Models.Where(m => m.PerDay > 0 && m.PerMinute > 0))
+        {
+            if (await db.AiModelCalls.AsNoTracking().Where(c => c.Model == model.Name).OrderByDescending(c => c.AtUtc).Select(c => c.Outcome).FirstOrDefaultAsync(ct) != Gone) return false;
+        }
+
+        return true;
+    }
 
     /// <summary>Mọi mô hình đều đã hết lượt của hôm nay.</summary>
     public async Task<bool> IsSpentAsync(CancellationToken ct = default)

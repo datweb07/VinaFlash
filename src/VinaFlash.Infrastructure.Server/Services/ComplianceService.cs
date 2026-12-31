@@ -264,6 +264,7 @@ public sealed class ComplianceService : IComplianceService
             await _db.AiTutorSessions.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.AiTutorUsageLogs.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await _db.AiMemories.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            await _db.AiReports.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
 
             // 2. Hoạt động xã hội
             await _db.ActivityReactions.IgnoreQueryFilters().Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);

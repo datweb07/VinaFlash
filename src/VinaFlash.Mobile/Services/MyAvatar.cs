@@ -49,6 +49,8 @@ public sealed class MyAvatar(ITokenStorageService tokens, IApiClient api)
         Show(avatar);
     }
 
+    public static void Forget(Guid user) => Preferences.Default.Remove(Key(user));
+
     private void Show(AvatarConfigDto? avatar)
     {
         if (Current == avatar) return;

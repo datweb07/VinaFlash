@@ -13,11 +13,14 @@ import { useFmt } from "@/lib/format";
 import { useUrlState } from "@/lib/use-url-state";
 
 interface Report { id: string; reporterName: string; reportedUserId: string; reportedName: string; reportedLocked: boolean; reason: string; details?: string | null; status: string; createdAt: string }
+interface AiReport { id: string; userId: string; reporterName: string; source: string; reason: string; aiText: string; askedText?: string | null; status: string; createdAt: string }
 interface UnusualXp { flagId: string; userId: string; displayName: string; username: string; weekKey: string; xpInWindow: number; thresholdXpPerHour: number; status: number; createdAtUtc: string }
 interface Season { weekKey: string; startsAtUtc: string; endsAtUtc: string; isFinalized: boolean; finalizedAtUtc?: string | null; hasEnded: boolean; members: number }
 
 const REASONS = ["InappropriateName", "Harassment", "Spam", "Cheating", "Other"] as const;
 const STATUSES = ["Open", "Reviewed", "Dismissed", "ActionTaken"] as const;
+const AI_REASONS = ["Offensive", "Harmful", "Wrong", "Other"] as const;
+const AI_SOURCES = ["Bong", "Roleplay", "Explanation"] as const;
 const XP_STATUSES = ["waiting", "fine", "removed"] as const;
 const known = <T extends string>(list: readonly T[], value: string, fallback: T) => list.find((x) => x === value) ?? fallback;
 
@@ -27,6 +30,7 @@ export default function ModerationPage() {
     <>
       <PageHead title={t("title")} />
       <Reports />
+      <AiReports />
       <Xp />
       <League />
     </>
@@ -72,6 +76,39 @@ function Reports() {
           </>
         )} />
     </Card>
+  );
+}
+
+function AiReports() {
+  const t = useTranslations("admin.moderation");
+  const fmt = useFmt();
+  const ask = useAsk();
+  const query = useQuery({ queryKey: ["ai-reports"], queryFn: () => apiFetch<AiReport[]>("api/admin/moderation/ai-reports") });
+  const resolve = (r: AiReport, remove: boolean) => ask({
+    title: t(remove ? "aiRemoveTitle" : "aiCloseTitle"), text: t(remove ? "aiRemoveText" : "aiCloseText"), confirm: t(remove ? "aiRemove" : "aiClose"), danger: remove, reason: true,
+    done: t(remove ? "aiRemoveDone" : "aiCloseDone"), refresh: ["ai-reports", "todo"],
+    run: (note) => sendJson(`api/admin/moderation/ai-reports/${r.id}/resolve`, "POST", { actionNote: note, removeText: remove }),
+  });
+  return (
+    <div id="ai" className="scroll-mt-4">
+      <Card title={t("ai")} hint={t("aiHint")}>
+        <DataTable label={t("ai")} query={query} rows={query.data} rowKey={(r) => r.id} empty={{ title: t("noAi"), hint: t("noReportsHint") }}
+          columns={[
+            { key: "text", header: t("aiText"), cell: (r) => <><p className="max-w-md whitespace-pre-wrap break-words">{r.aiText}</p>{r.askedText && <p className="max-w-md break-words text-[13px] text-[var(--web-soft)]">{t("aiAsked", { text: r.askedText })}</p>}</> },
+            { key: "source", header: t("aiSource"), cell: (r) => t(`aiSources.${known(AI_SOURCES, r.source, "Bong")}`) },
+            { key: "reason", header: t("reason"), cell: (r) => t(`aiReasons.${known(AI_REASONS, r.reason, "Other")}`) },
+            { key: "by", header: t("reporter"), cell: (r) => <Link href={`/admin/users/${r.userId}`} className="font-bold text-[var(--web-link)] hover:underline">{r.reporterName}</Link> },
+            { key: "status", header: t("status"), cell: (r) => <Badge tone={r.status === "Open" ? "warning" : "neutral"}>{t(r.status === "Open" ? "statuses.Open" : r.status === "ActionTaken" ? "aiRemoved" : "statuses.Reviewed")}</Badge> },
+            { key: "at", header: t("when"), sort: (r) => r.createdAt, cell: (r) => <span className="text-[13px] text-[var(--web-soft)]">{fmt.dateTime(r.createdAt)}</span> },
+          ]}
+          actions={(r) => r.status === "Open" && (
+            <>
+              <Button size="sm" variant="outline" onClick={() => resolve(r, false)}>{t("aiClose")}</Button>
+              {r.source === "Explanation" && <RowMenu name={t("ai")} items={[{ label: t("aiRemove"), danger: true, onSelect: () => resolve(r, true) }]} />}
+            </>
+          )} />
+      </Card>
+    </div>
   );
 }
 

@@ -27,6 +27,9 @@ public static class MauiProgram
             {
                 handlers.AddHandler<Label, RoomyLabelHandler>();
                 handlers.AddHandler<Button, RoomyButtonHandler>();
+#if WINDOWS
+                handlers.AddHandler<ContentPage, Platforms.Windows.QuietPageHandler>();
+#endif
 #if VF_APPLE
                 handlers.AddHandler<Entry, Platforms.Apple.EnglishEntryHandler>();
 #endif
@@ -43,6 +46,7 @@ public static class MauiProgram
 #if WINDOWS
         Platforms.Windows.QuietListItems.Attach();
         Platforms.Windows.PlainTextBox.Attach();
+        Platforms.Windows.CanvasSweep.Attach();
 #endif
 
 #if DEBUG
@@ -80,6 +84,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<MyAvatar>();
         builder.Services.AddSingleton<Services.Learner.LearnerGate>();
         builder.Services.AddSingleton<Services.Learner.VoiceBoxStore>();
+        builder.Services.AddSingleton<Services.LocalEraser>();
         builder.Services.AddSingleton<VinaFlash.Application.Energy.IBootClock, Services.Energy.BootClock>();
         builder.Services.AddSingleton<Services.Energy.LessonGate>();
         builder.Services.AddSingleton<Services.Plans.PlanStore>();

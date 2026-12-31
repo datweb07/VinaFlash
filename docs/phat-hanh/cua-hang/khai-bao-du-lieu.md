@@ -41,4 +41,4 @@ Windows: `internetClient` và, từ 1.7.0, `microphone` (chỉ mở khi người
 
 ## Câu hỏi xếp độ tuổi
 
-Có tương tác giữa người dùng (kết bạn, quà, cảm xúc có sẵn, không nhắn tin tự do). Có nội dung do AI tạo (trò chuyện luyện tiếng Anh, có bộ lọc, không dành cho người dưới 16 tuổi). Có mua hàng bằng tiền thật: kim cương 19.000 đến 99.000 đ, và gói Pro, Max theo thời hạn khi được bật bán. Không bạo lực, cờ bạc, nội dung người lớn. Không bán vật phẩm ngẫu nhiên: rương quà chỉ nhận nhờ học. Gói nạp tên "Rương lớn" luôn cho đúng 600 kim cương.
+Có tương tác giữa người dùng (kết bạn, quà, cảm xúc có sẵn, không nhắn tin tự do). Có nội dung do AI tạo (trò chuyện luyện tiếng Anh, có bộ lọc, chỉ cho người khai đủ 18 tuổi, mỗi câu có nút báo cáo từ bản Windows 2.0.0). Có mua hàng bằng tiền thật: kim cương 19.000 đến 99.000 đ, và gói Pro, Max theo thời hạn khi được bật bán. Không bạo lực, cờ bạc, nội dung người lớn. Không bán vật phẩm ngẫu nhiên: rương quà chỉ nhận nhờ học. Gói nạp tên "Rương lớn" luôn cho đúng 600 kim cương.

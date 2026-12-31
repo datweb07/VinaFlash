@@ -55,12 +55,12 @@ public abstract class VfPage : ContentPage
     /// </summary>
     protected Task CloseAsync()
     {
-        if (Navigation.ModalStack.Count == 0) return Shell.Current.GoToAsync("..");
+        if (Navigation.ModalStack.Count == 0) return AppShell.Main.GoToAsync("..");
         Navigation.RemovePage(this);
         return Task.CompletedTask;
     }
 
-    protected static void Go(string route) => _ = Shell.Current.GoToAsync(route);
+    protected static void Go(string route) => _ = AppShell.Main.GoToAsync(route);
 
     protected static ListRow Row(string icon, string title, string route, int badge = 0) =>
         new() { IconSource = icon, Title = title, BadgeCount = badge, Command = new Command(() => Go(route)) };

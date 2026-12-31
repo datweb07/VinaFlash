@@ -900,7 +900,7 @@ public sealed partial class PracticeCenterViewModel : BaseViewModel
             return;
         }
 
-        await Shell.Current.GoToAsync("..");
+        await AppShell.Main.GoToAsync("..");
     }
 
     private void SwitchView(bool hub = false, bool grammarIntro = false, bool player = false, bool summary = false)

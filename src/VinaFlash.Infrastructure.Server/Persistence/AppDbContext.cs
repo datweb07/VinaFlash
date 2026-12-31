@@ -114,6 +114,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<AiModelDay> AiModelDays => Set<AiModelDay>();
     public DbSet<AiModelCall> AiModelCalls => Set<AiModelCall>();
     public DbSet<AiMemory> AiMemories => Set<AiMemory>();
+    public DbSet<AiReport> AiReports => Set<AiReport>();
 
     // Admin 2.0 Campaigns (Giai đoạn 16)
     public DbSet<NotificationCampaign> NotificationCampaigns => Set<NotificationCampaign>();
@@ -165,6 +166,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         builder.Entity<AppUser>(entity =>
         {
             entity.Property(u => u.DisplayName).HasMaxLength(100).IsRequired();
+            entity.Property(u => u.LockReason).HasMaxLength(300);
             entity.HasIndex(u => u.LastActiveAt);
         });
 
@@ -1219,6 +1221,17 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasKey(m => m.Id);
             entity.Property(m => m.Text).HasMaxLength(160).IsRequired();
             entity.HasIndex(m => new { m.UserId, m.CreatedAtUtc });
+        });
+
+        builder.Entity<AiReport>(entity =>
+        {
+            entity.ToTable("ai_reports");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.AiText).HasMaxLength(2000).IsRequired();
+            entity.Property(r => r.AskedText).HasMaxLength(2000);
+            entity.HasIndex(r => new { r.Status, r.CreatedAt });
+            entity.HasIndex(r => new { r.UserId, r.SubjectId });
+            entity.HasQueryFilter(r => !r.IsDeleted);
         });
 
         // --- Admin 2.0 Notification Campaigns (Giai đoạn 16) ---

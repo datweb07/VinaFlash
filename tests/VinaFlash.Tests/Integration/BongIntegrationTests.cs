@@ -180,6 +180,25 @@ public sealed class BongIntegrationTests : IClassFixture<BongApiFactory>, IAsync
         (await DaysAsync()).Should().ContainSingle(d => d.RestUntilUtc == null, "trả lời được rồi thì thôi nghỉ");
     }
 
+    /// <summary>Google gỡ mô hình sau nhiều tháng không ai trông: nói Bông đang nghỉ, đừng bảo người học gửi lại mãi. Có lại thì tự chạy tiếp.</summary>
+    [Theory]
+    [InlineData(Gem.Withdrawn)]
+    [InlineData(Gem.BadKey)]
+    public async Task WhenGoogleHasWithdrawnEveryModel_BongIsPaused_NotJustStumbling(Gem gone)
+    {
+        foreach (string model in new[] { "a", "b", "c" }) _factory.Google.Plan[model] = gone;
+        var (me, session) = await StartAsync();
+        (await TalkAsync(me, session.Id, "Hi"))[^1].Code.Should().Be("AI_TUTOR_DISABLED");
+        (await TalkAsync(me, session.Id, "Hi again"))[^1].Code.Should().Be("AI_TUTOR_DISABLED", "cả ba đang nghỉ thì lần sau vẫn nói vậy");
+
+        _factory.Google.Plan["c"] = Gem.Error500;
+        _factory.Clock.Offset = TimeSpan.FromHours(1);
+        (await TalkAsync(me, session.Id, "Hi"))[^1].Code.Should().Be("AI_PROVIDER_ERROR", "còn một mô hình chỉ hỏng tạm thì gửi lại vẫn có ích");
+
+        _factory.Google.Plan.Clear();
+        (await TalkAsync(me, session.Id, "Hi"))[^1].Type.Should().Be("done");
+    }
+
     [Fact]
     public async Task ADailyLimit_LastsUntilMidnightInCalifornia()
     {
@@ -390,5 +409,26 @@ public sealed class BongIntegrationTests : IClassFixture<BongApiFactory>, IAsync
         await TalkAsync(me, session.Id, "Hi");
         (await OpenAsync(false)).Should().Be(session.Id);
         (await OpenAsync(true)).Should().NotBe(session.Id);
+    }
+
+    /// <summary>App 2.0 dựa vào điều này: hết cuộc thử của tuần, ra khỏi Bông rồi vào lại thì vẫn nói nốt cuộc đang dở.</summary>
+    [Fact]
+    public async Task AFreeLearner_CanComeBackToTodaysTrial_ButNotStartAnother()
+    {
+        await SetAsync("planRules", """{"sellPro":true,"sellMax":true}""");
+        try
+        {
+            var (me, session) = await StartAsync();
+            await TalkAsync(me, session.Id, "Hi");
+            (await me.Client.GetFromJsonAsync<AiTutorQuotaDto>("/api/ai-tutor/status"))!.CanChat.Should().BeFalse();
+            var again = await me.Client.PostAsJsonAsync("/api/ai-tutor/sessions", new StartAiTutorSessionRequest("bong"));
+            (await again.Content.ReadFromJsonAsync<AiTutorSessionDto>())!.Id.Should().Be(session.Id);
+            var another = await me.Client.PostAsJsonAsync("/api/ai-tutor/sessions", new StartAiTutorSessionRequest("bong", Fresh: true));
+            if (another.IsSuccessStatusCode) (await another.Content.ReadFromJsonAsync<AiTutorSessionDto>())!.Id.Should().Be(session.Id, "cuộc thứ hai trong tuần cần gói Max");
+        }
+        finally
+        {
+            await SetAsync("planRules", "{}");
+        }
     }
 }

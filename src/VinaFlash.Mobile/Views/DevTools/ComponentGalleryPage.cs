@@ -24,7 +24,7 @@ public sealed class ComponentGalleryPage : ContentPage
         Shell.SetNavBarIsVisible(this, false);
 
         var controls = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
-        controls.Add(Control("Quay lại", async () => await Shell.Current.GoToAsync("..")));
+        controls.Add(Control("Quay lại", async () => await AppShell.Main.GoToAsync("..")));
         controls.Add(Control("Sáng / tối", () =>
         {
             var app = Microsoft.Maui.Controls.Application.Current!;
