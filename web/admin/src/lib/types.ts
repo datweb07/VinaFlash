@@ -80,6 +80,8 @@ export interface AdminUserDetail {
 }
 
 export interface AdminUserProfile {
+  isLocked: boolean;
+  isPermanentlyLocked: boolean;
   username: string;
   lockReason: string | null;
   lockoutEnd: string | null;

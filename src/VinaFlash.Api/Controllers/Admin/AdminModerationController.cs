@@ -48,7 +48,7 @@ public sealed class AdminModerationController : ControllerBase
         var userIds = reports.SelectMany(r => new[] { r.ReporterUserId, r.ReportedUserId }).Distinct().ToList();
         var users = await _db.Users.AsNoTracking()
             .Where(u => userIds.Contains(u.Id))
-            .ToDictionaryAsync(u => u.Id, u => new { u.DisplayName, u.Email, IsLocked = u.IsLockedNow() }, ct);
+            .ToDictionaryAsync(u => u.Id, u => new { u.DisplayName, u.Email, IsLocked = u.IsLockedNow(_clock.UtcNow) }, ct);
 
         var items = reports.Select(r => new
         {
@@ -107,12 +107,13 @@ public sealed class AdminModerationController : ControllerBase
             {
                 reportedUser.LockoutEnabled = true;
                 // Đang bị khóa lâu hơn thì giữ nguyên, không rút ngắn
-                var until = DateTimeOffset.UtcNow.AddDays(Math.Clamp(request.LockDays, 1, 365));
+                var until = new DateTimeOffset(now).AddDays(Math.Clamp(request.LockDays, 1, 365));
                 if (reportedUser.LockoutEnd is null || reportedUser.LockoutEnd < until)
                 {
                     // Ghi chú xử lý là để quản trị viên đọc với nhau, nên người bị khóa chỉ thấy loại vi phạm
                     if (!reportedUser.IsLocked) reportedUser.LockReason = ReasonOf(report.Reason);
                     reportedUser.LockoutEnd = until;
+                    reportedUser.ConcurrencyStamp = Guid.NewGuid().ToString();
                 }
             }
         }

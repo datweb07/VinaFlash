@@ -24,7 +24,7 @@ export default function UserDetailPage() {
   const labels = useLabels();
   const act = useUserActions();
   const [giving, setGiving] = React.useState<"plan" | "energy" | null>(null);
-  const query = useQuery({ queryKey: ["user", id], queryFn: () => apiFetch<AdminUserDetail>(`api/admin/users/${id}`) });
+  const query = useQuery({ queryKey: ["user", id], queryFn: () => apiFetch<AdminUserDetail>(`api/admin/users/${id}`), refetchInterval: 10_000 });
 
   return (
     <QueryView query={query} rows={8}>

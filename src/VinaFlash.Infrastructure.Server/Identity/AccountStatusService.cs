@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using VinaFlash.Application.Common;
+using VinaFlash.Application.Interfaces;
 using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Infrastructure.Server.Identity;
@@ -25,21 +26,25 @@ public sealed class AccountStatusService : IAccountStatusService
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(1);
     private readonly AppDbContext _db;
     private readonly IMemoryCache _cache;
+    private readonly IDateTimeProvider _clock;
+    private sealed record Status(bool Exists, bool Permanent, DateTimeOffset? End);
 
-    public AccountStatusService(AppDbContext db, IMemoryCache cache)
+    public AccountStatusService(AppDbContext db, IMemoryCache cache, IDateTimeProvider clock)
     {
         _db = db;
         _cache = cache;
+        _clock = clock;
     }
 
     public async Task<bool> CanUseAccountAsync(Guid userId, CancellationToken ct = default)
     {
-        if (_cache.TryGetValue(CacheKey(userId), out bool cached)) return cached;
-
-        var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);
-        bool canUse = user is not null && !user.IsLockedNow();
-        _cache.Set(CacheKey(userId), canUse, CacheDuration);
-        return canUse;
+        if (!_cache.TryGetValue(CacheKey(userId), out Status? status))
+        {
+            var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);
+            status = new Status(user is not null, user?.IsLocked ?? false, user?.LockoutEnd);
+            _cache.Set(CacheKey(userId), status, CacheDuration);
+        }
+        return status!.Exists && !status.Permanent && !(status.End > _clock.UtcNow);
     }
 
     public async Task<bool> IsAdminAsync(Guid userId, CancellationToken ct = default)

@@ -33,7 +33,8 @@ public sealed class AdminUserProfileController : ControllerBase
     public sealed record WalletSnapshot(int Coins, int Gems);
     public sealed record EnergySnapshot(int Balance, DateOnly RefilledOn, DateTime? WelcomeUntilUtc);
     public sealed record ProfileSnapshot(string Username, string? LockReason, DateTimeOffset? LockoutEnd,
-        WalletSnapshot? Wallet, Entitlements Plan, EnergyRules EnergyRules, EnergySnapshot? Energy, DateTime ServerUtc);
+        WalletSnapshot? Wallet, Entitlements Plan, EnergyRules EnergyRules, EnergySnapshot? Energy, DateTime ServerUtc,
+        bool IsLocked, bool IsPermanentlyLocked);
     public sealed record WalletEntry(Guid Id, int Currency, int Amount, int BalanceAfter, string Reason, string? Note, DateTime CreatedAt);
     public sealed record EnergyEntry(Guid Id, int Amount, int BalanceAfter, string Reason, string? Note, DateTime CreatedAt);
     public sealed record Period(Guid Id, int Tier, int Source, DateTime StartsAtUtc, DateTime EndsAtUtc, DateTime? RevokedAtUtc, string? Note);
@@ -63,8 +64,10 @@ public sealed class AdminUserProfileController : ControllerBase
         var username = await _db.UserProfileCustomizations.AsNoTracking().Where(p => p.UserId == id)
             .Select(p => p.Username).FirstOrDefaultAsync(ct) ?? "";
         // Reading an admin profile must not initialize accounts or write a daily refill.
-        return Ok(new ProfileSnapshot(username, user.LockReason, user.LockoutEnd, wallet,
-            await _entitlements.GetAsync(id, ct), await _energy.GetRulesAsync(ct), account, _clock.UtcNow));
+        var now = _clock.UtcNow;
+        var locked = user.IsLockedNow(now);
+        return Ok(new ProfileSnapshot(username, locked ? user.LockReason : null, !user.IsLocked && locked ? user.LockoutEnd : null, wallet,
+            await _entitlements.GetAsync(id, ct), await _energy.GetRulesAsync(ct), account, now, locked, user.IsLocked));
     }
 
     [HttpGet("wallet-transactions")]

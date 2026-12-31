@@ -42,7 +42,7 @@ public sealed class PasswordService : IPasswordService
         }
 
         var user = await _users.FindByEmailAsync((request.Email ?? string.Empty).Trim().ToLowerInvariant());
-        if (user is null || user.IsLockedNow()) return Result<bool>.Success(true);
+        if (user is null || user.IsLockedNow(_clock.UtcNow)) return Result<bool>.Success(true);
 
         var now = _clock.UtcNow;
         var recent = await _db.PasswordResetCodes.AsNoTracking()
@@ -75,7 +75,7 @@ public sealed class PasswordService : IPasswordService
     {
         var wrong = Result<bool>.Failure("INVALID_CODE", "Mã không đúng hoặc đã hết hạn.");
         var user = await _users.FindByEmailAsync((request.Email ?? string.Empty).Trim().ToLowerInvariant());
-        if (user is null || user.IsLockedNow()) return wrong;
+        if (user is null || user.IsLockedNow(_clock.UtcNow)) return wrong;
 
         // Mật khẩu yếu thì báo ngay, không tốn lượt nhập mã
         var weak = await WeaknessAsync(user, request.NewPassword);
