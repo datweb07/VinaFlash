@@ -222,8 +222,12 @@ public sealed class AvatarProfileService : IAvatarProfileService
             return Result<CharacterProfileDto>.Failure(usernameCheck.ErrorCode ?? "INVALID_USERNAME", usernameCheck.ErrorMessageVi ?? "Tên người dùng không hợp lệ.");
         }
 
+        var customization = await _db.UserProfileCustomizations.FirstOrDefaultAsync(c => c.UserId == userId, ct);
+        if (await ProfileModeration.IsUsernameRejectedAsync(_db, userId, normalizedUsername, ct))
+            return Result<CharacterProfileDto>.Failure("USERNAME_MODERATED", "Tên người dùng này đã bị admin kiểm duyệt. Vui lòng chọn tên khác.");
+
         bool usernameTaken = await _db.UserProfileCustomizations
-            .AsNoTracking()
+            .IgnoreQueryFilters().AsNoTracking()
             .AnyAsync(c => c.Username == normalizedUsername && c.UserId != userId, ct);
 
         if (usernameTaken)
@@ -270,7 +274,7 @@ public sealed class AvatarProfileService : IAvatarProfileService
         var user = await _db.Users.FirstAsync(u => u.Id == userId, ct);
         user.DisplayName = request.DisplayName.Trim();
 
-        var customization = await GetOrCreateCustomizationAsync(userId, ct);
+        customization ??= await GetOrCreateCustomizationAsync(userId, ct);
         customization.Username = normalizedUsername;
         customization.SelectedTitleCode = string.IsNullOrWhiteSpace(request.SelectedTitleCode)
             ? null
@@ -367,7 +371,7 @@ public sealed class AvatarProfileService : IAvatarProfileService
         return codes.ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
-    private static bool IsPartUnlocked(AvatarPart part, HashSet<string> ownedShopCodes, HashSet<string> unlockedAchCodes)
+    public static bool IsPartUnlocked(AvatarPart part, HashSet<string> ownedShopCodes, HashSet<string> unlockedAchCodes)
     {
         if (part.IsDefault || part.UnlockSource == AvatarUnlockSource.FreeDefault) return true;
         if (part.UnlockSource is AvatarUnlockSource.Shop or AvatarUnlockSource.Event && !string.IsNullOrWhiteSpace(part.ShopItemCode))

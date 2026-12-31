@@ -660,7 +660,10 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.ToTable("avatar_parts");
             entity.HasKey(p => p.Id);
             entity.Property(p => p.Code).HasMaxLength(80).IsRequired();
-            entity.Property(p => p.Name).HasMaxLength(120).IsRequired();
+            entity.Property(p => p.Name).HasMaxLength(120).IsRequired().IsConcurrencyToken();
+            entity.Property(p => p.SortOrder).IsConcurrencyToken();
+            entity.Property(p => p.IsActive).IsConcurrencyToken();
+            entity.Property(p => p.UpdatedAt).IsConcurrencyToken();
             entity.Property(p => p.AssetKey).HasMaxLength(120).IsRequired();
             entity.Property(p => p.PrimaryColorHex).HasMaxLength(16).IsRequired();
             entity.Property(p => p.SecondaryColorHex).HasMaxLength(16).IsRequired();
@@ -675,13 +678,14 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         {
             entity.ToTable("user_avatars");
             entity.HasKey(a => a.Id);
-            entity.Property(a => a.BackgroundCode).HasMaxLength(80).IsRequired();
-            entity.Property(a => a.BodyCode).HasMaxLength(80).IsRequired();
-            entity.Property(a => a.FaceCode).HasMaxLength(80).IsRequired();
-            entity.Property(a => a.HairCode).HasMaxLength(80).IsRequired();
-            entity.Property(a => a.HatCode).HasMaxLength(80);
-            entity.Property(a => a.AccessoryCode).HasMaxLength(80);
-            entity.Property(a => a.FrameCode).HasMaxLength(80);
+            entity.Property(a => a.BackgroundCode).HasMaxLength(80).IsRequired().IsConcurrencyToken();
+            entity.Property(a => a.BodyCode).HasMaxLength(80).IsRequired().IsConcurrencyToken();
+            entity.Property(a => a.FaceCode).HasMaxLength(80).IsRequired().IsConcurrencyToken();
+            entity.Property(a => a.HairCode).HasMaxLength(80).IsRequired().IsConcurrencyToken();
+            entity.Property(a => a.HatCode).HasMaxLength(80).IsConcurrencyToken();
+            entity.Property(a => a.AccessoryCode).HasMaxLength(80).IsConcurrencyToken();
+            entity.Property(a => a.FrameCode).HasMaxLength(80).IsConcurrencyToken();
+            entity.Property(a => a.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(a => a.UserId).IsUnique();
             entity.HasQueryFilter(a => !a.IsDeleted);
         });
@@ -691,8 +695,11 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.ToTable("profile_titles");
             entity.HasKey(t => t.Id);
             entity.Property(t => t.Code).HasMaxLength(80).IsRequired();
-            entity.Property(t => t.Name).HasMaxLength(120).IsRequired();
-            entity.Property(t => t.Description).HasMaxLength(300).IsRequired();
+            entity.Property(t => t.Name).HasMaxLength(120).IsRequired().IsConcurrencyToken();
+            entity.Property(t => t.Description).HasMaxLength(300).IsRequired().IsConcurrencyToken();
+            entity.Property(t => t.SortOrder).IsConcurrencyToken();
+            entity.Property(t => t.IsActive).IsConcurrencyToken();
+            entity.Property(t => t.UpdatedAt).IsConcurrencyToken();
             entity.Property(t => t.ShopItemCode).HasMaxLength(80);
             entity.HasIndex(t => t.Code).IsUnique();
             entity.HasQueryFilter(t => !t.IsDeleted);
@@ -702,9 +709,10 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         {
             entity.ToTable("user_profile_customizations");
             entity.HasKey(u => u.Id);
-            entity.Property(u => u.Username).HasMaxLength(40).IsRequired();
+            entity.Property(u => u.Username).HasMaxLength(40).IsRequired().IsConcurrencyToken();
             entity.Property(u => u.FriendCode).HasMaxLength(16).IsRequired();
-            entity.Property(u => u.SelectedTitleCode).HasMaxLength(80);
+            entity.Property(u => u.SelectedTitleCode).HasMaxLength(80).IsConcurrencyToken();
+            entity.Property(u => u.UpdatedAt).IsConcurrencyToken();
             entity.Property(u => u.ShowcasedAchievementIdsJson).HasColumnType(jsonColumnType).IsRequired();
             entity.HasIndex(u => u.UserId).IsUnique();
             entity.HasIndex(u => u.Username).IsUnique();

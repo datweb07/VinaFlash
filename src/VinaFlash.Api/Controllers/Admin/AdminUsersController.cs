@@ -68,7 +68,8 @@ public sealed class AdminUsersController : ControllerBase
             var kw = search.Trim().ToLower();
             query = query.Where(u =>
                 (u.Email != null && u.Email.ToLower().Contains(kw)) ||
-                u.DisplayName.ToLower().Contains(kw));
+                u.DisplayName.ToLower().Contains(kw) ||
+                _db.UserProfileCustomizations.Any(p => p.UserId == u.Id && p.Username.ToLower().Contains(kw)));
         }
 
         if (isLocked.HasValue)

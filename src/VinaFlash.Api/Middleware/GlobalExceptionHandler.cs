@@ -36,6 +36,10 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
                 (e.InnerException is Npgsql.PostgresException { SqlState: "23505" } ||
                  e.InnerException?.Message.Contains("UNIQUE constraint failed: user_inventory_items.", StringComparison.Ordinal) == true)
                 => (StatusCodes.Status409Conflict, "CONCURRENT_UPDATE"),
+            Microsoft.EntityFrameworkCore.DbUpdateException e when e.Entries.Any(entry => entry.Entity is VinaFlash.Domain.Entities.UserAvatar or VinaFlash.Domain.Entities.UserProfileCustomization) &&
+                (e.InnerException is Npgsql.PostgresException { SqlState: "23505" } ||
+                 e.InnerException?.Message.Contains("UNIQUE constraint failed:", StringComparison.Ordinal) == true)
+                => (StatusCodes.Status409Conflict, "CONCURRENT_UPDATE"),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
             ArgumentOutOfRangeException or ArgumentException => (StatusCodes.Status400BadRequest, "Bad Request"),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Not Found"),

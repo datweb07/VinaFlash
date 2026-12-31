@@ -12,7 +12,7 @@ const DETAIL_FIELDS = ["title", "name", "displayname", "email", "reason", "note"
   "setting", "on", "audience", "percent", "onat", "offat", "state", "announceat", "currentversion", "notesvi", "notesen", "minos", "testedos", "endson", "notevi", "noteen", "isbeta",
   "minimumversion", "nudge", "nudgevi", "nudgeen", "submittedon", "link", "autoannounce", "textvi", "texten", "startsatutc", "endsatutc", "rows",
   "lessonpasscoins", "perfectlessonbonuscoins", "dailygoalcoins", "dailycoinearncap", "streakmilestonecoins", "streakmilestonegems", "achievementunlockgems",
-  "deltaamount", "currency", "periods", "confirmdisqualify", "removetext", "resolutionstatus", "credited", "ordercode", "gemsrevoked", "behavior", "revokedatutc", "islocked", "lockoutend", "lockreason", "quantity", "expiresatutc", "isdeleted"] as const;
+  "deltaamount", "currency", "periods", "confirmdisqualify", "removetext", "resolutionstatus", "credited", "ordercode", "gemsrevoked", "behavior", "revokedatutc", "islocked", "lockoutend", "lockreason", "quantity", "expiresatutc", "isdeleted", "username", "selectedtitlecode", "backgroundcode", "bodycode", "facecode", "haircode", "hatcode", "accessorycode", "framecode", "description", "sortorder"] as const;
 type DetailField = (typeof DETAIL_FIELDS)[number];
 const isField = (key: string): key is DetailField => (DETAIL_FIELDS as readonly string[]).includes(key);
 

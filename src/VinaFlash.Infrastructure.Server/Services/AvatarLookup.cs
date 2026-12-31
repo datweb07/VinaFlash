@@ -6,17 +6,19 @@ using VinaFlash.Infrastructure.Server.Persistence;
 namespace VinaFlash.Infrastructure.Server.Services;
 
 /// <summary>Tra ảnh đại diện của nhiều người trong một truy vấn; ai chưa tự chọn thì dùng ảnh mặc định ổn định theo mã.</summary>
-internal static class AvatarLookup
+public static class AvatarLookup
 {
     public static async Task<Func<Guid, AvatarConfigDto>> LoadAvatarsAsync(this AppDbContext db, IReadOnlyCollection<Guid> userIds, DateTime now, CancellationToken ct)
     {
         var saved = await db.UserAvatars.AsNoTracking()
             .Where(a => userIds.Contains(a.UserId))
             .ToDictionaryAsync(a => a.UserId, ct);
-        var protectedParts = await db.AvatarParts.IgnoreQueryFilters().AsNoTracking()
-            .Where(p => !p.IsDefault && p.UnlockSource != AvatarUnlockSource.FreeDefault && p.ShopItemCode != null &&
-                (p.UnlockSource == AvatarUnlockSource.Shop || p.UnlockSource == AvatarUnlockSource.Event))
+        var parts = await db.AvatarParts.IgnoreQueryFilters().AsNoTracking()
             .ToDictionaryAsync(p => p.Code, StringComparer.OrdinalIgnoreCase, ct);
+        var achievements = await db.UserAchievements.AsNoTracking()
+            .Where(a => userIds.Contains(a.UserId) && a.Achievement != null)
+            .Select(a => new { a.UserId, a.Achievement!.Code }).ToListAsync(ct);
+        var unlocked = achievements.GroupBy(a => a.UserId).ToDictionary(g => g.Key, g => g.Select(a => a.Code).ToHashSet(StringComparer.OrdinalIgnoreCase));
         var inventory = await db.UserInventoryItems.AsNoTracking()
             .Where(i => userIds.Contains(i.UserId) && i.Quantity > 0 && (i.ExpiresAtUtc == null || i.ExpiresAtUtc > now) && i.ShopItem != null)
             .Select(i => new { i.UserId, i.ShopItem!.Code }).ToListAsync(ct);
@@ -24,12 +26,20 @@ internal static class AvatarLookup
         return id =>
         {
             var defaults = AvatarDefaults.For(id);
-            if (!saved.TryGetValue(id, out var a)) return defaults;
-            string? Effective(string? code, string? fallback) => code is not null && protectedParts.TryGetValue(code, out var part) &&
-                (part.IsDeleted || !part.IsActive || !owned.TryGetValue(id, out var codes) || !codes.Contains(part.ShopItemCode!)) ? fallback : code;
-            return new AvatarConfigDto(Effective(a.BackgroundCode, defaults.BackgroundCode)!, Effective(a.BodyCode, defaults.BodyCode)!,
-                Effective(a.FaceCode, defaults.FaceCode)!, Effective(a.HairCode, defaults.HairCode)!, Effective(a.HatCode, defaults.HatCode),
-                Effective(a.AccessoryCode, defaults.AccessoryCode), Effective(a.FrameCode, defaults.FrameCode));
+            var look = saved.TryGetValue(id, out var a)
+                ? new AvatarConfigDto(a.BackgroundCode, a.BodyCode, a.FaceCode, a.HairCode, a.HatCode, a.AccessoryCode, a.FrameCode)
+                : defaults;
+            bool Available(string code) => parts.TryGetValue(code, out var part) && !part.IsDeleted && part.IsActive &&
+                (part.IsDefault || part.UnlockSource == AvatarUnlockSource.FreeDefault ||
+                 (part.UnlockSource is AvatarUnlockSource.Shop or AvatarUnlockSource.Event && part.ShopItemCode is not null &&
+                    owned.TryGetValue(id, out var codes) && codes.Contains(part.ShopItemCode)) ||
+                 (part.UnlockSource == AvatarUnlockSource.Achievement && part.RequiredAchievementCode is not null &&
+                    unlocked.TryGetValue(id, out var badges) && badges.Contains(part.RequiredAchievementCode)));
+            string Effective(string? code, string fallback, string basic) => code is not null && Available(code) ? code : Available(fallback) ? fallback : basic;
+            return new AvatarConfigDto(Effective(look.BackgroundCode, defaults.BackgroundCode, "bg_sky"),
+                Effective(look.BodyCode, defaults.BodyCode, "body_hoodie_green"), Effective(look.FaceCode, defaults.FaceCode, "face_happy"),
+                Effective(look.HairCode, defaults.HairCode, "hair_short_dark"), Effective(look.HatCode, "hat_none", "hat_none"),
+                Effective(look.AccessoryCode, defaults.AccessoryCode ?? "acc_none", "acc_none"), Effective(look.FrameCode, "frame_none", "frame_none"));
         };
     }
 
