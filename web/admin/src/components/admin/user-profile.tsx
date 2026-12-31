@@ -19,9 +19,10 @@ import type {
 import { useUrlState } from "@/lib/use-url-state";
 import { UserRestrictions } from "./user-restrictions";
 import { AccountLock } from "./user-actions";
+import { UserAppearance } from "./user-appearance";
 
-const TABS = ["restrictions", "wallet", "plan", "energy", "inventory", "learning", "reports", "notifications", "audit"] as const;
-type ProfileTab = Exclude<(typeof TABS)[number], "restrictions" | "inventory">;
+const TABS = ["appearance", "restrictions", "wallet", "plan", "energy", "inventory", "learning", "reports", "notifications", "audit"] as const;
+type ProfileTab = Exclude<(typeof TABS)[number], "restrictions" | "inventory" | "appearance">;
 type HistoryView = "attempts" | "activity" | "received" | "sent" | "aiReports";
 const ENDPOINTS = { wallet: "wallet-transactions", plan: "plan-periods", energy: "energy-transactions", inventory: "inventory", learning: "learning", reports: "reports", notifications: "notifications", audit: "audit" } as const;
 const base = (id: string) => `api/admin/users/${id}/profile`;
@@ -53,7 +54,7 @@ export function UserProfile({ id }: { id: string }) {
             </div>
           ) : undefined
         }>
-          {tab === "restrictions" ? <UserRestrictions {...props} /> : tab === "inventory" ? <InventoryManagement key={id} {...props} onAudit={() => set({ tab: "audit", view: "" })} /> : <History key={`${id}-${tab}-${view}`} {...props} tab={tab} view={view} now={snapshot.data?.serverUtc} />}
+          {tab === "appearance" ? <UserAppearance key={id} id={id} onAudit={() => set({ tab: "audit", view: "" })} /> : tab === "restrictions" ? <UserRestrictions {...props} /> : tab === "inventory" ? <InventoryManagement key={id} {...props} onAudit={() => set({ tab: "audit", view: "" })} /> : <History key={`${id}-${tab}-${view}`} {...props} tab={tab} view={view} now={snapshot.data?.serverUtc} />}
         </Card>
       </TabPanel>
     </>
