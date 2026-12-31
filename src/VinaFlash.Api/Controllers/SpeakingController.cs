@@ -70,6 +70,7 @@ public sealed class SpeakingController : ControllerBase
 
         if (request.UseCloudProvider)
         {
+            if (await RequiresUnrestrictedBehaviorAttribute.CheckAsync(HttpContext, RestrictedBehavior.Ai) is { } restriction) return restriction;
             var settings = await LoadSettingsAsync(ct);
             if (!settings.CloudPronunciationEnabled && await _features.IsManagedAsync(FeatureCodes.AiSpeaking, ct))
             {

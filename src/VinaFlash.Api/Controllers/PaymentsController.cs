@@ -9,6 +9,7 @@ using VinaFlash.Application.Interfaces;
 using VinaFlash.Application.Payments;
 using VinaFlash.Infrastructure.Server.Payments;
 using VinaFlash.Infrastructure.Server.Features;
+using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -35,6 +36,7 @@ public sealed class PaymentsController : ControllerBase
         Ok(await _payments.GetHistoryAsync(User.GetUserId(), ReturnBase, ct));
 
     [HttpPost("orders")]
+    [RequiresUnrestrictedBehavior(RestrictedBehavior.Purchases)]
     [EnableRateLimiting(RateLimitingSetup.PaymentCreate)]
     [ProducesResponseType(typeof(PaymentOrderDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Create([FromBody] CreatePaymentOrderRequest request, CancellationToken ct) =>

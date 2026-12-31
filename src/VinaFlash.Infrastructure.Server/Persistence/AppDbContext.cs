@@ -68,6 +68,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<Friendship> Friendships => Set<Friendship>();
     public DbSet<Follow> Follows => Set<Follow>();
     public DbSet<UserReport> UserReports => Set<UserReport>();
+    public DbSet<UserBehaviorRestriction> UserBehaviorRestrictions => Set<UserBehaviorRestriction>();
 
     // System-Generated Feed Reactions (Giai đoạn 8)
     public DbSet<ActivityReaction> ActivityReactions => Set<ActivityReaction>();
@@ -168,6 +169,18 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(u => u.DisplayName).HasMaxLength(100).IsRequired();
             entity.Property(u => u.LockReason).HasMaxLength(300);
             entity.HasIndex(u => u.LastActiveAt);
+        });
+
+        builder.Entity<UserBehaviorRestriction>(entity =>
+        {
+            entity.ToTable("user_behavior_restrictions");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Reason).HasMaxLength(300).IsRequired();
+            entity.Property(r => r.RevokeReason).HasMaxLength(300);
+            entity.HasIndex(r => new { r.UserId, r.Behavior, r.ActiveSlot }).IsUnique();
+            entity.HasIndex(r => new { r.UserId, r.IdempotencyKey }).IsUnique();
+            entity.HasIndex(r => new { r.UserId, r.RevokeIdempotencyKey }).IsUnique();
+            entity.HasOne<AppUser>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<RefreshToken>(entity =>

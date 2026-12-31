@@ -17,14 +17,17 @@ public sealed class SocialService : ISocialService
     private readonly IDateTimeProvider _clock;
     private readonly IStreakService _streakService;
     private readonly IAgeGuard _ageGuard;
+    private readonly UserRestrictionService _restrictions;
 
     private readonly INotificationService _notifications;
 
     public SocialService(AppDbContext db, IDateTimeProvider clock,
         IStreakService streakService,
         IAgeGuard ageGuard,
-        INotificationService notifications)
+        INotificationService notifications,
+        UserRestrictionService restrictions)
     {
+        _restrictions = restrictions;
         _notifications = notifications;
         _db = db;
         _clock = clock;
@@ -377,16 +380,16 @@ public sealed class SocialService : ISocialService
             .IgnoreQueryFilters()
             .FirstOrDefaultAsync(f => f.UserAId == userA && f.UserBId == userB, ct);
 
+        if (existing is { IsDeleted: false, Status: FriendshipStatus.Blocked })
+            return Result<FriendRequestDto>.Failure("USER_NOT_FOUND", "Không thể gửi lời mời kết bạn cho người dùng này.");
+        if (await _restrictions.IsRestrictedAsync(currentUserId, RestrictedBehavior.Friendships, ct)
+            || await _restrictions.IsRestrictedAsync(targetUserId, RestrictedBehavior.Friendships, ct))
+            return Result<FriendRequestDto>.Failure(UserRestrictionService.ErrorCode, UserRestrictionService.Message);
+
         var now = _clock.UtcNow;
 
         if (existing is not null && !existing.IsDeleted)
         {
-            if (existing.Status == FriendshipStatus.Blocked)
-            {
-                // Không tiết lộ trạng thái bị chặn
-                return Result<FriendRequestDto>.Failure("USER_NOT_FOUND", "Không thể gửi lời mời kết bạn cho người dùng này.");
-            }
-
             if (existing.Status == FriendshipStatus.Accepted)
             {
                 return Result<FriendRequestDto>.Failure("ALREADY_FRIENDS", "Hai bạn đã là bạn bè.");
@@ -465,6 +468,10 @@ public sealed class SocialService : ISocialService
         {
             return Result<bool>.Failure("REQUEST_NOT_FOUND", "Lời mời kết bạn không tồn tại hoặc đã được xử lý.");
         }
+
+        if (accept && (await _restrictions.IsRestrictedAsync(currentUserId, RestrictedBehavior.Friendships, ct)
+            || await _restrictions.IsRestrictedAsync(friendship.RequesterId, RestrictedBehavior.Friendships, ct)))
+            return Result<bool>.Failure(UserRestrictionService.ErrorCode, UserRestrictionService.Message);
 
         var now = _clock.UtcNow;
         if (accept)

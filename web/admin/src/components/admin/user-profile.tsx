@@ -16,9 +16,10 @@ import type {
   UserInventoryEntry, UserLearningEntry, UserNotificationEntry, UserPlanPeriod, UserReportEntry, UserWalletEntry,
 } from "@/lib/types";
 import { useUrlState } from "@/lib/use-url-state";
+import { UserRestrictions } from "./user-restrictions";
 
-const TABS = ["wallet", "plan", "energy", "inventory", "learning", "reports", "notifications", "audit"] as const;
-type ProfileTab = (typeof TABS)[number];
+const TABS = ["restrictions", "wallet", "plan", "energy", "inventory", "learning", "reports", "notifications", "audit"] as const;
+type ProfileTab = Exclude<(typeof TABS)[number], "restrictions">;
 type HistoryView = "attempts" | "activity" | "received" | "sent" | "aiReports";
 const ENDPOINTS = { wallet: "wallet-transactions", plan: "plan-periods", energy: "energy-transactions", inventory: "inventory", learning: "learning", reports: "reports", notifications: "notifications", audit: "audit" } as const;
 const base = (id: string) => `api/admin/users/${id}/profile`;
@@ -50,7 +51,7 @@ export function UserProfile({ id }: { id: string }) {
             </div>
           ) : undefined
         }>
-          <History key={`${id}-${tab}-${view}`} {...props} tab={tab} view={view} now={snapshot.data?.serverUtc} />
+          {tab === "restrictions" ? <UserRestrictions {...props} /> : <History key={`${id}-${tab}-${view}`} {...props} tab={tab} view={view} now={snapshot.data?.serverUtc} />}
         </Card>
       </TabPanel>
     </>

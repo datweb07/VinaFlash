@@ -19,13 +19,16 @@ public sealed class FeedService : IFeedService
     private readonly AppDbContext _db;
     private readonly IDateTimeProvider _clock;
     private readonly IAgeGuard _ageGuard;
+    private readonly UserRestrictionService _restrictions;
 
     private readonly INotificationService _notifications;
 
     public FeedService(AppDbContext db, IDateTimeProvider clock,
         IAgeGuard ageGuard,
-        INotificationService notifications)
+        INotificationService notifications,
+        UserRestrictionService restrictions)
     {
+        _restrictions = restrictions;
         _notifications = notifications;
         _db = db;
         _clock = clock;
@@ -274,6 +277,10 @@ public sealed class FeedService : IFeedService
         var existing = await _db.ActivityReactions
             .IgnoreQueryFilters()
             .FirstOrDefaultAsync(r => r.ActivityEventId == eventId && r.UserId == currentUserId, ct);
+
+        if ((existing is null || existing.IsDeleted || existing.Reaction != reaction)
+            && await _restrictions.IsRestrictedAsync(currentUserId, RestrictedBehavior.Reactions, ct))
+            return Result<ToggleReactionResponse>.Failure(UserRestrictionService.ErrorCode, UserRestrictionService.Message);
 
         ReactionType? myReaction;
         if (existing is not null && !existing.IsDeleted)
