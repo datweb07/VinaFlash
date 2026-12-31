@@ -1,4 +1,6 @@
+using System.Text.Json;
 using FluentValidation;
+using VinaFlash.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -72,7 +74,7 @@ public sealed class AdminUsersController : ControllerBase
         if (isLocked.HasValue)
         {
             // Khóa có thời hạn nằm ở LockoutEnd. Lọc giờ ở đây vì SQLite khi test không so được DateTimeOffset; số dòng này rất ít
-            var now = DateTimeOffset.UtcNow;
+            var now = new DateTimeOffset(_clock.UtcNow);
             var timed = (await _db.Users.AsNoTracking().Where(u => u.LockoutEnd != null).Select(u => new { u.Id, u.LockoutEnd }).ToListAsync(ct))
                 .Where(u => u.LockoutEnd > now).Select(u => u.Id).ToList();
             query = isLocked.Value
@@ -134,7 +136,7 @@ public sealed class AdminUsersController : ControllerBase
                 u.Email ?? string.Empty,
                 u.DisplayName,
                 rolesByUser.GetValueOrDefault(u.Id, Array.Empty<string>()),
-                u.IsLockedNow(),
+                u.IsLockedNow(_clock.UtcNow),
                 s?.TotalXp ?? 0,
                 streaks.GetValueOrDefault(u.Id),
                 u.CreatedAt,
@@ -202,7 +204,7 @@ public sealed class AdminUsersController : ControllerBase
             user.Email ?? string.Empty,
             user.DisplayName,
             roles,
-            user.IsLockedNow(),
+            user.IsLockedNow(_clock.UtcNow),
             user.CreatedAt,
             user.LastActiveAt,
             stats?.TotalXp ?? 0,
@@ -235,7 +237,7 @@ public sealed class AdminUsersController : ControllerBase
         if (await _userManager.IsInRoleAsync(user, AppRoles.Admin))
         {
             var admins = await _userManager.GetUsersInRoleAsync(AppRoles.Admin);
-            int otherActiveAdmins = admins.Count(a => a.Id != id && !a.IsLockedNow());
+            int otherActiveAdmins = admins.Count(a => a.Id != id && !a.IsLockedNow(_clock.UtcNow));
             if (otherActiveAdmins == 0)
             {
                 return Problem(title: "LAST_ADMIN_PROTECTED", detail: "Không thể khóa tài khoản Admin hoạt động cuối cùng.", statusCode: StatusCodes.Status400BadRequest);
@@ -245,6 +247,7 @@ public sealed class AdminUsersController : ControllerBase
         var now = _clock.UtcNow;
         user.IsLocked = true;
         user.LockReason = Clean(request?.Reason);
+        user.ConcurrencyStamp = Guid.NewGuid().ToString();
 
         // Thu hồi toàn bộ refresh token đang hoạt động
         var activeTokens = await _db.RefreshTokens
@@ -261,6 +264,98 @@ public sealed class AdminUsersController : ControllerBase
         return NoContent();
     }
 
+    public sealed record TimedLockRequest(string Reason, Guid IdempotencyKey, int? LockDays = null, DateTimeOffset? EndsAtUtc = null);
+    public sealed record RevokeTimedLockRequest(string Reason, Guid IdempotencyKey);
+
+    [HttpPost("{id:guid}/lock-until")]
+    public Task<IActionResult> LockUntil(Guid id, [FromBody] TimedLockRequest request, CancellationToken ct) =>
+        ChangeTimedLock(id, request, false, ct);
+
+    [HttpPost("{id:guid}/lock-until/revoke")]
+    public Task<IActionResult> RevokeTimedLock(Guid id, [FromBody] RevokeTimedLockRequest request, CancellationToken ct) =>
+        ChangeTimedLock(id, new TimedLockRequest(request.Reason, request.IdempotencyKey), true, ct);
+
+    private async Task<IActionResult> ChangeTimedLock(Guid id, TimedLockRequest request, bool revoke, CancellationToken ct)
+    {
+        var actor = User.GetUserId();
+        var reason = request.Reason?.Trim() ?? "";
+        if (reason.Length is < 5 or > 300 || request.IdempotencyKey == Guid.Empty)
+            return Problem(title: "INVALID_ACCOUNT_LOCK", detail: "Cần lý do từ 5 đến 300 ký tự và mã thao tác hợp lệ.", statusCode: 400);
+        if (!revoke && ((request.LockDays is null) == (request.EndsAtUtc is null) || request.LockDays is not null and not (1 or 7 or 30)))
+            return Problem(title: "INVALID_ACCOUNT_LOCK_EXPIRY", detail: "Chọn 1, 7, 30 ngày hoặc một thời điểm trong tương lai.", statusCode: 400);
+        if (!revoke && id == actor)
+            return Problem(title: "CANNOT_LOCK_SELF", detail: "Admin không thể tự khóa tài khoản của chính mình.", statusCode: 400);
+
+        var action = revoke ? "USER_TIMED_UNLOCK" : "USER_TIMED_LOCK";
+        var signature = JsonSerializer.Serialize(new { reason, request.LockDays, EndsAtUtc = request.EndsAtUtc?.ToUniversalTime() });
+        async Task<IActionResult?> Replay()
+        {
+            var entry = await _db.AuditLogs.AsNoTracking().FirstOrDefaultAsync(a => a.Id == request.IdempotencyKey, ct);
+            if (entry is null) return null;
+            if (entry.Action == action && entry.EntityType == "User" && entry.EntityId == id.ToString() && entry.ActorUserId == actor && entry.MetadataJson is not null)
+            {
+                using var metadata = JsonDocument.Parse(entry.MetadataJson);
+                if (metadata.RootElement.TryGetProperty("request", out var original) && original.GetString() == signature)
+                {
+                    _accountStatus.Invalidate(id);
+                    return NoContent();
+                }
+            }
+            return Problem(title: "ACCOUNT_LOCK_KEY_REUSED", detail: "Mã thao tác đã được dùng cho một yêu cầu khác. Hãy tải lại hồ sơ.", statusCode: 409);
+        }
+
+        return await _db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            _db.ChangeTracker.Clear();
+            if (await Replay() is { } replay) return replay;
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
+            if (user is null) return NotFound();
+            var now = _clock.UtcNow;
+            var end = request.EndsAtUtc?.ToUniversalTime() ?? (request.LockDays is { } days ? new DateTimeOffset(now).AddDays(days) : (DateTimeOffset?)null);
+            if (!revoke)
+            {
+                if (await _userManager.IsInRoleAsync(user, AppRoles.Admin))
+                    return Problem(title: "ACCOUNT_LOCK_ADMIN_PROTECTED", detail: "Hãy hạ quyền quản trị ở trang Người dùng trước khi khóa có thời hạn.", statusCode: 409);
+                if (end <= now)
+                    return Problem(title: "INVALID_ACCOUNT_LOCK_EXPIRY", detail: "Thời hạn phải ở tương lai.", statusCode: 400);
+                if (user.IsLocked || user.LockoutEnd >= end)
+                    return await Replay() ?? Problem(title: "ACCOUNT_LOCK_NOT_EXTENDED", detail: "Không thể rút ngắn khóa đang có. Hãy mở khóa trước nếu cần thay đổi.", statusCode: 409);
+            }
+            else if (user.IsLocked)
+                return Problem(title: "ACCOUNT_LOCK_PERMANENT", detail: "Đây là khóa vô thời hạn. Dùng thao tác mở khóa tài khoản trong menu.", statusCode: 409);
+
+            var before = new { isLocked = user.IsLockedNow(now), lockoutEnd = user.LockoutEnd, lockReason = user.LockReason };
+            user.LockoutEnd = revoke ? null : end;
+            user.LockReason = revoke ? null : reason;
+            user.LockoutEnabled = true;
+            user.ConcurrencyStamp = Guid.NewGuid().ToString();
+            var tokens = revoke ? [] : await _db.RefreshTokens.Where(t => t.UserId == id && t.RevokedAt == null).ToListAsync(ct);
+            foreach (var token in tokens) token.RevokedAt = now;
+            // The audit primary key is the durable operation receipt; it commits with the lock and token revocations.
+            _db.AuditLogs.Add(new AuditLog
+            {
+                Id = request.IdempotencyKey, ActorUserId = actor, Action = action, EntityType = "User", EntityId = id.ToString(),
+                CreatedAt = now, UpdatedAt = now, IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                MetadataJson = JsonSerializer.Serialize(new { request = signature, reason, days = request.LockDays, revokedTokens = tokens.Count,
+                    before, after = new { isLocked = user.IsLockedNow(now), lockoutEnd = user.LockoutEnd, lockReason = user.LockReason } })
+            });
+            try
+            {
+                await _db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex)
+            {
+                _db.ChangeTracker.Clear();
+                if (await Replay() is { } duplicate) return duplicate;
+                if (ex is DbUpdateConcurrencyException)
+                    return Problem(title: "ACCOUNT_LOCK_CHANGED", detail: "Tài khoản vừa thay đổi. Hãy tải lại hồ sơ trước khi thực hiện lại.", statusCode: 409);
+                throw;
+            }
+            _accountStatus.Invalidate(id);
+            return NoContent();
+        });
+    }
+
     [HttpPost("{id:guid}/unlock")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -273,6 +368,7 @@ public sealed class AdminUsersController : ControllerBase
         user.IsLocked = false;
         user.LockReason = null;
         user.LockoutEnd = null;
+        user.ConcurrencyStamp = Guid.NewGuid().ToString();
         await _db.SaveChangesAsync(ct);
         _accountStatus.Invalidate(id);
         await _audit.RecordAsync(actorId, "USER_UNLOCK", "User", id.ToString(), new { email = user.Email }, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
@@ -306,7 +402,7 @@ public sealed class AdminUsersController : ControllerBase
         if (demotingAdmin)
         {
             var admins = await _userManager.GetUsersInRoleAsync(AppRoles.Admin);
-            int otherActiveAdmins = admins.Count(a => a.Id != id && !a.IsLockedNow());
+            int otherActiveAdmins = admins.Count(a => a.Id != id && !a.IsLockedNow(_clock.UtcNow));
             if (otherActiveAdmins == 0)
             {
                 return Problem(title: "LAST_ADMIN_PROTECTED", detail: "Không thể hạ quyền Admin cuối cùng của hệ thống.", statusCode: StatusCodes.Status400BadRequest);

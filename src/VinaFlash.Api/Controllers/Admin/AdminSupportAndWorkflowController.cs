@@ -79,7 +79,7 @@ public sealed class AdminSupportAndWorkflowController : ControllerBase
             u.Email,
             u.DisplayName,
             u.CreatedAt,
-            isLocked = u.IsLocked || u.LockoutEnd > DateTimeOffset.UtcNow,
+            isLocked = u.IsLocked || u.LockoutEnd > _clock.UtcNow,
             currentStreak = streaks.GetValueOrDefault(u.Id),
             totalXp = stats.TryGetValue(u.Id, out var st2) ? st2.TotalXp : 0,
             coins = wallets.TryGetValue(u.Id, out var w) ? w.Coins : 0,

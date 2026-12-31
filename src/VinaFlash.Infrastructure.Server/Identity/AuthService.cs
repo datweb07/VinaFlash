@@ -66,7 +66,7 @@ public sealed class AuthService : IAuthService
             return Result<AuthResponse>.Failure("INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng.");
         }
 
-        if (user.IsLockedNow())
+        if (user.IsLockedNow(_clock.UtcNow))
         {
             return Result<AuthResponse>.Failure("ACCOUNT_LOCKED", user.LockMessage(isOwner: await _userManager.CheckPasswordAsync(user, request.Password)));
         }
@@ -96,7 +96,7 @@ public sealed class AuthService : IAuthService
             return Result<AuthResponse>.Failure("INVALID_REFRESH_TOKEN", "Phiên đăng nhập không hợp lệ.");
         }
 
-        if (existingToken.User.IsLockedNow())
+        if (existingToken.User.IsLockedNow(_clock.UtcNow))
         {
             return Result<AuthResponse>.Failure("ACCOUNT_LOCKED", existingToken.User.LockMessage(isOwner: true));
         }

@@ -17,6 +17,7 @@ import type {
 } from "@/lib/types";
 import { useUrlState } from "@/lib/use-url-state";
 import { UserRestrictions } from "./user-restrictions";
+import { AccountLock } from "./user-actions";
 
 const TABS = ["restrictions", "wallet", "plan", "energy", "inventory", "learning", "reports", "notifications", "audit"] as const;
 type ProfileTab = Exclude<(typeof TABS)[number], "restrictions">;
@@ -30,13 +31,13 @@ export function UserProfile({ id }: { id: string }) {
   const { values, page, set } = useUrlState({ tab: "learning", view: "" });
   const tab = TABS.find((key) => key === values.tab) ?? "learning";
   const view: HistoryView = tab === "learning" ? (values.view === "activity" ? "activity" : "attempts") : values.view === "sent" || values.view === "aiReports" ? values.view : "received";
-  const snapshot = useQuery({ queryKey: ["user", id, "profile"], queryFn: ({ signal }) => apiFetch<AdminUserProfile>(base(id), { signal }) });
+  const snapshot = useQuery({ queryKey: ["user", id, "profile"], queryFn: ({ signal }) => apiFetch<AdminUserProfile>(base(id), { signal }), refetchInterval: 10_000 });
   const props = { id, page, onPage: (next: number) => set({ page: next }) };
   return (
     <>
       <Card title={t("summary")} hint={t("serverOnly")}>
         <QueryView query={snapshot}>
-          {(s) => <Summary data={s} />}
+          {(s) => <><Summary data={s} /><AccountLock id={id} data={s} /></>}
         </QueryView>
       </Card>
       <Tabs id="user-profile" label={t("title")} items={TABS.map((key) => ({ key, label: t(key) }))} value={tab} onChange={(key) => set({ tab: key, view: "" })} />
@@ -77,8 +78,6 @@ function Summary({ data: s }: { data: AdminUserProfile }) {
         {s.plan.isTrial && <Badge tone="accent">{t("trial")}</Badge>}
         {welcome && <span>{t("welcome", { date: fmt.dateTime(s.energy!.welcomeUntilUtc) })}</span>}
         {s.energy && <span>{t("refilled", { date: fmt.date(s.energy.refilledOn) })}</span>}
-        {s.lockReason && <span className="break-words">{t("lockReason")}: {s.lockReason}</span>}
-        {s.lockoutEnd && new Date(s.lockoutEnd).getTime() > new Date(s.serverUtc).getTime() && <span>{t("lockedUntil", { date: fmt.dateTime(s.lockoutEnd) })}</span>}
       </div>
       <p className="mt-2 text-[13px] text-[var(--web-soft)]">{t("energyHint")}</p>
     </>
