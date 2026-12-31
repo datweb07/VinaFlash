@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Social;
 using VinaFlash.Infrastructure.Server.Features;
+using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -38,6 +39,7 @@ public sealed class FriendEngagementController : ControllerBase
     }
 
     [HttpPost("gifts/send")]
+    [RequiresUnrestrictedBehavior(RestrictedBehavior.GiftSending)]
     [RequiresFeature(FeatureCodes.Gifts)]
     [ProducesResponseType(typeof(GiftInboxItemDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -81,6 +83,7 @@ public sealed class FriendEngagementController : ControllerBase
     }
 
     [HttpPost("streaks/{friendUserId:guid}/nudge")]
+    [RequiresUnrestrictedBehavior(RestrictedBehavior.Nudges)]
     [RequiresFeature(FeatureCodes.Nudges)]
     [ProducesResponseType(typeof(NudgeFriendResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

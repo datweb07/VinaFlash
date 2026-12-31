@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.AiTutor;
 using VinaFlash.Infrastructure.Server.Features;
+using VinaFlash.Infrastructure.Server.Persistence;
 using VinaFlash.Infrastructure.Server.Services;
 
 namespace VinaFlash.Api.Controllers;
@@ -38,6 +39,7 @@ public sealed class AiTutorController : ControllerBase
     }
 
     [HttpPost("sessions")]
+    [RequiresUnrestrictedBehavior(RestrictedBehavior.Ai)]
     [RequiresSocialAge]
     [ProducesResponseType(typeof(AiTutorSessionDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -70,6 +72,7 @@ public sealed class AiTutorController : ControllerBase
     }
 
     [HttpPost("sessions/{sessionId:guid}/messages")]
+    [RequiresUnrestrictedBehavior(RestrictedBehavior.Ai)]
     [RequiresSocialAge]
     [ProducesResponseType(typeof(AiTutorTurnResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -97,6 +100,7 @@ public sealed class AiTutorController : ControllerBase
     /// Lỗi trước mẩu đầu tiên vẫn là ProblemDetails với mã trạng thái như endpoint cũ.
     /// </summary>
     [HttpPost("sessions/{sessionId:guid}/messages/stream")]
+    [RequiresUnrestrictedBehavior(RestrictedBehavior.Ai)]
     [Produces("text/event-stream", "application/problem+json")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
@@ -180,6 +184,7 @@ public sealed class AiTutorController : ControllerBase
 
     /// <summary>Vì sao mình sai câu này, hoặc hỏi thêm về câu đó.</summary>
     [HttpPost("explain")]
+    [RequiresUnrestrictedBehavior(RestrictedBehavior.Ai)]
     [RequiresSocialAge]
     [ProducesResponseType(typeof(AiExplanationDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Explain([FromBody] AiExplainRequest request, CancellationToken ct)
@@ -191,6 +196,7 @@ public sealed class AiTutorController : ControllerBase
     }
 
     [HttpPost("sessions/{sessionId:guid}/practice-drill")]
+    [RequiresUnrestrictedBehavior(RestrictedBehavior.Ai)]
     [RequiresSocialAge]
     [ProducesResponseType(typeof(AiTutorPracticeDrillDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]

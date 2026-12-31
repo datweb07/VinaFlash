@@ -90,6 +90,12 @@ export interface AdminUserProfile {
   serverUtc: string;
 }
 
+export interface UserRestriction {
+  id: string; behavior: string; reason: string; startsAtUtc: string; endsAtUtc: string | null;
+  createdByAdminId: string; createdByName: string; revokedAtUtc: string | null; revokedByAdminId: string | null;
+  revokedByName: string | null; revokeReason: string | null; status: "active" | "expired" | "revoked";
+}
+
 export interface UserWalletEntry {
   id: string; currency: number; amount: number; balanceAfter: number; reason: string; note: string | null; createdAt: string;
 }

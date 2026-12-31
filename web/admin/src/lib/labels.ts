@@ -12,7 +12,7 @@ const DETAIL_FIELDS = ["title", "name", "displayname", "email", "reason", "note"
   "setting", "on", "audience", "percent", "onat", "offat", "state", "announceat", "currentversion", "notesvi", "notesen", "minos", "testedos", "endson", "notevi", "noteen", "isbeta",
   "minimumversion", "nudge", "nudgevi", "nudgeen", "submittedon", "link", "autoannounce", "textvi", "texten", "startsatutc", "endsatutc", "rows",
   "lessonpasscoins", "perfectlessonbonuscoins", "dailygoalcoins", "dailycoinearncap", "streakmilestonecoins", "streakmilestonegems", "achievementunlockgems",
-  "deltaamount", "currency", "periods", "confirmdisqualify", "removetext", "resolutionstatus", "credited", "ordercode", "gemsrevoked"] as const;
+  "deltaamount", "currency", "periods", "confirmdisqualify", "removetext", "resolutionstatus", "credited", "ordercode", "gemsrevoked", "behavior", "revokedatutc"] as const;
 type DetailField = (typeof DETAIL_FIELDS)[number];
 const isField = (key: string): key is DetailField => (DETAIL_FIELDS as readonly string[]).includes(key);
 
@@ -34,6 +34,7 @@ export function useLabels() {
       if (typeof value === "object") return null;
       const text = String(value);
       switch (field) {
+        case "behavior": return find("behavior", text);
         case "newrole": return find("role", text) ?? text;
         case "audiencesegment": return find("segment", text);
         case "status": return find("contentStatus", text) ?? find("campaignStatus", text) ?? find("releaseState", text) ?? find("storeState", text);
@@ -42,7 +43,7 @@ export function useLabels() {
         case "feature": case "setting": return find(field, codeKey(text));
         case "state": return find("releaseState", text.toLowerCase()) ?? find("storeState", text.toLowerCase());
         case "audience": case "nudge": return find(field, text);
-        case "onat": case "offat": case "announceat": case "startsatutc": case "endsatutc": return fmt.dateTime(text);
+        case "onat": case "offat": case "announceat": case "startsatutc": case "endsatutc": case "revokedatutc": return fmt.dateTime(text);
         case "endson": case "submittedon": return fmt.date(text);
         case "valuejson": case "before": case "after":
           return text === "true" ? common("on") : text === "false" ? common("off") : /^-?\d+([.,]\d+)?$/.test(text) ? text : /^[[{]/.test(text) ? null : text;

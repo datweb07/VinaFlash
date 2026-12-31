@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Api.Startup;
 using VinaFlash.Application.Energy;
+using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -37,6 +38,7 @@ public sealed class EnergyController : ControllerBase
         Ok(await _energy.RefundLessonAsync(User.GetUserId(), request.LessonId, ct));
 
     [HttpPost("buy")]
+    [RequiresUnrestrictedBehavior(RestrictedBehavior.Purchases)]
     [EnableRateLimiting(RateLimitingSetup.ShopPurchase)]
     [ProducesResponseType(typeof(EnergyDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Buy([FromBody] BuyEnergyRequest request, CancellationToken ct)

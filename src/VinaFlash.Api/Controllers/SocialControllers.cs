@@ -74,9 +74,9 @@ public sealed class FriendsController : ControllerBase
         var result = await _socialService.SendFriendRequestAsync(User.GetUserId(), request.TargetUserId, ct);
         if (!result.IsSuccess)
         {
-            int status = result.ErrorCode == "USER_NOT_FOUND"
-                ? StatusCodes.Status404NotFound
-                : StatusCodes.Status400BadRequest;
+            int status = result.ErrorCode == VinaFlash.Infrastructure.Server.Services.UserRestrictionService.ErrorCode
+                ? StatusCodes.Status403Forbidden
+                : result.ErrorCode == "USER_NOT_FOUND" ? StatusCodes.Status404NotFound : StatusCodes.Status400BadRequest;
             return Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: status);
         }
 
@@ -98,7 +98,7 @@ public sealed class FriendsController : ControllerBase
         {
             int status = result.ErrorCode switch
             {
-                "FORBIDDEN" => StatusCodes.Status403Forbidden,
+                "FORBIDDEN" or VinaFlash.Infrastructure.Server.Services.UserRestrictionService.ErrorCode => StatusCodes.Status403Forbidden,
                 "REQUEST_NOT_FOUND" => StatusCodes.Status404NotFound,
                 _ => StatusCodes.Status400BadRequest
             };

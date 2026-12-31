@@ -42,7 +42,8 @@ public sealed class FeedController : ControllerBase
         var result = await _feedService.ToggleReactionAsync(User.GetUserId(), eventId, request.Reaction, ct);
         if (!result.IsSuccess)
         {
-            return Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: StatusCodes.Status404NotFound);
+            return Problem(title: result.ErrorCode, detail: result.ErrorMessage, statusCode: result.ErrorCode == VinaFlash.Infrastructure.Server.Services.UserRestrictionService.ErrorCode
+                ? StatusCodes.Status403Forbidden : StatusCodes.Status404NotFound);
         }
 
         return Ok(result.Value);

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using VinaFlash.Api.Extensions;
 using VinaFlash.Application.Events;
 using VinaFlash.Infrastructure.Server.Features;
+using VinaFlash.Infrastructure.Server.Persistence;
 
 namespace VinaFlash.Api.Controllers;
 
@@ -80,6 +81,7 @@ public sealed class SeasonalEventsController : ControllerBase
     }
 
     [HttpPost("{eventId:guid}/shop/purchase")]
+    [RequiresUnrestrictedBehavior(RestrictedBehavior.Purchases)]
     [RequiresFeature(FeatureCodes.ShopEvents)]
     [ProducesResponseType(typeof(PurchaseEventShopItemResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

@@ -125,6 +125,7 @@ public static class DependencyInjection
         services.AddHttpClient();
         services.AddScoped<VinaFlash.Infrastructure.Server.Releases.IReleaseService, VinaFlash.Infrastructure.Server.Releases.ReleaseService>();
         services.AddScoped<IAccountStatusService, AccountStatusService>();
+        services.AddScoped<VinaFlash.Infrastructure.Server.Services.UserRestrictionService>();
         services.AddScoped<JwtTokenGenerator>();
         services.AddScoped<AuthService>();
         services.AddScoped<IAuthService>(s => s.GetRequiredService<AuthService>());
