@@ -58,8 +58,12 @@ public sealed class AdminUserRestrictionsController(AppDbContext db, IDateTimePr
             if (replay is not null) return await ReplayAsync(replay, ct);
             var now = clock.UtcNow;
             if (end <= now) return Failure("INVALID_RESTRICTION_EXPIRY", "Thời hạn phải ở tương lai.", 400);
-            if (await db.UserBehaviorRestrictions.AnyAsync(r => r.UserId == id && r.Behavior == behavior && r.RevokedAtUtc == null && (r.EndsAtUtc == null || r.EndsAtUtc > now), ct))
-                return Failure("RESTRICTION_ALREADY_ACTIVE", "Hành vi này đã bị hạn chế. Hãy gỡ hạn chế hiện tại trước khi đặt lại.");
+            var active = await db.UserBehaviorRestrictions.AsNoTracking()
+                .FirstOrDefaultAsync(r => r.UserId == id && r.Behavior == behavior && r.RevokedAtUtc == null && (r.EndsAtUtc == null || r.EndsAtUtc > now), ct);
+            if (active is not null)
+                return active.IdempotencyKey == request.IdempotencyKey
+                    ? await ReplayAsync(active, ct)
+                    : Failure("RESTRICTION_ALREADY_ACTIVE", "Hành vi này đã bị hạn chế. Hãy gỡ hạn chế hiện tại trước khi đặt lại.");
             await db.UserBehaviorRestrictions.Where(r => r.UserId == id && r.Behavior == behavior && r.ActiveSlot != null && r.EndsAtUtc <= now)
                 .ExecuteUpdateAsync(s => s.SetProperty(r => r.ActiveSlot, (int?)null), ct);
             var row = new UserBehaviorRestriction { UserId = id, Behavior = behavior, Reason = reason, StartsAtUtc = now, EndsAtUtc = end, CreatedByAdminId = actor, IdempotencyKey = request.IdempotencyKey };
@@ -107,8 +111,11 @@ public sealed class AdminUserRestrictionsController(AppDbContext db, IDateTimePr
             var row = await db.UserBehaviorRestrictions.AsNoTracking().FirstOrDefaultAsync(r => r.Id == restrictionId && r.UserId == id, ct);
             if (row is null) return NotFound();
             if (row.RevokeIdempotencyKey == request.IdempotencyKey) return await ReplayAsync(row);
-            if (await db.UserBehaviorRestrictions.AnyAsync(r => r.UserId == id && r.RevokeIdempotencyKey == request.IdempotencyKey, ct))
-                return Failure("IDEMPOTENCY_CONFLICT", "Mã chống trùng đã được dùng cho nội dung khác.");
+            var sameKey = await db.UserBehaviorRestrictions.AsNoTracking().FirstOrDefaultAsync(r => r.UserId == id && r.RevokeIdempotencyKey == request.IdempotencyKey, ct);
+            if (sameKey is not null)
+                return sameKey.Id == restrictionId
+                    ? await ReplayAsync(sameKey)
+                    : Failure("IDEMPOTENCY_CONFLICT", "Mã chống trùng đã được dùng cho nội dung khác.");
             var now = clock.UtcNow;
             int changed;
             try
@@ -121,8 +128,11 @@ public sealed class AdminUserRestrictionsController(AppDbContext db, IDateTimePr
             {
                 await tx.RollbackAsync(ct);
                 await tx.DisposeAsync();
-                if (await db.UserBehaviorRestrictions.AnyAsync(r => r.UserId == id && r.RevokeIdempotencyKey == request.IdempotencyKey, ct))
-                    return Failure("IDEMPOTENCY_CONFLICT", "Mã chống trùng đã được dùng cho nội dung khác.");
+                var concurrent = await db.UserBehaviorRestrictions.AsNoTracking().FirstOrDefaultAsync(r => r.UserId == id && r.RevokeIdempotencyKey == request.IdempotencyKey, ct);
+                if (concurrent is not null)
+                    return concurrent.Id == restrictionId
+                        ? await ReplayAsync(concurrent)
+                        : Failure("IDEMPOTENCY_CONFLICT", "Mã chống trùng đã được dùng cho nội dung khác.");
                 throw;
             }
             if (changed == 0)
