@@ -204,6 +204,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.HasKey(d => d.Id);
             entity.Property(d => d.Name).HasMaxLength(100).IsRequired();
             entity.Property(d => d.Description).HasMaxLength(500);
+            entity.Property(d => d.IsDeleted).IsConcurrencyToken();
+            entity.Property(d => d.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(d => d.UserId);
             entity.HasIndex(d => d.UpdatedAt);
 
@@ -219,6 +221,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(c => c.Phonetic).HasMaxLength(100);
             entity.Property(c => c.ExampleSentence).HasMaxLength(500);
             entity.Property(c => c.Notes).HasMaxLength(1000);
+            entity.Property(c => c.IsDeleted).IsConcurrencyToken();
+            entity.Property(c => c.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(c => c.DeckId);
             entity.HasIndex(c => c.NextReviewAt);
             entity.HasIndex(c => c.UpdatedAt);
