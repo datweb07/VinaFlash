@@ -316,8 +316,12 @@ public sealed class LeagueService : ILeagueService
         var now = _clock.UtcNow;
         var (season, member, _) = await EnsureMemberInCurrentSeasonAsync(userId, now, ct);
 
-        member.WeeklyXp += xpEarned;
-        member.LastXpEarnedAtUtc = now;
+        await _db.Entry(member).ReloadAsync(ct);
+        var receivedAttempts = await _db.LessonAttempts.AsNoTracking()
+            .Where(a => a.UserId == userId && a.CreatedAt >= season.StartsAtUtc && a.CreatedAt < season.EndsAtUtc && a.XpAwarded > 0)
+            .Select(a => new { a.XpAwarded, a.CreatedAt }).ToListAsync(ct);
+        member.WeeklyXp = checked((int)receivedAttempts.Sum(a => (long)a.XpAwarded));
+        member.LastXpEarnedAtUtc = receivedAttempts.Count == 0 ? null : receivedAttempts.Max(a => a.CreatedAt);
         member.MarkUpdated(now);
 
         // Kiểm tra bất thường XP/giờ để đưa vào hàng đợi Admin xem xét
