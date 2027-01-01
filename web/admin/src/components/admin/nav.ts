@@ -1,9 +1,9 @@
 import {
   Activity, Award, Banknote, BatteryCharging, BookOpen, Bot, CalendarHeart, Coins, FileCheck2, FileClock, Headphones,
-  Image as ImageIcon, LayoutDashboard, type LucideIcon, Megaphone, Rocket, Settings, ShieldAlert, ToggleRight, Users,
+  Image as ImageIcon, LayoutDashboard, ListChecks, type LucideIcon, Megaphone, Rocket, Settings, ShieldAlert, ToggleRight, Users,
 } from "lucide-react";
 
-export type NavKey = "overview" | "users" | "support" | "moderation" | "content" | "workflow" | "media" | "events" | "achievements" | "campaigns"
+export type NavKey = "overview" | "users" | "support" | "moderation" | "content" | "workflow" | "media" | "events" | "achievements" | "quests" | "campaigns"
   | "payments" | "plans" | "economy" | "releases" | "features" | "aiTutor" | "health" | "auditLogs" | "settings";
 export type GroupKey = "overview" | "learners" | "content" | "activity" | "revenue" | "app" | "system";
 /** Số việc đang chờ, máy chủ trả chung một lần cho cả menu. */
@@ -26,6 +26,7 @@ export const NAV: { key: GroupKey; items: NavItem[] }[] = [
   { key: "activity", items: [
     { key: "events", href: "/admin/events", icon: CalendarHeart },
     { key: "achievements", href: "/admin/achievements", icon: Award },
+    { key: "quests", href: "/admin/quests", icon: ListChecks },
     { key: "campaigns", href: "/admin/campaigns", icon: Megaphone },
   ] },
   { key: "revenue", items: [
