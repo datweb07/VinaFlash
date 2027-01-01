@@ -59,9 +59,13 @@ public sealed class AdminDirectNotificationsIntegrationTests : IClassFixture<Tim
         var u1 = await _factory.CreateAccountAsync();
         var u2 = await _factory.CreateAccountAsync();
 
-        // Register an active Android device token for u2 only
+        // Register an active Android device token for u2 only; disable quiet hours on u1 so test is time-of-day independent
         await _factory.WithDbAsync(async db =>
         {
+            db.NotificationPreferences.Add(new NotificationPreference
+            {
+                UserId = u1.Id, QuietHoursEnabled = false, CreatedAt = _factory.Clock.UtcNow, UpdatedAt = _factory.Clock.UtcNow
+            });
             db.UserDeviceTokens.Add(new UserDeviceToken
             {
                 UserId = u2.Id, Token = $"fcm-token-{Guid.NewGuid():N}", Platform = DevicePlatform.Android,
