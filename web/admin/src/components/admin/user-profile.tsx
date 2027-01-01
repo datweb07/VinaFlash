@@ -21,10 +21,11 @@ import { UserRestrictions } from "./user-restrictions";
 import { AccountLock } from "./user-actions";
 import { UserAppearance } from "./user-appearance";
 import { UserProgress } from "./user-progress";
+import { UserSyncDecks } from "./user-sync-decks";
 import { DirectNotificationDialog } from "./direct-notification-dialog";
 
-const TABS = ["progress", "appearance", "restrictions", "wallet", "plan", "energy", "inventory", "learning", "reports", "notifications", "audit"] as const;
-type ProfileTab = Exclude<(typeof TABS)[number], "progress" | "restrictions" | "inventory" | "appearance">;
+const TABS = ["progress", "decks", "appearance", "restrictions", "wallet", "plan", "energy", "inventory", "learning", "reports", "notifications", "audit"] as const;
+type ProfileTab = Exclude<(typeof TABS)[number], "progress" | "decks" | "restrictions" | "inventory" | "appearance">;
 type HistoryView = "attempts" | "activity" | "received" | "sent" | "aiReports";
 const ENDPOINTS = { wallet: "wallet-transactions", plan: "plan-periods", energy: "energy-transactions", inventory: "inventory", learning: "learning", reports: "reports", notifications: "notifications", audit: "audit" } as const;
 const base = (id: string) => `api/admin/users/${id}/profile`;
@@ -59,7 +60,7 @@ export function UserProfile({ id }: { id: string }) {
             </div>
           ) : undefined
         }>
-          {tab === "progress" ? <UserProgress key={id} id={id} onAudit={() => set({ tab: "audit", view: "" })} /> : tab === "appearance" ? <UserAppearance key={id} id={id} onAudit={() => set({ tab: "audit", view: "" })} /> : tab === "restrictions" ? <UserRestrictions {...props} /> : tab === "inventory" ? <InventoryManagement key={id} {...props} onAudit={() => set({ tab: "audit", view: "" })} /> : <History key={`${id}-${tab}-${view}`} {...props} tab={tab} view={view} now={snapshot.data?.serverUtc} />}
+          {tab === "progress" ? <UserProgress key={id} id={id} onAudit={() => set({ tab: "audit", view: "" })} /> : tab === "decks" ? <UserSyncDecks key={id} id={id} onAudit={() => set({ tab: "audit", view: "" })} /> : tab === "appearance" ? <UserAppearance key={id} id={id} onAudit={() => set({ tab: "audit", view: "" })} /> : tab === "restrictions" ? <UserRestrictions {...props} /> : tab === "inventory" ? <InventoryManagement key={id} {...props} onAudit={() => set({ tab: "audit", view: "" })} /> : <History key={`${id}-${tab}-${view}`} {...props} tab={tab} view={view} now={snapshot.data?.serverUtc} />}
         </Card>
       </TabPanel>
       <DirectNotificationDialog key={`${id}-${sendingDirect}`} open={sendingDirect} onClose={() => setSendingDirect(false)}

@@ -175,6 +175,10 @@ public sealed class SyncController : ControllerBase
 
         foreach (var incoming in request.Decks ?? [])
         {
+            // Chặn đồng hồ client chạy trước tương lai ghi đè bản mới hơn trên máy chủ (kể cả bản admin vừa sửa/khôi phục)
+            var incomingUpdated = incoming.UpdatedAt.ToUniversalTime();
+            if (incomingUpdated > serverNow) incomingUpdated = serverNow;
+
             var existing = await _dbContext.Decks
                 .IgnoreQueryFilters()
                 .FirstOrDefaultAsync(d => d.Id == incoming.Id, ct);
@@ -189,7 +193,7 @@ public sealed class SyncController : ControllerBase
                     Description = incoming.Description,
                     DailyNewCardLimit = Math.Clamp(incoming.DailyNewCardLimit, 1, 200),
                     CreatedAt = incoming.CreatedAt.ToUniversalTime(),
-                    UpdatedAt = incoming.UpdatedAt.ToUniversalTime(),
+                    UpdatedAt = incomingUpdated,
                     IsDeleted = incoming.IsDeleted
                 };
                 _dbContext.Decks.Add(newDeck);
@@ -201,12 +205,12 @@ public sealed class SyncController : ControllerBase
                 // Chống IDOR: không cho phép ghi đè bộ thẻ của user khác
                 conflictsResolvedByServer++;
             }
-            else if (incoming.UpdatedAt.ToUniversalTime() > existing.UpdatedAt)
+            else if (incomingUpdated > existing.UpdatedAt)
             {
                 existing.Name = incoming.Name.Trim();
                 existing.Description = incoming.Description;
                 existing.DailyNewCardLimit = Math.Clamp(incoming.DailyNewCardLimit, 1, 200);
-                existing.UpdatedAt = incoming.UpdatedAt.ToUniversalTime();
+                existing.UpdatedAt = incomingUpdated;
                 existing.IsDeleted = incoming.IsDeleted;
                 decksUpserted++;
             }
@@ -237,6 +241,9 @@ public sealed class SyncController : ControllerBase
                 continue;
             }
 
+            var incomingUpdated = incoming.UpdatedAt.ToUniversalTime();
+            if (incomingUpdated > serverNow) incomingUpdated = serverNow;
+
             var existing = await _dbContext.Cards
                 .IgnoreQueryFilters()
                 .FirstOrDefaultAsync(c => c.Id == incoming.Id, ct);
@@ -258,7 +265,7 @@ public sealed class SyncController : ControllerBase
                     NextReviewAt = incoming.NextReviewAt?.ToUniversalTime(),
                     LastReviewedAt = incoming.LastReviewedAt?.ToUniversalTime(),
                     CreatedAt = incoming.CreatedAt.ToUniversalTime(),
-                    UpdatedAt = incoming.UpdatedAt.ToUniversalTime(),
+                    UpdatedAt = incomingUpdated,
                     IsDeleted = incoming.IsDeleted
                 };
                 _dbContext.Cards.Add(newCard);
@@ -269,7 +276,7 @@ public sealed class SyncController : ControllerBase
             {
                 conflictsResolvedByServer++;
             }
-            else if (incoming.UpdatedAt.ToUniversalTime() > existing.UpdatedAt)
+            else if (incomingUpdated > existing.UpdatedAt)
             {
                 existing.DeckId = incoming.DeckId;
                 existing.FrontText = incoming.FrontText.Trim();
@@ -282,7 +289,7 @@ public sealed class SyncController : ControllerBase
                 existing.EaseFactor = Math.Max(Card.MinEaseFactor, incoming.EaseFactor);
                 existing.NextReviewAt = incoming.NextReviewAt?.ToUniversalTime();
                 existing.LastReviewedAt = incoming.LastReviewedAt?.ToUniversalTime();
-                existing.UpdatedAt = incoming.UpdatedAt.ToUniversalTime();
+                existing.UpdatedAt = incomingUpdated;
                 existing.IsDeleted = incoming.IsDeleted;
                 cardsUpserted++;
             }
