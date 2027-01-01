@@ -171,7 +171,9 @@ public sealed partial class AdminLibraryController(AppDbContext db, IDateTimePro
 
                 var changed = entity.Title != s.Title || entity.Subtitle != s.Subtitle || (int)entity.CefrLevel != s.CefrLevel ||
                     entity.Topic != s.Topic || entity.IsDialogue != s.IsDialogue || entity.EstimatedMinutes != s.EstimatedMinutes ||
-                    entity.IsPublished != s.IsPublished || entity.LinesJson != s.LinesJson || entity.QuestionsJson != s.QuestionsJson;
+                    entity.IsPublished != s.IsPublished ||
+                    JsonSerializer.Serialize(ParseList<StoryLineDto>(entity.LinesJson)) != s.LinesJson ||
+                    JsonSerializer.Serialize(ParseList<StoryQuestionDto>(entity.QuestionsJson)) != s.QuestionsJson;
                 if (!changed) return Unchanged();
 
                 var before = StorySnapshot(entity);
@@ -723,7 +725,8 @@ public sealed partial class AdminLibraryController(AppDbContext db, IDateTimePro
     private static string StoryVersion(StoryReading s) => Hash(new
     {
         s.Id, s.Slug, s.Title, s.Subtitle, CefrLevel = (int)s.CefrLevel, s.Topic, s.IsDialogue,
-        s.EstimatedMinutes, s.IsPublished, s.LinesJson, s.QuestionsJson, UpdatedUs = s.UpdatedAt.Ticks / 10
+        s.EstimatedMinutes, s.IsPublished, Lines = ParseList<StoryLineDto>(s.LinesJson),
+        Questions = ParseList<StoryQuestionDto>(s.QuestionsJson), UpdatedUs = s.UpdatedAt.Ticks / 10
     });
 
     private static StoryRow ToStoryRow(StoryReading s) => new(
