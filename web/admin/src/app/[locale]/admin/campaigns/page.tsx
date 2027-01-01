@@ -4,6 +4,7 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { PageHead } from "@/components/admin/shell-parts";
+import { DirectNotificationDialog } from "@/components/admin/direct-notification-dialog";
 import { DataTable } from "@/components/ui/data-table";
 import { FormDialog, useAsk } from "@/components/ui/dialog";
 import { RowMenu } from "@/components/ui/row-menu";
@@ -26,6 +27,7 @@ export default function CampaignsPage() {
   const labels = useLabels();
   const ask = useAsk();
   const [writing, setWriting] = React.useState(false);
+  const [directOpen, setDirectOpen] = React.useState(false);
   const query = useQuery({ queryKey: ["campaigns"], queryFn: () => apiFetch<Campaign[]>("api/admin/campaigns") });
   const send = (c: Campaign) => ask({
     title: t("sendTitle", { title: c.title }), text: t("sendText", { group: labels.segment(c.audienceSegment) }), confirm: t(c.status === "Sending" ? "resume" : "send"), danger: true,
@@ -36,7 +38,12 @@ export default function CampaignsPage() {
   });
   return (
     <>
-      <PageHead title={t("title")} hint={t("hint")} action={<Button size="sm" onClick={() => setWriting(true)}>{t("write")}</Button>} />
+      <PageHead title={t("title")} hint={t("hint")} action={
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => setDirectOpen(true)}>{t("sendDirect")}</Button>
+          <Button size="sm" onClick={() => setWriting(true)}>{t("write")}</Button>
+        </div>
+      } />
       <Card>
         <DataTable label={t("title")} query={query} rows={query.data} rowKey={(c) => c.id} empty={{ title: t("empty"), hint: t("emptyHint"), action: <Button variant="outline" onClick={() => setWriting(true)}>{t("write")}</Button> }}
           columns={[
@@ -56,6 +63,7 @@ export default function CampaignsPage() {
           )} />
       </Card>
       <WriteDialog key={String(writing)} open={writing} onClose={() => setWriting(false)} />
+      <DirectNotificationDialog key={`direct-${directOpen}`} open={directOpen} onClose={() => setDirectOpen(false)} />
     </>
   );
 }

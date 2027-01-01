@@ -210,7 +210,11 @@
     "LIBRARY_WORD_EXISTS": "Mục từ điển này đã tồn tại.",
     "LIBRARY_DATE_EXISTS": "Ngày này đã có mục cùng loại. Hãy sửa mục hiện có hoặc chọn ngày khác.",
     "LIBRARY_CHANGED": "Mục thư viện này vừa được thay đổi ở nơi khác. Tải lại trang trước khi lưu.",
-    "LIBRARY_KEY_REUSED": "Khóa chống gửi trùng đã được dùng cho một thao tác khác. Tải lại trang rồi thử lại."
+    "LIBRARY_KEY_REUSED": "Khóa chống gửi trùng đã được dùng cho một thao tác khác. Tải lại trang rồi thử lại.",
+    "INVALID_DIRECT_NOTIFICATION": "Chọn 1 đến 50 người nhận, tiêu đề 2 đến 200 ký tự, nội dung 2 đến 600 ký tự và lý do 5 đến 300 ký tự.",
+    "NOTIFICATION_KEY_REUSED": "Khóa chống gửi trùng đã được dùng cho một thao tác khác. Tải lại trang rồi thử lại.",
+    "NOTIFICATION_USER_NOT_FOUND": "Một hoặc nhiều người nhận không tồn tại trên hệ thống.",
+    "NOTIFICATION_USER_ANONYMIZED": "Không thể gửi thông báo tới tài khoản đã ẩn danh theo yêu cầu quyền riêng tư."
   },
   "admin": {
     "shell": {
@@ -344,6 +348,7 @@
         "CAMPAIGN_CREATE": "Soạn thông báo",
         "CAMPAIGN_SEND": "Gửi thông báo",
         "CAMPAIGN_CANCEL": "Hủy thông báo",
+        "NOTIFICATION_DIRECT_SEND": "Gửi thông báo riêng",
         "AI_TUTOR_EMERGENCY_TOGGLE": "Tắt khẩn cấp hoặc mở lại AI Gia sư",
         "ACHIEVEMENT_CREATE": "Tạo thành tích",
         "ACHIEVEMENT_UPDATE": "Sửa thành tích",
@@ -389,6 +394,7 @@
         "ShopItem": "Vật phẩm",
         "SeasonalEvent": "Sự kiện",
         "NotificationCampaign": "Thông báo",
+        "NotificationLog": "Thông báo riêng",
         "MediaAsset": "Tệp",
         "UserReport": "Báo cáo",
         "XpAnomalyFlag": "XP bất thường",
@@ -506,6 +512,9 @@
         "featuredate": "Ngày hiển thị",
         "isidiom": "Là thành ngữ",
         "expression": "Từ hoặc thành ngữ",
+        "inboxonly": "Chỉ gửi vào hộp thư",
+        "inboxdeliveredcount": "Đã vào hộp thư",
+        "pushacceptedcount": "Đã gửi push",
         "deltaamount": "Điều chỉnh số dư",
         "currency": "Loại tiền",
         "periods": "Số khoảng gói thu hồi",
@@ -813,6 +822,7 @@
       "learning": "Học tập",
       "reports": "Báo cáo",
       "notifications": "Thông báo",
+      "sendDirect": "Gửi thông báo riêng",
       "audit": "Tác động của admin",
       "restrictions": "Hạn chế hành vi",
       "coins": "Xu",
@@ -1341,6 +1351,7 @@
     },
     "campaigns": {
       "title": "Thông báo",
+      "sendDirect": "Gửi cho người dùng chọn",
       "hint": "Gửi một tin tới hộp thư trong app và điện thoại của người học.",
       "write": "Soạn thông báo",
       "empty": "Chưa có thông báo nào",
@@ -1469,6 +1480,31 @@
       "take": "Trừ khỏi ví",
       "given": "Đã cộng {count, number} {unit} cho {name}.",
       "taken": "Đã trừ {count, number} {unit} của {name}."
+    },
+    "directNotification": {
+      "title": "Gửi thông báo riêng",
+      "hint": "Gửi thông báo hỗ trợ hoặc cảnh báo trực tiếp vào hộp thư trong app. Có thể chọn gửi kèm push cho thiết bị Android đang bật thông báo.",
+      "findUsers": "Tìm và chọn người nhận (tối đa 50 người)",
+      "findHint": "Gõ ít nhất 2 ký tự tên hoặc email để tìm rồi bấm thêm.",
+      "noUsersSelected": "Chưa chọn người nhận nào.",
+      "titleField": "Tiêu đề thông báo",
+      "body": "Nội dung thông báo",
+      "inboxOnly": "Chỉ gửi vào hộp thư trong app (không gửi push)",
+      "inboxOnlyHint": "Lưu ý: hiện chỉ Android hỗ trợ push; Windows và iOS chỉ nhận trong hộp thư.",
+      "reasonHint": "Ghi rõ lý do hỗ trợ hoặc cảnh báo (5 đến 300 ký tự).",
+      "send": "Gửi thông báo",
+      "sending": "Đang gửi...",
+      "summary": "Đã xử lý {total} người nhận: {inbox} vào hộp thư, {push} được chấp nhận push.",
+      "pushNote": "Trạng thái vào hộp thư và trạng thái gửi push được tách riêng để dễ đối chiếu.",
+      "inboxOk": "Đã vào hộp thư",
+      "inboxMissing": "Chưa vào hộp thư",
+      "pushStatus": {
+        "inbox_only": "Chỉ hộp thư",
+        "push_accepted": "Push đã gửi",
+        "suppressed": "Push bị chặn bởi giờ yên tĩnh hoặc giới hạn ngày",
+        "no_device_token": "Chưa có thiết bị push",
+        "push_not_accepted": "Push chưa gửi được"
+      }
     },
     "library": {
       "title": "Thư viện học",
