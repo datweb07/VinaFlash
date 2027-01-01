@@ -1118,6 +1118,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(s => s.Topic).HasMaxLength(100).IsRequired();
             entity.Property(s => s.LinesJson).HasColumnType(jsonColumnType).IsRequired();
             entity.Property(s => s.QuestionsJson).HasColumnType(jsonColumnType).IsRequired();
+            entity.Property(s => s.IsPublished).IsConcurrencyToken();
+            entity.Property(s => s.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(s => s.Slug).IsUnique();
             entity.HasIndex(s => new { s.IsPublished, s.CefrLevel });
             entity.HasQueryFilter(s => !s.IsDeleted);
@@ -1133,6 +1135,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(d => d.MeaningVi).HasMaxLength(300).IsRequired();
             entity.Property(d => d.ExampleEn).HasMaxLength(400);
             entity.Property(d => d.ExampleVi).HasMaxLength(400);
+            entity.Property(d => d.IsDeleted).IsConcurrencyToken();
+            entity.Property(d => d.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(d => d.Word).IsUnique();
             entity.HasQueryFilter(d => !d.IsDeleted);
         });
@@ -1147,6 +1151,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.Property(d => d.ExampleEn).HasMaxLength(400).IsRequired();
             entity.Property(d => d.ExampleVi).HasMaxLength(400).IsRequired();
             entity.Property(d => d.UsageTipVi).HasMaxLength(400);
+            entity.Property(d => d.IsDeleted).IsConcurrencyToken();
+            entity.Property(d => d.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(d => new { d.FeatureDate, d.IsIdiom });
             entity.HasQueryFilter(d => !d.IsDeleted);
         });
