@@ -21,7 +21,7 @@ public sealed class AdminProgressIntegrationTests : IClassFixture<TimedAccountLo
     public AdminProgressIntegrationTests(TimedAccountLockApiFactory factory)
     {
         _factory = factory;
-        _factory.Clock.UtcNow = new DateTime(2027, 1, 1, 10, 0, 0, DateTimeKind.Utc);
+        _factory.Clock.UtcNow = AccountLockClock.NowMicroseconds();
     }
 
     private async Task<AdminProgressController.Snapshot> Snapshot(TestAccount admin, Guid userId) =>
