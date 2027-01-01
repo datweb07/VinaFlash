@@ -319,6 +319,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         {
             entity.ToTable("lesson_attempts");
             entity.HasKey(a => a.Id);
+            entity.Property(a => a.XpAwarded).IsConcurrencyToken();
+            entity.Property(a => a.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(a => new { a.UserId, a.LessonId, a.CompletedAt });
             entity.HasIndex(a => new { a.UserId, a.UpdatedAt });
 
@@ -344,7 +346,9 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         {
             entity.ToTable("user_profile_stats");
             entity.HasKey(s => s.Id);
-            entity.Property(s => s.TimeZoneId).HasMaxLength(100).IsRequired();
+            entity.Property(s => s.TimeZoneId).HasMaxLength(100).IsRequired().IsConcurrencyToken();
+            entity.Property(s => s.TotalXp).IsConcurrencyToken();
+            entity.Property(s => s.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(s => s.UserId).IsUnique();
             entity.HasIndex(s => s.TotalXp);
             entity.HasQueryFilter(s => !s.IsDeleted);
@@ -362,6 +366,9 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         {
             entity.ToTable("daily_activities");
             entity.HasKey(d => d.Id);
+            entity.Property(d => d.XpEarned).IsConcurrencyToken();
+            entity.Property(d => d.LessonsCompleted).IsConcurrencyToken();
+            entity.Property(d => d.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(d => new { d.UserId, d.ActivityDateLocal }).IsUnique();
             entity.HasIndex(d => new { d.ActivityDateLocal, d.XpEarned });
             entity.HasQueryFilter(d => !d.IsDeleted);
@@ -648,6 +655,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         {
             entity.ToTable("practice_session_logs");
             entity.HasKey(p => p.Id);
+            entity.Property(p => p.XpAwarded).IsConcurrencyToken();
+            entity.Property(p => p.UpdatedAt).IsConcurrencyToken();
             entity.Property(p => p.Topic).HasMaxLength(120);
             entity.HasIndex(p => new { p.UserId, p.CompletedAtUtc });
             entity.HasQueryFilter(p => !p.IsDeleted);
@@ -992,6 +1001,10 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         {
             entity.ToTable("league_members");
             entity.HasKey(m => m.Id);
+            entity.Property(m => m.WeeklyXp).IsConcurrencyToken();
+            entity.Property(m => m.RewardClaimed).IsConcurrencyToken();
+            entity.Property(m => m.IsDisqualified).IsConcurrencyToken();
+            entity.Property(m => m.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(m => new { m.LeagueSeasonId, m.UserId }).IsUnique();
             entity.HasIndex(m => new { m.LeagueGroupId, m.WeeklyXp });
 
