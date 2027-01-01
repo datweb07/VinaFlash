@@ -210,7 +210,11 @@
     "LIBRARY_WORD_EXISTS": "This dictionary entry already exists.",
     "LIBRARY_DATE_EXISTS": "An entry of the same kind already exists for this date. Edit it or choose another date.",
     "LIBRARY_CHANGED": "This library item was changed elsewhere. Reload the page before saving.",
-    "LIBRARY_KEY_REUSED": "This idempotency key was already used for another action. Reload the page and try again."
+    "LIBRARY_KEY_REUSED": "This idempotency key was already used for another action. Reload the page and try again.",
+    "INVALID_DIRECT_NOTIFICATION": "Select 1 to 50 recipients, a title of 2 to 200 characters, a body of 2 to 600 characters, and a reason of 5 to 300 characters.",
+    "NOTIFICATION_KEY_REUSED": "This idempotency key was already used for another action. Reload the page and try again.",
+    "NOTIFICATION_USER_NOT_FOUND": "One or more selected recipients do not exist.",
+    "NOTIFICATION_USER_ANONYMIZED": "Cannot send notifications to an anonymized account."
   },
   "admin": {
     "shell": {
@@ -344,6 +348,7 @@
         "CAMPAIGN_CREATE": "Write notification",
         "CAMPAIGN_SEND": "Send notification",
         "CAMPAIGN_CANCEL": "Cancel notification",
+        "NOTIFICATION_DIRECT_SEND": "Send direct notification",
         "AI_TUTOR_EMERGENCY_TOGGLE": "AI Tutor emergency switch",
         "ACHIEVEMENT_CREATE": "Create achievement",
         "ACHIEVEMENT_UPDATE": "Edit achievement",
@@ -389,6 +394,7 @@
         "ShopItem": "Shop item",
         "SeasonalEvent": "Event",
         "NotificationCampaign": "Notification",
+        "NotificationLog": "Direct notification",
         "MediaAsset": "File",
         "UserReport": "Report",
         "XpAnomalyFlag": "Unusual XP",
@@ -506,6 +512,9 @@
         "featuredate": "Feature date",
         "isidiom": "Is idiom",
         "expression": "Word or idiom",
+        "inboxonly": "Inbox only",
+        "inboxdeliveredcount": "Delivered to inbox",
+        "pushacceptedcount": "Push accepted",
         "deltaamount": "Balance adjustment",
         "currency": "Currency",
         "periods": "Periods revoked",
@@ -813,6 +822,7 @@
       "learning": "Learning",
       "reports": "Reports",
       "notifications": "Notifications",
+      "sendDirect": "Send direct notification",
       "audit": "Admin actions",
       "restrictions": "Behavior restrictions",
       "coins": "Coins",
@@ -1341,6 +1351,7 @@
     },
     "campaigns": {
       "title": "Notifications",
+      "sendDirect": "Send to selected users",
       "hint": "Send a message to learners' in-app inbox and phones.",
       "write": "Write notification",
       "empty": "No notifications yet",
@@ -1469,6 +1480,31 @@
       "take": "Take from wallet",
       "given": "Added {count, number} {unit} to {name}.",
       "taken": "Took {count, number} {unit} from {name}."
+    },
+    "directNotification": {
+      "title": "Send direct notification",
+      "hint": "Send a support or warning message directly to learners' in-app inbox, with optional Android push delivery.",
+      "findUsers": "Find and select recipients (up to 50)",
+      "findHint": "Type at least 2 characters of a name or email, then click to add.",
+      "noUsersSelected": "No recipients selected yet.",
+      "titleField": "Notification title",
+      "body": "Notification message",
+      "inboxOnly": "Inbox only (do not send push)",
+      "inboxOnlyHint": "Note: push registration is currently Android-only; Windows and iOS learners receive inbox messages.",
+      "reasonHint": "State the support or warning reason (5 to 300 characters).",
+      "send": "Send notification",
+      "sending": "Sending...",
+      "summary": "Processed {total} recipients: {inbox} delivered to inbox, {push} push accepted.",
+      "pushNote": "Inbox delivery and push delivery statuses are reported separately.",
+      "inboxOk": "In inbox",
+      "inboxMissing": "Not in inbox",
+      "pushStatus": {
+        "inbox_only": "Inbox only",
+        "push_accepted": "Push accepted",
+        "suppressed": "Push suppressed by quiet hours or daily cap",
+        "no_device_token": "No active push device",
+        "push_not_accepted": "Push not accepted"
+      }
     },
     "library": {
       "title": "Learning library",

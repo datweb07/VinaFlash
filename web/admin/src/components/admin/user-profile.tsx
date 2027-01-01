@@ -21,6 +21,7 @@ import { UserRestrictions } from "./user-restrictions";
 import { AccountLock } from "./user-actions";
 import { UserAppearance } from "./user-appearance";
 import { UserProgress } from "./user-progress";
+import { DirectNotificationDialog } from "./direct-notification-dialog";
 
 const TABS = ["progress", "appearance", "restrictions", "wallet", "plan", "energy", "inventory", "learning", "reports", "notifications", "audit"] as const;
 type ProfileTab = Exclude<(typeof TABS)[number], "progress" | "restrictions" | "inventory" | "appearance">;
@@ -35,6 +36,7 @@ export function UserProfile({ id }: { id: string }) {
   const tab = TABS.find((key) => key === values.tab) ?? "learning";
   const view: HistoryView = tab === "learning" ? (values.view === "activity" ? "activity" : "attempts") : values.view === "sent" || values.view === "aiReports" ? values.view : "received";
   const snapshot = useQuery({ queryKey: ["user", id, "profile"], queryFn: ({ signal }) => apiFetch<AdminUserProfile>(base(id), { signal }), refetchInterval: 10_000 });
+  const [sendingDirect, setSendingDirect] = React.useState(false);
   const props = { id, page, onPage: (next: number) => set({ page: next }) };
   return (
     <>
@@ -46,7 +48,9 @@ export function UserProfile({ id }: { id: string }) {
       <Tabs id="user-profile" label={t("title")} items={TABS.map((key) => ({ key, label: t(key) }))} value={tab} onChange={(key) => set({ tab: key, view: "" })} />
       <TabPanel id="user-profile" value={tab}>
         <Card title={t(tab)} hint={tab === "audit" ? t("auditHint") : tab === "notifications" ? t("pushHint") : undefined} action={
-          tab === "learning" || tab === "reports" ? (
+          tab === "notifications" ? (
+            <Button size="sm" onClick={() => setSendingDirect(true)}>{t("sendDirect")}</Button>
+          ) : tab === "learning" || tab === "reports" ? (
             <div className="flex flex-wrap items-center gap-3">
               {tab === "reports" && <Link href="/admin/moderation" className="text-sm font-bold text-[var(--web-link)] hover:underline">{t("moderation")}</Link>}
               <Select aria-label={t("view")} value={view} onChange={(e) => set({ view: e.target.value })} className="h-9 w-auto max-w-full">
@@ -58,6 +62,8 @@ export function UserProfile({ id }: { id: string }) {
           {tab === "progress" ? <UserProgress key={id} id={id} onAudit={() => set({ tab: "audit", view: "" })} /> : tab === "appearance" ? <UserAppearance key={id} id={id} onAudit={() => set({ tab: "audit", view: "" })} /> : tab === "restrictions" ? <UserRestrictions {...props} /> : tab === "inventory" ? <InventoryManagement key={id} {...props} onAudit={() => set({ tab: "audit", view: "" })} /> : <History key={`${id}-${tab}-${view}`} {...props} tab={tab} view={view} now={snapshot.data?.serverUtc} />}
         </Card>
       </TabPanel>
+      <DirectNotificationDialog key={`${id}-${sendingDirect}`} open={sendingDirect} onClose={() => setSendingDirect(false)}
+        fixedUser={{ id, displayName: snapshot.data?.username ?? "", email: "" }} />
     </>
   );
 }
