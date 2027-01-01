@@ -736,9 +736,15 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
             entity.ToTable("quest_definitions");
             entity.HasKey(q => q.Id);
             entity.Property(q => q.Code).HasMaxLength(80).IsRequired();
-            entity.Property(q => q.Title).HasMaxLength(160).IsRequired();
+            entity.Property(q => q.Title).HasMaxLength(160).IsRequired().IsConcurrencyToken();
             entity.Property(q => q.Description).HasMaxLength(400).IsRequired();
             entity.Property(q => q.RewardItemCode).HasMaxLength(80);
+            entity.Property(q => q.TargetValue).IsConcurrencyToken();
+            entity.Property(q => q.RewardCoins).IsConcurrencyToken();
+            entity.Property(q => q.RewardGems).IsConcurrencyToken();
+            entity.Property(q => q.IsActive).IsConcurrencyToken();
+            entity.Property(q => q.SortOrder).IsConcurrencyToken();
+            entity.Property(q => q.UpdatedAt).IsConcurrencyToken();
             entity.HasIndex(q => q.Code).IsUnique();
             entity.HasIndex(q => new { q.Period, q.SortOrder });
             entity.HasQueryFilter(q => !q.IsDeleted);
