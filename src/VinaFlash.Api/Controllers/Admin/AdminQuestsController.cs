@@ -295,7 +295,7 @@ public sealed partial class AdminQuestsController(AppDbContext db, IDateTimeProv
         var raw = JsonSerializer.Serialize(new
         {
             q.Id, q.Code, q.Title, q.Description, Period = (int)q.Period, RuleType = (int)q.RuleType,
-            q.TargetValue, q.RewardCoins, q.RewardGems, q.IsActive, q.SortOrder, q.UpdatedAt
+            q.TargetValue, q.RewardCoins, q.RewardGems, q.IsActive, q.SortOrder, UpdatedUs = q.UpdatedAt.Ticks / 10
         });
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(raw)));
     }
